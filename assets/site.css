@@ -148,7 +148,7 @@ figcaption::before{margin-bottom:8px}
 .which{max-width:960px;margin-top:clamp(28px,4vw,48px);border-top:2px solid var(--graphite)}
 .which a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;min-height:64px;padding:14px 6px 14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:1.125rem;line-height:1.35;transition:background-color .15s}
 .which a b{display:inline-flex;align-items:center;gap:12px;font:800 1.1875rem/1.2 var(--disp);color:var(--graphite);white-space:nowrap}
-.which a b::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(45deg);margin-right:3px}
+.which a b::after{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(45deg);margin-right:3px;flex:none}
 .which a:hover{background:var(--galv)}
 .galv .which a:hover{background:#fff}
 
@@ -270,6 +270,9 @@ figcaption::before{margin-bottom:8px}
 .menu .sheet{position:absolute;left:0;right:0;top:100%;padding:4px max(var(--gut),calc((100% - var(--max))/2)) 22px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 24px 48px rgba(22,25,28,.3)}
 .menu .sheet a{display:flex;align-items:center;min-height:56px;padding:0 2px;border-bottom:1px solid var(--line);font:700 1.1875rem/1.2 var(--disp);color:var(--graphite);text-decoration:none}
 .menu .sheet a:hover{background:var(--galv)}
+.menu .sheet{max-height:calc(100vh - var(--hd) - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--hd) - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}   /* six links and the two contact lines: on a short phone the sheet scrolls inside itself, it never runs off the screen */
+@media (max-width:640px){ .menu .sheet{max-height:calc(100dvh - var(--hd) - 56px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))} }   /* the pinned Call, Text, Send bar keeps the last 56px */
+@media (max-height:620px){ .menu .sheet a{min-height:48px} .menu .sheet .mr a{padding-block:8px} }
 .menu .sheet .mr{padding-top:8px}
 .menu .sheet .mr a{display:block;min-height:0;padding:11px 2px;border:0;font:600 15px/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:5px}
 .menu .sheet .mr a:hover{background:var(--galv)}
@@ -319,9 +322,9 @@ figcaption::before{margin-bottom:8px}
   .msgband .reach{margin-top:0}
 }
 
-/* footer: a title block. Brand and contact lines large on the left, two link columns, a hairline, then the legal row. */
+/* footer: a title block. Brand and contact lines large on the left, four link columns (the site, the trailers, the trades, the guides with carriers and bids), a hairline, then the legal row. */
 .ft{background:var(--graphite);color:var(--fog);border-top:1px solid var(--d-line)}
-.ft .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);column-gap:clamp(32px,5vw,80px);row-gap:44px;padding-block:clamp(48px,6vw,80px) 0}
+.ft .in{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));column-gap:clamp(24px,3vw,48px);row-gap:44px;padding-block:clamp(48px,6vw,80px) 0}
 .ft .lg{height:46px;width:auto}
 .ft h3{margin-bottom:12px;font:700 14px/1.3 var(--disp);letter-spacing:.01em;color:var(--mist)}
 .ft .ftb h3{margin-top:28px}
@@ -339,12 +342,15 @@ figcaption::before{margin-bottom:8px}
 .ft .rl li:nth-child(2) a::before{content:"";position:absolute;inset:-10px -4px}
 .ft .legal{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;margin-top:8px;padding-block:20px 24px;border-top:1px solid var(--d-line);font-size:14px;line-height:1.6;color:var(--mist)}
 .ft .legal .dot{position:relative;top:-.06em;display:inline-block;width:3px;height:3px;margin:0 .45em;border-radius:50%;background:currentColor;vertical-align:middle;overflow:hidden;text-indent:200%;white-space:nowrap;font-style:normal}
-@media (max-width:880px){
-  .ft .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1180px){
+  .ft .in{grid-template-columns:repeat(4,minmax(0,1fr))}
   .ft .ftb{grid-column:1/-1}
 }
+@media (max-width:760px){
+  .ft .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}   /* the four link columns stay two across on a phone, so the footer is not one long list */
+}
 @media (max-width:560px){
-  .ft .in{grid-template-columns:minmax(0,1fr);row-gap:36px}
+  .ft .in{column-gap:20px;row-gap:36px}
   .ft .rl li a[href^="mailto:"]{white-space:nowrap;font-size:clamp(15px,5vw,20px)}
 }
 
@@ -370,6 +376,16 @@ figcaption::before{margin-bottom:8px}
 .hd .tel span,.ft .rl li:first-child span{word-spacing:normal}
 /* the signal-orange focus ring is 2.8:1 on the galvanized ground: use the deep orange there */
 .galv :focus-visible{outline-color:var(--deep)}
+
+/* breadcrumb trail under the page head on every inner page (postbuild_seo.py writes it from the same list as the BreadcrumbList data). Quiet: one mono line on white with a hairline under it. */
+.bc{background:#fff;border-bottom:1px solid var(--line)}
+.bc ol{display:flex;flex-wrap:wrap;align-items:center;margin:0;padding:0;list-style:none;font:500 13px/1.3 var(--mono);letter-spacing:.02em;color:var(--steel)}
+.bc li{display:flex;align-items:center;min-height:44px}
+.bc li+li::before{content:"/";margin:0 10px;color:var(--mist)}
+.bc a{display:inline-flex;align-items:center;min-height:44px;color:var(--steel);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:4px}
+.bc a:hover{color:var(--graphite);text-decoration-color:var(--sig)}
+.bc [aria-current]{color:var(--graphite);font-weight:600}
+main:focus{outline:none}
 
 /* HOME, the hero. The one place the site spends its boldness: a dusk photograph, an oversized headline, and a spec card that reads as a
    work order pinned across the hero's bottom edge, with the load plan drawn on it. Everything below the hero is quiet and lives in 11-home.css.
@@ -564,16 +580,44 @@ figcaption::before{margin-bottom:8px}
 #home-heavy figure.rig{grid-template-columns:minmax(0,1fr);row-gap:12px;align-items:start}
 #home-heavy figure.rig figcaption{margin:0}
 
+/* ---- industries: eight trades as one ruled index, each row a link to its page. Type on the grid, no boxes. ---- */
+.inds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(24px,3vw,40px);margin-top:clamp(32px,4vw,56px)}
+.inds a{display:block;height:100%;min-height:44px;padding:18px 0 22px;border-top:2px solid var(--graphite);color:inherit;text-decoration:none;transition:border-color .15s}
+.inds a b{display:block;font:800 1.25rem/1.2 var(--disp);letter-spacing:-.01em;color:var(--graphite)}
+.inds a span{display:block;margin-top:6px;font-size:1rem;line-height:1.45;color:var(--text)}
+.inds a:hover,.inds a:focus-visible{border-top-color:var(--sig)}
+.inds a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#home-industries .more{margin-top:8px}
+@media (max-width:1040px){ .inds{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .inds{grid-template-columns:minmax(0,1fr)} .inds a{padding:14px 0 16px} }
+
+/* ---- heavy haul band: the three figures behind "over legal", as spec rows on graphite, each with its source ---- */
+.hvnum{max-width:var(--measure);margin-top:28px;border-top:1px solid var(--d-line)}
+.hvnum .row{--k:74px;border-bottom-color:var(--d-line);color:var(--fog)}
+.hvnum .row b{color:var(--sig)}
+.hvnum .row span{text-wrap:pretty}
+#home-heavy .hvnum+.more{margin-top:20px}
+
+/* ---- guides: a short band, two link rows ---- */
+#home-guides.band{padding-block:clamp(48px,6vw,88px)}
+#home-guides h2.big{font-size:clamp(1.75rem,1.1rem + 1.7vw,2.5rem);line-height:1.1}
+#home-guides .note{margin-top:14px}
+#home-industries .more{justify-self:start}
+
 /* INNER PAGES. Quiet and disciplined: type on the grid, divided by hairlines and space. Cards only where the thing is an object
    (a trailer drawing, a spec sheet, the form). Page owners may add their own file in this folder; it loads after this one. */
 
 /* inner page head: graphite with the page's photograph (the build puts data-photo on the first .phd), about 50% graphite on top,
    the heading bottom-left. 340 to 460px tall on a desktop, 260px on a phone. The photographs are AI illustrations. */
 .phd{--ph:none;position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(340px,32vw,460px);color:#fff;background:var(--graphite) var(--ph) 50% 50%/cover no-repeat}
-.phd::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(31,35,40,.8) 0%,rgba(31,35,40,.5) 60%,rgba(31,35,40,.5) 100%)}
+/* scrim, strengthened Dec 4 after the contrast check: the 13px label, the lead and the "or call or text" line must reach 4.5:1 over the brightest part of every photo.
+   Wide screens: a second layer darkens the left, where the words sit, and lets the photo show on the right. Phones: the words span the head, so the whole head is darker. */
+.phd::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(31,35,40,.66) 0%,rgba(31,35,40,.66) 48%,rgba(31,35,40,0) 88%),linear-gradient(0deg,rgba(31,35,40,.82) 0%,rgba(31,35,40,.6) 60%,rgba(31,35,40,.6) 100%)}
+@media (max-width:900px){ .phd::before{background:linear-gradient(0deg,rgba(31,35,40,.82) 0%,rgba(31,35,40,.74) 100%)} }
 .phd>.pad{flex:1}
 .phd .in{padding-block:clamp(56px,7vw,88px) clamp(32px,4.5vw,56px)}
-.phd .label{color:var(--fog)}
+.phd .label{color:#fff}
+.phd .act .or{color:var(--fog)}
 .phd h1{max-width:22ch;margin-top:14px;font-weight:900;font-size:clamp(2.25rem,1rem + 4.4vw,4.25rem);line-height:1.02;letter-spacing:-.025em;color:#fff;text-wrap:balance}
 .phd .sub{max-width:var(--measure);margin-top:20px;font-size:clamp(1.1875rem,1rem + .6vw,1.4375rem);line-height:1.5;color:var(--fog);text-wrap:pretty}
 /* the ask sits in the page head of every inner page, so a reader who is ready never has to scroll for the button; on a phone the pinned bar already carries the number */
@@ -676,7 +720,7 @@ figcaption::before{margin-bottom:8px}
 /* who we are: the prose, the three principles, the company as spec rows */
 .prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,3.4vw,48px);margin-top:clamp(40px,5vw,72px)}
 .prin>div{border-top:2px solid var(--graphite);padding-top:20px}
-.prin h3{font-weight:800;font-size:clamp(1.375rem,1rem + .9vw,1.75rem);line-height:1.15;letter-spacing:-.01em}
+.prin h3,.prin h2{font-weight:800;font-size:clamp(1.375rem,1rem + .9vw,1.75rem);line-height:1.15;letter-spacing:-.01em}
 .prin p{margin-top:8px;text-wrap:pretty}
 .where{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,96px);row-gap:32px;align-items:start}
 .where dl{border-top:2px solid var(--graphite)}
@@ -802,7 +846,7 @@ article.eqr .go:focus-visible{outline-offset:-3px}
 /* ---------- the which-trailer table: the freight, a small drawing of the trailer, its name ---------- */
 .which{--u:.6px;max-width:none;border-top:2px solid var(--graphite)}
 @media (min-width:1000px){ .which{--u:.8px} }
-.which a{--rb:#fff;grid-template-columns:minmax(0,1fr) calc(var(--u) * 280) 168px;column-gap:clamp(16px,3vw,44px);min-height:84px;padding:12px 4px 12px 0;font-size:1.25rem;line-height:1.35}
+.which a{--rb:#fff;grid-template-columns:minmax(0,1fr) calc(var(--u) * 280) 216px;column-gap:clamp(16px,3vw,44px);min-height:84px;padding:12px 4px 12px 0;font-size:1.25rem;line-height:1.35}
 .which a:hover{--rb:var(--galv)}
 .galv .which a{--rb:var(--galv)}
 .galv .which a:hover{--rb:#fff}
@@ -811,6 +855,7 @@ article.eqr .go:focus-visible{outline-offset:-3px}
 .which a>svg{grid-column:2;justify-self:start;width:calc(var(--u) * var(--vw));height:auto;transform:translateY(calc(var(--u) * -16))}
 .which a>svg [fill="#FFFFFF"]{fill:var(--rb)}
 .which a>b{grid-column:3;justify-content:space-between}
+.which a>b{white-space:normal;text-wrap:balance}   /* the arrow keeps its size (flex:none in style.css), so a long trailer name may take two lines instead of pushing past the row */
 @media (max-width:640px){
   .which{--u:clamp(.42px,calc((100vw - 188px) / 280),.6px)}
   .which a{grid-template-columns:calc(var(--u) * 280) minmax(0,1fr);row-gap:10px;min-height:0;padding:16px 0 14px;font-size:1.125rem}
@@ -1006,7 +1051,8 @@ figure.rig figcaption::before{display:none}
 .nf .sub a::before{content:"";position:absolute;inset:-8px -8px}
 .nf .sub a:hover{text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px;text-underline-offset:6px}
 .nf .act{margin-top:26px}
-.nfn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(36px,5vw,56px);border-top:1px solid rgba(255,255,255,.28)}
+.nfh{margin-top:clamp(36px,5vw,56px);font:700 13px/1.3 var(--disp);letter-spacing:.01em;color:var(--fog)}
+.nfn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;border-top:1px solid rgba(255,255,255,.28)}
 .nfn a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 20px 0 0;color:#fff;font:700 1.0625rem/1.2 var(--disp);text-decoration:none;transition:box-shadow .15s}
 .nfn a+a{padding-left:20px;border-left:1px solid rgba(255,255,255,.28)}
 .nfn a::after{content:"";flex:none;width:9px;height:9px;margin-right:3px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(45deg);opacity:.8}
@@ -1016,3 +1062,542 @@ figure.rig figcaption::before{display:none}
   .nfn a,.nfn a+a{padding:0 4px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.28)}
   .nfn a:hover{box-shadow:inset 0 3px 0 var(--sig)}
 }
+
+/* INDUSTRIES AND THE EIGHT TRADE PAGES (industries, steel-metals, lumber, building-materials, precast, pipe-tube, tanks-vessels, machinery, equipment-rental).
+   One idea, the same as the trailer pages: each trade is a plate in the drawing set. The drawn load on a galvanized sheet (a side view and a rear view at one scale,
+   the tiedowns in the one orange pen, numbered marks set in HTML so they stay 13px at every width), a title block of mono spec rows beside it, and the numbered notes under it.
+   Then type on the grid: a table of what moves, the rules as points with their citation in mono, a source table, the hex list of what we ask, and the notes list of questions.
+   Every selector here starts with a class this file owns (.ipl, .imk, .icap, .itb, .irules, .icite, .ish, .iguides, .iex, .iask, .indc, .phd.bare). */
+
+/* a page head with no photograph: the drawing carries the page (used where none of the kit's seven pictures shows the freight) */
+.phd.bare,.phd.bare[data-photo]{--ph:none;min-height:0}
+.phd.bare::before{content:none}
+.phd.bare .in{padding-block:clamp(48px,6vw,80px) clamp(32px,4.5vw,56px)}
+
+/* ---------- the plate: the drawn load ---------- */
+article.ipl{--cp:clamp(18px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:3px}
+article.ipl>*+*{border-top:1px solid var(--line)}
+.ipl .isheet{padding:clamp(22px,2.6vw,34px) var(--cp) 14px;background:var(--galv)}
+/* the side view and the rear view share one scale: 220 units and 60 units of the same drawing space */
+.ipl .ifig{display:grid;grid-template-columns:var(--cols,minmax(0,220fr) minmax(0,60fr));column-gap:clamp(10px,1.8vw,24px);align-items:start;max-width:900px}
+.ipl .plot{position:relative}
+.ipl .plot svg{display:block;width:100%;height:auto;overflow:visible}
+.ipl .irear .plot svg{overflow:hidden}
+.icap{margin-top:10px;font:400 12.5px/1.45 var(--mono);color:var(--steel)}
+/* a numbered mark: on the drawing (placed by percentage) and again in front of its note */
+.imk{display:grid;place-items:center;flex:none;width:24px;height:24px;border:2px solid #fff;border-radius:50%;background:var(--sig);font:600 13px/1 var(--mono);color:var(--ink)}
+.plot .imk{position:absolute;z-index:1;margin:-12px 0 0 -12px;pointer-events:none}
+/* the title block */
+.ipl .ih{padding:clamp(22px,2.6vw,30px) var(--cp) clamp(20px,2.4vw,26px)}
+.ipl h2{font-weight:900;font-size:clamp(1.875rem,1.3rem + 1.8vw,2.625rem);line-height:1.04;letter-spacing:-.022em;color:var(--graphite)}
+.ipl .ln{margin-top:10px;font:800 1.25rem/1.3 var(--disp);color:var(--graphite);text-wrap:balance}
+.ipl .for{margin-top:12px;color:var(--steel)}
+.ipl .isp{margin:0;padding:4px var(--cp) 8px}
+.ipl .isp>div{display:grid;grid-template-columns:var(--sk,104px) minmax(0,1fr);gap:4px 14px;padding:12px 0 11px;border-bottom:1px solid var(--line);font:400 15px/1.5 var(--mono);color:var(--ink)}
+.ipl .isp>div:last-child{border-bottom:0}
+.ipl .isp dt{font:600 13px/1.7 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--deep)}
+.ipl .isp dd{margin:0}
+/* the numbered notes */
+.ipl .ikeys{padding:clamp(20px,2.4vw,26px) var(--cp) clamp(14px,1.8vw,20px)}
+.ipl .ikeys h3{margin:0 0 6px;font:800 1.0625rem/1.3 var(--disp);color:var(--graphite)}
+.ipl .ikeys ol{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none}
+.ipl .ikeys li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.45;color:var(--ink)}
+.ipl .ikeys li:last-child{border-bottom:0}
+.ipl .ikeys li p{text-wrap:pretty}
+.ipl .ikeys b{font-weight:800;color:var(--graphite)}
+@media (min-width:700px){
+  .ipl .ikeys ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,40px)}
+  .ipl .ikeys li:nth-last-child(2){border-bottom:0}
+}
+@media (min-width:1000px){
+  article.ipl{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"sheet ih" "sheet sp" "keys keys";grid-template-rows:auto 1fr auto}
+  .ipl .isheet{grid-area:sheet;display:flex;flex-direction:column;justify-content:center}
+  .ipl .ih{grid-area:ih}
+  .ipl .isp{grid-area:sp}
+  .ipl .ikeys{grid-area:keys}
+  article.ipl>*+*{border-top:0}
+  .ipl .ih,.ipl .isp{border-left:1px solid var(--line)}
+  .ipl .isp,.ipl .ikeys{border-top:1px solid var(--line)}
+  .ipl .ikeys ol{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ipl .ikeys li,.ipl .ikeys li:nth-last-child(2){border-bottom:0;padding-bottom:6px}
+}
+@media (max-width:640px){
+  /* phones: the side view takes the full sheet; the rear view sits under it at the same scale, its caption beside it */
+  .ipl .isheet{padding:18px 12px 12px}
+  .ipl .ifig{grid-template-columns:minmax(0,1fr);row-gap:14px}
+  .ipl .irear{display:grid;grid-template-columns:var(--rw,27.273%) minmax(0,1fr);column-gap:16px;align-items:end}
+  .ipl .irear .icap{margin:0 0 4px}
+  .imk{width:22px;height:22px}
+  .plot .imk{margin:-11px 0 0 -11px}
+  .ipl .isp>div{--sk:92px;gap:2px 12px;padding:11px 0 10px}
+}
+
+/* ---------- tables: what moves, and the sources ---------- */
+.itb{width:100%;margin-top:clamp(28px,4vw,48px);border-collapse:collapse;border-top:2px solid var(--graphite);text-align:left}
+.itb th{padding:14px 24px 10px 0;font:600 13px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);vertical-align:bottom}
+.itb td{padding:16px 24px 16px 0;border-top:1px solid var(--line);vertical-align:top;font-size:1.0625rem;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.itb th:last-child,.itb td:last-child{padding-right:0}
+.itb td:first-child{width:30%;font-weight:800;color:var(--graphite)}
+.itb tbody tr:last-child td{border-bottom:1px solid var(--line)}
+.itb.mv td:last-child{width:24%;font:400 15px/1.55 var(--mono)}
+.itb.src td:first-child{width:24%}
+.itb.src td:last-child{width:27%;font:400 15px/1.55 var(--mono)}
+.ish+.itb,.ish+.which{margin-top:20px}
+@media (max-width:760px){
+  /* phones: each row becomes a block; the column name goes in front of the second and third value */
+  .itb,.itb tbody,.itb tr,.itb td{display:block;width:auto}
+  .itb thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .itb tr{padding:14px 0 15px;border-top:1px solid var(--line)}
+  .itb tbody tr:first-child{border-top:0}
+  .itb tbody tr:last-child{border-bottom:1px solid var(--line)}
+  .itb td,.itb tbody tr:last-child td{padding:0;border:0}
+  .itb td:first-child,.itb.src td:first-child,.itb.mv td:last-child,.itb.src td:last-child{width:auto}
+  .itb td+td{margin-top:6px}
+  .itb td[data-k]::before{content:attr(data-k);display:block;font:600 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+  .itb.mv td:nth-child(2)::before{content:none}
+}
+
+/* a small heading inside a band (the trailers and why, the source table) */
+.ish{margin-top:clamp(44px,6vw,72px);font:800 clamp(1.375rem,1.1rem + .8vw,1.75rem)/1.2 var(--disp);letter-spacing:-.01em;color:var(--graphite)}
+
+/* ---------- the rules: four points, the citation in mono above each ---------- */
+.icite{margin-bottom:8px;font:600 13px/1.5 var(--mono);letter-spacing:.04em;color:var(--deep)}
+.irules .pt p a{color:var(--graphite);font-weight:700}
+@media (min-width:641px){ .pts.irules{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.iguides{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:clamp(20px,3vw,32px)}
+.iguides .more,.iguides .more+.more{margin-left:0;margin-right:0}
+
+/* ---------- what we ask, and the example ---------- */
+.iask{margin-top:clamp(24px,3vw,36px)}
+.iex{padding:clamp(20px,2.6vw,30px);background:#fff;border:1px solid var(--line);border-radius:3px}
+.iex .label{margin-bottom:10px}
+.iex .row{--k:84px}
+.iex .fine{margin-top:14px}
+@media (min-width:881px){ .iex{margin-top:clamp(40px,5vw,72px)} }
+
+/* ---------- industries: eight plates ---------- */
+.indc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(32px,4vw,56px)}
+.indc>a{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:3px;color:inherit;text-decoration:none;transition:border-color .15s}
+.indc>a::before{content:"";position:absolute;left:0;right:0;top:0;z-index:1;height:3px;background:var(--sig);opacity:0;transition:opacity .15s}
+.indc>a:hover,.indc>a:focus-visible{border-color:var(--graphite)}
+.indc>a:hover::before,.indc>a:focus-visible::before{opacity:1}
+.indc svg{flex:none;display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:2.5;padding:10px 10px 6px;background:var(--galv);border-bottom:1px solid var(--line)}
+.indc>a h3{padding:16px 16px 0;font:800 1.375rem/1.15 var(--disp);letter-spacing:-.01em;color:var(--graphite)}
+.indc>a p{padding:6px 16px 14px;font-size:.9375rem;line-height:1.45;color:var(--steel)}
+.indc>a .sp{margin:auto 16px 0;padding:8px 0 12px;border-top:1px solid var(--line)}
+.indc>a .sp div{padding-top:6px}
+.indc>a .sp dt{font:600 12px/1.3 var(--mono);letter-spacing:.06em;color:var(--deep)}
+.indc>a .sp dd{margin:0;font:400 13px/1.4 var(--mono);color:var(--ink)}
+.indc>a .go{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 16px;border-top:1px solid var(--line);font:800 1rem/1.2 var(--disp);color:var(--graphite)}
+.indc>a .go::after{content:"";flex:none;width:9px;height:9px;margin-right:3px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(45deg)}
+.indc+.note a{color:var(--graphite);font-weight:700}
+@media (max-width:1100px){ .indc{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .indc{grid-template-columns:minmax(0,1fr)} }
+
+/* COMPANY PAGES, Dec 4 (the Blueprint merge): the full quote form's new parts, and the pieces How we work, Who we are, Send a load, Carriers and Bids add.
+   Loads after 31-pages.css. Everything here is scoped to a new class, so no live rule changes. */
+
+/* ============================================================ the quote form's new parts
+   Three fields in a row (length, width, height), a small group heading, tick boxes, the note about files, and the drawing of the piece on the deck. */
+.msgf .fr.f3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.msgf .dims{display:grid;gap:14px;min-width:0}
+.msgf .grph,.msgf .ckg legend{margin:0;padding:0;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.msgf .grph small{display:block;margin-top:3px;font:400 14px/1.4 var(--disp);color:var(--steel)}
+.msgf .ckg{min-width:0;margin:0;padding:0;border:0}
+.msgf .ckg legend{margin-bottom:6px}
+.msgf .cks{display:flex;flex-wrap:wrap;gap:0 28px}
+/* a tick box: the real box is stretched over the whole row (so the tap target is the row, 48px tall) and made see-through; the square that shows is drawn on the label */
+.msgf .ck{position:relative;display:flex;align-items:center;min-height:48px}
+.msgf .ck input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.msgf .ck label{position:relative;display:block;margin:0;padding:4px 0 4px 38px;font:400 17px/1.3 var(--disp);color:var(--ink)}
+.msgf .ck label::before{content:"";position:absolute;left:0;top:50%;width:26px;height:26px;margin-top:-13px;background:#fff;border:2px solid var(--field);border-radius:3px;transition:border-color .15s,background-color .15s}
+.msgf .ck label::after{content:"";position:absolute;left:9px;top:50%;width:8px;height:14px;margin-top:-10px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg);opacity:0}
+.msgf .ck input:hover+label::before{border-color:var(--graphite)}
+.msgf .ck input:checked+label::before{background:var(--graphite);border-color:var(--graphite)}
+.msgf .ck input:checked+label::after{opacity:1}
+.msgf .ck input:focus-visible+label::before{border-color:var(--graphite);outline:3px solid var(--sig);outline-offset:0}
+.msgf .ck.one{margin-top:-10px}
+/* a date field keeps the same box as the others, on a phone too */
+.msgf input[type=date]{min-width:0;max-width:100%;text-align:left}
+.msgf input[type=date]::-webkit-date-and-time-value{text-align:left}
+/* the note that says the form takes no files */
+.msgf .help.files{margin-top:-8px;font-size:15px;line-height:1.5;color:var(--ink)}
+.msgf .help.files a{position:relative;color:var(--graphite);font-weight:700}
+.msgf .help.files a::before{content:"";position:absolute;inset:-12px -6px}
+
+/* the piece on the deck: two plain drawings on a galvanized sheet. No words inside the drawings: the labels and the notes are page text, 12.5px or more at every width */
+.ldraw{margin:4px 0 0;padding:14px 14px 16px;background:var(--galv);border:1px solid var(--line);border-radius:3px}
+.fx:not(div) .ldraw{background:#fff}
+.ldraw .ldv+.ldv{margin-top:12px}
+.ldraw .ldl{margin:0 0 4px;font:600 12.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--steel)}
+.ldraw svg{display:block;width:100%;height:auto;overflow:visible}
+.ldraw .g{stroke:var(--steel);stroke-width:1.5}
+.ldraw .dk{fill:var(--graphite)}
+.ldraw .dk2{fill:none;stroke:var(--graphite);stroke-width:3}
+.ldraw .wh{fill:var(--galv);stroke:var(--graphite);stroke-width:4}
+.fx:not(div) .ldraw .wh{fill:#fff}
+.ldraw .dk3{fill:#fff;stroke:var(--graphite);stroke-width:2}
+.ldraw .pc{fill:rgba(242,100,27,.3);stroke:var(--deep);stroke-width:2}
+.ldraw .pc.over{fill:rgba(184,67,10,.5);stroke-dasharray:7 4}
+.ldraw figcaption{max-width:none;margin-top:12px}
+.ldraw figcaption span{display:block}
+.ldraw .ldt{font:600 13.5px/1.5 var(--mono);color:var(--ink)}
+.ldraw .ldf{font:700 15px/1.45 var(--disp);color:var(--deep)}
+.ldraw .ldf:not(:empty){margin-top:6px}
+.ldraw .ldn{margin-top:6px}
+
+/* ============================================================ shared: a table that turns into a ruled list on a phone
+   Used for who does what (How we work), the trailers we load (Carriers) and the example response (Bids). Each cell carries its column name in data-h, shown on a phone. */
+.gt{width:100%;margin-top:clamp(28px,4vw,48px);border-collapse:collapse;border-top:2px solid var(--graphite);text-align:left}
+.gt caption{caption-side:bottom;padding-top:14px;text-align:left;font:400 12.5px/1.5 var(--mono);color:var(--steel)}
+.gt th,.gt td{padding:16px 20px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:1.0625rem;line-height:1.45;color:var(--ink)}
+.gt thead th{padding-block:12px;font:600 13px/1.4 var(--mono);letter-spacing:.04em;color:var(--steel);vertical-align:bottom}
+.gt tbody th{font:800 1.1875rem/1.3 var(--disp);color:var(--graphite)}
+.gt.sw{table-layout:fixed}
+.gt.sw th:first-child{width:19%}
+@media (max-width:980px){ .gt.sw th:first-child{width:25%} }
+.gt.sw tbody th{padding-left:2.6rem;text-indent:-2.6rem}
+.gt tbody th small{display:block;margin-top:2px;font:400 14px/1.4 var(--disp);color:var(--steel)}
+.gt .n{display:inline-block;min-width:2.2em;text-indent:0;font:600 14px/1 var(--mono);color:var(--deep)}
+.gt.sw .n{min-width:2.6rem}
+.gt.sw tbody th small{text-indent:0}
+.gt td:last-child,.gt th:last-child{padding-right:0}
+.gt td:empty::after{content:"";display:block;width:14px;height:2px;margin-top:.7em;background:var(--line)}
+.gt a{position:relative;color:var(--graphite);font-weight:800;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:4px}
+.gt a::before{content:"";position:absolute;inset:-12px -6px}
+.gt b{font-weight:800;color:var(--graphite)}
+@media (max-width:760px){
+  .gt,.gt tbody,.gt tr,.gt th,.gt td,.gt caption{display:block}
+  .gt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gt tr{padding:18px 0 16px;border-bottom:1px solid var(--line)}
+  .gt th,.gt td{padding:0;border:0}
+  .gt tbody th{font-size:1.25rem}
+  .gt.sw th:first-child{width:auto}
+  .gt.sw tbody th{padding-left:2.6rem}
+  .gt td{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;margin-top:10px;font-size:1rem}
+  .gt td::before{content:attr(data-h);font:600 13px/1.75 var(--mono);color:var(--steel)}
+  .gt td:empty{display:none}
+}
+
+/* ============================================================ shared: key and value rows (when you hear back, what you get back, the setup list, pay) */
+.kv{max-width:920px;margin-top:clamp(24px,3.4vw,40px);border-top:2px solid var(--graphite)}
+.kv>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.kv dt{font:800 1.125rem/1.35 var(--disp);color:var(--graphite)}
+.kv dd{margin:0;font-size:1.0625rem;line-height:1.5;color:var(--ink);text-wrap:pretty}
+.kv dd a{position:relative;display:inline-block;color:var(--graphite);font-weight:800}
+.kv dd a::before{content:"";position:absolute;inset:-12px -6px}
+.two .kv{margin-top:0}
+@media (max-width:640px){ .kv>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0} }
+/* links set in a sentence on these pages get the 44px hit area the rest of the site uses */
+.pgc p a:not(.btn):not(.more){position:relative;display:inline-block;color:var(--graphite);font-weight:700}
+.pgc p a:not(.btn):not(.more)::before{content:"";position:absolute;inset:-12px -6px}
+.pgc .after{max-width:var(--measure);margin-top:24px;color:var(--ink);text-wrap:pretty}
+.pgc .tpl+.after{margin-top:28px}
+.pgc.galv a:focus-visible{outline-color:var(--deep)}
+
+/* ============================================================ HOW WE WORK: the quote card grows to seven rows, and the day drawn as one bar */
+.pg-how-quote .qcard{--k:88px}
+.day{max-width:920px;margin:clamp(28px,4vw,44px) 0 0}
+.day .bar{position:relative;height:56px;background:var(--graphite);border-radius:3px}
+.day .bar span{position:absolute;left:14px;top:0;display:flex;align-items:center;height:100%;font:700 15px/1.2 var(--disp);color:#fff}
+.day .bar i{position:absolute;left:31.25%;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:var(--sig)}
+.day .bar span{left:calc(31.25% + 14px);right:10px}
+.day .hrs{position:relative;height:30px;margin-top:10px;font:600 12.5px/1.4 var(--mono);color:var(--steel)}
+.day .hrs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.day .hrs span:first-child{transform:none}
+.day .hrs span:last-child{transform:translateX(-100%)}
+.day .hrs span::before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:6px;background:var(--steel)}
+.day .hrs span:first-child::before{left:0}
+.day .hrs span:last-child::before{left:auto;right:0}
+.day .mk{display:flex;align-items:baseline;gap:10px;margin-top:6px;font:800 1.125rem/1.35 var(--disp);color:var(--graphite)}
+.day .mk::before{content:"";flex:none;width:4px;height:1em;background:var(--sig);transform:translateY(2px)}
+.day figcaption{max-width:none}
+
+/* ============================================================ WHO WE ARE: who handles what, drawn as three parts. You connect to one of them. */
+.hw{--hg:clamp(36px,5vw,72px);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,4fr);column-gap:var(--hg);align-items:center;margin:clamp(28px,4vw,48px) 0 0}
+.hw .bx{position:relative;padding:18px 20px 20px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--graphite);border-radius:3px}
+.hw .bx b{display:block;font:800 1.25rem/1.25 var(--disp);color:var(--graphite)}
+.hw .bx small{display:block;margin-bottom:6px;font:600 12.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--steel)}
+.hw .bx span{display:block;margin-top:6px;font-size:1rem;line-height:1.45;color:var(--ink)}
+.hw .efg{border-top-color:var(--sig)}
+.hw .efg::before{content:"";position:absolute;right:100%;top:50%;width:var(--hg);height:2px;margin-top:-1px;background:var(--graphite)}
+.hw .efg::after{content:"";position:absolute;left:100%;top:50%;width:calc(var(--hg) / 2);height:2px;margin-top:-1px;background:var(--steel)}
+.hw .bk{--bg:16px;position:relative;display:grid;grid-template-rows:1fr 1fr;gap:var(--bg);align-self:stretch}
+.hw .bk::before{content:"";position:absolute;left:calc(var(--hg) / -2 - 1px);top:calc((100% - var(--bg)) / 4);bottom:calc((100% - var(--bg)) / 4);width:2px;background:var(--steel)}
+.hw .bk .bx{display:flex;flex-direction:column;justify-content:center}
+.hw .bk .bx::before{content:"";position:absolute;right:100%;top:50%;width:calc(var(--hg) / 2);height:2px;margin-top:-1px;background:var(--steel)}
+.hw figcaption{grid-column:1/-1;max-width:none;margin-top:20px}
+@media (max-width:880px){
+  .hw{--hg:28px;grid-template-columns:minmax(0,1fr);row-gap:var(--hg);align-items:stretch}
+  .hw .efg::before{right:auto;left:13px;top:auto;bottom:100%;width:2px;height:var(--hg);margin:0}
+  .hw .efg::after{display:none}
+  .hw .bk{padding-left:28px}
+  .hw .bk::before{left:13px;top:calc(var(--hg) * -1);bottom:calc((100% - var(--bg)) / 4)}
+  .hw .bk .bx::before{width:15px}
+  .hw figcaption{margin-top:0}
+}
+/* the person the page names: plain type under a rule, beside the ways to reach him */
+.pg-who-luke .lk h2{margin-top:12px;font-weight:900;font-size:clamp(1.9rem,1rem + 2.8vw,3.25rem);line-height:1.06;letter-spacing:-.02em;color:var(--graphite)}
+.pg-who-luke .lk .ttl{margin-top:10px;font:600 14px/1.5 var(--mono);color:var(--steel)}
+.pg-who-luke .lk p+p{margin-top:16px}
+.pg-who-luke .lk .lead{margin-top:20px}
+/* a list to copy that sits on a galvanized band is a white sheet */
+.pgc.galv .tpl pre{background:#fff}
+
+.ldraw .ldf span{display:block}
+
+/* GUIDES: resources, the securement guide, the permits guide. Same site, same parts: type on the grid, hairlines, mono spec rows, drawings with one orange pen.
+   Every drawing here is text-free or carries a few large labels, and its words sit in HTML under it, so nothing shrinks below 12px on a phone.
+   New classes are all prefixed g (gtab, gcalc, gfig ...). .glinks is also used on the home page. Loads last. */
+
+/* the strip under the page head: what this sheet is, and the jump list */
+.gtop{display:grid;gap:20px}
+.gtop .fine.caveat{margin-top:0}
+.gjump{display:flex;flex-wrap:wrap;gap:8px}
+.gjump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:3px;background:#fff;font:700 15px/1.2 var(--disp);color:var(--graphite);text-decoration:none;transition:border-color .15s}
+.gjump a:hover{border-color:var(--graphite)}
+
+/* a citation under a point or over a rule: mono, deep orange, a link to the text */
+.gcite{display:inline-block;margin-top:8px;padding-block:14px;font:600 14px/1.3 var(--mono);letter-spacing:.02em;color:var(--deep);text-underline-offset:3px}
+.gcom .gcite{margin-top:-14px}
+.gnote{margin-top:20px}
+.gsplit{margin-top:clamp(32px,4vw,56px)}
+.two.gsplit,.two.glists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gsplit+.gsplit{margin-top:clamp(48px,6vw,80px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--line)}
+.gsplit h3{font-weight:800;font-size:1.375rem}
+.hexl.gsmall li{--py:12px;font-size:1.0625rem;line-height:1.5}
+.hexl li b{font-weight:800;color:var(--graphite)}
+figure+.hexl{margin-top:24px}
+.note+.hexl{margin-top:24px}
+h2.big+.hexl.gmt{margin-top:28px}
+
+/* figures: the drawing sits on a sheet (white on galvanized bands, galvanized on white) */
+.gfig svg{width:100%;height:auto}
+.gfig{padding:clamp(16px,2vw,24px);background:var(--galv);border:1px solid var(--line);border-radius:3px}
+.galv .gfig{background:#fff}
+.gpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gtrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:clamp(12px,2vw,20px);background:var(--galv);border:1px solid var(--line);border-radius:3px}
+.gtrio svg{width:100%;height:auto}
+.gcap{margin-top:8px;font:400 13px/1.4 var(--mono);color:var(--steel)}
+.gcap b{display:block;font:800 15px/1.3 var(--disp);color:var(--graphite)}
+.gex{margin-top:18px;border-top:1px solid var(--line)}
+.gex .row{--k:84px}
+.gdeck{margin-bottom:4px}
+/* the rig on the permits guide: its five labels are HTML laid over the drawing by percentage, so they hold their size at every width */
+.grigw{position:relative}
+.grigl span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 12.5px/1 var(--mono);color:var(--graphite)}
+.grigl span.d{padding:0 5px;background:var(--galv);color:var(--deep)}
+.galv .grigl span.d{background:#fff}
+@media (min-width:700px){ .grigl span{font-size:13.5px} }
+.gform{margin-top:14px;padding:14px 16px;background:var(--galv);border-left:3px solid var(--sig);font:600 clamp(15px,.8rem + .5vw,18px)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+
+/* tables: a 2px graphite rule, hairline rows, mono figures. On phones each row becomes a small block with its column names. */
+.gtab{width:100%;margin-top:clamp(28px,4vw,48px);border-collapse:collapse;border-top:2px solid var(--graphite);font-size:1rem;line-height:1.5;text-align:left}
+.gsplit .gtab,.two .gtab{margin-top:0}
+.gtab caption{caption-side:top;padding-bottom:12px;text-align:left;font:700 14px/1.3 var(--disp);color:var(--steel)}
+.gtab th,.gtab td{padding:13px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.gtab thead th{font:600 13px/1.3 var(--mono);letter-spacing:.04em;color:var(--steel)}
+.gtab tbody th{font-weight:700;color:var(--graphite)}
+.gtab td{color:var(--ink)}
+.gtab:not(.gsrc) td{font-family:var(--mono);font-size:15px}
+.gsrc tbody th{width:22%;white-space:nowrap;font:600 15px/1.5 var(--mono);color:var(--deep)}
+.gsrc td:last-child{width:26%}
+.gtab a{display:inline-block;padding-block:11px;margin-block:-11px;color:var(--graphite);font-weight:700;text-underline-offset:3px}
+.gtab a:hover{color:var(--deep)}
+@media (max-width:700px){
+  .gtab:not(.gsrc){font-size:.9375rem}
+  .gtab:not(.gsrc) th,.gtab:not(.gsrc) td{padding-right:10px}
+  .gtab:not(.gsrc) td{font-size:14px}
+  .gsrc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gsrc,.gsrc tbody,.gsrc tr,.gsrc th,.gsrc td{display:block;width:auto}
+  .gsrc tr{padding:14px 0 12px;border-bottom:1px solid var(--line)}
+  .gsrc th,.gsrc td{padding:0;border:0}
+  .gsrc tbody th{width:auto;white-space:normal}
+  .gsrc td:last-child{width:auto}
+  .gsrc td{margin-top:4px}
+  .gsrc td a{padding-block:12px;margin-block:-4px -8px}
+}
+
+/* commodity rules: the name and the rule on the left, what it asks on the right, one hairline between each */
+.gcom{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,6vw,96px);row-gap:20px;padding-block:clamp(32px,4vw,48px);border-top:1px solid var(--line)}
+.lead+.gcom{margin-top:clamp(32px,4vw,56px);border-top:2px solid var(--graphite)}
+.gcom h3{font-weight:800;font-size:clamp(1.375rem,1rem + .9vw,1.75rem);line-height:1.15}
+.gcom p{max-width:var(--measure);margin-top:12px;color:var(--ink)}
+.gcom .gtrio+.hexl{margin-top:20px}
+
+/* permit triggers: who sets the rule, as a small tag above the heading */
+.gtag{display:inline-block;margin-bottom:10px;padding:3px 9px 2px;border:1.5px solid var(--graphite);border-radius:3px;font:700 12.5px/1.2 var(--disp);color:var(--graphite)}
+.gtag.s{border-color:var(--deep);color:var(--deep)}
+#op-triggers .pts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1040px){ #op-triggers .pts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){ #op-triggers .pts{grid-template-columns:minmax(0,1fr)} }
+
+/* the Michigan sheet: key, the figure, the plain line, the source */
+.gmi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,72px);margin-top:clamp(28px,4vw,48px);border-top:2px solid var(--graphite)}
+.gmi>div{padding:20px 0 22px;border-bottom:1px solid var(--line)}
+.gmi dt{font:600 13px/1.3 var(--mono);letter-spacing:.06em;color:var(--deep)}
+.gmi dd{font-size:1rem;line-height:1.5;color:var(--text)}
+.gmi dd b{display:block;margin:8px 0 6px;font:900 clamp(1.375rem,1.1rem + .9vw,1.875rem)/1.1 var(--disp);letter-spacing:-.015em;color:var(--graphite)}
+.gmi .gs{display:block;margin-top:6px;font:400 13.5px/1.5 var(--mono);color:var(--steel)}
+.gmi .gs a{display:inline-block;padding-block:12px;margin-block:-6px;color:var(--graphite);text-underline-offset:3px}
+@media (max-width:760px){ .gmi{grid-template-columns:minmax(0,1fr)} }
+
+/* the calculators: an object (a small work sheet), so it gets a card. Hidden until guides.js turns it on; the page reads whole without it. */
+.gcalc{padding:clamp(20px,2.6vw,32px);background:#fff;border:1px solid var(--line);border-top:3px solid var(--sig);border-radius:3px}
+.gcalc h3{font:900 clamp(1.5rem,1.2rem + 1vw,1.875rem)/1.1 var(--disp);letter-spacing:-.01em}
+.gfr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.gfld{min-width:0;margin-top:16px}
+.gfr .gfld{margin-top:0}
+.gfld label{display:block;margin-bottom:8px;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.gfld label span{font-weight:400;color:var(--steel)}
+.gcalc input[type=text],.gcalc select{display:block;width:100%;min-height:52px;margin:0;padding:10px 14px;font:400 17px/1.3 var(--mono);color:var(--ink);background:#fff;border:2px solid var(--field);border-radius:3px;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.gcalc select{padding-right:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%231F2328' stroke-width='2.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.gcalc input[type=text]:hover,.gcalc select:hover{border-color:var(--graphite)}
+.gcalc input[type=text]:focus,.gcalc select:focus{border-color:var(--graphite);outline:3px solid var(--sig);outline-offset:0}
+.gcalc input[aria-invalid=true]{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.gopt{margin:20px 0 0;padding:0;border:0;min-width:0}
+.gopt legend{padding:0;margin-bottom:4px;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.gopt label,.gchk{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:center;min-height:48px;padding:6px 0;font-size:1rem;line-height:1.4;color:var(--ink);cursor:pointer}
+.gchk{margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+.gopt input,.gchk input{width:24px;height:24px;margin:0;accent-color:var(--graphite)}
+.gout{margin-top:20px;border-top:2px solid var(--graphite)}
+.gout .row{--k:104px}
+.gout output{font-weight:600}
+.gres{margin-top:16px;padding:14px 16px;background:var(--galv);border-left:3px solid var(--sig);font:800 clamp(1.125rem,1rem + .5vw,1.375rem)/1.3 var(--disp);color:var(--graphite)}
+.gres.bad{background:var(--tint);border-left-color:var(--deep)}
+.gcalc .fine{margin-top:12px}
+@media (max-width:480px){ .gfr{grid-template-columns:minmax(0,1fr)} }
+
+/* resources: the two guides as two sheets, then the link lists */
+.gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:clamp(32px,4vw,56px)}
+.gcard{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:3px;color:inherit;text-decoration:none;transition:border-color .15s}
+.gcard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sig);opacity:0;transition:opacity .15s}
+.gcard:hover,.gcard:focus-visible{border-color:var(--graphite)}
+.gcard:hover::before,.gcard:focus-visible::before{opacity:1}
+.gcard svg{width:100%;height:auto;padding:14px clamp(16px,12%,96px) 0;background:var(--galv);border-bottom:1px solid var(--line)}
+.gcard h3{padding:22px clamp(18px,2.4vw,28px) 0;font:900 clamp(1.5rem,1.1rem + 1.2vw,2rem)/1.1 var(--disp);letter-spacing:-.015em}
+.gcard p{padding:10px clamp(18px,2.4vw,28px) 0;color:var(--ink)}
+.gcard .sp{margin:18px clamp(18px,2.4vw,28px) 0;border-top:1px solid var(--line)}
+.gcard .sp div{display:grid;grid-template-columns:7.2em minmax(0,1fr);column-gap:12px;padding:9px 0 8px;border-bottom:1px solid var(--line)}
+.gcard .sp dt{font:600 13px/1.55 var(--mono);letter-spacing:.06em;color:var(--deep)}
+.gcard .sp dd{font:400 14px/1.55 var(--mono);color:var(--ink)}
+.gcard .go{margin:auto clamp(18px,2.4vw,28px) 0;padding:20px 0 24px;font:800 17px/1.25 var(--disp);color:var(--graphite);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.gcard:hover .go{text-decoration-color:var(--sig)}
+
+/* link rows: the name, then a quiet line, a hairline between. Also on the home page. */
+.glinks{margin-top:16px;border-top:2px solid var(--graphite)}
+.glinks a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 20px;min-height:56px;padding:12px 4px 11px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background-color .15s}
+.glinks a::after{content:"";grid-column:2;grid-row:1/span 2;width:9px;height:9px;border-right:2.5px solid var(--graphite);border-top:2.5px solid var(--graphite);transform:rotate(45deg);margin-right:6px}
+.glinks a span{grid-column:1;font:800 1.125rem/1.3 var(--disp);color:var(--graphite)}
+.glinks a i{grid-column:1;font-style:normal;font-size:.9375rem;line-height:1.4;color:var(--steel)}
+.glinks a:hover{background:var(--galv)}
+.galv .glinks a:hover{background:#fff}
+.glists h3{font-weight:800;font-size:1.375rem}
+
+/* the row of onward links at the foot of a guide */
+.gnext{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:20px}
+.gnext .more{margin-left:0;margin-top:8px}
+
+@media (max-width:880px){
+  .two.gsplit,.two.glists{grid-template-columns:minmax(0,1fr)}
+  .gcom{grid-template-columns:minmax(0,1fr)}
+  .gcards{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .gpair{gap:10px}
+  .gex .row{--k:76px}
+}
+.note+.gtab,.two .note+.gtab{margin-top:28px}
+.two.glists{margin-top:clamp(32px,4vw,56px)}
+
+/* TRAILER PAGES, EQUIPMENT AND HEAVY HAUL: what the Blueprint merge added (2026-12-04). Loads after 30-equipment.css and only adds; it restyles nothing that file owns.
+   The example load (a kit drawing with numbered notes), the source table, the tiedown count, the 26,001 lb line and the heavy haul trailer setups.
+   Every number on a drawing is HTML laid over the SVG, so it is 13px at every width. */
+
+/* the page's own trailer in its which-trailer chart */
+.which a.own>b{color:var(--deep)}
+
+/* ---------- the example load: the drawing on a galvanized sheet, its numbered notes beside it ---------- */
+.exl{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start;margin-top:clamp(28px,4vw,48px)}
+@media (min-width:1000px){ .exl{grid-template-columns:minmax(0,7fr) minmax(0,5fr)} }
+.exf{margin:0;padding:clamp(18px,2.4vw,30px) clamp(12px,2.4vw,32px) 14px;background:var(--galv);border:1px solid var(--line);border-radius:3px}
+.band.galv .exf{background:#fff}
+.exf figcaption{margin-top:10px}
+.cm,.cal li::before{width:24px;height:24px;border:1.5px solid var(--graphite);border-radius:50%;background:#fff;font:600 13px/21px var(--mono);text-align:center;color:var(--graphite)}
+.cm{position:absolute;transform:translate(-50%,calc(-100% - 7px));pointer-events:none}
+.cm::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:7px;margin-left:-.75px;background:var(--graphite)}
+.cal{list-style:none;margin:0;padding:0;counter-reset:cal;border-top:2px solid var(--graphite)}
+.cal li{counter-increment:cal;position:relative;padding:15px 0 15px 40px;border-bottom:1px solid var(--line);font-size:17px;line-height:1.5;color:var(--text)}
+.cal li::before{content:counter(cal);position:absolute;left:0;top:15px}
+.cal b{font-weight:800;color:var(--graphite)}
+
+/* who ships on it: a row of links under the drawing */
+.ships{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 28px;margin-top:clamp(20px,3vw,32px)}
+.ships span{font:600 13px/1.3 var(--mono);letter-spacing:.06em;color:var(--steel)}
+.ships .more,.ships .more+.more{margin:0}
+@media (max-width:640px){ .ships span{flex-basis:100%} }
+
+/* ---------- the source table: item, figure, source ---------- */
+.srct{width:100%;margin-top:clamp(28px,4vw,48px);border-collapse:collapse;border-top:2px solid var(--graphite);text-align:left}
+.srct th,.srct td{padding:15px 24px 15px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:17px;line-height:1.5;font-weight:400;color:var(--text)}
+.srct thead th{padding:10px 24px 9px 0;font:600 13px/1.3 var(--mono);letter-spacing:.08em;color:var(--steel)}
+.srct tbody th{width:22%;font-weight:800;color:var(--graphite)}
+.srct td.s{width:34%;padding-right:0;font:400 15px/1.6 var(--mono);color:var(--ink)}
+.srct a{position:relative;color:var(--deep);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;white-space:nowrap}
+.srct a::before{content:"";position:absolute;inset:-14px -6px}
+.srct a:hover{color:var(--ink)}
+.srct+.fine.caveat{margin-top:clamp(22px,3vw,32px)}
+@media (max-width:760px){
+  .srct thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .srct,.srct tbody,.srct tr,.srct tbody th,.srct td{display:block;width:auto}
+  .srct tr{padding:15px 0 16px;border-bottom:1px solid var(--line)}
+  .srct tbody th,.srct td,.srct td.s{width:auto;padding:0;border:0}
+  .srct td{margin-top:4px}
+  .srct td.s{margin-top:10px;font-size:14px;line-height:1.9}
+}
+
+/* ---------- flatbed: tiedowns by the length of the piece. The bar is the piece, the orange marks are its tiedowns ---------- */
+.tdn{width:100%;max-width:900px;margin-top:clamp(28px,4vw,48px);border-collapse:collapse;border-top:2px solid var(--graphite);text-align:left}
+.tdn th,.tdn td{padding:14px 20px 14px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-size:17px;line-height:1.4;font-weight:400;color:var(--text)}
+.tdn thead th{padding:10px 20px 9px 0;font:600 13px/1.3 var(--mono);letter-spacing:.08em;color:var(--steel)}
+.tdn tbody th{width:46%;color:var(--ink)}
+.tdn td{padding-right:0;white-space:nowrap}
+.tdn td b{font:600 17px/1 var(--mono);color:var(--graphite)}
+.tb{display:inline-flex;justify-content:space-around;vertical-align:middle;width:calc(var(--l) * .72);min-width:30px;height:18px;margin:4px 14px 4px 0;border:1.5px solid var(--graphite);background:#fff}
+.tb i{width:2.5px;margin:-5px 0;background:var(--sig)}
+@media (max-width:520px){
+  .tdn th,.tdn td{font-size:16px;padding-right:12px}
+  .tdn tbody th{width:52%}
+  .tb{margin-right:10px}
+}
+
+/* ---------- hotshot: the 26,001 lb line. One bar: the empty rig, the freight, then the line ---------- */
+.cdl{max-width:900px;margin:clamp(48px,6vw,72px) 0 0}
+.cdlb{position:relative;display:grid;grid-template-columns:53fr 28fr 19fr;min-height:76px;border:1.5px solid var(--graphite);background:#fff;font:600 13px/1.35 var(--mono);color:var(--steel)}
+.cdlb span{display:flex;align-items:center;min-width:0;padding:8px 10px}
+.cdlb .f{border-left:1.5px solid var(--graphite);background:var(--tint);color:var(--ink)}
+.cdlb .o{border-left:3px solid var(--sig);background:repeating-linear-gradient(135deg,transparent 0 7px,var(--line) 7px 8px)}
+.cdlb b{position:absolute;left:81%;bottom:100%;transform:translateX(-50%);padding-bottom:8px;font:600 14px/1 var(--mono);color:var(--deep);white-space:nowrap}
+.cdl+.pts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
+@media (max-width:640px){
+  .cdlb span{padding:8px 6px}
+  .cdl+.pts{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- heavy haul: the four trailer setups, at one scale, each with its name and a line ---------- */
+.setups{list-style:none;margin:clamp(28px,4vw,48px) 0 0;padding:0;border-top:2px solid var(--graphite)}
+.setups li{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:22px 0 24px;border-bottom:1px solid var(--line)}
+.setups .sd svg{display:block;width:100%;height:auto}
+.setups svg [fill="#FFFFFF"]{fill:var(--galv)}
+.setups h3{margin:0 0 6px;font-size:1.3125rem;font-weight:800;line-height:1.25}
+.setups p{max-width:var(--measure)}
+@media (min-width:880px){
+  .setups li{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);align-items:center}
+}
+/* the four limits: two of the big figures are words, so they set a step smaller and may wrap */
+.lim dd b{text-wrap:balance}
+/* a link at the foot of a band whose header is the two-column grid: keep it as wide as its words */
+.band>.pad>.in>.more{justify-self:start}
+/* two links at the foot of a band */
+.mores{display:flex;flex-wrap:wrap;gap:0 28px}
+.mores .more,.mores .more+.more{margin-left:0;margin-right:0}

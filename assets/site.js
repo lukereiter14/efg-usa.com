@@ -32,8 +32,21 @@ document.addEventListener('click', function (e) {
 (function () {
   var cards = [].slice.call(document.querySelectorAll('.msg'));
   if (!cards.length) return;
-  var FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['trailer', 'Trailer'], ['pickup', 'Pickup'], ['delivery', 'Delivery'], ['commodity', 'What is it'], ['size', 'Size and weight'], ['when', 'When it needs to move']];
-  function val(f, n) { var el = f.elements[n]; return el ? String(el.value || '').replace(/^\s+|\s+$/g, '') : ''; }
+  // every field the form can send, in the order the email lists them (the message box, "description", goes last under its own heading)
+  var FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['reply_by', 'Best way to reach'], ['pickup_city', 'Pickup'], ['pickup_date', 'Ready to load'],
+    ['delivery_city', 'Delivery'], ['delivery_date', 'Needs to deliver by'], ['delivery_flexible', 'Delivery date is flexible'], ['dock_hours', 'Dock hours or appointments'], ['commodity', 'What is it'],
+    ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'], ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'],
+    ['load_method', 'How it loads'], ['frequency', 'How often it ships'], ['target', 'Target rate']];
+  var TRAP = 'botcheck';   // the hidden trap field (the form service's own name for it); it never leaves the page
+  function trim(x) { return String(x || '').replace(/^\s+|\s+$/g, ''); }
+  // one field's value as text. A tick box counts only when ticked; several boxes with one name come back as "a, b"
+  function val(f, n) {
+    var el = f.elements[n];
+    if (!el) return '';
+    var list = el.tagName ? [el] : [].slice.call(el);
+    if (list[0] && list[0].type === 'checkbox') return list.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', ');
+    return trim(el.value);
+  }
   function wrap(f, n) { return f.querySelector('[data-f="' + n + '"]'); }
   function mark(f, n, msg) {
     var w = wrap(f, n), el = f.elements[n], e = w && w.querySelector('.err');
@@ -63,13 +76,21 @@ document.addEventListener('click', function (e) {
   function compose(f) {
     var L = [];
     FIELDS.forEach(function (p) { var x = val(f, p[0]); if (x) L.push(p[1] + ': ' + x); });
-    var m = val(f, 'message');
+    var m = val(f, 'description');
     return L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
   }
   function subjectOf(f) { var c = val(f, 'company'); return 'Website RFQ: ' + val(f, 'name') + (c ? ' at ' + c : ''); }
   function mailUrl(to, subject, body) {
     return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body).replace(/%0A/g, '%0D%0A');
   }
+  // "40", "40.5", "40 ft", "40' 6\"", "40 ft 6 in" and "102 in" all read as feet; anything else reads as nothing
+  function feet(x) {
+    var m = /^(\d+(?:\.\d+)?)\s*(?:'|ft\.?|feet|foot)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|''|in\.?|inch|inches)?)?$/i.exec(x), i = /^(\d+(?:\.\d+)?)\s*(?:"|''|in\.?|inch|inches)$/i.exec(x);
+    var v = i ? parseFloat(i[1]) / 12 : m ? parseFloat(m[1]) + (m[2] ? parseFloat(m[2]) / 12 : 0) : 0;
+    return v > 0 && v < 1000 ? v : 0;
+  }
+  function say(v) { var ft = Math.floor(v + 1e-9), inch = Math.round((v - ft) * 12); if (inch === 12) { ft++; inch = 0; } return ft + ' ft' + (inch ? ' ' + inch + ' in' : ''); }
+  function set(el, a) { for (var k in a) el.setAttribute(k, a[k]); }
   function openMail(url) {
     var a = document.createElement('a');
     a.href = url;
@@ -78,6 +99,38 @@ document.addEventListener('click', function (e) {
   cards.forEach(function (card) {
     var f = card.querySelector('form'), done = card.querySelector('.done'), head = card.querySelector('.mhead'), fail = card.querySelector('.fail'), btn = f.querySelector('button[type=submit]');
     var mode = card.getAttribute('data-mode'), label = btn.textContent;
+    // The piece on the deck (the load details): two plain drawings, from the side and from above, at 10 units to the foot on a 53 ft by 8 ft 6 in deck.
+    // The words under the drawing are page text, never text inside the drawing, so they stay readable on a phone. Nothing here can stop a send: a size it cannot read is left undrawn.
+    var fig = card.querySelector('[data-ldraw]');
+    function draw() {
+      if (!fig) return;
+      var L = feet(val(f, 'length_ft')), W = feet(val(f, 'width_ft')), H = feet(val(f, 'height_ft')), lb = parseFloat(val(f, 'weight_lb').replace(/[^0-9.]/g, ''));
+      var side = fig.querySelector('.ld-side'), sp = side.querySelector('.pc'), pp = fig.querySelector('.ld-plan .pc'), t = fig.querySelector('.ldt'), fl = fig.querySelector('.ldf');
+      var l = L ? Math.min(L, 54.4) * 10 : 0, top = H ? 110 - Math.min(H, 20) * 10 : 110, w = W ? Math.min(W, 10.3) * 10 : 0;
+      set(sp, { x: 15, y: top, width: l && H ? l : 0, height: l && H ? 110 - top : 0 });
+      set(pp, { x: 15, y: 52.5 - w / 2, width: l && W ? l : 0, height: l && W ? w : 0 });
+      var minY = Math.min(40, top - 8);
+      side.setAttribute('viewBox', '0 ' + minY + ' 560 ' + (170 - minY));
+      sp.classList.toggle('over', L > 53); pp.classList.toggle('over', L > 53 || W > 8.5);
+      var parts = [];
+      if (L) parts.push(say(L) + ' long');
+      if (W) parts.push(say(W) + ' wide');
+      if (H) parts.push(say(H) + ' tall');
+      t.textContent = parts.length ? 'Your piece: ' + parts.join(', ') + '.' : t.getAttribute('data-empty');
+      var flags = [];
+      if (L > 53) flags.push('Longer than a 53 ft deck. We work out the trailer.');
+      if (W > 8.5) flags.push('Wider than 8 ft 6 in, the legal width. That means permits, and we work out what it takes.');
+      if (lb > 48000) flags.push('Past about 48,000 lb, more than a flatbed typically carries.');
+      // height: each state sets its own limit for the whole load and the figure is never printed here, so the note is in words. About 11 ft 6 in is the tallest freight the well of an RGN carries (the Equipment page's typical figure).
+      if (H > 11.5) flags.push('Taller than about 11 ft 6 in, more than fits under the state height limit on the lowest standard trailer. That means a permit and a checked route, and we work out what it takes.');
+      // the flags are a live region (role=status in _form.html): they are rewritten only when they change, so a screen reader hears each new one once
+      var key = flags.join('|');
+      if (fl.getAttribute('data-k') !== key) {
+        fl.setAttribute('data-k', key); fl.textContent = '';
+        flags.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; fl.appendChild(s); });
+      }
+    }
+    if (fig) ['length_ft', 'width_ft', 'height_ft', 'weight_lb'].forEach(function (n) { if (f.elements[n]) f.elements[n].addEventListener('input', draw); });
     function finish() {
       f.hidden = true; if (head) head.hidden = true; done.hidden = false;
       done.focus({ preventScroll: true }); card.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -89,7 +142,7 @@ document.addEventListener('click', function (e) {
       fail.hidden = true;
       var bad = check(f);
       if (bad) { f.elements[bad].focus(); return; }
-      if (val(f, 'contact_ref')) { finish(); return; }          // a robot filled the hidden field: look like it worked, send nothing
+      if (val(f, TRAP)) { finish(); return; }          // a robot filled the hidden field: look like it worked, send nothing
       var subject = subjectOf(f), text = compose(f), to = card.getAttribute('data-to');
       if (mode === 'mailto') {
         card.querySelector('.cpy').textContent = 'To: ' + to + '\nSubject: ' + subject + '\n\n' + text;
@@ -101,9 +154,13 @@ document.addEventListener('click', function (e) {
         var w3f = card.getAttribute('data-service') === 'web3forms', fd;
         if (w3f) {                                              // only what was typed goes out, with Web3Forms' own subject field; the hidden trap field stays home
           fd = new FormData();
+          var seen = {};
           [].forEach.call(f.elements, function (el) {
-            var n = el.name, v = el.type === 'submit' ? '' : String(el.value || '').replace(/^\s+|\s+$/g, '');
-            if (n && n !== 'contact_ref' && v) fd.append(n, v);
+            var n = el.name;
+            if (!n || n === TRAP || el.type === 'submit' || seen[n]) return;
+            seen[n] = 1;
+            var v = val(f, n);
+            if (v) fd.append(n, v);
           });
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
@@ -128,7 +185,7 @@ document.addEventListener('click', function (e) {
       }
     });
     done.querySelector('.again').addEventListener('click', function () {
-      f.reset(); ['name', 'phone', 'email'].forEach(function (n) { mark(f, n, ''); });
+      f.reset(); ['name', 'phone', 'email'].forEach(function (n) { mark(f, n, ''); }); draw();
       var p = f.querySelector('.pair'); if (p) p.classList.remove('bad');
       fail.hidden = true; done.hidden = true; f.hidden = false; if (head) head.hidden = false;
       f.elements.name.focus();
