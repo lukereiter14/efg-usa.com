@@ -234,7 +234,7 @@
     if (top < 0 || top > window.innerHeight * .6) { try { dash.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { /* old browser */ } }
     if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } say(h.textContent); }
   }
-  function row(k, v) { return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
+  function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
   function window_(p) { return fdate(p.date) + ', ' + ftime(p.from) + ' to ' + ftime(p.to); }
   function mailAbout(l) {
     var subj = 'Portal demo: question about load ' + l.id;
@@ -305,8 +305,8 @@
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
         '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l.status) + '</div>' +
         '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
-        row('EQUIP', esc(l.equipment)) + row('FROM', esc(city(l.origin))) + row('TO', esc(city(l.dest))) + row('PICKUP', esc(window_(l.pickup))) + row('DELIVERY', esc(window_(l.delivery))) +
-        row('PO', esc(l.po)) + row('FREIGHT', esc(l.commodity) + ', ' + l.pieces + (l.pieces === 1 ? ' piece' : ' pieces')) + row('WEIGHT', fnum(l.weightLb) + ' lb') + row('SIZE', esc(l.dims)) +
+        row('EQUIP', esc(l.equipment)) + row('FROM', esc(city(l.origin))) + row('TO', esc(city(l.dest))) + row('PICKUP', esc(window_(l.pickup))) + row('DELIVERY', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
+        row('PO', esc(l.po)) + row('FREIGHT', l.commodity ? esc(l.commodity) + ', ' + l.pieces + (l.pieces === 1 ? ' piece' : ' pieces') : '') + row('WEIGHT', l.weightLb ? fnum(l.weightLb) + ' lb' : '') + row('SIZE', esc(l.dims)) +
         row('RATE', l.quote ? 'See the SAMPLE card' : 'Rate in writing from EFG') + '</div>' + quote + '</section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' + timeline(l) + '</section></div>' +
         '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + docRows(docs, l) + '</section>' +
@@ -319,7 +319,7 @@
   function viewDocs() {
     Promise.all([Data.getLoads(), Data.getDocuments()]).then(function (r) {
       var loads = r[0], docs = r[1];
-      var h = '<div class="pt-card pt-wide"><div class="label">Documents</div><h2 data-focus tabindex="-1">Your paperwork</h2><p class="pt-lede">Every document, by load. These are samples made in your browser, not real documents.</p>';
+      var h = '<div class="pt-card pt-wide"><div class="label">Documents</div><h2 data-focus tabindex="-1">Your paperwork</h2><p class="pt-lede">Every document, by load.' + (PORTAL_CONFIG.mode === 'demo' ? ' These are samples made in your browser, not real documents.' : '') + '</p>';
       loads.forEach(function (l) {
         var mine = docs.filter(function (d) { return d.loadId === l.id; });
         h += '<section class="pt-sec"><div class="pt-dh"><h3><a href="#/load/' + esc(l.id) + '"><span class="pt-lid">' + esc(l.id) + '</span> ' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</a></h3>' + chip(l.status) + '</div>' + docRows(mine, l) + '</section>';
