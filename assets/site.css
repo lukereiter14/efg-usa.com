@@ -1910,3 +1910,9 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 .pt-load:hover{border-top-color:var(--line);border-color:var(--sig)}
 .pt-cols>section,.pt-sec{border-top:1px solid var(--line)}
 .pt-card{border-radius:8px}
+
+/* heavy haul project band + live portal */
+#heavy-project.band{padding-block:clamp(40px,5vw,72px)}
+#heavy-project h2.big{max-width:22ch;font-size:clamp(1.75rem,1.1rem + 1.7vw,2.5rem);line-height:1.1}
+#heavy-project .lead{max-width:62ch;margin-top:14px;font-size:1.125rem;line-height:1.55}
+#heavy-project .pact{margin-top:22px}

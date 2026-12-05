@@ -24,14 +24,14 @@
 
   /* ------------------------------------------------------------------ 1. CONFIG */
   var PORTAL_CONFIG = {
-    mode: 'demo',          // 'demo' (sample data, demo sign-in) | 'supabase' (real sign-in and real data; needs the settings below and the backend described in PORTAL-PLAN.md)
-    demo: true,            // true: the "Demo data. No real loads yet." banner shows (page attribute data-mode="demo"). Set false only when real loads are on the page.
-    quotePosts: false,     // false: in demo the quote form shows its success state and sends NOTHING. true: it posts through the site's own form service (same as the Send a load form)
+    mode: 'supabase',          // 'demo' (sample data, demo sign-in) | 'supabase' (real sign-in and real data; needs the settings below and the backend described in PORTAL-PLAN.md)
+    demo: false,            // true: the "Demo data. No real loads yet." banner shows (page attribute data-mode="demo"). Set false only when real loads are on the page.
+    quotePosts: true,     // false: in demo the quote form shows its success state and sends NOTHING. true: it posts through the site's own form service (same as the Send a load form)
     supabase: {            // used only when mode === 'supabase'
-      url: '',             // https://<project>.supabase.co
-      anonKey: '',         // the public "anon" key (safe in a page ONLY because row-level security guards every table)
+      url: 'https://nqavmzupxmjkdayovsbx.supabase.co',             // https://<project>.supabase.co
+      anonKey: 'sb_publishable_JTPf2_0_QnIdQ6_eyvkgdw_3elcRO5J',         // the public "anon" key (safe in a page ONLY because row-level security guards every table)
       lib: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',   // loaded on demand, never in the demo build
-      redirect: ''         // where the emailed link returns to; empty = this page
+      redirect: 'https://efg-usa.com/portal'         // where the emailed link returns to; empty = this page
     }
   };
   root.setAttribute('data-mode', PORTAL_CONFIG.demo ? 'demo' : 'live');
@@ -100,11 +100,21 @@
       client: get,
       signIn: function (email) {
         return get().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
-          .then(function (r) { if (r.error) throw r.error; return { sent: true, demo: false }; });
+          .then(function (r) {
+            // An address that is not invited gets the same "check your email" screen, so nobody can probe who is a customer.
+            if (r.error && !/signups? not allowed|not found|invalid login/i.test(r.error.message || '')) throw r.error;
+            return { sent: true, demo: false };
+          });
       },
       session: function () {
         return get().then(function (c) { return c.auth.getSession(); })
-          .then(function (r) { var u = r.data && r.data.session && r.data.session.user; return u ? { email: u.email, account: (u.user_metadata && u.user_metadata.account) || u.email, demo: false } : null; });
+          .then(function (r) {
+            var u = r.data && r.data.session && r.data.session.user; if (!u) return null;
+            return get().then(function (c) { return c.from('companies').select('name').limit(1); }).then(function (q) {
+              var n = q && q.data && q.data[0] && q.data[0].name;
+              return { email: u.email, account: n || u.email, demo: false };
+            }).catch(function () { return { email: u.email, account: u.email, demo: false }; });
+          });
       },
       signOut: function () { return get().then(function (c) { return c.auth.signOut(); }); }
     };
@@ -171,11 +181,16 @@
   function supabaseData(auth) {
     return {
       getLoads: function () { return auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }).then(function (r) { if (r.error) throw r.error; return r.data.map(rowToLoad); }); },
-      getLoad: function (id) { return auth.client().then(function (c) { return c.from('loads').select('*').eq('id', id).maybeSingle(); }).then(function (r) { if (r.error) throw r.error; return r.data ? rowToLoad(r.data) : null; }); },
-      getDocuments: function (id) { return auth.client().then(function (c) { var q = c.from('documents').select('*'); return id ? q.eq('load_id', id) : q; }).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+      getLoad: function (id) { return auth.client().then(function (c) { return c.from('loads').select('*').eq('ref', id).maybeSingle(); }).then(function (r) { if (r.error) throw r.error; return r.data ? rowToLoad(r.data) : null; }); },
+      getDocuments: function () { return settle([]); }   // paperwork needs private file storage, not built yet: an honest empty list, never a sample file
     };
   }
-  function rowToLoad(r) { return r; }   // TODO when the table exists: rename columns into the DEMO_DATA shape
+  function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
+  function rowToLoad(r) {       // table row (loads) -> the shape the screens use
+    var ev = {}; ev[r.status || 'quote'] = String(r.created_at || '').slice(0, 16).replace('T', ' ');
+    return { id: r.ref || r.id, uid: r.id, status: r.status || 'quote', equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
+      origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: ev };
+  }
   var Data = PORTAL_CONFIG.mode === 'supabase' ? supabaseData(Auth) : demoData;
 
   /* ------------------------------------------------------------------ sample documents: tiny PDFs made in the browser (nothing is fetched) */
@@ -251,7 +266,7 @@
       $('#pt-list').innerHTML = list.length ? list.map(function (l) {
         return '<li><a class="pt-load" href="#/load/' + esc(l.id) + '"><span class="pt-lid">' + esc(l.id) + '</span>' + chip(l.status) +
           '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span>' +
-          '<span class="pt-meta">' + esc(l.equipment) + ' &middot; ' + fnum(l.weightLb) + ' lb &middot; Pickup ' + esc(fdate(l.pickup.date)) + '</span></a></li>';
+          '<span class="pt-meta">' + esc(l.equipment) + (l.weightLb ? ' &middot; ' + fnum(l.weightLb) + ' lb' : '') + ' &middot; Pickup ' + esc(fdate(l.pickup.date)) + '</span></a></li>';
       }).join('') : '<li class="pt-empty">No loads match. Clear the search or pick All.</li>';
     }
   }
