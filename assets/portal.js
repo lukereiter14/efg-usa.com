@@ -103,7 +103,8 @@
         return get().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
           .then(function (r) {
             // An address that is not invited gets the same "check your email" screen, so nobody can probe who is a customer.
-            if (r.error && !/signups? not allowed|not found|invalid login/i.test(r.error.message || '')) throw r.error;
+            if (r.error && /signups? not allowed|not found|invalid login/i.test(r.error.message || '')) return { sent: false, unknown: true, demo: false };
+            if (r.error) throw r.error;
             return { sent: true, demo: false };
           });
       },
@@ -461,6 +462,12 @@
     semail.removeAttribute('aria-invalid');
     var b = $('button[type=submit]', sf); b.disabled = true;
     Auth.signIn(v).then(function (r) {
+      if (r.unknown) {
+        b.disabled = false;
+        var ph = ($('#portal') && $('#portal').getAttribute('data-phone')) || '';
+        serr.textContent = 'We do not have this email set up yet. Call or text us' + (ph ? ' at ' + ph : '') + ' and we will get you started.';
+        serr.hidden = false; semail.setAttribute('aria-invalid', 'true'); semail.parentNode.classList.add('bad'); return;
+      }
       b.disabled = false; sf.hidden = true; $('#pt-sent-to').textContent = v;
       var s = $('#pt-sent'); s.hidden = false; $('.pt-demonote', s).hidden = !r.demo; s.focus({ preventScroll: true });
     }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or call us.'; serr.hidden = false; });
