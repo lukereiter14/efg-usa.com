@@ -100,7 +100,7 @@
     return {
       client: get,
       signIn: function (email) {
-        return get().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
+        return get().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
           .then(function (r) {
             // An address that is not invited gets the same "check your email" screen, so nobody can probe who is a customer.
             if (r.error && /signups? not allowed|not found|invalid login/i.test(r.error.message || '')) return { sent: false, unknown: true, demo: false };

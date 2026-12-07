@@ -81,23 +81,23 @@
       <div class="pt-card">
         <div class="label">Welcome</div>
         <h2>Welcome to your EFG account.</h2>
-        <p class="pt-lede">There is no password to remember. Enter your email, and we send you a 6-digit code. Type it here and you are in.</p>
+        <p class="pt-lede">There is no password to remember. Enter your email and we email you a sign-in link. Open it and you are in. New here? The same steps set up your account.</p>
         <form class="msgf" id="pt-signin-form" novalidate>
           <div class="fld" data-f="email">
             <label for="pt-email">Email</label>
             <input id="pt-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" required aria-describedby="pt-email-e">
             <p class="err" id="pt-email-e" hidden></p>
           </div>
-          <div class="fact"><button class="btn send" type="submit">Email me my code</button></div>
+          <div class="fact"><button class="btn send" type="submit">Email me my sign-in link</button></div>
         </form>
         <div class="pt-sent" id="pt-sent" tabindex="-1" hidden>
           <span class="pin" aria-hidden="true"></span>
           <h3>Check your email</h3>
-          <p>We sent a 6-digit code to <b class="pt-to" id="pt-sent-to"></b>. Type it below. Prefer the link? Open it in that email and you are signed in.</p>
-          <form class="msgf" id="pt-code-form" novalidate>
+          <p>We sent a sign-in link to <b class="pt-to" id="pt-sent-to"></b>. Open it on this device and you are signed in.</p>
+          <form class="msgf" id="pt-code-form" novalidate hidden>
             <div class="fld" data-f="code">
               <label for="pt-code">Your 6-digit code</label>
-              <input id="pt-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required aria-describedby="pt-code-e">
+              <input id="pt-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-describedby="pt-code-e">
               <p class="err" id="pt-code-e" hidden></p>
             </div>
             <div class="fact"><button class="btn send" type="submit">Sign in</button></div>
