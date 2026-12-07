@@ -69,6 +69,7 @@
     <p class="sub">Where each load is, your paperwork, a freight quote request, and how you ship, saved once. Sign in with the email we have on file for you.</p>
   </div></div>
 </section>
+
 <nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Customer log in</li></ol></div></div></nav>
 
 <section class="band galv tight pt-band" id="portal" data-mode="live" data-email="luke.reiter@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
@@ -78,38 +79,45 @@
     <!-- sign in: email only, a link instead of a password -->
     <div class="pt-sign" id="pt-signin" hidden>
       <div class="pt-card">
-        <div class="label">Sign in</div>
-        <h2>Sign in with your email.</h2>
-        <p class="pt-lede">No password. We email you a link, and the link signs you in.</p>
+        <div class="label">Welcome</div>
+        <h2>Welcome to your EFG account.</h2>
+        <p class="pt-lede">There is no password to remember. Enter your email, and we send you a 6-digit code. Type it here and you are in.</p>
         <form class="msgf" id="pt-signin-form" novalidate>
           <div class="fld" data-f="email">
             <label for="pt-email">Email</label>
             <input id="pt-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" required aria-describedby="pt-email-e">
             <p class="err" id="pt-email-e" hidden></p>
           </div>
-          <div class="fact"><button class="btn send" type="submit">Send the sign-in link</button></div>
+          <div class="fact"><button class="btn send" type="submit">Email me my code</button></div>
         </form>
         <div class="pt-sent" id="pt-sent" tabindex="-1" hidden>
           <span class="pin" aria-hidden="true"></span>
-          <h3>We emailed you a sign-in link</h3>
-          <p>Open the link in the email sent to <b class="pt-to" id="pt-sent-to"></b>. It signs you in on this device.</p>
+          <h3>Check your email</h3>
+          <p>We sent a 6-digit code to <b class="pt-to" id="pt-sent-to"></b>. Type it below. Prefer the link? Open it in that email and you are signed in.</p>
+          <form class="msgf" id="pt-code-form" novalidate>
+            <div class="fld" data-f="code">
+              <label for="pt-code">Your 6-digit code</label>
+              <input id="pt-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required aria-describedby="pt-code-e">
+              <p class="err" id="pt-code-e" hidden></p>
+            </div>
+            <div class="fact"><button class="btn send" type="submit">Sign in</button></div>
+          </form>
           <div class="pt-demonote">
             <p class="pt-tag">Demo</p>
             <p>No email was sent, because this is the demo. Use the button to sign in to the sample account.</p>
             <button class="btn" id="pt-demo-open" type="button">Open the demo link</button>
           </div>
-          <button class="btn line" id="pt-sent-back" type="button">Use a different email</button>
+          <p class="fine">No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
         </div>
       </div>
       <div class="pt-side">
-        <div class="label">What you will find</div>
+        <div class="label">Once you are in</div>
         <ul class="hexl">
-          <li>Your loads and where each one is</li>
-          <li>The paperwork for every load</li>
+          <li>Your loads, in one place</li>
           <li>A freight quote request, started from what we already know</li>
           <li>How you ship, saved once: dock hours, tarps and straps, appointments, PO format</li>
         </ul>
-        <p class="fine">Not a customer yet? <a href="send-a-load.html">Send us a load</a> or call <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span>.</p>
+        <p class="fine">Questions, or not set up yet? Call or text us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> and we will get you started. Not a customer yet? <a href="send-a-load.html">Send us a load</a>.</p>
       </div>
     </div>
 
@@ -289,7 +297,6 @@
     <p class="fine pt-demo-fine">Saved in this browser only. Nothing is sent to EFG.</p>
   </div>
 </template>
-
 </main>
 <footer class="ft">
   <div class="pad"><div class="in">

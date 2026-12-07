@@ -69,6 +69,7 @@
     var pending = '';
     return {
       signIn: function (email) { pending = email; return settle({ sent: true, demo: true }); },
+      verifyCode: function (email, code) { return Promise.reject(new Error('demo')); },
       openDemoLink: function () { mem = { email: pending || 'demo@example.com', account: 'Sample Shipper Co', demo: true }; storeWrite(mem); return settle(mem); },
       session: function () { return settle(mem || storeRead()); },
       signOut: function () { mem = null; pending = ''; storeWrite(null); return settle(); }
@@ -88,7 +89,7 @@
         if (!cfg.url || !cfg.anonKey) { bad(new Error('Supabase is not configured')); return; }
         var s = document.createElement('script'); s.src = cfg.lib; s.async = true;
         s.onload = function () {
-          client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage } });
+          client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
           ok(client);
         };
         s.onerror = function () { bad(new Error('Could not load the sign-in library')); };
@@ -105,6 +106,10 @@
             if (r.error && !/signups? not allowed|not found|invalid login/i.test(r.error.message || '')) throw r.error;
             return { sent: true, demo: false };
           });
+      },
+      verifyCode: function (email, code) {
+        return get().then(function (c) { return c.auth.verifyOtp({ email: email, token: code, type: 'email' }); })
+          .then(function (r) { if (r.error) throw r.error; return true; });
       },
       session: function () {
         return get().then(function (c) { return c.auth.getSession(); })
@@ -461,6 +466,16 @@
     }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or call us.'; serr.hidden = false; });
   });
   semail.addEventListener('input', function () { serr.hidden = true; semail.removeAttribute('aria-invalid'); semail.parentNode.classList.remove('bad'); });
+  var cf = $('#pt-code-form'), ccode = $('#pt-code'), cerr = $('#pt-code-e'), lastEmail = '';
+  cf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = trim(ccode.value).replace(/\s+/g, ''), email = trim($('#pt-sent-to').textContent);
+    if (!/^\d{6}$/.test(c)) { cerr.textContent = 'The code is 6 numbers. Check your email.'; cerr.hidden = false; ccode.focus(); return; }
+    var b = $('button[type=submit]', cf); b.disabled = true;
+    Auth.verifyCode(email, c).then(function () { return Auth.session(); }).then(function (s) { b.disabled = false; if (s) showDash(s); else { cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; } })
+      .catch(function () { b.disabled = false; cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; });
+  });
+  ccode.addEventListener('input', function () { cerr.hidden = true; });
   $('#pt-demo-open').addEventListener('click', function () { Auth.openDemoLink().then(showDash); });
   $('#pt-sent-back').addEventListener('click', function () { $('#pt-sent').hidden = true; sf.hidden = false; semail.focus(); });
   $('#pt-out').addEventListener('click', function () { Auth.signOut().then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
