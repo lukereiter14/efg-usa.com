@@ -1919,3 +1919,5 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 #heavy-project h2.big{max-width:22ch;font-size:clamp(1.75rem,1.1rem + 1.7vw,2.5rem);line-height:1.1}
 #heavy-project .lead{max-width:62ch;margin-top:14px;font-size:1.125rem;line-height:1.55}
 #heavy-project .pact{margin-top:22px}
+
+.pg-who-luke .lkph{display:block;width:160px;height:160px;border-radius:50%;object-fit:cover;object-position:center 20%;margin:12px 0 16px}
