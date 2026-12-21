@@ -122,6 +122,25 @@
             }).catch(function () { return { email: u.email, account: u.email, demo: false }; });
           });
       },
+      signInPw: function (email, pw) {
+        return get().then(function (c) { return c.auth.signInWithPassword({ email: email, password: pw }); })
+          .then(function (r) { if (r.error) throw r.error; return true; });
+      },
+      signUpPw: function (email, pw) {
+        return get().then(function (c) { return c.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
+          .then(function (r) { if (r.error) throw r.error; return { confirm: !(r.data && r.data.session) }; });
+      },
+      resetPw: function (email) {
+        return get().then(function (c) { return c.auth.resetPasswordForEmail(email, { redirectTo: cfg.redirect || (location.origin + location.pathname) }); })
+          .then(function (r) { if (r.error) throw r.error; return true; });
+      },
+      setPw: function (pw) {
+        return get().then(function (c) { return c.auth.updateUser({ password: pw }); })
+          .then(function (r) { if (r.error) throw r.error; return true; });
+      },
+      onRecovery: function (fn) {
+        get().then(function (c) { c.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') fn(); }); });
+      },
       signOut: function () { return get().then(function (c) { return c.auth.signOut(); }); }
     };
   }
@@ -449,11 +468,55 @@
   }
   function showSign() {
     state.session = null; dash.hidden = true; sign.hidden = false; view.innerHTML = '';
-    $('#pt-signin-form').hidden = false; $('#pt-sent').hidden = true;
+    if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
+    $('#pt-sent').hidden = true;
   }
   function emailError(v) { return !v ? 'Add your email.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check that email. It should look like name@company.com.'); }
 
   var sf = $('#pt-signin-form'), semail = $('#pt-email'), serr = $('#pt-email-e');
+
+  /* Email and password sign-in (primary). The emailed link below stays as the backup. */
+  var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwok = $('#pt-pw-ok'), pwgo = $('#pt-pw-go'), pwmode = $('#pt-pw-mode'), creating = false;
+  var npf = $('#pt-newpw-form'), npw = $('#pt-newpw'), nperr = $('#pt-newpw-e');
+  function pwMsg(t, good) { pwerr.hidden = !!good || !t; pwok.hidden = !good || !t; (good ? pwok : pwerr).textContent = t || ''; }
+  function setCreating(on) {
+    creating = on; pwgo.textContent = on ? 'Create my account' : 'Sign in'; pwmode.textContent = on ? 'Already have an account? Sign in' : 'New here? Create an account';
+    pwp.setAttribute('autocomplete', on ? 'new-password' : 'current-password'); pwMsg('');
+  }
+  if (Auth.signInPw) {
+    pwmode.addEventListener('click', function () { setCreating(!creating); });
+    pwf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = trim(pwe.value), msg = emailError(v), p = pwp.value;
+      if (msg) { pwMsg(msg); pwe.focus(); return; }
+      if (!p) { pwMsg('Enter your password.'); pwp.focus(); return; }
+      if (creating && p.length < 8) { pwMsg('Use 8 or more characters for the password.'); pwp.focus(); return; }
+      pwgo.disabled = true; pwMsg('');
+      if (creating) {
+        Auth.signUpPw(v, p).then(function (r) {
+          pwgo.disabled = false;
+          if (r.confirm) { pwMsg('Check your email at ' + v + ' and open the link to confirm your account. Then come back and sign in.', true); setCreating(false); pwMsg('Check your email at ' + v + ' and open the link to confirm your account. Then come back and sign in.', true); }
+          else Auth.session().then(function (s) { if (s) showDash(s); });
+        }).catch(function (er) { pwgo.disabled = false; pwMsg(/already|registered/i.test((er && er.message) || '') ? 'That email already has an account. Sign in, or use Forgot password.' : 'That did not work. Try again, or call us.'); });
+      } else {
+        Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
+          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : 'That email or password did not match. Try again, or use Forgot password.'); });
+      }
+    });
+    $('#pt-pw-forgot').addEventListener('click', function () {
+      var v = trim(pwe.value), msg = emailError(v);
+      if (msg) { pwMsg('Enter your email above, then tap Forgot password.'); pwe.focus(); return; }
+      Auth.resetPw(v).then(function () { pwMsg('If ' + v + ' has an account, we sent a link to choose a new password.', true); }).catch(function () { pwMsg('That did not send. Try again, or call us.'); });
+    });
+    $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; semail.value = pwe.value; semail.focus(); });
+    Auth.onRecovery(function () { sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; npf.hidden = false; npw.focus(); });
+    npf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
+      Auth.setPw(npw.value).then(function () { return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
+        .catch(function () { nperr.textContent = 'That did not save. Try the reset link again, or call us.'; nperr.hidden = false; });
+    });
+  } else { pwf.hidden = true; sf.hidden = false; }
   sf.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = trim(semail.value), msg = emailError(v);

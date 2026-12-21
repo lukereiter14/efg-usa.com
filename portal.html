@@ -76,13 +76,36 @@
     <div class="pad"><div class="in pt-in">
     <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>.</p></noscript>
 
-    <!-- sign in: email only, a link instead of a password -->
+    <!-- sign in: email and password, with an emailed link as the backup -->
     <div class="pt-sign" id="pt-signin" hidden>
       <div class="pt-card">
         <div class="label">Welcome</div>
         <h2>Welcome to your EFG account.</h2>
-        <p class="pt-lede">There is no password to remember. Enter your email and we email you a sign-in link. Open it and you are in. New here? The same steps set up your account.</p>
-        <form class="msgf" id="pt-signin-form" novalidate>
+        <p class="pt-lede" id="pt-lede">Sign in with your email and password. New here? Create an account and we email you a link to confirm it.</p>
+        <form class="msgf" id="pt-pw-form" novalidate>
+          <div class="fld" data-f="email">
+            <label for="pt-pw-email">Email</label>
+            <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required>
+          </div>
+          <div class="fld" data-f="password">
+            <label for="pt-pw">Password</label>
+            <input id="pt-pw" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required>
+          </div>
+          <p class="err" id="pt-pw-e" role="alert" hidden></p>
+          <p class="fine" id="pt-pw-ok" role="status" hidden></p>
+          <div class="fact"><button class="btn send" id="pt-pw-go" type="submit">Sign in</button></div>
+          <p class="fine"><button class="pt-linkbtn" id="pt-pw-mode" type="button">New here? Create an account</button> &middot; <button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot password?</button> &middot; <button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
+        </form>
+        <form class="msgf" id="pt-newpw-form" novalidate hidden>
+          <h3>Choose a new password</h3>
+          <div class="fld" data-f="password">
+            <label for="pt-newpw">New password (8 or more characters)</label>
+            <input id="pt-newpw" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          </div>
+          <p class="err" id="pt-newpw-e" role="alert" hidden></p>
+          <div class="fact"><button class="btn send" type="submit">Save password and sign in</button></div>
+        </form>
+        <form class="msgf" id="pt-signin-form" novalidate hidden>
           <div class="fld" data-f="email">
             <label for="pt-email">Email</label>
             <input id="pt-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" required aria-describedby="pt-email-e">
