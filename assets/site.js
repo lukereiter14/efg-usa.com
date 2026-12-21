@@ -79,7 +79,7 @@ document.addEventListener('click', function (e) {
     var m = val(f, 'description');
     return L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
   }
-  function subjectOf(f) { var c = val(f, 'company'); return 'Website RFQ: ' + val(f, 'name') + (c ? ' at ' + c : ''); }
+  function subjectOf(f) { var c = val(f, 'company'), k = f.closest('.msg') && f.closest('.msg').getAttribute('data-subject'); return (k || 'Website RFQ') + ': ' + val(f, 'name') + (c ? ' at ' + c : ''); }
   function mailUrl(to, subject, body) {
     return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body).replace(/%0A/g, '%0D%0A');
   }

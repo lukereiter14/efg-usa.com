@@ -1928,3 +1928,10 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 .pg-who-us .prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,3.4vw,48px)}
 .pg-who-us .prin>div,.pg-who-us .prin>div:last-child{padding:20px 0 0}
 @media (max-width:800px){.pg-who-us .prin{grid-template-columns:minmax(0,1fr)}}
+
+/* Resolve line under the footer logo, and the Who we are technology block */
+.pbar .in{flex-wrap:wrap}
+.pbar .pnote{display:block;flex-basis:100%;margin:0;padding:0;background:none;border:0;font:400 13px/1.4 system-ui,Arial,sans-serif;letter-spacing:0;color:var(--mist)}
+.pg-who-tech .lead{max-width:56ch}
+.pg-who-tech{padding-block:clamp(32px,5vw,64px)}
+#home-portal .note{margin-top:14px}
