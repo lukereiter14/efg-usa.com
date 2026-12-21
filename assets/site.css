@@ -1921,3 +1921,10 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 #heavy-project .pact{margin-top:22px}
 
 .pg-who-luke .lkph{display:block;width:160px;height:160px;border-radius:50%;object-fit:cover;object-position:center 20%;margin:12px 0 16px}
+
+/* Who we are, short version: intro on top, three points in a row */
+.pg-who-us .wgrid{grid-template-columns:minmax(0,1fr);row-gap:clamp(28px,4vw,48px)}
+.pg-who-us .prose p{font-size:clamp(1.25rem,1.05rem + .8vw,1.65rem);line-height:1.4;max-width:40ch}
+.pg-who-us .prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,3.4vw,48px)}
+.pg-who-us .prin>div,.pg-who-us .prin>div:last-child{padding:20px 0 0}
+@media (max-width:800px){.pg-who-us .prin{grid-template-columns:minmax(0,1fr)}}
