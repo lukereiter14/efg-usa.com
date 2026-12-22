@@ -50,6 +50,7 @@
   function ftime(t) { var m = /(\d\d):(\d\d)/.exec(t || ''); if (!m) return ''; var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM'); }
   function fwhen(s) { return s ? fdate(s) + ', ' + ftime(s) + ' ET' : ''; }       // all demo times are Eastern
   function fnum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function key(l) { return l.uid || l.id; }      // the load's own id where there is one: two loads can share a number
   function city(p) { return p.city + (p.state ? ', ' + p.state : ''); }
   function callUs() { return 'call or text us at ' + SITE.phone + '.'; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -90,6 +91,7 @@
         if (!cfg.url || !cfg.anonKey) { bad(new Error('Supabase is not configured')); return; }
         var s = document.createElement('script'); s.src = cfg.lib; s.async = true;
         s.onload = function () {
+          if (!window.supabase || !window.supabase.createClient) { loading = null; bad(new Error('Could not load the sign-in library')); return; }
           client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
           ok(client);
         };
@@ -208,7 +210,7 @@
   function supabaseData(auth) {
     return {
       getLoads: function () { return auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }).then(function (r) { if (r.error) throw r.error; return r.data.map(rowToLoad); }); },
-      getLoad: function (id) { return auth.client().then(function (c) { return c.from('loads').select('*').eq('ref', id).order('created_at', { ascending: false }).limit(1); }).then(function (r) { if (r.error) throw r.error; return r.data[0] ? rowToLoad(r.data[0]) : null; }); },
+      getLoad: function (id) { return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); }).then(function (r) { if (r.error) throw r.error; return r.data[0] ? rowToLoad(r.data[0]) : null; }); },
       getDocuments: function () { return settle([]); }   // paperwork needs private file storage, not built yet: an honest empty list, never a sample file
     };
   }
@@ -272,8 +274,11 @@
     $('#pt-retry').addEventListener('click', route);
   }
 
+  var turn = 0;      // counts screens: an answer that comes back after the customer has moved on draws nothing
   function viewLoads() {
+    var my = turn;
     Data.getLoads().then(function (loads) {
+      if (my !== turn) return;
       state.loads = loads;
       if (!loads.length) {
         mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2>' + (state.session && state.session.linked === false ?
@@ -284,13 +289,13 @@
       var h = '<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2>' +
         '<div class="pt-tools msgf"><div class="fld"><label for="pt-q">Search loads</label><input id="pt-q" type="search" inputmode="search" autocomplete="off" placeholder="Load, city, PO or freight" maxlength="60" value="' + esc(state.q) + '"></div>' +
         '<div class="pt-filter" role="group" aria-label="Show loads by status"><button type="button" data-f="all" aria-pressed="false">All</button>' +
-        STATUS.map(function (s) { return '<button type="button" data-f="' + s.key + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('') + '</div></div>' +
+        STATUS.concat(loads.some(function (l) { return l.status === 'cancelled'; }) ? [{ key: 'cancelled', label: statusLabel('cancelled') }] : []).map(function (s) { return '<button type="button" data-f="' + s.key + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('') + '</div></div>' +
         '<p class="pt-count" id="pt-count" role="status" aria-live="polite"></p><ul class="pt-loads" id="pt-list"></ul></div>';
       mount(h, 'loads');
       $('#pt-q').addEventListener('input', function (e) { state.q = e.target.value; paint(); });
       $$('.pt-filter button').forEach(function (b) { b.addEventListener('click', function () { state.filter = b.getAttribute('data-f'); paint(); }); });
       paint();
-    }).catch(loadFail);
+    }).catch(function () { if (my === turn) loadFail(); });
     function paint() {
       var q = trim(state.q).toLowerCase();
       var list = state.loads.filter(function (l) {
@@ -301,7 +306,7 @@
       $$('.pt-filter button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
       $('#pt-count').textContent = list.length + (list.length === 1 ? ' load' : ' loads') + (state.filter !== 'all' ? ' with status ' + statusLabel(state.filter) : '');
       $('#pt-list').innerHTML = list.length ? list.map(function (l) {
-        return '<li><a class="pt-load" href="#/load/' + esc(l.id) + '"><span class="pt-lid">' + esc(l.id) + '</span>' + chip(l.status) +
+        return '<li><a class="pt-load" href="#/load/' + encodeURIComponent(key(l)) + '"><span class="pt-lid">' + esc(l.id) + '</span>' + chip(l.status) +
           '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span>' +
           '<span class="pt-meta">' + esc(l.equipment) + (l.weightLb ? ' &middot; ' + fnum(l.weightLb) + ' lb' : '') + (l.pickup.date ? ' &middot; Pickup ' + esc(fdate(l.pickup.date)) : '') + '</span></a></li>';
       }).join('') : '<li class="pt-empty">No loads match. Clear the search or pick All.</li>';
@@ -336,7 +341,9 @@
   }
 
   function viewLoad(id) {
+    var my = turn;
     Promise.all([Data.getLoad(id), Data.getDocuments(id)]).then(function (r) {
+      if (my !== turn) return;
       var l = r[0], docs = r[1];
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn" href="#/loads">Back to your loads</a></div>', 'load'); return; }
       var quote = l.quote ? '<div class="pt-quote"><p class="pt-tag">SAMPLE</p><p class="pt-fig">' + esc(l.quote.figure) + '</p><p class="fine">' + esc(l.quote.note) + ' Real quotes come from EFG in writing.</p></div>' : '';
@@ -351,7 +358,7 @@
         '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or call or text <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div></div>';
       mount(h, 'load');
       bindDocs(view, docs, function () { return l; });
-    }).catch(loadFail);
+    }).catch(function () { if (my === turn) loadFail(); });
   }
 
   function viewDocs() {
@@ -373,13 +380,17 @@
   var Q_FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['pickup_city', 'Pickup'], ['pickup_zip', 'Pickup zip'], ['pickup_date', 'Ready to load'],
     ['delivery_city', 'Delivery'], ['delivery_zip', 'Delivery zip'], ['commodity', 'What is it'], ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'],
     ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'], ['portal_email', 'Signed in as'], ['source', 'Source']];
-  var STATE_END = /[\s,](alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|ontario|quebec|manitoba|saskatchewan|alberta|british columbia)$/i;
-  function hasState(t) { return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || /\s[a-z]{2}\.?$/i.test(t) || STATE_END.test(t); }
+  var STATE_AB = /[\s,](A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|AB|BC|MB|N[BLSTU]|ON|PE|QC|SK|YT)$/i;
+  var STATE_NAME = /[\s,](alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|district of columbia|ontario|quebec|manitoba|saskatchewan|alberta|british columbia|new brunswick|nova scotia|newfoundland|canada|mexico)$/i;
+  function hasState(t) {      // a zip, a state or province at the end, or anything after a comma
+    t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
+    return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
+  }
   function viewQuote() {
     mount(tpl('tpl-quote'), 'quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
     f.elements.portal_email.value = state.session ? state.session.email : '';
-    if (state.session) { f.elements.email.value = state.session.email; var co = state.session.demo ? DEMO_DATA.account.name : state.session.account; if (co && co.indexOf('@') < 0) f.elements.company.value = co; }
+    if (state.session) { f.elements.email.value = state.session.email; var co = state.session.demo ? DEMO_DATA.account.name : state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     f.elements.pickup_date.min = today;
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
@@ -445,6 +456,7 @@
     });
     f.addEventListener('input', function (e) {
       var w = e.target.closest ? e.target.closest('[data-f]') : null; if (w && w.classList.contains('bad')) mark(w.getAttribute('data-f'), '');
+      if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
       if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
     });
     $('.again', done).addEventListener('click', function () { viewQuote(); });
@@ -455,8 +467,8 @@
     var sel = $('#pt-about'), go = $('#pt-about-go'), box = $('.pt-msg', view); box.hidden = true;      // the load picker shows only when there is a load to pick
     Data.getLoads().then(function (loads) {
       if (!loads.length) return; box.hidden = false;
-      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.id + ', ' + city(l.origin) + ' to ' + city(l.dest)) + '</option>'; }).join('');
-      function set() { var l = loads.filter(function (x) { return x.id === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
+      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + ', ' + city(l.origin) + ' to ' + city(l.dest)) + '</option>'; }).join('');
+      function set() { var l = loads.filter(function (x) { return key(x) === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
       sel.addEventListener('change', set); set();
     }).catch(function () { /* the phone and email above still work */ });
   }
@@ -477,22 +489,25 @@
 
   /* ------------------------------------------------------------------ routing and sign-in */
   function route() {
+    turn++;
     if (!state.session) return;
     var parts = location.hash.replace(/^#\/?/, '').split('/'), v = parts[0] || 'loads';
     var cur = v === 'load' ? 'loads' : v;
     var pages = PORTAL_CONFIG.mode === 'demo' ? ['loads', 'docs', 'quote', 'contact', 'profile'] : ['loads', 'quote', 'contact'];      // paperwork and shipping rules are not built for real accounts
     if (pages.indexOf(cur) < 0) { cur = 'loads'; v = 'loads'; }
     $$('a', nav).forEach(function (a) { if (a.getAttribute('data-v') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (v === 'load' && parts[1]) viewLoad(decodeURIComponent(parts[1])); else if (v === 'docs') viewDocs(); else if (v === 'quote') viewQuote(); else if (v === 'contact') viewContact(); else if (v === 'profile') viewProfile(); else viewLoads();
+    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'docs') viewDocs(); else if (v === 'quote') viewQuote(); else if (v === 'contact') viewContact(); else if (v === 'profile') viewProfile(); else viewLoads();
   }
+  var recovering = false;      // the customer came in by a reset link: the new-password form stays up until it is saved
   function showDash(sess) {
+    if (recovering) return;
     state.session = sess; sign.hidden = true; dash.hidden = false;
     $('#pt-acct').textContent = sess.account || DEMO_DATA.account.name; $('#pt-user').textContent = sess.email;
     if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
     route();
   }
   function showSign() {
-    state.session = null; dash.hidden = true; sign.hidden = false; view.innerHTML = '';
+    turn++; state.session = null; dash.hidden = true; sign.hidden = false; view.innerHTML = '';
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
     $('#pt-sent').hidden = true;
   }
@@ -504,8 +519,13 @@
   var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwok = $('#pt-pw-ok'), pwgo = $('#pt-pw-go'), pwmode = $('#pt-pw-mode'), creating = false;
   var npf = $('#pt-newpw-form'), npw = $('#pt-newpw'), nperr = $('#pt-newpw-e');
   function pwMsg(t, good) { pwerr.hidden = !!good || !t; pwok.hidden = !good || !t; (good ? pwok : pwerr).textContent = t || ''; }
-  function pwDown(er) {      // the sign-in service is unreachable or over its limit: say that, never "wrong password"
-    return /rate limit|too many|security purposes/i.test((er && er.message) || '') ? 'Too many tries right now. Wait a while and try again, or ' + callUs() : 'Sign-in is not working right now. Check your connection and try again, or ' + callUs();
+  function pwDown(er) {      // says what went wrong, and never "wrong password" for a fault on our side
+    var c = (er && er.code) || '', m = (er && er.message) || '';
+    if (/rate_limit/.test(c) || /rate limit|too many|security purposes/i.test(m)) return 'Too many tries right now. Wait a while and try again, or ' + callUs();
+    if (c === 'weak_password' || /password.*(weak|should|least)/i.test(m)) return 'That password is too easy to guess. Pick a longer one with letters and numbers.';
+    if (c === 'email_address_invalid' || /email.*invalid|validate email/i.test(m)) return 'Check that email. It should look like name@company.com.';
+    if (er && er.status >= 400 && er.status < 500) return 'That did not work. Try again, or ' + callUs();
+    return 'Sign-in is not working right now. Check your connection and try again, or ' + callUs();
   }
   function setCreating(on) {
     creating = on; pwgo.textContent = on ? 'Create my account' : 'Sign in'; pwmode.textContent = on ? 'Already have an account? Sign in' : 'New here? Create an account';
@@ -528,7 +548,7 @@
         }).catch(function (er) { pwgo.disabled = false; pwMsg(/already|registered/i.test((er && er.message) || '') ? 'That email already has an account. Sign in, or use Forgot password.' : pwDown(er)); });
       } else {
         Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
-          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : /invalid/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or use Forgot password.' : pwDown(er)); });
+          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or use Forgot password.' : pwDown(er)); });
       }
     });
     $('#pt-pw-forgot').addEventListener('click', function () {
@@ -537,12 +557,12 @@
       Auth.resetPw(v).then(function () { pwMsg('If ' + v + ' has an account, we sent a link to choose a new password.', true); }).catch(function (er) { pwMsg(pwDown(er)); });
     });
     $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; semail.value = pwe.value; semail.focus(); });
-    Auth.onRecovery(function () { sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; npf.hidden = false; npw.focus(); });
+    Auth.onRecovery(function () { recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; npf.hidden = false; npw.focus(); });
     npf.addEventListener('submit', function (e) {
       e.preventDefault();
       if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
-      Auth.setPw(npw.value).then(function () { return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
-        .catch(function () { nperr.textContent = 'That did not save. Try the reset link again, or call us.'; nperr.hidden = false; });
+      Auth.setPw(npw.value).then(function () { recovering = false; return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
+        .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : 'That did not save. Try the reset link again, or ' + callUs(); nperr.hidden = false; });
     });
   } else { pwf.hidden = true; sf.hidden = false; }
   sf.addEventListener('submit', function (e) {
@@ -579,6 +599,6 @@
   $('#pt-out').addEventListener('click', function () { Auth.signOut().then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
   window.addEventListener('hashchange', route);
 
-  Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }).catch(function () { showSign(); });
+  Auth.session().then(function (s) { if (s) showDash(s); else if (!recovering) showSign(); }).catch(function () { if (!recovering) showSign(); });
   window.EFGPortal = { config: PORTAL_CONFIG, Auth: Auth, Data: Data };      // handles for the test and for the console; nothing secret is on them
 })();
