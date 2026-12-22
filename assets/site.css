@@ -248,10 +248,10 @@ figcaption::before{margin-bottom:8px}
 
 /* header: graphite, sticky, 76px (64px on phones). The only things in orange: the nut in the logo, the current-page underline, the Send a load button. */
 .hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--graphite);color:#fff;border-bottom:1px solid var(--d-line)}
-.hd .in{display:flex;align-items:center;gap:clamp(20px,2.4vw,36px);min-height:var(--hd)}
+.hd .in{display:flex;align-items:center;gap:clamp(16px,1.7vw,36px);min-height:var(--hd)}
 .hd .home{flex:none;display:block;padding-block:4px;line-height:0}
 .hd .lg{height:44px;width:auto}
-.hd nav{display:flex;gap:clamp(20px,2.2vw,32px);margin-left:auto}
+.hd nav{display:flex;gap:clamp(16px,1.7vw,32px);margin-left:auto}
 .hd nav a{position:relative;padding:9px 0 7px;border-bottom:2px solid transparent;font:700 15.5px/1 var(--disp);color:#fff;text-decoration:none;white-space:nowrap;transition:border-color .15s}
 .hd nav a::before{content:"";position:absolute;inset:-8px -6px}   /* a 44px hit area; the link itself stays one line tall */
 .hd nav a:hover,.hd nav a[aria-current="page"]{border-bottom-color:var(--sig)}
@@ -280,6 +280,9 @@ figcaption::before{margin-bottom:8px}
   .menu .sheet{left:auto;right:max(var(--gut),calc((100% - var(--max))/2));width:380px;padding:4px 20px 20px;border:1px solid var(--line);border-top:0}
 }
 @media (max-width:1180px){ .hd nav,.hd .tel,.hd .btn{display:none} .menu{display:block} }
+/* 1181 to 1420: the seven links no longer fit beside the phone and the quote button once Customer log in joins them, so the links fold into the Menu
+   (which lists all seven, plus the quote button) and the phone and the quote button stay in the bar. */
+@media (min-width:1181px) and (max-width:1420px){ .hd nav{display:none} .hd .tel{margin-left:auto} .menu{display:block;margin-left:0} }
 @media (max-width:420px){ .hd .lg{height:36px} }
 
 /* contact band: graphite. "We pick up." is the biggest thing on it; the phone number is set as type. */
@@ -1884,9 +1887,7 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 
 @media (prefers-reduced-motion:reduce){ .pt-load,.pt-filter button{transition:none} .pt-nav{scroll-snap-type:none} }
 
-/* ---- header: seven links do not fit between 1181 and 1319px, so the Customer portal link joins the bar from 1320px; below that it is in the menu, the footer and the home band */
-.hd nav a[data-nav=portal]{display:none}
-@media (min-width:1440px){ .hd nav a[data-nav=portal]{display:inline} }
+/* ---- header: all seven links, Customer log in included, show from 1421px; 1181 to 1420 they are in the Menu (see the header rules near .menu) */
 
 /* checker D3: the sticky header and banner must not cover the top of the signed-in area; D2: the confirmation must land in view */
 #pt-dash,#pt-view,#pt-sent,[data-focus]{scroll-margin-top:calc(var(--hd) + 96px)}
@@ -1935,3 +1936,23 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 .pg-who-tech .lead{max-width:56ch}
 .pg-who-tech{padding-block:clamp(32px,5vw,64px)}
 #home-portal .note{margin-top:14px}
+
+
+/* ================= FIT TO THE WINDOW (2026-12-22) =================
+   1. Header: the gaps shrink with the window (rules near .hd .in), and the Menu takes the links from 1420px down, so nothing is cut off.
+   2. Home hero: on windows 900px wide and up, the headline and the space around it also follow the window HEIGHT, so the quote button and the phone number
+      sit inside the first screen. vh is divided by --z where zoom applies (see the big-monitor block above).
+   3. Running text and notes are capped at about 75 characters a line (54ch of this font). Tables and spec rows are not touched. */
+@media (min-width:900px) and (max-width:1919px), (min-width:1920px) and (max-height:900px){   /* 1920 and up with a normal height are left exactly as they were */
+  .hero{--hh:1vh}
+  .hero .in{padding-top:min(clamp(48px,7vw,104px),calc(6.5 * var(--hh)));padding-bottom:min(var(--hpb),calc(7 * var(--hh)))}
+  .hero h1{max-width:16ch;margin-top:min(22px,calc(2.6 * var(--hh)));font-size:min(clamp(2.75rem,1.2rem + 6.2vw,5.75rem),calc(10.5 * var(--hh)))}
+  .hero .sub{margin-top:min(26px,calc(3 * var(--hh)))}
+  .hero .act{margin-top:min(36px,calc(3.6 * var(--hh)))}
+}
+@media (min-width:1100px) and (max-width:1340px){ .hero .in>div:first-child{grid-column:1/span 8} }   /* one more column, so the headline takes 4 lines, not 5, on a laptop */
+@media (min-width:1600px){ .hero{--hh:calc(1vh / var(--z))} }
+:root{--measure:54ch}   /* 54ch of this font is about 73 characters a line; every lead, note, FAQ answer and page-head sentence reads --measure */
+.hvnum{max-width:58ch}   /* the spec rows keep their old width */
+.fine,.fine.caveat,.note,.gnote,.pt p,details p,.hint,.fail,.m-mailto{max-width:54ch}
+.eqn .note{max-width:54ch}   /* beats the 1041px one-line rule, which had no cap */
