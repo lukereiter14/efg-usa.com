@@ -1193,6 +1193,10 @@ article.ipl>*+*{border-top:1px solid var(--line)}
 .indc>a .sp dd{margin:0;font:400 13px/1.4 var(--mono);color:var(--ink)}
 .indc>a .go{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:0 16px;border-top:1px solid var(--line);font:800 1rem/1.2 var(--disp);color:var(--graphite)}
 .indc>a .go::after{content:"";flex:none;width:9px;height:9px;margin-right:3px;border-right:2.5px solid currentColor;border-top:2.5px solid currentColor;transform:rotate(45deg)}
+.indc>.indg{grid-column:1/-1;margin-top:clamp(12px,2vw,24px);padding-top:16px;border-top:2px solid var(--graphite)}
+.indc>.indg:first-child{margin-top:0}
+.indc>.indg h3{font:800 1.5rem/1.15 var(--disp);letter-spacing:-.01em;color:var(--graphite)}
+.indc>.indg p{margin-top:4px;font-size:.9375rem;line-height:1.45;color:var(--steel)}
 .indc+.note a{color:var(--graphite);font-weight:700}
 @media (max-width:1100px){ .indc{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .indc{grid-template-columns:minmax(0,1fr)} }
