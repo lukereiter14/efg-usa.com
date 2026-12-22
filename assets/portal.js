@@ -562,7 +562,7 @@
       e.preventDefault();
       if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
       Auth.setPw(npw.value).then(function () { recovering = false; return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
-        .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : 'That did not save. Try the reset link again, or ' + callUs(); nperr.hidden = false; });
+        .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : er && er.code === 'same_password' ? 'That is your old password. Pick a different one.' : 'That did not save. Try the reset link again, or ' + callUs(); nperr.hidden = false; });
     });
   } else { pwf.hidden = true; sf.hidden = false; }
   sf.addEventListener('submit', function (e) {
