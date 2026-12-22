@@ -334,7 +334,7 @@
         row('PO', esc(l.po)) + row('FREIGHT', l.commodity ? esc(l.commodity) + ', ' + l.pieces + (l.pieces === 1 ? ' piece' : ' pieces') : '') + row('WEIGHT', l.weightLb ? fnum(l.weightLb) + ' lb' : '') + row('SIZE', esc(l.dims)) +
         row('RATE', l.quote ? 'See the SAMPLE card' : 'Rate in writing from EFG') + '</div>' + quote + '</section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' + timeline(l) + '</section></div>' +
-        '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + docRows(docs, l) + '</section>' +
+        (docs.length ? '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + docRows(docs, l) + '</section>' : '') +
         '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or call or text <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div></div>';
       mount(h, 'load');
       bindDocs(view, docs, function () { return l; });
