@@ -8,6 +8,8 @@
 .cd-acts{display:flex;flex-wrap:wrap;gap:12px}
 .cd-warn,.cd-mark{margin-top:16px;padding:12px 16px;background:var(--galv);border-left:5px solid var(--sig);color:var(--ink)}
 div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#cd-ed:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
+#cd-ed p{flex:1 1 20rem;max-width:90ch}
 .cd-warn p{flex:1 1 16rem;font-weight:700}
 .cd-form{display:grid;gap:40px;margin-top:28px}
 .cd-form h2,.cd-ph h2,.cd-ph h3{font:900 clamp(1.5rem,1.2rem + 1vw,2rem)/1.15 var(--disp);letter-spacing:-.015em;color:var(--graphite)}
@@ -99,6 +101,7 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-tab tr+tr{border-top:1px solid var(--line)}
 .cd-tab tbody th,.cd-tab tbody td{padding:0;border:0}
 .cd-tab tbody th,.cd-tab td:nth-child(2){grid-column:1/-1}
+.cd-tab tbody th:first-child{width:auto}
 .cd-tab td:nth-child(n+3){margin-top:4px}
 .cd-tab td:nth-child(n+3)::before{content:attr(data-k);display:block;font:700 13px/1.4 var(--disp);color:var(--steel)}
 .cd-paper{padding:20px 16px}

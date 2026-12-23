@@ -58,6 +58,22 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + J
   // the example, one button
   await p.click('#cd-clear'); await p.click('#cd-yes'); await p.click('#cd-eg'); ok(await p.locator('.cd-mark:visible').count() === 2 && /Example, not a real job/.test(await p.textContent('.cd-mark')), 'the example is marked'); eq((await col(p, 2))[5], '1:00 PM', 'and is the worked one');
   await shot(p, 'example-1366');
+  // typed over, the example is someone's work: both buttons ask, also after a reload
+  ok(await p.isVisible('#cd-as') && !await p.isVisible('#cd-ed'), 'untouched, the plain note');
+  await p.fill('.cd-row:nth-child(1) .cd-name input', 'My real truck'); await p.fill('#cd-s-contact', 'Zoltan 5550100');
+  ok(await p.isVisible('#cd-ed') && !await p.isVisible('#cd-as'), 'the note says it was changed'); await p.reload(); ok(await p.isVisible('#cd-ed'), 'and still does after a reload'); await shot(p, 'edited-1366');
+  for (const b of ['#cd-clear', '#cd-eg']) { await p.click(b); ok(await p.isVisible('#cd-ask') && await p.inputValue('#cd-s-contact') === 'Zoltan 5550100', b + ' asks first'); await p.click('#cd-no'); eq((await col(p, 0))[0], 'My real truck', b + ' keeps it'); }
+  await p.click('#cd-eg'); await p.click('#cd-yes'); ok(await p.inputValue('#cd-s-contact') === '' && await p.isVisible('#cd-as'), 'a fresh example on yes');
+  for (const [what, go] of [['a site box alone', () => p.fill('#cd-s-gear', 'Boots')], ['a move', () => p.click('.cd-row:nth-child(1) [data-k=down]')], ['a remove', () => p.click('.cd-row:nth-child(1) [data-k=rm]')], ['an add', () => p.click('#cd-add')]]) { await go(); ok(await p.isVisible('#cd-ed'), what + ' counts as a change'); await p.click('#cd-eg'); await p.click('#cd-yes'); ok(await p.isVisible('#cd-as'), 'fresh again'); }
+  // and it can become a plan of their own
+  const file = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#cd-ics')]); return fs.readFileSync(await d.path(), 'utf8'); };
+  await p.fill('.cd-row:nth-child(1) .cd-name input', 'My real truck'); ok(/Example\, not a real job/.test((await file()).replace(/\\/g, '')), 'marked in the calendar until then');
+  await p.click('#cd-use'); ok(await p.locator('.cd-mark:visible').count() === 0 && await p.evaluate(() => document.activeElement.id) === 'cd-date' && !/Example, not/.test((await file()).replace(/\\/g, '')), 'use this as my plan drops the mark everywhere');
+  await p.click('#cd-clear'); ok(await p.isVisible('#cd-ask'), 'then Clear asks'); await p.click('#cd-no');
+  // a year that is not a year
+  for (const v of ['12027-03-14', '0002-03-14']) { await p.fill('#cd-date', v); await p.locator('#cd-date').blur(); ok(await p.isDisabled('#cd-ics') && await p.isVisible('#cd-date-e') && await p.isVisible('#cd-res'), v + ' makes no calendar file'); }
+  await p.fill('#cd-date', '2027-03-04'); ok(await p.isEnabled('#cd-ics') && !await p.isVisible('#cd-date-e'), 'a real date does'); ok(/delete its old event by hand/.test(await p.textContent('#take-it')), 'says a removed truck leaves its event');
+  await p.click('#cd-clear'); await p.click('#cd-yes'); await p.click('#cd-eg');
   // paper
   const pages = async () => { const b = await p.pdf({ preferCSSPageSize: true, printBackground: true }); if (shots) fs.writeFileSync(path.join(shots, 'print.pdf'), b); return (b.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; };
   eq(await pages(), 2, 'two pages'); await p.emulateMedia({ media: 'print' });
@@ -70,6 +86,7 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + J
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'no sideways scroll at ' + w);
     ok(await p.$$eval('main button,main .btn', a => a.filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44)), 'buttons big enough at ' + w);
     ok(await p.$$eval('.cd-ax .cd-h', a => { const r = a.filter(e => e.offsetParent).map(e => e.getBoundingClientRect()); return r.every((x, i) => !i || x.left >= r[i - 1].right); }), 'hours do not touch at ' + w);
+    if (w < 641) ok(await p.$eval('#cd-tb tr:nth-child(2)', r => r.children[0].getBoundingClientRect().width > r.clientWidth - 40), 'a long name spans the card at ' + w);
     if ([360, 390, 768, 1920, 3440].includes(w)) await shot(p, 'flags-' + w); await p.context().close();
   }
   p = await open(1366, { javaScriptEnabled: false }); ok(await p.isVisible('noscript p') && !await p.isVisible('#take-it'), 'without script it says so'); await p.context().close();

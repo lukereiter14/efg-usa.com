@@ -64,9 +64,19 @@
     return 'Between trucks the crane is idle ' + many(sum, 'minute') + (g.length > 1 ? ' in all, over ' + g.length + ' gaps.' : ', in one gap.');
   }
 
-  // "42.9634, -85.6681", also with degree signs and N S E W. Latitude first.
+  // 42°57'48"N 85°40'5"W, the way a map prints it, as two plain numbers. Anything else comes back untouched.
+  function dms(s) {
+    var one = '(\\d{1,3})\\s*°\\s*(\\d{1,2}(?:\\.\\d+)?)\\s*\'(?:\\s*(\\d{1,2}(?:\\.\\d+)?)\\s*")?\\s*';
+    var m = new RegExp('^' + one + '([NS])[\\s,;]*' + one + '([EW])$', 'i').exec(s.replace(/[\u2032\u2018\u2019]/g, "'").replace(/[\u2033\u201c\u201d]|''/g, '"'));
+    if (!m || [m[2], m[3], m[6], m[7]].some(function (n) { return +(n || 0) >= 60; })) return s;
+    var num = function (i) { return (+m[i] + m[i + 1] / 60 + (m[i + 2] || 0) / 3600).toFixed(6) + m[i + 3]; };
+    return num(1) + ', ' + num(5);
+  }
+  // "42.9634, -85.6681", also in brackets, with degree signs and N S E W. Latitude first.
   function pin(s) {
     s = String(s || '').trim(); if (!s) return null;
+    s = s.replace(/^\((.*)\)$|^\[(.*)\]$/, function (x, a, b) { return a == null ? b : a; }).trim();
+    s = dms(s);
     var m = /^([+-]?\d{1,3}(?:\.\d+)?)\s*°?\s*([NS])?\s*[,;\s]\s*([+-]?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])?$/i.exec(s.replace(/[\u2212\u2013]/g, '-'));
     if (!m) return { error: 'Type two plain numbers with a comma between them, latitude first. Like 12.3456, -65.4321.' };
     var a = +m[1], b = +m[3];
@@ -77,6 +87,9 @@
     a = +a.toFixed(6); b = +b.toFixed(6);
     return { lat: a, lon: b, text: a + ', ' + b, url: 'https://www.google.com/maps/search/?api=1&query=' + a + '%2C' + b, note: b > 0 ? 'This pin is east of zero longitude. For most US sites the second number starts with a minus.' : '' };
   }
+
+  // 'YYYY-MM-DD' for a real day from 2000 to 2099, else ''. A date box can hand over a year of 5 or 6 digits, or 0002 while a year is being typed.
+  function day(s) { var m = /^(20\d\d)-(\d\d)-(\d\d)$/.exec(s || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); return d && d.getMonth() === m[2] - 1 && d.getDate() === +m[3] ? s : ''; }
 
   /* ---- the calendar file: floating local times, no time zone ---- */
   function esc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n').replace(/[\u0000-\u001f\u007f]/g, ' '); }
@@ -101,7 +114,7 @@
     return L.map(fold).join('\r\n') + '\r\n';
   }
 
-  var api = { plan: plan, waiting: waiting, idle: idle, clock: clock, mins: mins, whole: whole, pin: pin, ics: ics, fold: fold };
+  var api = { plan: plan, waiting: waiting, idle: idle, clock: clock, mins: mins, whole: whole, pin: pin, day: day, ics: ics, fold: fold };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---- the page ---- */
@@ -113,7 +126,7 @@
 
   function uid() { var a = new Uint32Array(3); crypto.getRandomValues(a); return Array.from(a, function (n) { return n.toString(36); }).join(''); }
   function row(n, l, p) { return { id: uid(), name: n || '', load: l || '', picks: p || '' }; }
-  function blank() { return { day: {}, site: {}, trucks: [row(), row(), row()], seq: 0, example: false }; }
+  function blank() { return { day: {}, site: {}, trucks: [row(), row(), row()], seq: 0, example: false, edited: false }; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function typed() { return [st.day, st.site].some(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); }) || st.trucks.some(used); }
   function used(t) { return !!(t.name.trim() || t.load.trim() || String(t.picks).trim()); }
@@ -126,7 +139,7 @@
     DAYF.forEach(function (k) { out.day[k] = str((s.day || {})[k]); });
     SITE.forEach(function (f) { out.site[f[0]] = str((s.site || {})[f[0]]); });
     if (Array.isArray(s.trucks) && s.trucks.length) out.trucks = s.trucks.slice(0, MAX).map(function (t) { t = t || {}; var r = row(str(t.name), str(t.load), str(t.picks)); if (/^[a-z0-9]{6,30}$/.test(t.id)) r.id = t.id; return r; });
-    out.seq = whole(s.seq) || 0; out.example = s.example === true;
+    out.seq = whole(s.seq) || 0; out.example = s.example === true; out.edited = out.example && s.edited === true;
     return out;
   }
   function sample() {
@@ -170,7 +183,7 @@
   }
   var drag = -1;
   function move(a, b, k) {
-    if (b < 0 || b >= st.trucks.length || a === b) { rowsUp(); changed(); return; }
+    if (b < 0 || b >= st.trucks.length || a === b) { rowsUp(); return; }
     st.trucks.splice(b, 0, st.trucks.splice(a, 1)[0]); rowsUp(k ? [b, '[data-k=' + k + ']'] : null); changed();
     say(label(st.trucks[b], b) + ' is now number ' + (b + 1) + '.');
   }
@@ -236,7 +249,7 @@
       b.appendChild(tr);
     });
   }
-  function dateText() { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(st.day.date || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : ''; }
+  function dateText() { var m = day(st.day.date).split('-'); return m[2] ? new Date(+m[0], m[1] - 1, +m[2]).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : ''; }
   function sheet() {
     var dl = $('cd-sheet'), pn = pin(st.site.pin); dl.textContent = '';
     bad('cd-s-pin', pn && pn.error);
@@ -250,7 +263,8 @@
     });
   }
   function draw() {
-    var r = read(), wait = $('cd-wait'), p = null; now = null;
+    var r = read(), wait = $('cd-wait'), p = null, on = day(st.day.date), odd = !!st.day.date && !on; now = null;
+    bad('cd-date', odd && (/^\d{5}/.test(st.day.date) || document.activeElement !== $('cd-date')) ? 'Type a year with four digits, 2000 to 2099.' : '');   // a year half typed is not a mistake yet
     if (r.wrong) wait.textContent = 'Fix the marked ' + (r.wrong === 1 ? 'box' : 'boxes') + ' above and the times show here.';
     else if (r.need.length) wait.textContent = (r.need.length > 6 ? 'Type the first pick, your crew\'s minutes and the trucks above. The times show here.' : 'Still needed: ' + list(r.need) + '.');
     else { p = plan(r.d); if (p.error) wait.textContent = p.error; else now = p; }
@@ -269,13 +283,15 @@
     $('cd-pd').textContent = dateText() || 'Date: ____________________';
     $('cd-pd2').textContent = $('cd-pd').textContent;
     sheet();
-    $('cd-ics').disabled = !now || !st.day.date;
-    $('cd-icsw').textContent = !now ? 'The calendar file is ready once the times are.' : !st.day.date ? 'Pick a date at the top to get the calendar file.' : 'One event for each truck, starting when it should be there. The file holds local times with no time zone, so open it on a device set to the jobsite\'s time.';
+    $('cd-ics').disabled = !now || !on;
+    $('cd-icsw').textContent = !now ? 'The calendar file is ready once the times are.' : odd ? 'Fix the year in the date at the top to get the calendar file.' : !on ? 'Pick a date at the top to get the calendar file.' : 'One event for each truck, starting when it should be there. The file holds local times with no time zone, so open it on a device set to the jobsite\'s time.';
     [].forEach.call(document.querySelectorAll('.cd-ex'), function (e) { e.hidden = !st.example; });
+    $('cd-as').hidden = st.edited; $('cd-ed').hidden = !st.edited;
     return r;
   }
+  function keep() { if (st.example) st.edited = true; save(); }   // an example someone typed over is their work
   function changed() {
-    save(); draw(); clearTimeout(sayT);
+    keep(); draw(); clearTimeout(sayT);
     sayT = setTimeout(function () { say(now ? $('cd-lead').textContent + ' ' + now.flags.join(' ') : $('cd-wait').textContent); }, 900);
   }
   function say(t) { clearTimeout(sayT); $('cd-say').textContent = t; }
@@ -289,20 +305,24 @@
   var ask = $('cd-ask'), then = null, from = null;
   function sure(q, yes, fn, b) { $('cd-askq').textContent = q; $('cd-yes').textContent = yes; then = fn; from = b; ask.hidden = false; $('cd-yes').focus(); }
   function shut() { ask.hidden = true; if (from) from.focus(); }
+  function mine() { return typed() && (!st.example || st.edited); }
   function example() { st = sample(); save(); fill(); say('Example, not a real job. ' + $('cd-lead').textContent); }
   function wipe() { st = blank(); try { localStorage.removeItem(KEY); } catch (e) {} fill(); say('Everything is cleared from this device.'); }
-  $('cd-eg').addEventListener('click', function () { if (typed() && !st.example) sure('The example takes the place of what you typed.', 'Load the example', example, this); else { ask.hidden = true; example(); } });
-  $('cd-clear').addEventListener('click', function () { if (typed() && !st.example) sure('This clears the whole plan and the site sheet from this device.', 'Yes, clear it', wipe, this); else { ask.hidden = true; wipe(); } });
+  $('cd-eg').addEventListener('click', function () { if (mine()) sure('The example takes the place of what you typed.', 'Load the example', example, this); else { ask.hidden = true; example(); } });
+  $('cd-clear').addEventListener('click', function () { if (mine()) sure('This clears the whole plan and the site sheet from this device.', 'Yes, clear it', wipe, this); else { ask.hidden = true; wipe(); } });
   $('cd-yes').addEventListener('click', function () { then(); shut(); });
   $('cd-no').addEventListener('click', shut);
 
+  $('cd-use').addEventListener('click', function () { st.example = st.edited = false; save(); draw(); $('cd-date').focus(); say('This is your plan now. The example mark is off.'); });
+  $('cd-date').addEventListener('blur', draw);
+
   $('cd-add').addEventListener('click', function () { if (st.trucks.length < MAX) { st.trucks.push(row()); rowsUp([st.trucks.length - 1, 'input']); changed(); } });
   DAYF.forEach(function (k) { $('cd-' + k).addEventListener('input', function () { st.day[k] = this.value; changed(); }); });
-  SITE.forEach(function (f) { $('cd-s-' + f[0]).addEventListener('input', function () { st.site[f[0]] = this.value; save(); sheet(); }); });
+  SITE.forEach(function (f) { $('cd-s-' + f[0]).addEventListener('input', function () { st.site[f[0]] = this.value; keep(); draw(); }); });
   [].forEach.call(document.querySelectorAll('#cd form,#cd-site form'), function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); }); });
   $('cd-print').addEventListener('click', function () { window.print(); });
   $('cd-ics').addEventListener('click', function () {
-    if (!now || !st.day.date) return;
+    if (!now || !day(st.day.date)) return;
     st.seq++; save();
     var pn = pin(st.site.pin), where = [(st.site.address || '').trim(), pn && !pn.error ? 'Entrance pin ' + pn.text : ''].filter(Boolean).join('\n');
     var url = URL.createObjectURL(new Blob([ics({ date: st.day.date, rows: now.rows, where: where, seq: st.seq, now: new Date(), example: st.example })], { type: 'text/calendar;charset=utf-8' })), a = el('a');

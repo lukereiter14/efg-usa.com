@@ -27,7 +27,7 @@
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
 <link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=40">
-<link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/crane-day.css?v=1">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/crane-day.css?v=2">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Crane day planner", "item": "https://efg-usa.com/crane-day-planner.html"}]}</script>
 </head>
 <body>
@@ -86,11 +86,11 @@
       </div>
       <p class="cd-warn" id="cd-kept" hidden>This browser will not save the plan. Print it or get the calendar file before you close the page.</p>
       <div class="cd-warn" id="cd-ask" role="group" aria-labelledby="cd-askq" hidden><p id="cd-askq"></p><button type="button" class="qt-mini" id="cd-yes"></button><button type="button" class="qt-mini" id="cd-no">Keep mine</button></div>
-      <p class="cd-ex cd-mark" hidden><b>Example, not a real job.</b> Its minutes are made up to show the sums. Press Clear to start your own.</p>
+      <div class="cd-ex cd-mark" hidden><p id="cd-as"><b>Example, not a real job.</b> Its minutes are made up to show the sums. Press Clear to start your own.</p><div id="cd-ed" hidden><p><b>You changed the example.</b> The sheet and the calendar file still say Example. Whatever you left alone is made up, so check every box before you use it. Or press Clear to start your own.</p><button type="button" class="qt-mini" id="cd-use">Use this as my plan</button></div></div>
       <form class="cd-form" novalidate>
         <div class="cd-day">
           <h2>The day</h2>
-          <div class="cd-g3"><div class="cd-f"><label for="cd-date">Date</label><input id="cd-date" type="date" autocomplete="off"><p class="cd-err" id="cd-date-e" hidden></p></div><div class="cd-f"><label for="cd-open">Site opens</label><input id="cd-open" type="time" autocomplete="off"><p class="cd-err" id="cd-open-e" hidden></p></div><div class="cd-f"><label for="cd-close">Site closes</label><input id="cd-close" type="time" autocomplete="off"><p class="cd-err" id="cd-close-e" hidden></p></div></div>
+          <div class="cd-g3"><div class="cd-f"><label for="cd-date">Date</label><input id="cd-date" type="date" min="2000-01-01" max="2099-12-31" autocomplete="off"><p class="cd-err" id="cd-date-e" hidden></p></div><div class="cd-f"><label for="cd-open">Site opens</label><input id="cd-open" type="time" autocomplete="off"><p class="cd-err" id="cd-open-e" hidden></p></div><div class="cd-f"><label for="cd-close">Site closes</label><input id="cd-close" type="time" autocomplete="off"><p class="cd-err" id="cd-close-e" hidden></p></div></div>
           <div class="cd-g3 cd-pace"><div class="cd-f"><label for="cd-first">First pick</label><input id="cd-first" type="time" autocomplete="off"><p class="cd-err" id="cd-first-e" hidden></p></div><div class="cd-f"><label for="cd-perPick">Minutes for each pick</label><input id="cd-perPick" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="your crew's number"><p class="cd-err" id="cd-perPick-e" hidden></p></div><div class="cd-f"><label for="cd-between">Minutes between trucks</label><input id="cd-between" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="your crew's number"><p class="cd-err" id="cd-between-e" hidden></p></div><div class="cd-f"><label for="cd-early">Minutes early to be there</label><input id="cd-early" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="your crew's number"><p class="cd-err" id="cd-early-e" hidden></p></div></div>
           <div class="cd-g3"><div class="cd-f"><label for="cd-breakStart">Break starts (optional)</label><input id="cd-breakStart" type="time" autocomplete="off"><p class="cd-err" id="cd-breakStart-e" hidden></p></div><div class="cd-f"><label for="cd-breakEnd">Break ends</label><input id="cd-breakEnd" type="time" autocomplete="off"><p class="cd-err" id="cd-breakEnd-e" hidden></p></div><div class="cd-f"><label for="cd-hold">Trucks that can wait on site</label><input id="cd-hold" type="text" inputmode="numeric" autocomplete="off" maxlength="3"><p class="cd-err" id="cd-hold-e" hidden></p></div></div>
         </div>
@@ -157,7 +157,7 @@
   <div class="pad"><div class="in">
     <h2 class="big">Hand it out.</h2>
     <div class="cd-acts"><button type="button" class="btn dark" id="cd-print">Print or save as PDF</button><button type="button" class="btn line" id="cd-ics">Get the calendar file</button></div>
-    <p class="cd-intro">The times print on page 1 and the site sheet on page 2. <span id="cd-icsw"></span></p>
+    <p class="cd-intro">The times print on page 1 and the site sheet on page 2. <span id="cd-icsw"></span> If you remove a truck later, delete its old event by hand.</p>
     <div class="cd-quote"><a class="btn" href="project-freight.html">Request a quote for these trucks</a><p>One request can hold several loads. Your plan stays here, so keep the printed sheet at hand.</p></div>
   </div></div>
 </section>
@@ -238,7 +238,7 @@
 </footer>
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/crane-day.js?v=1" defer></script>
+<script src="assets/crane-day.js?v=2" defer></script>
 <script src="assets/site.js?v=10" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
 <script src="assets/visit-log.js" defer></script>

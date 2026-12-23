@@ -48,6 +48,10 @@ ok(/-90 to 90/.test(C.pin('-95.1, 42').error) && /-180 to 180/.test(C.pin('42, -
 ok(C.pin('90,180').text && C.pin('-90 -180').text && C.pin('42.9, 85.6').note && !C.pin('42.9, -85.6').note, 'edges, and a missing minus');
 eq(C.pin('42.9, -85.6').url, 'https://www.google.com/maps/search/?api=1&query=42.9%2C-85.6', 'map link');
 
+eq(['(42.9634, -85.6681)', '[42.9634,-85.6681]', '42°57\'48.24"N 85°40\'5.16"W', '42°57′48.24″ N, 85°40′5.16″ W', "42° 57.804' N 85° 40.086' W"].map(s => C.pin(s).text), Array(5).fill('42.9634, -85.6681'), 'brackets, and degrees with minutes');
+eq(C.pin('33°51\'0"S 151°12\'0"E').text, '-33.85, 151.2', 'south and east'); ok(['42°61\'0"N 85°0\'0"W', '(42.9634, -85.6681', '()', '42°57\'48" 85°40\'5"'].every(s => C.pin(s).error), 'a broken pin is still refused'); ok(/-90 to 90/.test(C.pin('91°0\'0"N 85°0\'0"W').error), 'range holds for degrees too');
+eq(['2027-03-04', '2028-02-29', '12027-03-14', '0002-03-04', '2100-01-01', '2027-02-29', '', undefined].map(C.day), ['2027-03-04', '2028-02-29', '', '', '', '', '', ''], 'a real day, four-digit year');
+
 // the calendar file
 const rows = C.plan(base()).rows; rows[0].name = 'A, b; c\\d'; rows[0].load = 'Panel é\nEND:VEVENT ' + 'é'.repeat(80);
 const text = C.ics({ date: '2027-03-04', rows, where: 'Gate 2, Main St\nEntrance pin 1, 2', seq: 3, now: new Date(Date.UTC(2027, 0, 1)) });
