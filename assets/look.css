@@ -416,8 +416,14 @@ details.nums[open] summary::after{background:linear-gradient(currentColor,curren
 .in.send>.tpl{display:block;margin:0}.in.send>.tpl pre{white-space:pre-wrap}.in.send>.tpl>*+*{margin-top:18px}
 /* RGN: the card sits above the machine, not on it */
 .hs-rgn .phv .trk{top:clamp(20px,2.4vw,40px);bottom:auto}.hs-rgn .phv .trk svg{display:none}.hs-rgn .phv>img{object-position:75% 100%}
+/* heavy haul: the card sits clear of the wide load sign */
+.hs-hh .phv .trk{top:clamp(20px,2.4vw,40px);bottom:auto}
+/* the load board: the short side sits level with the long side */
+.lbh{align-self:center}
 }
 @media (max-width:640px){
+/* a chip that wraps keeps room above and below; on a phone the table has no blanks to explain */
+.gjump a{padding-block:9px}.pg-how-who .gt caption{display:none}
 /* the sample-load card sits under the photograph, not on the freight */
 .phv:not(.draw){height:auto}.phv:not(.draw)>img{height:clamp(220px,60vw,380px)}
 .phv:not(.draw)>.trk{position:static;width:auto;border-width:4px 0 0;border-radius:0;box-shadow:none;background:#16191C}

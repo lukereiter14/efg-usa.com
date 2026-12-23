@@ -40,7 +40,7 @@ const CLASSES = [['Under 10,000 lb', 0, 1e4], ['10,000 to 25,000 lb', 1e4, 25e3]
   return row([['', c[0]], ['In the list', list.length], ['Width', range(list.map(m => M.piece(m).w), Q.say)], ['Height', range(list.map(m => M.piece(m).h), Q.say)], ['Likely trailer', names.join(' or ')], ['Legal limits', said || 'All inside']]);
 });
 
-const crumbs = [['Home', 'https://efg-usa.com/'], ['Guides', 'https://efg-usa.com/resources.html'], ['Machine sizes', URL]];
+const crumbs = [['Home', 'https://efg-usa.com/'], ['Resources', 'https://efg-usa.com/resources.html'], ['Machine sizes', URL]];
 const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] })) };
 const html = `<!doctype html>
 <html lang="en">
@@ -85,7 +85,7 @@ ${TOP}<main id="main" tabindex="-1">
     <p class="sub">Type the make and model. You get its size and weight, a likely trailer, and whether it is over a legal limit.</p>
   </div></div>
 </section>
-<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li><a href="resources.html">Guides</a></li><li aria-current="page">Machine sizes</li></ol></div></div></nav>
+<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li><a href="resources.html">Resources</a></li><li aria-current="page">Machine sizes</li></ol></div></div></nav>
 
 <section class="band galv tight" id="find">
   <div class="pad"><div class="in">

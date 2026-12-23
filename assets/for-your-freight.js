@@ -14,7 +14,7 @@
       facts: [["What moves", "Coil, plate, beams, bar"], ["Trailers", "Flatbed, conestoga, step deck"], ["Coil rule", "49 CFR 393.120, coils of 5,000 lb or more, alone or together"], ["Cover", "Tarps, no tarps, or a conestoga"], ["Loads by", "Overhead crane or forklift"]],
       ride: [["Cradle", "A cradle of timbers, chocks and wedges keeps each coil from rolling and holds it off the deck. 49 CFR 393.120."], ["Tiedowns", "One holds the coil from moving forward, one from moving back."], ["Open deck", "Three coils can reach the weight a flatbed carries with half the deck empty."], ["Width", "Legal width is 8'6\"."]],
       sec: "Coils: 49 CFR 393.120. Plate and beam: 49 CFR 393.106.",
-      ask: ["Coil weight, width and outside diameter, and whether it ships eye to the sky or eye to the side", "Coil racks, chains or straps, and edge protection, per your mill or plant rules", "Tarps or no tarps, or a conestoga", "How it loads: overhead crane or forklift, and the dock hours", "PPE and site rules at the mill", "Weight per load, because a few heavy coils can reach what a flatbed carries with half the deck empty"]
+      ask: ["Coil weight, width and outside diameter, and whether it ships eye to the sky or eye to the side", "Coil racks, chains or straps, and edge protection, per your mill or plant rules", "Tarps or no tarps, or a conestoga", "How it loads: overhead crane or forklift, and the dock hours", "PPE and site rules at the mill", "Weight per load"]
     },
     lumber: {
       rides: "Lumber on a flatbed", how: "Two tiers on dunnage, strapped, the edges protected.",

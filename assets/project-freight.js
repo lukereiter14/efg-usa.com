@@ -517,7 +517,7 @@
   // the count said back above the request, with the unloading days once a number of loads a day is typed
   function tell() {
     var s = some_().length, d = now ? days(now.trucks, $('f-prj-perday').value) : '';
-    var t = now ? 'Your list goes with this: ' + q.commas(now.pieces) + (now.pieces === 1 ? ' piece' : ' pieces') + ', likely ' + trucks(now.trucks, 'truck') + '.' + (d ? ' ' + d : '') : s ? 'Your piece list goes with this. It has no count yet.' : 'No piece list yet. You can send this without one, and I ask for it.';
+    var t = now ? 'Your list goes with this: ' + q.commas(now.pieces) + (now.pieces === 1 ? ' piece' : ' pieces') + ', likely ' + trucks(now.trucks, 'truck') + '.' + (d ? ' ' + d : '') : s ? 'Your piece list goes with this. It has no count yet.' : 'No piece list yet. You can send this without one, and we ask for it.';
     if (carried.textContent !== t) carried.textContent = t;
   }
   function some_() { return readAll().filter(function (r) { return r.state !== 'empty'; }); }
