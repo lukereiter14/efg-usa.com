@@ -2071,3 +2071,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=timber]{--ph:url(img/p-timber-1600.jpg);background-position:30% 50%}
 @media (max-width:900px){.phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=guides]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=beams]{--ph:url(img/u-beams-900.jpg)}.phd[data-photo=truss]{--ph:url(img/u-truss-900.jpg)}.phd[data-photo=wind]{--ph:url(img/p-wind-900.jpg)}.phd[data-photo=ag]{--ph:url(img/p-tractor-900.jpg)}.phd[data-photo=cont]{--ph:url(img/p-cont-900.jpg)}.phd[data-photo=timber]{--ph:url(img/p-timber-900.jpg)}}
 @media (max-width:640px){.phd[data-photo=industries]{--ph:url(img/steel2-640.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
+
+/* carrier-vetting page head: used on that page only */
+.phd[data-photo=lineup]{--ph:url(img/p-lineup-1600.jpg);background-position:50% 45%}
+@media (max-width:900px){.phd[data-photo=lineup]{--ph:url(img/p-lineup-900.jpg)}}
