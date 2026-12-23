@@ -1,5 +1,5 @@
 /* steel-weight-calculator.html and the shipper checklists */
-.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:32px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .sc[hidden]{display:none}
 @media (max-width:900px){.sc{grid-template-columns:minmax(0,1fr)}}
 .sc .msgf{display:block;min-width:0}
@@ -9,7 +9,6 @@
 .sc-out p{margin:0}
 .sc-lb{font-size:1.125rem}.sc-lb b{font:900 clamp(1.75rem,1.4rem + 1.5vw,2.5rem)/1.2 var(--disp);color:var(--graphite)}
 .sc-read,.sc-wait{font-size:.9375rem;color:var(--steel);overflow-wrap:anywhere}
-.sc .btn[disabled]{cursor:default}
 .sc-msg{margin:12px 0 0;font-size:.9375rem;overflow-wrap:anywhere}
 .sl{min-width:0}
 .sl h3{margin:0 0 12px}

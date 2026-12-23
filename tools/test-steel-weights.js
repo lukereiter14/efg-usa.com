@@ -57,6 +57,7 @@ ok(/needs a 53 ft/.test(notes([row('beam', { name: 'W12x26', l: '50' })])), '50 
 ok(/over 8 ft 6 in/.test(notes([row('plate', { t: '1', w: '120', l: '20' })])), 'wide plate');
 ok(/Step deck look/.test(notes([row('coil', { od: '100', id: '24', w: '12' })])), 'tall coil');
 ok(!/\$|price|guarantee/i.test(notes(rows)), 'no price words');
+ok(q.steelLine(rows[0]) === '10 x beam, W12x26, 40 ft long, 1,040 lb each', 'the beam name comes through: ' + q.steelLine(rows[0]));
 // numbers only in the hand-over
 ok(/^[0-9.,;]+$/.test(rows.map(a => a.join(',')).join(';')), 'hand-over is numbers');
 console.log(tables + ' published weights, worst ' + (worst * 100).toFixed(2) + '% off; ' + n + ' checks, ' + fail + ' failed');

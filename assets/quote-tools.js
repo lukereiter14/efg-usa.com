@@ -283,11 +283,12 @@
   /* ---------- a steel list from the weight calculator ----------
      One group per line, numbers only: shape, count, length, width, height (inches, 0 = not known), lb each, then the three sizes typed. */
   var STEEL = { 1: 'beam', 2: 'plate', 3: 'coil', 4: 'pipe or round tube', 5: 'square or rectangular tube', 6: 'round bar', 7: 'square bar', 8: 'flat bar' };
+  var SHAPEMARK = ['', 'W', 'S', 'M', 'HP', 'C', 'MC', 'WT'];   // the letters of a beam name travel as a number
   function steelLine(a) {
     var code = a[0], n = a[1], l = a[2], wt = a[5], x = a[6], y = a[7], z = a[8], size;
     function i(v) { return Math.round(v * 1000) / 1000 + ' in'; }
     if (code === 3) size = i(x) + ' outside, ' + i(y) + ' inside, ' + i(z) + ' wide';
-    else if (code === 1) size = (x ? x + ' in deep, ' : '') + y + ' lb a foot, ' + say(l) + ' long';
+    else if (code === 1) size = (SHAPEMARK[z] || '') + x + 'x' + y + ', ' + say(l) + ' long';
     else size = (code === 4 ? i(x) + ' outside, ' + i(y) + ' wall' : code === 5 ? i(x) + ' x ' + i(y) + ', ' + i(z) + ' wall' : code === 2 || code === 8 ? i(x) + ' thick x ' + i(y) + ' wide' : i(x)) + ', ' + say(l) + ' long';
     return n + ' x ' + STEEL[code] + ', ' + size + ', ' + commas(wt) + ' lb each';
   }
@@ -308,7 +309,7 @@
     return out;
   }
 
-  var api = { steelLine: steelLine, steelLoad: steelLoad, loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
+  var api = { SHAPEMARK: SHAPEMARK, steelLine: steelLine, steelLoad: steelLoad, loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.EFGQuote = api;
 

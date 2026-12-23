@@ -26,7 +26,7 @@
     if (!m) return null;
     var d = +m[2], plf = +m[3];
     if (!(d >= 2 && d <= 44 && plf >= 3 && plf <= 930)) return null;
-    return { name: m[1].toUpperCase() + m[2] + 'x' + m[3], depth: d, plf: plf };
+    return { name: m[1].toUpperCase() + m[2] + 'x' + m[3], mark: q.SHAPEMARK.indexOf(m[1].toUpperCase()), depth: d, plf: plf };
   }
   function read(unit, text) {
     if (unit === 'name') return parseShape(text);
@@ -49,7 +49,7 @@
     });
     if (missing.length || bad.length) return { missing: missing, bad: bad };
     var area, lb, L = v.l, w = 0, h = 0, three = [0, 0, 0];
-    if (shape === 'beam') { lb = v.name.plf * L / 12; three = [v.name.depth, v.name.plf, 0]; }
+    if (shape === 'beam') { lb = v.name.plf * L / 12; three = [v.name.depth, v.name.plf, v.name.mark]; }
     else if (shape === 'coil') {
       if (v.id >= v.od) return { missing: [], bad: ['id'], why: 'The inside diameter has to be smaller than the outside.' };
       lb = Math.PI / 4 * (v.od * v.od - v.id * v.id) * v.w * LB_IN3; L = v.od; w = v.w; h = v.od; three = [v.od, v.id, v.w];
@@ -98,7 +98,7 @@
   var doc = root.document, box = doc.getElementById('sc');
   if (!box) return;
   var form = box.querySelector('form'), pick = doc.getElementById('sc-shape'), fields = doc.getElementById('sc-fields'), count = doc.getElementById('sc-count');
-  var out = doc.getElementById('sc-out'), addBtn = doc.getElementById('sc-add'), msg = doc.getElementById('sc-msg');
+  var out = doc.getElementById('sc-out'), msg = doc.getElementById('sc-msg');
   var list = doc.getElementById('sl-rows'), sum = doc.getElementById('sl-sum'), empty = doc.getElementById('sl-empty'), send = doc.getElementById('sl-send');
   var KEY = 'efg-steel-list', rows = [], now = null, MAX = 10, timer = 0;
   function el(tag, attrs, kids) {
@@ -137,7 +137,6 @@
       nodes = [el('p', { 'class': 'sc-wait', text: text })];
     }
     out.textContent = ''; nodes.forEach(function (x) { if (x) out.appendChild(x); });
-    addBtn.disabled = !now || rows.length >= MAX;
   }
   function keep() { try { root.sessionStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
   function draw() {
@@ -165,7 +164,7 @@
   form.addEventListener('input', function (e) { if (e.target === pick) return; msg.textContent = ''; clearTimeout(timer); timer = setTimeout(run, 400); });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); clearTimeout(timer); run();
-    if (!now) return;
+    if (!now) { var bad = fields.querySelector('[aria-invalid]') || [].filter.call(fields.querySelectorAll('input'), function (i) { return !i.value.trim(); })[0] || count; bad.focus(); return; }
     if (rows.length >= MAX) { msg.textContent = 'The list holds 10 lines. Send it, then add the rest in the Message box.'; return; }
     rows.push(now); keep(); draw(); run();
     msg.textContent = 'Added: ' + q.steelLine(rows[rows.length - 1]) + '.';
