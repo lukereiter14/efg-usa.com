@@ -8,6 +8,12 @@ document.addEventListener('keydown', function (e) {
   if (s) s.focus();
 });
 
+// A tap anywhere outside the open menu closes it.
+document.addEventListener('click', function (e) {
+  var m = document.querySelector('details.menu[open]');
+  if (m && !m.contains(e.target)) m.open = false;
+});
+
 // Copy the load list. Falls back to selecting the text when the browser refuses clipboard access.
 document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-copy]') : null;

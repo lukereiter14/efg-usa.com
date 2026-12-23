@@ -14,6 +14,19 @@ for f in sorted(glob.glob('*.html')):
         if m and not os.path.basename(m[1]).startswith(SKIP): used.setdefault(stem(m[1]),[]).append((f,m[1]))
 for s,fs in used.items():
     if len(fs)>1: print('REPEATED PHOTO',s,[x[0] for x in fs]);bad+=1
+# the same stock photo under two names, cut differently: read the credits in PHOTO-SOURCES.md for the photos in use
+src={}
+for line in open('assets/img/PHOTO-SOURCES.md',encoding='utf-8'):
+    m=re.match(r'- ([a-z0-9-]+)\b[^:]*: *(.*)',line)
+    if not m: continue
+    i=re.search(r'photo-(\d{10,}-[0-9a-f]+)|\b(\d{5,9})\b',m[2])
+    if i: src[m[1]]=i[1] or i[2]               # a later line replaces an earlier one
+seen={}
+for s in used:
+    k=s.rsplit('.',1)[0]
+    if k in src: seen.setdefault(src[k],[]).append(k)
+for i,ss in seen.items():
+    if len(ss)>1: print('SAME SOURCE PHOTO',i,ss);bad+=1
 try:
     from PIL import Image
     def h(p):

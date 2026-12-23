@@ -133,7 +133,7 @@ for (const f of html) {
 }
 ok(hours('Many states hold oversize loads to daylight') && hours('escorts at larger sizes') && !hours('we answer nights and weekends.'), 'the travel-hour search finds what it should');
 for (const f of walk('.').filter(f => f.endsWith('.pdf'))) { let t; try { t = execFileSync('pdftotext', ['-layout', path.join(root, f), '-'], { encoding: 'utf8' }) + execFileSync('pdftotext', [path.join(root, f), '-'], { encoding: 'utf8' }); } catch (e) { console.log('pdftotext is missing, PDFs not read'); break; } ok(!hours(t), f + ' states a travel or escort rule: ' + hours(t)); }
-{ const s = read('oversize-permits-guide.html'); ok(s.includes(M.ESCORT) && s.includes('<a href="' + T.states.MI.office.url + '">'), 'the guide has the plain line and the MDOT permit office'); ok(s.includes('A single trip costs $15 over size at legal weight, $50 over weight.'), 'the Michigan permit price line is as it was'); }
+{ const s = read('oversize-permits-guide.html'); ok(s.includes(M.ESCORT) && s.includes('<a href="' + T.states.MI.office.url + '">'), 'the guide has the plain line and the MDOT permit office'); ok(!/\$\d/.test(s), 'the guide shows no permit price'); }
 
 const map = read('sitemap.xml');
 for (const f of pages.concat('size-weight-limits-by-state.html')) {

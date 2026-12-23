@@ -107,9 +107,6 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - h-how-we-work (page head, replaces the one above): 36003991
 - h-technology: 1381938
 - how-answer: 29224599
-- vet-yard (wide strip): 36003989
-- equip-lumber (wide strip): 12278585
-- heavy-pipe (wide strip): 33996167
 - step-tanks (wide strip): 18568174 (process tanks)
 - heavy2b (Heavy haul): 40906554, haulier name on the door blurred out
 
@@ -157,3 +154,9 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - f-steel: 36003978; f-lumber: 12278570; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above); f-electrical: 36358684
 - f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: 6680155 (tractor, cropped so the cart maker's name is out of frame)
 - how-answer-1200.jpg is no longer used on How we work. home-steel now stands beside the form on Home, and h-approved-vendor beside the form on Vendor setup.
+
+## Dec 23, finish pass: three wide strips repeated a photo from the Industries page (Pexels License)
+- equip-packs (wide strip, Equipment, replaces equip-lumber): 12278570
+- vet-blocks (wide strip, Carrier vetting, replaces vet-yard): 32865462
+- heavy-pipe is gone from Heavy haul. No unused photo was right for it.
+- home-top-1400 is a middle size of home-top for phones. home-top-2000 is the same picture saved smaller.
