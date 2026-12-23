@@ -13,11 +13,11 @@
   'use strict';
   // The source sorts goods by two-digit SCTG code. These are the codes behind each choice.
   var FREIGHT = {
-    all: { name: 'All open deck freight', say: 'open deck freight', codes: ['10', '26', '31', '32', '33', '34'], page: 'for-your-freight.html', link: 'Find your freight' },
+    all: { name: 'All these goods', say: 'all these goods', codes: ['10', '26', '31', '32', '33', '34'], page: 'for-your-freight.html', link: 'Find your freight' },
     steel: { name: 'Steel and metals', say: 'steel and metals', codes: ['32', '33'], page: 'steel-metals-freight.html', link: 'How steel and metals ride' },
-    lumber: { name: 'Lumber and wood', say: 'lumber and wood', codes: ['26'], page: 'lumber-freight.html', link: 'How lumber rides' },
-    machinery: { name: 'Machinery', say: 'machinery', codes: ['34'], page: 'machinery-freight.html', link: 'How machinery rides' },
-    concrete: { name: 'Concrete and stone', say: 'concrete and stone products', codes: ['10', '31'], page: 'precast-freight.html', link: 'How precast concrete rides', note: 'The source counts concrete together with brick, glass and similar goods, so this shows that whole group. Building stone is added in.' },
+    lumber: { name: 'Lumber and wood', say: 'lumber and wood', codes: ['26'], page: 'lumber-freight.html', link: 'How lumber rides', note: 'The source counts lumber together with wood chips, pallets, doors, windows and other wood products, so this shows that whole group.' },
+    machinery: { name: 'Machinery', say: 'machinery', codes: ['34'], page: 'machinery-freight.html', link: 'How machinery rides', note: 'The source counts machinery together with engines, pumps, valves, dishwashing machines and household refrigerators, so this shows that whole group.' },
+    concrete: { name: 'Concrete and stone', say: 'concrete and stone products', codes: ['10', '31'], page: 'precast-freight.html', link: 'How precast concrete rides', note: 'The source counts precast and other concrete together with bulk cement, ready-mix, brick, glass, wallboard and lime, so this shows that whole group. Building stone is added in.' },
     pipe: { name: 'Pipe', say: 'pipe and other finished metal goods', codes: ['33'], page: 'pipe-tube-freight.html', link: 'How pipe and tube ride', note: 'The source counts metal pipe together with other finished metal goods, so this shows that whole group. These tons are also part of Steel and metals.' }
   };
   var ORDER = ['all', 'steel', 'lumber', 'machinery', 'concrete', 'pipe'];
