@@ -103,9 +103,14 @@
         area = Math.PI * (v.od - v.t) * v.t; w = h = v.od; three = [v.od, v.t, 0];
       } else if (shape === 'tube') {
         if (2 * v.t >= Math.min(v.a, v.b)) return { missing: [], bad: ['t'], why: 'The wall has to be less than half the short side.' };
-        // rounded corners, as mills roll them: inside radius one wall, outside two (less where the opening is too small for that)
-        var ri = Math.min(v.t, (Math.min(v.a, v.b) - 2 * v.t) / 2), ro = ri + v.t;
-        area = 2 * (v.a + v.b) * v.t - 4 * v.t * v.t - (4 - Math.PI) * (ro * ro - ri * ri); w = Math.max(v.a, v.b); h = Math.min(v.a, v.b); three = [v.a, v.b, v.t];
+        // Walls over 0.120 in: rounded corners, inside radius one wall, outside two (less where the opening is too small for that).
+        // 0.120 in (11 gauge) and thinner: the published table is figured on square corners.
+        area = 2 * (v.a + v.b) * v.t - 4 * v.t * v.t;
+        if (v.t > 0.12) {
+          var ri = Math.min(v.t, (Math.min(v.a, v.b) - 2 * v.t) / 2), ro = ri + v.t;
+          area -= (4 - Math.PI) * (ro * ro - ri * ri);
+        }
+        w = Math.max(v.a, v.b); h = Math.min(v.a, v.b); three = [v.a, v.b, v.t];
       } else if (shape === 'round') { area = Math.PI / 4 * v.d * v.d; w = h = v.d; three = [v.d, 0, 0]; }
       else { area = v.s * v.s; w = h = v.s; three = [v.s, 0, 0]; }
       lb = area * L * LB_IN3;

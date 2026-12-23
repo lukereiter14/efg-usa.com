@@ -34,6 +34,12 @@ function near(shape, raw, want, what) {
 // Sugar Steel square tubing table, pounds per foot: https://sugarsteel.com/wp-content/uploads/SquareTubingFull.pdf
 [['2', '1/4', 5.41], ['3', '1/4', 8.81], ['3', '3/8', 12.16], ['4', '1/4', 12.21], ['4', '3/8', 17.27], ['4', '1/2', 21.63], ['6', '1/4', 19.02], ['6', '3/8', 27.48], ['6', '1/2', 35.24], ['8', '1/2', 48.85], ['12', '1/2', 76.07]]
   .forEach(([s, t, plf]) => near('tube', { a: s, b: s, t, l: '20' }, plf * 20, 'square tube ' + s + 'x' + s + 'x' + t));
+// Same table, light walls (0.120 in and thinner are square-cornered there), and the first walls above that line.
+// 1/8 rows from 3 to 4-1/2 in: the table calls them 11 gauge (0.120) but its weights are for a 1/8 in wall with rounded corners.
+[['1/2', '.049', 0.3005], ['1/2', '.065', 0.3845], ['3/4', '.120', 1.028], ['1', '.065', 0.826], ['1', '.083', 1.035], ['1', '.120', 1.44], ['1-1/2', '.083', 1.6], ['1-1/2', '.120', 2.252],
+  ['2', '.065', 1.711], ['2', '.120', 3.07], ['2-1/2', '.120', 3.9], ['3', '.083', 3.293], ['3', '1/8', 4.75], ['4', '1/8', 6.46], ['4-1/2', '1/8', 7.31], ['5', '1/8', 8.16],
+  ['1-1/4', '3/16', 2.4], ['2', '3/16', 4.32], ['4', '3/16', 9.42], ['5', '3/16', 11.97]]
+  .forEach(([s, t, plf]) => near('tube', { a: s, b: s, t, l: '20' }, plf * 20, 'square tube ' + s + 'x' + s + 'x' + t));
 
 // Carpenter Technology, weight of bar steel per lineal foot: https://www.carpentertechnology.com/hubfs/PDFs/WeightofBarSteelPerLinealFoot.pdf
 [['1/2', 0.6676, 0.85], ['1', 2.67, 3.4], ['2', 10.68, 13.6], ['3', 24.03, 30.6], ['6', 96.14, 122.4]].forEach(([d, round, square]) => {
