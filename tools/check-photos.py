@@ -10,7 +10,7 @@ for f in sorted(glob.glob('*.html')):
     for tag in re.findall(r'<img[^>]*>',t):
         for p in set(re.findall(r'assets/[^"\s,]+\.(?:jpg|jpeg|png|webp)',tag)):
             if not os.path.exists(p): print('MISSING FILE',p,f);bad+=1
-        m=re.search(r'src="/?(assets/img/[^"]+\.jpg)"',tag)
+        m=re.search(r'src="/?(assets/img/[^"?]+\.jpg)(?:\?[^"]*)?"',tag)
         if m and not os.path.basename(m[1]).startswith(SKIP): used.setdefault(stem(m[1]),[]).append((f,m[1]))
 for s,fs in used.items():
     if len(fs)>1: print('REPEATED PHOTO',s,[x[0] for x in fs]);bad+=1
