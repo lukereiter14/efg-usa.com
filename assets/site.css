@@ -2053,3 +2053,5 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=desert]{--ph:url(img/p-timber-1600.jpg);background-position:30% 50%}
 @media (max-width:900px){.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=desert]{--ph:url(img/p-timber-900.jpg)}}
 @media (max-width:640px){.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=vans]{--ph:url(img/p-lumber-640.jpg)}}
+.phd[data-photo=guides]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
+@media (max-width:900px){.phd[data-photo=guides]{--ph:url(img/p-tractor-900.jpg)}}
