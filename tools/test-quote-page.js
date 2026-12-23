@@ -136,7 +136,12 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     const quote = await open('send-a-load.html');
     await openDetails(quote);
     await type(quote, { length_ft: '480', width_ft: '96', height_ft: '60', weight_lb: '42000' });
+    await quote.fill('[name=name]', 'Test Person'); await quote.fill('[name=phone]', '555 010 0199');
+    const before = posts.length;
+    await quote.click('button[type=submit]');
+    ok(await quote.locator('.qt-errs').count() === 1 && posts.length === before, 'a doubtful size stops the first send');
     const body = await send(quote);
+    ok(/Please check: Length typed as 480: may be inches/.test(field(body, 'description')), 'the line says what to check');
     ok(!/Website fit check: (Flatbed|Step|RGN|Stretch|No standard)/.test(field(body, 'description')), 'no fit check on doubtful sizes');
     await quote.context().close();
   }

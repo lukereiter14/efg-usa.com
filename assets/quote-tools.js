@@ -225,13 +225,22 @@
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
   /* ---------- quote page only: what kind of load the words describe, and what is wrong with a box ---------- */
+  var MOVES = 'skid ?steers?|skid ?loaders?|excavators?|tractors?|dozers?|bulldozers?|backhoes?|loaders?|telehandlers?|forklifts?|scissor ?lifts?|boom ?lifts?|man ?lifts?|combines?|sprayers?|graders?|compactors?|trenchers?|mowers?|dump trucks?|service trucks?';
+  var HEAVYWORD = 'machines?|machinery|press|presses|cnc|lathes?|transformers?|generators?|compressors?|tanks?|vessels?|boilers?|chillers?|rooftop units?|hvac units?|turbines?|precast|equipment';
+  // a part or an attachment off a machine does not drive, whatever machine it came off
+  var PART = 'parts?|attachments?|tires?|tyres?|tracks?|buckets?|blades?|forks?|body|bodies|booms?|cabs?|engines?|counterweights?|headers?|decks?|implements?';
   function loadKind(text) {
-    var s = ' ' + String(text || '').toLowerCase() + ' ';
+    var s = ' ' + String(text || '').toLowerCase() + ' ', W = '(?:' + MOVES + '|' + HEAVYWORD + ')';
+    s = s.replace(new RegExp('\\b(?:' + W + ' )+(?:' + PART + ')\\b', 'g'), ' part ')
+      .replace(new RegExp('\\b(?:' + PART + ') (?:for|from|off) (?:(?:a|an|the) )?' + W + '\\b', 'g'), ' part ');
     function has(p) { return new RegExp('\\b(' + p + ')\\b').test(s); }
-    if (has('pallets?|palletized|palletised|bags?|bagged|crates?|crated|boxes|boxed|totes?|drums?|super ?sacks?')) return 'pallet';
-    if (has('skid ?steers?|skid ?loaders?|excavators?|tractors?|dozers?|bulldozers?|backhoes?|loaders?|telehandlers?|forklifts?|scissor ?lifts?|boom ?lifts?|man ?lifts?|combines?|sprayers?|graders?|compactors?|trenchers?|mowers?|dump trucks?|service trucks?')) return 'drive';
+    if (has('pallets?|palletized|palletised|bags?|bagged|crates?|crated|boxes|boxed|totes?|drums?|super ?sacks?')) {
+      // how it is packed does not change what a coil or a machine needs
+      return has('coils?') ? 'coil' : has(HEAVYWORD + '|' + MOVES) ? 'lift' : 'pallet';
+    }
+    if (has(MOVES)) return 'drive';
     if (has('coils?')) return 'coil';
-    if (has('machines?|machinery|press|presses|cnc|lathes?|transformers?|generators?|compressors?|tanks?|vessels?|boilers?|chillers?|rooftop units?|hvac|modular|precast|vaults?|girders?|truss|trusses|containers?|sheds?|turbines?|equipment')) return 'lift';
+    if (has(HEAVYWORD + '|modular|vaults?|girders?|truss|trusses|containers?|sheds?|hvac')) return 'lift';
     if (has('lumber|timbers?|steel|rebar|pipes?|tubes?|tubing|beams?|joists?|poles?|rails?|guardrail|decking|siding')) return 'long';
     if (has('mulch|pavers|blocks?|bricks?|skids|shingles|roofing|drywall|insulation|sod|tiles?|feed|seed|fertilizer')) return 'pallet';
     return '';
@@ -564,7 +573,7 @@
       indBox.appendChild(hide);
       hide.addEventListener('click', function () {
         slug = ''; try { root.sessionStorage.removeItem(IKEY); } catch (e) {}
-        industry(); save(); f.elements.pickup_city.focus();
+        industry(); save(); f.elements.commodity.focus();
       });
       $('.fxb', fx).insertBefore(indBox, $('.fxb', fx).firstChild);   // optional, so under Add details with the rest
     }
@@ -656,7 +665,10 @@
       var out = [];
       function look(id, pre, kind, text, put) {
         var s = fixFor(kind, text), key = id + ':' + text;
-        if (s && !state.skip[key]) out.push({ id: key, q: pre + s.q + ' ' + s.how, slip: s, put: put, box: id });
+        if (!s || state.skip[key]) return;
+        var p = kind !== 'weight' && parseSize(text);
+        var note = pre + kind.charAt(0).toUpperCase() + kind.slice(1) + ' typed as ' + String(text).trim() + ': ' + (p && p.bare ? 'may be inches' : 'unit unclear');
+        out.push({ id: key, q: pre + s.q + ' ' + s.how, slip: s, put: put, box: id, note: note });
       }
       $$('.qt-prow', tbody).forEach(function (r, i) {
         DIMS.forEach(function (d) {
@@ -678,7 +690,13 @@
         var n = BOX[kind], inp = f.elements[n], id = 'qt-e-' + n, old = doc.getElementById(id);
         var d = found.filter(function (x) { return x.box === n; })[0];
         if (!d) { if (old) { old.remove(); inp.removeAttribute('aria-describedby'); inp.removeAttribute('aria-invalid'); } return; }
-        if (!old) { old = el('p', { 'class': 'qt-fix', id: id }); inp.parentNode.appendChild(old); inp.setAttribute('aria-describedby', id); fx.open = true; }
+        if (!old) {
+          old = el('p', { 'class': 'qt-fix', id: id });
+          var row = inp.closest('.fr') || inp.parentNode, after = row;
+          while (after.nextElementSibling && after.nextElementSibling.classList.contains('qt-fix')) after = after.nextElementSibling;
+          row.parentNode.insertBefore(old, after.nextSibling);
+          inp.setAttribute('aria-describedby', id); fx.open = true;
+        }
         if (old.textContent !== d.q) old.textContent = d.q;
         if (d.slip.hold) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
       });
@@ -766,7 +784,8 @@
       var k = known(), r = k.length && !held() ? evaluate(k) : null;
       var oversize = widest() > WIDE || (!!r && (r.over.height || r.longLoad));
       // crane, forklift and dock: only for a load that turns on them
-      var big = oversize || (k.length === 1 && k[0].wt >= 10000 && !(+v('pieces') > 1));
+      var count = +v('pieces'), one = count === 1 || (k.length === 1 && !(count > 1)), wt = k.length === 1 ? k[0].wt : (parseWeight(v('weight_lb')) || {}).lb;
+      var big = oversize || (one && wt >= 10000);
       if (kind === 'drive' && !state.ans.drive && !state.skip.drive && !$('#qt-pu').value && !$('#qt-de').value && !covered('pu')) {
         return choose('drive', 'Does it drive on and off under its own power?', ['Yes', 'No', 'Not sure'], function (o) {
           state.ans.drive = o;
@@ -775,28 +794,56 @@
       }
       if (kind ? kind !== 'drive' || state.ans.drive === 'No' : big) {
         var opts = function (list) {
-          if (kind === 'pallet') return list.filter(function (o) { return !/drives|rane/.test(o); });
+          if (kind === 'pallet' && !big) return list.filter(function (o) { return !/drives|rane/.test(o); });
           return kind ? list.filter(function (o) { return !/drives/.test(o); }) : list;
         };
         // pallets and bags leave a shipper who loads them every day: the far end is the open question
-        if (kind !== 'pallet' && !$('#qt-pu').value && !state.skip.pu && !covered('pu')) return choose('pu', 'At pickup, what loads it?', opts(PICKUP));
+        if ((kind !== 'pallet' || big) && !$('#qt-pu').value && !state.skip.pu && !covered('pu')) return choose('pu', 'At pickup, what loads it?', opts(PICKUP));
         if (!$('#qt-de').value && !state.skip.de && !covered('de')) return choose('de', 'At delivery, what unloads it?', opts(DELIVERY));
       }
-      if (oversize && !state.ans.access && !state.skip.access) return choose('access', 'It is oversize. Can a long trailer get in and out easily at both ends?', ['Yes', 'No, it is tight', 'Not sure']);
+      if (oversize && !state.ans.access && !state.skip.access) {
+        // length alone is not called oversize: state limits for length differ
+        var why = widest() > WIDE || (r && r.over.height) ? 'It is oversize.' : 'It is longer than a 53 ft deck.';
+        return choose('access', why + ' Can a long trailer get in and out easily at both ends?', ['Yes', 'No, it is tight', 'Not sure']);
+      }
       return null;
     }
     var shown = '';
+    // text still waiting in the question's own box goes into the real box it was asked for
+    function waiting() {
+      var a = $('#qt-a', ask), e = a && f.elements[a.getAttribute('data-for')];
+      return e && a.value.trim() && !e.value.trim() ? { box: e, name: e.name, text: a.value.trim() } : null;
+    }
+    function commit() {
+      var w = waiting();
+      if (!w) return;
+      set(w.name, w.text);
+      if (!state.carried) fx.open = true;
+    }
+    // "it drives on" was said about a machine: once the load is something else, take it and what it filled back
+    function undrive() {
+      var a = state.ans.drive;
+      if (!a || loadKind(v('commodity')) === 'drive') return;
+      if (a !== 'No') {
+        if ($('#qt-pu').value === (a === 'Yes' ? 'It drives on' : a)) $('#qt-pu').value = '';
+        if ($('#qt-de').value === (a === 'Yes' ? 'It drives off' : a)) $('#qt-de').value = '';
+        method();
+      }
+      delete state.ans.drive;
+    }
     function refresh(refocus) {
-      suggestion(); notes(doubts()); place();
+      undrive(); suggestion(); notes(doubts()); place();
+      if (errs.parentNode) summarise(false);
       var c = question(), id = c ? c.id + '|' + c.q : '';
       if (id === shown) return;
+      if (waiting()) { commit(); return refresh(refocus); }
       shown = id; live.textContent = ''; ask.classList.toggle('qt-off', !c);
       if (c) { ask.setAttribute('role', 'region'); ask.setAttribute('aria-label', 'A quick question'); } else { ask.removeAttribute('role'); ask.removeAttribute('aria-label'); }
       if (!c) { if (refocus) $('button[type=submit]', f).focus({ preventScroll: true }); return; }
       var row = el('div', { 'class': 'qt-opts' }), first = null;
       function next() { save(); refresh(true); }
       if (c.field) {
-        var inp = el('input', { type: 'text', id: 'qt-a', inputmode: c.field === 'pieces' ? 'numeric' : 'decimal', autocomplete: 'off', maxlength: '24' });
+        var inp = el('input', { type: 'text', id: 'qt-a', inputmode: c.field === 'pieces' ? 'numeric' : 'decimal', autocomplete: 'off', maxlength: '24', 'data-for': c.field });
         live.appendChild(el('label', { 'class': 'qt-q', 'for': 'qt-a', text: c.q }));
         var add = el('button', { type: 'button', 'class': 'qt-mini', text: 'Add it' });
         var put = function () { if (!inp.value.trim()) return inp.focus(); set(c.field, inp.value.trim()); if (!state.carried) fx.open = true; next(); };
@@ -823,6 +870,7 @@
 
     /* what stopped the send, listed in one place at the top. This listener runs after the form's own checks. */
     var errs = el('div', { 'class': 'qt-errs', tabindex: '-1', role: 'group', 'aria-labelledby': 'qt-errh' });
+    var warned = {}, blocked = false;
     function problems() {
       var out = [];
       ['name', 'phone', 'email'].forEach(function (n) {
@@ -830,28 +878,35 @@
         if (w.classList.contains('bad')) out.push([n, $('.err', w).textContent]);
       });
       if ($('.pair', f).classList.contains('bad')) out.push(['phone', 'Add a phone number or an email address.']);
+      if (blocked || out.length) doubts().forEach(function (d) { if (d.slip.hold && warned[d.id]) out.push([d.box, d.q, true]); });
       return out;
     }
     function summarise(focus) {
       var p = problems();
       if (!p.length) { errs.remove(); return; }
       errs.textContent = '';
-      errs.appendChild(el('h3', { id: 'qt-errh', text: p.length === 1 ? 'One thing to fix before it sends' : p.length + ' things to fix before it sends' }));
+      var soft = p.every(function (x) { return x[2]; }), word = soft ? ' to check' : ' to fix';
+      errs.appendChild(el('h3', { id: 'qt-errh', text: p.length === 1 ? 'One thing' + word + ' before it sends' : p.length + ' things' + word + ' before it sends' }));
       errs.appendChild(el('ul', {}, p.map(function (x) {
-        var a = el('a', { href: '#' + f.elements[x[0]].id, text: x[1] });
-        a.addEventListener('click', function (e) { e.preventDefault(); f.elements[x[0]].focus(); });
+        var box = f.elements[x[0]] || doc.getElementById(x[0]);
+        var a = el('a', { href: '#' + box.id, text: x[1] });
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          for (var d = box.closest('details'); d && f.contains(d); d = d.parentNode.closest('details')) d.open = true;
+          box.focus();
+        });
         return el('li', {}, [a]);
       })));
-      errs.appendChild(el('p', { text: 'Everything you typed is still here.' }));
+      errs.appendChild(el('p', { text: soft ? 'Fix it, or press Submit request again to send it as typed.' : 'Everything you typed is still here.' }));
       if (!errs.parentNode) f.insertBefore(errs, f.firstChild);
       if (focus) { errs.focus({ preventScroll: true }); errs.scrollIntoView({ block: 'nearest' }); }
     }
     f.addEventListener('submit', function () { summarise(true); });
     f.addEventListener('input', function () { if (errs.parentNode) summarise(false); });
 
-    /* keep the unfinished request on this computer only */
+    /* keep the unfinished request on this device only */
     var bar = el('p', { 'class': 'qt-saved' }), over = el('button', { type: 'button', 'class': 'qt-mini', text: 'Start over' });
-    bar.appendChild(el('span', { text: store ? 'What you type is saved on this computer only, until you send it or start over.' : 'Start over clears what you typed.' }));
+    bar.appendChild(el('span', { text: store ? 'What you type is saved on this device only, until you send it or start over.' : 'Start over clears what you typed.' }));
     bar.appendChild(over);
     f.insertBefore(bar, fact);
     function save() {
@@ -861,6 +916,9 @@
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
       });
+      // half typed in the question box: saved as the box it is meant for
+      var w = waiting();
+      if (w) { d.f[w.box.id] = w.text; any = true; }
       any = any || !!d.pu || !!d.de || Object.keys(d.ans).length > 0 || pieces().some.length > 0;
       try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
     }
@@ -882,7 +940,7 @@
       f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = false; auto = {};
       tbody.textContent = ''; addRow(); table.open = false;
       $('#qt-pu').value = ''; $('#qt-de').value = '';
-      industry(); shown = null;
+      industry(); shown = null; live.textContent = ''; warned = {}; blocked = false;
       f.elements.length_ft.dispatchEvent(new Event('input', { bubbles: true }));   // redraws the deck picture
       $$('[aria-invalid]', f).forEach(function (e) { e.removeAttribute('aria-invalid'); });
       $$('.bad', f).forEach(function (e) { e.classList.remove('bad'); });
@@ -890,10 +948,9 @@
       errs.remove();
       refresh();
     }
-    over.addEventListener('click', function () { clearAll(); f.elements.pickup_city.focus(); });
+    over.addEventListener('click', function () { clearAll(); f.elements.commodity.focus(); });
     f.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-ik'); if (k) state.ans[k] = e.target.value;
-      if (ask.contains(e.target)) return;
       clearTimeout(saveT); saveT = setTimeout(save, 400);
     });
     // questions change when a box is left, never while someone is typing in it
@@ -931,8 +988,9 @@
         d.slice(1).forEach(function (item, i) { var x = (state.ans[slug + ':' + i] || '').trim(); if (x) a.push(item[0].replace(/\?$/, '') + ': ' + x); });
         if (a.length) L = L.concat([d[0] + ':'], a.map(function (x) { return '  ' + x; }));
       }
-      var k = known();
-      if (L.length && k.length) {
+      var k = known(), checked = L.length;
+      doubts().forEach(function (d) { if (d.slip.hold) L.push('Please check: ' + d.note); });
+      if (checked && k.length) {
         if (held()) L.push('Website fit check: left out, sizes may be in inches or the weight is unclear');
         else { var r = evaluate(k); L.push('Website fit check: ' + r.name + (r.trucks ? ', more than one truck' : '') + ' (not confirmed)'); }
       }
@@ -941,6 +999,18 @@
     var typed = null;
     doc.addEventListener('submit', function (e) {           // capture: runs before the form's own send code reads the boxes
       if (e.target !== f) return;
+      if (waiting()) { commit(); refresh(); }
+      undrive();
+      // a number that may be in the wrong unit stops the send once, so it is seen; the next Submit sends it
+      var fresh = doubts().filter(function (d) { return d.slip.hold && !warned[d.id]; });
+      fresh.forEach(function (d) { warned[d.id] = 1; });
+      // with a name or a way to reply missing, the form's own checks stop it and the list shows both
+      blocked = fresh.length > 0 && !!v('name') && !!(v('phone') || v('email'));
+      if (blocked) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        notes(doubts()); refresh(); summarise(true);
+        return;
+      }
       var b = block();
       if (!b) return;
       typed = desc.value;

@@ -171,7 +171,10 @@ SLIPS.forEach(([k, t]) => { const s = q.fixFor(k, t); ok(s && s.q && /type|put/i
 [['weight', '45000'], ['weight', '45,000'], ['weight', '42000 lbs'], ['weight', '6000'], ['length', '40'], ['length', '48'], ['length', '53'], ['width', '8.5'], ['width', "8' 6\""], ['height', '10.5'], ['length', '150 in'], ['width', '102 in'], ['length', ''], ['weight', '']]
   .forEach(([k, t]) => ok(!q.fixFor(k, t), 'false alarm: ' + k + ' ' + t));
 ok(q.fixFor('weight', '45000 kg').opts.some(o => o[1] === '45,000'), 'kg typed by mistake can be put back as pounds');
-[['Bagged stone', 'pallet'], ['pavers', 'pallet'], ['Skid steer', 'drive'], ['forklift', 'drive'], ['pallets of forklift parts', 'pallet'], ['steel coils', 'coil'], ['steel beams', 'long'], ['precast panels', 'lift'], ['road paver', ''], ['widgets', '']]
+[['Bagged stone', 'pallet'], ['pavers', 'pallet'], ['Skid steer', 'drive'], ['forklift', 'drive'], ['pallets of forklift parts', 'pallet'], ['steel coils', 'coil'], ['steel beams', 'long'], ['precast panels', 'lift'], ['road paver', ''], ['widgets', ''],
+  ['Tractor parts', ''], ['Forklift attachments', ''], ['Loader tires', ''], ['Forklift forks', ''], ['Loader buckets', ''], ['Excavator bucket', ''], ['Mower blades', ''], ['Dump truck body', ''], ['Tires for loaders', ''],
+  ['Excavator with bucket', 'drive'], ['Tractor and mower blades', 'drive'], ['Scissor lift', 'drive'],
+  ['Crated transformer', 'lift'], ['Crated machine', 'lift'], ['Crated machinery', 'lift'], ['Precast boxes', 'lift'], ['Palletized steel coils', 'coil'], ['Crated parts', 'pallet'], ['Crated machine parts', 'pallet']]
   .forEach(([t, k]) => ok(q.loadKind(t) === k, 'kind of ' + t + ': ' + q.loadKind(t)));
 
 console.log(ONE.length + ' one-piece and ' + MANY + ' multi-piece load cases, ' + n + ' checks, ' + fail + ' failed');

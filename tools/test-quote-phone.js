@@ -162,6 +162,137 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     await page.context().close();
   }
 
+  const field = (body, name) => { const m = new RegExp('; name="' + name + '"\\r\\n\\r\\n([\\s\\S]*?)\\r\\n-').exec(body || ''); return m ? m[1] : ''; };
+  async function filled(commodity, width) {
+    const page = await open(width || 390);
+    for (const [name, v] of [['commodity', commodity], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
+    await page.press('[name=phone]', 'Tab');
+    return page;
+  }
+  const submit = async page => { await page.click('.msgf button[type=submit]'); await page.waitForTimeout(400); };
+
+  // typed in the question box, then Submit without Add it: it goes out
+  {
+    const page = await filled('Lumber'), before = posts.length;
+    ok(/longest piece/.test(await question(page)), 'question box: asked, got ' + await question(page));
+    await page.fill('#qt-a', '45'); await submit(page);
+    ok(posts.length === before + 1 && field(posts[posts.length - 1], 'length_ft') === '45', 'question box: typed, Submit, sent');
+    await page.context().close();
+  }
+  // and a reload keeps it
+  {
+    const page = await filled('Lumber');
+    await page.fill('#qt-a', '45'); await page.waitForTimeout(600); await page.reload();
+    ok(await page.inputValue('[name=length_ft]') === '45', 'question box: typed, reload, kept');
+    await page.context().close();
+  }
+  // the question changing under it does not throw it away either
+  {
+    const page = await filled('Lumber');
+    await page.fill('#qt-a', '45'); await page.fill('[name=commodity]', 'Bagged stone'); await page.press('[name=commodity]', 'Tab');
+    ok(await page.inputValue('[name=length_ft]') === '45', 'question box: kept when the question changes');
+    await page.context().close();
+  }
+  // a slip in the question box, then Submit: stops once like any other
+  {
+    const page = await filled('Lumber'), before = posts.length;
+    await page.fill('#qt-a', '45000'); await submit(page);
+    ok(posts.length === before && await page.inputValue('[name=length_ft]') === '45000', 'question box slip: held, not sent');
+    ok(/45,000/.test(await page.textContent('.qt-errs')), 'question box slip: listed');
+    await submit(page);
+    ok(posts.length === before + 1 && /Please check: Length typed as 45000/.test(field(posts[posts.length - 1], 'description')), 'question box slip: second Submit sends with a note');
+    await page.context().close();
+  }
+  // a slip typed just before Submit: listed once, linked, then sent with a plain line; or kept
+  for (const [name, v, line] of [['weight_lb', '42', 'Weight typed as 42: unit unclear'], ['length_ft', '480', 'Length typed as 480: may be inches']]) {
+    let page = await filled('Pipe'), before = posts.length;
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.fill('[name=' + name + ']', v); await page.press('[name=' + name + ']', 'Enter'); await page.waitForTimeout(400);
+    ok(posts.length === before, name + ' slip: first Submit stops');
+    ok(await page.evaluate(() => document.activeElement.className) === 'qt-errs' && /to check before it sends/.test(await page.textContent('.qt-errs')), name + ' slip: focus on the list');
+    await page.focus('.qt-errs a'); await page.keyboard.press('Enter');
+    ok(await active(page) === name, name + ' slip: link goes to the box');
+    await submit(page);
+    ok(posts.length === before + 1 && field(posts[posts.length - 1], name) === v && field(posts[posts.length - 1], 'description').includes(line), name + ' slip: second Submit sends it with the line');
+    await page.context().close();
+
+    page = await filled('Pipe'); before = posts.length;
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.fill('[name=' + name + ']', v); await page.press('[name=' + name + ']', 'Enter'); await page.waitForTimeout(400);
+    await page.click('.qt-ask button:text-matches("^No, ")');
+    ok(await page.locator('.qt-errs').count() === 0, name + ' slip: kept, the list goes');
+    await submit(page);
+    ok(posts.length === before + 1 && !/Please check/.test(field(posts[posts.length - 1], 'description')), name + ' slip: kept, sent without the line');
+    await page.context().close();
+  }
+  // drive answer goes when the load stops being a machine
+  for (const answer of ['Yes', 'Not sure']) {
+    const page = await filled('Skid steer'), before = posts.length;
+    for (let i = 0; i < 6 && !/drive on and off/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
+    await page.click('.qt-ask button:text-is("' + answer + '")');
+    await page.fill('[name=commodity]', 'Steel coils'); await page.press('[name=commodity]', 'Tab');
+    ok(await page.inputValue('#qt-pu') === '' && await page.inputValue('#qt-de') === '', answer + ': loading answers taken back');
+    await submit(page);
+    const body = posts[posts.length - 1];
+    ok(posts.length === before + 1 && !field(body, 'load_method') && !/drive|Loading help/i.test(field(body, 'description')), answer + ': coils are not sent as driving on');
+    await page.context().close();
+  }
+  // parts are not asked if they drive; crated machines are asked size and offered a crane
+  for (const c of ['Tractor parts', 'Forklift attachments', 'Loader tires']) {
+    const page = await filled(c), all = (await questions(page)).join(' | ');
+    ok(!/drive on and off/.test(all), c + ': ' + all);
+    await page.context().close();
+  }
+  for (const c of ['Crated transformer', 'Crated machine', 'Precast boxes']) {
+    const page = await filled(c), all = (await questions(page)).join(' | ');
+    ok(/longest/.test(all) && /wide/.test(all) && /tall/.test(all) && /loads it/.test(all), c + ': ' + all);
+    await page.context().close();
+  }
+  for (const c of ['Crated machine', 'Bagged stone']) {   // one heavy piece: a crane is offered
+    const page = await filled(c);
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.fill('[name=pieces]', '1'); await page.fill('[name=weight_lb]', '30000'); await page.press('[name=weight_lb]', 'Tab');
+    for (let i = 0; i < 8 && !/loads it/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
+    ok(await page.locator('.qt-ask button:text-is("Crane")').count() === 1, c + ': crane offered at ' + await question(page));
+    await page.context().close();
+  }
+  // long is not called oversize
+  for (const [size, want] of [[['54', '4', '3'], /^It is longer than a 53 ft deck\./], [['40', '10', '3'], /^It is oversize\./]]) {
+    const page = await filled('Machine');
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    for (const [i, name] of ['length_ft', 'width_ft', 'height_ft'].entries()) await page.fill('[name=' + name + ']', size[i]);
+    await page.fill('[name=weight_lb]', '9000'); await page.press('[name=weight_lb]', 'Tab');
+    for (let i = 0; i < 8 && !/long trailer/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
+    ok(want.test(await question(page)), 'access wording ' + size + ': ' + await question(page));
+    await page.context().close();
+  }
+  // the slip words get the width of the form, not of one narrow box
+  for (const width of [360, 390]) {
+    const page = await filled('Excavator', width);
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    for (const name of ['length_ft', 'weight_lb']) {
+      await page.fill('[name=' + name + ']', name === 'weight_lb' ? '42' : '480'); await page.press('[name=' + name + ']', 'Tab');
+      const w = await page.evaluate(n => document.getElementById('qt-e-' + n).getBoundingClientRect().width, name);
+      ok(w > width * 0.6, width + ': ' + name + ' message is ' + Math.round(w) + ' px wide');
+    }
+    if (process.env.SHOTS) await page.locator('.dims').screenshot({ path: path.join(process.env.SHOTS, width + '-slip.png') });
+    await page.context().close();
+  }
+  // Start over and Hide these go back to the first box; the saved line says device
+  {
+    const page = await filled('Lumber');
+    ok(/saved on this device only/.test(await page.textContent('.qt-saved')), 'saved on this device');
+    await page.click('.qt-saved button');
+    ok(await active(page) === 'commodity', 'Start over focus: ' + await active(page));
+    await page.goto(base + 'send-a-load.html?from=lumber');
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.click('.qt-ind .qt-mini');
+    ok(await active(page) === 'commodity', 'Hide these focus: ' + await active(page));
+    await page.context().close();
+  }
+  // only the published reply time, only for a load to quote
+  ok(!/Vendor setup<\/dt><dd>[^\n]*same business day/.test(fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8')), 'no reply time promised for vendor setup');
+
   // without script the plain form still sends, with the same names
   {
     const page = await open(390, { javaScriptEnabled: false });
