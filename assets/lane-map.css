@@ -7,7 +7,8 @@
 .lm-cap{max-width:92ch;margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--fog)}
 .lm-top{grid-area:top;display:flex;flex-wrap:wrap;align-items:end;gap:18px 24px;min-width:0}
 .lm-where{flex:1 1 180px;max-width:420px}
-@media (min-width:1300px){.lm-where{margin-left:auto}}
+@media (min-width:1300px){.lm-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(344px,26%,500px);column-gap:clamp(20px,2.2vw,48px)}.lm-where{max-width:none}}
+@media (min-width:1300px) and (max-width:1599px){.lm-top .lm-chips{gap:6px}.lm-top .lm-chip{padding-inline:11px;font-size:16px}}
 .lm-pick{min-width:0;margin:0;padding:0;border:0}
 .lm-pick legend,.lm-lab{display:block;padding:0;margin-bottom:10px;font:700 15px/1.3 var(--disp);color:var(--fog)}
 .lm-chips{display:flex;flex-wrap:wrap;gap:8px}

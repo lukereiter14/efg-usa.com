@@ -64,7 +64,7 @@ const GROUPS = [
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
     ['open-deck-market.html', 'The open deck market', 'Up, down or flat this month', 'market capacity tight loose rates season'],
-    ['open-deck-lanes.html', 'Open deck lanes', 'Where open deck freight runs', 'lanes map regions']
+    ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions']
   ] }
 ];
 
