@@ -30,7 +30,7 @@
     supabase: {            // used only when mode === 'supabase'
       url: 'https://nqavmzupxmjkdayovsbx.supabase.co',             // https://<project>.supabase.co
       anonKey: 'sb_publishable_JTPf2_0_QnIdQ6_eyvkgdw_3elcRO5J',         // the public "anon" key (safe in a page ONLY because row-level security guards every table)
-      lib: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',   // loaded on demand, never in the demo build
+      lib: 'assets/supabase-2.45.4.js',   // our own copy (supabase-js 2.45.4, MIT), loaded on demand: no outside script runs beside a signed-in customer
       redirect: 'https://efg-usa.com/portal'         // where the emailed link returns to; empty = this page
     },
     feed: 'https://axyntpuyafmslzarlgds.supabase.co/functions/v1/portal-loads'      // latest load details from our office. Empty = the page shows only its own list
@@ -108,7 +108,7 @@
         return get().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
           .then(function (r) {
             // An address that is not invited gets the same "check your email" screen, so nobody can probe who is a customer.
-            if (r.error && /signups? not allowed|not found|invalid login/i.test(r.error.message || '')) return { sent: false, unknown: true, demo: false };
+            if (r.error && /signups? not allowed|not found|invalid login/i.test(r.error.message || '')) return { sent: true, demo: false };
             if (r.error) throw r.error;
             return { sent: true, demo: false };
           });
@@ -125,10 +125,10 @@
         return get().then(function (c) { return c.auth.getSession(); })
           .then(function (r) {
             var u = r.data && r.data.session && r.data.session.user; if (!u) return null;
-            return get().then(function (c) { return c.from('companies').select('name').limit(1); }).then(function (q) {
-              var n = q && q.data && q.data[0] && q.data[0].name;
-              return { email: u.email, account: n || u.email, hasPw: hasPw(u), linked: !(q && !q.error && q.data && !q.data.length), demo: false };      // linked is false only when the lookup worked and found no company
-            }).catch(function () { return { email: u.email, account: u.email, hasPw: hasPw(u), demo: false }; });
+            return get().then(function (c) { return c.from('companies').select('id,name').order('name').limit(20); }).then(function (q) {
+              var list = (q && q.data) || [], n = list[0] && list[0].name;
+              return { uid: u.id, email: u.email, account: n || u.email, companies: list, hasPw: hasPw(u), linked: !(q && !q.error && q.data && !q.data.length), demo: false };      // linked is false only when the lookup worked and found no company
+            }).catch(function () { return { uid: u.id, email: u.email, account: u.email, companies: [], hasPw: hasPw(u), demo: false }; });
           });
       },
       signInPw: function (email, pw) {
@@ -153,6 +153,11 @@
       },
       onRecovery: function (fn) {
         get().then(function (c) { c.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') fn(); }); }).catch(function () { /* sign-in says so when it is tried */ });
+      },
+      userId: function () { return get().then(function (c) { return c.auth.getSession(); }).then(function (r) { var u = r.data && r.data.session && r.data.session.user; return u ? u.id : ''; }); },
+      // tells who is signed in now, also when another tab signed out or signed in as someone else
+      onChange: function (fn) {
+        get().then(function (c) { c.auth.onAuthStateChange(function (ev, s) { if (ev !== 'INITIAL_SESSION') setTimeout(function () { fn((s && s.user && s.user.id) || ''); }, 0); }); }).catch(function () { /* sign-in says so when it is tried */ });
       },
       signOut: function () { return get().then(function (c) { return c.auth.signOut(); }); }
     };
@@ -197,7 +202,7 @@
   };
   var STATUS = [{ key: 'quote', label: 'Quote sent' }, { key: 'booked', label: 'Booked' }, { key: 'picked', label: 'Picked up' }, { key: 'transit', label: 'In transit' }, { key: 'delivered', label: 'Delivered' }];
   var STEPS = [{ key: 'booked', label: 'Booked' }, { key: 'assigned', label: 'Truck assigned' }, { key: 'picked', label: 'Picked up' }, { key: 'transit', label: 'In transit' }, { key: 'delivered', label: 'Delivered' }];
-  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice' };
+  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
   var DB_STATUS = { picked_up: 'picked', in_transit: 'transit' };      // the loads table's names for the two steps this page calls picked and transit
   function statusLabel(k) { if (k === 'cancelled') return 'Cancelled'; for (var i = 0; i < STATUS.length; i++) if (STATUS[i].key === k) return STATUS[i].label; return k; }
 
@@ -211,33 +216,42 @@
   var demoData = {
     getLoads: function () { return settle(DEMO_DATA.loads.slice().sort(function (a, b) { return a.pickup.date < b.pickup.date ? 1 : -1; })); },
     getLoad: function (id) { var r = null; DEMO_DATA.loads.forEach(function (l) { if (l.id === id) r = l; }); return settle(r); },
-    getDocuments: function (id) { var r = []; DEMO_DATA.loads.forEach(function (l) { if (!id || l.id === id) r = r.concat(demoDocs(l)); }); return settle(r); }
+    getDocuments: function (id) { id = id && id.id ? id.id : id; var r = []; DEMO_DATA.loads.forEach(function (l) { if (!id || l.id === id) r = r.concat(demoDocs(l)); }); return settle(r); }
   };
   /* Supabase data, CODED BUT DISABLED (mode === 'supabase'). Table and view names are the plan, not a live schema:
    *   loads(id, customer_id, status, equipment, origin_city, ..., events jsonb)    row-level security: customer_id = the signed-in customer
-   *   documents(id, load_id, type, name, storage_path)                              files in a private bucket, opened with createSignedUrl(path, 60)
+   *   documents(id, load_id, type, name, storage_path)                              files stay in a private store; the office's own function hands one over after a one-use link (getDocuments, openDocument below)
    * The page maps those rows to the same shapes DEMO_DATA uses, so the screens do not change. */
   function supabaseData(auth) {
-    var kept = { token: '', at: 0, got: null };      // one answer is used for a minute, so moving between screens does not ask again
+    var kept = { token: '', co: '', at: 0, got: null };      // one answer is used for a minute, so moving between screens does not ask again
+    /* A person of two companies looks at one at a time and says which. The server decides whether it is theirs; the page only asks. */
+    function several() { return !!(state.session && state.session.companies && state.session.companies.length > 1); }
+    function send(token, q, ms) {
+      var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : 0, body = q;
+      if (several()) { body = body || {}; body.company = state.co; }
+      return fetch(PORTAL_CONFIG.feed, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('no answer'); return r; });
+    }
+    function token_() { return auth.client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return (r && r.data && r.data.session && r.data.session.access_token) || ''; }); }
+    function mineOnly(rows) { return several() ? rows.filter(function (r) { return !r.company_id || r.company_id === state.co; }) : rows; }
     function ask(token) {
-      var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : 0;
-      return fetch(PORTAL_CONFIG.feed, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error('no answer'); return r.json(); })
+      var timer = 0;
+      return send(token, null, 4000).then(function (r) { return r.json(); })
         .then(function (j) { clearTimeout(timer); if (!j || !Array.isArray(j.loads)) throw new Error('no answer'); return j.loads.filter(function (x) { return x && (x.ref || x.number); }); });
     }
     function live() {      // never fails: with no answer the page shows its own list, as before
       if (!PORTAL_CONFIG.feed || !window.fetch) return settle([]);
-      return auth.client().then(function (c) { return c.auth.getSession(); }).then(function (r) {
-        var token = r && r.data && r.data.session && r.data.session.access_token;
+      return token_().then(function (token) {
         if (!token) return [];
-        if (kept.token !== token || Date.now() - kept.at > 60000) kept = { token: token, at: Date.now(), got: ask(token).catch(function () { kept.at = 0; return []; }) };
+        var co = several() ? state.co : '';
+        if (kept.token !== token || kept.co !== co || Date.now() - kept.at > 60000) kept = { token: token, co: co, at: Date.now(), got: ask(token).catch(function () { kept.at = 0; return []; }) };
         return kept.got;
       }).catch(function () { return []; });
     }
     return {
       getLoads: function () {
         return Promise.all([auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }), live()])
-          .then(function (a) { var r = a[0]; if (r.error) throw r.error; return merge(r.data.map(rowToLoad), a[1]); });
+          .then(function (a) { var r = a[0]; if (r.error) throw r.error; return merge(mineOnly(r.data).map(rowToLoad), a[1]); });
       },
       getLoad: function (id) {
         return live().then(function (feed) {
@@ -245,12 +259,28 @@
           return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); })
             .then(function (r) {
               if (r.error) throw r.error;
-              var mine = r.data[0] ? rowToLoad(r.data[0]) : null, all = merge(mine ? [mine] : [], feed);
+              var own = mineOnly(r.data), mine = own[0] ? rowToLoad(own[0]) : null, all = merge(mine ? [mine] : [], feed);
               return mine ? all.filter(function (l) { return l.uid === mine.uid; })[0] : all.filter(function (l) { return l.id === id; })[0] || null;
             });
         });
       },
-      getDocuments: function () { return settle([]); }   // paperwork needs private file storage, not built yet: an honest empty list, never a sample file
+      /* The papers we show for a load. No answer, or none shown: an empty list, never an error on the load page. */
+      getDocuments: function (l) {
+        if (!l || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+        return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
+          var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
+          return ((j && Array.isArray(j.papers) && j.papers) || []).filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
+            .map(function (p) { return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind], date: p.date || '', file: '' }; });
+        }).catch(function () { return []; });
+      },
+      /* One paper: ask for a link (it works once, for this person, for a few minutes), use it at once, hand the file to the browser. No address of a file is ever in the page. */
+      openDocument: function (d) {
+        return token_().then(function (t) {
+          return send(t, { do: 'link', paper: d.id }, 8000).then(function (r) { return r.json(); }).then(function (j) { return send(t, { do: 'open', link: j.link }, 30000); })
+            .then(function (r) { var m = /filename="([\w.-]+)"/.exec(r.headers.get('content-disposition') || ''); return r.blob().then(function (b) { return { blob: b, name: m ? m[1] : 'paper' }; }); });
+        });
+      },
+      forget: function () { kept = { token: '', co: '', at: 0, got: null }; }
     };
   }
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
@@ -265,7 +295,8 @@
   function fromLive(f, was) {
     var status = f.stage === 'in_transit' ? 'transit' : f.stage === 'delivered' ? 'delivered' : f.stage === 'cancelled' ? 'cancelled' : (was && was.status === 'picked' ? 'picked' : 'booked');
     var o = {}, k; for (k in was) o[k] = was[k];
-    if (!was) o = { id: f.number || f.ref, uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },
+    o.number = f.number || ''; o.ref = f.ref || '';
+    if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },
       pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
     o.status = status; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
@@ -322,18 +353,28 @@
     out += 'trailer\n<</Size ' + (objs.length + 1) + '/Root 1 0 R>>\nstartxref\n' + xr + '\n%%EOF\n';
     return new Blob([out], { type: 'application/pdf' });
   }
-  function downloadDoc(doc, load) {
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+  function downloadDoc(doc, load, b) {
+    if (!doc.sample) {
+      var mine = state.session, note = b.parentNode.querySelector('.pt-derr'); b.disabled = true; note.hidden = true;
+      Data.openDocument(doc).then(function (f) { b.disabled = false; if (mine !== state.session) return; saveBlob(f.blob, f.name); say(doc.name + ' downloaded.'); })
+        .catch(function () { b.disabled = false; note.hidden = false; });
+      return;
+    }
     var lines = ['SAMPLE ' + doc.name.toUpperCase(), 'Made in your browser by the EFG portal demo. Not a real document.', 'Load: ' + doc.loadId, 'Shipper: ' + DEMO_DATA.account.name,
       load ? 'Route: ' + city(load.origin) + ' to ' + city(load.dest) : '', 'Date: ' + fdate(doc.date), 'No rates or amounts are on this sample.'].filter(Boolean);
-    var url = URL.createObjectURL(makePdf(lines)), a = document.createElement('a');
-    a.href = url; a.download = doc.file; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    saveBlob(makePdf(lines), doc.file);
     say('Sample ' + doc.name + ' downloaded.');
   }
 
   /* ------------------------------------------------------------------ views */
   var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin'), nav = $('#pt-nav');
-  var state = { filter: 'all', q: '', session: null, loads: null };
+  var state = { filter: 'all', q: '', session: null, loads: null, co: '' };
+  function forget() { state.filter = 'all'; state.q = ''; state.loads = null; state.co = ''; view.innerHTML = ''; if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
   function chip(k) { return '<span class="pt-chip" data-s="' + esc(k) + '">' + esc(statusLabel(k)) + '</span>'; }
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
@@ -414,19 +455,19 @@
   function docRows(docs, load) {
     if (!docs.length) return '<p class="pt-none">No paperwork yet. It shows here as the load moves.</p>';
     return '<ul class="pt-docs">' + docs.map(function (d) {
-      return '<li><span class="pt-dn"><b>' + esc(d.name) + '</b> <span class="pt-pill">Sample</span><span class="pt-dd">' + esc(load ? '' : d.loadId + ' &middot; ') + esc(d.file) + (d.date ? ' &middot; ' + esc(fdate(d.date)) : '') + '</span></span>' +
-        '<button class="btn line pt-dl" type="button" data-doc="' + esc(d.id) + '">Download<span class="pt-sr"> sample ' + esc(d.name) + ' for ' + esc(d.loadId) + '</span></button></li>';
+      return '<li><span class="pt-dn"><b>' + esc(d.name) + '</b> ' + (d.sample ? '<span class="pt-pill">Sample</span>' : '') + '<span class="pt-dd">' + (load ? '' : esc(d.loadId) + ' &middot; ') + esc(d.file) + (d.date ? (d.file ? ' &middot; ' : '') + esc(fdate(d.date)) : '') + '</span><span class="err pt-derr" role="alert" hidden>That did not open. Try again, or ' + esc(callUs()) + '</span></span>' +
+        '<button class="btn line pt-dl" type="button" data-doc="' + esc(d.id) + '">Download<span class="pt-sr"> ' + (d.sample ? 'sample ' : '') + esc(d.name) + ' for ' + esc(d.loadId) + '</span></button></li>';
     }).join('') + '</ul>';
   }
   function bindDocs(scope, docs, loadFor) {
     $$('.pt-dl', scope).forEach(function (b) {
-      b.addEventListener('click', function () { var d = docs.filter(function (x) { return x.id === b.getAttribute('data-doc'); })[0]; if (d) downloadDoc(d, loadFor(d)); });
+      b.addEventListener('click', function () { var d = docs.filter(function (x) { return x.id === b.getAttribute('data-doc'); })[0]; if (d) downloadDoc(d, loadFor(d), b); });
     });
   }
 
   function viewLoad(id) {
     var my = turn;
-    Promise.all([Data.getLoad(id), Data.getDocuments(id)]).then(function (r) {
+    Data.getLoad(id).then(function (l) { return (l ? Data.getDocuments(l) : settle([])).then(function (d) { return [l, d]; }); }).then(function (r) {
       if (my !== turn) return;
       var l = r[0], docs = r[1];
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn" href="#/loads">Back to your loads</a></div>', 'load'); return; }
@@ -602,14 +643,21 @@
   var recovering = false;      // the customer came in by a reset link: the new-password form stays up until it is saved
   function showDash(sess) {
     if (recovering) return;
-    state.session = sess; sign.hidden = true; dash.hidden = false;
+    forget(); state.session = sess; sign.hidden = true; dash.hidden = false;
     $('#pt-acct').textContent = sess.account || DEMO_DATA.account.name; $('#pt-user').textContent = sess.email;
+    var many = sess.companies && sess.companies.length > 1, pick = $('#pt-co');
+    state.co = many ? sess.companies[0].id : ''; $('#pt-co-box').hidden = !many; $('#pt-acct').hidden = many;
+    pick.innerHTML = many ? sess.companies.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') : '';
+    if (many && !pick.onchange) pick.onchange = function () {      // the other company: nothing of the first one stays
+      var id = pick.value; forget(); state.co = id; state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
+      if (/^#\/load\//.test(location.hash)) location.hash = '#/loads'; else route();
+    };
     $('#pt-setpw').hidden = !!sess.demo || sess.hasPw !== false || pwLater();
     if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
     route();
   }
   function showSign() {
-    turn++; state.session = null; dash.hidden = true; sign.hidden = false; view.innerHTML = '';
+    turn++; forget(); state.session = null; dash.hidden = true; sign.hidden = false; $('#pt-acct').textContent = ''; $('#pt-user').textContent = ''; $('#pt-co').innerHTML = '';
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
     $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
   }
@@ -662,7 +710,8 @@
           pwgo.disabled = false;
           if (r.confirm) { setCreating(false); pwp.value = ''; askCode(v, 'email', true); }
           else Auth.session().then(function (s) { if (s) showDash(s); });
-        }).catch(function (er) { pwgo.disabled = false; pwMsg(/already|registered/i.test((er && er.message) || '') ? 'That email already has an account. Sign in, or tap Forgot your password.' : pwDown(er)); });
+        }).catch(function (er) { pwgo.disabled = false; if (/already|registered/i.test((er && er.message) || '')) { setCreating(false); pwp.value = ''; askCode(v, 'email', true); } else pwMsg(pwDown(er));      // the same screen as for a new address: it never says who has an account
+         });
       } else {
         Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
           .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or tap Forgot your password.' : pwDown(er)); });
@@ -693,12 +742,6 @@
     semail.removeAttribute('aria-invalid');
     var b = $('button[type=submit]', sf); b.disabled = true;
     Auth.signIn(v).then(function (r) {
-      if (r.unknown) {
-        b.disabled = false;
-        var ph = ($('#portal') && $('#portal').getAttribute('data-phone')) || '';
-        serr.textContent = 'We do not have this email set up yet. Call or text us' + (ph ? ' at ' + ph : '') + ' and we will get you started.';
-        serr.hidden = false; semail.setAttribute('aria-invalid', 'true'); semail.parentNode.classList.add('bad'); return;
-      }
       b.disabled = false; if (!r.demo) { askCode(v, 'email', false); return; }
       sf.hidden = true; $('#pt-sent-to').textContent = v;
       var s = $('#pt-sent'); s.hidden = false; $('.pt-demonote', s).hidden = !r.demo; s.focus({ preventScroll: true });
@@ -718,8 +761,19 @@
   ccode.addEventListener('input', function () { cerr.hidden = true; });
   $('#pt-demo-open').addEventListener('click', function () { Auth.openDemoLink().then(showDash); });
   $('#pt-sent-back').addEventListener('click', function () { showSign(); if (Auth.signInPw) { setCreating(false); pwe.focus(); } else semail.focus(); });
-  $('#pt-out').addEventListener('click', function () { Auth.signOut().then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
+  $('#pt-out').addEventListener('click', function () { Auth.signOut().catch(function () { /* signed out here all the same */ }).then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
   window.addEventListener('hashchange', route);
+  /* Another tab signed out, the session ran out, or someone else signed in: this tab lets go of what it shows. */
+  function whoNow(uid) {
+    if (!state.session || state.session.demo || recovering || uid === state.session.uid) return;
+    if (!uid) { showSign(); say('You are signed out.'); return; }
+    showSign(); Auth.session().then(function (s) { if (s) showDash(s); }).catch(function () { /* the sign-in form is up */ });
+  }
+  if (Auth.onChange) {
+    Auth.onChange(whoNow);
+    var look = function () { if (state.session && !document.hidden) Auth.userId().then(whoNow, function () { /* the next look asks again */ }); };
+    document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', function (e) { if (e.persisted) look(); });
+  }
 
   /* An emailed link opens this page as #/enter/<email or recovery>/<token>. The token is spent only when the button is pressed:
    * company mail scanners open every link in an email, and a link that signs in by itself would be used up before the customer sees it. */
