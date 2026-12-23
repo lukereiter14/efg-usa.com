@@ -348,17 +348,20 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 .pstx dl{margin:28px 0 0;border-top:3px solid var(--graphite)}
 .pstx dl>div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
 .pstx dt{font:700 15px/1.6 var(--disp);color:var(--steel)}.pstx dd{margin:0;font-weight:800;color:var(--graphite);line-height:1.45}
-.ps.np{grid-template-columns:minmax(0,1fr);min-height:0;background:var(--graphite);color:var(--fog)}
-.ps.np .pstx{width:100%;max-width:var(--max);margin-inline:auto}
+.ps.np{display:block;min-height:0;background:var(--graphite);color:var(--fog)}
+.ps.np .pstx{padding-inline:0}
 .ps.np h2.big,.ps.np dd,.ps.np li{color:#fff}.ps.np .label{color:var(--sig-hi)}.ps.np dt{color:var(--mist)}.ps.np dl,.ps.np dl>div{border-color:#454D55}
 @media (min-width:901px){.ps.np ul.iask{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}}
+@media (min-width:1101px){.ps.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.ps.flip figure{order:2}}
 @media (max-width:1100px){.ps{grid-template-columns:minmax(0,1fr);min-height:0}.ps figure{min-height:0}.ps figure img{position:static;height:auto;aspect-ratio:3/2}}
 @media (max-width:480px){.pstx dl>div{grid-template-columns:minmax(0,1fr);gap:2px}}
 
 .sstrip{background:var(--graphite);color:var(--fog);padding-block:var(--sec-t)}
 .sstrip .label{color:var(--sig-hi)}.sstrip h2.big{margin-top:16px;color:#fff;max-width:26ch;font-size:clamp(2rem,1.2rem + 1.9vw,3rem)}
 .scards,.snums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:2px;margin:var(--blk) 0 0;padding:0;list-style:none}
-.scards li{display:flex;flex-direction:column;padding:clamp(20px,2vw,32px);background:var(--d-panel);border-top:4px solid var(--sig)}
+.scards li{display:flex;flex-direction:column;background:var(--d-panel);border-top:4px solid var(--sig)}
+.scards .sc{display:flex;flex-direction:column;flex:1;padding:clamp(20px,2vw,32px)}
+.scards .dr{background:#fff;padding:16px 16px 10px}.scards .dr svg,.exdraw svg{display:block;width:100%;height:auto}
 .scards h3{font:900 clamp(1.5rem,1.1rem + 1vw,2rem)/1.05 var(--disp);letter-spacing:-.02em}
 .scards h3 a{display:inline-block;padding-block:6px;color:#fff;text-decoration:none}.scards h3 a:hover{text-decoration:underline;text-decoration-color:var(--sig);text-underline-offset:6px}
 .scards p{margin-top:8px;line-height:1.45;text-wrap:pretty}
@@ -368,5 +371,11 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 .snums li{padding:24px 24px 0 0;border-top:1px solid #454D55}
 .snums b{display:block;font:900 clamp(3rem,1.5rem + 4vw,5rem)/1 var(--disp);letter-spacing:-.04em;color:#fff}
 .snums p{margin-top:12px;max-width:34ch}
+.tfig{margin-top:16px;color:var(--mist);font-size:15px}
+.icite a,.ssec a,.pstx dd a,.cal a,.pt p a,.lead a,.fine a,.snums a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.exdraw{background:#fff;border-top:4px solid var(--sig);padding:clamp(16px,2vw,32px);margin-bottom:24px;max-width:900px}
+details.nums{margin-top:32px;border-block:1px solid var(--line)}details.nums summary{min-height:48px;padding-block:14px;font-weight:800;cursor:pointer}
+details.nums>*:last-child{margin-bottom:20px}details.nums .srct{margin-top:8px}
 .sstrip .iguides{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:24px}.sstrip .more{margin:0;color:#fff}
 .ps.np .lead{color:#E3E7E9}
+main a[href*="ecfr.gov"]{white-space:nowrap}
