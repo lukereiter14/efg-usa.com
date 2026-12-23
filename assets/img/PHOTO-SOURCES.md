@@ -164,3 +164,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 
 ## Dec 23: copies
 - Pages load WebP copies (name-480.webp and so on) of the photos above, cut from the largest jpg by `python3 tools/make-photos.py`. Same photos, no new ones. Run it after adding or re-cutting a photo; `--check` says if one is behind. `node tools/page-weight.js` measures every page.
+
+## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
+- h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
