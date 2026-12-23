@@ -1,0 +1,3151 @@
+{
+ "version": 3,
+ "checked": "2026-12-23",
+ "units": {
+  "width": "inches",
+  "height": "inches",
+  "trailer": "inches",
+  "overall": "inches",
+  "gross": "pounds"
+ },
+ "note": "The one table behind the state size pages, the map and the route check: legal limits without a permit, and nothing about escorts, police or travel hours. Every number was read on the official page named by its src, at the place in at; also is a second official page with the same number. opened is the day we opened it; savedCopy is the date of the copy we were served, storedCopy means a stored copy with no date. condition is what has to be true for the number to hold, or \"no condition stated\" when the page gives none; it is printed wherever the number is. A gross weight never says that: its condition holds only what is special to the state (null when nothing is), and the axle clause after it is added by assets/state-limits-check.js, so do not type one here. counts is what the number includes. lower is the smaller figure and its own condition; rest means a load at or under it fits either way, and is never used on a weight. open means no limit under that condition. null means not verified. Change a number only after opening the page again, then run tools/make-state-pages.js and tools/test-state-limits.js.",
+ "sources": {
+  "FHWA_QA": {
+   "title": "Questions and Answers About Vehicle Size and Weight",
+   "publisher": "FHWA",
+   "url": "https://ops.fhwa.dot.gov/FREIGHT/sw/faqs/qa.cfm",
+   "opened": "2026-12-23",
+   "storedCopy": true
+  },
+  "FHWA_A": {
+   "title": "Compilation of Existing State Truck Size and Weight Limit Laws, Appendix A",
+   "publisher": "FHWA",
+   "url": "https://ops-dr.fhwa.dot.gov/freight/policy/rpt_congress/truck_sw_laws/app_a.htm",
+   "opened": "2026-12-23",
+   "storedCopy": true
+  },
+  "MI1": {
+   "title": "T-1, Maximum Legal Truck Loadings and Dimensions",
+   "publisher": "Michigan DOT",
+   "url": "https://mdotjboss.state.mi.us/webforms/GetDocument.htm?fileName=T-1.pdf",
+   "dated": "05/2024",
+   "opened": "2026-12-23"
+  },
+  "OH8": {
+   "title": "OS-8, Legal Dimension and Weight Limits for Highway Vehicles",
+   "publisher": "Ohio DOT",
+   "url": "https://dam.assets.ohio.gov/image/upload/transportation.ohio.gov/permits/special-hauling/os-8.pdf",
+   "dated": "Rev. 01/19",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-21"
+  },
+  "IN1": {
+   "title": "Oversize/Overweight (OSOW)",
+   "publisher": "Indiana Dept. of Revenue, Motor Carrier Services",
+   "url": "https://www.in.gov/dor/motor-carrier-services/oversizeoverweight-osw/",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "IL1": {
+   "title": "OPER 753, Maximum Legal Dimensions and Weights",
+   "publisher": "Illinois DOT",
+   "url": "https://idot.illinois.gov/content/dam/soi/en/web/idot/documents/idot-forms/oper/oper-753.pdf",
+   "dated": "Rev. 01/05/23",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-10-15"
+  },
+  "WI1": {
+   "title": "Determine if a permit is required",
+   "publisher": "Wisconsin DOT",
+   "url": "https://wisconsindot.gov/Pages/dmv/com-drv-vehs/mtr-car-trkr/osow-permit-req.aspx",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "PA1": {
+   "title": "Load Type Quick Reference Guide 2025",
+   "publisher": "PennDOT Central Permit Office",
+   "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/programs-and-doing-business/permits/haulinginformation/load-type-quick-reference-guide-2025%20version2.pdf",
+   "dated": "2025",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-20"
+  },
+  "PA2": {
+   "title": "Publication 31, hauling permits",
+   "publisher": "PennDOT",
+   "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/pubsforms/publications/pub%2031.pdf",
+   "dated": "6-08",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-12"
+  },
+  "NY1": {
+   "title": "Perm 71b, legal dimensions, weights and gross weights",
+   "publisher": "New York State DOT",
+   "url": "https://dot.ny.gov/document/perm-71b",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "KY1": {
+   "title": "Legal Dimensions",
+   "publisher": "Kentucky Transportation Cabinet, Motor Carriers",
+   "url": "https://drive.ky.gov/Motor-Carriers/Overweight-Over-Dimensional/Pages/OWOD-Legal-Dimensions.aspx",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-11"
+  },
+  "TN1": {
+   "title": "Oversize and Overweight Permit Office FAQs",
+   "publisher": "Tennessee DOT",
+   "url": "https://mytdot.tn.gov/business/trucks/oversize-and-overweight-permit-office/faqs/",
+   "opened": "2026-12-23"
+  },
+  "AL1": {
+   "title": "Code of Alabama 32-9-1 through 32-9-32, posted by the permit office",
+   "publisher": "Alabama DOT",
+   "url": "https://www.dot.state.al.us/business/permits/pdf/AlabamaCode32-9.pdf",
+   "opened": "2026-12-23"
+  },
+  "GA1": {
+   "title": "Oversize permits page",
+   "publisher": "Georgia DOT",
+   "url": "https://www.dot.ga.gov/partnersmart/permits/pages/oversize-tab.html",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "NC1": {
+   "title": "Oversize/Overweight Permit Handbook",
+   "publisher": "North Carolina DOT",
+   "url": "https://connect.ncdot.gov/business/trucking/documents/oversize%20overweight%20permit%20handbook.pdf",
+   "opened": "2026-12-23"
+  },
+  "TX1": {
+   "title": "Texas Size and Weight Limits",
+   "publisher": "Texas DMV",
+   "url": "https://www.txdmv.gov/motor-carriers/oversize-overweight-permits/texas-size-weight-limits",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "OK1": {
+   "title": "Chapter 50, Size and Weight Permits, Title 730",
+   "publisher": "Oklahoma DOT",
+   "url": "https://oklahoma.gov/content/dam/ok/en/odot/about-us/laws-rules/25.09.03%20-%20730%20Chap.%2050.pdf",
+   "dated": "Printed 9/3/25",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "OK2": {
+   "title": "Oklahoma Size and Weight Permits",
+   "publisher": "Oklahoma DOT",
+   "url": "https://oklahoma.gov/odot/about-us/laws-and-rules/size-and-weight-permits.html",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "OK3": {
+   "title": "Subchapter 5, Size and Weight Permit Load",
+   "publisher": "Oklahoma DOT",
+   "url": "https://www.oklahoma.gov/content/dam/ok/en/odot/about-us/laws-rules/size-and-weight-permits/Size%20and%20Weight%20Permit%20Load.pdf",
+   "dated": "Effective 9-11-23",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-13"
+  },
+  "MO1": {
+   "title": "Legal size and weight",
+   "publisher": "Missouri DOT",
+   "url": "https://www.modot.org/sites/default/files/documents/motor_carriers/legalsizeandweight.pdf",
+   "opened": "2026-12-23"
+  },
+  "IA1": {
+   "title": "Permit requirements",
+   "publisher": "Iowa DOT",
+   "url": "https://iowadot.gov/motor-carriers/how-do-i-get-oversize-overweight-permits/permit-requirements",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "MN1": {
+   "title": "Commercial Truck and Passenger Regulations, 2022",
+   "publisher": "Minnesota DOT",
+   "url": "https://www.dot.state.mn.us/cvo/mntruckbook/2022/complete-book.pdf",
+   "dated": "2022",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "FL1": {
+   "title": "When Do You Need a Permit?",
+   "publisher": "Florida DOT",
+   "url": "https://fdotwww.blob.core.windows.net/sitefinity/docs/default-source/maintenance/str/owodp/when-do-you-need-a-permit.pdf?sfvrsn=45e8edf1_0",
+   "opened": "2026-12-23"
+  },
+  "AR1": {
+   "title": "Arkansas Permit Rules",
+   "publisher": "Arkansas DOT",
+   "url": "https://media.ark.org/ardot/2023-Permit-Rules.pdf",
+   "dated": "2023",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "NE1": {
+   "title": "Legal sizes and weights",
+   "publisher": "Nebraska DOT",
+   "url": "https://dot.nebraska.gov/media/y1idsekz/legal-sizes-weights.pdf",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "LA1": {
+   "title": "Rules and Regulations for Oversize and Overweight Vehicles",
+   "publisher": "Louisiana DOTD",
+   "url": "https://dotd.la.gov/media/chxdsfee/rules-and-reg-book-2026-7.pdf",
+   "dated": "Updated 2026",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-21"
+  },
+  "MS1": {
+   "title": "Permit Manual",
+   "publisher": "Mississippi DOT",
+   "url": "https://mdot.ms.gov/documents/Enforcement/Permits//2026%20Permit%20Manual.pdf",
+   "dated": "1/13/2026",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "WV1": {
+   "title": "Legal size and weight limits",
+   "publisher": "West Virginia DOT",
+   "url": "https://transportation.wv.gov/legal-size-and-weight-limits",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "WA1": {
+   "title": "Commercial Vehicle Guide, M 30-39.10",
+   "publisher": "Washington State DOT",
+   "url": "https://wsdot.wa.gov/publications/manuals/fulltext/M30-39/CVG.pdf",
+   "dated": "July 2025",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "CO1": {
+   "title": "Colorado Freight Guidebook",
+   "publisher": "Colorado DOT",
+   "url": "https://freight.colorado.gov/sites/g/files/lrnvjt896/files/documents/Full-Guidebook-8.2026.pdf",
+   "dated": "8.2026",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-10-06"
+  },
+  "VA1": {
+   "title": "DMV 109, Virginia size, weight and equipment requirements",
+   "publisher": "Virginia DMV, the state's permit office",
+   "url": "https://www.dmv.virginia.gov/sites/default/files/documents/dmv109.pdf",
+   "dated": "07/01/2018",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "MD1": {
+   "title": "Maryland Motor Carrier hauling permit manual",
+   "publisher": "Maryland State Highway Administration",
+   "url": "https://www.roads.maryland.gov/oots/md_hauling_permit_manual.pdf",
+   "dated": "April 10, 2008",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "AZ1": {
+   "title": "R17-6-102, Table 1, envelope and special permit rules",
+   "publisher": "Arizona DOT",
+   "url": "https://azdot.gov/sites/default/files/media/2022/07/OversizeandOverweightEnvelopeandSpecialPermitRulesEffective07082022.pdf",
+   "dated": "Effective 07/08/2022",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "SD1": {
+   "title": "Motor Carrier Handbook, Chapter 5, vehicle size regulations",
+   "publisher": "South Dakota Truck Info, run by the state's DOT, Revenue and Public Safety departments",
+   "url": "https://sdtruckinfo.sd.gov/rules-regulations/motor-carrier-handbook/chapter-5/vehicle-size-regulations/",
+   "opened": "2026-12-23"
+  },
+  "OR1": {
+   "title": "Legal vehicle dimensions",
+   "publisher": "Oregon DOT",
+   "url": "https://www.oregon.gov/odot/mct/pages/legal-vehicle-dimensions.aspx",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-11"
+  },
+  "RI1": {
+   "title": "Legal and OSOW truck route guide",
+   "publisher": "Rhode Island DOT",
+   "url": "https://www.dot.ri.gov/travel/docs/bridge_restrictions/RI_Legal_OSOW_Z-Fold_Guide.pdf",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "ND2": {
+   "title": "North Dakota Commercial Vehicle Regulations",
+   "publisher": "North Dakota Highway Patrol, the state's permit office",
+   "url": "https://www.statepatrol.nd.gov/sites/default/files/documents/MC/Commercial%20Vehicle%20Regs.5.2026.pdf",
+   "dated": "5.2026",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "UT1": {
+   "title": "Legal height, width and length",
+   "publisher": "Utah DOT",
+   "url": "https://connect.udot.utah.gov/business/motor-carriers/size-weight-permitting/legal-height-width-length/",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-11-25"
+  },
+  "DE1": {
+   "title": "Oversize/overweight hauling permit policy",
+   "publisher": "Delaware DOT",
+   "url": "https://deldot.gov/CLF4Apps/osow/pdfs/policy.pdf",
+   "dated": "Amended to 11/01/22",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "CT1": {
+   "title": "Oversize and overweight permits, frequently asked questions",
+   "publisher": "Connecticut DOT",
+   "url": "https://portal.ct.gov/dot/permits/oversize-overweight-permits/faq",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "AK2": {
+   "title": "17 AAC 25, truck size and weight",
+   "publisher": "Alaska DOT&PF",
+   "url": "https://dot.alaska.gov/mscvc/webdocs/17AAC25.pdf",
+   "dated": "Effective January 11, 2024",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-21"
+  },
+  "NV1": {
+   "title": "Commercial vehicle permits",
+   "publisher": "Nevada DOT",
+   "url": "https://www.dot.nv.gov/doing-business/commercial-vehicles/commercial-vehicle-permits",
+   "opened": "2026-12-23"
+  },
+  "CA1": {
+   "title": "Transportation permits",
+   "publisher": "Caltrans",
+   "url": "https://dot.ca.gov/programs/traffic-operations/transportation-permits",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-10-18"
+  },
+  "MT1": {
+   "title": "MT Permitting: Reference and FAQs",
+   "publisher": "Montana DOT",
+   "url": "https://www.mdt.mt.gov/other/webdata/external/mcs/MANUALS/MT-Permitting-FAQ.PDF",
+   "dated": "Updated 01/27/2026",
+   "opened": "2026-12-23"
+  },
+  "FHWA_L": {
+   "title": "23 CFR Part 658, Appendix B, semitrailer lengths by state",
+   "url": "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/appendix-Appendix%20B%20to%20Part%20658",
+   "publisher": "Code of Federal Regulations",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-10-05"
+  },
+  "FL3": {
+   "title": "Florida Statutes 316.515, width, height and length",
+   "url": "https://www.flsenate.gov/Laws/Statutes/2025/316.515",
+   "publisher": "Florida Senate",
+   "opened": "2026-12-23",
+   "dated": "2025",
+   "savedCopy": "2026-12-16"
+  },
+  "FL4": {
+   "title": "Florida Statutes 316.535, weight",
+   "url": "https://www.flsenate.gov/Laws/Statutes/2025/316.535",
+   "publisher": "Florida Senate",
+   "opened": "2026-12-23",
+   "dated": "2025",
+   "savedCopy": "2026-10-27"
+  },
+  "NC2": {
+   "title": "G.S. 20-116, size of vehicles and loads",
+   "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_20/GS_20-116.html",
+   "publisher": "North Carolina General Assembly",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "NC3": {
+   "title": "G.S. 20-118, weight of vehicles and load",
+   "url": "https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_20/GS_20-118.html",
+   "publisher": "North Carolina General Assembly",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-23"
+  },
+  "ND3": {
+   "title": "Policy 9-1, vehicle legal size and weight guide",
+   "url": "https://www.statepatrol.nd.gov/sites/default/files/documents/MC/2026MCPolicies/9-1%20Vehicle%20Legal%20Size%20and%20Weight%20Guide%20Handout3.26-UA.pdf",
+   "publisher": "North Dakota Highway Patrol, the state's permit office",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-22"
+  },
+  "UT3": {
+   "title": "Rule R909-2, size and weight",
+   "url": "https://adminrules.utah.gov/Rule/2102/51/7749/909-2",
+   "publisher": "Utah Office of Administrative Rules",
+   "opened": "2026-12-23",
+   "dated": "Effective March 16, 2026"
+  },
+  "DC1": {
+   "title": "Oversize and overweight vehicles, frequently asked questions",
+   "url": "https://ddot.dc.gov/sites/default/files/dc/sites/ddot/publication/attachments/OSOWFAQ_2023.pdf",
+   "publisher": "District DOT",
+   "opened": "2026-12-23",
+   "dated": "2023",
+   "savedCopy": "2026-12-23"
+  },
+  "MT2": {
+   "title": "Truckers Handbook",
+   "url": "https://www.mdt.mt.gov/other/webdata/external/MCS/manuals/MT-Truckers-Handbook-Info.pdf",
+   "publisher": "Montana DOT",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-12-01"
+  },
+  "NE2": {
+   "title": "Neb. Rev. Stat. 60-6,290, vehicle length",
+   "publisher": "Nebraska Legislature",
+   "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=60-6,290",
+   "opened": "2026-12-23"
+  },
+  "NY2": {
+   "title": "Vehicle and Traffic Law 385, dimensions and weights",
+   "publisher": "New York State Senate",
+   "url": "https://www.nysenate.gov/legislation/laws/VAT/385",
+   "opened": "2026-12-23"
+  },
+  "WI2": {
+   "title": "Wisconsin Statutes 348.07, vehicle length",
+   "publisher": "Wisconsin Legislature",
+   "url": "https://docs.legis.wisconsin.gov/statutes/statutes/348/ii/07/2/f",
+   "opened": "2026-12-23",
+   "storedCopy": true
+  },
+  "US_13": {
+   "title": "23 CFR 658.13, length",
+   "publisher": "eCFR",
+   "url": "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.13",
+   "opened": "2026-12-23",
+   "savedCopy": "2026-10-23"
+  }
+ },
+ "states": {
+  "AL": {
+   "name": "Alabama",
+   "office": {
+    "name": "ALDOT Oversize/Overweight Permits",
+    "url": "https://www.dot.state.al.us/business/permits/osowPermits.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "lanes 12' wide or more",
+     "src": "AL1",
+     "at": "32-9-20(a)(1)",
+     "lower": {
+      "max": 96,
+      "condition": "lanes under 12' wide",
+      "rest": true
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "AL1",
+     "at": "32-9-20(a)(2)"
+    },
+    "trailer": {
+     "max": 684,
+     "condition": "a designated highway, 41' or less from the kingpin to the rear axle, and a guard across the back",
+     "counts": "load included",
+     "src": "AL1",
+     "at": "32-9-20(a)(3)",
+     "lower": {
+      "max": 642,
+      "condition": "roads the state hasn't designated",
+      "rest": true
+     }
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates",
+     "src": "AL1",
+     "at": "32-9-20(a)(4), Interstate paragraph",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 8, Alabama gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "A trailer over 53'6\" long needs three things: a designated highway, 41' or less from the kingpin to the rear axle, and a guard across the back.",
+     "src": "AL1",
+     "at": "32-9-20(a)(3)"
+    },
+    {
+     "text": "Off the Interstate, FHWA's list of state laws gives Alabama 84,000 lb with six or more axles.",
+     "src": "FHWA_A",
+     "at": "Exhibit 8, Alabama gross weight"
+    },
+    {
+     "text": "A county may set lower limits on its own roads by resolution.",
+     "src": "AL1",
+     "at": "32-9-20(a)(4)h"
+    }
+   ]
+  },
+  "AK": {
+   "name": "Alaska",
+   "office": {
+    "name": "Alaska DOT&PF Permits",
+    "url": "https://dot.alaska.gov/mscvc/permits/forms/General-Permit-Information.pdf"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "AK2",
+     "at": "17 AAC 25.012(a)"
+    },
+    "height": {
+     "max": 180,
+     "condition": "no condition stated",
+     "src": "AK2",
+     "at": "17 AAC 25.012(b)"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "nothing sticks out more than 4' past the rear of the trailer",
+     "src": "AK2",
+     "at": "17 AAC 25.012(e)(1)"
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor and one trailer on the National Highway System",
+     "src": "AK2",
+     "at": "17 AAC 25.012(c)(4) and (d)(3)",
+     "lower": {
+      "max": 900,
+      "condition": "other state highways",
+      "rest": true
+     }
+    },
+    "gross": null
+   },
+   "notes": [
+    {
+     "text": "On the National Highway System a tractor with one trailer has no overall limit. On other state highways a combination stops at 75'.",
+     "src": "AK2",
+     "at": "17 AAC 25.012(c)(4) and (d)(3)"
+    },
+    {
+     "text": "Alaska prints no single gross weight. It comes from the axles and a bridge formula.",
+     "src": "AK2",
+     "at": "17 AAC 25.013(a)(6)"
+    }
+   ]
+  },
+  "AZ": {
+   "name": "Arizona",
+   "office": {
+    "name": "ADOT Commercial Permits",
+    "url": "https://azdot.gov/commercial-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "routes the state doesn't restrict",
+     "src": "AZ1",
+     "at": "Table 1, width",
+     "lower": {
+      "max": 96,
+      "condition": "routes the state restricts",
+      "rest": true
+     }
+    },
+    "height": {
+     "max": 168,
+     "condition": "routes the state doesn't restrict",
+     "src": "AZ1",
+     "at": "Table 1, height",
+     "lower": {
+      "max": 162,
+      "condition": "routes the state restricts",
+      "rest": true
+     }
+    },
+    "trailer": {
+     "max": 690,
+     "condition": "a semitrailer on the Interstate",
+     "src": "AZ1",
+     "at": "Table 1, length",
+     "lower": {
+      "max": 636,
+      "condition": "other highways, or longer when truck and trailer together stay within 65'",
+      "rest": true
+     },
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Arizona"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "five axles or more",
+     "src": "AZ1",
+     "at": "Table 1, weight",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 10, Arizona gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "Some routes are held to 8' wide or 13'6\" high. The state lists them in Table 4 of rule R17-6-412, so look up the road before counting on the wider figure.",
+     "src": "AZ1",
+     "at": "Table 1, width and height"
+    },
+    {
+     "text": "Off the Interstate a trailer longer than 53' is still legal if truck and trailer together measure 65' or less.",
+     "src": "AZ1",
+     "at": "Table 1, length"
+    }
+   ]
+  },
+  "AR": {
+   "name": "Arkansas",
+   "office": {
+    "name": "ARDOT Oversize and Overweight Permits",
+    "url": "https://ardot.gov/divisions/arkansas-highway-police/oversize-and-overweight-permits/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "AR1",
+     "at": "Rule 2.A.3"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "AR1",
+     "at": "Rule 2.A.3"
+    },
+    "trailer": {
+     "max": 642,
+     "condition": "no condition stated",
+     "counts": "loaded or empty",
+     "src": "AR1",
+     "at": "Rule 3.G",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Arkansas"
+      }
+     ],
+     "measured": "A longer trailer still passes when the whole rig is 60' or less."
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a trailer of 53'6\" or less",
+     "src": "AR1",
+     "at": "Rule 3.G.1"
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "five axles or more under the federal bridge formula",
+     "src": "AR1",
+     "at": "Rule 2.A.3",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 11, Arkansas gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "With a trailer of 53'6\" or less, Arkansas puts no limit on truck and trailer together.",
+     "src": "AR1",
+     "at": "Rule 3.G.1"
+    },
+    {
+     "text": "A longer trailer still passes if the whole rig is 60' or less.",
+     "src": "AR1",
+     "at": "Rule 3.G.2"
+    },
+    {
+     "text": "A manufactured home is held to 8' wide, not 8'6\".",
+     "src": "AR1",
+     "at": "Rule 2.A.3"
+    }
+   ]
+  },
+  "CA": {
+   "name": "California",
+   "office": {
+    "name": "Caltrans Transportation Permits",
+    "url": "https://dot.ca.gov/programs/traffic-operations/transportation-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "CA1",
+     "at": "Single trip permit"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "CA1",
+     "at": "Single trip permit"
+    },
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "the state's standard weight method, with 76,800 lb under its alternative one",
+     "src": "CA1",
+     "at": "Single trip permit",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 12, California gross weight"
+      }
+     ]
+    }
+   },
+   "notes": []
+  },
+  "CO": {
+   "name": "Colorado",
+   "office": {
+    "name": "CDOT Truck Permits",
+    "url": "https://freight.colorado.gov/permitting-information"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "CO1",
+     "at": "Page 13, width"
+    },
+    "height": {
+     "max": 174,
+     "condition": "no condition stated",
+     "src": "CO1",
+     "at": "Page 13, height"
+    },
+    "trailer": {
+     "max": 688,
+     "condition": "a tractor and trailer combination",
+     "src": "CO1",
+     "at": "Page 16, length",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Colorado"
+      }
+     ]
+    },
+    "overall": {
+     "max": 900,
+     "condition": "a loaded tractor and semitrailer",
+     "src": "CO1",
+     "at": "Page 15, laden tractor and semitrailer",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. Elsewhere, the guidebook gives 75' on page 15 and no limit on page 16. Ask which one applies.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ]
+    },
+    "gross": {
+     "max": 85000,
+     "condition": "state highways",
+     "src": "CO1",
+     "at": "Page 16, weight",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates"
+     },
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 13, Colorado gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "The guidebook disagrees with itself on overall length: 75' for a loaded tractor and semitrailer on page 15, unlimited on page 16. The 57'4\" trailer figure matches the federal list.",
+     "src": "CO1",
+     "at": "Pages 15 and 16"
+    },
+    {
+     "text": "A straight truck pulling a trailer stops at 70' overall, and a single vehicle at 45'.",
+     "src": "CO1",
+     "at": "Page 14"
+    }
+   ]
+  },
+  "CT": {
+   "name": "Connecticut",
+   "office": {
+    "name": "CTDOT Oversize and Overweight Permits",
+    "url": "https://portal.ct.gov/dot/permits/oversize-overweight-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "CT1",
+     "at": "Legal dimensions"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "CT1",
+     "at": "Legal dimensions"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "a trailer with a 43' kingpin, in the state's words",
+     "src": "CT1",
+     "at": "Legal dimensions",
+     "lower": {
+      "max": 540,
+      "condition": "a trailer without the 43' kingpin (the table doesn't name the vehicle)"
+     }
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "five axles or more and a wheelbase of 51' or more",
+     "src": "CT1",
+     "at": "Legal gross weights",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 14, Connecticut gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "80,000 lb takes five axles and a wheelbase of 51' or more. Four axles stop at 67,400 lb, or 73,000 lb with a wheelbase of 28' or more. Three axles stop at 58,400 lb.",
+     "src": "CT1",
+     "at": "Legal Weights"
+    },
+    {
+     "text": "The 53' trailer is tied to a 43' kingpin distance. Otherwise the table says 45' and doesn't name the vehicle.",
+     "src": "CT1",
+     "at": "Legal Dimensions"
+    }
+   ]
+  },
+  "DE": {
+   "name": "Delaware",
+   "office": {
+    "name": "DelDOT Oversize/Overweight Permit System",
+    "url": "https://deldot.gov/osow/application/faq"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "DE1",
+     "at": "Section 2.2.1"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "DE1",
+     "at": "Section 2.3"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "Interstates and US routes not posted otherwise",
+     "counts": "load included",
+     "src": "DE1",
+     "at": "Section 2.1.2.1",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Delaware"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "src": "DE1",
+     "at": "Section 2.1.3.1",
+     "lower": {
+      "max": 720,
+      "condition": "roads other than Interstates and US routes",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "five axles, on roads off the Interstate",
+     "src": "DE1",
+     "at": "Table 2.1, five axles",
+     "measured": "Delaware sets Interstate weight by single axle and the bridge formula."
+    }
+   },
+   "notes": [
+    {
+     "text": "Off the Interstates and US routes, truck and trailer together stop at 60'.",
+     "src": "DE1",
+     "at": "Section 2.1.3.1"
+    },
+    {
+     "text": "Fewer axles carry less: off the Interstate, 73,280 lb on four, 65,000 lb on three.",
+     "src": "DE1",
+     "at": "Table 2.1"
+    },
+    {
+     "text": "On Interstates and US routes, safety equipment may stick out 3\" past the 8'6\" on each side.",
+     "src": "DE1",
+     "at": "Section 2.2.2"
+    }
+   ]
+  },
+  "DC": {
+   "name": "District of Columbia",
+   "office": {
+    "name": "DDOT Oversize/Overweight Vehicles",
+    "url": "https://freight.ddot.dc.gov/pages/oversizeoverweight-vehicles"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "counts": "load included",
+     "src": "DC1",
+     "at": "When a permit is needed, width"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "counts": "load included",
+     "src": "DC1",
+     "at": "When a permit is needed, height"
+    },
+    "trailer": null,
+    "overall": {
+     "max": 660,
+     "condition": "no condition stated",
+     "src": "DC1",
+     "at": "When a permit is needed, length",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. Ask how the 55' applies elsewhere.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ]
+    },
+    "gross": null
+   },
+   "notes": []
+  },
+  "FL": {
+   "name": "Florida",
+   "office": {
+    "name": "FDOT Overweight/Over-Dimensional Permits",
+    "url": "https://www.fdot.gov/maintenance/OWODPermits.shtm"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "lanes 12' wide or more",
+     "src": "FL1",
+     "at": "Maximum width",
+     "lower": {
+      "max": 96,
+      "condition": "narrower lanes",
+      "rest": true
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "FL1",
+     "at": "Maximum height",
+     "also": [
+      {
+       "src": "FL3",
+       "at": "316.515(2)"
+      }
+     ]
+    },
+    "trailer": {
+     "max": 684,
+     "condition": "41' or less from the kingpin to the rear axle, and a rear underride guard",
+     "src": "FL3",
+     "at": "316.515(3)(b)",
+     "lower": {
+      "max": 576,
+      "condition": "a trailer with a longer kingpin distance",
+      "rest": true
+     }
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "counts": "on Interstates and other roads, tolerances included",
+     "src": "FL4",
+     "at": "316.535(4) and (5)",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 17, Florida gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "A trailer between 48' and 57' is legal only with 41' or less from the kingpin to the center of the rear axles and a rear underride guard. The state can close roads to it.",
+     "src": "FL3",
+     "at": "316.515(3)(b)2"
+    },
+    {
+     "text": "Front overhang past 3' needs a permit.",
+     "src": "FL1",
+     "at": "Front end overhang"
+    },
+    {
+     "text": "A straight truck with a trailer stops at 68' together.",
+     "src": "FL1",
+     "at": "Straight truck with trailer"
+    }
+   ]
+  },
+  "GA": {
+   "name": "Georgia",
+   "office": {
+    "name": "Georgia DOT Oversize Permit Unit",
+    "url": "https://www.dot.ga.gov/partnersmart/permits/pages/oversize-tab.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "GA1",
+     "at": "Overall Legal Dimensions"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "GA1",
+     "at": "Overall Legal Dimensions"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no sign on the road posts a shorter length",
+     "src": "GA1",
+     "at": "National Highway System, State Designated System and Other State Routes",
+     "measured": "The page lets an extendable trailer go past 53', up to 75', on the National Highway System and the state's designated system."
+    },
+    "overall": {
+     "max": 1200,
+     "condition": "no condition stated",
+     "counts": "overhang included",
+     "src": "GA1",
+     "at": "Overall Legal Dimensions",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. Ask how the 100' applies elsewhere.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ],
+     "lower": {
+      "max": 780,
+      "condition": "other state routes, where the page allows no overhang past 65'"
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "five axles under the bridge formula, with 70,000 lb on four axles on state routes",
+     "src": "GA1",
+     "at": "Overall Legal Dimensions, State Route Gross Weight and County Road Gross Weight",
+     "lower": {
+      "max": 56000,
+      "condition": "county roads, unless picking up or delivering there"
+     },
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 18, Georgia gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "Georgia calls 53' its standard trailer. On state routes outside the main systems that holds unless a sign posts a shorter length.",
+     "src": "GA1",
+     "at": "Other State Routes"
+    },
+    {
+     "text": "The 100' counts everything, overhang included.",
+     "src": "GA1",
+     "at": "Overall Legal Dimensions"
+    },
+    {
+     "text": "On state routes outside the National Highway System and the state's designated system, the page allows no overhang past a 65' limit. It doesn't say what the 65' counts. Ask.",
+     "src": "GA1",
+     "at": "Other State Routes"
+    }
+   ]
+  },
+  "HI": {
+   "name": "Hawaii",
+   "office": {
+    "name": "HDOT, oversized and overweight vehicles",
+    "url": "https://hidot.hawaii.gov/highways/home/doing-business/guide-to-permits/oversized-and-overweight-vehicles-on-state-highways/"
+   },
+   "limits": {
+    "width": {
+     "max": 108,
+     "condition": "the federal figure for Hawaii",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 88000,
+     "condition": "highways off the Interstate",
+     "src": "FHWA_A",
+     "at": "Exhibit 19, Hawaii gross weight",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates"
+     }
+    }
+   },
+   "notes": []
+  },
+  "ID": {
+   "name": "Idaho",
+   "office": {
+    "name": "ITD permits guide, commercial motor vehicle permits",
+    "url": "https://itd.idaho.gov/guide/itd-permits-guide/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "the bridge formula allows it on Interstates, or the state's own table on other roads",
+     "src": "FHWA_A",
+     "at": "Exhibit 20, Idaho gross weight"
+    }
+   },
+   "notes": []
+  },
+  "IL": {
+   "name": "Illinois",
+   "office": {
+    "name": "IDOT Oversize and Overweight Permits",
+    "url": "https://idot.illinois.gov/doing-business/permit-and-sales-marketplace/oversize-and-overweight-permits.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "the state's bridge formula allows it",
+     "src": "FHWA_A",
+     "at": "Exhibit 22, Illinois gross weight"
+    }
+   },
+   "notes": [
+    {
+     "text": "IDOT's own table, form OPER 753, has the figures for each class of road. We couldn't tell from our copy which column is which, so read them on the form.",
+     "src": "IL1",
+     "at": "Table I"
+    }
+   ]
+  },
+  "IN": {
+   "name": "Indiana",
+   "office": {
+    "name": "Indiana Motor Carrier Services",
+    "url": "https://www.in.gov/dor/motor-carrier-services/oversizeoverweight-osw/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "IN1",
+     "at": "The list under \"if their vehicle exceeds\""
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "IN1",
+     "at": "The list under \"if their vehicle exceeds\""
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "a tractor and semitrailer, 40'6\" or less from the kingpin to the rearmost axle. The kingpin part is from the federal list; the state's own page doesn't give one",
+     "src": "IN1",
+     "at": "The list under \"if their vehicle exceeds\"",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "Note 2, the kingpin distance"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "IN1",
+     "at": "The list under \"if their vehicle exceeds\""
+    }
+   },
+   "notes": [
+    {
+     "text": "The federal list lets a 53' trailer run in Indiana without a permit when it is 40'6\" from the kingpin to the rearmost axle.",
+     "src": "FHWA_L",
+     "at": "Note 2"
+    }
+   ]
+  },
+  "IA": {
+   "name": "Iowa",
+   "office": {
+    "name": "Iowa DOT Oversize/Overweight Permits",
+    "url": "https://iowadot.gov/motor-carriers/how-do-i-get-oversize-overweight-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "IA1",
+     "at": "Legal Dimensions"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "IA1",
+     "at": "Legal Dimensions"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "counts": "loaded or empty",
+     "src": "IA1",
+     "at": "Legal Dimensions",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Iowa"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "IA1",
+     "at": "Weight",
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 25, Iowa gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "A lowboy used only to haul construction equipment may be 57' long.",
+     "src": "IA1",
+     "at": "Legal Dimensions"
+    },
+    {
+     "text": "Off the Interstate, FHWA's list of state laws gives Iowa 90,000 lb on six axles and 96,000 lb on seven.",
+     "src": "FHWA_A",
+     "at": "Exhibit 25, Iowa gross weight"
+    }
+   ]
+  },
+  "KS": {
+   "name": "Kansas",
+   "office": {
+    "name": "Kansas DOT Commercial Vehicle Information",
+    "url": "https://ksdot.gov/doing-business/commercial-vehicle-information"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": null
+   },
+   "notes": []
+  },
+  "KY": {
+   "name": "Kentucky",
+   "office": {
+    "name": "KYTC Motor Carriers, Overweight/Over-Dimensional",
+    "url": "https://drive.ky.gov/Motor-Carriers/Overweight-Over-Dimensional/Pages/OWOD-Permits.aspx"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "Interstates and designated highways",
+     "src": "KY1",
+     "at": "Interstates and Designated Highways",
+     "lower": {
+      "max": 96,
+      "condition": "other state roads",
+      "rest": true,
+      "src": "KY1",
+      "at": "All Other State-Maintained Highways"
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "KY1",
+     "at": "Interstates and Designated Highways, and All Other State-Maintained Highways"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "Interstates and designated highways, one semitrailer behind the tractor",
+     "src": "KY1",
+     "at": "Interstates and Designated Highways",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Kentucky"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "src": "KY1",
+     "at": "All Other State-Maintained Highways",
+     "lower": {
+      "max": 780,
+      "condition": "state roads off the designated system",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, designated and Class AAA highways",
+     "src": "KY1",
+     "at": "Interstates and Designated Highways",
+     "lower": {
+      "max": 44000,
+      "condition": "Class A highways, with 62,000 lb on Class AA",
+      "src": "KY1",
+      "at": "All Other State-Maintained Highways"
+     },
+     "also": [
+      {
+       "src": "FHWA_A",
+       "at": "Exhibit 27, Kentucky gross weight"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "Kentucky rates its state roads: 80,000 lb on Class AAA, 62,000 lb on Class AA and 44,000 lb on Class A.",
+     "src": "KY1",
+     "at": "All Other State-Maintained Highways"
+    },
+    {
+     "text": "Off the designated system the whole rig may be 65' long, and width drops to 8'.",
+     "src": "KY1",
+     "at": "All Other State-Maintained Highways"
+    },
+    {
+     "text": "On designated highways a 48' trailer may carry 5' of rear overhang.",
+     "src": "KY1",
+     "at": "Interstates and Designated Highways"
+    }
+   ]
+  },
+  "LA": {
+   "name": "Louisiana",
+   "office": {
+    "name": "Louisiana DOTD Truck Permits",
+    "url": "https://dotd.la.gov/about/office-of-operations/oversized-and-overweight-truck-permits/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "LA1",
+     "at": "Legal limitations, width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "Interstates",
+     "src": "LA1",
+     "at": "Legal limitations, height",
+     "lower": {
+      "max": 162,
+      "condition": "roads off the Interstate",
+      "rest": true
+     }
+    },
+    "trailer": {
+     "max": 714,
+     "condition": "Designated Truck Routes",
+     "counts": "trailer and load",
+     "src": "LA1",
+     "at": "Legal limitations, length",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Louisiana"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "src": "LA1",
+     "at": "Legal limitations, length",
+     "lower": {
+      "max": 780,
+      "condition": "highways other than the Designated Truck Routes",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "no tridem or quadrum axle group, under the federal bridge formula on Interstates",
+     "src": "LA1",
+     "at": "Legal limitations, gross weight",
+     "measured": "Louisiana sets other totals for trucks with a tridem or quadrum axle group."
+    }
+   },
+   "notes": [
+    {
+     "text": "Off the designated truck routes the state measures the whole rig: 65'.",
+     "src": "LA1",
+     "at": "Legal limitations, length"
+    },
+    {
+     "text": "80,000 lb is for a truck without a tridem or quadrum axle group. Those have a different total, so ask.",
+     "src": "LA1",
+     "at": "Legal limitations, gross weight"
+    },
+    {
+     "text": "Half a foot of height goes away when the truck leaves the Interstate: 14' on it, 13'6\" off it.",
+     "src": "LA1",
+     "at": "Legal limitations, height"
+    }
+   ]
+  },
+  "ME": {
+   "name": "Maine",
+   "office": {
+    "name": "Maine BMV Motor Carrier Services",
+    "url": "https://www.maine.gov/sos/bmv/vehicles/commercial-vehicles-motor-carrier-services"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "MD": {
+   "name": "Maryland",
+   "office": {
+    "name": "Maryland SHA Hauling Permits",
+    "url": "https://roads.maryland.gov/mdotsha/pages/Index.aspx?PageId=58"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "MD1",
+     "at": "Page 39"
+    },
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "MA": {
+   "name": "Massachusetts",
+   "office": {
+    "name": "MassDOT Commercial Truck Permits",
+    "url": "https://www.mass.gov/commercial-truck-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "MI": {
+   "name": "Michigan",
+   "office": {
+    "name": "MDOT Transport Permits",
+    "url": "https://www.michigan.gov/mdot/business/permits/oversize-overweight"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "designated highways",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions",
+     "lower": {
+      "max": 96,
+      "condition": "roads that aren't designated",
+      "rest": true
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "designated highways",
+     "counts": "load included",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions",
+     "lower": {
+      "max": 600,
+      "condition": "roads that aren't designated",
+      "rest": true
+     }
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor and semitrailer",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions"
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "the bridge formula allows it",
+     "src": "MI1",
+     "at": "Page 3, gross weight and the bridge formula",
+     "measured": "Michigan also has its own axle-by-axle limits, so a truck with more axles may differ."
+    }
+   },
+   "notes": [
+    {
+     "text": "Off the designated highways the limits drop to 96\" wide and a 50' trailer.",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions"
+    },
+    {
+     "text": "A tractor and semitrailer have no overall length limit, as long as the trailer fits the road.",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions"
+    },
+    {
+     "text": "A straight truck and trailer do have one: 65' on designated highways, 59' elsewhere.",
+     "src": "MI1",
+     "at": "Page 1, Maximum Overall Dimensions"
+    },
+    {
+     "text": "During spring thaw the axle weights drop, and no overweight permits are issued.",
+     "src": "MI1",
+     "at": "Pages 3 to 5, seasonal load limitations"
+    }
+   ]
+  },
+  "MN": {
+   "name": "Minnesota",
+   "office": {
+    "name": "MnDOT Oversize/Overweight Permits",
+    "url": "https://www.dot.state.mn.us/cvo/oversize/index.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "MN1",
+     "at": "Section 03, page 26"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "MN1",
+     "at": "Section 03, page 26"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "43' or less from the kingpin to the center of the rear axles, when the trailer is over 48'",
+     "src": "MN1",
+     "at": "Section 03, page 26",
+     "lower": {
+      "max": 576,
+      "condition": "a trailer with more than 43' from the kingpin to the center of the rear axles",
+      "rest": true
+     }
+    },
+    "overall": {
+     "max": 900,
+     "condition": "a tractor and semitrailer",
+     "src": "MN1",
+     "at": "Section 03, page 26",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. MnDOT's truck book gives the 75' without that exception. Ask how it applies elsewhere.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ]
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "five axles or more",
+     "src": "MN1",
+     "at": "Section 04, weight limitations"
+    }
+   },
+   "notes": [
+    {
+     "text": "Minnesota's truck book holds a tractor and semitrailer to 75' together, whatever the trailer measures. Federal law bars that limit on the National Network, so ask about the road.",
+     "src": "MN1",
+     "at": "Section 03, maximum vehicle dimensions"
+    },
+    {
+     "text": "Past 48', the trailer needs 43' or less from the kingpin to the center of the rear axles.",
+     "src": "MN1",
+     "at": "Section 03, maximum vehicle dimensions"
+    }
+   ]
+  },
+  "MS": {
+   "name": "Mississippi",
+   "office": {
+    "name": "MDOT Over-Dimensional Permits",
+    "url": "https://mdot.ms.gov/portal/over-dimensional_permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "MS1",
+     "at": "When a permit is needed"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "MS1",
+     "at": "When a permit is needed"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "src": "MS1",
+     "at": "General Regulations, item 12",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Mississippi"
+      }
+     ]
+    },
+    "overall": {
+     "max": 1188,
+     "condition": "no condition stated",
+     "src": "MS1",
+     "at": "General Regulations, item 11",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. The state's manual gives the 99' without that exception. Ask how it applies elsewhere.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ]
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "the federal bridge formula allows it",
+     "src": "MS1",
+     "at": "When a permit is needed; bridge formula under Harvest Permit"
+    }
+   },
+   "notes": [
+    {
+     "text": "Truck and trailer together stop at 99' by the state's manual. Federal law bars that limit for a tractor and one semitrailer on the National Network.",
+     "src": "MS1",
+     "at": "General Regulations, item 11"
+    }
+   ]
+  },
+  "MO": {
+   "name": "Missouri",
+   "office": {
+    "name": "MoDOT Motor Carrier Services",
+    "url": "https://www.modot.org/OSOW"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "MO1",
+     "at": "Page 42, Interstate and designated highways"
+    },
+    "height": {
+     "max": 168,
+     "condition": "Interstates, designated highways and 10 air miles around them",
+     "src": "MO1",
+     "at": "Page 42, Interstate and designated highways",
+     "lower": {
+      "max": 162,
+      "condition": "roads farther out",
+      "rest": true,
+      "src": "MO1",
+      "at": "Page 43"
+     }
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "Interstates, designated highways and 10 air miles around them, or the yellow areas of the state map",
+     "counts": "trailer and load",
+     "src": "MO1",
+     "at": "Page 42, Interstate and designated highways",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Missouri"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "src": "MO1",
+     "at": "Page 43, pink areas",
+     "lower": {
+      "max": 636,
+      "condition": "the yellow areas of the state map, with 60' on other roads more than 10 air miles from the Interstate and designated highways",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "a tractor and semitrailer outside commercial zones",
+     "src": "MO1",
+     "at": "Page 42, legal weights",
+     "measured": "Inside a commercial zone Missouri limits each axle to 22,400 lb instead."
+    }
+   },
+   "notes": [
+    {
+     "text": "Missouri goes by how far you are from the big roads. More than 10 air miles from the Interstate or a designated highway, the height is 13'6\" and truck and trailer together stop at 60'.",
+     "src": "MO1",
+     "at": "Page 43, pink areas"
+    },
+    {
+     "text": "In the yellow areas of the state's map, the overall figure is 53'.",
+     "src": "MO1",
+     "at": "Page 43, yellow areas"
+    },
+    {
+     "text": "Inside a commercial zone the legal height is 15'.",
+     "src": "MO1",
+     "at": "Page 42, commercial zones"
+    }
+   ]
+  },
+  "MT": {
+   "name": "Montana",
+   "office": {
+    "name": "MDT Motor Carrier Permits",
+    "url": "https://www.mdt.mt.gov/business/mcs/permits.aspx"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "MT1",
+     "at": "Legal dimensions, no permit required"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "MT1",
+     "at": "Legal dimensions, no permit required"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "one trailer behind a tractor",
+     "src": "MT1",
+     "at": "Legal dimensions and the length answer",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Montana"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "Montana sets its own total by the axles. Ask.",
+     "federal": true
+    }
+   },
+   "notes": [
+    {
+     "text": "If the load hangs past the end of the trailer, the whole rig is held to 75'.",
+     "src": "MT1",
+     "at": "Legal dimensions"
+    },
+    {
+     "text": "Montana gives 131,060 lb as the most a reducible load may weigh. What one truck may carry comes from its axles.",
+     "src": "MT2",
+     "at": "Weight"
+    }
+   ]
+  },
+  "NE": {
+   "name": "Nebraska",
+   "office": {
+    "name": "NDOT Oversize/Overweight Truck Permits",
+    "url": "https://dot.nebraska.gov/business-center/permits/truck/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "NE1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 174,
+     "condition": "no condition stated",
+     "src": "NE1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "counts": "without the tractor",
+     "src": "NE1",
+     "at": "Length, semitrailer",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Nebraska"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor and one semitrailer",
+     "src": "NE2",
+     "at": "60-6,290(1)(b)(ii)"
+    },
+    "gross": {
+     "max": 94000,
+     "condition": "US and state routes",
+     "src": "NE1",
+     "at": "Weight",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates"
+     }
+    }
+   },
+   "notes": [
+    {
+     "text": "A tractor with one semitrailer has no overall limit in state law, only the 53' trailer, load included. Most other combinations, such as a straight truck pulling a trailer, stop at 65' together.",
+     "src": "NE2",
+     "at": "60-6,290(1)(a) and (1)(b)"
+    },
+    {
+     "text": "The 94,000 lb is for US and state routes, and the state's spacing table sets less when the axles sit closer together. The same truck is over by 14,000 lb the moment it takes an Interstate.",
+     "src": "NE1",
+     "at": "Weight"
+    }
+   ]
+  },
+  "NV": {
+   "name": "Nevada",
+   "office": {
+    "name": "Nevada DOT Commercial Vehicle Permits",
+    "url": "https://www.dot.nv.gov/doing-business/commercial-vehicles/commercial-vehicle-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "NV1",
+     "at": "The list of what needs a permit"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "NV1",
+     "at": "The list of what needs a permit"
+    },
+    "trailer": null,
+    "overall": {
+     "max": 840,
+     "condition": "no condition stated",
+     "src": "NV1",
+     "at": "The list of what needs a permit",
+     "measured": "On the National Network, federal law bars any state limit on a tractor and one semitrailer together. Nevada's list says only 70' in length. Ask how it applies elsewhere.",
+     "also": [
+      {
+       "src": "US_13",
+       "at": "Paragraph (b)(3)"
+      }
+     ]
+    },
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "NV1",
+     "at": "The list of what needs a permit"
+    }
+   },
+   "notes": []
+  },
+  "NH": {
+   "name": "New Hampshire",
+   "office": {
+    "name": "NHDOT Oversize/Overweight Permits",
+    "url": "https://mm.nh.gov/files/uploads/dot/remote-docs/osow-application-move-load-excess-legal-limits.pdf"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "NJ": {
+   "name": "New Jersey",
+   "office": {
+    "name": "NJDOT Oversize Permits",
+    "url": "https://nj.gov/transportation/freight/trucking/oversize.shtm"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "NM": {
+   "name": "New Mexico",
+   "office": {
+    "name": "NMDOT Permits",
+    "url": "https://www.dot.nm.gov/business-support/permits/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "NY": {
+   "name": "New York",
+   "office": {
+    "name": "NYSDOT Central Permits",
+    "url": "https://dot.ny.gov/divisions/operations/modal/osow-permits/spec-hauling"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "outside New York City, on qualifying and access highways and other roads with lanes 10' or wider",
+     "counts": "load included",
+     "src": "NY1",
+     "at": "Section I, item A",
+     "lower": {
+      "max": 96,
+      "condition": "roads with lanes under 10' wide",
+      "src": "NY2",
+      "at": "385(1)(a)"
+     },
+     "also": [
+      {
+       "src": "NY2",
+       "at": "385(1)(a)"
+      }
+     ]
+    },
+    "height": {
+     "max": 162,
+     "condition": "outside New York City",
+     "src": "NY1",
+     "at": "Section I, height row"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "qualifying and access highways outside New York City, 43' or less from the kingpin to the center of the rear axle",
+     "src": "NY1",
+     "at": "Section I, item E",
+     "lower": {
+      "max": 576,
+      "condition": "other state highways outside New York City"
+     }
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "qualifying and access highways outside New York City",
+     "src": "NY1",
+     "at": "Section I, combination length",
+     "lower": {
+      "max": 780,
+      "condition": "other state highways outside New York City"
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "three axles or more under the state's formula",
+     "src": "NY1",
+     "at": "Section II, item F"
+    }
+   },
+   "notes": [
+    {
+     "text": "New York splits its roads in two. On an ordinary state highway the trailer stops at 48' and the whole rig at 65'. On qualifying and access highways it is 53' with no overall limit.",
+     "src": "NY1",
+     "at": "Section I, length rows"
+    },
+    {
+     "text": "The 53' trailer needs 43' or less from the kingpin to the center of the rear axle.",
+     "src": "NY1",
+     "at": "Section I, note 3"
+    },
+    {
+     "text": "New York City is left out of these figures and has its own.",
+     "src": "NY1",
+     "at": "Section I, notes 1 and 3"
+    }
+   ]
+  },
+  "NC": {
+   "name": "North Carolina",
+   "office": {
+    "name": "NCDOT Oversize/Overweight Permits",
+    "url": "https://connect.ncdot.gov/business/trucking/Pages/overpermits.aspx"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "counts": "load included",
+     "src": "NC2",
+     "at": "20-116(a)"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "NC2",
+     "at": "20-116(c)",
+     "also": [
+      {
+       "src": "NC1",
+       "at": "Page 2, North Carolina Laws"
+      }
+     ]
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "a tractor and one semitrailer",
+     "counts": "on all roads",
+     "src": "NC1",
+     "at": "Page 2, North Carolina Laws"
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor with a 53' trailer",
+     "src": "NC1",
+     "at": "Page 2, North Carolina Laws"
+    },
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "NC3",
+     "at": "20-118(h)"
+    }
+   },
+   "notes": [
+    {
+     "text": "Other combinations stop at 60', but a tractor with a 53' trailer has no overall limit.",
+     "src": "NC1",
+     "at": "Page 2, North Carolina Laws"
+    },
+    {
+     "text": "Axles: 20,000 lb on a single, 38,000 lb on a tandem. The total depends on the distance between the first and last axle.",
+     "src": "NC1",
+     "at": "Page 2, North Carolina Laws"
+    }
+   ]
+  },
+  "ND": {
+   "name": "North Dakota",
+   "office": {
+    "name": "North Dakota Highway Patrol E-Permits",
+    "url": "https://www.statepatrol.nd.gov/e-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "counts": "on all highways",
+     "src": "ND2",
+     "at": "Size limitations, width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "ND2",
+     "at": "Size limitations, height",
+     "also": [
+      {
+       "src": "ND3",
+       "at": "Height"
+      }
+     ]
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "counts": "trailer and load",
+     "src": "ND2",
+     "at": "Size limitations, length",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for North Dakota"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "src": "ND2",
+     "at": "Size limitations, length",
+     "lower": {
+      "max": 900,
+      "condition": "highways that are not designated",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 105500,
+     "condition": "state highways not posted lower",
+     "src": "ND3",
+     "at": "Weight, maximum gross vehicle weight",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates"
+     }
+    }
+   },
+   "notes": [
+    {
+     "text": "Off the designated highways the whole combination stops at 75'.",
+     "src": "ND2",
+     "at": "Size limitations, length"
+    },
+    {
+     "text": "On state highways the state allows 25,500 lb more than on the Interstate, unless the road is posted. Other roads stop at 80,000 lb unless they are designated for more.",
+     "src": "ND3",
+     "at": "Weight, maximum gross vehicle weight"
+    }
+   ]
+  },
+  "OH": {
+   "name": "Ohio",
+   "office": {
+    "name": "Ohio DOT Special Hauling Permits",
+    "url": "https://www.transportation.ohio.gov/wps/portal/gov/odot/working/permits/special-hauling-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "roads the state hasn't closed to 8'6\" vehicles",
+     "counts": "load included",
+     "src": "OH8",
+     "at": "5577.05(B)(5)"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "OH8",
+     "at": "5577.05(D)"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "a tractor and semitrailer, on roads the state hasn't closed to it",
+     "counts": "with or without load",
+     "src": "OH8",
+     "at": "5577.05(C)(3)",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Ohio"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "the bridge formula allows it on the Interstate",
+     "src": "OH8",
+     "at": "5577.04(B), (C) and (E)"
+    }
+   },
+   "notes": [
+    {
+     "text": "The 53' is for a tractor and semitrailer. Any other combination stops at 65' overall.",
+     "src": "OH8",
+     "at": "5577.05(C)(3) and (C)(6)"
+    },
+    {
+     "text": "Off the Interstate, two axles 4' apart or less may carry 24,000 lb together, well under the 34,000 lb of a tandem on the Interstate.",
+     "src": "OH8",
+     "at": "5577.04, axle limits"
+    },
+    {
+     "text": "Under its bridge formula table the form repeats that 80,000 lb is the most Ohio allows, so extra axles don't raise the total.",
+     "src": "OH8",
+     "at": "Page 6, note under the bridge table"
+    }
+   ]
+  },
+  "OK": {
+   "name": "Oklahoma",
+   "office": {
+    "name": "Oklahoma DOT Size and Weight Permits",
+    "url": "https://oklahoma.gov/odot/about-us/laws-and-rules/size-and-weight-permits.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "OK2",
+     "at": "The sentence on what needs a permit"
+    },
+    "height": {
+     "max": 168,
+     "condition": "turnpikes, Interstates, US and state highways",
+     "src": "OK1",
+     "at": "730:50-5-6(e)",
+     "lower": {
+      "max": 162,
+      "condition": "county roads"
+     }
+    },
+    "trailer": {
+     "max": 714,
+     "condition": "the National Network and reasonable access to it",
+     "src": "OK1",
+     "at": "730:50-5-6(b)(1)",
+     "lower": {
+      "max": 636,
+      "condition": "roads off the National Network, as we read the rule"
+     },
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Oklahoma"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 90000,
+     "condition": "state highways, under federal Formula B",
+     "src": "OK1",
+     "at": "730:50-5-4(b)",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates"
+     },
+     "also": [
+      {
+       "src": "OK3",
+       "at": "730:50-5-4(b)"
+      }
+     ]
+    }
+   },
+   "notes": [
+    {
+     "text": "The state's own pages don't match on height. The rule says 14' on turnpikes, Interstates, US and state highways and 13'6\" on county roads. The permit page says 13'6\" for the state. Ask before you count on 14'.",
+     "src": "OK1",
+     "at": "730:50-5-6(e)"
+    },
+    {
+     "text": "Trailers over 53' and up to 59'6\" run without a permit on the National Network only.",
+     "src": "OK1",
+     "at": "730:50-5-6(b)(1)"
+    },
+    {
+     "text": "The rule book asks for an overweight permit past 90,000 lb on state highways, past 80,000 lb on the Interstate, and past anything in federal Formula B or Table B at any weight.",
+     "src": "OK1",
+     "at": "730:50-5-4(b)"
+    }
+   ]
+  },
+  "OR": {
+   "name": "Oregon",
+   "office": {
+    "name": "Oregon DOT Over-Dimension Permits",
+    "url": "https://www.oregon.gov/odot/MCT/Pages/Over-Dimension-Operations-Oregon.aspx"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "OR1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "OR1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "Group 1 highways and designated routes",
+     "src": "OR1",
+     "at": "Truck tractor and semitrailer",
+     "measured": "Oregon groups its highways, and we read the trailer length for Group 1 and designated routes only.",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Oregon"
+      }
+     ]
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "designated routes",
+     "src": "OR1",
+     "at": "Truck tractor and semitrailer",
+     "lower": {
+      "max": 720,
+      "condition": "Group 1 highways"
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "the tires and the state's Weight Table 1 allow it",
+     "src": "OR1",
+     "at": "Legal weight"
+    }
+   },
+   "notes": [
+    {
+     "text": "On Group 1 highways the whole rig stops at 60', even with a 53' trailer. On designated routes there is no overall limit. Look up the route on Oregon's map first.",
+     "src": "OR1",
+     "at": "Truck tractor and semitrailer"
+    },
+    {
+     "text": "A straight truck and trailer get 75' on Group 1 highways.",
+     "src": "OR1",
+     "at": "Truck and trailer"
+    },
+    {
+     "text": "A load may stick out 4' past the front bumper.",
+     "src": "OR1",
+     "at": "Front overhang"
+    }
+   ]
+  },
+  "PA": {
+   "name": "Pennsylvania",
+   "office": {
+    "name": "PennDOT Central Permit Office",
+    "url": "https://www.pa.gov/services/penndot/apply-for-a-penndot-hauling-permit"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "the National Network and the routes the state allows from it",
+     "src": "PA1",
+     "at": "The \"Legal Size\" lines, such as load type 37A",
+     "lower": {
+      "max": 96,
+      "condition": "other state highways, unless the load can't be divided and the roadway is 20' or wider",
+      "rest": true,
+      "src": "PA2",
+      "at": "Page 33, the width table"
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "PA1",
+     "at": "The \"Legal Size\" lines, such as load type 37A",
+     "also": [
+      {
+       "src": "PA2",
+       "at": "Page 33"
+      }
+     ]
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "the National Network, or 8' wide at most on other roads",
+     "src": "PA2",
+     "at": "Pages 30 and 31, length",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Pennsylvania"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "five axles or more",
+     "src": "PA2",
+     "at": "Page 37"
+    }
+   },
+   "notes": [
+    {
+     "text": "Off the National Network, a truck and trailer or a load that can be divided stops at 8' wide. A load that can't be divided may be 8'6\" where the roadway is 20' or wider, and 8' where it is narrower.",
+     "src": "PA2",
+     "at": "Pages 30 and 33"
+    },
+    {
+     "text": "A single vehicle stops at 40' on any highway.",
+     "src": "PA2",
+     "at": "Page 29"
+    }
+   ]
+  },
+  "RI": {
+   "name": "Rhode Island",
+   "office": {
+    "name": "Rhode Island OSOW Permits",
+    "url": "https://osowpermits.dot.ri.gov/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "RI1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "RI1",
+     "at": "Height"
+    },
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Federal Formula B allows it",
+     "src": "RI1",
+     "at": "Gross weight"
+    }
+   },
+   "notes": []
+  },
+  "SC": {
+   "name": "South Carolina",
+   "office": {
+    "name": "SCDOT Oversize/Overweight Permits",
+    "url": "https://www.scdot.org/business/permits-osow.html"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "SD": {
+   "name": "South Dakota",
+   "office": {
+    "name": "South Dakota Truck Info, permits",
+    "url": "https://sdtruckinfo.sd.gov/rules-regulations/motor-carrier-handbook/chapter-6/permits/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "SD1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "SD1",
+     "at": "Height"
+    },
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "TN": {
+   "name": "Tennessee",
+   "office": {
+    "name": "TDOT Oversize and Overweight Permit Office",
+    "url": "https://mytdot.tn.gov/business/trucks/oversize-and-overweight-permit-office/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    },
+    "trailer": {
+     "max": 600,
+     "condition": "measured from the kingpin to the rear of the trailer. Where that is 48' or less, the kingpin to the rearmost axle, or midway between the two rear axles, must also be 41' or less",
+     "src": "TN1",
+     "at": "Legal dimensions",
+     "apart": true
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "TN1",
+     "at": "Legal dimensions"
+    }
+   },
+   "notes": [
+    {
+     "text": "The 50' starts at the kingpin. The nose of the trailer in front of it isn't counted, so a 53' trailer has to be measured.",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    },
+    {
+     "text": "There is a second measurement. When kingpin to rear of trailer is 48' or less, kingpin to the rearmost axle, or to the midpoint of the two rear axles, may not be more than 41'.",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    },
+    {
+     "text": "Poles, logs and timber in single lengths may run to 75'.",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    },
+    {
+     "text": "Alone, a straight truck may be 45' long. Hitched to a trailer, the pair may be 65'.",
+     "src": "TN1",
+     "at": "Legal dimensions"
+    }
+   ]
+  },
+  "TX": {
+   "name": "Texas",
+   "office": {
+    "name": "TxDMV Oversize/Overweight Permits",
+    "url": "https://www.txdmv.gov/motor-carriers/oversize-overweight-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "TX1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "TX1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 708,
+     "condition": "the semitrailer of a two-vehicle combination",
+     "src": "TX1",
+     "at": "Length, semitrailer of a two-vehicle combination",
+     "also": [
+      {
+       "src": "FHWA_L",
+       "at": "The line for Texas"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "TX1",
+     "at": "Weight, and footnote 4"
+    }
+   },
+   "notes": [
+    {
+     "text": "Overhang is legal up to 3' in front and 4' behind.",
+     "src": "TX1",
+     "at": "Length, overhang"
+    },
+    {
+     "text": "The 59' is the semitrailer only. The tractor in front of it has no length limit, so the whole rig isn't measured. A pickup or straight truck pulling a trailer is: 65' for the two.",
+     "src": "TX1",
+     "at": "Length"
+    },
+    {
+     "text": "In a twin-trailer set, each trailer stops at 28.5'.",
+     "src": "TX1",
+     "at": "Length"
+    }
+   ]
+  },
+  "UT": {
+   "name": "Utah",
+   "office": {
+    "name": "UDOT Size and Weight Permitting",
+    "url": "https://connect.udot.utah.gov/business/motor-carriers/size-weight-permitting/"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "counts": "load included",
+     "src": "UT1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "UT1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "counts": "the trailer alone, front to rear, without the load",
+     "src": "UT1",
+     "at": "Length, semitrailer",
+     "also": [
+      {
+       "src": "UT3",
+       "at": "R909-2-4, Table 1"
+      }
+     ]
+    },
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "the bridge formula allows it for three axles in a group",
+     "src": "UT3",
+     "at": "R909-2-5, Table 2"
+    }
+   },
+   "notes": [
+    {
+     "text": "A full trailer is held to 48', 5' shorter than a semitrailer.",
+     "src": "UT1",
+     "at": "Length"
+    },
+    {
+     "text": "A straight truck with a trailer, and any other combination the state doesn't name, stops at 65' overall.",
+     "src": "UT1",
+     "at": "Length"
+    }
+   ]
+  },
+  "VT": {
+   "name": "Vermont",
+   "office": {
+    "name": "Vermont DMV Oversize and Overweight",
+    "url": "https://dmv.vermont.gov/tags/oversize-overweight"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  },
+  "VA": {
+   "name": "Virginia",
+   "office": {
+    "name": "Virginia DMV Hauling Permits",
+    "url": "https://www.dmv.virginia.gov/businesses/hauling"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "VA1",
+     "at": "Width"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "VA1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "41' or less from the kingpin to the rear axles",
+     "counts": "load included",
+     "src": "VA1",
+     "at": "Length, semitrailer",
+     "lower": {
+      "max": 576,
+      "condition": "Interstates and designated highways, when the kingpin distance is longer"
+     }
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor and semitrailer, where the road isn't posted",
+     "src": "VA1",
+     "at": "Section 1, combinations"
+    },
+    "gross": {
+     "max": 80000,
+     "condition": null,
+     "src": "VA1",
+     "at": "Section 2, page 3, maximum gross weight"
+    }
+   },
+   "notes": [
+    {
+     "text": "On Interstates and designated highways a trailer with more than 41' from the kingpin to the rear axle drops to 48'.",
+     "src": "VA1",
+     "at": "Section 1, semi-trailer and its footnote"
+    },
+    {
+     "text": "A tractor and semitrailer have no overall limit, except where a road is posted against it.",
+     "src": "VA1",
+     "at": "Section 1, combinations"
+    }
+   ]
+  },
+  "WA": {
+   "name": "Washington",
+   "office": {
+    "name": "WSDOT Commercial Vehicle Permits",
+    "url": "https://wsdot.wa.gov/travel/commercial-vehicles/commercial-vehicle-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "WA1",
+     "at": "Legal size, width"
+    },
+    "height": {
+     "max": 168,
+     "condition": "no condition stated",
+     "src": "WA1",
+     "at": "Legal size, height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "no condition stated",
+     "counts": "trailer and load",
+     "src": "WA1",
+     "at": "Legal size, length, single trailers"
+    },
+    "overall": null,
+    "gross": {
+     "max": 105500,
+     "condition": "the tires and the weight table allow it",
+     "src": "WA1",
+     "at": "Legal weight, gross vehicle weight",
+     "lower": {
+      "max": 80000,
+      "condition": "Interstates, the federal figure",
+      "src": "FHWA_QA",
+      "at": "The answer on maximum gross weight"
+     }
+    }
+   },
+   "notes": [
+    {
+     "text": "Overhang has its own limits: 3' past the front bumper, and 15' behind the center of the last axle.",
+     "src": "WA1",
+     "at": "Pages 4-5 and 4-6"
+    },
+    {
+     "text": "A truck and trailer stop at 75'.",
+     "src": "WA1",
+     "at": "Pages 4-5 and 4-6"
+    },
+    {
+     "text": "105,500 lb is a ceiling. Tire size, axle weight and the weight table each set a lower one, and the lowest wins.",
+     "src": "WA1",
+     "at": "Page 4-6, legal weight"
+    }
+   ]
+  },
+  "WV": {
+   "name": "West Virginia",
+   "office": {
+    "name": "WVDOT Oversize/Overweight Hauling Permits",
+    "url": "https://transportation.wv.gov/oversizeoverweight-hauling-permits"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "Interstates, US and WV routes, and local routes with lanes 10' or wider",
+     "src": "WV1",
+     "at": "Width",
+     "lower": {
+      "max": 96,
+      "condition": "local routes with lanes under 10'",
+      "rest": true
+     }
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "WV1",
+     "at": "Height"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "37' or less from the tractor's rear axle to the trailer's first axle",
+     "src": "WV1",
+     "at": "Length, semitrailer"
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "Interstates and the National Network",
+     "src": "WV1",
+     "at": "Length",
+     "lower": {
+      "max": 660,
+      "condition": "county routes, with 70' on US and WV routes",
+      "rest": true
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "a tractor and trailer with five or six axles on Interstates, US and WV routes, or another setup the federal bridge formula allows",
+     "src": "WV1",
+     "at": "Weight",
+     "lower": {
+      "max": 65000,
+      "condition": "local service routes"
+     }
+    }
+   },
+   "notes": [
+    {
+     "text": "Overall length depends on the road: no limit on Interstates and the National Network, 70' on US and WV routes, 55' on county routes.",
+     "src": "WV1",
+     "at": "Length"
+    },
+    {
+     "text": "The 53' trailer comes with a tape measure: from the tractor's rear axle to the trailer's first axle can't be more than 37'.",
+     "src": "WV1",
+     "at": "Length, semitrailer"
+    },
+    {
+     "text": "County and local roads are the tight part of the route: 8' wide where lanes are under 10', and 65,000 lb on local service routes.",
+     "src": "WV1",
+     "at": "Width and weight"
+    },
+    {
+     "text": "The state's table lists a 10% weight tolerance on US, WV and local service routes and none on the Interstate. Load to the printed number, not to the tolerance.",
+     "src": "WV1",
+     "at": "Weight"
+    }
+   ]
+  },
+  "WI": {
+   "name": "Wisconsin",
+   "office": {
+    "name": "WisDOT Oversize/Overweight Permits",
+    "url": "https://wisconsindot.gov/Pages/dmv/com-drv-vehs/mtr-car-trkr/osow-permit-req.aspx"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "no condition stated",
+     "src": "WI1",
+     "at": "Dimensions"
+    },
+    "height": {
+     "max": 162,
+     "condition": "no condition stated",
+     "src": "WI1",
+     "at": "Dimensions"
+    },
+    "trailer": {
+     "max": 636,
+     "condition": "43' or less from the kingpin to the axle, on highways the state hasn't closed to it",
+     "src": "WI2",
+     "at": "348.07(2)(gv)",
+     "lower": {
+      "max": 576,
+      "condition": "a trailer with a longer kingpin distance",
+      "rest": true,
+      "src": "WI2",
+      "at": "348.07(2)(g)"
+     }
+    },
+    "overall": {
+     "max": null,
+     "open": true,
+     "condition": "a tractor and semitrailer on highways the state designates",
+     "src": "WI2",
+     "at": "348.07(2)(f) and (fs)",
+     "lower": {
+      "max": 900,
+      "condition": "other highways",
+      "rest": true,
+      "src": "WI2",
+      "at": "348.07(2)(f) and (fs)"
+     }
+    },
+    "gross": {
+     "max": 80000,
+     "condition": "class A highways",
+     "src": "WI1",
+     "at": "Weights, with the line on class B highways",
+     "lower": {
+      "max": 48000,
+      "condition": "class B highways, which carry 60% of the class A limits"
+     }
+    }
+   },
+   "notes": [
+    {
+     "text": "The 75' counts tractor and semitrailer together, but only on highways the state hasn't designated for longer rigs. The list is in a state rule, so look the road up before you measure.",
+     "src": "WI2",
+     "at": "348.07(2)(f), (2)(fs) and (4)"
+    },
+    {
+     "text": "State law gives a 53' trailer 43' from the kingpin to the axle. The federal list says 41', to the middle of the rear tandem. Set at 41', the trailer meets both.",
+     "src": "FHWA_L",
+     "at": "Note 3"
+    },
+    {
+     "text": "Two vehicles that aren't a tractor and semitrailer stop at 70'.",
+     "src": "WI1",
+     "at": "Dimensions, combination of 2 vehicles"
+    }
+   ]
+  },
+  "WY": {
+   "name": "Wyoming",
+   "office": {
+    "name": "Wyoming Highway Patrol Commercial Carrier",
+    "url": "https://whp.wyo.gov/commercial-carrier"
+   },
+   "limits": {
+    "width": {
+     "max": 102,
+     "condition": "National Network, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum width",
+     "federal": true
+    },
+    "height": null,
+    "trailer": null,
+    "overall": null,
+    "gross": {
+     "max": 80000,
+     "condition": "Interstates, the federal figure",
+     "src": "FHWA_QA",
+     "at": "The answer on maximum gross weight",
+     "measured": "FHWA says a state may keep an older, higher Interstate weight, so ask.",
+     "federal": true
+    }
+   },
+   "notes": []
+  }
+ }
+}

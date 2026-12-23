@@ -1,0 +1,92 @@
+/* size-weight-limits-by-state.html and the size-weight-limits-<state>.html pages. Loads after look.css. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.at,.but{display:block;font:400 14px/1.45 var(--disp);color:var(--steel)}
+.num{font:900 1.375rem/1.2 var(--disp);color:var(--graphite)}
+.srs a,.srf a,.srmiss a,.srnear a,.srcav a,.srtab a,.srpart a,.src-c a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.srs td{overflow-wrap:anywhere}
+.itb.src.srs td:last-child{width:38%;font:400 15px/1.45 var(--disp)}
+.srcav{margin-top:24px;max-width:var(--measure);padding-left:14px;border-left:4px solid var(--sig);font-weight:700;color:var(--graphite)}
+.srtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;align-items:start}
+.srtwo>div:only-child{grid-column:1/-1;max-width:var(--measure)}
+.srtwo h2.big,#limits h2.big{font-size:clamp(1.625rem,1.1rem + 1.5vw,2.375rem);margin-top:0}
+.srtwo .lead{margin-top:14px;font-size:1.125rem}
+.srf,.srx{list-style:none;margin:16px 0 0;padding:0}
+.srf li,.srx li{padding:14px 0;border-top:1px solid var(--line)}
+.srf p{margin:0;overflow-wrap:anywhere}
+.from{margin-top:6px!important;font-size:15px;color:var(--steel)}
+.srmiss{margin:14px 0 0;padding:14px 16px;background:#fff;border:2px dashed var(--steel)}
+.srnear{margin:16px 0 0}.srnear a{display:inline-block;padding-block:8px}
+.srsh{margin:28px 0 0}.srsl{margin:10px 0 0;padding-left:24px;list-style:decimal}.srsl li{padding:6px 0;overflow-wrap:anywhere}.srsl a,.srx a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.srs td>.at+a{display:inline-block;margin-top:10px}
+/* the route helper */
+.srr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 48px;align-items:start}
+.srr[hidden]{display:none}
+.srr fieldset{min-width:0;margin:0;padding:0;border:0}
+.srr legend{padding:0;margin-bottom:14px;font:800 1.25rem/1.25 var(--disp);color:var(--graphite)}
+.srt{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.srt-t{position:relative;grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;background:#fff;border:2px solid var(--graphite);border-radius:3px;cursor:pointer;color:var(--graphite);user-select:none}
+.srt-t.part{border-style:dashed;border-color:var(--steel)}
+.srt-t input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.srt-t b{font:800 1rem/1.1 var(--disp)}
+.srt-t i{font:700 12px/1.1 var(--disp)}
+.srt-t i:empty{display:none}
+.srt-t:hover{background:#F9E4D8}
+.srt-t:has(input:checked){background:var(--graphite);color:#fff}
+.srt-t:has(input:focus-visible){outline:3px solid var(--sig);outline-offset:2px;z-index:1}
+.srt-t[data-r=over]:has(input){background:var(--deep);border-color:var(--deep)}
+.srt-t[data-r=ok]:has(input){background:#2F6B4F;border-color:#2F6B4F}
+.srkey{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:14px;color:var(--steel)}
+.srkey span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:#fff;border:2px solid var(--graphite)}
+.srkey .k2::before{border:2px dashed var(--steel)}
+.srflds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.srfld label{display:block;margin-bottom:6px;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.srfld input{display:block;width:100%;min-height:52px;margin:0;padding:10px 12px;font:400 17px/1.3 var(--disp);color:var(--ink);background:#fff;border:2px solid var(--field);border-radius:3px}
+.srfld input::placeholder{color:#6B747C;opacity:1}
+.srfld input:focus{border-color:var(--graphite);outline:3px solid var(--sig)}
+.srfld input[aria-invalid=true]{border-color:var(--deep)}
+.srin .fine{margin:12px 0 0}
+.srerr{margin:10px 0 14px;font-weight:700;color:var(--deep)}
+.srclr{min-height:48px;padding:8px 14px;font:700 16px/1.2 var(--disp);color:var(--graphite);background:none;border:0;text-decoration:underline;cursor:pointer}
+.srclr:focus-visible,.srpart summary:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.srout{grid-column:1/-1;outline:0;scroll-margin-top:90px}
+.srsum{margin:0;font:900 clamp(1.5rem,1.1rem + 1.3vw,2.125rem)/1.15 var(--disp);color:var(--graphite)}
+.srcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:18px}
+.src-c{padding:18px 20px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--steel);overflow-wrap:anywhere}
+.src-c.over{border-top-color:var(--deep)}.src-c.ok{border-top-color:#2F6B4F}
+.src-c h3{margin:0}.src-c .v{margin:2px 0 0;font-weight:800;color:var(--graphite)}.src-c.over .v{color:var(--deep)}
+.src-c ul{margin:12px 0 0;padding:0;list-style:none}.src-c li{padding:8px 0;border-top:1px solid var(--line)}
+.src-c .go{margin:8px 0 0}.src-c .go a{display:inline-block;padding-block:10px;font-weight:700}
+.srgo{margin:20px 0 0}
+/* the table of states */
+.srtab{width:100%;margin-top:var(--blk,28px);border-collapse:collapse;border-top:3px solid var(--graphite);text-align:left}
+.srtab th,.srtab td{padding:11px 18px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.srtab thead th{font:700 14px/1.3 var(--disp);color:var(--steel)}
+.srtab tbody th{width:20%;font-weight:800;color:var(--graphite)}
+.srtab td>a{font-weight:800;color:var(--graphite)}
+.nv{font-size:15px;color:var(--steel)}
+.srpart{margin-top:28px;border-top:3px solid var(--graphite)}
+.srpart details{border-bottom:1px solid var(--line);scroll-margin-top:90px}
+.srpart summary{min-height:48px;padding-block:12px;font:800 1.0625rem/1.4 var(--disp);color:var(--graphite);cursor:pointer}
+.srpart details[open]{padding-bottom:20px}
+.srpart ul,.srpart .srmiss{max-width:80ch}
+@media (max-width:1100px){.srr{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+.srtwo{grid-template-columns:minmax(0,1fr)}
+.itb.src.srs td:last-child{width:auto}
+/* a phone gets the states in name order, big enough for a thumb */
+.srt{grid-template-columns:repeat(6,minmax(0,1fr))}
+.srt-t{grid-column:auto;grid-row:auto;min-height:48px}
+.srtab,.srtab tbody,.srtab tr,.srtab th,.srtab td{display:block}
+.srtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.srtab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.srtab tbody th{grid-column:1/-1;width:auto;font-size:1.125rem}
+.srtab th,.srtab td{padding:0;border:0}
+.srtab td::before{content:attr(data-k);display:block;font:600 13px/1.4 var(--disp);color:var(--steel)}
+}
+@media print{.srr,.srnav{display:none}}
+.rf{display:inline;margin-left:6px;white-space:nowrap}.srs td>.rf+a{display:block;width:fit-content}
+/* look.css keeps eCFR links on one line; the ones here are full titles */
+.srsl a[href*="ecfr.gov"],.srpart a[href*="ecfr.gov"]{white-space:normal}
+.srtwo .lead+h2.big{margin-top:36px}
+.ln{display:block}.ln+.ln{margin-top:6px}.ln>a{font-weight:800;color:var(--graphite)}
+.srpart .esc{border:0;border-left:4px solid var(--sig)}
