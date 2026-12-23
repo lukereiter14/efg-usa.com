@@ -7,7 +7,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 const real = fs.existsSync(T.DATA) ? JSON.parse(fs.readFileSync(T.DATA)) : null;
 const D = real || { source: 'TEST NUMBERS, NOT FREIGHT', version: 'TEST', year: 2017, made: '2026-01-01', states: T.STATES, totals: {}, codes: Object.fromEntries(T.CODES.map((c, k) => [c, T.STATES.flatMap((a, i) => T.STATES.map((b, j) => (i * 7919 + j * 104729 + k * 31) % 2003 < 40 ? (i * 37 + j * 91 + k * 53) % 997 : (i + j + k) % 9))])) };
-const M = L.model(D);
+const M = L.model(D), FAR = L.longer(JSON.parse(fs.readFileSync(path.join(root, 'assets/us-states.json'))));
 (async () => {
   let give = true;
   const server = http.createServer((q, r) => {
@@ -37,17 +37,20 @@ const M = L.model(D);
   // what is on the map is what is in the table, for every kind of freight, and links go to that freight's page
   let p = await open('open-deck-lanes.html', 1366); await up(p);
   for (const k of L.ORDER) {
-    await p.check('.lm input[value=' + k + ']'); const want = M.top(k, 8).map(l => L.tons(l.k)), got = await text(p, '.lm-list .t'); ok(got.join() === want.join(), k + ' lanes'); ok((await p.$$('.lm-arc')).length === want.length, k + ' lines');
+    await p.check('.lm input[value=' + k + ']'); const want = M.top(k, 8).map(l => L.tons(l.k)), got = await text(p, '.lm-list .t'); ok(got.join() === want.join(), k + ' lanes'); const lines = (await p.$$('.lm-arc')).length, all = M.drawn(k, L.DRAWN).length; ok(lines === all && (await p.$$('.lm-arc:not(.rest)')).length === want.length, k + ' lines'); ok((await p.innerText('.lm-cap')).includes('the 60 busiest lanes between states, plus each state\u2019s own busiest lane out, ' + all + ' in all. The brightest 8'), k + ' caption');
+    await p.check('.lm input[value=longer]'); const long = M.drawn(k, L.DRAWN_LONG, FAR); ok((await text(p, '.lm-list .t')).join() === long.slice(0, 8).map(l => L.tons(l.k)).join() && (await p.$$('.lm-arc')).length === long.length && (await p.innerText('.lm-cap')).includes('the 40 busiest lanes between states of 500 miles or more, plus each state\u2019s own busiest lane out at that distance, ' + long.length + ' in all'), k + ' longer'); await p.check('.lm input[value=any]');
     ok((await p.$$eval('.lmt .ln', (t, i) => [...t[i].querySelectorAll('td')].map(e => e.textContent).join(), L.ORDER.indexOf(k))) === M.top(k, 10).map(l => L.tons(l.k)).join(), k + ' table'); ok(await p.getAttribute('.lm-links a', 'href') === L.FREIGHT[k].page, k + ' link');
   }
   // keyboard: arrow keys change the freight, tab reaches the state list, a lane opens its state
   await p.focus('.lm input[value=pipe]'); await p.keyboard.press('ArrowUp'); ok(await p.isChecked('.lm input[value=concrete]'), 'arrow key'); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.tagName) === 'SELECT', 'tab to state');
   await p.selectOption('.lm select', 'MI'); ok(/freight=concrete&state=MI/.test(p.url()), p.url()); const v = M.state('concrete', 'MI'); ok((await text(p, '.lm-tot')).join().includes(L.tons(v.leaves)) && (await text(p, '.lm-stay'))[0].includes(L.tons(v.stays)), 'Michigan totals');
   ok((await p.$$('.lm-links a')).length === 2, 'state limits link'); await p.focus('.lm-list button'); ok(await p.$('.lm-arc.on') && await p.$('.one'), 'focus lights one lane'); await p.keyboard.press('Enter'); ok(await p.inputValue('.lm select') === v.out[0].to, 'a lane opens the other state'); ok(await p.evaluate(() => document.activeElement.tagName) === 'SELECT', 'focus is kept');
+  ok((await p.innerText('.lm-cap')).includes((await p.$$('.lm-arc')).length + ' in all'), 'state caption counts its lines');
   // a mouse and the same address again
   const spot = async (q, c) => { const b = await q.locator('.lm-land path[data-s=' + c + ']').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   await p.locator('.lm-map').scrollIntoViewIfNeeded(); await p.mouse.click(...await spot(p, 'CO')); ok(await p.inputValue('.lm select') === 'CO', 'click Colorado'); await p.mouse.click(...await spot(p, 'CO')); ok(await p.inputValue('.lm select') === '', 'click again for the country');
   await p.goto(base + 'open-deck-lanes.html?freight=lumber&state=ga'); await up(p); ok(await p.isChecked('.lm input[value=lumber]') && await p.inputValue('.lm select') === 'GA', 'address opens the same view');
+  await p.goto(base + 'open-deck-lanes.html?lanes=longer&state=TX'); await up(p); ok(await p.isChecked('.lm input[value=longer]') && (await text(p, '.lm-list .t')).join() === ['out', 'into'].flatMap(d => M.state('all', 'TX', FAR)[d].slice(0, 5)).map(l => L.tons(l.k)).join(), 'longer lanes of one state');
   await p.goto(base + 'open-deck-lanes.html?freight=x&state=zz'); await up(p); ok(await p.isChecked('.lm input[value=all]') && await p.inputValue('.lm select') === '', 'a wrong address opens the country'); await p.context().close();
   // a thumb finds Rhode Island and Delaware on a phone
   p = await open('open-deck-lanes.html', 390, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); await up(p);

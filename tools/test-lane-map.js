@@ -49,6 +49,15 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
     const D = JSON.parse(had); ok(T.official(D.from) && /^[0-9a-f]{64}$/.test(D.sha256) && /^[56]\./.test(D.version) && D.year >= 2017, 'where it came from'); ok(D.states.join() === T.STATES.join(), 'states');
     for (const c of T.CODES) { ok(D.codes[c].length === 2601 && D.codes[c].every(v => Number.isInteger(v) && v >= 0), c); ok(Math.abs(D.codes[c].reduce((a, b) => a + b, 0) - D.totals[c]) <= 1301, 'code ' + c + ' adds up to the total in the source file'); }
     const R = L.model(D); for (const k of L.ORDER) { let o = 0, i = 0; T.STATES.forEach(x => { const v = R.state(k, x); o += v.leaves; i += v.arrives; }); ok(o === i && o > 0, k + ': what leaves equals what arrives'); }
+    // longer lanes: pairs well clear of the 500 mile line on both sides, and OH+IN, whose letters hide an HI
+    const U = US, far = L.longer(U); for (const [a, b, y] of [['OH', 'IN', 0], ['OH', 'IL', 0], ['PA', 'NJ', 0], ['TX', 'LA', 0], ['TX', 'CA', 1], ['WA', 'CA', 1], ['IL', 'TX', 1], ['AK', 'WA', 1], ['HI', 'CA', 1], ['MI', 'MI', 0]]) ok(far(a, b) === !!y && far(b, a) === !!y, a + ' ' + b);
+    for (const k of L.ORDER) for (const f of [null, far]) {
+      const count = f ? L.DRAWN_LONG : L.DRAWN, a = R.drawn(k, count, f), top = R.top(k, count, f), all = R.top(k, 2550, f), key = l => l.from + l.to + l.k;
+      ok(top.every((l, i) => key(l) === key(a[i])), k + ': the busiest are drawn first');
+      ok(a.every(l => l.k > 0 && l.k === L.FREIGHT[k].codes.reduce((t, c) => t + D.codes[c][D.states.indexOf(l.from) * 51 + D.states.indexOf(l.to)], 0) && (!f || f(l.from, l.to))), k + ': every line is a figure in the file');
+      ok(T.STATES.every(s => { const b = all.find(l => l.from === s); return !b || a.some(l => key(l) === key(b)); }) && a.slice(count).every(l => key(all.find(x => x.from === l.from)) === key(l)), k + ': the rest are each state\'s busiest lane out');
+      ok(new Set(a.map(l => l.from + l.to)).size === a.length, k + ': no lane twice');
+    }
     console.log('real data: version ' + D.version + ', ' + D.year);
   } else console.log('NO DATA FILE YET: assets/lane-map-data.json is missing, the real figures were not checked');
   console.log(n + ' checks passed');
