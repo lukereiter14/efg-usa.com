@@ -1,6 +1,7 @@
 /* Live deck (assets/live-deck.js). Fills any box; it sizes itself by the box, not the screen. */
-.ldk,[data-live-deck]{container:ldk/inline-size;display:block;min-height:1180px;color:var(--text)}
-.ldk{min-height:0;overflow:hidden;border-radius:4px;background:var(--graphite)}
+.ldk,[data-live-deck]{container:ldk/inline-size;display:block;min-height:1320px;color:var(--text)}
+@media (min-width:700px){[data-live-deck]{min-height:950px}}
+.ldk{min-height:0!important;overflow:hidden;border-radius:4px;background:var(--graphite)}
 .ldk *{box-sizing:border-box}
 .ldk p,.ldk dl,.ldk dd{margin:0}
 
@@ -23,50 +24,60 @@
 .ldk-cov i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
 .ldk-cov input:checked~i{background:var(--sig)}.ldk-cov input:checked~i::after{transform:translateX(18px)}
 .ldk-cov input:focus-visible~i{outline:3px solid #fff;outline-offset:3px}
-.ldk-fig svg{display:block;width:100%;aspect-ratio:694/462;overflow:hidden}
+.ldk-fig svg{--p1:calc(var(--u,1)*1px);--p2:calc(var(--p1)*1.4);display:block;width:100%;aspect-ratio:694/462;overflow:hidden}
 @container (min-width:620px){.ldk-fig svg{aspect-ratio:946/462}}
 
 /* line work: --u is one screen pixel in drawing units, so every line stays the same weight at any size */
-.ldk svg path,.ldk svg rect,.ldk svg circle{stroke-width:calc(var(--u,1)*1.4px);stroke-linejoin:round;stroke-linecap:round;fill:none}
-.ldk svg text{font:700 calc(var(--u,1)*13px)/1 var(--disp);paint-order:stroke;stroke:var(--graphite);stroke-width:calc(var(--u,1)*7px);stroke-linejoin:round}
-.ldk .d-t{fill:#fff}.ldk .d-c{fill:#AEB7BD}.ldk .d-t.hot{fill:var(--sig-hi)}
-.ldk svg .d-l{stroke:#AEB7BD;stroke-width:calc(var(--u,1)*1px)}.ldk svg .d-l.hot{stroke:var(--sig-hi)}
-.ldk svg .d-proj{stroke:#4D565F;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-road{stroke:#5B6670}
-.ldk svg .k-limit{stroke:#8A949C;stroke-width:calc(var(--u,1)*1px);stroke-dasharray:calc(var(--u,1)*6px) calc(var(--u,1)*5px)}
-.ldk svg .k-cab{fill:#262B31;stroke:#626D77;stroke-width:calc(var(--u,1)*1.2px)}
-.ldk svg .k-glass{fill:#2F363D;stroke:#626D77;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-thin{stroke:#4D565F;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-tire{fill:#16191C;stroke:#EEF1F2;stroke-width:calc(var(--u,1)*1.8px)}
-.ldk svg .k-rim{fill:#343B43;stroke:#AEB7BD;stroke-width:calc(var(--u,1)*1px)}.ldk svg .k-hub{fill:#EEF1F2;stroke:none}
-.ldk svg .q .k-tire{stroke:#626D77;stroke-width:calc(var(--u,1)*1.2px)}.ldk svg .q .k-rim{fill:#262B31;stroke:#4D565F}.ldk svg .q .k-hub{fill:#626D77}
-.ldk svg .k-deck{fill:#EEF1F2;stroke:#EEF1F2;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-rail{stroke:#9AA3AA;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-leg,.ldk svg .k-flap{stroke:#AEB7BD;stroke-width:calc(var(--u,1)*2px)}
-.ldk svg .k-lamp{fill:var(--sig);stroke:none}
-.ldk svg .k-floor{fill:#2A3036;stroke:#EEF1F2;stroke-width:calc(var(--u,1)*1.8px)}
-.ldk svg .k-plank{stroke:#3D454D;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-edge{stroke:#AEB7BD}.ldk svg .k-pocket{stroke:#AEB7BD}
-.ldk svg .k-cover{fill:rgba(238,241,242,.1);stroke:#EEF1F2}.ldk svg .k-bow{stroke:rgba(238,241,242,.34);stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .k-over{stroke:var(--sig-hi)}.ldk svg .k-hatch{stroke:var(--sig-hi);stroke-width:1.6px}
-
-.ldk svg .f-body{fill:#56616B;stroke:#EEF1F2}
-.ldk svg .f-stone{fill:#77828B;stroke:#EEF1F2}
-.ldk svg .f-pine{fill:#6B6558;stroke:#EEF1F2}
-.ldk svg .f-grain{stroke:#8F8878;stroke-width:calc(var(--u,1)*.8px)}
-.ldk svg .f-wood{fill:#3B3D3D;stroke:#A9AFB3;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .f-steel,.ldk svg .f-post{fill:#2F363D;stroke:#EEF1F2;stroke-width:calc(var(--u,1)*1.2px)}
-.ldk svg .f-frame{fill:#2F363D;stroke:#AEB7BD}
-.ldk svg .f-glass{fill:#2A3036;stroke:#C5CBCF;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .f-hole,.ldk svg .f-void{fill:#1F2328;stroke:#EEF1F2;stroke-width:calc(var(--u,1)*1.2px)}
-.ldk svg .f-line,.ldk svg .f-line0{stroke:#C5CBCF;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .f-fine{stroke:#929CA4;stroke-width:calc(var(--u,1)*.8px)}
-.ldk svg .f-shine{stroke:#A7B0B7;stroke-width:calc(var(--u,1)*1px)}
-.ldk svg .f-dash{stroke:#C5CBCF;stroke-width:calc(var(--u,1)*1px);stroke-dasharray:calc(var(--u,1)*3px) calc(var(--u,1)*3px)}
-.ldk svg .f-solid{fill:#C5CBCF}.ldk svg .f-none{display:none}
-.ldk svg .t-chain,.ldk svg .t-strap{stroke:var(--sig-hi);stroke-width:calc(var(--u,1)*2.2px);stroke-dasharray:1 1;stroke-dashoffset:var(--k,0)}
-.ldk svg .t-strap{stroke-width:max(4px,calc(var(--u,1)*2.6px));stroke-linecap:butt}
-.ldk svg .t-end{fill:var(--sig-hi);stroke:none}.ldk svg .t-guard{stroke:#fff;stroke-width:calc(var(--u,1)*1.8px)}
+:where(.ldk svg *){stroke-width:var(--p2);stroke-linejoin:round;stroke-linecap:round;fill:none}
+.ldk svg text{font:700 calc(var(--p1)*13)/1 var(--disp);paint-order:stroke;stroke:var(--graphite);stroke-width:calc(var(--p1)*7);stroke-linejoin:round}
+.d-t{fill:#fff}
+.d-c{fill:#AEB7BD}
+.d-t.hot,.t-end{fill:var(--sig-hi)}
+.d-l,.k-rim,.k-leg,.k-flap,.k-edge,.k-pocket,.f-frame{stroke:#AEB7BD}
+.d-l,.d-proj,.k-limit,.k-glass,.k-thin,.k-rim,.k-deck,.k-rail,.k-plank,.k-bow,.f-wood,.f-glass,.f-line,.f-line0,.f-shine,.f-dash{stroke-width:var(--p1)}
+.d-l.hot,.k-hatch,.t-chain,.t-strap{stroke:var(--sig-hi)}
+.d-proj,.k-thin,.q .k-rim{stroke:#4D565F}
+.k-road{stroke:#5B6670}
+.k-limit{stroke:#8A949C}
+.k-limit{stroke-dasharray:calc(var(--p1)*6) calc(var(--p1)*5)}
+.k-cab,.q .k-rim{fill:#262B31}
+.k-cab,.k-glass,.q .k-tire{stroke:#626D77}
+.k-cab,.q .k-tire,.f-steel,.f-post,.f-hole,.f-void{stroke-width:calc(var(--p1)*1.2)}
+.k-glass,.f-steel,.f-post,.f-frame{fill:#2F363D}
+.k-tire{fill:#16191C}
+.k-tire,.k-deck,.k-floor,.k-cover,.f-body,.f-stone,.f-pine,.f-steel,.f-post,.f-hole,.f-void{stroke:#EEF1F2}
+.k-tire,.k-floor,.t-guard{stroke-width:calc(var(--p1)*1.8)}
+.k-rim{fill:#343B43}
+.k-hub,.k-deck{fill:#EEF1F2}
+.k-hub,.k-lamp,.t-end{stroke:none}
+.q .k-hub{fill:#626D77}
+.k-rail{stroke:#9AA3AA}
+.k-leg,.k-flap{stroke-width:calc(var(--p1)*2)}
+.k-lamp{fill:var(--sig)}
+.k-floor,.f-glass{fill:#2A3036}
+.k-plank{stroke:#3D454D}
+.k-cover{fill:rgba(238,241,242,.1)}
+.k-bow{stroke:rgba(238,241,242,.34)}
+.k-hatch{stroke-width:1.6px}
+.f-body{fill:#56616B}
+.f-stone{fill:#77828B}
+.f-pine{fill:#6B6558}
+.f-grain{stroke:#8F8878}
+.f-grain,.f-fine{stroke-width:calc(var(--p1)*.8)}
+.f-wood{fill:#3B3D3D}
+.f-wood{stroke:#A9AFB3}
+.f-glass,.f-line,.f-line0,.f-dash{stroke:#C5CBCF}
+.f-hole,.f-void{fill:#1F2328}
+.f-fine{stroke:#929CA4}
+.f-shine{stroke:#A7B0B7}
+.f-dash{stroke-dasharray:calc(var(--p1)*3) calc(var(--p1)*3)}
+.f-solid{fill:#C5CBCF}
+.t-chain,.t-strap{stroke-width:calc(var(--p1)*2.2)}
+.t-chain,.t-strap{stroke-dasharray:1 1}
+.t-chain,.t-strap{stroke-dashoffset:var(--k,0)}
+.t-strap{stroke-width:max(4px,calc(var(--p1)*2.6))}
+.t-strap{stroke-linecap:butt}
+.t-guard{stroke:#fff}
 
 .ldk-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;padding:14px 16px 16px;background:var(--d-panel)}
 .ldk-s{display:grid;grid-template-columns:1fr auto;align-items:baseline;color:#fff;font:700 15px/1.3 var(--disp)}
@@ -86,11 +97,10 @@
 .ldk-nums b{font:900 1.375rem/1.2 var(--disp);letter-spacing:-.01em;color:var(--graphite);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ldk-nums i{font:700 15px/1.3 var(--disp);color:var(--text)}
 .ldk-nums i.is-permit{color:var(--deep)}.ldk-nums div:has(.is-permit){border-color:var(--sig)}
-.ldk-nums>div:last-child dd{flex-direction:column}
-.ldk-say{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:20px;font-size:1.0625rem;line-height:1.5}
+.ldk-say{display:grid;gap:12px 40px;align-content:start;margin-top:22px;font-size:1.0625rem;line-height:1.5}
 .ldk-say p{max-width:64ch;text-wrap:pretty}
-.ldk-eg{color:var(--steel)}.ldk-why{font-weight:700;color:var(--graphite)}.ldk-ask b{color:var(--graphite)}
-.ldk-go{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;color:var(--graphite);font:800 1.0625rem/1.2 var(--disp);text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px;text-underline-offset:6px}
+.ldk .ldk-eg{margin-top:6px;color:var(--steel)}.ldk-why{font-weight:700;color:var(--graphite)}.ldk-ask b{color:var(--graphite)}
+.ldk-go{display:inline-flex;align-items:center;min-height:44px;color:var(--graphite);font:800 1.0625rem/1.2 var(--disp);text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:3px;text-underline-offset:6px}
 .ldk-go:hover{color:var(--deep)}
 .ldk .ldk-fine{margin-top:16px;font-size:14px;line-height:1.5;color:var(--steel);max-width:110ch}
 
@@ -98,4 +108,27 @@
 .ldk-pick,.ldk-head{padding-inline:24px}.ldk-size,.ldk-out{padding-inline:24px}
 .ldk-size,.ldk-nums{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ldk-name{font-size:2.25rem}
+.ldk-say{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@container ldk (min-width:860px){
+.ldk-in{display:grid;grid-template:auto auto auto/clamp(220px,20cqw,320px) minmax(0,1fr)}
+.ldk-pick{grid-row:1/3;display:flex;flex-direction:column;padding:26px 0 0;background:var(--d-panel)}
+.ldk-pick legend{padding-left:24px}
+.ldk-opts{flex:1;grid-template-columns:none;grid-auto-rows:1fr;gap:0;padding-top:18px}
+.ldk-o span{padding-left:24px;font-size:1.0625rem;border-bottom:0;border-left:5px solid transparent;box-shadow:inset 0 1px #3A4148}
+.ldk-size{background:none;border-top:1px solid #3A4148;padding-block:18px 16px}
+.ldk-s input::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--graphite)}
+.ldk-out{grid-column:1/-1;padding-top:26px}
+.ldk-nums b{font-size:1.75rem}
+}
+@container ldk (min-width:1180px){
+.ldk-in{grid-template-columns:clamp(216px,15cqw,360px) minmax(0,1fr) clamp(330px,24cqw,600px)}
+.ldk-out{grid-area:1/3/3/4;display:flex;flex-direction:column;justify-content:space-between;padding:28px clamp(24px,2cqw,48px)}
+.ldk-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ldk-say{grid-template-columns:none}
+.ldk-in{grid-template-rows:1fr auto}
+.ldk-stage{display:flex;flex-direction:column}.ldk-fig{margin-block:auto}
+.ldk-pick legend{padding-right:0;font-size:1.375rem;white-space:nowrap}
+.ldk-pick legend,.ldk-o span{padding-left:20px}
+}
+@media (min-width:1260px){[data-live-deck]{min-height:680px}}
