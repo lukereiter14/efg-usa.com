@@ -17,8 +17,5 @@ Old AI illustrations (hero-, plant-, steel-, machinery-, lumber-, road-, heavy-*
 - p-pipe: pexels.com/photo/17288245 (pipe on trailer, cropped)
 - p-cont: pexels.com/photo/15230497 (shipping containers, cropped)
 - p-timber: pexels.com/photo/28893928 (timber hauler)
-- p-vans: pexels.com/photo/2199293 (white semis at sunset)
-- p-desert: pexels.com/photo/6563903 (semi in desert)
 Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" key shows p-plant (forklift loading a flatbed); the earlier labels above are swapped accordingly.
-- p-grader: pexels.com/photo/5961982 (grader on lowboy; machinery key). plant key now = steel2 (steel coils on flatbed); road key = p-vans.
-- road key now = p-timber (replaced dry-van photo). Request-a-quote/machinery key = p-grader (old backhoe photo showed a rental company name and phone; removed).
+- Removed Dec 23: grader-on-lowboy (pexels 5961982; the trailer shows a Belgian rental firm's name and phone), white dry vans (2199293), desert semi (6563903). machinery key = heavy2 (40906554), vans key = p-lumber, desert key = p-timber, road key = p-timber.
