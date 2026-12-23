@@ -15,7 +15,7 @@
  *   The sign-in in demo mode proves nothing about the visitor. It exists so the screens can be looked at. Do not put a real load, name or rate in this file.
  *
  * WORDING
- *   The page follows the site's word rules (no "tracking", no rates, no invented proof). Rates are never shown; Luke sets every price. The one dollar figure in DEMO_DATA sits on a card marked SAMPLE.
+ *   The page follows the site's word rules (no rates, no invented proof). It may say "live tracking" (Luke, Dec 22 2026). It never says the updates are automatic. Rates are never shown; Luke sets every price. The one dollar figure in DEMO_DATA sits on a card marked SAMPLE.
  */
 (function () {
   'use strict';
@@ -32,7 +32,8 @@
       anonKey: 'sb_publishable_JTPf2_0_QnIdQ6_eyvkgdw_3elcRO5J',         // the public "anon" key (safe in a page ONLY because row-level security guards every table)
       lib: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',   // loaded on demand, never in the demo build
       redirect: 'https://efg-usa.com/portal'         // where the emailed link returns to; empty = this page
-    }
+    },
+    feed: 'https://axyntpuyafmslzarlgds.supabase.co/functions/v1/portal-loads'      // latest load details from our office. Empty = the page shows only its own list
   };
   root.setAttribute('data-mode', PORTAL_CONFIG.demo ? 'demo' : 'live');
 
@@ -217,9 +218,38 @@
    *   documents(id, load_id, type, name, storage_path)                              files in a private bucket, opened with createSignedUrl(path, 60)
    * The page maps those rows to the same shapes DEMO_DATA uses, so the screens do not change. */
   function supabaseData(auth) {
+    var kept = { token: '', at: 0, got: null };      // one answer is used for a minute, so moving between screens does not ask again
+    function ask(token) {
+      var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : 0;
+      return fetch(PORTAL_CONFIG.feed, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('no answer'); return r.json(); })
+        .then(function (j) { clearTimeout(timer); if (!j || !Array.isArray(j.loads)) throw new Error('no answer'); return j.loads.filter(function (x) { return x && (x.ref || x.number); }); });
+    }
+    function live() {      // never fails: with no answer the page shows its own list, as before
+      if (!PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+      return auth.client().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+        var token = r && r.data && r.data.session && r.data.session.access_token;
+        if (!token) return [];
+        if (kept.token !== token || Date.now() - kept.at > 60000) kept = { token: token, at: Date.now(), got: ask(token).catch(function () { kept.at = 0; return []; }) };
+        return kept.got;
+      }).catch(function () { return []; });
+    }
     return {
-      getLoads: function () { return auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }).then(function (r) { if (r.error) throw r.error; return r.data.map(rowToLoad); }); },
-      getLoad: function (id) { return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); }).then(function (r) { if (r.error) throw r.error; return r.data[0] ? rowToLoad(r.data[0]) : null; }); },
+      getLoads: function () {
+        return Promise.all([auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }), live()])
+          .then(function (a) { var r = a[0]; if (r.error) throw r.error; return merge(r.data.map(rowToLoad), a[1]); });
+      },
+      getLoad: function (id) {
+        return live().then(function (feed) {
+          if (/^live:/.test(id)) return merge([], feed).filter(function (l) { return l.uid === id; })[0] || null;
+          return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); })
+            .then(function (r) {
+              if (r.error) throw r.error;
+              var mine = r.data[0] ? rowToLoad(r.data[0]) : null, all = merge(mine ? [mine] : [], feed);
+              return mine ? all.filter(function (l) { return l.uid === mine.uid; })[0] : all.filter(function (l) { return l.id === id; })[0] || null;
+            });
+        });
+      },
       getDocuments: function () { return settle([]); }   // paperwork needs private file storage, not built yet: an honest empty list, never a sample file
     };
   }
@@ -228,6 +258,50 @@
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
     return { id: r.ref || r.id, uid: r.id, status: DB_STATUS[r.status] || r.status || 'quote', equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
+  }
+  /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
+  function ref_(v) { return trim(v).toUpperCase(); }
+  function spot(p, was) { return p && p.city ? { city: p.city, state: p.state || '' } : was; }
+  function fromLive(f, was) {
+    var status = f.stage === 'in_transit' ? 'transit' : f.stage === 'delivered' ? 'delivered' : f.stage === 'cancelled' ? 'cancelled' : (was && was.status === 'picked' ? 'picked' : 'booked');
+    var o = {}, k; for (k in was) o[k] = was[k];
+    if (!was) o = { id: f.number || f.ref, uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },
+      pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
+    o.status = status; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
+    if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
+    if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
+    o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
+    o.expectedAt = f.expected_at || '';
+    return o;
+  }
+  function merge(own, feed) {
+    var used = [], out = own.map(function (l) {
+      for (var i = 0; i < feed.length; i++) {
+        var f = feed[i], n = ref_(l.id);
+        if (!used[i] && n && (n === ref_(f.number) || n === ref_(f.ref))) { used[i] = true; return fromLive(f, l); }
+      }
+      return l;
+    });
+    feed.forEach(function (f, i) { if (!used[i]) out.push(fromLive(f, null)); });
+    return out.sort(function (a, b) { return a.pickup.date < b.pickup.date ? 1 : a.pickup.date > b.pickup.date ? -1 : 0; });
+  }
+  /* Times are said in Central time, with the day when it is not today. */
+  function central(iso, withDay) {
+    var d = new Date(iso); if (!iso || isNaN(d.getTime()) || !window.Intl) return '';
+    try {
+      var z = { timeZone: 'America/Chicago' }, day = function (x) { return x.toLocaleDateString('en-US', { timeZone: z.timeZone, month: 'short', day: 'numeric' }); };
+      var t = d.toLocaleTimeString('en-US', { timeZone: z.timeZone, hour: 'numeric', minute: '2-digit' });
+      return (withDay || day(d) !== day(new Date()) ? day(d) + ', ' : '') + t + ' CT';
+    } catch (e) { return ''; }
+  }
+  function today_() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); } catch (e) { return ''; } }
+  function liveLines(l) {      // only for a load that is on its way
+    if (l.status === 'delivered' || l.status === 'cancelled') return [];
+    var out = [], at = l.last ? central(l.last.at) : '';
+    if (l.last && at) out.push('Last update: near ' + city(l.last) + ', ' + at);
+    if (l.expectedAt && new Date(l.expectedAt).getTime() > Date.now()) out.push('Expected delivery ' + central(l.expectedAt, true));
+    else if (l.status === 'transit' && l.delivery && l.delivery.date && l.delivery.date >= today_()) out.push('Expected delivery ' + fdate(l.delivery.date));
+    return out;
   }
   var Data = PORTAL_CONFIG.mode === 'supabase' ? supabaseData(Auth) : demoData;
 
@@ -317,7 +391,8 @@
       $('#pt-list').innerHTML = list.length ? list.map(function (l) {
         return '<li><a class="pt-load" href="#/load/' + encodeURIComponent(key(l)) + '"><span class="pt-lid">' + esc(l.id) + '</span>' + chip(l.status) +
           '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span>' +
-          '<span class="pt-meta">' + esc(l.equipment) + (l.weightLb ? ' &middot; ' + fnum(l.weightLb) + ' lb' : '') + (l.pickup.date ? ' &middot; Pickup ' + esc(fdate(l.pickup.date)) : '') + '</span></a></li>';
+          '<span class="pt-meta">' + esc(l.equipment) + (l.weightLb ? ' &middot; ' + fnum(l.weightLb) + ' lb' : '') + (l.pickup.date ? ' &middot; Pickup ' + esc(fdate(l.pickup.date)) : '') + '</span>' +
+          liveLines(l).map(function (t) { return '<span class="pt-meta pt-live">' + esc(t) + '</span>'; }).join('') + '</a></li>';
       }).join('') : '<li class="pt-empty">No loads match. Clear the search or pick All.</li>';
     }
   }
@@ -362,7 +437,8 @@
         row('EQUIP', esc(l.equipment)) + row('FROM', esc(city(l.origin))) + row('TO', esc(city(l.dest))) + row('PICKUP', esc(window_(l.pickup))) + row('DELIVERY', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('PO', esc(l.po)) + row('FREIGHT', l.commodity ? esc(l.commodity) + ', ' + l.pieces + (l.pieces === 1 ? ' piece' : ' pieces') : '') + row('WEIGHT', l.weightLb ? fnum(l.weightLb) + ' lb' : '') + row('SIZE', esc(l.dims)) +
         row('RATE', l.quote ? 'See the SAMPLE card' : 'Rate in writing from EFG') + '</div>' + quote + '</section>' +
-        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' + timeline(l) + '</section></div>' +
+        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
+        liveLines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div>' +
         (docs.length ? '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + docRows(docs, l) + '</section>' : '') +
         '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or call or text <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div></div>';
       mount(h, 'load');
