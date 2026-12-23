@@ -36,3 +36,69 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - u-machinery2 (Machinery): photo-1773415314118-0dfdfb36ce36, excavator on a lowboy.
 - u-rgn2 (RGN): photo-1697847726197-bc8bd6cc6e4d, lowboy hauling a scraper.
 - Home hero (hero-1920) is the ORIGINAL dusk flatbed-with-steel image from the first site build, put back at Luke's request Dec 23. It is an illustration, not a stock photograph.
+
+## Dec 23, redesign: in use now. All Pexels License (free commercial use, no attribution required) unless a u- file above
+- home-top: 40728481; home-steel: 29274538; home-heavy: 15229827
+- h-precast (page head): 12387207
+- h-brick-block-pavers (page head): 37528607
+- h-building-materials (page head): 37627682
+- h-formwork-scaffold (page head): 35155685
+- h-crane-mats-timber (page head): 40441985
+- h-agricultural-equipment (page head): 17680166
+- h-containers-storage-units (page head): 16244327
+- h-truck-bodies-trailers (page head): 40458536
+- h-conveyors-material-handling (page head): 11679684
+- h-tanks-vessels (page head): 7598915
+- h-equipment-rental (page head): 3964342
+- h-hvac-rooftop-units (page head): 5463587
+- h-aggregates-crushing-equipment (page head): 17320062
+- h-transformers-electrical (page head): 41112160
+- h-utility-poles-towers (page head): 27433337
+- h-wind-energy (page head): 33708756
+- h-solar-racking (page head): 6961122
+- h-guardrail-highway-products (page head): 5592563
+- h-nursery-landscape (page head): 19851428
+- h-modular-buildings (page head): 12444968
+- h-boats-marine (page head): 13059995
+- h-playground-site-furnishings (page head): 29606685
+- h-carriers (page head): 4320464
+- h-equipment (page head): 38095094
+- h-carrier-vetting (page head): 40334672
+- h-send-a-load (page head): 36122959
+- h-approved-vendor (page head): 236709
+- h-bids (page head): 36003990
+- h-forwarders (page head): 14020705
+- h-carrier-list (page head): 35996049
+- h-securement-guide (page head): 17429095
+- h-oversize-permits-guide (page head): 36077392
+- h-resources (page head): 19596901
+- h-how-we-work (page head): 33248458
+- h-industries (page head): 31856778
+- h-who-we-are (page head): 37124297
+- c-steel-metals (industry card): 36003989
+- c-lumber (industry card): 12278585
+- c-precast (industry card): 29417483
+- c-brick-block-pavers (industry card): 41167516
+- c-building-materials (industry card): 32478430
+- c-formwork-scaffold (industry card): 31745718
+- c-pipe-tube (industry card): 33996166
+- c-crane-mats-timber (industry card): 5484741
+- c-machinery (industry card): 31352672
+- c-agricultural-equipment (industry card): 28930277
+- c-containers-storage-units (industry card): 18609057
+- c-truck-bodies-trailers (industry card): 35177799
+- c-conveyors-material-handling (industry card): 34718926
+- c-tanks-vessels (industry card): 30527340
+- c-equipment-rental (industry card): 18812420
+- c-hvac-rooftop-units (industry card): 38228166
+- c-aggregates-crushing-equipment (industry card): 40799127
+- c-transformers-electrical (industry card): 236089
+- c-utility-poles-towers (industry card): 11483126
+- c-wind-energy (industry card): 33708758
+- c-solar-racking (industry card): 38171120
+- c-guardrail-highway-products (industry card): 5302922
+- c-nursery-landscape (industry card): 3963211
+- c-modular-buildings (industry card): 36491205
+- c-boats-marine (industry card): 13049633
+- c-playground-site-furnishings (industry card): 19336565
+- The old Home illustration (hero-1920) is no longer used.

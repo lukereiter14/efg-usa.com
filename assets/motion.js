@@ -37,7 +37,8 @@ if(H)scene(H,[.22,.44,.66,.88],function(A){return function(p){A.style.setPropert
 
 /* Vetting: four links. Each one that clears takes up slack, and the last one pulls the chain tight */
 var V=document.querySelector('#vet-where.trip');
-if(V)scene(V,[.2,.4,.6,.8],function(A,phone){
+if(V)scene(V,V.querySelector('.chain')?[.2,.4,.6,.8]:[.1,.28,.46,.64,.86],function(A,phone){
+  if(!A.matches('.chain'))return function(){};
   var parts=$('.lk,.br',A),lk=$('.lk',A),box=A.querySelector('.bx');
   return function(p){
     var sag=0;for(var i=0;i<4;i++)sag+=ez(seg(p,.06+i*.2,.2+i*.2));
