@@ -37,6 +37,9 @@ const LISTS = [
   ['44 barriers at 4,000 lb, eleven a truck', ['44 | 10 | 2 | 32 in | 4,000'], '4 flatbeds', 'weight'],
   ['a hundred light bundles, 24 a deck', ['100 | 8 | 4 | 4 | 200 | s'], '5 flatbeds', 'deck length,height'],
   ['two 46,500 lb pieces', ['2 | 20 | 8 | 6 | 46,500'], '2 flatbeds', 'weight'],
+  ['13 + 13 + 10 + 10 ft is 46 ft, so two trucks', ['4 | 13 | 8 | 4 | 2,000', '4 | 10 | 8 | 4 | 2,000'], '2 flatbeds', 'deck length,width'],
+  ['22 + 14 + 12 ft is 48 ft, so two trucks', ['2 | 22 | 8 | 4 | 5,000', '2 | 14 | 8 | 4 | 5,000', '2 | 12 | 8 | 4 | 5,000'], '2 flatbeds', 'deck length,width'],
+  ['20 + 14 + 12 thousand lb is 46,000, so two trucks', ['2 | 5 | 5 | 4 | 20,000', '2 | 5 | 5 | 4 | 14,000', '2 | 5 | 5 | 4 | 12,000'], '2 flatbeds', 'weight'],
   ['one crate', ['1 | 10 | 5 | 5 | 3,000'], '1 flatbed', '']
 ];
 for (const [name, list, want, limit] of LISTS) {
@@ -44,6 +47,11 @@ for (const [name, list, want, limit] of LISTS) {
   eq(p.mix(r), want, name);
   if (limit !== null) eq(r.groups[0].limit.join(), limit, name + ', what ran out');
   ok(r.low <= r.trucks, name + ': best case is not above the count');
+}
+
+{ // the arithmetic does not claim more than was tried
+  const t = plan(['2 | 22 | 8 | 4 | 5,000', '2 | 14 | 8 | 4 | 5,000', '2 | 12 | 8 | 4 | 5,000']).groups[0].steps.map(s => s.text).join(' ');
+  ok(/loaded this way, the deck takes 2\./.test(t) && !/alone takes/.test(t), 'the room line: ' + t);
 }
 
 // what is on the trucks is the whole list, and no truck is over its payload or its deck
@@ -65,6 +73,24 @@ for (let k = 0; k < 400; k++) {
   if (r.groups.reduce((t, g) => t + g.rows.length, 0) !== ps.length) bad = 'a line has no trailer';
   ok(!bad, 'random list ' + k + ': ' + bad + ' ' + JSON.stringify(ps));
 }
+// full-width pieces, not stacked: the count is the fewest trucks there can be, found here by trying every way
+function fewest(ps) {
+  const seen = {};
+  return (function f(left) {
+    const a = left.findIndex(Boolean), k = left.join(); if (a < 0) return 0; if (seen[k]) return seen[k];
+    let best = Infinity;
+    (function g(j, on, len, lb) {
+      if (j === ps.length) { if (on[a]) best = Math.min(best, 1 + f(left.map((c, i) => c - on[i]))); return; }
+      for (let c = 0; c <= left[j] && len + c * ps[j].l <= 576 && lb + c * ps[j].wt <= 46000; c++) g(j + 1, on.concat(c), len + c * ps[j].l, lb + c * ps[j].wt);
+    })(0, [], 0, 0);
+    return seen[k] = best;
+  })(ps.map(x => x.n));
+}
+for (let k = 0; k < 900; k++) {
+  const heavy = k % 2, ps = Array.from({ length: 2 + k % 3 }, (_, i) => ({ i: i + 1, name: 'x', n: rnd(1, 4), l: rnd(6, 30) * 12, w: 96, h: 40, wt: heavy ? rnd(2000, 20000) : 500, stack: false }));
+  const got = p.count('flatbed', ps).n, want = fewest(ps); ok(got === want, 'fewest trucks: got ' + got + ', want ' + want + ' ' + JSON.stringify(ps));
+}
+{ const t = Date.now(); plan(Array.from({ length: 20 }, (_, i) => (900 + i) + ' | ' + (4 + i) + ' | ' + (2 + i % 5) + ' | 3 | ' + (300 + 170 * i) + (i % 2 ? ' | s' : ''))); ok(Date.now() - t < 3000, 'twenty lines of 900 in ' + (Date.now() - t) + ' ms'); }
 { const t = Date.now(); plan(['9,999 | 40 | 1 | 1 | 1,000 | s', '9,999 | 4 | 4 | 4 | 900']); ok(Date.now() - t < 1500, 'twenty thousand pieces in ' + (Date.now() - t) + ' ms'); }
 
 // oversize, the other trailers, doubtful lines
@@ -83,6 +109,9 @@ ok(plan(['1 | 10 | 1 | 1 | 9,000']).notes.some(x => /heavier than solid steel/.t
 const st = o => p.readRow(o, 1);
 eq(st({}).state, 'empty', 'empty'); eq(st({ n: '4', l: '40' }).missing, ['width', 'height', 'weight'], 'missing');
 eq(st({ n: '2.5', l: '40', w: '4', h: '4', wt: '900' }).bad, ['count'], 'half a piece');
+for (const [t, want] of [['10,000', 0], ['12,500', 0], ['10,00', 0], ['12,50', 0], ['1,2', 0], [',900', 0], ['0', 0], ['10000', 0], ['1,000', 1000], ['9,999', 9999], ['1000', 1000], ['40', 40]]) { const x = st({ n: t, l: '4', w: '4', h: '4', wt: '900' }); eq([x.state, x.p.n], want ? ['ok', want] : ['bad', 0], 'the count ' + t); }
+eq(p.check(['weight']), 'Check the weight. Type pounds, like 1,040.', 'only the weight is wrong');
+ok(/9,999/.test(p.check(['count', 'width'])) && /Type sizes/.test(p.check(['count', 'width'])) && !/pounds/.test(p.check(['count', 'width'])), 'count and width are wrong');
 eq(st({ n: '4', l: '480', w: '4', h: '4', wt: '900' }).state, 'ask', 'a length that looks like inches waits for an answer');
 eq(st({ n: '4', l: '4', w: '4', h: '4', wt: '42' }).state, 'ask', '42 may be 42,000');
 eq(st({ n: '4', l: '4', w: '4', h: '4', wt: '42', kept: { wt: '42' } }).state, 'ok', '42 lb once said');
@@ -101,6 +130,9 @@ for (const w of ['Jobsite: Toledo, OH', 'First loads on site: 2027-02-01', 'Week
   ok(text.includes(w), 'the mail says: ' + w);
 ok(!/4\) /.test(text) && !/\$|undefined|NaN|Infinity|\u2014|broker/i.test(text), 'nothing odd in the mail');
 ok(!/LIKELY/.test(p.mail([p.readRow({}, 1)], { jobsite: 'Toledo, OH' })), 'no list, no count');
+
+{ const t = p.mail(read(Array(20).fill('9,999 | 4 | 4 | 4 | 900')), {}); ok(/LIKELY TRUCKS: not counted, too many pieces$/.test(t) && /20\) 9,999 x/.test(t) && /Total: 199,980 pieces/.test(t) && !/website count/.test(t), 'too many pieces: the list goes, no count'); }
+{ const g = plan(['60 | 4 | 4 | 4 | 1,000']).groups[0]; ok(/one high, because stacking is set to No\./.test(p.limitOf(g)) && !/you said/.test(p.limitOf(g)), 'stacking left on No: ' + p.limitOf(g)); }
 
 console.log(LISTS.length + ' hand-checked lists, ' + n + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

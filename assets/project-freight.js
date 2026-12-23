@@ -47,6 +47,7 @@
   }
   function put(b, p) {
     if (b.wt + p.wt > b.cap + E) return false;
+    if (b.flat) { b.wt += p.wt; b.n[p.i] = (b.n[p.i] || 0) + 1; return true; }
     for (var i = 0; i < b.sec.length; i++) if (into(b.sec[i], p)) { b.wt += p.wt; b.n[p.i] = (b.n[p.i] || 0) + 1; return true; }
     return false;
   }
@@ -67,41 +68,104 @@
     return stand(s, p);
   }
   function stand(s, p) { s.open[p.i] = high(p, s.h) - 1; return true; }
-  // ps: [{l, w, h, wt, n, stack, i}]. Longest first and heaviest first are both tried, the shorter list of trucks is kept.
-  function load(key, ps, o) {
-    var tries = [function (a, b) { return b.l - a.l || b.w - a.w || b.wt - a.wt; }, function (a, b) { return b.wt - a.wt || b.l - a.l; }].map(function (by) {
-      var bins = [];
-      ps.slice().sort(by).forEach(function (p) {
-        var at = 0;                                                // a truck that turned this piece away turns the next one like it away too
-        for (var c = 0; c < p.n; c++) {
-          while (at < bins.length && !put(bins[at], p)) at++;
-          if (at === bins.length) { bins.push(bin(key, p, o)); put(bins[at], p); }
-        }
-      });
-      return bins;
-    });
-    return tries[1].length < tries[0].length ? tries[1] : tries[0];
-  }
-  // whole pieces against the payload alone, as if the deck had no end
-  function byWeight(key, ps) {
-    var bins = [], pay = DECK[key].wt[0];
-    ps.slice().sort(function (a, b) { return b.wt - a.wt; }).forEach(function (p) {
-      var at = 0;
+  function first(ps, by, open) {
+    var bins = [];
+    ps.slice().sort(by).forEach(function (p) {
+      var at = 0;                                                  // a truck that turned this piece away turns the next one like it away too
       for (var c = 0; c < p.n; c++) {
-        while (at < bins.length && bins[at] + p.wt > Math.max(pay, p.wt) + E) at++;
-        if (at === bins.length) bins.push(0);
-        bins[at] += p.wt;
+        while (at < bins.length && !put(bins[at], p)) at++;
+        if (at === bins.length) { bins.push(open(p)); put(bins[at], p); }
       }
     });
-    return bins.length;
+    return bins;
+  }
+  function longest(a, b) { return b.l - a.l || b.w - a.w || b.wt - a.wt; }
+  function heaviest(a, b) { return b.wt - a.wt || b.l - a.l; }
+  // ps: [{l, w, h, wt, n, stack, i}]. Longest first and heaviest first are tried, then fewer() looks for a list with one truck less.
+  // o: room = no weight limit, flat = weight only, as if the deck had no end, best = the longest deck and the lightest truck
+  function load(key, ps, o) {
+    function open(p) { var b = bin(key, p, o); b.flat = !!(o && o.flat); return b; }
+    var best = first(ps, longest, open), other = first(ps, heaviest, open), less;
+    if (other.length < best.length) best = other;
+    while (ps.length > 1 && (less = fewer(key, ps, o, open, best.length - 1))) best = less;
+    return best;
+  }
+  function copy(b) {
+    return { wt: b.wt, cap: b.cap, flat: b.flat, n: Object.assign({}, b.n), sec: b.flat ? b.sec : b.sec.map(function (s) {
+      return { len: s.len, h: s.h, upper: s.upper, used: s.used, open: Object.assign({}, s.open), spots: s.spots.map(function (x) { return { len: x.len, w: x.w, lanes: x.lanes.map(function (y) { return { w: y.w, used: y.used }; }) }; }) };
+    }) };
+  }
+  /* The whole list on `goal` trucks, or null. Each truck in turn is filled every way that leaves no room for one more piece, fullest first,
+     and the rest of the list is tried on the trucks left. WORK caps the search, so on a long list it may stop before it has tried everything. */
+  var WORK = 20000;
+  function fewer(key, ps, o, open, goal) {
+    ps = ps.slice().sort(longest);
+    var d = DECK[key], pay = Math.max(d.wt[o && o.best ? 1 : 0], ps.reduce(function (m, p) { return Math.max(m, p.wt); }, 0)), work = WORK, failed = {};
+    var deck = Math.max(d.all || d.len, ps[0].l), tall = Math.max(d.h, ps.reduce(function (m, p) { return Math.max(m, p.h); }, 0));
+    var need = ps.map(function (p) { var up = high(p, tall); return { wt: o && o.room ? 0 : p.wt / pay, area: o && o.flat ? 0 : p.l * Math.min(p.w, WIDE) / up / WIDE / deck, run: o && o.flat || p.w * 2 <= WIDE ? 0 : p.l / up / deck }; });
+    function sum(n, k) { return n.reduce(function (t, c, i) { return t + c * need[i][k]; }, 0); }
+    function least(n) { return Math.ceil(Math.max(sum(n, 'wt'), sum(n, 'area'), sum(n, 'run')) - E); }
+    var all = ps.map(function (p) { return p.n; }), W = sum(all, 'wt'), A = Math.max(sum(all, 'area'), sum(all, 'run'));
+    function full(n) { return n.reduce(function (t, c, i) { return t + c * (W * need[i].wt + A * Math.max(need[i].area, need[i].run)); }, 0); }
+
+    function fills(left) {
+      var out = [], a = left.findIndex(function (c) { return c > 0; }), stop = work - Math.max(800, work / 4), seen = {};
+      function size(b) { return b.flat ? 1 : b.sec.reduce(function (t, s) { return t + s.spots.reduce(function (m, x) { return m + 1 + x.lanes.length; }, 0); }, 1); }
+      function on(b, p) { work -= size(b); return put(b, p); }
+      function again(b) { work -= 5 + 3 * size(b); return copy(b); }
+      function next(b, n, j) {
+        if (work < stop && out.length) return;
+        if (j === ps.length) {
+          var k = n.join();
+          if (seen[k] || ps.some(function (p, i) { return n[i] < left[i] && on(b, p); })) return;
+          seen[k] = 1; out.push({ b: b, n: n, full: full(n) }); return;
+        }
+        var ways = [[b, n]];
+        while (ways[0][1][j] < left[j]) {
+          var c = again(ways[0][0]), m = ways[0][1].slice();
+          if (!on(c, ps[j])) break;
+          m[j]++; ways.unshift([c, m]);
+        }
+        ways.forEach(function (w) { if (work >= stop || !out.length) next(again(w[0]), w[1], j + 1); });
+      }
+      // the first piece left has to ride somewhere; a piece that needs a measured deck may be the one that picks the truck
+      var kinds = {};
+      ps.forEach(function (p, i) {
+        if (!left[i]) return;
+        var b = open(p), m = main(b), kind = [m.len, m.h, b.cap].join(), n = left.map(function () { return 0; });
+        if (kinds[kind]) return;
+        kinds[kind] = 1; put(b, p); n[i] = 1;
+        if (i !== a) { if (!put(b, ps[a])) return; n[a] = 1; }
+        next(b, n, 0);
+      });
+      return out.sort(function (x, y) { return y.full - x.full; });
+    }
+    function rest(left, t) {
+      if (!left.some(Boolean)) return [];
+      var k = left.join(), got = null;
+      if (least(left) > t || failed[k] >= t || work < 0) return null;
+      fills(left).some(function (f) {
+        // far from the end the fullest truck is repeated; the last trucks are where the choice matters
+        var times = t > 12 ? Math.max(1, Math.min.apply(null, [t - 10].concat(left.map(function (c, i) { return f.n[i] ? Math.floor(c / f.n[i]) : Infinity; })))) : 1, i;
+        got = rest(left.map(function (c, j) { return c - times * f.n[j]; }), t - times);
+        if (got) for (i = 0; i < times; i++) got.unshift(f.b);
+        return got || work < 0;
+      });
+      if (!got) failed[k] = t;
+      return got;
+    }
+    var found = goal > 0 ? rest(all, goal) : null;
+    function at(b) { return JSON.stringify(ps.map(function (p) { return 1e5 - (b.n[p.i] || 0); })); }
+    return found && found.sort(function (x, y) { return at(x) < at(y) ? -1 : at(x) > at(y) ? 1 : 0; });   // trucks loaded alike stand together
   }
   function total(ps) { return ps.reduce(function (t, p) { return t + p.n * p.wt; }, 0); }
+  function pieces(ps) { return ps.reduce(function (t, p) { return t + p.n; }, 0); }
   function inches(x) { return Math.round(x * 1000) / 1000 + ' in'; }
   function round(x) { return Math.round(x * 100) / 100; }
 
   // one kind of trailer for these pieces: how many, what ran out first, and the arithmetic in plain steps
   function count(key, ps) {
-    var d = DECK[key], bins = load(key, ps), n = bins.length, room = Math.min(n, load(key, ps, { room: true }).length), wt = Math.min(n, byWeight(key, ps));
+    var d = DECK[key], bins = load(key, ps), n = bins.length, room = Math.min(n, load(key, ps, { room: true }).length), wt = Math.min(n, load(key, ps, { flat: true }).length);
     var out = { key: key, name: d.name, n: n, low: Math.min(n, load(key, ps, { best: true }).length), room: room, weight: wt, lb: total(ps), bins: bins, limit: [], why: '', steps: [] };
     if (n > 1) {
       if (wt >= room) out.limit.push('weight');
@@ -114,7 +178,7 @@
       var a = Math.floor(WIDE / p.w + E);
       if ((p.w > WIDE || a < 2) && p.n > 1) { out.why = q.say(p.w) + ' wide pieces do not sit side by side on an 8 ft 6 in deck.'; out.limit.push('width'); }
       if (p.stack && p.n / a > high(p, main(d).h)) { out.why += (out.why ? ' ' : '') + 'The stack stops at ' + high(p, main(d).h) + ' high.'; out.limit.push('height'); }
-      else if (!p.stack && p.h * 2 <= main(d).h) out.why += (out.why ? ' ' : '') + 'It is counted one high, because you said it can\u2019t be stacked.';
+      else if (!p.stack && p.h * 2 <= main(d).h) out.why += (out.why ? ' ' : '') + 'It is counted one high, because stacking is set to No.';
     }
     ps.forEach(function (p) {
       var b = bin(key, p), m = b.sec[b.sec.length - 1], across = Math.max(1, Math.floor(WIDE / p.w + E)), up = high(p, m.h), along = Math.floor(m.len / p.l + E), fit = across * up * along, extra = 0;
@@ -125,8 +189,8 @@
         '. Along the ' + (b.sec.length > 1 ? 'lower deck' : 'deck') + ': ' + q.say(m.len) + ' ÷ ' + q.say(p.l) + ' = ' + along +
         '. ' + (extra ? 'With ' + q.commas(extra) + ' on the upper deck, room' : 'Room') + ' for ' + q.commas(fit + extra) + ' on one truck. By weight: ' + q.commas(b.cap) + ' lb ÷ ' + q.commas(p.wt) + ' lb = ' + q.commas(pay) + '.' });
     });
-    out.steps.push({ text: 'Weight: ' + q.commas(out.lb) + ' lb in all ÷ ' + q.commas(d.wt[0]) + ' lb a truck = ' + round(out.lb / d.wt[0]) + '. In whole pieces, weight alone takes ' + wt + '.' });
-    out.steps.push({ text: 'Room: with no weight limit, the deck alone takes ' + room + '. One line is never stacked on another here, though a carrier may do it.' });
+    out.steps.push({ text: 'Weight: ' + q.commas(out.lb) + ' lb in all ÷ ' + q.commas(d.wt[0]) + ' lb a truck = ' + round(out.lb / d.wt[0]) + '. Put on in whole pieces, that takes ' + wt + '.' });
+    out.steps.push({ text: 'Room: with no weight limit, loaded this way, the deck takes ' + room + '. One line is never stacked on another here, though a carrier may do it.' });
     out.steps.push({ text: 'Both at once, loaded piece by piece: ' + trucks(n, d.name) + '.' });
     return out;
   }
@@ -180,7 +244,7 @@
       var ok = [], no = [];
       rows.forEach(function (p) { var w = cannot(k, p); if (w) no.push({ i: p.i, why: w }); else ok.push(p); });
       var t = { key: k, name: DECK[k].name, no: no, n: 0, limit: [], need: k !== 'rgn' || !!by.rgn };
-      if (ok.length && t.need) { var c = count(k, ok); t.n = c.n; t.limit = c.limit; t.why = c.why; t.steps = c.steps; }
+      if (ok.length && t.need) { var same = out.groups.filter(function (g) { return g.key === k && g.rows.length === ok.length; })[0], c = same || count(k, ok); t.n = c.n; t.limit = c.limit; t.why = c.why; t.steps = c.steps; }
       out.types.push(t);
     });
     out.one = out.types.filter(function (t) { return t.n && !t.no.length && t.n < out.trucks; }).sort(function (a, b) { return a.n - b.n; })[0] || null;
@@ -193,7 +257,8 @@
 
   /* ---------- 4. a line as typed ---------- */
   var DIMS = [['l', 'Length', 'length', '40'], ['w', 'Width', 'width', '6.5 in'], ['h', 'Height', 'height', '12 in'], ['wt', 'Weight each, lb', 'weight', '1,040']];
-  function whole(t) { t = String(t || '').replace(/,/g, '').trim(); return /^\d{1,4}$/.test(t) && +t > 0 ? +t : 0; }
+  // a comma only where thousands have one: 10,00 is a slip, not a thousand
+  function whole(t) { t = String(t || '').trim(); return /^(\d{1,4}|\d,\d{3})$/.test(t) ? +t.replace(',', '') : 0; }
   // raw: {name, n, l, w, h, wt, stack, ex, kept: {l: text}}. state: empty, example, missing, bad, ask, ok
   function readRow(raw, i) {
     var p = { i: i, name: String(raw.name || '').replace(/\s+/g, ' ').trim() || 'piece', stack: !!raw.stack, n: whole(raw.n) }, missing = [], bad = [], ask = null, any = String(raw.name || '').trim() || String(raw.n || '').trim();
@@ -210,6 +275,10 @@
     var state = !any ? 'empty' : bad.length ? 'bad' : missing.length ? 'missing' : ask && ask.s.hold ? 'ask' : raw.ex ? 'example' : 'ok';
     return { state: state, p: p, missing: missing, bad: bad, ask: ask, raw: raw, i: i };
   }
+  function check(bad) {
+    return 'Check the ' + said(bad) + '.' + (bad.indexOf('count') > -1 ? ' The count is a whole number up to 9,999.' : '') +
+      (bad.some(function (b) { return b !== 'count' && b !== 'weight'; }) ? ' Type sizes like 40, 12.5, 6.5 in or 12 ft 6 in.' : '') + (bad.indexOf('weight') > -1 ? ' Type pounds, like 1,040.' : '');
+  }
   function sizeOf(p) { return dim(p.l) + ' long x ' + dim(p.w) + ' wide x ' + dim(p.h) + ' tall, ' + q.commas(p.wt) + ' lb each'; }
   function lineText(r) {
     if (r.state === 'ok') return '  ' + r.i + ') ' + q.commas(r.p.n) + ' x ' + r.p.name + ': ' + sizeOf(r.p) + ', ' + q.commas(r.p.n * r.p.wt) + ' lb in all' + (r.p.stack ? ', can be stacked' : ', not stacked');
@@ -224,8 +293,10 @@
       .forEach(function (x) { if (String(x[1] || '').trim()) L.push(x[0] + ': ' + String(x[1]).trim()); });
     if (some.length) { L.push('', 'PIECE LIST (length x width x height)'); some.forEach(function (r) { L.push(lineText(r)); }); }
     if (ok.length) {
-      var r = plan(ok.map(function (x) { return x.p; }));
-      L.push('  Total: ' + q.commas(r.pieces) + ' pieces, ' + q.commas(r.lb) + ' lb');
+      var ps = ok.map(function (x) { return x.p; }), n = pieces(ps);
+      L.push('  Total: ' + q.commas(n) + ' pieces, ' + q.commas(total(ps)) + ' lb');
+      if (n > MAXPIECES) return L.concat('', 'LIKELY TRUCKS: not counted, too many pieces').join('\n');
+      var r = plan(ps);
       L.push('', 'LIKELY TRUCKS (website count, not confirmed): ' + q.commas(r.trucks), '  ' + mix(r));
       r.groups.forEach(function (g) { L.push('  ' + g.name.charAt(0).toUpperCase() + g.name.slice(1) + ', ' + lines(g.rows.map(function (p) { return p.i; })) + ': ' + limitOf(g)); g.steps.forEach(function (s) { L.push('    ' + s.text); }); });
       L.push('  If it all rode one kind: ' + r.types.map(typeText).join('; '));
@@ -252,7 +323,7 @@
     return (S[kind] || []).map(function (a) { return { name: a[0], n: a[1], l: a[2], w: a[3], h: a[4], wt: a[5], stack: true, ex: true }; });
   }
 
-  var api = { plan: plan, count: count, loads: loads, mail: mail, readRow: readRow, starter: starter, mix: mix, days: days, limitOf: limitOf, DECK: DECK };
+  var api = { plan: plan, count: count, loads: loads, mail: mail, readRow: readRow, check: check, starter: starter, mix: mix, days: days, limitOf: limitOf, DECK: DECK };
   if (node) { module.exports = api; return; }
 
   /* ---------- the page ---------- */
@@ -282,7 +353,7 @@
     var id = 'pf-' + (++uid), g = el('div', { 'class': 'pf-fs' }), row = el('fieldset', { 'class': 'pf-row' }, [el('legend'), g, el('div', { 'class': 'pf-say' })]);
     function field(k, label, attrs) { var i = el('input', Object.assign({ id: id + k, type: 'text', autocomplete: 'off', maxlength: '24', 'data-k': k }, attrs)); i.value = v && v[k] || ''; g.appendChild(el('div', { 'class': 'pf-f pf-' + k }, [el('label', { 'for': id + k, text: label }), i])); }
     field('name', 'What is it', { maxlength: '80', placeholder: 'Steel beam' });
-    field('n', 'How many', { inputmode: 'numeric', maxlength: '5', placeholder: '40' });
+    field('n', 'How many', { inputmode: 'numeric', maxlength: '9', placeholder: '40' });
     DIMS.forEach(function (d) { field(d[0], d[1], { placeholder: d[3] }); });
     var s = el('select', { id: id + 'stack', 'data-k': 'stack' }, [el('option', { text: 'No' }), el('option', { text: 'Yes' })]);
     s.value = v && v.stack ? 'Yes' : 'No';
@@ -309,7 +380,7 @@
       }))));
     }
     if (r.state === 'example') n.push(el('p', { 'class': 'pf-ask pf-ex' }, [el('span', { text: 'This line is an example. Change what is different, then say it is yours.' }), button('These are my numbers', function () { row.ex = false; get(row, 'n').focus(); }, ' pf-ok')]));
-    if (r.state === 'bad') n.push(el('p', { 'class': 'pf-read', text: 'Check the ' + said(r.bad) + '.' + (r.bad.indexOf('count') > -1 ? ' The count is a whole number up to 9,999.' : ' Sizes like 40, 12.5, 6.5 in or 12 ft 6 in. Weight in pounds.') }));
+    if (r.state === 'bad') n.push(el('p', { 'class': 'pf-read', text: check(r.bad) }));
     else if (r.state === 'missing') n.push(el('p', { 'class': 'pf-read', text: 'Still needed: ' + said(r.missing) + '.' }));
     else if (r.state === 'ok' || r.state === 'example') n.push(el('p', { 'class': 'pf-read', text: 'Reads as: ' + sizeOf(r.p) + '.' }));
     key = r.i + r.state + n.map(function (x) { return x.textContent; }).join('|');
@@ -332,8 +403,7 @@
   function run() {
     var all = readAll(), ok = all.filter(function (r) { return r.state === 'ok'; }), some = all.filter(function (r) { return r.state !== 'empty'; }), left = some.filter(function (r) { return r.state !== 'ok'; });
     rows().forEach(function (row, i) { under(row, all[i]); });
-    var n = 0; ok.forEach(function (r) { n += r.p.n; });
-    var big = n > MAXPIECES, key = JSON.stringify([ok.map(function (r) { return r.p; }), left.map(function (r) { return r.i + r.state; })]);
+    var big = pieces(ok.map(function (r) { return r.p; })) > MAXPIECES, key = JSON.stringify([ok.map(function (r) { return r.p; }), left.map(function (r) { return r.i + r.state; })]);
     if (key === last) return;
     last = key; now = null; out.textContent = '';
     function say(tag, cls, text) { var e = el(tag, { 'class': cls, text: text }); out.appendChild(e); return e; }

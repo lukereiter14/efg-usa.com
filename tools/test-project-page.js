@@ -100,6 +100,17 @@ ok(read('sitemap.xml').includes('/' + PAGE), 'in the sitemap');
     await page.click('button[type=submit]'); await wait(page); ok(/3\) 6 x Bolts: \? x/.test(parts(posts[0]).description) && /LIKELY TRUCKS/.test(parts(posts[0]).description), 'then it goes as typed');
     await ctx.close();
   }
+  { // a count typed key by key is never cut to a smaller one
+    const ctx = await context(390), page = await go(ctx), box = line(page, 0).locator('[data-k=n]');
+    await type(page, 0, { name: 'Clamp', l: '1', w: '1', h: '1', wt: '200' });
+    for (const v of ['10,000', '12,500']) {
+      await box.fill(''); await box.focus(); await page.keyboard.type(v); await page.waitForTimeout(600);
+      ok(await box.inputValue() === v && /up to 9,999/.test(await line(page, 0).innerText()) && await box.getAttribute('aria-invalid') === 'true' && !/truck\b|flatbed/.test(await out(page)), v + ' is refused: ' + await out(page));
+    }
+    await box.fill(''); await box.focus(); await page.keyboard.type('9,999'); await page.waitForTimeout(600); ok(/9,999 pieces/.test(await out(page)), '9,999 counts: ' + await out(page));
+    await type(page, 0, { wt: '1040 lbs each' }); ok(/Check the weight. Type pounds, like 1,040\.$/.test((await line(page, 0).locator('.pf-say').innerText()).trim()), 'a bad weight talks about pounds only');
+    await ctx.close();
+  }
   { // memory, keyboard, the steel list
     const ctx = await context(1366); let page = await go(ctx);
     await line(page, 0).locator('[data-k=name]').focus();
