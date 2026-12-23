@@ -1,5 +1,5 @@
 // for-your-freight.html: reads the picks from the part of the link after the # and fills in the page.
-// The link carries a name, a city and keys. Every sentence shown comes from this file or the page, never from the link,
+// The link carries a signature, a name, a city and keys. Every sentence shown comes from this file or the page, never from the link,
 // and the name and city go in as plain text only. No link, or one that does not read, leaves the general page as it is.
 // The wording for each kind of freight is the wording of its own industry page. tools/test-company-page.js fails when the two differ.
 (function () {
@@ -293,7 +293,10 @@
 
   function fill(k) {
     var names = k.products.map(function (p) { return lower(C.PRODUCTS[p][0]); }).join(', and ');
-    var trailers = k.trailers.length ? k.trailers : FREIGHT[k.products[0]].trailers;
+    // with none named, every trailer that any of its kinds of freight takes, each once
+    var trailers = k.trailers.length ? k.trailers : k.products.reduce(function (a, p) {
+      return a.concat(FREIGHT[p].trailers.filter(function (t) { return a.indexOf(t) < 0; }));
+    }, []);
     document.title = 'Open deck freight for ' + k.company + ' | Engineered Freight Group';
     $('fy-label').textContent = 'Prepared for ' + k.company;
     $('fy-h1').textContent = 'Open deck freight for ' + k.company;
@@ -303,7 +306,9 @@
     k.products.forEach(function (p) { add($('fy-freight'), freight(p)); });
     $('fy-general').hidden = true;
     [].forEach.call(document.querySelectorAll('[data-trailer]'), function (li) { li.hidden = trailers.indexOf(li.getAttribute('data-trailer')) < 0; });
-    document.querySelector('.scards').classList.add('fy-few');
+    var cards = document.querySelector('.scards');
+    cards.classList.add('fy-few');
+    cards.setAttribute('data-n', trailers.length);
     if (k.lanes.length) {
       k.lanes.forEach(function (x) {
         add($('fy-lanes-list'), add(el('div'), el('dt', '', x.from === x.to ? 'Within ' + C.STATES[x.from] : C.STATES[x.from] + ' to ' + C.STATES[x.to]), el('dd', '', C.SOURCES[x.source])));
@@ -312,10 +317,14 @@
     }
   }
 
+  // the company version shows only for a link that was signed with our key. Everything else is the general page.
   var picks = C.read(location.hash);
-  if (picks) fill(picks);
-  var photo = picks ? FREIGHT[picks.products[0]].head : ['assets/img/s-flatbed-1500.jpg?v=2', 1500, 1000, 'Steel beams stacked and chained on a flatbed load', 900];
-  add($('fy-photo'), picture(photo, '(max-width:900px) 100vw, 50vw'));
+  C.signed(picks, window.CompanyKey).then(function (ours) {
+    if (ours) fill(picks);
+    var photo = ours ? FREIGHT[picks.products[0]].head : ['assets/img/s-flatbed-1500.jpg?v=2', 1500, 1000, 'Steel beams stacked and chained on a flatbed load', 900];
+    add($('fy-photo'), picture(photo, '(max-width:900px) 100vw, 50vw'));
+    document.documentElement.setAttribute('data-fy', ours ? 'company' : 'general');
+  });
 
   var print = $('fy-print');
   print.hidden = false;

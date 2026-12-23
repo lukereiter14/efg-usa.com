@@ -11,6 +11,8 @@
 .pg-fy .scards{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
 .pg-fy .scards.fy-few{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),420px))}
 @media (min-width:1001px){.pg-fy .scards:not(.fy-few){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.pg-fy .scards.fy-few:is([data-n="3"],[data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,420px))}}
+@media (min-width:1100px) and (max-width:1799px){.pg-fy .scards.fy-few[data-n="4"]{grid-template-columns:repeat(2,minmax(0,420px))}}
 .fy-ph{display:none}
 #fy-setup:focus,#main:focus{outline:0}
 

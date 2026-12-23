@@ -1,6 +1,8 @@
 // The link behind for-your-freight.html: the key lists, how a link is written and how it is read back.
 // Used by the page (window.CompanyLink) and by tools/make-company-link.js (require), so the two cannot drift apart.
 // Everything sits after the # of the address. A browser never sends that part to a server. Never move it to the query string.
+// Every link is signed with a private key that is kept outside this repository. The page checks the signature with the public key
+// in assets/company-key.js, so a link somebody makes up or changes shows the general page, whatever words are in it.
 // Keys already in links that were sent must keep working: add keys, do not rename or remove them.
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make(); else root.CompanyLink = make();
@@ -53,29 +55,37 @@
   };
   // where a lane came from. A lane with neither is never shown.
   var SOURCES = { p: 'From public information', s: 'From your team' };
-  var MAX = { products: 2, trailers: 3, lanes: 4, company: 60, city: 40, link: 700 };
+  var MAX = { products: 2, trailers: 3, lanes: 4, company: 60, city: 40, link: 1200 };
 
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
-  // Plain names only. These catch the ways a name field gets used for something that is not a name.
-  var ABBR = /^(?:[a-z]|inc|co|cos|corp|ltd|mfg|mfrs|bros|st|ste|ft|mt|no|jr|sr|dr|intl|int|ind|inds|assoc|dist|div|eng|engr|equip|fab|hwy|mach|natl|prod|prods|sons|sys|tech|gen|amer|am|us|usa|llc|lp|llp|plc)$/i;
+  // Plain names only: letters, digits and common punctuation, no web address, no phone number. The signature is what keeps
+  // other people's words off the page; oddText() below is only the maker's second look at what was typed into the CSV.
+  var ABBR = /^(?:[a-z]|inc|co|cos|corp|ltd|mfg|mfrs|mnfg|bros|st|ste|ft|mt|no|jr|sr|dr|intl|int|ind|inds|assoc|dist|div|eng|engr|equip|fab|hwy|mach|natl|prod|prods|sons|sys|tech|gen|amer|am|us|usa|llc|lp|llp|plc|geo|wm|chas|bldg|bldgs|hldg|hldgs|svc|svcs|mtl|mtls|const|constr|stl)$/i;
   var TALK = /^(?:is|are|was|were|am|be|been|you|your|yours|you're|we're|we|our|ours|us|they|them|their|he|she|his|her|my|me|please|click|call|text|email|visit|pay|pays|paid|owe|owes|owed|send|sends|must|should|could|would|will|won't|can't|cannot|has|have|had|does|did|don't|never|stop|avoid|beware|warning|scam|scams|fraud|fraudulent|lawsuit|sued|stole|steals|stealing|bankrupt|liar|liars|lies|cheats|cheated|sucks|hate|hates|worst|broker|brokers|http|https|www|html|script|javascript)$/i;
   var RUDE = /fuck|shit|cunt|bitch|asshole|nigg|faggot/i;
 
-  // '' when the text is fine, or a plain reason. kind: 'company' or 'city'
+  // '' when the text can go on the page, or a plain reason. kind: 'company' or 'city'
   function badText(t, kind) {
     var city = kind === 'city', what = city ? 'the city' : 'the name';
     if (typeof t !== 'string' || !t) return what + ' is missing';
     if (t.length > MAX[city ? 'city' : 'company']) return what + ' is longer than ' + MAX[city ? 'city' : 'company'] + ' characters';
     if (t.indexOf('@') >= 0) return what + ' has an @ in it';
-    if (/[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F0-9 &'\u2019.,()+-]/.test(t)) return what + ' has a character that is not a plain letter, digit or common punctuation';
-    if (city && /[0-9&()+]/.test(t)) return 'the city has a digit or sign in it';
+    if (/[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F0-9 &'\u2019.,()+\/-]/.test(t)) return what + ' has a character that is not a plain letter, digit or common punctuation';
+    if (city && /[&()+]/.test(t)) return 'the city has a sign in it';
     if (!/^[A-Za-z0-9\u00C0-\u024F]/.test(t) || !/[A-Za-z\u00C0-\u024F]/.test(t)) return what + ' has to start with a letter or digit and have a letter in it';
-    if (/ {2}|[.,&'\u2019+-]{2}/.test(t.replace(/\.,/g, '.'))) return what + ' has doubled spaces or punctuation';
+    if (/ {2}|[.,&'\u2019+\/-]{2}/.test(t.replace(/\.,/g, '.'))) return what + ' has doubled spaces or punctuation';
     if (/[A-Za-z0-9\u00C0-\u024F-]{2,}\.[A-Za-z]{2,}/.test(t) || /\.(?:com|net|org|io|co|ly|me|us|ai|biz|info)\b(?!\.)/i.test(t.replace(/\. /g, ' ')) || /\bwww\b|\bdot (?:com|net|org)\b/i.test(t)) return what + ' reads as a web address';
     if (t.replace(/\D/g, '').length >= 7 || /(?:^|\D)1[ .(-]*8(?:00|33|44|55|66|77|88)[ .)-]|(?:^|\D)8(?:00|33|44|55|66|77|88)[.-][A-Za-z0-9]{3}/.test(t)) return what + ' reads as a phone number';
+    return '';
+  }
+
+  // '' when the text looks like a name, or why it does not. For the maker, not the page.
+  function oddText(t, kind) {
+    var city = kind === 'city', what = city ? 'the city' : 'the name';
     var words = t.replace(/[()]/g, '').split(' '), loose = (t.match(/-/g) || []).length > 1 ? t.replace(/[()]/g, '').split(/[ -]/) : words, i, w;
-    if (words.length > (city ? 4 : 7)) return what + ' has too many words';
+    if (RUDE.test(t)) return what + ' has a word that does not belong on the page';
+    if (words.length > (city ? 4 : 7)) return what + ' has many words for a name';
     for (i = 0; i < words.length; i++) {
       w = words[i];
       // a period ends an abbreviation or an initial, not a sentence
@@ -83,9 +93,8 @@
     }
     for (i = 0; i < loose.length; i++) {
       w = loose[i].replace(/\u2019/g, "'").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '');
-      if (TALK.test(w) && !/^(?:US|WE|ME|MY|AM|BE|HE)$/.test(w)) return what + ' reads as a sentence ("' + w + '")';
+      if (TALK.test(w) && !/^(?:US|WE|ME|MY|AM|BE|HE)$/.test(w) && !(i === 0 && /^(?:Will|My)$/.test(w))) return what + ' reads as a sentence ("' + w + '")';
     }
-    if (RUDE.test(t)) return what + ' has a word that does not belong on the page';
     return '';
   }
 
@@ -124,13 +133,13 @@
       hash = hash.split('?')[0].replace(/[^A-Za-z0-9]+$/, '');      // a tag or a full stop that a mail program added to the end
       var v = {}, parts = hash.split('&'), i, m, lanes, k;
       for (i = 0; i < parts.length; i++) {
-        m = /^([nbycsltp])=(.+)$/.exec(parts[i]);
+        m = /^([knbycsltp])=(.+)$/.exec(parts[i]);
         if (!m) continue;
         if (has(v, m[1])) return null;
         v[m[1]] = m[2];
       }
       if (!v.n || !v.p) return null;
-      k = { company: dec(v.n), products: keys(v.p, PRODUCTS, MAX.products), trailers: v.t ? keys(v.t, TRAILERS, MAX.trailers) : [], city: '', state: '', lanes: [], sentBy: '' };
+      k = { company: dec(v.n), products: keys(v.p, PRODUCTS, MAX.products), trailers: v.t ? keys(v.t, TRAILERS, MAX.trailers) : [], city: '', state: '', lanes: [], sentBy: '', sentByOk: false, sig: /^[A-Za-z0-9_-]{86}$/.test(v.k || '') ? v.k : '' };
       if (!k.products || !k.trailers || badText(k.company, 'company')) return null;
       if (v.c || v.s) {
         if (!v.c || !has(STATES, v.s)) return null;
@@ -147,12 +156,28 @@
         }
       }
       if (v.b && v.y === '1') {
-        k.sentBy = dec(v.b);
+        k.sentBy = dec(v.b); k.sentByOk = true;
         if (badText(k.sentBy, 'company')) return null;
       }
       return k;
     } catch (e) { return null; }
   }
 
-  return { PRODUCTS: PRODUCTS, TRAILERS: TRAILERS, STATES: STATES, SOURCES: SOURCES, MAX: MAX, has: has, clean: clean, badText: badText, write: write, read: read };
+  // What is signed is the link written out again from its picks, so what a mail program does to a link does not break it.
+  function signedText(k) { return 'efg-fy1' + write(k); }
+  function bytes(t) {
+    var s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  // Promises true only when these picks carry a signature made with the private half of publicKey
+  function signed(k, publicKey) {
+    var no = function () { return false; }, how = { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' };
+    if (!k || !k.sig || !publicKey) return Promise.resolve(false);
+    return new Promise(function (done) { done(crypto.subtle.importKey('spki', bytes(publicKey), how, false, ['verify'])); })
+      .then(function (key) { return crypto.subtle.verify(how, key, bytes(k.sig), new TextEncoder().encode(signedText(k))); })
+      .then(Boolean, no);
+  }
+
+  return { PRODUCTS: PRODUCTS, TRAILERS: TRAILERS, STATES: STATES, SOURCES: SOURCES, MAX: MAX, has: has, clean: clean, badText: badText, oddText: oddText, write: write, read: read, signedText: signedText, signed: signed };
 });
