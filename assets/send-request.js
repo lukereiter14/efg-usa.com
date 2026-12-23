@@ -1,7 +1,7 @@
 // send-request.js: every website request reaches HQ, and still goes the old way too.
 // It never takes a form over. site.js and portal.js send exactly as before; this file watches that one send, saves the same fields to HQ
 // at the same moment (the mail never waits on HQ), keeps a copy on this device until HQ says it has it, and adds a short reference to what the
-// visitor sees.
+// visitor sees. When HQ has not once said it is on, the copy goes as soon as the mail went: off and unreachable look the same from here.
 // While HQ's door is switched off the form is today's form: the same mail, the same words, nothing kept. HQ is asked which it is when a visitor
 // first touches a form, with nothing they typed. No answer yet when they press Send: the mail goes as today, and the save finds out by itself.
 // Anything here that goes wrong is swallowed, and the form behaves as it did before this file existed.
@@ -15,8 +15,9 @@
   var WHO = 'Luke Reiter at EFG';
   var ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var COPY = 'efg-request-';                  // one entry per request, so two tabs never write over each other
-  var SAME = 'efg-same-';                     // the key already used for these exact words, so a reload or a second tab reuses it
-  var KEEP_MS = 7 * 24 * 3600 * 1000, SAME_MS = 24 * 3600 * 1000, KEEP_MAX = 100;
+  var SAME = 'efg-same-';                     // the key already used for these exact words, so a reload or a second tab reuses it. A cookie, because
+                                              // the browser itself removes one after a day, also when the visitor never comes back
+  var KEEP_MS = 7 * 24 * 3600 * 1000, SAME_MS = 24 * 3600 * 1000, KEEP_MAX = 100, SAME_MAX = 8;
   var AGAIN = [5000, 15000, 30000, 60000];    // while the page stays open
   var ASK_MS = 5 * 60 * 1000;                 // HQ's "on" or "off" is asked again after this
   var FILE_MAX = 4 * 1024 * 1024, FILES_MAX = 3;
@@ -51,7 +52,26 @@
     return put(COPY + item.key, item);
   }
   function forget(key) { drop(COPY + key); }
-  function forgetAll(key) { forget(key); names(SAME).forEach(function (n) { var x = stored(n); if (x && x.key === key) drop(n); }); }
+  function forgetAll(key) { forget(key); codes().forEach(function (c) { if (c.key === key) code(c.sig, '', 0); }); }
+  // the short codes in this browser, oldest first
+  function codes() {
+    return quietly(function () {
+      return document.cookie.split('; ').filter(function (c) { return c.indexOf(SAME) === 0; }).map(function (c) {
+        var cut = c.indexOf('='), v = c.slice(cut + 1).split('.');
+        return { sig: c.slice(SAME.length, cut), key: v[0], at: Number(v[1]) || 0 };
+      }).sort(function (a, b) { return a.at - b.at; });
+    }) || [];
+  }
+  function code(sig, value, ms) {
+    quietly(function () {
+      document.cookie = SAME + sig + '=' + value + '; Path=/; Max-Age=' + Math.max(0, Math.floor(ms / 1000)) + '; SameSite=Strict' + (location.protocol === 'https:' ? '; Secure' : '');
+    });
+  }
+  function remember(sig, key, at) {
+    var had = codes().filter(function (c) { return c.sig !== sig; });
+    had.slice(0, Math.max(0, had.length - SAME_MAX + 1)).forEach(function (c) { code(c.sig, '', 0); });      // cookies travel with every page: only a few
+    code(sig, key + '.' + at, at + SAME_MS - Date.now());
+  }
   // two 32 bit hashes of the words: only used to find the key again, never to read them back
   function hash(text) {
     var a = 0x811c9dc5, b = 0x01000193, i, c;
@@ -61,11 +81,11 @@
   function keyFor(source, fields) {
     var sig = hash(source + JSON.stringify(Object.keys(fields).sort().filter(function (k) { return k !== 'came_from'; })          // differs from tab to tab
       .map(function (k) { return [k, fields[k]]; })));
-    var was = stored(SAME + sig), now = Date.now();
-    if (was && was.key && now - was.at < SAME_MS) return was.key;
-    var key = sameHere[sig] || (sameHere[sig] = newKey());
-    put(SAME + sig, { key: key, at: now });
-    return key;
+    var now = Date.now(), was = codes().filter(function (c) { return c.sig === sig; })[0] || sameHere[sig];
+    if (!was || !was.key || !(now - was.at < SAME_MS)) was = { key: newKey(), at: now };
+    sameHere[sig] = { key: was.key, at: was.at };
+    remember(sig, was.key, was.at);
+    return was.key;
   }
 
   // ---- talking to HQ ----------------------------------------------------------------------------------------------------------------
@@ -86,7 +106,12 @@
   function once(item) {
     return rpc('site_request', { key: item.key, form: item.form, page: item.page, at: item.at, fields: item.fields }, 4000).then(function (a) {
       heard(a);
-      if (a && a.ok === true) { forget(item.key); return true; }
+      if (a && a.ok === true) {
+        forget(item.key);
+        // mailed before HQ had said anything, so the short code went with the copy: it counts again now
+        if (blind[item.key]) Object.keys(sameHere).forEach(function (sig) { var x = sameHere[sig]; if (x.key === item.key) remember(sig, x.key, x.at); });
+        return true;
+      }
       if (a && a.why === 'off') {
         off[item.key] = true;
         var copy = stored(COPY + item.key);
@@ -112,9 +137,10 @@
     }, AGAIN[Math.min(n, AGAIN.length - 1)]);
   }
   function mailed(key) {
+    // HQ is off, or has never said it is on: today's form, so nothing stays here. This page still goes on trying HQ while it is open.
+    if (off[key] || door !== true) { forgetAll(key); return; }
     var copy = stored(COPY + key);
-    if (!copy) return;
-    if (off[key]) forgetAll(key); else { copy.mailed = true; put(COPY + key, copy); }
+    if (copy) { copy.mailed = true; put(COPY + key, copy); }
   }
 
   // ---- is HQ taking website forms? -------------------------------------------------------------------------------------------------------
@@ -226,7 +252,7 @@
       var on = isOn();
       if (on === false) return;                                              // switched off: today's form, untouched
       var got = read(opts.body), item = itemFor(got.source, got.fields), ref = refOf(item.key);
-      if (on === null) blind[item.key] = true; else delete blind[item.key];
+      if (on === null) blind[item.key] = true; else { delete blind[item.key]; delete off[item.key]; }
       var kept = keep(item);
       if (on && opts.body.set) {                                             // the mail carries the same reference, so HQ shows the two as one
         opts.body.set('subject', String(opts.body.get('subject') || 'Website request') + ' [' + ref + ']');
@@ -267,7 +293,7 @@
       var trap = f.elements.botcheck;
       if (!trap || !ours(f) || !(trap.type === 'checkbox' ? trap.checked : trap.value) || isOn() === false) return;      // a tick box has a value also when it is not ticked
       var got = read(new FormData(f)), item = itemFor(got.source, got.fields);
-      if (isOn()) keep(item); else blind[item.key] = true;
+      if (isOn()) keep(item); else { blind[item.key] = true; forgetAll(item.key); }
       save(item, 1);
     });
   }, true);
@@ -275,7 +301,6 @@
   // anything HQ has not confirmed yet goes again on the next visit; a copy older than a week is removed instead
   quietly(function () {
     var now = Date.now();
-    names(SAME).forEach(function (n) { var x = stored(n); if (!x || !(now - x.at < SAME_MS)) drop(n); });
     names(COPY).forEach(function (n) {
       var x = stored(n);
       if (!x || !x.key || !x.fields || !(now - Date.parse(x.at) < KEEP_MS)) { drop(n); return; }

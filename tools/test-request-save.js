@@ -44,13 +44,17 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
       if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
       const p = JSON.parse(q.postData()).p; calls.push(p);
       if (state === 'hang') return;
+      if (state === 'lost' && p.fields) return route.abort();                      // HQ said it is on, and then could not be reached
+      if (state.startsWith('slow')) await new Promise(r => setTimeout(r, 1500));
       if (state === 'down') return route.fulfill({ status: 503, body: '{}', headers: cors });
-      return route.fulfill({ headers: cors, json: state === 'off' ? { ok: false, why: 'off' } : p.fields ? { ok: true, ref: 'W-' + p.key.slice(0, 6) } : { ok: false, why: 'on' } });
+      return route.fulfill({ headers: cors, json: /off$/.test(state) ? { ok: false, why: 'off' } : p.fields ? { ok: true, ref: 'W-' + p.key.slice(0, 6) } : { ok: false, why: 'on' } });
     });
     const page = await c.newPage(); if (clock) await page.clock.install(); page.on('pageerror', e => errors.push(file + ': ' + e.message));
     await page.goto(base + file, { waitUntil: 'load' }); return page;
   }
-  const kept = p => p.evaluate(() => Object.keys(localStorage).filter(k => /^efg-(request|same)-/.test(k)).length);
+  // the copies (this browser's storage) and the short codes (cookies, which the browser itself removes after a day)
+  const kept = p => p.evaluate(() => Object.keys(localStorage).filter(k => /^efg-(request|same)-/.test(k)).length + document.cookie.split('; ').filter(c => c.startsWith('efg-same-')).length);
+  const codes = async p => (await p.context().cookies()).filter(c => c.name.startsWith('efg-same-'));
   const receipt = p => p.evaluate(() => [...document.querySelectorAll('.efg-receipt')].map(x => x.textContent).join(' '));
   const saves = () => calls.filter(c => c.fields);
   async function fillIn(p) {
@@ -68,6 +72,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
       ok(/\[W-[A-Z2-9]{6}\]/.test(mails[0]) === (state === 'on'), file + ' ' + state + ': a reference in the mail only when on');
       ok((await receipt(p) !== '') === (state === 'on'), file + ' ' + state + ': words: ' + await receipt(p));
       if (state === 'off') ok(await kept(p) === 0 && !saves().length, file + ' off: nothing kept, nothing typed sent to us');
+      if (state === 'hang' || state === 'down') ok(await kept(p) === 0, file + ' ' + state + ': HQ never said it is on and the mail went: nothing kept');
       if (state === 'on') { ok(await kept(p) === 1 && saves().length === 1, file + ' on: saved once, only the short code stays'); if (process.env.SHOTS) await p.locator('.msg').screenshot({ path: path.join(process.env.SHOTS, 'on-' + file + '.png') }); }
       await p.context().close();
     }
@@ -85,15 +90,39 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     mailUp = true; await p.context().close();
   }
   { // left before we had it: the next page, any page, sends it; an old copy is removed
-    state = 'down'; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await sent(p); await p.waitForTimeout(300);
+    state = 'lost'; const p = await open('truck-canceled.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(300);
     ok(await kept(p) === 2, 'kept: the copy and the short code'); state = 'on'; calls = [];
     await p.goto(base + 'steel-metals-freight.html'); await p.waitForTimeout(800);
     ok(saves().length === 1 && await kept(p) === 1, 'sent from a page with no form');
-    await p.evaluate(() => { localStorage.setItem('efg-request-OLD', JSON.stringify({ key: 'OLD', at: new Date(Date.now() - 7.1 * 864e5).toISOString(), fields: { name: 'x' } })); for (const k of Object.keys(localStorage)) if (k.startsWith('efg-same-')) localStorage.setItem(k, JSON.stringify({ key: 'x', at: Date.now() - 25 * 36e5 })); });
+    await p.evaluate(() => { localStorage.setItem('efg-request-OLD', JSON.stringify({ key: 'OLD', at: new Date(Date.now() - 7.1 * 864e5).toISOString(), fields: { name: 'x' } })); });
     calls = []; await p.goto(base + 'privacy.html'); await p.waitForTimeout(800);
-    ok(!calls.length && await kept(p) === 0, 'a copy past 7 days and a code past a day are removed');
+    ok(!calls.length && await kept(p) === 1, 'a copy past 7 days is removed, not sent; today\'s short code stays');
     if (process.env.SHOTS) { await p.setViewportSize({ width: 390, height: 900 }); await p.locator('#privacy').screenshot({ path: path.join(process.env.SHOTS, 'privacy-390.png') }); }
     await p.context().close();
+  }
+  { // the short code lasts a day and no longer, whether the visitor comes back or not: the browser holds the end time, no page of ours has to run
+    state = 'on'; const p = await open('truck-canceled.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(400);
+    const [c, ...more] = await codes(p), left = c.expires - Date.now() / 1000;
+    ok(!more.length && left > 86300 && left <= 86400, 'the code ends within a day: ' + left + ' s'); ok(!/Dana|555|Example/.test(c.name + c.value), 'no word of the visitor in it');
+    ok(await p.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('efg-same-'))), 'the code is nowhere it would outlast the day');
+    // the same words an hour later do not start the day again
+    await p.context().addCookies([{ ...c, value: c.value.split('.')[0] + '.' + (Date.now() - 36e5) }]); mails = []; await p.reload(); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(300);
+    const again = (await codes(p))[0]; ok(mails[0].includes('[W-' + c.value.slice(0, 6) + ']') && again.expires - Date.now() / 1000 <= 82800, 'the same words: the same reference, the first day still counts');
+    // at its end time it goes by itself, with every page of ours closed
+    await p.context().addCookies([{ ...c, expires: Date.now() / 1000 + 1 }]); await p.goto('about:blank'); await p.waitForTimeout(1600); ok((await codes(p)).length === 0, 'gone at its end time with no page of ours open');
+    // many different requests: a few codes at most, so the cookies never grow heavy
+    await p.goto(base + 'truck-canceled.html');
+    for (let i = 0; i < 11; i++) { await p.reload(); await fillIn(p); await p.fill('[name=name]', 'Dana ' + i); await p.waitForTimeout(150); await send(p); await sent(p); await p.waitForTimeout(150); }
+    ok((await codes(p)).length === 8, 'eight short codes at most: ' + (await codes(p)).length); await p.context().close();
+  }
+  for (state of ['slow-off', 'slow-on']) { // HQ answers after the mail went: nothing is held meanwhile, and only "saved" brings the short code back
+    mails = []; calls = []; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await sent(p); await p.waitForTimeout(150);
+    ok(await kept(p) === 0, state + ': the mail went, nothing held while HQ is silent'); await p.waitForTimeout(2600);
+    ok(await kept(p) === (state === 'slow-on' ? 1 : 0) && (await receipt(p) !== '') === (state === 'slow-on'), state + ': after its answer: ' + await kept(p)); await p.context().close();
+  }
+  { // neither the mail nor HQ: the copy stays, it is all there is, and goes on the next visit
+    state = 'hang'; mailUp = false; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await p.waitForSelector('.fail:not([hidden])'); await p.waitForTimeout(300);
+    ok(await kept(p) === 2, 'mail down and HQ silent: kept'); state = 'on'; mailUp = true; calls = []; await p.goto(base + 'privacy.html'); await p.waitForTimeout(800); ok(saves().length === 1, 'and sent on the next visit'); await p.context().close();
   }
   { // the overview pages are pages too: each one sends what is waiting, and removes what is old
     for (const o of overview) {
