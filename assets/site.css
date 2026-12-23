@@ -106,11 +106,6 @@ h3{font-size:1.25rem;line-height:1.25;font-weight:700}
 .band.rule{border-top:1px solid var(--line)}
 /* a band whose heading is followed by a lead: heading left, lead right on a wide screen (an editorial header) */
 @media (min-width:1000px){
-  .band>.pad>.in:has(>h2.big+.lead){display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(40px,6vw,96px);align-items:end}
-  .band>.pad>.in:has(>h2.big+.lead)>*{grid-column:1/-1}
-  .band>.pad>.in:has(>h2.big+.lead)>h2.big{grid-column:1;grid-row:2}
-  .band>.pad>.in:has(>h2.big+.lead)>.lead{grid-column:2;grid-row:2;margin-top:0;padding-bottom:6px}
-  .band>.pad>.in:has(>h2.big+.lead)>.label{grid-row:1}
 }
 
 /* two columns: 5/7 of twelve by default; 7/5 when the object sits on the right (a card) or with .rev */
@@ -2021,14 +2016,14 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:900px){.hero{background-image:url(img/p-hero-1000.jpg)}}
 @media (max-width:560px){.hero{background-image:url(img/p-hero-900.jpg);background-position:58% 50%}}
 .phd[data-photo=hero]{--ph:url(img/p-hero-1920.jpg);background-position:62% 50%}
-.phd[data-photo=heavy]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
+.phd[data-photo=heavy]{--ph:url(img/heavy2b-1920.jpg);background-position:50% 50%}
 .phd[data-photo=steel]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
 .phd[data-photo=plant]{--ph:url(img/p-road-1200.jpg);background-position:62% 50%}
-.phd[data-photo=machinery]{--ph:url(img/heavy2-1920.jpg);background-position:50% 55%}
+.phd[data-photo=machinery]{--ph:url(img/heavy2b-1920.jpg);background-position:50% 55%}
 .phd[data-photo=lumber]{--ph:url(img/p-lumber-1200.jpg);background-position:50% 35%}
 .phd[data-photo=road]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
-@media (max-width:900px){.phd[data-photo=heavy]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=road]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=hero]{--ph:url(img/p-hero-1000.jpg)}}
-@media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/p-road-640.jpg)}.phd[data-photo=steel]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
+@media (max-width:900px){.phd[data-photo=heavy]{--ph:url(img/heavy2b-1000.jpg)}.phd[data-photo=road]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=hero]{--ph:url(img/p-hero-1000.jpg)}}
+@media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/p-road-640.jpg)}.phd[data-photo=steel]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2b-1000.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
 
 /* more real photographs, one per subject */
 .phd[data-photo=wind]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 45%}
@@ -2042,17 +2037,17 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:900px){.phd[data-photo=wind]{--ph:url(img/u-pallets-900.jpg)} .phd[data-photo=tank]{--ph:url(img/p-tank-900.jpg)} .phd[data-photo=tractor]{--ph:url(img/p-tractor-900.jpg)} .phd[data-photo=pipe]{--ph:url(img/p-pipe-900.jpg)} .phd[data-photo=cont]{--ph:url(img/u-pallets-900.jpg)} .phd[data-photo=timber]{--ph:url(img/u-pallets-900.jpg)} .phd[data-photo=vans]{--ph:url(img/u-pallets-900.jpg)} .phd[data-photo=desert]{--ph:url(img/u-pallets-900.jpg)}}
 .phd[data-photo=plant]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
 .phd[data-photo=road]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 60%}
-.phd[data-photo=machinery]{--ph:url(img/heavy2-1920.jpg);background-position:50% 55%}
-@media (max-width:900px){.phd[data-photo=road]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}}
-@media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}}
+.phd[data-photo=machinery]{--ph:url(img/heavy2b-1920.jpg);background-position:50% 55%}
+@media (max-width:900px){.phd[data-photo=road]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2b-1000.jpg)}}
+@media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=machinery]{--ph:url(img/heavy2b-1000.jpg)}}
 .phd[data-photo=road]{--ph:url(img/u-pallets-1600.jpg);background-position:30% 50%}
 @media (max-width:900px){.phd[data-photo=road]{--ph:url(img/u-pallets-900.jpg)}}
 /* replaced photos that carried a company name or showed a dry van */
-.phd[data-photo=machinery]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
+.phd[data-photo=machinery]{--ph:url(img/heavy2b-1920.jpg);background-position:50% 50%}
 .phd[data-photo=vans]{--ph:url(img/p-lumber-1200.jpg);background-position:50% 40%}
 .phd[data-photo=desert]{--ph:url(img/u-pallets-1600.jpg);background-position:30% 50%}
-@media (max-width:900px){.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=desert]{--ph:url(img/u-pallets-900.jpg)}}
-@media (max-width:640px){.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=vans]{--ph:url(img/p-lumber-640.jpg)}}
+@media (max-width:900px){.phd[data-photo=machinery]{--ph:url(img/heavy2b-1000.jpg)}.phd[data-photo=desert]{--ph:url(img/u-pallets-900.jpg)}}
+@media (max-width:640px){.phd[data-photo=machinery]{--ph:url(img/heavy2b-1000.jpg)}.phd[data-photo=vans]{--ph:url(img/p-lumber-640.jpg)}}
 .phd[data-photo=guides]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
 @media (max-width:900px){.phd[data-photo=guides]{--ph:url(img/p-tractor-900.jpg)}}
 
@@ -2060,7 +2055,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .hero{background-image:url(img/hero-1920.jpg);background-position:72% 42%}
 @media (max-width:900px){.hero{background-image:url(img/hero-1000.jpg);background-position:70% 40%}}
 @media (max-width:560px){.hero{background-image:url(img/hero-m-900.jpg);background-position:62% 50%}}
-.phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
+.phd[data-photo=heavyhaul]{--ph:url(img/heavy2b-1920.jpg);background-position:50% 50%}
 .phd[data-photo=industries]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
 .phd[data-photo=guides]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
 .phd[data-photo=beams]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
@@ -2070,7 +2065,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=ag]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
 .phd[data-photo=cont]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 40%}
 .phd[data-photo=timber]{--ph:url(img/u-pallets-1600.jpg);background-position:30% 50%}
-@media (max-width:900px){.phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=guides]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=beams]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=truss]{--ph:url(img/u-truss-900.jpg)}.phd[data-photo=wind]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=ag]{--ph:url(img/p-tractor-900.jpg)}.phd[data-photo=cont]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=timber]{--ph:url(img/u-pallets-900.jpg)}}
+@media (max-width:900px){.phd[data-photo=heavyhaul]{--ph:url(img/heavy2b-1000.jpg)}.phd[data-photo=guides]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=beams]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=truss]{--ph:url(img/u-truss-900.jpg)}.phd[data-photo=wind]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=ag]{--ph:url(img/p-tractor-900.jpg)}.phd[data-photo=cont]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=timber]{--ph:url(img/u-pallets-900.jpg)}}
 @media (max-width:640px){.phd[data-photo=industries]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
 
 /* carrier-vetting page head: used on that page only */
@@ -2161,4 +2156,3 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:900px){.phd[data-photo=machinery2]{--ph:url(img/u-machinery2-900.jpg)}}
 .phd[data-photo=rgn2]{--ph:url(img/u-rgn2-1600.jpg);background-position:50% 50%}
 @media (max-width:900px){.phd[data-photo=rgn2]{--ph:url(img/u-rgn2-900.jpg)}}
-@media (min-width:1421px) and (max-width:1620px){.hd .in{gap:18px}.hd nav{gap:17px}.hd nav a{font-size:14.5px}.hd .lg{height:38px}.hd .btn,.hd .btn:hover{padding:0 16px;font-size:15px}.hd .tel{font-size:15px}}
