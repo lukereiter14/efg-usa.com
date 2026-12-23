@@ -56,7 +56,7 @@ async function answer(route) {
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
   const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), answer); return c; };
   const open = async (c, hash = '') => { const p = await c.newPage(); p.on('console', m => { if (/Content Security Policy/i.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/portal.html' + hash); return p; };
-  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list, .pt-lede'); await p.waitForSelector('#pt-list'); };
+  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list'); };
   const seen = p => p.evaluate(() => document.body.innerText + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 
   // one after the other on the same computer: nothing of the first is left for the second
