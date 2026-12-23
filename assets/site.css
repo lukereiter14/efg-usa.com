@@ -2036,3 +2036,14 @@ article.eqr .draw .fig{margin:0}
 article.eqr .draw .plot svg{display:block;width:100%;height:auto}
 article.eqr .draw{display:flex;align-items:flex-end;background-color:#fff;background-image:linear-gradient(rgba(89,98,106,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(89,98,106,.09) 1px,transparent 1px);background-size:12px 12px}
 article.eqr .draw .fig{width:100%}
+
+/* more real photographs, one per subject */
+.phd[data-photo=wind]{--ph:url(img/p-wind-1600.jpg);background-position:50% 45%}
+.phd[data-photo=tank]{--ph:url(img/p-tank-1600.jpg);background-position:50% 60%}
+.phd[data-photo=tractor]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
+.phd[data-photo=pipe]{--ph:url(img/p-pipe-1600.jpg);background-position:50% 35%}
+.phd[data-photo=cont]{--ph:url(img/p-cont-1600.jpg);background-position:50% 40%}
+.phd[data-photo=timber]{--ph:url(img/p-timber-1600.jpg);background-position:30% 50%}
+.phd[data-photo=vans]{--ph:url(img/p-vans-1600.jpg);background-position:50% 55%}
+.phd[data-photo=desert]{--ph:url(img/p-desert-1600.jpg);background-position:50% 60%}
+@media (max-width:900px){.phd[data-photo=wind]{--ph:url(img/p-wind-900.jpg)} .phd[data-photo=tank]{--ph:url(img/p-tank-900.jpg)} .phd[data-photo=tractor]{--ph:url(img/p-tractor-900.jpg)} .phd[data-photo=pipe]{--ph:url(img/p-pipe-900.jpg)} .phd[data-photo=cont]{--ph:url(img/p-cont-900.jpg)} .phd[data-photo=timber]{--ph:url(img/p-timber-900.jpg)} .phd[data-photo=vans]{--ph:url(img/p-vans-900.jpg)} .phd[data-photo=desert]{--ph:url(img/p-desert-900.jpg)}}

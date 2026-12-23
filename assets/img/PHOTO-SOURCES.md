@@ -9,3 +9,14 @@ Photos are cropped and recompressed only. No AI images.
 - p-road-*: https://www.pexels.com/photo/40650628/ (white semi at dusk)
 - p-hero-*: https://www.pexels.com/photo/40906554/ (same WIDE LOAD truck, wider crop)
 Old AI illustrations (hero-, plant-, steel-, machinery-, lumber-, road-, heavy-*.jpg) are no longer referenced and can be archived.
+
+## Added Dec 23 (all Pexels License, free commercial use, no attribution required)
+- p-wind: pexels.com/photo/32831510 (wind turbine blades at a port yard)
+- p-tank: pexels.com/photo/41516394 (tanker truck on highway)
+- p-tractor: pexels.com/photo/28654246 (tractor on flatbed, cropped)
+- p-pipe: pexels.com/photo/17288245 (pipe on trailer, cropped)
+- p-cont: pexels.com/photo/15230497 (shipping containers, cropped)
+- p-timber: pexels.com/photo/28893928 (timber hauler)
+- p-vans: pexels.com/photo/2199293 (white semis at sunset)
+- p-desert: pexels.com/photo/6563903 (semi in desert)
+Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" key shows p-plant (forklift loading a flatbed); the earlier labels above are swapped accordingly.
