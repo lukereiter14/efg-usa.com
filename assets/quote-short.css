@@ -25,3 +25,4 @@
 .pg-send~#message .fx>summary{padding-block:12px}
 .qt-saved .qt-mini{min-height:44px;padding:8px 0;background:none;border:0;color:var(--graphite);text-decoration:underline}
 @media (max-width:640px){.msgf .qs-lane{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.qs-when{gap:6px}.qs-when .ck{margin-top:0}}
+@media (max-width:380px){.qs-size .r3 input,.qs-size input[name$="_ft"]{padding-left:8px;padding-right:6px;font-size:16px}}

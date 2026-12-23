@@ -85,7 +85,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- 2. the picker, the same one on both pages ---------- */
-  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=3', loading = null;
+  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=4', loading = null;
   if (!Q) return;
   function el(tag, attrs, kids) {
     var e = doc.createElement(tag), k;
@@ -203,13 +203,13 @@
   /* ---------- 4. the helper on the quote form ---------- */
   var f = doc.querySelector('.msg[data-fp="send"] form');
   if (f && f.elements.length_ft) {
-    var mine = null, BOX = ['length_ft', 'width_ft', 'height_ft', 'weight_lb'];
+    var mine = null, last = null, wrote = '', BOX = ['length_ft', 'width_ft', 'height_ft', 'weight_lb'];
     var val = function (n) { return f.elements[n].value.trim(); };
     var put = function (e, x) { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); };
     var tell = function () { f.elements.weight_lb.dispatchEvent(new Event('change', { bubbles: true })); };   // the form asks its next question
     var same = function (b) { return !!b && BOX.every(function (n) { return val(n) === b[n]; }); };
     var words = function (m) {
-      if (!val('commodity')) put(f.elements.commodity, full(m));
+      if (!val('commodity') || val('commodity') === wrote) { put(f.elements.commodity, full(m)); wrote = full(m); }
       var was = strip(f.elements.description.value).trim();
       put(f.elements.description, (was ? was + '\n\n' : '') + note(m, Q));
     };
@@ -248,7 +248,7 @@
           unfill();
           var b = boxes(m, Q);
           BOX.forEach(function (n) { put(f.elements[n], b[n]); });
-          words(m); mine = { box: b, name: full(m) }; done = true;
+          words(m); mine = { box: b, name: full(m) }; last = m; done = true;
         }
         ask.remove(); less.remove(); tell();
         after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the message.';
@@ -266,12 +266,16 @@
     f.addEventListener('input', function (e) {
       if (mine && BOX.indexOf(e.target.name) > -1 && !same(mine.box)) { mine = null; put(f.elements.description, strip(f.elements.description.value)); }
     });
-    f.addEventListener('reset', function () { mine = null; H.reset(); help.open = false; });
+    // machinery box unticked and ticked again: the same sizes come back, so the note about them does too
+    f.addEventListener('change', function (e) {
+      if (last && !mine && e.target.hasAttribute && e.target.hasAttribute('data-heavy') && e.target.checked && same(boxes(last, Q))) { words(last); mine = { box: boxes(last, Q), name: full(last) }; }
+    });
+    f.addEventListener('reset', function () { mine = last = null; wrote = ''; H.reset(); help.open = false; });
     // carried from the lookup page, where it was already confirmed. Used only if its numbers are the ones in the boxes.
     var id = null; try { id = root.sessionStorage.getItem(MKEY); root.sessionStorage.removeItem(MKEY); } catch (e) {}
     if (id) load().then(function (d) {
       var m = d.filter(function (x) { return x.id === id; })[0];
-      if (m && same(boxes(m, Q))) { words(m); mine = { box: boxes(m, Q), name: full(m) }; tell(); }
+      if (m && same(boxes(m, Q))) { words(m); mine = { box: boxes(m, Q), name: full(m) }; last = m; tell(); }
     }, function () {});
   }
 })(this);

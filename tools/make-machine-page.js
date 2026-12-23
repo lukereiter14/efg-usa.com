@@ -27,7 +27,7 @@ const groups = Object.keys(PLURAL).map(t => {
   const list = D.filter(m => m.type === t);
   return `<details class="mz-all"><summary>${PLURAL[t]} (${list.length})</summary>${table(['Machine', 'Length', 'Width', 'Height', 'Weight', 'Likely trailer', 'Legal limits', 'Source'], list.map(m => {
     const p = M.piece(m), c = M.checks(m, Q), r = c.r, close = c.rows.filter(x => x.s === 'close').map(x => x.k.toLowerCase());
-    return row([['', `<a href="#m=${m.id}">${esc(M.name(m))}</a>`], ['Length', nb(Q.say(p.l))], ['Width', nb(Q.say(p.w))], ['Height', nb(Q.say(p.h))], ['Weight', nb(Q.commas(p.wt) + ' lb')], ['Likely trailer', r.name], ['Legal limits', over(r) || (close.length ? 'Check ' + close.join(' and ') : 'Inside')], ['Source', `<a href="${esc(m.source)}" target="_blank" rel="noopener" aria-label="Source for ${esc(M.name(m))}">${m.source_kind === 'sheet' ? 'Sheet' : 'Page'}</a>`]]);
+    return row([['', `<a href="#m=${m.id}">${esc(M.name(m))}</a>`], ['Length', nb(Q.say(p.l))], ['Width', nb(Q.say(p.w))], ['Height', nb(Q.say(p.h))], ['Weight', nb(Q.commas(p.wt) + ' lb')], ['Likely trailer', r.name], ['Legal limits', [over(r), close.length ? 'Check ' + close.join(' and ') : ''].filter(Boolean).join('. ') || 'Inside'], ['Source', `<a href="${esc(m.source)}" target="_blank" rel="noopener" aria-label="Source for ${esc(M.name(m))}">${m.source_kind === 'sheet' ? 'Sheet' : 'Page'}</a>`]]);
   }))}</details>`;
 }).join('\n    ');
 
@@ -119,14 +119,14 @@ ${TOP}<main id="main" tabindex="-1">
     <div class="mz-lists">
     ${groups}
     </div>
-    <p class="note">Sizes are rounded up to a quarter inch. Trailers and limits are worked out on paper from typical decks: 8 ft 6 in wide, 13 ft 6 in tall on the trailer, 80,000 lb gross. &ldquo;Check width&rdquo; means the maker&rsquo;s width leaves out a bucket or blade. See <a href="size-weight-limits-by-state.html">limits by state</a>.</p>
+    <p class="note">Sizes are rounded up to a quarter inch. Trailers and limits are worked out on paper from typical decks: 8 ft 6 in wide, 13 ft 6 in tall on the trailer, 80,000 lb gross. &ldquo;Check&rdquo; means it is close to the limit, or the maker&rsquo;s figure leaves out a bucket or blade, so it gets measured. See <a href="size-weight-limits-by-state.html">limits by state</a>.</p>
   </div></div>
 </section>
 </main>
 ${FOOT.trim()}
 
 <script src="${v('quote-tools.js')}" defer></script>
-<script src="assets/machine-sizes.js?v=3" defer></script>
+<script src="assets/machine-sizes.js?v=4" defer></script>
 <script src="${v('site.js')}" defer></script>
 <script src="${v('motion.js')}" defer></script>
 <script src="assets/visit-log.js" defer></script>
