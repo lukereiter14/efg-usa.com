@@ -81,12 +81,14 @@
     "rows": [
       { "name": "Factory orders", "dir": "up", "text": "November was the 11th month in a row of growth in the ISM factory survey, and new orders picked up. Lead times on materials got longer.", "src": ["dat1207"] },
       { "name": "Flatbed loads moved", "dir": "up", "text": "November was up on the November before. It was down from October, as it usually is with Thanksgiving and fewer work days.", "src": ["tvi"] },
+      { "name": "Steel output", "dir": "up", "text": "US mills made more steel in the week ending December 19 than in the same week last year. It was a little under the week before.", "src": ["steel"] },
       { "name": "Construction spending", "dir": "up", "text": "October is the newest month out. It was up from September, with home building up the most, and about flat against the October before. November comes out January 4.", "src": ["census"] },
       { "name": "Freight shipments, all kinds", "dir": "up", "text": "The Cass Freight Index for November was up from October and up on the year before. Cass also reports drivers are hard to find and expects that to last into 2027.", "src": ["cass"] }
     ],
-    "note": "These come out weeks after the month they describe, so they explain the market. They don't show today's."
+    "note": "Most of these come out weeks after the month they describe. They help explain the market, but they are not today's reading."
   },
   "sources": {
+    "steel": { "name": "US raw steel production, week 51, in SteelOrbis", "when": "week ending Dec 19, 2026", "url": "https://www.steelorbis.com/steel-news/latest-news/us-raw-steel-production-decreases-by-07-percent-week-51-2026-1499567.htm" },
     "census": { "name": "US Census construction spending for October", "when": "Dec 1, 2026", "url": "https://www.census.gov/construction/c30/pdf/release.pdf" },
     "mdot": { "name": "Michigan DOT", "when": "May 13, 2026", "url": "https://www.michigan.gov/mdot/news-outreach/pressreleases/2026/05/13/mdot-lifting-all-remaining-spring-weight-restrictions-friday-may-15" },
     "tvi": { "name": "DAT Truckload Volume Index for November", "when": "Dec 10, 2026", "url": "https://www.dat.com/company/news-events/news-releases/dat-reefer-spot-rate-hits-record-3-64-a-mile-in-november" },
