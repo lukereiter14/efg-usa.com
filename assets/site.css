@@ -359,16 +359,6 @@ figcaption::before{margin-bottom:8px}
 .pbar .ri{height:28px;width:auto}
 .pbar .rw{height:10px;width:auto}
 
-/* the pinned bar on phones: Call, Text and Send a load, 56px, safe-area padding, and the page gets bottom padding so it never covers a button. The ask is the orange third. */
-.callbar{display:none}
-@media (max-width:640px){
-  .callbar{display:grid;grid-template-columns:1fr 1fr 1.6fr;position:fixed;left:0;right:0;bottom:0;z-index:50;min-height:calc(56px + env(safe-area-inset-bottom,0px));padding:0 0 env(safe-area-inset-bottom,0px);background:var(--ink);border-top:1px solid var(--d-line)}
-  .callbar a{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 8px;color:#fff;font:800 16px/1 var(--disp);text-decoration:none;border-right:1px solid var(--d-line)}
-  .callbar a:last-child{border-right:0;background:var(--sig);color:var(--ink)}
-  .callbar a:active{background:var(--d-panel)}
-  .callbar a:last-child:active{background:var(--sig-hi)}
-  body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
-}
 /* the phone number set in the mono face: the space after the area code is a full character wide, so pull it in (the labels inside the same links stay as they are) */
 .hd .tel,.reach dd:nth-of-type(1) a,.ft .rl li:first-child a{word-spacing:-.2em}
 .hd .tel span,.ft .rl li:first-child span{word-spacing:normal}
@@ -931,21 +921,11 @@ figure.rig figcaption::before{display:none}
 .msgf div.fx .fxh small{margin-top:4px}
 .msgf div.fx .fxb{padding:14px 0 0}
 
-/* a phone: the pinned phone bar (.callbar) steps out of the way while any control in the form has focus, and the page keeps room above it whenever the browser
-   scrolls something into view (a focused field, the Send button), so neither the bar nor the keyboard's lift ever leaves the Send button underneath it.
-   The bar is hidden with visibility (so a tap goes through to what is under it) and it comes back after a short wait, never in the middle of a tap that moves focus. */
+/* a phone: room under a focused field and the Send button */
 @media (max-width:640px){
-  html:has(.msg){scroll-padding-bottom:calc(56px + 24px + env(safe-area-inset-bottom,0px))}
-  .msgf textarea{scroll-margin-bottom:112px}
+  .msgf textarea{scroll-margin-bottom:24px}
   .msgf .btn.send{scroll-margin-bottom:24px}
-  .callbar{transition:visibility 0s linear .35s}
-  body:has(.msgf :is(input,select,textarea,button):focus) .callbar{visibility:hidden;transition-delay:0s}
   .msgf .fail{padding:12px 14px;font-size:15px}
-}
-/* the wait is not motion, so it stays when reduced motion is asked for (the base switches every transition off) */
-@media (max-width:640px) and (prefers-reduced-motion:reduce){
-  .callbar{transition:visibility 0s linear .35s!important}
-  body:has(.msgf :is(input,select,textarea,button):focus) .callbar{transition-delay:0s!important}
 }
 @media (max-width:360px){
   .msgf .fail{font-size:14px}
@@ -1659,7 +1639,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ---- bottom safe area under the Powered-by strip (the phone bar already pads it below 640px) ---- */
 .pbar{padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (max-width:640px){ .pbar{padding-bottom:0} }
-.callbar{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 
 /* ---- short windows (a phone on its side, a laptop with a toolbar): the contact card does not stick when it is taller than the screen ---- */
 @media (max-height:700px){ .reachc{position:static} }
@@ -1673,10 +1652,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .menu .sheet{max-height:calc(100vh - var(--hd) - env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--hd) - env(safe-area-inset-top,0px))}
   .menu .sheet a{min-height:48px}
   .menu .sheet .mr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
-  /* the pinned bar (windows 640px wide or less) shrinks to 44px */
-  .callbar{min-height:calc(44px + env(safe-area-inset-bottom,0px))}
-  .callbar a{min-height:44px;font-size:15px}
-  body{padding-bottom:0}
   .menu .sheet{max-height:calc(100dvh - var(--hd) - env(safe-area-inset-top,0px))}
   /* hero: text left, the card beside it as on a desktop, nothing taller than the screen */
   .hero{min-height:0}
@@ -1700,7 +1675,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .phd.nf{min-height:0}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:640px){
-  body{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
   .menu .sheet{max-height:calc(100dvh - var(--hd) - 44px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
 
