@@ -275,3 +275,5 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 @media (min-width:901px){.phd.tech.hs{min-height:640px}}
 .band>.pad>.in>h2.big+.lead,.two>div>h2.big+.lead{margin-top:20px}
 .pact{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px}.pact .more{margin:0}
+@media (min-width:1621px){.hd .in{gap:22px}.hd nav{gap:21px}.hd nav a{font-size:15px}.hd .lg{height:40px}.hd .btn,.hd .btn:hover{padding:0 18px;font-size:16px}}
+@media (min-width:1421px) and (max-width:1720px){.hd .in{gap:14px}.hd nav{gap:13px}.hd nav a{font-size:14px}.hd .lg{height:35px}.hd .btn,.hd .btn:hover{padding:0 14px;font-size:15px}.hd .tel{font-size:14.5px}}
