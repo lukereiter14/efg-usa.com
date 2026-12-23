@@ -27,8 +27,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=93">
-<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=22"><link rel="stylesheet" href="assets/quote-tools.css?v=2">
-<noscript><style>.msgf .fact .send{display:none}</style></noscript>
+<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=22"><link rel="stylesheet" href="assets/quote-tools.css?v=3">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Request a quote", "item": "https://efg-usa.com/send-a-load.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
 </head>
 <body>
@@ -85,9 +84,13 @@
     <h2>Tell us about the load.</h2>
     <p class="mpr">Fast replies. Always reachable.</p>
   </div>
-  <form class="msgf" method="post" novalidate>
-    <noscript><p class="fail">This form needs JavaScript, which is off in your browser. To send a message, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
+  <form class="msgf" method="post" action="https://api.web3forms.com/submit">
+    <noscript><input type="hidden" name="subject" value="Website RFQ"></noscript>
     <input type="hidden" name="source" value="Request a quote page"><input type="hidden" name="access_key" value="a0018221-9bcf-430b-882e-07b724bb7ea1"><input type="hidden" name="from_name" value="EFG website">
+    <div class="fld" data-f="commodity">
+        <label for="f-send-commodity">What are you shipping?</label>
+        <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
+      </div>
     <div class="fr"><div class="fld" data-f="pickup_city">
           <label for="f-send-pickup_city">Pickup</label>
           <input id="f-send-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
@@ -95,10 +98,6 @@
           <label for="f-send-delivery_city">Delivery</label>
           <input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
         </div></div>
-    <div class="fld" data-f="commodity">
-        <label for="f-send-commodity">What is it?</label>
-        <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
-      </div>
     <div class="fld" data-f="name">
         <label for="f-send-name">Name <span class="req">Required</span></label>
         <input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required aria-describedby="f-send-name-e">
@@ -152,23 +151,23 @@
         </div>
         <div class="fld" data-f="weight_lb">
           <label for="f-send-weight_lb">Weight, in pounds</label>
-          <input id="f-send-weight_lb" name="weight_lb" type="text" inputmode="numeric" autocomplete="off" placeholder="42,000" maxlength="24">
+          <input id="f-send-weight_lb" name="weight_lb" type="text" inputmode="decimal" autocomplete="off" placeholder="42,000" maxlength="24">
         </div>
       </div>
       <div class="dims" role="group" aria-labelledby="f-send-dimh">
-        <p class="grph" id="f-send-dimh">The longest, widest and tallest piece<small>In feet. 40, 40.5 or 40' 6" all work.</small></p>
+        <p class="grph" id="f-send-dimh">The longest, widest and tallest piece<small>In feet. 40, or 40.5 for 40 ft 6 in.</small></p>
         <div class="fr f3">
           <div class="fld" data-f="length_ft">
             <label for="f-send-length_ft">Length, ft</label>
-            <input id="f-send-length_ft" name="length_ft" type="text" inputmode="text" autocomplete="off" placeholder="40" maxlength="24">
+            <input id="f-send-length_ft" name="length_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="40" maxlength="24">
           </div>
           <div class="fld" data-f="width_ft">
             <label for="f-send-width_ft">Width, ft</label>
-            <input id="f-send-width_ft" name="width_ft" type="text" inputmode="text" autocomplete="off" placeholder="8' 6&quot;" maxlength="24">
+            <input id="f-send-width_ft" name="width_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="8.5" maxlength="24">
           </div>
           <div class="fld" data-f="height_ft">
             <label for="f-send-height_ft">Height, ft</label>
-            <input id="f-send-height_ft" name="height_ft" type="text" inputmode="text" autocomplete="off" placeholder="9" maxlength="24">
+            <input id="f-send-height_ft" name="height_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="9" maxlength="24">
           </div>
         </div>
         <figure class="ldraw" data-ldraw>
@@ -215,15 +214,16 @@
     </div>
     </div></details>
     <p class="help files" id="f-send-files">This form cannot take files. Email a drawing, a spec sheet, a load sheet or a photo to <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>, or text a photo to <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span>.</p>
-    <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
+    <p class="help qt-when"><b>A load to quote:</b> you get a reply the same business day. Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</p>
     <div class="fact"><button class="btn send" type="submit">Submit request</button></div>
   </form>
   <div class="done" tabindex="-1" hidden>
     <span class="pin" aria-hidden="true"></span>
     <h2 class="m-post m-preview">Message sent.</h2>
     <h2 class="m-mailto">Your email is ready.</h2>
-    <p class="m-post m-preview">We'll call or write back. Fast replies. Always reachable.</p>
+    <p class="m-post m-preview">You get a reply the same business day. Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</p>
     <p class="m-mailto">Press Send in your email app to finish. Nothing opened? Copy the message below and email it to <b><span class="nb">quote@efg-usa.com</span></b>, or call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span>.</p>
     <p class="m-mailto m-long" hidden>That is a long message. If your email opened with part of it missing, copy the message below and paste it into a new email.</p>
     <pre class="m-mailto cpy" id="f-send-copy"></pre>
@@ -299,10 +299,10 @@
       <p class="note">If your target won't cover the load, you hear that before you book, not after.</p>
     </div>
     <dl class="kv">
-      <div><dt>During the day</dt><dd>You get a reply the same business day, with a quote or with a question if we need more.</dd></div>
+      <div><dt>A load to quote</dt><dd>You get a reply the same business day, with a quote or with a question if we need more.</dd></div>
       <div><dt>Overnight</dt><dd>Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</dd></div>
       <div><dt>It can't wait</dt><dd>Call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span>, any hour.</dd></div>
-      <div><dt>Vendor setup</dt><dd><a href="approved-vendor.html">Add EFG to your list</a>.</dd></div>
+      <div><dt>Vendor setup</dt><dd>You get a reply the same business day. <a href="approved-vendor.html">Add EFG to your list</a>.</dd></div>
       <div><dt>A bid or an RFP</dt><dd><a href="bids.html">Send us your bid</a>. We respond in writing.</dd></div>
     </dl>
   </div></div>
@@ -406,7 +406,7 @@
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
 <script src="assets/site.js?v=2" defer></script>
-<script src="assets/quote-tools.js?v=4" defer></script>
+<script src="assets/quote-tools.js?v=5" defer></script>
 <script src="assets/motion.js?v=6" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->

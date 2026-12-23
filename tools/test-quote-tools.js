@@ -163,5 +163,16 @@ if (lib && fs.existsSync(path.join(lib, 'tools', 'expert.py'))) {
   console.log('expert.py runs: ' + runs);
 } else console.log('Freight library not set (EFG_LIBRARY): expert.py cross-check skipped.');
 
+// 5. unit slips: planted mistakes are all caught, with words on how to fix them; good entries are left alone
+const SLIPS = [['length', '480'], ['length', '636'], ['width', '96'], ['width', '102'], ['height', '102'], ['height', '96'], ['length', '3 m'], ['width', '2.4m'], ['height', '260 cm'], ['length', '6000 mm'],
+  ['weight', '42'], ['weight', '22 tons'], ['weight', '19000 kg'], ['weight', '45000 kg'], ['weight', '10 tonnes'], ['weight', '42000 ft'], ['weight', '45 000'], ['length', '8500 lb'],
+  ['width', '12x8'], ['height', "9' 14\""], ['length', '45000'], ['length', 'about 40']];
+SLIPS.forEach(([k, t]) => { const s = q.fixFor(k, t); ok(s && s.q && /type|put/i.test(s.how), 'slip not caught or no fix: ' + k + ' ' + t); });
+[['weight', '45000'], ['weight', '45,000'], ['weight', '42000 lbs'], ['weight', '6000'], ['length', '40'], ['length', '48'], ['length', '53'], ['width', '8.5'], ['width', "8' 6\""], ['height', '10.5'], ['length', '150 in'], ['width', '102 in'], ['length', ''], ['weight', '']]
+  .forEach(([k, t]) => ok(!q.fixFor(k, t), 'false alarm: ' + k + ' ' + t));
+ok(q.fixFor('weight', '45000 kg').opts.some(o => o[1] === '45,000'), 'kg typed by mistake can be put back as pounds');
+[['Bagged stone', 'pallet'], ['pavers', 'pallet'], ['Skid steer', 'drive'], ['forklift', 'drive'], ['pallets of forklift parts', 'pallet'], ['steel coils', 'coil'], ['steel beams', 'long'], ['precast panels', 'lift'], ['road paver', ''], ['widgets', '']]
+  .forEach(([t, k]) => ok(q.loadKind(t) === k, 'kind of ' + t + ': ' + q.loadKind(t)));
+
 console.log(ONE.length + ' one-piece and ' + MANY + ' multi-piece load cases, ' + n + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
