@@ -2000,3 +2000,19 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .pt-setpw p{margin:0;font-size:1.0625rem;line-height:1.45}
 .pt-setpw div{display:flex;align-items:center;gap:18px}
 #pt-enter .fact{margin-top:20px}
+/* industry page sheet: the drawing runs the full width on top, the headline and facts sit under it */
+@media (min-width:1000px){
+  article.ipl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"sheet sheet" "ih sp" "keys keys";grid-template-rows:auto auto auto}
+  .ipl .isheet{display:block;padding:clamp(20px,2.4vw,32px) var(--cp) 14px}
+  .ipl .ih{border-left:0}
+  .ipl .isp{border-top:0}
+  .ipl .ih,.ipl .isp{border-top:1px solid var(--line)}
+}
+.ipl .bpfig .plot svg{padding:0;border:1px solid var(--line)}
+
+.prow{list-style:none;margin:16px 0 0;padding:0}
+.prow li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.prow b{font:600 13px/1.4 var(--mono);color:var(--deep)}
+.prow span{font-size:.9375rem;line-height:1.4;color:var(--ink)}
+.prow i{font:600 12px/1.4 var(--mono);font-style:normal;padding:2px 8px;border-radius:10px;background:var(--galv);color:var(--graphite)}
+@media (max-width:560px){.prow li{grid-template-columns:minmax(0,1fr) auto}.prow span{grid-column:1/-1;order:3}}
