@@ -1,0 +1,29 @@
+/* carriers.html only. Loads after look.css. */
+#carrier-interest fieldset{min-width:0;margin:0;padding:0;border:0}
+#carrier-interest legend{padding:0;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.cs-trailers legend small{margin-left:10px;font:400 14px/1.25 var(--disp);color:var(--steel)}
+.cs-trailers .req{margin-left:6px}
+.cs-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.cs-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:104px;padding:14px 12px 11px;background:#fff;border:2px solid var(--field);border-radius:3px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.cs-tile.wide{grid-column:span 2}
+.cs-tile svg{display:block;width:100%;height:44px;pointer-events:none}
+.cs-tile span{font:800 16px/1.2 var(--disp);color:var(--graphite);padding-right:26px}
+.msgf .cs-tile input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.cs-tile::before{content:"";position:absolute;right:10px;bottom:10px;width:20px;height:20px;border:2px solid var(--field);border-radius:3px;background:#fff}
+.cs-tile::after{content:"";position:absolute;right:17px;bottom:15px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0}
+.cs-tile:hover{border-color:var(--graphite)}
+.cs-tile:has(input:checked){border-color:var(--graphite);background:#FFF4EE}
+.cs-tile:has(input:checked)::before{background:var(--graphite);border-color:var(--graphite)}
+.cs-tile:has(input:checked)::after{opacity:1}
+.cs-tile:has(input:focus-visible){outline:3px solid var(--sig);outline-offset:2px}
+.cs-trailers.bad .cs-tile{border-color:var(--deep)}
+.cs-gear>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:6px}
+.cs-next h2{font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}
+.cs-next ol{margin:20px 0 0;padding:0;list-style:none;counter-reset:s}
+.cs-next li{position:relative;padding:18px 0 18px 60px;border-top:2px solid var(--graphite);counter-increment:s}
+.cs-next li::before{content:"0" counter(s);position:absolute;left:0;top:18px;display:grid;place-items:center;width:42px;height:42px;background:var(--graphite);color:#fff;font:600 14px/1 var(--mono);clip-path:var(--hex)}
+.cs-next li p{margin-top:6px}
+.cs-next li a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cs-rule{padding-top:18px;border-top:2px solid var(--graphite);font-weight:700;color:var(--graphite)}
+@media (max-width:640px){.cs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (hover:none){#carrier-interest .btn.send:hover::before{transform:translateX(-101%)}}
