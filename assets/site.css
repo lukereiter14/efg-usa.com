@@ -2029,3 +2029,10 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=road]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
 @media (max-width:900px){.phd[data-photo=heavy]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=road]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=hero]{--ph:url(img/p-hero-1000.jpg)}}
 @media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/p-road-640.jpg)}.phd[data-photo=steel]{--ph:url(img/steel2-640.jpg)}.phd[data-photo=machinery]{--ph:url(img/p-machinery-640.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
+
+/* equipment page: blueprint drawings, full panel */
+article.eqr .draw{padding:0;background:#fff}
+article.eqr .draw .fig{margin:0}
+article.eqr .draw .plot svg{display:block;width:100%;height:auto}
+article.eqr .draw{display:flex;align-items:flex-end;background-color:#fff;background-image:linear-gradient(rgba(89,98,106,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(89,98,106,.09) 1px,transparent 1px);background-size:12px 12px}
+article.eqr .draw .fig{width:100%}
