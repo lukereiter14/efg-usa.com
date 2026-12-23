@@ -44,6 +44,7 @@ const GROUPS = [
   { id: 'know-plan', q: 'What does it weigh, and how many trucks?', note: 'Work it out before you call.', items: [
     ['steel-weight-calculator.html', 'Steel weight calculator', 'Beams, plate, coil, pipe, tube and bar', 'steel beam plate coil pipe weight calculator tool', 'tool'],
     ['project-freight.html', 'Truck count for a project', 'A piece list in, a likely number of trucks out', 'project truck count jobsite calculator tool', 'tool'],
+    ['crane-day-planner.html', 'Crane day planner', 'A time for every truck and a sheet for the site', 'crane jobsite truck arrival schedule precast steel rooftop unit planner tool', 'tool'],
     ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model cat caterpillar deere komatsu tool', 'tool'],
     ['machine-moves.html', 'Moving a machine', 'What to have ready before the truck is booked', 'excavator dozer loader machine move'],
     ['auction-pickup.html', 'Auction pickup', 'Getting a machine off the auction yard', 'auction machine pickup'],
