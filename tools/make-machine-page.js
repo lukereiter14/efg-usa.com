@@ -130,6 +130,7 @@ ${FOOT.trim()}
 <script src="${v('site.js')}" defer></script>
 <script src="${v('motion.js')}" defer></script>
 <script src="assets/visit-log.js" defer></script>
+<script src="assets/request-retry.js?v=1" defer></script>
 ${BEACON}
 </body>
 </html>
