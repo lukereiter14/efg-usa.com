@@ -20,6 +20,7 @@ for (const p of PAGES) {
   ok(html.includes('<link rel="canonical" href="https://efg-usa.com/' + p + '">') && (html.match(/<h1/g) || []).length === 1, p + ': canonical and one h1');
   for (const m of main.matchAll(/href="([a-z0-9-]+\.html)[^"]*"/g)) ok(fs.existsSync(path.join(root, m[1])), p + ': link goes somewhere: ' + m[1]);
 }
+ok(!/raise your hand|before you bid|connected to any/.test(read('auction-pickup.html')), 'auction page: no promise of when a quote comes, no unproven line');
 const names = f => { const h = read(f), b = h.slice(h.indexOf('class="msgf"')), e = b.slice(0, b.indexOf('</form>')); return [...new Set([...e.matchAll(/<(?:input|select|textarea)[^>]* name="([^"]+)"/g)].map(m => m[1]))]; };
 const quote = names('send-a-load.html');
 ok(names(HUB).every(x => quote.includes(x)), 'no field the quote form does not send: ' + names(HUB).filter(x => !quote.includes(x)));
@@ -150,6 +151,60 @@ const CASES = [
     await buyer.context().close();
     const evil = await open(HUB + '#sale:v=1&machine=' + encodeURIComponent('<img src=x onerror=alert(1)>') + '&pu=Nope', 390);
     ok(await evil.locator('main img').count() === 0 && await evil.inputValue('#mm-pu') === '', 'a planted link is only text in a box'); await evil.context().close();
+  }
+
+  // a real press straight from the last box: the button must hold still under it
+  const press = async (page, sel) => { await page.evaluate(q => document.querySelector(q).scrollIntoView({ block: 'end', behavior: 'instant' }), sel); await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' })); await page.waitForTimeout(100); const b = await page.locator(sel).boundingBox(); ok(b.y >= 0 && b.y + 12 < page.viewportSize().height, 'the button is on the screen to press: ' + b.y); await page.mouse.move(b.x + b.width / 2, b.y + 6); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up(); const a = await page.locator(sel).boundingBox(); return a ? a.y - b.y : 0; };
+  for (const width of [390, 1366]) for (const [last, text] of [['weight_lb', '48,000'], ['width_ft', '102']]) {
+    const page = await open(HUB, width), vals = { length_ft: '40', width_ft: '8', height_ft: '8', weight_lb: '48,000' }; posts = []; await basics(page);
+    await page.click('.fx summary'); await page.fill('#mm-note', 'Bucket off');
+    for (const k in vals) if (k !== last) await page.fill('#mm-' + k, vals[k]);
+    await page.locator('#mm-' + last).focus(); await page.keyboard.type(text);
+    ok(await page.isVisible('.mm-fit'), 'the size line is there while typing');
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'mm-last-' + last + '-' + width + '.png') });
+    await press(page, 'button[type=submit]'); await wait(page).catch(() => {});
+    await page.waitForTimeout(100); ok(posts.length === 1 && await page.isVisible('.done'), width + ' ' + last + ' typed last, one press sends: ' + posts.length);
+    await page.context().close();
+  }
+  for (const width of [390, 1366]) {
+    const page = await open('seller-to-buyer.html', width);
+    await page.fill('#ml-machine', 'Lathe'); await page.fill('#ml-from', 'A, MI'); await page.click('#mm-link .fx summary');
+    for (const [k, x] of [['length_ft', '40'], ['width_ft', '8'], ['height_ft', '8']]) await page.fill('#mm-link [data-c="' + k + '"]', x);
+    await page.locator('#mm-link [data-c="weight_lb"]').focus(); await page.keyboard.type('48,000');
+    await press(page, '#mm-link button[type=submit]'); ok(await page.isVisible('.mm-out'), width + ': one press makes the link too'); await page.context().close();
+  }
+  { // the auction hint, and its answer picked last
+    const page = await open(HUB + '?move=auction', 390); await page.evaluate(() => { const s = document.querySelector('#mm-x-paid'); s.value = 'Not paid yet'; s.dispatchEvent(new Event('input', { bubbles: true })); });
+    ok(await page.isVisible('.mm-hint'), 'the hint comes with the pick, not on leaving the box'); await page.context().close();
+  }
+
+  // three units on three lines stay three
+  {
+    const page = await open(HUB + '?move=branch', 390); posts = []; await basics(page);
+    await page.fill('#mm-x-units', '4417 Genie S-65\n4418 light tower\n4420 Bobcat E35'); await page.click('button[type=submit]'); await wait(page);
+    ok(parts(posts[0]).description.includes('along: 4417 Genie S-65; 4418 light tower; 4420 Bobcat E35'), 'units keep their marks: ' + parts(posts[0]).description); await page.context().close();
+  }
+
+  // two links in one tab, a link beside an unfinished request of one's own
+  {
+    const L1 = HUB + '?move=seller#sale:v=1&machine=Cat%20330&from=Lima%2C%20OH&weight_lb=70%2C000', L2 = HUB + '?move=seller#sale:v=1&machine=Deere%20850&from=Reno%2C%20NV', L3 = HUB + '?move=seller#sale:v=1&machine=Deere%20850&from=Boise%2C%20ID';
+    const v = (page, id) => page.inputValue('#mm-' + id), shows = (page, id, x) => page.waitForFunction(([i, y]) => (document.querySelector('#mm-' + i) || {}).value === y, [id, x], { timeout: 5000 }).then(() => true, () => false);
+    const go = (page, to) => page.evaluate(h => { location.hash = h; }, to.slice(to.indexOf('#')));
+    const page = await open(L1, 390); posts = []; await page.fill('#mm-to', 'Toledo, OH'); await page.fill('#mm-by', BY); await page.fill('#mm-name', 'Lee Buyer'); await page.fill('#mm-phone', '5550100199');
+    await go(page, L2); ok(await shows(page, 'machine', 'Deere 850'), 'the second link in the same tab shows the second machine');
+    ok(await v(page, 'from') === 'Reno, NV' && await v(page, 'to') === '' && await v(page, 'weight_lb') === '' && await v(page, 'name') === 'Lee Buyer' && await v(page, 'phone') === '5550100199', 'nothing of the first machine is left, and the buyer keeps his name and number');
+    ok(await page.evaluate(() => location.hash) === '#message', 'and the address is clean again');
+    await page.fill('#mm-to', 'Elko, NV'); await page.fill('#mm-by', BY); await page.waitForTimeout(500); await page.reload(); ok(await v(page, 'machine') === 'Deere 850' && await v(page, 'to') === 'Elko, NV', 'a reload keeps it');
+    await page.click('button[type=submit]'); await wait(page);
+    ok(/Machine: Deere 850\nFrom: Reno, NV\nTo: Elko, NV/.test(parts(posts[0]).description) && !/Cat|Lima/.test(posts[0]), 'the mail is about the second machine');
+    await go(page, L3); ok(await shows(page, 'from', 'Boise, ID') && await page.isHidden('.done') && await page.isVisible('.msgf'), 'a link after a send opens a fresh form, same model or not'); await page.context().close();
+
+    const mine = await open(HUB + '?move=private', 390); await mine.fill('#mm-machine', 'My tractor'); await mine.fill('#mm-name', 'Pat Own'); await mine.fill('#mm-from', 'Ada, MI'); await mine.waitForTimeout(500);
+    const tab = await mine.context().newPage(); await tab.goto(base + L1); posts = [];
+    ok(await v(tab, 'machine') === 'Cat 330' && await v(tab, 'name') === '', 'a link beside it shows only the link'); await tab.fill('#mm-to', 'Toledo, OH'); await tab.fill('#mm-by', BY); await tab.fill('#mm-name', 'Lee Buyer'); await tab.fill('#mm-phone', '5550100199');
+    await mine.reload(); ok(await v(mine, 'machine') === 'My tractor' && await v(mine, 'name') === 'Pat Own' && await mine.isHidden('.mm-from'), 'his own request is untouched');
+    await tab.click('button[type=submit]'); await wait(tab); await mine.reload(); ok(await v(mine, 'machine') === 'My tractor' && await v(mine, 'from') === 'Ada, MI' && await mine.isChecked('#mm-k-private'), 'also after the linked one is sent');
+    await go(mine, L2); ok(await shows(mine, 'machine', 'Deere 850'), 'a link over his own, same tab'); await mine.goto(base + HUB); ok(await v(mine, 'machine') === 'My tractor', 'and his own is there on the next visit'); await mine.context().close();
   }
 
   // by keyboard: the chooser takes arrows, and Tab reaches every box in order

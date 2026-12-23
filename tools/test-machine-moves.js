@@ -8,7 +8,7 @@ const base = { machine: '2018 Bobcat S650', from: 'Holland, MI', to: 'Toledo, OH
 
 // five practice cases: each carries the machine, both sites, the release, the lift at each end and the deadline, plus its own answers
 const PRACTICE = {
-  branch: ['Branch transfer', { units: 'Unit 4417\nUnit 4420', back: 'Yes' }, ['Unit numbers, and anything else going along: Unit 4417 Unit 4420', 'Is anything coming back: Yes'], 'Needed there by'],
+  branch: ['Branch transfer', { units: '4417 Genie S-65\r\n4418 light tower,\n\n 4420 ', back: 'Yes' }, ['Unit numbers, and anything else going along: 4417 Genie S-65; 4418 light tower; 4420', 'Is anything coming back: Yes'], 'Needed there by'],
   dealer: ['Dealer sale', { stock: 'S-118', trade: 'No', pays: 'The customer' }, ['Stock number: S-118', 'Is a trade-in coming back: No', 'Who pays for the haul: The customer'], 'Needed there by'],
   auction: ['Auction pickup', { lot: '207', paid: 'Not paid yet', hours: '8 to 3' }, ['Lot number: 207', 'Is it paid and released: Not paid yet', 'Pickup hours at the yard: 8 to 3', 'Please check: no truck until the yard releases it'], 'Last day to pick it up'],
   private: ['Private sale', { paid: 'Paid at pickup', room: 'No' }, ['Is it paid for: Paid at pickup', "Can a long trailer get in and out at the seller's: No"], 'Needed there by'],
@@ -38,6 +38,9 @@ ok(size('24', '8', '9 6', '28000').includes('Website fit check: step deck (not c
 ok(/fit check: .*RGN.*permit usually needed/.test(size('25', '10', '11', '34000')), 'wide: ' + size('25', '10', '11', '34000'));
 ok(!/fit check/.test(size('24', '8', '', '28000')), 'three sizes give no trailer');
 ok(/Please check: Width typed as 102: unit unclear/.test(size('24', '102', '9', '28000')) && !/fit check/.test(size('24', '102', '9', '28000')), 'a width of 102 is asked about, not used');
+
+ok(M.sized({ width_ft: '102' }, Q).tips[0] === 'Width typed as 102. If it is inches, type 8.5 (that is 8 ft 6 in).' && M.sized({ weight_lb: '42' }, Q).tips[0] === 'Weight typed as 42. Type the whole number of pounds, like 42000.' && /cannot|pounds/.test(M.sized({ weight_lb: '48,0' }, Q).tips[0]), 'the page says what to type: ' + M.sized({ width_ft: '102', weight_lb: '42' }, Q).tips);
+ok(!M.sized({ width_ft: '102 in', weight_lb: '42,000' }, Q).tips.length, 'and typing that settles it');
 
 // must-haves
 const bad = (x, t) => M.problems(Object.assign({}, base, x), t || TODAY).map(b => b[0]).join();

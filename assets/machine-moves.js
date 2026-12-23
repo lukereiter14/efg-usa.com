@@ -31,6 +31,8 @@
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function caseOf(k) { return own(CASES, k) ? CASES[k] : null; }
   function one(x, max) { return String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 160); }
+  // a list typed one unit to a line stays a list on the one line it gets in the mail
+  function list(x) { return String(x == null ? '' : x).split(/[\r\n\u2028\u2029]+/).map(function (l) { return one(l, 600).replace(/[\s,;]+$/, ''); }).filter(Boolean).join('; '); }
   function isDay(x) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''), d = m && new Date(Date.UTC(+m[1], m[2] - 1, +m[3]));
     return !!d && d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[3];
@@ -56,12 +58,15 @@
 
   // the load, when all four sizes can be read and none may be in the wrong unit
   function sized(d, Q) {
-    var out = { piece: null, notes: [] };
+    var out = { piece: null, notes: [], tips: [] };   // notes: for the mail. tips: what to type instead, for the page
     if (!Q) return out;
     var v = {};
     SIZES.forEach(function (s) {
       var t = one(d[s[0]], 24), f = t ? Q.fixFor(s[1], t) : null;
-      if (f && f.hold) out.notes.push(s[1].charAt(0).toUpperCase() + s[1].slice(1) + ' typed as ' + t + ': unit unclear');
+      if (f && f.hold) {
+        var typed = s[1].charAt(0).toUpperCase() + s[1].slice(1) + ' typed as ' + t;
+        out.notes.push(typed + ': unit unclear'); out.tips.push(typed + '. ' + f.how);
+      }
       else if (t) v[s[0]] = s[1] === 'weight' ? (Q.parseWeight(t) || {}).lb : (Q.parseSize(t) || {}).inches;
     });
     if (v.length_ft && v.width_ft && v.height_ft && v.weight_lb) out.piece = { l: v.length_ft, w: v.width_ft, h: v.height_ft, wt: v.weight_lb };
@@ -75,7 +80,7 @@
   // The block for the Message box. The six lines every request must carry are always there: an open one says so, so nobody has to notice that it is missing.
   function block(d, Q) {
     var c = caseOf(d.kind), L = ['--- Machine move ---'], a = d.answers || {}, multi = one(d.machine);
-    function line(label, x) { L.push(label + ': ' + (one(x, 600) || NONE)); }
+    function line(label, x, max) { L.push(label + ': ' + (one(x, max || 600) || NONE)); }
     L.push('Kind of move: ' + (c ? c.name + (d.linked ? ' (the buyer opened the seller\'s link)' : '') : NONE));
     line('Machine', multi);
     line('From', d.from); line('To', d.to);
@@ -85,7 +90,7 @@
     line(c && c.pickup ? 'Last day to pick it up' : 'Needed there by', d.by || (d.flexible ? 'no fixed date' : ''));
     if (d.by && d.flexible) L.push('The date can move');
     if (d.runs) line('Does it run', d.runs);
-    if (c) c.ask.forEach(function (q) { if (one(a[q[0]], 600)) line(q[1].replace(/\?$/, ''), a[q[0]]); });
+    if (c) c.ask.forEach(function (q) { var x = q[4] ? list(a[q[0]]) : one(a[q[0]], 600); if (x) line(q[1].replace(/\?$/, ''), x, 900); });
     var s = sized(d, Q), drives = d.pu === 'It drives on' || d.de === 'It drives off';
     if (drives && d.runs && d.runs !== RUNS[0] && d.runs !== 'Not sure') L.push('Please check: loading says it drives, but "' + d.runs.toLowerCase() + '"');
     if (d.kind === 'auction' && a.paid && a.paid !== 'Paid and released') L.push('Please check: no truck until the yard releases it');
@@ -124,7 +129,7 @@
     return 'Delivery for the ' + (one(d.machine) || 'machine') + ': open this link and add where it goes and when you need it. The machine and the pickup are filled in already.\n' + base + 'machine-moves.html?move=seller' + pack(d);
   }
 
-  var api = { CASES: CASES, RUNS: RUNS, PICKUP: PICKUP, DELIVERY: DELIVERY, problems: problems, block: block, method: method, pack: pack, unpack: unpack, note: note, caseOf: caseOf, isDay: isDay };
+  var api = { sized: sized, CASES: CASES, RUNS: RUNS, PICKUP: PICKUP, DELIVERY: DELIVERY, problems: problems, block: block, method: method, pack: pack, unpack: unpack, note: note, caseOf: caseOf, isDay: isDay };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- the pages ---------- */
@@ -144,17 +149,18 @@
     w.classList.toggle('bad', !!msg); e.textContent = msg || ''; e.hidden = !msg;
     if (msg) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
   }
+  // Always called as people type, never when a box is left: a line that appears then moves the button out from under the press that left the box
   function fits(d, out) {
-    var s = sized(d, Q), t = s.piece ? 'On paper: ' + onPaper(s.piece, Q) + '. We confirm the trailer before we quote.' : s.notes.length ? s.notes[0] + '. Sizes in feet, weight in pounds.' : '';
+    var s = sized(d, Q), t = s.piece ? 'On paper: ' + onPaper(s.piece, Q) + '. We confirm the trailer before we quote.' : s.tips[0] || '';
     if (out.textContent !== t) out.textContent = t;
   }
 
   /* the form */
   function moves(card) {
-    var f = $('form', card), done = $('.done', card), KEY = 'efg-machine-draft', MAXAGE = 30 * 864e5;
+    var f = $('form', card), done = $('.done', card), OWN = 'efg-machine-draft', LINKED = 'efg-machine-linked', KEY = OWN, MAXAGE = 30 * 864e5;
     var kinds = $$('input[name="mm-kind"]', card), extra = $('.mm-extra', f), by = $('#mm-by'), desc = f.elements.description, flex = f.elements.delivery_flexible;
-    var state = { ans: {}, linked: false }, timer = 0, typed = null, store = null;
-    try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
+    var state = { ans: {}, linked: false, link: '' }, timer = 0, typed = null, store = null;
+    try { store = root.localStorage; store.getItem(OWN); } catch (e) { store = null; }
     $$('[data-js]', card).forEach(function (e) { e.hidden = false; });
     options($('#mm-pu'), PICKUP); options($('#mm-de'), DELIVERY); options($('#mm-runs'), RUNS);
     f.noValidate = true;
@@ -177,7 +183,7 @@
       extra.textContent = '';
       var mine = state.ans[kind()] || {};                          // kept per kind: "paid" at an auction is not "paid" to a neighbor
       if (c) c.ask.forEach(function (q) {
-        var id = 'mm-x-' + q[0], box = q[2] ? el('select', { id: id }, [el('option', { value: '', text: 'Choose one' })]) : el(q[4] ? 'textarea' : 'input', q[4] ? { id: id, rows: '2', maxlength: '600' } : { id: id, type: 'text', autocomplete: 'off', maxlength: '160' });
+        var id = 'mm-x-' + q[0], box = q[2] ? el('select', { id: id }, [el('option', { value: '', text: 'Choose one' })]) : el(q[4] ? 'textarea' : 'input', q[4] ? { id: id, rows: '3', maxlength: '600' } : { id: id, type: 'text', autocomplete: 'off', maxlength: '160' });
         if (q[2]) options(box, q[2]); else box.placeholder = q[3];
         box.value = mine[q[0]] || '';
         if (q[2] && box.selectedIndex < 0) box.value = '';
@@ -197,7 +203,7 @@
     function boxes() { return $$('input[id],select[id],textarea[id]', f).filter(function (e) { return e.type !== 'hidden' && !e.closest('.hp') && !e.hasAttribute('data-k'); }); }
     function save() {
       if (!store) return;
-      var d = { t: Date.now(), f: {}, kind: kind(), ans: state.ans, linked: state.linked }, any = false;
+      var d = { t: Date.now(), f: {}, kind: kind(), ans: state.ans, linked: state.linked, link: state.link }, any = false;
       boxes().forEach(function (e) { var x = e.type === 'checkbox' ? e.checked : e.value; if (x) { d.f[e.id] = x; any = true; } });
       Object.keys(state.ans).forEach(function (k) { Object.keys(state.ans[k]).forEach(function (n) { if (state.ans[k][n]) any = true; }); });
       try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
@@ -208,13 +214,13 @@
       if (!d || !d.f || !(Date.now() - d.t < MAXAGE)) { forget(); return; }
       boxes().forEach(function (e) { if (own(d.f, e.id)) { if (e.type === 'checkbox') e.checked = true; else e.value = d.f[e.id]; } });
       $$('select', f).forEach(function (s) { if (s.selectedIndex < 0) s.value = ''; });
-      state.ans = d.ans && typeof d.ans === 'object' ? d.ans : {}; state.linked = !!d.linked;
+      state.ans = d.ans && typeof d.ans === 'object' ? d.ans : {}; state.linked = !!d.linked; state.link = String(d.link || '');
       pick(d.kind);
       if (SIZES.some(function (s) { return f.elements[s[0]].value; }) || desc.value || f.elements.company.value) $('details.fx', f).open = true;
     }
     function pick(k) { kinds.forEach(function (r) { r.checked = r.value === k; }); }
     function clear() {
-      f.reset(); forget(); state.ans = {}; state.linked = false; $('.mm-from', card).hidden = true;
+      f.reset(); forget(); state.ans = {}; state.linked = false; state.link = ''; $('.mm-from', card).hidden = true;
       $$('.bad', f).forEach(function (e) { e.classList.remove('bad'); });
       $$('.err', f).forEach(function (e) { e.hidden = true; });
       $$('[aria-invalid]', f).forEach(function (e) { e.removeAttribute('aria-invalid'); });
@@ -226,6 +232,7 @@
       var k = e.target.getAttribute('data-k'); if (k) (state.ans[kind()] = state.ans[kind()] || {})[k] = e.target.value;
       if (e.target.getAttribute('aria-invalid') && e.target.closest('[data-f]') && $('.err', e.target.closest('[data-f]'))) mark(e.target, '');
       if (e.target === flex) mark(by, '');
+      hints();
       clearTimeout(timer); timer = setTimeout(save, 400);
     });
     f.addEventListener('change', function () { hints(); save(); });
@@ -254,14 +261,26 @@
     doc.addEventListener('submit', function (e) { if (e.target === f && typed !== null) { desc.value = typed; typed = null; } });
     new MutationObserver(function () { if (!done.hidden) forget(); }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
 
-    /* start: the saved copy, then the kind in the address, then a seller's link, which is newer than both */
+    // a second link opened in this tab changes only the part after #, which does not load the page again by itself
+    root.addEventListener('hashchange', function () { if (/^#sale:/.test(root.location.hash)) root.location.reload(); });
+
+    /* start: the saved copy, then the kind in the address, then a seller's link, which is newer than both.
+       A request that came by link is saved apart from the visitor's own, so opening a link never wipes what he had started.
+       The page's place in the history remembers which one it is; a plain visit gets his own, or the linked one if that is all there is. */
+    var q = new URLSearchParams(root.location.search).get('move'), link = unpack(root.efgSale || root.location.hash), was = null, saved = false;
+    try { was = root.history.state; saved = !!store && !store.getItem(OWN) && !!store.getItem(LINKED); } catch (e) {}
+    if (link || was && was.efgLinked || saved && (!q || q === 'seller')) KEY = LINKED;
     restore();
-    var q = new URLSearchParams(root.location.search).get('move'), link = unpack(root.efgSale || root.location.hash);
     if (caseOf(q)) pick(q);
     if (link) {
-      // another machine: the buyer's own half starts empty. The same link opened twice keeps what the buyer had typed
-      if (!(state.linked && one(f.elements.commodity.value) === (link.machine || ''))) { f.reset(); state.ans = {}; }
-      state.linked = true; pick('seller');
+      // another link: the buyer's own half starts empty, but for who he is. The same link opened twice keeps all he had typed
+      if (state.link !== pack(link)) {
+        var me = ['name', 'phone', 'email', 'company'].map(function (n) { return [n, state.linked ? f.elements[n].value : '']; });
+        f.reset(); state.ans = {};
+        me.forEach(function (x) { f.elements[x[0]].value = x[1]; });
+      }
+      state.linked = true; state.link = pack(link); pick('seller');
+      try { root.history.replaceState({ efgLinked: 1 }, ''); } catch (e) {}
       var to = { machine: f.elements.commodity, from: f.elements.pickup_city, runs: $('#mm-runs'), pu: $('#mm-pu'), ready: f.elements.pickup_date };
       Object.keys(link).forEach(function (k) { (to[k] || f.elements[k]).value = link[k]; });
       if (SIZES.some(function (s) { return link[s[0]]; })) $('details.fx', f).open = true;
@@ -282,8 +301,8 @@
     f.addEventListener('input', function (e) {
       if (e.target.getAttribute('aria-invalid')) mark(e.target, '');
       out.hidden = true; $('.copied', out).textContent = '';                 // an old link never stands beside new words
+      fits(read(), $('.mm-fit', f));
     });
-    f.addEventListener('change', function () { fits(read(), $('.mm-fit', f)); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var d = read(), first = null;
