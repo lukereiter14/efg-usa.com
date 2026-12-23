@@ -11,6 +11,7 @@
   var T = q.TRAILERS, KEYS = ['flatbed', 'step_deck', 'rgn', 'conestoga'];
   var WIDE = 102, LEGAL = 162, LITTLE = 12;                                   // 8 ft 6 in, 13 ft 6 in, and what counts as "over by a little"
   var ROAD = { flatbed: 60, step_deck: 40, rgn: 22, conestoga: 60 };          // typical deck height, for the drawing only. The same as live-deck.js
+  var COMMON = 576, NEEDS53 = 'It needs a 53 ft flatbed. Many are 48 ft.';     // evaluate counts a flatbed at 53 ft. The common one is 48 ft, as on project-freight.js
   var MAXROWS = 10, MAXPIECES = 60, MAXLINK = 6000, VERSION = '1';
   var DIMS = [['l', 'Length', 'length'], ['w', 'Width', 'width'], ['h', 'Height', 'height'], ['wt', 'Weight, lb', 'weight']];
 
@@ -124,13 +125,16 @@
     if (o.len === 'judge' && d.past > 0) n.push(o.key === 'rgn' ? 'It needs a well of ' + q.say(d.total) + ' or longer.' : o.key === 'step_deck' ? 'It needs a longer step deck, 53 ft or so.' : 'It needs a longer deck, ' + q.say(d.total) + ' at least.');
     if (o.wt === 'judge') n.push('Weight is ' + lb(o.lb - t.wt[0]) + ' past the planning figure, so it takes a light truck and trailer.');
     if (!n.length) n.push('Inside the planning figures.');
+    if (o.key === 'flatbed' && d.total > COMMON) n.push(NEEDS53);
     return n.join(' ');
   }
   // rows: the finished lines. Everything the page shows comes from here.
   function plan(rows) {
     var ps = each(rows), r = q.evaluate(ps), all = KEYS.map(function (k) { return check(k, ps); });
     var pick = r.trailer || (r.over.height || r.over.weight ? 'rgn' : 'flatbed');
-    return { rows: rows, ps: ps, r: r, all: all, pick: pick, settle: settle(rows, ps, r) };
+    // the deck a flatbed has to have: for the whole load, or for the longest piece when it goes on more than one truck
+    var deck = r.trailer === 'flatbed' && !r.stretch ? (r.trucks ? r.longest : all[0].d.total) : 0, long = deck > COMMON && deck <= T.flatbed.len[1];
+    return { rows: rows, ps: ps, r: r, all: all, pick: pick, long: long, settle: settle(rows, ps, r, long) };
   }
   function headline(p) {
     var r = p.r, one = !r.trucks;
@@ -139,18 +143,20 @@
       name: one ? r.name : 'More than one truck',
       line: !one ? cap(r.split.replace(/^This looks like more than one truck: /, '')) + (r.trailer ? ' The biggest trailer these pieces call for is ' + (r.stretch ? 'a stretch flatbed' : a(r.trailer)) + '.' : '')
         : !r.trailer ? 'These sizes are past the planning figures below, so the trailer is worked out from the piece.'
-          : (r.stretch ? 'Longer than a fixed deck.' : r.fit === 'no' ? 'Past its planning figures. See what to settle.' : r.fit === 'judge' ? 'Close. See what to settle.' : 'It takes these pieces on paper.')
+          : (r.stretch ? 'Longer than a fixed deck.' : r.fit === 'no' ? 'Past its planning figures. See what to settle.' : r.fit === 'judge' ? 'Close. See what to settle.' : 'It takes these pieces on paper' + (p.long ? ', on a 53 ft deck.' : '.'))
             + (r.conestoga === 'yes' ? ' A conestoga also fits on paper, if it has to stay dry.' : '')
     };
   }
 
   /* ---------- 3. what to settle ---------- */
-  function settle(rows, ps, r) {
+  // the reason for a second truck stands in the headline, on the page and on paper, so it is not said again here
+  function settle(rows, ps, r, long53) {
     var out = [], wt = sum(ps, 'wt'), long = T.flatbed.len[1], OFF = 'Does something come off, such as a mast, rail, bucket or skid?';
     function who(list) { return (list.length > 1 ? 'pieces ' : 'piece ') + said(list.map(function (p) { return p.i; })); }
     function by(list, k, max) { return said(list.map(function (p) { return 'piece ' + p.i + ' by ' + q.say(p[k] - max); })); }
     function near(k, max) { return rows.filter(function (p) { return p[k] > max && p[k] - max <= LITTLE; }); }
-    if (r.trucks) out.push({ t: r.split + (wt > T.flatbed.wt[1] && wt - T.flatbed.wt[1] <= 2000 ? ' It is only ' + lb(wt - T.flatbed.wt[1]) + ' past ' + lb(T.flatbed.wt[1]) + '. Is the weight from a scale or an estimate?' : '') });
+    if (r.trucks && wt > T.flatbed.wt[1] && wt - T.flatbed.wt[1] <= 2000) out.push({ t: 'The weight is only ' + lb(wt - T.flatbed.wt[1]) + ' past ' + lb(T.flatbed.wt[1]) + '. Is it from a scale or an estimate?' });
+    if (long53) out.push({ t: r.trucks ? 'The longest piece needs a 53 ft flatbed. Many are 48 ft.' : NEEDS53 });
     ['flatbed', 'step_deck', 'rgn'].forEach(function (k) {
       var n = near('h', T[k].h[1]);
       if (n.length) out.push({ t: 'A little too tall for ' + a(k) + ': ' + by(n, 'h', T[k].h[1]) + '. ' + OFF + (n.length > 1 ? ' Take that much off and their height is close. At ' : ' Take ' + q.say(n[0].h - T[k].h[1]) + ' off and its height is close. At ') + q.say(T[k].h[0]) + ' or less it can be planned on.' });
@@ -166,7 +172,7 @@
       out.push({ t: 'Likely over 80,000 lb gross with the truck and trailer. Permits for weight are usually only given when the load cannot be split into smaller pieces.' + (rows.length === 1 && wt - T.flatbed.wt[1] <= 2000 ? ' Is the weight from a scale or an estimate?' : '') });
     }
     r.calls.forEach(function (c) { out.push({ t: c }); });
-    if (!out.length) out.push({ t: 'Nothing stands out on paper. Check the sizes and the weight as it ships, with skids, crates and dunnage counted.' });
+    if (!out.length && !r.trucks) out.push({ t: 'Nothing stands out on paper. Check the sizes and the weight as it ships, with skids, crates and dunnage counted.' });
     out.push({ t: 'Height limits are set by each state, 13 ft 6 in in many of them. The lowest one on the route counts.', link: wide.length ? '' : 'Limits by state' });
     return out;
   }
@@ -196,20 +202,21 @@
     stand(low, main);
     return { key: key, L: L, decks: decks, items: items, left: left, end: Math.max(L, items.length ? Math.max.apply(null, items.map(function (i) { return i.x + i.l; })) : 0), top: Math.max.apply(null, items.map(function (i) { return i.y + i.h; })) };
   }
-  function counted(list) {   // [1, 1, 2] as "piece 1 (2 of them) and piece 2"
-    var n = {}, order = [];
+  function counted(list, o) {   // [1, 1, 2] as "piece 1 (2 of 3) and piece 2": how many of the line are in this place, of how many in all
+    var n = {}, all = {}, order = [];
+    o.rows.forEach(function (row) { row.set.forEach(function (p) { all[p.i] = (all[p.i] || 0) + 1; }); });
     list.forEach(function (p) { if (!n[p.i]) { n[p.i] = 0; order.push(p); } n[p.i]++; });
-    return said(order.map(function (p) { return 'piece ' + p.i + (p.name ? ', ' + p.name : '') + (n[p.i] > 1 ? ' (' + n[p.i] + ' of them)' : ''); }));
+    return said(order.map(function (p) { return 'piece ' + p.i + (p.name ? ', ' + p.name : '') + (all[p.i] > 1 ? ' (' + n[p.i] + ' of ' + all[p.i] + ')' : ''); }));
   }
   function describe(o, v) {
     var t = cap(a(o.key)) + ' from the side, drawn to scale. ';
     v.decks.forEach(function (k) {
       var on = v.items.filter(function (i) { return i.deck === k.name; }), set = [].concat.apply([], on.map(function (i) { return i.set; }));
-      t += cap(k.name) + ', ' + q.say(k.l) + ': ' + (set.length ? counted(set) : 'nothing') + '. ';
+      t += cap(k.name) + ', ' + q.say(k.l) + ': ' + (set.length ? counted(set, o) : 'nothing') + '. ';
     });
     t += 'Tallest point about ' + q.say(v.top) + ' above the road, on a deck of typical height. ';
     if (o.side) t += 'Some pieces ride side by side, so one can hide another. ';
-    if (v.left.length) t += 'No room for ' + counted(v.left) + '. ';
+    if (v.left.length) t += 'No room for ' + counted(v.left, o) + '. ';
     return t + 'Where each piece sits along the deck is not worked out here.';
   }
 
@@ -396,7 +403,7 @@
     return el('div', { 'class': 'lp-listw' }, [t, el('p', { 'class': 'lp-sum', text: q.commas(p.ps.length) + (p.ps.length === 1 ? ' piece, ' : ' pieces, ') + lb(p.r.weight) + ' in all. Pieces are laid on the deck, not stacked.' })]);
   }
   function settled(p, paper) {
-    return el('ul', { 'class': 'lp-set' }, p.settle.slice(paper && p.r.trucks ? 1 : 0).map(function (x) { return el('li', {}, [x.t, !paper && x.link ? ' ' : null, !paper && x.link ? el('a', { href: 'size-weight-limits-by-state.html', text: x.link }) : null]); }));
+    return el('ul', { 'class': 'lp-set' }, p.settle.map(function (x) { return el('li', {}, [x.t, !paper && x.link ? ' ' : null, !paper && x.link ? el('a', { href: 'size-weight-limits-by-state.html', text: x.link }) : null]); }));
   }
   function shown() { var k = show || now.pick; return now.all.filter(function (o) { return o.key === k; })[0]; }
   function title(m) { return m.name || 'Load plan'; }
@@ -417,7 +424,7 @@
     [el('div', { 'class': 'lp-ph' }, [el('div', {}, [el('p', { 'class': 'lp-pt', text: title(m) }), el('p', { text: sub })]), el('p', { 'class': 'lp-po', text: 'efg-usa.com' })]),
       el('p', { 'class': 'lp-pn' }, [el('b', { text: h.lead + ': ' + h.name + '. ' }), h.line]),
       el('h2', { text: 'Pieces' }), pieces(now),
-      el('h2', { text: 'Drawing: ' + o.name }), draw(o, v, 720, say), el('p', { 'class': 'lp-pf', text: PIC + (v.left.length ? ' No room for ' + counted(v.left.map(function (p) { return { i: p.i }; })) + '.' : '') }),
+      el('h2', { text: 'Drawing: ' + o.name }), draw(o, v, 720, say), el('p', { 'class': 'lp-pf', text: PIC + (v.left.length ? ' No room for ' + counted(v.left.map(function (p) { return { i: p.i }; }), o) + '.' : '') }),
       el('h2', { text: 'Trailers side by side' }), table(now),
       el('h2', { text: 'What to settle' }), settled(now, true),
       el('p', { 'class': 'lp-pe', text: NOTE + ' Made ' + day(made) + ' at efg-usa.com.' })].forEach(function (x) { sheet.appendChild(x); });

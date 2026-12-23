@@ -89,7 +89,18 @@ ok(!/little/.test(S(one(240, 140, 90, 20000))) && /Wider/.test(S(one(240, 140, 9
 ok(/Nothing stands out/.test(S(one(240, 96, 90, 20000))) && /set by each state/.test(S(one(240, 96, 90, 20000))), 'nothing to settle');
 ok(/scale or an estimate/.test(S(one(400, 96, 90, 49000))) && /80,000 lb gross/.test(S(one(400, 96, 90, 49000))), 'weight');
 { const x = one(240, 96, 72, 49000); ok(p.headline(x).name === 'RGN' && x.all.every(o => o.fit === 'no') && /If none is close, a very heavy or very tall piece is named an RGN/.test(fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8')), 'a heavy piece is named an RGN, and the page says why'); }
-ok(/more than one truck/.test(S(p.plan([row(1, 'a', 3, 400, 96, 90, 20000)]))), 'more than one truck');
+{ const x = p.plan([row(1, 'a', 3, 400, 96, 90, 20000)]), h = p.headline(x); ok(h.name === 'More than one truck' && h.line.length > 20 && !/more than one truck|one deck|Nothing stands out/i.test(S(x)), 'the second truck is said once, in the headline: ' + S(x)); }
+{ const x = p.plan([row(1, 'a', 2, 240, 96, 90, 24300)]); ok(x.r.trucks && x.settle[0].t === 'The weight is only 600 lb past 48,000 lb. Is it from a scale or an estimate?', 'and the weight question stays: ' + S(x)); }
+{ // a flatbed is counted at 53 ft, so the page has to say when 48 ft will not do
+  const L = 'It needs a 53 ft flatbed. Many are 48 ft.', two = p.plan([row(1, '', 2, 300, 96, 60, 15000)]), h = p.headline(two);
+  ok(two.r.trailer === 'flatbed' && two.all[0].fit === 'yes' && two.all[0].why === 'Inside the planning figures. ' + L && two.settle[0].t === L && !/Nothing stands out/.test(S(two)) && h.line.startsWith('It takes these pieces on paper, on a 53 ft deck.'), 'two 25 ft pieces: ' + two.all[0].why + ' ' + S(two) + ' ' + h.line);
+  const at = t => { const x = one(t, 96, 60, 15000); return x.all[0].why.includes(L) + ' ' + S(x).includes(L); }; ok(at(576) === 'false false' && at(576.25) === 'true true' && at(636) === 'true true' && at(636.25) === 'false false', 'from 48 ft to 53 ft and no further');
+  ok(!S(p.plan([row(1, '', 2, 300, 96, 112, 15000)])).includes(L), 'not said when the trailer is another one');
+  ok(/The longest piece needs a 53 ft flatbed/.test(S(p.plan([row(1, '', 2, 600, 96, 60, 15000)]))), 'two trucks, each with a long piece');
+  ok(/sec: \[\{ len: 576,/.test(fs.readFileSync(path.join(__dirname, '../assets/project-freight.js'), 'utf8')), 'the common flatbed is the one on the project page'); }
+{ // part of a line on the deck, part of it not
+  const x = p.plan([row(1, 'A', 2, 576, 96, 48, 20000), row(2, 'B', 1, 40, 96, 48, 900)]), d = p.describe(x.all[0], p.layout(x.all[0])); ok(/Deck, 53 ft: piece 1, A \(1 of 2\) and piece 2, B\. /.test(d) && /No room for piece 1, A \(1 of 2\)\. /.test(d), 'one on and one off: ' + d);
+  const y = p.plan([row(1, 'A', 2, 120, 96, 48, 2000)]), e = p.describe(y.all[0], p.layout(y.all[0])); ok(/piece 1, A \(2 of 2\)\. /.test(e), 'both on: ' + e); }
 { const x = p.plan([row(1, '', 1, 700, 96, 60, 20000)]); ok(p.headline(x).name === 'Stretch flatbed' && /Longer than a 53 ft deck: piece 1 by 5 ft 4 in/.test(S(x)), 'stretch: ' + S(x)); }
 { const x = p.plan([row(1, '', 1, 700, 96, 150, 90000)]); ok(p.headline(x).name === 'No standard trailer on paper', 'no trailer'); }
 { // every sentence the page can say

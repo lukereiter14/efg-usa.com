@@ -150,6 +150,14 @@ ok(html.includes('<title>Open Deck Load Plan: Compare Trailers and Share It | EF
     ok(await page.innerText('#lp-pick') === 'Step deck', 'typed with the keyboard'); await page.focus('input[name=lp-show]:checked'); await page.keyboard.press('ArrowRight'); ok(/RGN/.test(await page.innerText('#lp-dname')), 'arrow keys change the trailer');
     ok(await page.$$eval('#lp input', a => a.every(i => i.labels && i.labels.length || i.getAttribute('aria-label'))), 'every box has a label'); await ctx.close();
   }
+  { // the 53 ft note reaches the paper, a second truck is said once, and every figure has its label on a phone
+    const ctx = await profile(390), page = await go(ctx), paper = () => page.evaluate(() => document.querySelector('.lp-sheet').textContent), N = 'It needs a 53 ft flatbed. Many are 48 ft.';
+    await type(page, 0, { name: 'Beam', n: '2', l: '25', w: '8', h: '5', wt: '15,000' }); ok((await page.innerText('#lp-settle')).includes(N) && (await paper()).split(N).length === 3, 'the 53 ft note, on the page and twice on the paper'); await shot(page, 'long-390');
+    await type(page, 0, { l: '48' }); ok(/No room for piece 1, Beam \(1 of 2\)/.test(await page.innerText('#lp-say')) && /No room for piece 1 \(1 of 2\)/.test(await paper()), 'part of a line');
+    ok(/It does not go on one deck/.test(await page.innerText('#lp-line')) && !/one deck/.test(await page.innerText('#lp-settle')), 'the second truck is said once');
+    await page.click('#how summary'); ok(await page.$$eval('.lp-fig tbody td[data-k]', a => a.length === 24 && a.every(e => getComputedStyle(e, '::before').content === JSON.stringify(e.dataset.k))), 'a label on every figure'); if (SHOTS) await page.locator('#how').screenshot({ path: path.join(SHOTS, 'how-390.png') });
+    await ctx.close();
+  }
   for (const w of [360, 390, 768, 1024, 1366, 1920, 2560, 3440]) { // every width
     const ctx = await profile(w), page = await go(ctx); await full(page, w === 390 || w === 1366 ? 3 : w === 1920 ? 1 : 6); await page.click('#how summary');
     const r = await page.evaluate(() => { const W = document.documentElement.clientWidth, z = document.documentElement.currentCSSZoom || 1, bad = [...document.querySelectorAll('#lp *, #how *')].filter(e => { if (e.closest('thead')) return false; const b = e.getBoundingClientRect(); return b.width > 1 && (b.right > W * z + 1.5 && b.right > innerWidth + 1.5 || b.left < -1.5); }).slice(0, 3).map(e => e.className && e.className.baseVal || e.className || e.tagName);

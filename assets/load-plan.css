@@ -134,6 +134,7 @@
 .lp-tab td:nth-child(2)::before{content:none!important}
 .lp-tab td:nth-child(n+3){display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:8px;margin-top:6px}
 .lp-tab td:nth-child(n+3)::before,.lp-list td::before{content:attr(data-k);font:700 14px/1.6 var(--disp)!important;letter-spacing:0!important;text-transform:none!important;color:var(--steel)}
+.itb.mv.lp-fig td:nth-child(2)::before{content:attr(data-k)}
 .lp-list,.lp-list tbody,.lp-list tr,.lp-list tbody th,.lp-list td{display:block;width:auto!important}
 .lp-list tr{padding:12px 0;border-top:1px solid var(--line)}
 .lp-list :is(th,td){padding:0;border:0}
