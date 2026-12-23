@@ -373,7 +373,7 @@
         var pre = all.length > 1 ? 'Piece ' + (i + 1) + ': ' : '';
         $$('input', row).forEach(function (inp) {
           var q = doubt(inp);
-          if (q && q.hold && !held) held = all.length > 1 ? 'Check piece ' + (i + 1) + ' first: ' + q.q.charAt(0).toLowerCase() + q.q.slice(1) : 'Answer that first and the trailer shows here.';
+          if (q && q.hold && !held) held = all.length > 1 ? 'Answer the question under piece ' + (i + 1) + ' first.' : 'Answer that first and the trailer shows here.';
         });
         if (r.bad.length) waiting.push(pre + 'check the ' + list(r.bad) + '.');
         else if (r.missing.length) waiting.push(pre + 'add the ' + list(r.missing) + '.');
@@ -841,7 +841,7 @@
     /* start: saved copy first, then numbers carried from "Will it fit?" */
     var had = restore();
     if (!tbody.children.length) addRow();
-    var load = null, inHash = /^#load=([0-9.,;]+)$/.exec(root.location.hash);
+    var load = null, inHash = /^#load=([0-9.,;]+)$/.exec(root.efgLoad || root.location.hash);
     try { load = root.sessionStorage.getItem(LKEY); root.sessionStorage.removeItem(LKEY); } catch (e) {}
     if (inHash) { load = inHash[1]; root.history.replaceState(null, '', root.location.pathname + root.location.search + '#message'); card.scrollIntoView(); }
     var carried = false;
