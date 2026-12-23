@@ -89,6 +89,31 @@ ok(html.includes('<title>Open Deck Load Plan: Compare Trailers and Share It | EF
     await next.click('#lp-over'); ok(await next.isHidden('#lp-result') && await next.evaluate(() => localStorage.getItem('efg-load-plan')) === null && await next.evaluate(() => document.activeElement.dataset.k) === 'name', 'start over clears it');
     await ctx.close();
   }
+  { // the example never takes the place of something typed, and is not kept until it is changed
+    const ctx = await profile(390), page = await go(ctx), kept = () => page.evaluate(() => localStorage.getItem('efg-load-plan')), own = { name: 'MY PRESS', n: '3', l: '20', w: '8', h: '7', wt: '9,000' };
+    ok(await page.isVisible('#lp-try'), 'an example on an empty form');
+    const y = () => page.evaluate(() => document.querySelector('.lp-row').getBoundingClientRect().top), y0 = await y(); await page.locator('.lp-row [data-k=name]').fill('M'); ok(await page.isHidden('#lp-try'), 'gone with the first letter'); ok(await y() === y0, 'and the boxes stay where they are: ' + y0 + ' ' + await y());
+    await type(page, 0, own); ok(/MY PRESS/.test(await kept()), 'their plan is kept');
+    await page.goto(base + PAGE + '?a#plan=1.x'); const mine = await kept(); ok(await page.isVisible('#lp-try'), 'a bad link leaves an empty form'); await page.click('#lp-try');
+    ok(/Pump on a skid/.test(await page.innerText('#lp-pieces')) && await page.evaluate(() => document.activeElement.id) === 'lp-title', 'the example shows and has the focus');
+    await page.locator('#lp-showing label').nth(2).click(); await page.waitForTimeout(600); ok(await kept() === mine, 'the example is not kept over their plan');
+    await page.click('#lp-note button'); ok(await page.inputValue('.lp-row [data-k=name]') === 'MY PRESS', 'and theirs opens again');
+    await page.click('#lp-over'); ok(await page.isVisible('#lp-try'), 'back after start over'); await page.click('#lp-try'); await page.reload(); ok(await page.isHidden('#lp-result') && await kept() === null, 'an example left alone is not kept');
+    await page.click('#lp-try'); await type(page, 0, { wt: '30,000' }); ok(/30,000/.test(await kept()), 'changed, it is'); await ctx.close();
+  }
+  { // copy, print and quote take what stands in the boxes, with no wait
+    const ctx = await profile(1366), page = await go(ctx); await type(page, 0, TYPED); const L = require('../assets/load-plan.js');
+    const now = (id, v) => page.evaluate(([id, v]) => { const i = document.querySelector('.lp-row [data-k=wt]'); window.printed = ''; window.print = () => { window.printed += document.querySelector('.lp-sheet').textContent; }; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); const b = document.getElementById(id); let went = ''; b.addEventListener('click', e => { went = e.defaultPrevented ? 'stopped' : b.getAttribute('href'); e.preventDefault(); }, { once: true }); b.click(); return { went, printed: window.printed }; }, [id, v]);
+    await now('lp-copy', '31,000'); await page.waitForTimeout(100); const got = L.unpack('#' + (await page.evaluate(() => navigator.clipboard.readText())).split('#')[1]); ok(got && got.rows[0].wt === 31000, 'copied at once: ' + JSON.stringify(got));
+    ok(/32,000 lb/.test((await now('lp-print', '32,000')).printed), 'printed at once'); ok(/,33000$/.test((await now('lp-go', '33,000')).went), 'quoted at once');
+    await page.evaluate(() => navigator.clipboard.writeText('before')); await now('lp-copy', ''); await page.waitForTimeout(100); ok(await page.evaluate(() => navigator.clipboard.readText()) === 'before', 'no copy of an unfinished plan');
+    await now('lp-print', '9,000'); ok((await now('lp-print', '')).printed === '', 'no print of one'); await now('lp-print', '9,000'); ok((await now('lp-go', '')).went === 'stopped', 'no quote from one'); await ctx.close();
+  }
+  { // the amounts can be worked back from the page, and from the paper
+    const ctx = await profile(1366), page = await go(ctx); await type(page, 0, TYPED);
+    ok(/Flatbed: 8 ft 8 in tall\. Conestoga: 8 ft 2 in tall\./.test(await page.innerText('#lp-table')), 'said under the table'); ok(/Flatbed: 8 ft 8 in tall/.test(await page.evaluate(() => document.querySelector('.lp-sheet').textContent)), 'and on the paper');
+    await page.click('#how summary'); ok(/Flatbed 53 ft 8 ft 8 in 48,000 lb Step deck 43 ft lower, 53 ft in all 10 ft 8 in 48,000 lb RGN 50 ft well 12 ft 44,000 lb Conestoga 52 ft 8 ft 2 in 44,000 lb/.test((await page.innerText('#lp-most')).replace(/\s+/g, ' ')), 'the second figures: ' + await page.innerText('#lp-most')); await ctx.close();
+  }
   { // slips, the ten line limit, and no clipboard
     const ctx = await profile(1366), page = await go(ctx); await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
     await type(page, 0, { l: '144', w: '8', h: '8', wt: '9,000' }); ok(/Is the length of 144 in inches/.test(await page.innerText('.lp-row')) && await page.isHidden('#lp-result'), 'asks about 144');

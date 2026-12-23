@@ -74,7 +74,8 @@
   function check(key, ps) {
     var t = T[key], h = top(ps, 'h'), wt = sum(ps, 'wt'), w = top(ps, 'w'), list = ps.map(function (p) { return { w: p.w, l: p.l, h: p.h, set: [p] }; });
     var d = deckFor(key, list), len = d.g, side = false, o = { key: key, name: t.name };
-    if (key !== 'conestoga' && len !== 'yes' && ps.length > 1) {
+    // evaluate only adds a conestoga up end to end. Here it gets the same try as the open decks, or the reason would not be true of the freight.
+    if (len !== 'yes' && ps.length > 1) {
       var rows = sideBySide(ps), e = deckFor(key, rows);
       if (e.total < d.total && e.g !== 'no') { len = 'judge'; side = true; list = rows; d = e; }
       else if (e.total < d.total && e.over < d.over) { list = rows; d = e; o.tried = true; }
@@ -91,6 +92,23 @@
       wt: q.commas(wt) + ' of ' + lb(t.wt[0]).replace(' ', '\u00a0')
     };
     return o;
+  }
+  // the most each trailer takes, and only when it has been measured. Every "too tall" is counted from here.
+  function most(key) {
+    var t = T[key];
+    return { h: q.say(t.h[1]), len: key === 'step_deck' ? q.say(t.len[1]) + ' lower, ' + q.say(t.all[1]) + ' in all' : q.say(t.len[1]) + (key === 'rgn' ? ' well' : ''), wt: lb(t.wt[1]) };
+  }
+  // one line under the table, so the amounts can be worked back from the page alone
+  function basis(all) {
+    var out = [];
+    all.forEach(function (o) {
+      var m = most(o.key), n = [];
+      if (o.h === 'no') n.push(m.h + ' tall');
+      if (o.len === 'no') n.push('a deck of ' + m.len);
+      if (o.wt === 'no') n.push(m.wt);
+      if (n.length) out.push(o.name + ': ' + said(n) + '.');
+    });
+    return out.length ? 'The amounts over are counted from the most a measured trailer takes, not from the planning figure in the table. ' + out.join(' ') : '';
   }
   function why(o, t) {
     var n = [], d = o.d;
@@ -132,10 +150,10 @@
     function who(list) { return (list.length > 1 ? 'pieces ' : 'piece ') + said(list.map(function (p) { return p.i; })); }
     function by(list, k, max) { return said(list.map(function (p) { return 'piece ' + p.i + ' by ' + q.say(p[k] - max); })); }
     function near(k, max) { return rows.filter(function (p) { return p[k] > max && p[k] - max <= LITTLE; }); }
-    if (r.trucks) out.push({ t: r.split + (wt > T.flatbed.wt[1] && wt - T.flatbed.wt[1] <= 2000 ? ' It is only ' + lb(wt - T.flatbed.wt[1]) + ' past. Is the weight from a scale or an estimate?' : '') });
+    if (r.trucks) out.push({ t: r.split + (wt > T.flatbed.wt[1] && wt - T.flatbed.wt[1] <= 2000 ? ' It is only ' + lb(wt - T.flatbed.wt[1]) + ' past ' + lb(T.flatbed.wt[1]) + '. Is the weight from a scale or an estimate?' : '') });
     ['flatbed', 'step_deck', 'rgn'].forEach(function (k) {
       var n = near('h', T[k].h[1]);
-      if (n.length) out.push({ t: 'A little too tall for ' + a(k) + ': ' + by(n, 'h', T[k].h[1]) + '. ' + OFF + ' At ' + q.say(T[k].h[0]) + ' or less it can be planned on one.' });
+      if (n.length) out.push({ t: 'A little too tall for ' + a(k) + ': ' + by(n, 'h', T[k].h[1]) + '. ' + OFF + (n.length > 1 ? ' Take that much off and their height is close. At ' : ' Take ' + q.say(n[0].h - T[k].h[1]) + ' off and its height is close. At ') + q.say(T[k].h[0]) + ' or less it can be planned on.' });
     });
     var wide = rows.filter(function (p) { return p.w > WIDE; }), nw = near('w', WIDE);
     if (nw.length) out.push({ t: 'A little over 8 ft 6 in wide: ' + by(nw, 'w', WIDE) + '. ' + OFF });
@@ -229,7 +247,7 @@
   // the quote page reads length,width,height,weight; one group for each piece, the first 10
   function forQuote(ps) { return 'send-a-load.html#load=' + ps.slice(0, 10).map(function (p) { return [p.l, p.w, p.h, p.wt].join(','); }).join(';'); }
 
-  var api = { KEYS: KEYS, ROAD: ROAD, MAXPIECES: MAXPIECES, readRow: readRow, each: each, check: check, plan: plan, headline: headline, layout: layout, describe: describe, pack: pack, unpack: unpack, tally: tally, b64: b64, day: day, forQuote: forQuote, mark: mark, tidy: tidy };
+  var api = { KEYS: KEYS, ROAD: ROAD, MAXPIECES: MAXPIECES, readRow: readRow, each: each, check: check, most: most, basis: basis, plan: plan, headline: headline, layout: layout, describe: describe, pack: pack, unpack: unpack, tally: tally, b64: b64, day: day, forQuote: forQuote, mark: mark, tidy: tidy };
   if (node) { module.exports = api; return; }
 
   /* ---------- 6. the drawing ---------- */
@@ -306,7 +324,7 @@
   var box = $('lp'); if (!box) return;
   var form = $('lp-form'), rowsBox = $('lp-rows'), add = $('lp-add'), wait = $('lp-wait'), res = $('lp-result'), sheet = $('lp-sheet'), note = $('lp-note'), copied = $('lp-copied'), link = $('lp-link');
   var top3 = { name: $('lp-name'), from: $('lp-from'), to: $('lp-to') };
-  var KEY = 'efg-load-plan', MAXAGE = 30 * 864e5, uid = 0, timer = 0, show = '', made = '', now = null, last = '', lastw = 0, opened = false, mine = null, dirty = false;
+  var KEY = 'efg-load-plan', MAXAGE = 30 * 864e5, uid = 0, timer = 0, show = '', made = '', now = null, last = '', lastw = 0, opened = false, sample = false, mine = null, dirty = false;
   var ANSWER = { yes: 'Fits', judge: 'Close', no: 'Does not fit' };
   var store = null; try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 
@@ -357,7 +375,7 @@
   function address() { return root.location.origin + root.location.pathname + '#' + pack(model()); }
 
   function table(p) {
-    var t = el('table', { 'class': 'itb lp-tab', role: 'table' }), body = el('tbody', { role: 'rowgroup' });
+    var from = basis(p.all), t = el('table', { 'class': 'itb lp-tab', role: 'table' }), body = el('tbody', { role: 'rowgroup' });
     t.appendChild(el('caption', { text: 'Each trailer by itself. The second number is what to plan on.' }));
     t.appendChild(el('thead', { role: 'rowgroup' }, [el('tr', { role: 'row' }, ['Trailer', 'Answer', 'Height', 'Deck length', 'Weight'].map(function (h) { return el('th', { scope: 'col', role: 'columnheader', text: h }); }))]));
     p.all.forEach(function (o) {
@@ -368,7 +386,7 @@
         el('td', { role: 'cell', 'data-k': 'Answer' }, [el('b', { 'class': 'lp-ans lp-a-' + o.fit, text: ANSWER[o.fit] }), ' ', el('span', { text: o.why })]),
         cell('h', o.h), cell('len', o.len), cell('wt', o.wt)]));
     });
-    t.appendChild(body); return t;
+    t.appendChild(body); return el('div', {}, [t, from ? el('p', { 'class': 'lp-sum', text: from }) : null]);
   }
   function pieces(p) {
     var t = el('table', { 'class': 'lp-list', role: 'table' }), body = el('tbody', { role: 'rowgroup' });
@@ -404,7 +422,10 @@
       el('h2', { text: 'What to settle' }), settled(now, true),
       el('p', { 'class': 'lp-pe', text: NOTE + ' Made ' + day(made) + ' at efg-usa.com.' })].forEach(function (x) { sheet.appendChild(x); });
   }
+  // the example is only for an empty form: it never takes the place of something typed
+  function offer() { $('lp-try').hidden = [].some.call(form.querySelectorAll('input'), function (i) { return i.value.trim(); }); }
   function run() {
+    offer();
     var all = rows().map(function (row, i) { var r = readRow(rawOf(row), i + 1); under(row, r); return r; });
     var some = all.filter(function (r) { return r.state !== 'empty'; }), open = some.filter(function (r) { return r.state !== 'ok'; })[0], n = some.reduce(function (t, r) { return t + r.p.n; }, 0), msg = '';
     if (!some.length) msg = 'Type the first piece and the trailers show here.';
@@ -430,7 +451,7 @@
 
   /* the unfinished plan, kept in this browser only */
   function save() {
-    if (!store || opened || !dirty) return;
+    if (!store || opened || sample || !dirty) return;
     var d = { t: Date.now(), name: top3.name.value, from: top3.from.value, to: top3.to.value, show: show, made: made, rows: rows().map(rawOf) };
     var any = d.name || d.from || d.to || d.rows.some(function (r) { return r.name || r.n || r.l || r.w || r.h || r.wt; });
     try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
@@ -440,6 +461,7 @@
     return d && Array.isArray(d.rows) && Date.now() - d.t < MAXAGE ? d : null;
   }
   function fillFrom(d) {
+    clearTimeout(timer); timer = 0; sample = false;
     rowsBox.textContent = ''; ['name', 'from', 'to'].forEach(function (k) { top3[k].value = typeof d[k] === 'string' ? d[k].slice(0, 60) : ''; });
     show = KEYS.indexOf(d.show) > -1 ? d.show : ''; made = day(d.made || '') ? d.made : today();
     (d.rows || []).slice(0, MAXROWS).forEach(function (r) { addRow(r || {}); });
@@ -448,13 +470,15 @@
   }
   // the visitor changed something: from here on it is their own plan, made today
   function mineNow() {
-    dirty = true;
+    dirty = true; sample = false;
     if (opened) { opened = false; tell(''); }
     if (/^#plan=/.test(root.location.hash)) root.history.replaceState(null, '', root.location.pathname + root.location.search);
     made = today();
   }
-  function touched() { clearTimeout(timer); mineNow(); run(); save(); }
-  function later() { clearTimeout(timer); timer = setTimeout(touched, 450); }
+  function touched() { clearTimeout(timer); timer = 0; mineNow(); run(); save(); }
+  // what leaves the page is what stands in the boxes, even if the last key was pressed a moment ago
+  function ready() { if (timer) touched(); return !!now; }
+  function later() { offer(); clearTimeout(timer); timer = setTimeout(touched, 450); }
   function tell(text, button, act) {
     note.textContent = ''; note.hidden = !text; if (!text) return;
     note.appendChild(el('span', { text: text }));
@@ -487,7 +511,7 @@
   });
   add.addEventListener('click', function () { addRow(null, true); touched(); });
   $('lp-over').addEventListener('click', function () {
-    clearTimeout(timer); tell('');
+    tell('');
     try { if (store && !opened) store.removeItem(KEY); } catch (e) {}
     opened = false; dirty = false;
     if (root.location.hash) root.history.replaceState(null, '', root.location.pathname + root.location.search);
@@ -495,24 +519,33 @@
   });
   $('lp-try').addEventListener('click', function () {
     fillFrom({ name: 'Example plan', rows: [{ name: 'Pump on a skid', n: '1', l: '12 ft', w: '8 ft', h: '9 ft 4 in', wt: '28,000' }, { name: 'Crated motor', n: '2', l: '5 ft', w: '4 ft', h: '5 ft', wt: '3,200' }] });
-    touched(); res.scrollIntoView({ block: 'start', behavior: root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    sample = true;   // not kept over a draft until the visitor changes it
+    $('lp-title').focus({ preventScroll: true }); res.scrollIntoView({ block: 'start', behavior: root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
-  $('lp-showing').addEventListener('change', function (e) { show = e.target.value; if (opened) picture(); else { dirty = true; last = ''; run(); save(); } copied.textContent = ''; link.hidden = true; });
+  $('lp-showing').addEventListener('change', function (e) { show = e.target.value; if (opened) picture(); else { dirty = dirty || !sample; last = ''; run(); save(); } copied.textContent = ''; link.hidden = true; });
   $('lp-copy').addEventListener('click', function () {
+    if (!ready()) return;
     var t = address();
     function byHand() { link.hidden = false; link.value = t; link.focus(); link.select(); copied.textContent = 'Your browser did not allow the copy. The link is in the box, ready to copy.'; }
     if (!root.navigator.clipboard) return byHand();
     root.navigator.clipboard.writeText(t).then(function () { link.hidden = true; copied.textContent = 'Link copied. Paste it into an email or a message.'; }, byHand);
   });
-  $('lp-print').addEventListener('click', function () { root.print(); });
+  $('lp-print').addEventListener('click', function () { if (ready()) root.print(); });
+  $('lp-go').addEventListener('click', function (e) { if (!ready()) e.preventDefault(); });
   var was = doc.title;   // the name a saved PDF starts with
-  root.addEventListener('beforeprint', function () { if (now) doc.title = 'Load plan' + (top3.name.value.trim() ? ', ' + tidy(top3.name.value, 60) : ''); });
+  root.addEventListener('beforeprint', function () { if (ready()) doc.title = 'Load plan' + (top3.name.value.trim() ? ', ' + tidy(top3.name.value, 60) : ''); });
   root.addEventListener('afterprint', function () { doc.title = was; });
   root.addEventListener('hashchange', function () { if (/^#plan/.test(root.location.hash)) start(); });
   root.addEventListener('pagehide', save);
   if (root.ResizeObserver) new ResizeObserver(function () { if (now && Math.abs($('lp-draw').clientWidth - lastw) > 4 && $('lp-draw').clientWidth) picture(); }).observe($('lp-draw'));
   if (!store) $('lp-saved').textContent = 'This browser does not keep what you type. Copy the link to keep the plan.';
 
-  box.hidden = false;
+  // the second set of figures under "How this is worked out"
+  (function () {
+    var heads = ['Longest deck', 'Freight height', 'Freight weight'], body = el('tbody', { role: 'rowgroup' });
+    KEYS.forEach(function (k) { var m = most(k); body.appendChild(el('tr', { role: 'row' }, [el('td', { role: 'cell', text: T[k].name })].concat([m.len, m.h, m.wt].map(function (x, i) { return el('td', { role: 'cell', 'data-k': heads[i], text: x }); })))); });
+    $('lp-most').appendChild(el('table', { 'class': 'itb mv src lp-fig', role: 'table', 'aria-labelledby': 'lp-mosth' }, [el('thead', { role: 'rowgroup' }, [el('tr', { role: 'row' }, ['Trailer'].concat(heads).map(function (h) { return el('th', { scope: 'col', role: 'columnheader', text: h }); }))]), body]));
+  })();
+  box.hidden = false; $('lp-mostw').hidden = false;
   start();
 })(this);

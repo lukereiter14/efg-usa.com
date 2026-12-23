@@ -8,8 +8,7 @@
 #lp>*{margin:0;min-width:0}
 .lp-note{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 18px;background:var(--galv);border-left:5px solid var(--sig);font-weight:700;color:var(--graphite)}
 .lp-note span{flex:1 1 18rem}
-.lp-fhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
-.lp-fhd h2{margin:0}
+#lp-form h2{margin:0}
 #lp-form .lead{margin-top:12px}
 .lp-rows{margin-top:22px;border-top:3px solid var(--graphite)}
 .lp-row{position:relative;min-width:0;margin:0;padding:16px 0 18px;border:0;border-bottom:1px solid var(--line)}
@@ -25,7 +24,7 @@
 .lp-rm{min-height:52px}
 .lp-say p{margin:10px 0 0;font-weight:700;color:var(--graphite)}
 .lp-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.lp-add{margin-top:16px}
+.lp-adds{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .lp-top{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:28px}
 .lp-saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:20px 0 0;font-size:15px;color:var(--steel)}
 .lp-wait{padding:20px 22px;background:var(--galv);border-left:5px solid var(--sig);color:var(--graphite)}
@@ -97,7 +96,7 @@
 .lp-list :is(th,td){padding:10px 16px 10px 0;border-top:1px solid var(--line);vertical-align:top;font-size:1rem;overflow-wrap:anywhere}
 .lp-list thead th{border-top:0;font:700 14px/1.25 var(--disp);color:var(--steel)}
 .lp-list tbody th{width:34%;font-weight:800;color:var(--graphite)}
-.lp-sum{margin:8px 0 0;font-size:15px;color:var(--steel)}
+.lp-sum{margin:8px 0 0;max-width:88ch;font-size:15px;color:var(--steel)}
 .lp-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
 .lp-main{background:var(--graphite);color:#fff}
 .lp-main:hover{background:#fff;color:var(--graphite)}
@@ -115,7 +114,7 @@
 .lp-howb h3{margin-top:26px}
 .lp-howb ul{margin:10px 0 0;padding-left:20px;list-style:disc}
 .lp-howb li{margin:8px 0;max-width:84ch}
-.lp-howb>p{max-width:84ch;margin-top:14px}
+.lp-howb p{max-width:84ch;margin-top:14px}
 .lp-sheet{display:none}
 @media (max-width:1100px){
 .lp-fs{grid-template-columns:repeat(4,minmax(0,1fr))}.lp-fs .lp-name{grid-column:span 3}
@@ -172,6 +171,7 @@ body.lp-has>:not(.lp-sheet){display:none!important}
 .lp-sheet .lp-tab td:nth-child(2){width:41%!important}
 .lp-sheet .lp-tab tr.lp-best :is(th,td){background:#eee!important}
 .lp-sheet .lp-ans{padding:0;border:0;background:none;font-size:8.5pt!important}
+.lp-sheet .lp-sum{max-width:none}
 .lp-sheet .lp-sum,.lp-sheet .lp-pf{margin-top:2pt;font-size:8pt}
 .lp-sheet svg{margin-top:3pt;max-height:62mm}
 .lp-sheet .lp-set{margin:0}
@@ -184,6 +184,6 @@ body.lp-has>:not(.lp-sheet){display:none!important}
 .lp-sheet.lp-tight .lp-set li{padding-block:.6pt;font-size:7.8pt;line-height:1.22}
 .lp-sheet.lp-tight .lp-set li::before{top:3pt}
 .lp-sheet.lp-tight .lp-pn{font-size:10pt}
-.lp-sheet.lp-tight svg{max-height:41mm}
+.lp-sheet.lp-tight svg{max-height:35mm}
 .lp-sheet.lp-tight .lp-pe{margin-top:4pt;padding-top:2pt}
 }

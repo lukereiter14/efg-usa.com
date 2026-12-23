@@ -11,7 +11,9 @@ const fit = x => Object.fromEntries(x.all.map(o => [o.key, o.fit]));
 { const x = one(144, 96, 112, 28000), f = fit(x);
   ok(f.flatbed === 'no' && f.step_deck === 'yes' && f.rgn === 'yes' && f.conestoga === 'no', 'the load in the brief: ' + JSON.stringify(f));
   ok(x.all[0].why === '8 in too tall for a flatbed.' && x.r.trailer === 'step_deck' && x.pick === 'step_deck', x.all[0].why);
-  ok(/A little too tall for a flatbed: piece 1 by 8 in\. Does something come off, such as a mast, rail, bucket or skid\?/.test(x.settle[0].t), x.settle[0].t);
+  ok(/^A little too tall for a flatbed: piece 1 by 8 in\. Does something come off, such as a mast, rail, bucket or skid\? Take 8 in off and its height is close\. At 8 ft 2 in or less it can be planned on\.$/.test(x.settle[0].t), x.settle[0].t);
+  ok(fit(one(144, 96, 104, 28000)).flatbed === 'judge' && fit(one(144, 96, 98, 28000)).flatbed === 'yes', 'and both of those are so');
+  ok(/Flatbed: 8 ft 8 in tall\. Conestoga: 8 ft 2 in tall\.$/.test(p.basis(x.all)), p.basis(x.all)); ok(p.basis(one(144, 96, 90, 9000).all) === '', 'nothing to explain when all four fit');
   ok(p.forQuote(x.ps) === 'send-a-load.html#load=144,96,112,28000', p.forQuote(x.ps)); }
 
 // ---- 1,200 loads against evaluate: the pick, and each trailer alone
@@ -24,6 +26,12 @@ function alone(key, ps) {
   const keep = JSON.stringify(T); for (const k in T) if (k !== key && k !== 'conestoga') T[k].wt = [0, 0];
   const r = q.evaluate(ps); Object.assign(T, JSON.parse(keep)); return r.trailer === key && !r.trucks && !r.stretch ? r.fit : 'no';
 }
+// evaluate never tries a conestoga side by side and the page does. So the rule is run by evaluate on a flatbed with a conestoga's figures.
+function covered(ps) {
+  const keep = JSON.stringify(T); T.flatbed.h = T.conestoga.h; T.flatbed.len = T.conestoga.len; T.flatbed.wt = T.conestoga.wt;
+  const f = alone('flatbed', ps); Object.assign(T, JSON.parse(keep)); return ps.some(a => a.w > 102) ? 'no' : f;
+}
+let beside = 0;
 for (let k = 0; k < 1200; k++) {
   const lines = k % 3 ? 1 + Math.floor(rnd() * 5) : 1, rows = [];
   for (let i = 1; i <= lines; i++) rows.push(row(i, '', lines > 1 && rnd() < .4 ? 1 + Math.floor(rnd() * 4) : 1, pick('l', 24, lines > 1 ? 300 : 700), pick('w', 20, 120), pick('h', 12, 150), lines > 1 && rnd() < .8 ? Math.round(300 + rnd() * 9000) : pick('wt', 500, 52000)));
@@ -33,7 +41,8 @@ for (let k = 0; k < 1200; k++) {
   if (mine) ok(r.trailer === mine && r.fit === f[mine] && !r.trucks, 'our overall pick is ' + mine + ', evaluate says ' + r.trailer + ' ' + r.fit + ' ' + at);
   else ok(r.trucks || r.fit === 'no', 'nothing fits here, evaluate says ' + r.trailer + ' ' + at);
   for (const key of order) ok(alone(key, ps) === f[key], key + ' alone: ' + f[key] + ', evaluate ' + alone(key, ps) + ' ' + at);
-  ok(r.conestoga === f.conestoga, 'conestoga: ' + f.conestoga + ', evaluate ' + r.conestoga + ' ' + at);
+  { const c = x.all[3]; ok(covered(ps) === f.conestoga, 'conestoga: ' + f.conestoga + ', the rule says ' + covered(ps) + ' ' + at);
+    if (r.conestoga !== c.fit) { beside++; ok(r.conestoga === 'no' && c.fit === 'judge' && c.side && /side by side/.test(c.why) && r.total > T.conestoga.len[1], 'the one way it may differ from evaluate ' + at); } }
   seen[r.name + ' ' + r.fit] = 1; order.forEach(a => g3[f[a]]++);
   for (const o of x.all) {
     ok(o.fit !== 'no' || / too (tall|wide|long|heavy)/.test(o.why), 'a no with its reason: ' + o.why);
@@ -46,12 +55,21 @@ for (let k = 0; k < 1200; k++) {
     if (o.h === 'no' && o.key !== 'conestoga' && !v.left.length) ok(v.top > 162, 'too tall, and drawn under 13 ft 6 in on a ' + o.key + ' ' + at);
   }
 }
+for (let k = 0; k < 400; k++) {   // narrow, low and light, about one trailer long: where side by side decides it
+  const rows = [1, 2, 3].map(i => row(i, '', 1 + Math.floor(rnd() * 4), q4(60, 220), pick('w', 30, 60), pick('h', 40, 99), Math.round(500 + rnd() * 4500))), ps = p.each(rows), c = p.check('conestoga', ps), e = q.evaluate(ps).conestoga, at = JSON.stringify(rows.map(a => [a.n, a.l, a.w, a.h, a.wt]));
+  ok(covered(ps) === c.fit, 'conestoga: ' + c.fit + ', the rule says ' + covered(ps) + ' ' + at);
+  if (e !== c.fit) { beside++; ok(e === 'no' && c.fit === 'judge' && c.side, 'the one way it may differ from evaluate ' + at); }
+}
+ok(beside >= 40, 'conestogas that only work side by side: ' + beside);
+{ const c = rows => p.plan(rows).all[3], a = c([row(1, '', 20, 48, 48, 48, 1000)]), b = c([row(1, '', 2, 576, 48, 48, 9000)]), d = c([row(1, '', 2, 576, 60, 48, 9000)]);
+  ok(a.fit === 'judge' && a.why === 'Only with some pieces side by side.' && a.d.total === 480, '20 crates on a conestoga: ' + a.why); ok(b.fit === 'judge' && b.d.total === 576, 'two beams on a conestoga: ' + b.why); ok(d.fit === 'no' && /^44 ft too long/.test(d.why), 'too wide to sit side by side: ' + d.why); }
 ok(Object.keys(seen).length >= 8 && g3.yes > 200 && g3.judge > 100 && g3.no > 200, 'the made-up loads cover every kind: ' + Object.keys(seen) + JSON.stringify(g3));
 { const src = fs.readFileSync(path.join(__dirname, '../assets/live-deck.js'), 'utf8'); for (const k of p.KEYS) ok(new RegExp(k + ': \\{[^}]*deck: ' + p.ROAD[k] + ' \\}').test(src), 'deck height of a ' + k + ' is the one on the live deck drawing'); }
 
 // ---- the page's own figures are the engine's
 { const html = fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8'), tab = html.slice(html.indexOf('lp-fig'), html.indexOf('</table>')), rows = tab.split('<tr').slice(2).map(r => r.replace(/<[^>]+>/g, '|'));
   p.KEYS.forEach((k, i) => { const r = rows[i], t = T[k]; ok(r.includes(t.name) && r.includes(q.say(t.h[0])) && r.includes(q.commas(t.wt[0]) + ' lb') && r.includes(q.say(k === 'flatbed' ? t.len[1] : t.len[0])), 'the table row for ' + k + ': ' + r); });
+  const M = p.KEYS.map(k => Object.values(p.most(k)).join(' / ')).join('; '); ok(M === '8 ft 8 in / 53 ft / 48,000 lb; 10 ft 8 in / 43 ft lower, 53 ft in all / 48,000 lb; 12 ft / 50 ft well / 44,000 lb; 8 ft 2 in / 52 ft / 44,000 lb', 'the second figures: ' + M);
   for (const s of [q.say(T.step_deck.upper), q.say(p.ROAD.step_deck), q.say(p.ROAD.rgn), q.say(p.ROAD.flatbed)]) ok(html.includes(s), 'the formulas say ' + s);
   ok(/ecfr\.gov\/current\/title-23\/section-658\.15/.test(html) && /section-658\.17/.test(html), 'both rules are linked'); }
 
@@ -70,6 +88,7 @@ ok(/A little over 8 ft 6 in wide: piece 1 by 4 in/.test(S(one(240, 106, 90, 2000
 ok(!/little/.test(S(one(240, 140, 90, 20000))) && /Wider/.test(S(one(240, 140, 90, 20000))), 'far too wide is not called a little');
 ok(/Nothing stands out/.test(S(one(240, 96, 90, 20000))) && /set by each state/.test(S(one(240, 96, 90, 20000))), 'nothing to settle');
 ok(/scale or an estimate/.test(S(one(400, 96, 90, 49000))) && /80,000 lb gross/.test(S(one(400, 96, 90, 49000))), 'weight');
+{ const x = one(240, 96, 72, 49000); ok(p.headline(x).name === 'RGN' && x.all.every(o => o.fit === 'no') && /If none is close, a very heavy or very tall piece is named an RGN/.test(fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8')), 'a heavy piece is named an RGN, and the page says why'); }
 ok(/more than one truck/.test(S(p.plan([row(1, 'a', 3, 400, 96, 90, 20000)]))), 'more than one truck');
 { const x = p.plan([row(1, '', 1, 700, 96, 60, 20000)]); ok(p.headline(x).name === 'Stretch flatbed' && /Longer than a 53 ft deck: piece 1 by 5 ft 4 in/.test(S(x)), 'stretch: ' + S(x)); }
 { const x = p.plan([row(1, '', 1, 700, 96, 150, 90000)]); ok(p.headline(x).name === 'No standard trailer on paper', 'no trailer'); }

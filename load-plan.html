@@ -29,7 +29,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=40"><link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/load-plan.css?v=1">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=40"><link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/load-plan.css?v=2">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Load plan", "item": "https://efg-usa.com/load-plan.html"}]}</script>
 </head>
 <body>
@@ -84,10 +84,10 @@
     <div id="lp" hidden>
       <p class="lp-note" id="lp-note" role="status" hidden></p>
       <form id="lp-form" novalidate autocomplete="off" aria-labelledby="lp-fh">
-        <div class="lp-fhd"><h2 class="big" id="lp-fh">The pieces.</h2><button type="button" class="qt-mini" id="lp-try">Show me an example</button></div>
+        <h2 class="big" id="lp-fh">The pieces.</h2>
         <p class="lead">Up to 10 lines. A plain number is feet. For inches or metric, type the unit: <span class="nb">12' 6"</span>, <span class="nb">150 in</span>, <span class="nb">3.2 m</span>. Count the skid or crate in the size.</p>
         <div class="lp-rows" id="lp-rows"></div>
-        <button type="button" class="qt-mini lp-add" id="lp-add">Add a piece</button>
+        <div class="lp-adds"><button type="button" class="qt-mini" id="lp-add">Add a piece</button><button type="button" class="qt-mini" id="lp-try">Show me an example</button></div>
         <div class="lp-top">
           <div class="lp-f"><label for="lp-name">Plan name <i>optional</i></label><input id="lp-name" type="text" maxlength="60" autocomplete="off" placeholder="Pump skids, line 2"></div>
           <div class="lp-f"><label for="lp-from">From <i>optional</i></label><input id="lp-from" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
@@ -98,7 +98,7 @@
       <p class="lp-wait" id="lp-wait" role="status"></p>
       <article class="lp-res" id="lp-result" aria-labelledby="lp-title" hidden>
         <header class="lp-hd">
-          <div><h2 id="lp-title">Load plan</h2><p id="lp-lane"></p></div>
+          <div><h2 id="lp-title" tabindex="-1">Load plan</h2><p id="lp-lane"></p></div>
           <div class="lp-pk" role="status"><p id="lp-lead"></p><p id="lp-pick"></p><p id="lp-line"></p></div>
         </header>
         <p class="lp-plain">Planning figures, not limits. Trailers vary. The carrier and the driver decide the final load.</p>
@@ -125,14 +125,20 @@
       <div class="lp-howb">
       <table class="itb mv src lp-fig" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Trailer</th><th scope="col" role="columnheader">Deck counted</th><th scope="col" role="columnheader">Freight height</th><th scope="col" role="columnheader">Freight weight</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell">Flatbed</td><td role="cell" data-k="Deck counted">48 ft, or 53 ft when a piece needs it</td><td role="cell" data-k="Freight height">8 ft 2 in</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">Step deck</td><td role="cell" data-k="Deck counted">37 ft lower, 11 ft upper</td><td role="cell" data-k="Freight height">9 ft 10 in lower, 8 ft 2 in upper</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">RGN</td><td role="cell" data-k="Deck counted">24 ft well, longer when a piece needs it</td><td role="cell" data-k="Freight height">11 ft 4 in</td><td role="cell" data-k="Freight weight">35,000 lb</td></tr><tr role="row"><td role="cell">Conestoga</td><td role="cell" data-k="Deck counted">47 ft</td><td role="cell" data-k="Freight height">8 ft</td><td role="cell" data-k="Freight weight">42,000 lb</td></tr></tbody></table>
       <p class="fine src">Planning figures from carrier guides and maker sheets, not limits. Legal width is 8 ft 6 in (<a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a>) and gross weight 80,000 lb on the Interstate (<a href="https://www.ecfr.gov/current/title-23/section-658.17" rel="noopener">23 CFR 658.17</a>). Height is set by each state, 13 ft 6 in in many of them.</p>
+      <div id="lp-mostw" hidden>
+        <h3 id="lp-mosth">Only with a measured trailer</h3>
+        <p>The table above is what to plan on. These are the most some trailers of each kind take. Too tall, too long and too heavy are counted from this second figure.</p>
+        <div id="lp-most"></div>
+      </div>
       <h3>The formulas</h3>
       <ul>
         <li><b>Height.</b> The tallest piece against the freight height for each trailer. Freight height plus deck height is the height on the road.</li>
-        <li><b>Deck length.</b> The lengths added end to end. If that runs past the deck, narrow pieces are tried side by side, in rows no wider than 8 ft 6 in. An answer that needs that is marked close.</li>
+        <li><b>Deck length.</b> The lengths added end to end. If that runs past the deck, narrow pieces are tried side by side on each trailer, in rows no wider than 8 ft 6 in. An answer that needs that is marked close.</li>
         <li><b>Step deck.</b> Pieces up to 8 ft 2 in tall and 11 ft long fill the upper deck first. Everything else rides the lower deck.</li>
+        <li><b>Width.</b> Too wide for a conestoga is counted from 8 ft 6 in, because its cover closes over the freight. The open trailers can carry wider freight, usually on a permit.</li>
         <li><b>Weight.</b> Weight each, times how many, added up. Axle weights are not worked out here.</li>
         <li><b>Fits, close, does not fit.</b> Fits is inside the planning figure. Close is past it, but some trailers do take it, so the trailer has to be measured. Does not fit is past that too.</li>
-        <li><b>The trailer named at the top.</b> The first that fits in this order: flatbed, step deck, RGN. If none fits, the first that is close.</li>
+        <li><b>The trailer named at the top.</b> The first that fits in this order: flatbed, step deck, RGN. If none fits, the first that is close. If none is close, a very heavy or very tall piece is named an RGN, and a single long one a stretch flatbed. Past all of those, no standard trailer is named. If the pieces need more than one truck, it says so.</li>
         <li><b>The drawing.</b> To scale, on decks of typical height: flatbed and conestoga 5 ft, step deck 3 ft 4 in on the lower deck, RGN 1 ft 10 in in the well.</li>
       </ul>
       <p>Sizes are rounded up to the quarter inch. Pieces are laid on the deck, not stacked. Tiedown room, dunnage and overhang are not counted.</p>
@@ -222,7 +228,7 @@
 
 <script src="assets/site.js?v=10" defer></script>
 <script src="assets/quote-tools.js?v=11" defer></script>
-<script src="assets/load-plan.js?v=1" defer></script>
+<script src="assets/load-plan.js?v=2" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
 <script src="assets/visit-log.js" defer></script>
 </body>
