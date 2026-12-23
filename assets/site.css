@@ -2145,4 +2145,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
  #portal .req{color:#FF8F52!important}
  #portal li[data-state=done] .pt-hex{background:#F2641B!important}
 }
-<link rel="stylesheet" href="assets/site.css?v=20261223k">
+
+/* photo bar raised Dec 23: crisp, well-lit, our trailer with secured freight; weaker heads go plain */
+.phd[data-photo=industries]{--ph:url(img/u-flatload-1600.jpg);background-position:50% 70%}
+@media (max-width:900px){.phd[data-photo=industries]{--ph:url(img/u-flatload-900.jpg)}}
