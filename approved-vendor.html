@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=93">
-<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=26">
+<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=26"><link rel="stylesheet" href="assets/home.css?v=1">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Vendor setup", "item": "https://efg-usa.com/approved-vendor.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
 </head>
@@ -67,30 +67,17 @@
 </header>
 
 <main id="main" tabindex="-1">
-<section class="phd pg-vendor hs">
-  <div class="phv"><img src="assets/img/h-approved-vendor-1500.jpg" srcset="assets/img/h-approved-vendor-900.jpg 900w, assets/img/h-approved-vendor-1500.jpg 1500w" sizes="(max-width:900px) 100vw, 50vw" width="1500" height="1000" alt="" fetchpriority="high"><div class="trk ck4"><div class="tkh"><b>Your vendor file</b><span>On request</span></div><ul><li><b>Certificate of insurance</b><span>Your company named on it</span></li><li><b>W-9</b><span>And company details</span></li><li><b>Questionnaire</b><span>Answered in writing</span></li><li><b>Capability sheet</b><span>Ready to download</span></li></ul></div></div>
-  <div class="pad"><div class="in">
-    <div class="label">Vendor setup</div>
-    <h1>Add EFG to your approved transportation provider list.</h1>
-    <p class="sub">We move open deck and heavy haul freight across the USA and Canada, for shippers of every size. If your shipping or purchasing team keeps a list of approved transportation providers, tell us where to apply and we will fill out the vendor setup.</p>
-    <div class="act"><a class="btn" href="#vendor-form">Tell us where to apply</a></div>
-  </div></div>
-</section>
-<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Vendor setup</li></ol></div></div></nav>
-
-<section class="cta msgband" id="vendor-form" aria-label="Vendor setup">
+<section class="cta msgband vtop" id="vendor-form" aria-label="Vendor setup">
   <div class="pad"><div class="in">
     <div class="a">
-      <p class="tag">One form.<br>We do the rest.</p>
-      <dl class="reach">
-        <dt>Email</dt><dd><a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a></dd>
-      </dl>
-      <p class="how">Tell us where your vendor setup starts. We fill it out and send the papers your team asks for.</p>
+      <div class="label">Vendor setup</div>
+      <h1 class="tag">Add EFG to your approved transportation provider list.</h1>
+      <p class="how">Send your vendor form or portal link. We fill it out and send the papers. You get a reply the same business day.</p>
+      <img class="fill" src="assets/img/h-approved-vendor-1500.jpg" srcset="assets/img/h-approved-vendor-900.jpg 900w, assets/img/h-approved-vendor-1500.jpg 1500w" sizes="(max-width:880px) 1px, 42vw" width="1500" height="1000" alt="">
     </div>
     <div class="b"><div class="msg" data-fp="home" data-mode="post" data-endpoint="https://api.web3forms.com/submit" data-service="web3forms" data-to="luke.reiter@efg-usa.com" data-subject="Approved vendor request">
   <div class="mhead">
-    <h2>Tell us where to apply.</h2>
-    <p class="mpr">Fast replies. Always reachable.</p>
+    <h2>What do you need from us?</h2>
   </div>
   <form class="msgf" method="post" novalidate>
     <noscript><p class="fail">This form needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Vendor%20setup">luke.reiter@efg-usa.com</a></span>.</p></noscript>
@@ -119,6 +106,7 @@
       </div>
     </div>
     <p class="help pair" id="f-home-pair">Add a phone or an email so we can reach you.</p>
+    <details class="fx"><summary><span>Add a portal link or pick the papers<small>Optional.</small></span></summary><div class="fxb">
     <div class="fld" data-f="vendor_link">
       <label for="f-home-vendor_link">Link to your vendor portal or form, if you have one</label>
       <input id="f-home-vendor_link" name="vendor_link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://">
@@ -135,9 +123,10 @@
       <label for="f-home-certificate_holder">Company name and address for the certificate, if you need one</label>
       <input id="f-home-certificate_holder" name="certificate_holder" type="text" autocomplete="off" maxlength="240">
     </div>
+    </div></details>
     <div class="fld" data-f="description">
-      <label for="f-home-description">Where should we apply? Anything we should know?</label>
-      <textarea id="f-home-description" name="description" rows="4" maxlength="4000"></textarea>
+      <label for="f-home-description">Your form, your portal, your papers: tell us in your own words</label>
+      <textarea id="f-home-description" name="description" rows="5" maxlength="4000" placeholder="We need a W-9 and a certificate with our company named on it."></textarea>
     </div>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Vendor%20setup">luke.reiter@efg-usa.com</a></span>.</p>
@@ -159,51 +148,33 @@
 </div>
   </div></div>
 </section>
-
-<section class="band pgc pg-vendor-give">
-  <div class="pad"><div class="in two">
-    <div>
-      <div class="label">For your vendor file</div>
-      <h2 class="big">What we can give your team.</h2>
-      <p class="note"><a class="btn line" href="assets/efg-capability-sheet.pdf">Capability sheet (PDF)</a></p>
-    </div>
-    <dl class="kv">
-      <div><dt>Insurance</dt><dd>A certificate of insurance on request.</dd></div>
-      <div><dt>Tax form</dt><dd>Our W-9 and company details on request.</dd></div>
-      <div><dt>Authority</dt><dd>Operating under Resolve Logistics, MC-486031, DOT-4448286.</dd></div>
-      <div><dt>Contact</dt><dd>One contact, any hour, any day: <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span></dd></div>
-      <div><dt>Carriers</dt><dd>Every carrier is vetted before it is booked. <a href="carrier-vetting.html">How we vet carriers</a></dd></div>
-      <div><dt>Questionnaires</dt><dd>Written answers to your vendor questionnaire.</dd></div>
-      <div><dt>Quotes</dt><dd>Every written quote names the route, dates, trailer, tarps, price, what would change it and how long it holds.</dd></div>
-      <div><dt>Equipment</dt><dd>Flatbed, step deck, RGN, conestoga and hotshot, plus heavy haul on permits.</dd></div>
-      <div><dt>Freight</dt><dd>Steel and metals, lumber, building materials, machinery, precast, pipe and tube, tanks and vessels.</dd></div>
-    </dl>
-  </div></div>
-</section>
+<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Vendor setup</li></ol></div></div></nav>
 
 <section class="band galv pgc" id="vendor-answers">
   <div class="pad"><div class="in">
-    <div class="label">Answers for your setup form</div>
     <h2 class="big">The questions most vendor forms ask.</h2>
-    <p class="lead">Copy what you need. If your form asks something that is not here, send it and we answer in writing.</p>
-    <dl class="kv">
-      <div><dt>What we do</dt><dd>We arrange open deck and heavy haul freight. The motor carrier we book hauls it.</dd></div>
-      <div><dt>Trucks and trailers we own</dt><dd>None. We book a vetted motor carrier for each load.</dd></div>
-      <div><dt>Area we cover</dt><dd>The USA and Canada.</dd></div>
-      <div><dt>Name on the insurance certificate</dt><dd>Resolve Logistics Inc, whose authority we operate under.</dd></div>
-      <div><dt>Certificate holder</dt><dd>Your company can be named on the certificate. Send the exact company name, address and any wording your team needs.</dd></div>
-      <div><dt>Your vendor agreement</dt><dd>Send it with your setup form. It is reviewed before anything is signed.</dd></div>
-      <div><dt>Passing a load on</dt><dd>The carrier we book is the carrier that hauls it. It may not hand your load to another carrier.</dd></div>
-      <div><dt>Tracking</dt><dd>By the truck's electronic log or the driver's phone. You follow the load live in the customer portal and get an update twice a day while it moves. If a pickup or delivery time changes, you hear it from us.</dd></div>
-      <div><dt>Damage or a short count</dt><dd>Write it on the delivery receipt before anyone signs, take photos and call us the same day. We take it to the carrier and stay on it with you.</dd></div>
-      <div><dt>Oversize and permits</dt><dd>Permits, and escorts where the route needs them, are lined up with the carrier that hauls the load. <a href="heavy-haul.html">How heavy haul runs with us</a></dd></div>
-      <div><dt>Safety</dt><dd>We have no drivers of our own. Each carrier's safety record is checked before it is booked.</dd></div>
-      <div><dt>After hours</dt><dd>We answer at any hour. Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</dd></div>
+    <p class="lead">Copy what you need. If yours asks something else, send it and we answer in writing.</p>
+    <a class="more" href="assets/efg-capability-sheet.pdf">Capability sheet (PDF)</a>
+    <dl class="kv va">
+      <div><dt>What we do</dt><dd><span id="va-1">We arrange open deck and heavy haul freight. The motor carrier we book hauls it.</span></dd><dd class="cp"><button type="button" data-copy="va-1" aria-label="Copy the answer: What we do">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Freight</dt><dd><span id="va-2">Steel and metals, lumber, building materials, machinery, precast, pipe and tube, tanks and vessels.</span></dd><dd class="cp"><button type="button" data-copy="va-2" aria-label="Copy the answer: Freight">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Equipment</dt><dd><span id="va-3">Flatbed, step deck, RGN, conestoga and hotshot, plus heavy haul on permits.</span></dd><dd class="cp"><button type="button" data-copy="va-3" aria-label="Copy the answer: Equipment">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Area we cover</dt><dd><span id="va-4">The USA and Canada.</span></dd><dd class="cp"><button type="button" data-copy="va-4" aria-label="Copy the answer: Area we cover">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Authority</dt><dd><span id="va-5">Operating under Resolve Logistics, MC-486031, DOT-4448286.</span><a class="more" href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&amp;query_type=queryCarrierSnapshot&amp;query_param=USDOT&amp;query_string=4448286" rel="noopener">See the federal record</a></dd><dd class="cp"><button type="button" data-copy="va-5" aria-label="Copy the answer: Authority">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Name on the insurance certificate</dt><dd><span id="va-6">Resolve Logistics Inc, whose authority we operate under.</span></dd><dd class="cp"><button type="button" data-copy="va-6" aria-label="Copy the answer: Name on the insurance certificate">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Certificate holder</dt><dd><span id="va-7">Your company can be named on the certificate. Send the exact company name, address and any wording your team needs.</span></dd><dd class="cp"><button type="button" data-copy="va-7" aria-label="Copy the answer: Certificate holder">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Tax form</dt><dd><span id="va-8">Our W-9 and company details on request.</span></dd><dd class="cp"><button type="button" data-copy="va-8" aria-label="Copy the answer: Tax form">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Trucks and trailers we own</dt><dd><span id="va-9">None. We book a vetted motor carrier for each load.</span></dd><dd class="cp"><button type="button" data-copy="va-9" aria-label="Copy the answer: Trucks and trailers we own">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Safety</dt><dd><span id="va-10">We have no drivers of our own. Each carrier's safety record is checked before it is booked.</span><a class="more" href="carrier-vetting.html">How we vet carriers</a></dd><dd class="cp"><button type="button" data-copy="va-10" aria-label="Copy the answer: Safety">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Passing a load on</dt><dd><span id="va-11">The carrier we book is the carrier that hauls it. It may not hand your load to another carrier.</span></dd><dd class="cp"><button type="button" data-copy="va-11" aria-label="Copy the answer: Passing a load on">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Tracking</dt><dd><span id="va-12">By the truck's electronic log or the driver's phone. You follow the load live in the customer portal and get an update twice a day while it moves.</span></dd><dd class="cp"><button type="button" data-copy="va-12" aria-label="Copy the answer: Tracking">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Damage or a short count</dt><dd><span id="va-13">Write it on the delivery receipt before anyone signs, take photos and call us the same day. We take it to the carrier and stay on it with you.</span></dd><dd class="cp"><button type="button" data-copy="va-13" aria-label="Copy the answer: Damage or a short count">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Oversize and permits</dt><dd><span id="va-14">Permits, and escorts where the route needs them, are lined up with the carrier that hauls the load.</span><a class="more" href="heavy-haul.html">How heavy haul runs</a></dd><dd class="cp"><button type="button" data-copy="va-14" aria-label="Copy the answer: Oversize and permits">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>After hours</dt><dd><span id="va-15">We answer at any hour. Miss us overnight? We call back by 7:30 AM Eastern.</span></dd><dd class="cp"><button type="button" data-copy="va-15" aria-label="Copy the answer: After hours">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
+      <div><dt>Your vendor agreement</dt><dd><span id="va-16">Send it with your setup form. It is reviewed before anything is signed.</span></dd><dd class="cp"><button type="button" data-copy="va-16" aria-label="Copy the answer: Your vendor agreement">Copy</button><span class="copied" role="status" aria-live="polite"></span></dd></div>
     </dl>
   </div></div>
 </section>
-
-
 
 </main>
 <footer class="ft">
