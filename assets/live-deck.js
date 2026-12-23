@@ -68,7 +68,7 @@
 		{ id:'tall',name:'Tall machine',l: 120,w: 96,h: 134,wt: 26000,gear:'chain',arts: 1,al: 120,tie:'corner',eg:"a press on its skid, 11'2\" tall",
 			ask:'the tallest point, measured, the center of gravity, and what can come off to bring it down',page:'machinery-freight.html',more:'Machinery freight' },
 		{ id:'oversize',name:'Oversize piece',l: 312,w: 144,h: 150,wt: 30000,gear:'chain',arts: 1,al: 312,eg:"a tank on saddles, 26' long and 12' across",
-			ask:'a drawing with the widest and tallest points, the weight, both sites, and how far the dates can move',page:'heavy-haul.html',more:'Heavy haul' }
+			ask:'for a drawing with the widest and tallest points, the weight, both sites, and how far the dates can move',page:'heavy-haul.html',more:'Heavy haul' }
 	];
 	function own(p){
 		return { id:'own',name:'Your own size',l: p.l,w: p.w,h: p.h,wt: p.wt,gear:'chain',arts: 1,al: p.l,eg:'',
