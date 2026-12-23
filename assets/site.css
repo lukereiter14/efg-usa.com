@@ -1960,3 +1960,11 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 .hvnum{max-width:58ch}   /* the spec rows keep their old width */
 .fine,.fine.caveat,.note,.gnote,.pt p,details p,.hint,.fail,.m-mailto{max-width:54ch}
 .eqn .note{max-width:54ch}   /* beats the 1041px one-line rule, which had no cap */
+
+/* Industries: group worry and answer */
+.indc>.indg .fn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:14px}
+.indc>.indg .fn div{padding-left:14px;border-left:3px solid var(--line)}
+.indc>.indg .fn div:last-child{border-left-color:var(--sig)}
+.indc>.indg .fn dt{font:600 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--deep)}
+.indc>.indg .fn dd{margin:6px 0 0;font-size:1rem;line-height:1.5;color:var(--ink)}
+@media (max-width:760px){ .indc>.indg .fn{grid-template-columns:minmax(0,1fr)} }
