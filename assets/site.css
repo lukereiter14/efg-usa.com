@@ -2022,7 +2022,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:560px){.hero{background-image:url(img/p-hero-900.jpg);background-position:58% 50%}}
 .phd[data-photo=hero]{--ph:url(img/p-hero-1920.jpg);background-position:62% 50%}
 .phd[data-photo=heavy]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
-.phd[data-photo=steel]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 55%}
+.phd[data-photo=steel]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
 .phd[data-photo=plant]{--ph:url(img/p-road-1200.jpg);background-position:62% 50%}
 .phd[data-photo=machinery]{--ph:url(img/heavy2-1920.jpg);background-position:50% 55%}
 .phd[data-photo=lumber]{--ph:url(img/p-lumber-1200.jpg);background-position:50% 35%}
@@ -2081,3 +2081,10 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=precast]{--ph:url(img/u-blocks-1600.jpg);background-position:50% 50%}
 .phd[data-photo=pipe]{--ph:url(img/p-pipe-1600.jpg);background-position:50% 40%}
 @media (max-width:900px){.phd[data-photo=industries]{--ph:url(img/u-pallets-900.jpg)}.phd[data-photo=precast]{--ph:url(img/u-blocks-900.jpg)}.phd[data-photo=pipe]{--ph:url(img/p-pipe-900.jpg)}}
+
+/* more photographs to the same standard */
+.phd[data-photo=steel]{--ph:url(img/u-steel-1600.jpg);background-position:50% 50%}
+.phd[data-photo=tank]{--ph:url(img/u-steel-1600.jpg);background-position:50% 50%}
+.phd[data-photo=secure]{--ph:url(img/u-secure-1600.jpg);background-position:50% 50%}
+.phd[data-photo=bmat]{--ph:url(img/u-steel-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=steel]{--ph:url(img/u-steel-900.jpg)}.phd[data-photo=tank]{--ph:url(img/u-steel-900.jpg)}.phd[data-photo=secure]{--ph:url(img/u-secure-900.jpg)}.phd[data-photo=bmat]{--ph:url(img/u-steel-900.jpg)}}
