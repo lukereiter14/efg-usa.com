@@ -55,7 +55,7 @@ h2.big{max-width:20ch;font-size:clamp(2.125rem,1rem + 3.6vw,4rem);line-height:1;
 }
 
 /* closing band */
-.cta .tag{font-size:clamp(3.25rem,1rem + 7vw,7.25rem);letter-spacing:-.045em;white-space:nowrap}
+.cta .tag{font-size:clamp(2.5rem,1rem + 3.6vw,4.5rem);line-height:1.02;letter-spacing:-.035em}
 .cta .reach dd:nth-of-type(1) a{transition:color .15s}
 .cta .reach dd:nth-of-type(1) a:hover{color:var(--sig)}
 .msgband .tag{font-size:clamp(3rem,1rem + 5vw,5.75rem)}
@@ -290,7 +290,12 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 @media (min-width:1001px){.hd nav{display:flex!important}.hd .btn{display:inline-flex!important}.menu{display:none!important}}
 @media (max-width:1000px){.menu{display:block}.hd .btn{display:inline-flex;margin-left:auto}.hd .menu{margin-left:0}}
 @media (max-width:760px){.ut .loc{display:none}.utin{justify-content:space-between}}
-@media (max-width:640px){:root{--hd:104px;--ut:40px}.hd .btn{display:none}.hd .menu{margin-left:auto}.hd .ut .tel{display:none}.ut a{font-size:15px}}
+.sht{display:none}.hd .btn{gap:0}
+/* phones: the number, vendor setup and log in in the slim bar, then the logo, the quote button and the menu. Nothing is pinned to the bottom. */
+@media (max-width:640px){:root{--hd:104px;--ut:40px}.lgt{display:none}.sht{display:inline}.utin{gap:12px}.ut a,.hd .ut .tel{font-size:15px}.hd .ut .tel{order:-1}.hd .ut .tel span{display:none}
+.hd .pad>.in{gap:8px}.hd .lg{height:28px;width:auto}.hd .btn{display:inline-flex;margin-left:auto;min-height:44px;padding:0 12px;font-size:14.5px;white-space:nowrap}.hd .menu{margin-left:0}.hd .menu summary{min-height:44px;padding-inline:10px;font-size:14.5px}}
+@media (max-width:380px){.hd .lg{height:26px}.hd .btn{padding:0 9px}.hd .menu summary{padding-inline:9px}}
+@media (max-width:359px){.hd .lgq{display:none}.hd .qw{text-transform:capitalize}}
 @media (min-width:641px) and (max-width:1000px){:root{--hd:106px}}
 @media (orientation:landscape) and (max-height:500px){:root{--ut:32px;--hd:80px}}
 
@@ -325,3 +330,9 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 .phb{overflow:hidden;background:var(--graphite)}.phb img{display:block;width:100%;height:clamp(220px,25vw,560px);object-fit:cover}
 .split:not(.dk) .hcall span{color:var(--steel)}.split:not(.dk) .hcall a{color:var(--graphite)!important}
 .hd .ut .tel{word-spacing:.18em}.hd .ut .tel span{word-spacing:0}
+.msgband .reach dd a{font:800 clamp(1.125rem,.9rem + .7vw,1.5rem)/1.3 var(--disp)!important;letter-spacing:0;white-space:nowrap}
+.afh{margin-top:clamp(40px,4vw,64px);font:900 clamp(1.5rem,1rem + 1.3vw,2.125rem)/1.1 var(--disp);letter-spacing:-.02em;color:var(--graphite)}
+.aft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,2.6vw,44px);margin-top:24px}.aft li{border-top:3px solid var(--sig);padding-top:16px}.aft b{font:800 1.25rem/1.2 var(--disp);color:var(--graphite)}.aft p{margin-top:8px;text-wrap:pretty}
+@media (max-width:1000px){.aft{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.aft{grid-template-columns:minmax(0,1fr)}}
+.hpr{margin-top:24px;max-width:58ch;padding-left:18px;border-left:4px solid var(--sig);line-height:1.55}.hpr b{display:block;color:var(--graphite)}.hpr a{font-weight:800;color:var(--graphite)}
+#how-we-price .more{display:inline-block;margin-top:28px}
