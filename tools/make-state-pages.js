@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
-const V = { site: 100, motion: 10, look: 41, own: 1, js: 1, siteJs: 10, motionJs: 10 };
+const V = { site: 100, motion: 10, look: 43, own: 2, js: 1, siteJs: 10, motionJs: 10 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -101,6 +101,9 @@ function page(o) {
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=${V.site}">
 <link rel="stylesheet" href="assets/motion.css?v=${V.motion}"><link rel="stylesheet" href="assets/look.css?v=${V.look}">
 ${TRACK.trim()}

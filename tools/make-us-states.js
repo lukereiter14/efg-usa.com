@@ -11,7 +11,7 @@ us = simple.simplify(simple.presimplify(us), 1.1);
 const area = r => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 const mid = r => { let a = 0, x = 0, y = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; }); return [x / a / 3, y / a / 3]; };
 // a mark in the middle of these lands in water or a panhandle, so it is moved by hand onto the land
-const MOVE = { MI: [22, 28], FL: [22, 4], LA: [-14, -2], HI: [14, 12], ID: [0, 24], MD: [2, -6], AK: [0, -6] };
+const MOVE = { MI: [22, 28], FL: [22, 4], LA: [-14, -2], ID: [0, 24], MD: [2, -6], AK: [0, -6] };
 const out = {};
 for (const f of topo.feature(us, us.objects.states).features) {
   const s = STATES[f.id]; if (!s) continue; // territories are not in the freight table

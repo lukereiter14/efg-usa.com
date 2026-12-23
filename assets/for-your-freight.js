@@ -260,8 +260,9 @@
     var i = el('img');
     if (lazy) { i.loading = 'lazy'; i.decoding = 'async'; }
     i.width = p[1]; i.height = p[2]; i.alt = p[3]; i.sizes = sizes;
-    i.srcset = p[0].replace(/-\d+\.jpg/, '-' + p[4] + '.jpg') + ' ' + p[4] + 'w, ' + p[0] + ' ' + p[1] + 'w';
-    i.src = p[0];
+    // the copies tools/make-photos.py cuts, by the same rule. The jpg is for a browser too old for them.
+    i.srcset = [480, 800, 1100, 1500].filter(function (w) { return w < p[1] * .85; }).concat(p[1]).map(function (w) { return p[0].replace(/-\d+\.jpg.*/, '-' + w + '.webp') + ' ' + w + 'w'; }).join(', ');
+    i.src = p[0].replace(/-\d+\.jpg/, '-' + p[4] + '.jpg');
     return i;
   }
   function pairs(rows) {
@@ -300,8 +301,8 @@
     document.title = 'Open deck freight for ' + k.company + ' | Engineered Freight Group';
     $('fy-label').textContent = 'Prepared for ' + k.company;
     $('fy-h1').textContent = 'Open deck freight for ' + k.company;
-    $('fy-sub').textContent = 'I put this page together for the shipping team at ' + k.company + (k.city ? ' in ' + k.city + ', ' + C.STATES[k.state] : '') +
-      '. It covers ' + names + ': how it rides, the trailer it takes and what to have ready. If I have your freight wrong, tell me.';
+    $('fy-sub').textContent = 'We put this page together for the shipping team at ' + k.company + (k.city ? ' in ' + k.city + ', ' + C.STATES[k.state] : '') +
+      '. It covers ' + names + ': how it rides, the trailer it takes and what to have ready. If we have your freight wrong, tell us.';
     if (k.sentBy) { $('fy-by').textContent = 'Sent to you by ' + k.sentBy; $('fy-by').hidden = false; }
     k.products.forEach(function (p) { add($('fy-freight'), freight(p)); });
     $('fy-general').hidden = true;
@@ -322,7 +323,7 @@
   C.signed(picks, window.CompanyKey).then(function (ours) {
     if (ours) fill(picks);
     var photo = ours ? FREIGHT[picks.products[0]].head : ['assets/img/s-flatbed-1500.jpg?v=2', 1500, 1000, 'Steel beams stacked and chained on a flatbed load', 900];
-    add($('fy-photo'), picture(photo, '(max-width:900px) 100vw, 50vw'));
+    add($('fy-photo'), picture(photo, '(max-width:900px) 100vw, 64vw'));
     document.documentElement.setAttribute('data-fy', ours ? 'company' : 'general');
   });
 

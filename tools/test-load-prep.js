@@ -78,7 +78,7 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), w + ': scrolls sideways');
     ok(await p.$$eval('main svg text', a => a.every(t => t.getBoundingClientRect().height >= 11)), w + ': letters in a drawing are too small');
     ok(await p.$$eval('.lp-tab td,.lp-fig dd,.lp-it label', a => a.every(e => e.scrollWidth <= e.clientWidth + 1)), w + ': words run out of their box');
-    ok(await p.$$eval('.lp-it label,.lp-bt button', a => a.every(e => e.getBoundingClientRect().height >= 44)), w + ': too small to tap');
+    ok(await p.$$eval('.lp-it label,.lp-bt button:not([hidden])', a => a.every(e => e.getBoundingClientRect().height >= 44)), w + ': too small to tap');
     if (shots) { await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}.hd{position:static!important}' }); await p.waitForTimeout(700); await p.screenshot({ path: path.join(shots, 'load-prep-' + w + '.png'), fullPage: true }); }
     await p.context().close();
   }
@@ -122,6 +122,10 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
   await sheet();
   for (const b of await p.$$('.lp-it input')) await b.check(); ok(await miss() === 'Nothing missing.', 'all ticked'); await sheet();
   await p.click('[data-lp=clear]'); ok(await count() === '0 of ' + total + ' ready' && await p.evaluate(() => localStorage.getItem('efg-load-ready') === null), 'clear empties the list and the memory');
+  ok(await p.isVisible('[data-lp=undo]') && (await p.locator('[data-lp=undo]').boundingBox()).height >= 44, 'after Clear there is a way back, big enough to tap'); await p.click('[data-lp=undo]');
+  ok(await miss() === 'Nothing missing.' && !await p.isVisible('[data-lp=undo]') && await p.evaluate(() => document.activeElement.getAttribute('data-lp') === 'clear' && JSON.parse(localStorage.getItem('efg-load-ready')).length === document.querySelectorAll('.lp-it input').length), 'Undo puts every tick back, remembers them, and the focus is not lost');
+  await p.click('[data-lp=clear]'); await p.locator('.lp-it input').first().check(); ok(!await p.isVisible('[data-lp=undo]'), 'a new tick ends the way back');
+  await p.click('[data-lp=clear]'); await p.click('[data-lp=clear]'); ok(await p.isVisible('[data-lp=undo]'), 'Clear pressed twice keeps the way back'); await p.click('[data-lp=undo]'); ok((await count()).startsWith('1 of '), 'and it still works');
   await p.evaluate(() => localStorage.setItem('efg-load-ready', '{"broken')); await p.reload(); ok(await count() === '0 of ' + total + ' ready', 'a broken memory is ignored');
   await p.context().close();
   p = await open(1366, { javaScriptEnabled: false }); ok(!await p.isVisible('.lp-bar') && await p.isVisible('.lp-it input'), 'without scripts the list still shows'); await p.context().close();

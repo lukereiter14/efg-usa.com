@@ -90,3 +90,5 @@
 .srtwo .lead+h2.big{margin-top:36px}
 .ln{display:block}.ln+.ln{margin-top:6px}.ln>a{font-weight:800;color:var(--graphite)}
 .srpart .esc{border:0;border-left:4px solid var(--sig)}
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){#sr[hidden]{display:grid!important;visibility:hidden}}

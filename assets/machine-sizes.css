@@ -71,3 +71,5 @@
 
 /* room for 8' 4.25" in the size boxes on a phone */
 @media (max-width:480px){.msgf .dims [data-f$="_ft"] input{padding-inline:8px}}
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){#mz[hidden]{display:block!important;visibility:hidden}#mz .mz-in:empty{min-height:84px}}
