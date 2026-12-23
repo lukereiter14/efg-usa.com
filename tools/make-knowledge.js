@@ -8,7 +8,6 @@ const fs = require('fs'), path = require('path');
 const H = require('./page-parse.js'), T = require('../assets/state-limits.json');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const V = { css: 1, js: 1 };
 const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', PORT = 'port-of-baltimore-pickup.html', GUIDES = [TANK, PORT, ANSWERS];
 
 // Pages the list leaves out on purpose. Everything else on the site has to be in a group.
@@ -30,7 +29,7 @@ const GROUPS = [
     ['heavy-haul.html', 'Heavy haul', 'Over legal size or weight', 'oversize overweight permit multi axle superload']
   ] },
   { id: 'know-legal', q: 'Is it legal, or does it need a permit?', note: 'Every state sets its own height. The lowest one on the route counts.', states: true, items: [
-    ['size-weight-limits-by-state.html', 'Size and weight limits by state', 'Every state in one table, each limit linked to its source', 'legal width height length weight 80000 13 6 ALLSTATES'],
+    ['size-weight-limits-by-state.html', 'Size and weight limits by state', 'Every state in one table, each limit linked to its source', 'legal width height length weight 80,000 13\'6 14 8\'6 ALLSTATES'],
     ['size-weight-limits-by-state.html#route', 'Route size check', 'Your load against the limits of each state', 'route legal check tool', 'tool'],
     ['oversize-permits-guide.html', 'Oversize and overweight permits', 'What triggers a permit, and what it takes', 'permit escort pilot car superload width wide michigan route survey frost'],
     ['oversize-permits-guide.html#op-calc', 'Bridge formula check', 'Axles and spacing to pounds', 'axle weight bridge calculator tool', 'tool']
@@ -44,7 +43,7 @@ const GROUPS = [
   { id: 'know-plan', q: 'What does it weigh, and how many trucks?', note: 'Work it out before you call.', items: [
     ['steel-weight-calculator.html', 'Steel weight calculator', 'Beams, plate, coil, pipe, tube and bar', 'steel beam plate coil pipe weight calculator tool', 'tool'],
     ['project-freight.html', 'Truck count for a project', 'A piece list in, a likely number of trucks out', 'project truck count jobsite calculator tool', 'tool'],
-    ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model tool', 'tool'],
+    ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model cat caterpillar deere komatsu tool', 'tool'],
     ['machine-moves.html', 'Moving a machine', 'What to have ready before the truck is booked', 'excavator dozer loader machine move'],
     ['auction-pickup.html', 'Auction pickup', 'Getting a machine off the auction yard', 'auction machine pickup'],
     ['seller-to-buyer.html', 'Seller to buyer', 'A sold machine, from one yard to the other', 'dealer sold machine'],
@@ -58,7 +57,7 @@ const GROUPS = [
     ['industries.html', 'All industries', 'Find your freight', 'industry industries freight types']
   ] },
   { id: 'know-work', q: 'Who hauls it, and what if something goes wrong?', note: 'How a load runs with us.', items: [
-    [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press'],
+    [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press NUMBERS'],
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
     ['truck-canceled.html', 'Your truck canceled', 'Same-day freight', 'canceled cancelled no show same day urgent'],
@@ -71,10 +70,13 @@ const GROUPS = [
 
 // Words people use for these that the industry page doesn't
 const ALSO = {
-  'equipment-rental-freight.html': 'excavator skid steer dozer bulldozer backhoe boom lift scissor lift telehandler forklift', 'containers-storage-units-freight.html': 'conex shipping container pod', 'wind-energy-freight.html': 'wind turbine blade tower',
+  'equipment-rental-freight.html': 'cat caterpillar deere komatsu excavator skid steer dozer bulldozer backhoe boom lift scissor lift telehandler forklift', 'containers-storage-units-freight.html': 'conex shipping container pod', 'wind-energy-freight.html': 'wind turbine blade tower',
   'transformers-electrical-freight.html': 'generator genset switchgear substation', 'machinery-freight.html': 'press cnc lathe machine tool mill', 'steel-metals-freight.html': 'coil plate beam rebar sheet', 'tanks-vessels-freight.html': 'silo pressure vessel reactor',
   'precast-freight.html': 'concrete barrier vault culvert', 'agricultural-equipment-freight.html': 'tractor combine farm', 'modular-buildings-freight.html': 'modular home trailer office classroom'
 };
+
+// The weights and sizes in the twelve answers, so "40,000 lb press" finds its question
+const faqNumbers = () => [...new Set(FAQ.flatMap(f => [f.q, f.a].concat(f.more || []).join(' ').match(/\d[\d,]*\d(?:'\d+)?|\d'\d+/g) || []))].join(' ');
 
 // Everything the page and the index need, read from the pages themselves.
 function collect(pages) {
@@ -86,7 +88,7 @@ function collect(pages) {
   }
   const states = Object.keys(T.states).map(c => [ 'size-weight-limits-' + T.states[c].name.toLowerCase().replace(/ /g, '-') + '.html', T.states[c].name, 'Legal width, height, length and weight', c + ' legal size weight height width length permit limit overhang']).filter(s => has(s[0]));
   const allStates = Object.keys(T.states).map(c => c + ' ' + T.states[c].name).join(' ');
-  const groups = GROUPS.map(g => Object.assign({}, g, { items: g.items.filter(x => exists(x[0].split('#')[0])).map(x => [x[0], x[1], x[2], (x[3] || '').replace('ALLSTATES', allStates), x[4]]) }));
+  const groups = GROUPS.map(g => Object.assign({}, g, { items: g.items.filter(x => exists(x[0].split('#')[0])).map(x => [x[0], x[1], x[2], (x[3] || '').replace('ALLSTATES', allStates).replace('NUMBERS', faqNumbers()), x[4]]) }));
   const f = groups.find(g => g.industries), l = groups.find(g => g.states);
   f.items = ind.concat(f.items); l.stateItems = states;
   return { groups, get };
@@ -103,9 +105,9 @@ function block(groups) {
   const tools = groups.flatMap(g => g.items.filter(x => x[4] === 'tool'));
   let s = `<section class="band tight" id="know-search">
   <div class="pad"><div class="in">
-    <form class="knf" id="kn-form" role="search" action="resources.html" method="get" data-index="assets/knowledge-index.json?v=${stamp}" hidden>
+    <form class="knf" id="kn-form" role="search" data-index="assets/knowledge-index.json?v=${stamp}" hidden>
       <label for="kn-q">What do you need to know?</label>
-      <div class="knb"><input id="kn-q" name="q" type="search" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn dark" type="submit">Search</button></div>
+      <div class="knb"><input id="kn-q" type="search" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn dark" type="submit">Search</button></div>
       <p class="kns" id="kn-say" role="status"></p>
       <ul class="glinks" id="kn-list" hidden></ul>
       <button class="knm" id="kn-more" type="button" hidden>Show all</button>
@@ -140,10 +142,11 @@ function index(groups, get) {
     let heads = '';
     if (main && !hash) {
       const seen = new Set();
-      heads = H.all(main, n => /^h[1-3]$/.test(n.tag) || n.tag === 'th' && n.attrs.scope === 'row').map(H.text).join(' ').toLowerCase().replace(/[^a-z0-9.' ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !seen.has(w) && seen.add(w)).join(' ').slice(0, 500);
+      heads = H.all(main, n => /^h[1-3]$/.test(n.tag) || n.tag === 'th' && n.attrs.scope === 'row').map(H.text).join(' ').toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/[^a-z0-9.' ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !seen.has(w) && seen.add(w)).join(' ').slice(0, 500);
     }
     if (g.stateItems && file === 'size-weight-limits-by-state.html') heads = '';    // its rows are the states, already in the extra words
     const p = { u: x[0], t: g.stateItems && g.stateItems.includes(x) ? x[1] + ' size and weight limits' : x[1] + (g.industries && file !== 'industries.html' ? ' freight' : ''), d: x[2], g: g.id, k: x[3].toLowerCase(), h: heads };
+    if (g.stateItems && g.stateItems.includes(x)) p.s = x[1];
     if (x[4] === 'tool') p.w = 1;
     pages.push(p);
   }
@@ -210,12 +213,13 @@ function tank() {
     <h2 class="big">Will it clear?</h2>
     <p class="lead">Deck, plus saddle, plus diameter. That sum has to stay under the lowest height limit on the route.</p>
     <table class="gtab">
-      <caption>Largest tank diameter that stays legal, with ${SADDLE}" of saddle under it</caption>
+      <caption>Largest tank diameter that stays under the height limit, with ${SADDLE}" of saddle under it</caption>
       <thead><tr><th scope="col">Trailer</th><th scope="col">Deck off the road</th><th scope="col">Under ${ft(162)}</th><th scope="col">Under ${ft(168)}</th></tr></thead>
       <tbody>
         ${DECKS.map(d => `<tr><th scope="row"><a href="${d[2]}">${esc(d[0])}</a></th><td>about ${ft(d[1])}</td><td>${ft(biggest(d[1], 162))}</td><td>${ft(biggest(d[1], 168))}</td></tr>`).join('\n        ')}
       </tbody>
     </table>
+    <p class="note"><b>Height only.</b> Past 8'6" across it still takes a width permit.</p>
     <p class="note">Typical deck heights, from our <a href="equipment.html">trailer guide</a>. Real decks vary by a few inches, so the trailer gets measured. The saddle is an example. Measure from the bottom of yours to the bottom of the shell, and count any nozzle or manway on top.</p>
   </div></div>
 </section>
@@ -223,7 +227,7 @@ function tank() {
 <section class="band" id="tk-states">
   <div class="pad"><div class="in">
     <h2 class="big">The height limit changes at the state line.</h2>
-    <p class="lead">There is no federal height limit. A tank that is legal in Texas can need a permit in Tennessee.</p>
+    <p class="lead">There is no federal height limit. A tank that stands at a legal height in Texas can need a height permit in Tennessee.</p>
     <table class="gtab kn4">
       <caption>Legal height of the loaded truck, ten states</caption>
       <thead><tr><th scope="col">State</th><th scope="col">Height</th><th scope="col">Where it applies</th><th scope="col">Source</th></tr></thead>
@@ -461,7 +465,7 @@ function build() {
   res = res.slice(0, a) + '<!-- know:start -->\n' + block(groups) + '\n' + res.slice(b);
   return Object.assign({ 'resources.html': res, 'assets/knowledge-index.json': json }, Object.fromEntries(GUIDES.map(f => [f, pages[f]])));
 }
-module.exports = { GROUPS, LEFT_OUT, FAQ, DECKS, SADDLE, TANK, PORT, ANSWERS, GUIDES, collect, lost, siteFiles, build, biggest, count, ft, V };
+module.exports = { GROUPS, LEFT_OUT, FAQ, DECKS, SADDLE, TANK, PORT, ANSWERS, GUIDES, collect, lost, siteFiles, build, biggest, count, ft };
 if (require.main === module) {
   let out; try { out = build(); } catch (e) { console.error(e.message); process.exit(1); }
   const check = process.argv.includes('--check'); let bad = 0;

@@ -26,6 +26,15 @@ for (const [q, u] of [['Ohio', 'size-weight-limits-ohio.html'], ['OR', 'size-wei
   ['lowboy', 'rgn-freight.html'], ['drop deck', 'step-deck-freight.html'], ['conestga', 'conestoga-freight.html'], ['CONESTOGA', 'conestoga-freight.html'], ['tie-downs', 'securement-guide.html#sg-calc'], ['conex', 'containers-storage-units-freight.html'], ['excavator', 'equipment-rental-freight.html'],
   ['wind turbine blades', 'wind-energy-freight.html'], ['how do I ship a tank?', M.TANK], ['bridge formula', 'oversize-permits-guide.html#op-calc'], ['who pays wait time', M.ANSWERS], ['detention', M.ANSWERS], ['baltimore', M.PORT], ['twic', M.PORT], ['ro-ro', M.PORT], ['steel beam weight', 'steel-weight-calculator.html'], ['how many trucks', 'project-freight.html'], ['truck cancelled', 'truck-canceled.html'], ['oversize permit', 'oversize-permits-guide.html'], ['weight limit', 'size-weight-limits-by-state.html']]) ok(top3(q).slice(0, /trucks|cancelled|excavator/.test(q) ? 3 : 1).includes(u), q + ' finds ' + top3(q));
 for (const q of ['', '   ', '?!', 'zzzzqq', '<script>alert(1)</script>zz', 'zz'.repeat(400)]) ok(K.search(I, q).length === 0, JSON.stringify(q.slice(0, 20)) + ' finds something');
+// numbers the way people type them
+for (const q of ['40,000 lb press', '40000 lb press', '40,000 lb', '40000 lbs', '40k press', '40,000 pound press']) { const r = K.search(I, q)[0]; ok(r && r.all && r.u === M.ANSWERS, q + ' finds ' + top3(q)); }
+for (const q of ['80,000', "13'6", '13\'6"', '13\u20196\u201d', '13 ft 6 in', '13-6']) { const r = K.search(I, q)[0]; ok(r && r.all && r.u === 'size-weight-limits-by-state.html' && top3(q).includes(M.ANSWERS), q + ' finds ' + top3(q)); }
+{ const r = K.search(I, 'cat 320'); ok(r.length && !r[0].all && r.some(x => x.u === 'equipment-rental-freight.html'), 'cat 320 shows the closest'); } ok(K.search(I, 'tank zzzzq yyyyq')[0], 'one word in three still shows the closest');
+// one state's page stays under the guides unless the search names the state
+const oneState = u => /^size-weight-limits-(?!by-state)/.test(u);
+for (const q of ['overhang', 'permit', 'height limit', 'legal width']) { const l = K.search(I, q).map(r => oneState(r.u)); ok(!l[0] && l.lastIndexOf(false) < l.indexOf(true), q + ' puts a state above a guide'); }
+ok(top('overhang') === M.ANSWERS, 'overhang finds ' + top3('overhang'));
+for (const [q, s] of [['overhang michigan', 'michigan'], ['overhang MI', 'michigan'], ['new york permit', 'new-york'], ['ohio height limit', 'ohio']]) ok(top3(q).slice(0, 2).includes('size-weight-limits-' + s + '.html'), q + ' finds ' + top3(q));
 ok(['constructor', '__proto__', 'toString', '.*', '\\', '%'].every(q => Array.isArray(K.search(I, q))), 'odd words break it');
 ok(K.search(I, 'tank zzzzq')[0] && !K.search(I, 'tank zzzzq')[0].all, 'a half match says it is one');
 ok(!K.near('coil', 'pipe') && K.near('flatbde', 'flatbed') && K.near('lumbr', 'lumber') && !K.near('steel', 'steeple'), 'near');
@@ -34,7 +43,7 @@ ok(!K.near('coil', 'pipe') && K.near('flatbde', 'flatbed') && K.near('lumbr', 'l
 ok(M.biggest(60, 162) === 96 && M.biggest(42, 162) === 114 && M.biggest(24, 162) === 132 && M.biggest(42, 168) === 120, 'tank diameters');
 ok([5, 10, 10.1, 20, 21, 30, 40, 50].map(M.count).join() === '2,2,3,3,4,4,5,6', 'tiedown counts');
 const tank = H.text(H.all(H.parse(read(M.TANK)), 'main')[0]), ans = read(M.ANSWERS);
-for (const s of ["8'0\"", "9'6\"", "11'0\"", "15'6\"", "14'0\"", "12'6\"", 'at least 4 tiedowns', 'at least 9,000 lb']) ok(tank.includes(s), 'tank guide lost ' + s);
+for (const s of ["8'0\"", "9'6\"", "11'0\"", "15'6\"", "14'0\"", "12'6\"", 'at least 4 tiedowns', 'at least 9,000 lb', 'stays under the height limit', "Past 8'6\" across it still takes a width permit"]) ok(tank.includes(s), 'tank guide lost ' + s);
 for (const c of ['MI', 'TN', 'TX', 'LA']) ok(new RegExp(T.states[c].name + '\\n' + M.ft(T.states[c].limits.height.max).replace(/['"]/g, '.')).test(tank), 'tank guide height for ' + c);
 ok(T.states.TX.limits.height.max === 168 && T.states.MI.limits.height.max === 162 && T.states.TN.limits.height.max === 162, 'the sentences about Texas, Michigan and Tennessee no longer hold');
 ok(M.FAQ.length === 12 && M.FAQ.every(f => f.src.length && f.a), 'twelve answers, each with a source');
@@ -67,6 +76,9 @@ const FAULTS = [
 ];
 ok(FAULTS.length === 10, 'ten faults');
 for (const [kind, f, src, what] of FAULTS) { const got = P.inspect(src, { root: tmp, file: f }); ok(got.length === 1 && got[0].kind === kind, 'planted ' + what + ': ' + (got.map(x => x.kind + ' ' + x.msg).join(' / ') || 'not caught')); }
+// "usually" does not excuse a sentence about the law
+for (const h of ['Max load is 48,000 lb by law, usually.', "The legal width is typically 8'6\".", "It must be under about 13'6\".", 'The limit is usually 80,000 lb.']) { const got = look(into(plain, sec('<p>' + h + '</p>')), plain); ok(got.length === 1 && got[0].kind === 'source', h + ' was not caught'); }
+ok(!look(into(plain, sec("<p>At least 40' of deck is typical.</p>")), plain).length, 'a typical figure is not a rule');
 // things that look like faults and aren't
 for (const h of ['<p>A step deck sits lower.</p>', '<p>The desktop page.</p>', "<p>An example, not a real load: 10' long.</p>", '<label>ZIP <input type="text" name="z"></label>', '<input type="hidden" name="k">', '<p>It takes 3 trucks a day.</p>', '<script>var a = "$5 broker";</script>', '<svg><text>$5</text></svg>', '<!-- partner $5 -->']) { const got = look(into(plain, sec(h)), plain); ok(!got.length, h + ' flagged: ' + got.map(x => x.msg)); }
 for (const [h, kind] of [['<p>Broker</p>', 'word'], ['<p>one \u2014 two</p>', 'word'], ['<p>one &mdash; two</p>', 'word'], ['<p>$ 40</p>', 'price'], ['<p>rates start at 900</p>', 'price'], ['<p>two hundred dollars</p>', 'price'], ['<img src="assets/img/none.jpg" width="9" height="9" alt="" loading="lazy">', 'photo'], ['<textarea name="x"></textarea>', 'label'], ['<select aria-labelledby="nope"></select>', 'label'], ['<a href="nope.html">x</a>', 'link'], ['<a href="securement-guide.html#nope">x</a>', 'link'], ['<a href="tel:1">x</a>', 'contact']]) { const got = look(into(plain, sec(h)), plain); ok(got.length && got.every(x => x.kind === kind), h + ' gave ' + (got.map(x => x.kind) || 'nothing')); }

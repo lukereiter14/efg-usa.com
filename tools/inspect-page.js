@@ -31,8 +31,8 @@ const NUM = /\d[\d,.]*\s?(?:'|"|\u2032|\u2033|ft\b|feet\b|foot\b|in\b|inch(?:es)
 const RULE = /\b(?:legal(?:ly)?|limits?|law|laws|statute|regulations?|federal|permits?|maximum|minimum|must|required?|requires|may not|not allowed|illegal|prohibited|at least|CFR|MCL|rules?)\b/i;
 const CITE = /\b(\d{2}) CFR (?:part )?(\d{2,4}(?:\.\d+)?)/g;
 const OFFICIAL = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:gov|mil|us|law\.cornell\.edu|ecfr\.gov|dot\.state\.[a-z]{2}\.us|legislature\.mi\.gov)(?:[:\/]|$)/i;
-// Example loads and "typical" figures are not rules. The page already says what they are.
-const EXEMPT = /\b(?:typical(?:ly)?|about|sample|example|not a real load|usually)\b/i;
+// Example loads and "typical" figures are not rules. The page already says what they are. Unless the sentence also speaks of the law: then "usually" is no excuse.
+const EXEMPT = /\b(?:typical(?:ly)?|about|sample|example|not a real load|usually)\b/i, FIRM = /\b(?:laws?|(?:il)?legal(?:ly)?|CFR|must|limits?)\b/i;
 
 const CONTACT_OK = new Set(['luke.html', 'privacy.html']);  // his contact card, and a legal contact
 
@@ -77,7 +77,7 @@ function inspect(src, opt) {
     const t = H.text(n); let m;
     CITE.lastIndex = 0;
     while ((m = CITE.exec(t))) { const part = m[2], whole = new RegExp('part-' + part.split('.')[0] + '(?:$|[?#])'); if (!everywhere.some(h => h.includes(part) || whole.test(h))) add('source', n, m[0] + ' is named and never linked: "' + cut(t) + '"'); }
-    if (!NUM.test(t) || !RULE.test(t) || EXEMPT.test(t)) return;
+    if (!NUM.test(t) || !RULE.test(t) || EXEMPT.test(t) && !FIRM.test(t)) return;
     const row = n.tag === 'td' ? H.above(n, k => k.tag === 'tr') : null, sec = H.above(n, k => k.tag === 'section' || k.tag === 'article') || main;
     // near it: its own block, its row, its section. Or a sources table on the page that holds an official link.
     if (official(n).length || row && official(row).length || official(sec).length || table) return;

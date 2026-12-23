@@ -58,7 +58,7 @@ function rank(rows, index) {
     if (!r.impressions) { left.unseen++; continue; }
     const open = OPEN.test(r.query), job = JOB.test(r.query), fit = open && job ? 3 : open || job ? 2 : 1;
     const place = r.position < 4 ? 0.4 : r.position <= 20 ? 1 : 0.6, missed = r.impressions - r.clicks;
-    const best = search(index, r.query)[0], page = best && best.all ? best : null, close = best && !best.all ? best : null;
+    const best = search(index, r.query)[0], page = best && best.all ? best : null, close = best && !best.all && best.part >= 0.5 ? best : null;   // one word in three is not a page on it
     // what to do, from two facts: do we have a page on it, and where does it show
     const todo = close ? 'No page has all of it. The nearest is ' + close.u + '. Add the answer there, or write one, if there is a source for it.' : !page ? 'No page answers this. Write one, if there is a source for it.' : r.position > 10 ? 'We have a page and it shows past the first ten. Make it answer this first.' : 'It shows on the first page and few click. Rewrite its title and description.';
     out.push({ query: r.query, clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10, fit, gap: Math.round(missed * fit * place), page: page ? page.u : '', todo });
