@@ -139,5 +139,15 @@ Pexels License or Unsplash License (free commercial use, no attribution required
 - No second photo (no honest free one without a readable name or plate; a spec panel or text panel stands there): conestoga, hotshot, step deck, rgn (its page head is a loaded lowbed), utility poles and towers, boats, equipment rental, truck bodies, wind energy, modular buildings.
 
 ## Dec 23, names and plates: cropped, never smeared
-Re-cut from the originals so no carrier name, shipping line or plate can be read: s-flatbed, s-containers-storage-units, h-industries, h-agricultural-equipment, h-boats-marine, h-forwarders, h-carriers, h-send-a-load, home-heavy, h-conveyors-material-handling, h-who-we-are, u-flatbed2, u-machinery2. Maker badges on machines (CAT, Kenworth, Mack, JCB, Bobcat) remain. The carrier list head has no photo.
-Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-trailers (now Pexels 14475776), c-containers-storage-units (now Pexels 14890007), c-hvac-rooftop-units (now Pexels 16076117). Re-cut for the same reason: c-boats-marine, c-precast, p-lumber.
+Re-cut from the originals so no carrier name, shipping line or plate can be read: s-flatbed, s-containers-storage-units, h-industries, h-agricultural-equipment, h-carriers, h-send-a-load, h-conveyors-material-handling, h-who-we-are, u-flatbed2, u-machinery2. Maker badges on machines (CAT, Kenworth, Mack, JCB, Bobcat) remain. The carrier list head has no photo.
+Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-trailers (now Pexels 14475776), c-containers-storage-units (now Pexels 14890007), c-hvac-rooftop-units (now Pexels 16076117). Re-cut for the same reason: c-boats-marine, c-precast.
+
+## Dec 23, second check: re-cut again, every one looked at zoomed in after the cut
+- s-solar-racking (Pexels 36003984): cut to the plain left end of the bundles. No retouching. The earlier version had the mill's stencils painted out.
+- s-building-materials (Pexels 15456627): bottom strip with a maker's label cut off.
+- h-forwarders (Pexels 14020705): cut above the near container rows, where a shipping line's name could be read. The few containers left are too small and turned away to read.
+- p-lumber (Pexels 17133452): now 1200x800, cut to the bundles and the deck edge. Toolbox plate, stencils and paper labels are out of frame.
+- s-transformers-electrical (Unsplash photo-1509390144018-eeaf65052242): cut to the top of the transformer. The labelled cabinets are out of frame.
+- home-heavy (Pexels 15229827): cut above the paper labels on the tarp.
+- h-boats-marine (Pexels 13059995): now the stern half of the boat with the blue cover. No registration letters and no trailer. The boat maker's script (Glasply) and part of the outboard maker's name remain, like other maker badges.
+- h-agricultural-equipment (Pexels 17680166): same picture, saved smaller (under 200 KB).
