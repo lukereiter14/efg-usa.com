@@ -379,3 +379,19 @@ details.nums>*:last-child{margin-bottom:20px}details.nums .srct{margin-top:8px}
 .sstrip .iguides{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:24px}.sstrip .more{margin:0;color:#fff}
 .ps.np .lead{color:#E3E7E9}
 main a[href*="ecfr.gov"]{white-space:nowrap}
+/* spec panels, where no honest photograph exists (Dec 23) */
+.spanel{background:#fff;padding-block:var(--sec-t)}
+.spanel h2.big{margin-top:16px}
+.spanel dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:var(--blk) 0 0}
+.spanel dl>div,.pspec dl>div{border-top:4px solid var(--sig);padding-top:16px}
+.spanel dt,.pspec dt{font:700 15px/1.4 var(--disp);color:var(--steel)}
+.spanel dd,.pspec dd{margin:6px 0 0;font:900 clamp(1.5rem,1rem + 1.6vw,2.5rem)/1.1 var(--disp);letter-spacing:-.02em;color:var(--graphite);text-wrap:balance}
+@media (max-width:760px){.spanel dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pspec{align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:#fff;padding:var(--sec) max(var(--gut),min(5vw,96px))}
+.pspec .pst{margin-top:16px;font:900 clamp(1.75rem,1.1rem + 1.5vw,2.5rem)/1.05 var(--disp);letter-spacing:-.02em;color:var(--graphite)}
+.pspec dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px;margin:32px 0 0}
+.pspec .fine{margin-top:28px}
+.pspec .fine a{color:inherit;text-decoration:underline}
+.ps.np{border-top:5px solid var(--sig)}
+.scards .dr svg{aspect-ratio:220/58}
+@media (min-width:1101px){.ps.flip .pstx{padding-left:max(var(--gut),calc((100vw - var(--max))/2))}}
