@@ -122,7 +122,7 @@
     src.textContent = 'Tons moved by truck, ' + data.year + (api.survey(data) ? ' survey. ' : ' estimate. ') + data.source + ', version ' + data.version + '. The trailer is not recorded. Not a count of our loads.';
     var top = el('div', 'lm-top'); top.appendChild(pick); top.appendChild(where); box.appendChild(top); if (!o.small) box.appendChild(far); box.appendChild(map); box.appendChild(side); box.appendChild(links); box.appendChild(src);
 
-    // a tap goes to the state under it. A small state takes it only when its dot is within a finger's slip and nearer than the dot of the state under the finger. On water the nearest dot in reach takes it: Hawaii's sits between its islands
+    // a tap goes to the state under it. A small state takes it only when its dot is within a finger's slip and nearer than the dot of the state under the finger. On water the nearest dot in reach takes it: a tap between two islands of Hawaii still counts
     function at(e) {
       var b = svg.getBoundingClientRect(), z = b.width / 978, under = (e.target.getAttribute && e.target.getAttribute('data-s')) || '', best = under;
       var away = function (c) { return Math.hypot(b.left + (US[c][1] + 6) * z - e.clientX, b.top + US[c][2] * z - e.clientY); }, d = !under ? 9 : e.pointerType === 'mouse' ? 0 : Math.min(9, away(under));

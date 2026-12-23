@@ -70,10 +70,13 @@ const html = `<!doctype html>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${v('site.css')}">
 <link rel="stylesheet" href="${v('motion.css')}"><link rel="stylesheet" href="${v('look.css')}">
 ${TRACK}
-<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=2">
+<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=3">
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
 <body>

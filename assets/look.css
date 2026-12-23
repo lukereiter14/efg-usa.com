@@ -437,3 +437,7 @@ details.nums[open] summary::after{background:linear-gradient(currentColor,curren
 .bc li:last-child{display:block;min-width:0;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:380px){.qt-out .qt-go{font-size:16px;padding-inline:12px}.pt-tabs button{padding:0 8px;font-size:15px;white-space:nowrap}}
+/* forwarders: the questions beside the form, and the trailers two to a row so the two sides end close together */
+.fside h2{font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}
+.fside ol{margin:20px 0 0;padding:0;list-style:none}.fside li{padding:22px 0 26px;border-top:2px solid var(--graphite)}.fside li h3{font-size:1.25rem}.fside li p{margin-top:8px;font-size:17px;line-height:1.55}.fside .fmore{padding-top:22px;border-top:2px solid var(--graphite)}.fside .fmore a{font-weight:700;color:var(--graphite);text-underline-offset:3px}
+#forwarder-form .fxb{grid-template-columns:repeat(2,minmax(0,1fr))}

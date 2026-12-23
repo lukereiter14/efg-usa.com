@@ -59,7 +59,7 @@ const OURS = [
     for (const a of await page.locator('.ww-jump li a').all()) ok(await a.innerText() === await page.innerText((await a.getAttribute('href')) + ' h2'), 'the link and the heading say different things');
 
     // ---- the note, by keyboard only, with every request watched
-    await page.waitForTimeout(400); asked = [];
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 0)); asked = [];   // the two marks in the page's foot load when it is reached
     const store = () => page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie])), before = await store();
     await page.focus('#ww-load'); await page.keyboard.type('BOL 1182'); await page.keyboard.press('Tab');
     await page.fill('#ww-date', '2026-12-23'); await page.fill('#ww-time', '14:05');

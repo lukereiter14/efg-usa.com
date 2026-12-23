@@ -161,3 +161,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - vet-blocks (wide strip, Carrier vetting, replaces vet-yard): 32865462
 - heavy-pipe is gone from Heavy haul. No unused photo was right for it.
 - home-top-1400 is a middle size of home-top for phones. home-top-2000 is the same picture saved smaller.
+
+## Dec 23: copies
+- Pages load WebP copies (name-480.webp and so on) of the photos above, cut from the largest jpg by `python3 tools/make-photos.py`. Same photos, no new ones. Run it after adding or re-cutting a photo; `--check` says if one is behind. `node tools/page-weight.js` measures every page.

@@ -2,23 +2,30 @@
 (function () {
   'use strict';
 
-  // 1. the lane map has its own file. The section stays hidden until it has drawn, so a missing file leaves no gap.
+  // 1. the lane map has its own file. Its place is kept from the start (home.css), and the section goes if a file is missing.
   var DRAW = {
     'home-lanes': function (box) { return window.EFGLaneMap ? window.EFGLaneMap.draw(box, { small: true }) : false; }   // resolves to false when the data file is not there
   };
-  [].forEach.call(document.querySelectorAll('.piece[data-load]'), function (sec) {
+  function bring(sec) {
     var css = document.createElement('link'), js = document.createElement('script');
     css.rel = 'stylesheet'; css.href = sec.getAttribute('data-css');
     js.src = sec.getAttribute('data-load');
-    js.onerror = function () { css.remove(); };
+    js.onerror = function () { css.remove(); sec.remove(); };
     js.onload = function () {
       var box = sec.querySelector('.slot');
       sec.hidden = false;                                  // a piece measures its box, so the box has to be laid out first
-      Promise.resolve().then(function () { return DRAW[sec.id](box); }).then(function (ok) { sec.hidden = !ok; }, function () { sec.hidden = true; });
+      Promise.resolve().then(function () { return DRAW[sec.id](box); }).then(function (ok) { if (!ok) sec.remove(); }, function () { sec.remove(); });
     };
     css.onload = function () { document.body.appendChild(js); };
-    css.onerror = function () { css.remove(); };
+    css.onerror = function () { css.remove(); sec.remove(); };
     document.head.appendChild(css);
+  }
+  // its files wait until the reader is about a screen and a half away. The section before it is the one to watch.
+  [].forEach.call(document.querySelectorAll('.piece[data-load]'), function (sec) {
+    var near = sec.previousElementSibling;
+    if (!near || !window.IntersectionObserver) return bring(sec);
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); bring(sec); } }, { rootMargin: '99999px 0px 1200px 0px' });
+    io.observe(near);
   });
 
   // 2. one load in four steps: pick a step, see its paper
