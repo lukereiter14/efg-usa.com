@@ -1,0 +1,140 @@
+// load-plan.html in Chromium: the plan, the link in a clean profile, what leaves the browser, print, keyboard and every width.
+// node tools/test-load-plan-page.js      Nothing is sent: every outside request is stopped and written down. SHOTS=folder saves pictures.
+'use strict';
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), PAGE = 'load-plan.html', SHOTS = process.env.SHOTS;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
+
+// ---- the file
+const html = read(PAGE), main = html.slice(html.indexOf('<main'), html.indexOf('</main>')), part = (h, a, b) => h.slice(h.indexOf(a), h.indexOf(b));
+ok(!/lfeeder|ldfdr|cloudflareinsights|<script[^>]+src="https?:/.test(html), 'no visitor counter and no outside script: one could read the plan in the address');
+ok(/http-equiv="Content-Security-Policy"[^>]*script-src 'self';/.test(html), 'the browser is told to refuse outside scripts');
+ok(!/location\.hash|\.hash\b(?!\))/.test(read('assets/visit-log.js').replace('u.pathname + u.search + u.hash', '')) && /location\.pathname/.test(read('assets/visit-log.js')), 'the visit log still sends the path only');
+ok(!/location\.(hash|href)/.test(read('assets/site.js') + read('assets/motion.js')), 'the shared scripts do not read the address');
+ok(!/tel:|mailto:|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/.test(main), 'no phone or email in the body');
+ok(part(html, '<header', '</header>') === part(read('project-freight.html'), '<header', '</header>') && part(html, '<footer', '</footer>') === part(read('project-freight.html'), '<footer', '</footer>'), 'header and footer are the same as the others');
+for (const re of [/assets\/site\.js\?v=(\d+)/, /assets\/site\.css\?v=(\d+)/, /assets\/look\.css\?v=(\d+)/, /quote-tools\.js\?v=(\d+)/, /quote-tools\.css\?v=(\d+)/]) ok((html.match(re) || [])[1] === (read('project-freight.html').match(re) || [0, 0])[1], 'same version: ' + re);
+ok(read('equipment.html').split('href="' + PAGE + '"').length === 2, 'Equipment links here once');
+ok(html.includes('<title>Open Deck Load Plan: Compare Trailers and Share It | EFG</title>') && html.includes('<h1>Plan the load. Send the plan.</h1>'), 'title and heading');
+
+(async () => {
+  const asked = [], server = http.createServer((req, res) => {
+    asked.push(req.url + ' ' + JSON.stringify(req.headers));
+    fs.readFile(path.join(root, decodeURIComponent(req.url.split('?')[0])), (err, body) => { if (err) { res.statusCode = 404; return res.end(); } res.setHeader('content-type', TYPES[path.extname(req.url.split('?')[0])] || 'application/octet-stream'); res.end(body); });
+  });
+  await new Promise(r => (function go(p) { server.once('error', () => go(p + 1)); server.listen(p, '127.0.0.1', r); })(19231));
+  const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), errors = [], outside = [];
+  async function profile(width, opts) {
+    const ctx = await browser.newContext(Object.assign({ viewport: { width, height: width < 700 ? 780 : 900 }, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] }, opts));
+    await ctx.route(u => !u.href.startsWith(base), r => { outside.push(r.request().url() + ' ' + (r.request().postData() || '') + ' ' + JSON.stringify(r.request().headers())); return r.abort(); });
+    ctx.on('request', r => asked.push(r.url() + ' ' + (r.postData() || '') + ' ' + JSON.stringify(r.headers())));
+    return ctx;
+  }
+  async function go(ctx, hash, file) { const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); await page.goto(base + (file || PAGE) + (hash || ''), { waitUntil: 'load' }); return page; }
+  async function type(page, i, v) { for (const k in v) await page.locator('.lp-row').nth(i).locator('[data-k=' + k + ']').fill(v[k]); await page.waitForTimeout(600); }
+  const rowsOf = page => page.$$eval('#lp-table tbody tr', a => a.map(r => r.innerText.replace(/\s+/g, ' '))), shot = async (page, name, o) => { if (SHOTS) await page.screenshot(Object.assign({ path: path.join(SHOTS, name + '.png'), fullPage: true }, o)); };
+  const TYPED = { name: 'Zebrapump', n: '1', l: "12'", w: "8'", h: "9'4\"", wt: '28,000' };
+
+  let link;
+  { // the load in the brief, typed
+    const ctx = await profile(1366), page = await go(ctx);
+    ok(await page.isHidden('#lp-result') && /Type the first piece/.test(await page.innerText('#lp-wait')), 'waits for a piece');
+    await shot(page, 'empty-1366');
+    await type(page, 0, TYPED); const t = await rowsOf(page);
+    ok(/Flatbed Does not fit 8 in too tall for a flatbed/.test(t[0]) && /Step deck Fits/.test(t[1]) && /RGN Fits/.test(t[2]) && /Conestoga Does not fit/.test(t[3]), 'the four answers: ' + t.join(' / '));
+    ok(await page.innerText('#lp-pick') === 'Step deck' && await page.isChecked('input[value=step_deck]'), 'the pick is drawn');
+    await page.fill('#lp-name', 'Quagga line'); await page.fill('#lp-from', 'Xeniaville, OH'); await page.fill('#lp-to', 'Yukonburg, OK'); await page.waitForTimeout(600);
+    ok(await page.innerText('#lp-title') === 'Quagga line' && /^Xeniaville, OH to Yukonburg, OK\. Made /.test(await page.innerText('#lp-lane')), 'name and lane');
+    await page.locator('#lp-showing label').nth(2).click(); ok(/RGN from the side/.test(await page.innerText('#lp-say')) && /Zebrapump/.test(await page.innerText('#lp-say')), 'the drawing has a text version');
+    ok(await page.getAttribute('#lp-draw svg', 'aria-label') === await page.innerText('#lp-say'), 'and the picture carries it');
+    await page.click('#lp-copy'); await page.waitForTimeout(100); link = await page.evaluate(() => navigator.clipboard.readText());
+    ok(link.startsWith(base + PAGE + '#plan=1.') && /Link copied/.test(await page.innerText('#lp-copied')), 'copied: ' + link);
+    await page.reload(); ok(await page.innerText('#lp-title') === 'Quagga line', 'the draft is still here after a reload');
+    // the quote page gets the numbers, and only there
+    ok(await page.getAttribute('#lp-go', 'href') === 'send-a-load.html#load=144,96,112,28000', 'quote link');
+    await page.click('#lp-go'); await page.waitForLoadState('load'); await page.waitForTimeout(500);
+    const got = await page.$$eval('.msg input', a => a.map(i => i.name + '=' + i.value).filter(x => /(length|width|height|weight)_/.test(x)).join(' '));
+    ok(/length_ft=12/.test(got) && /width_ft=8/.test(got) && /weight_lb=28,?000/.test(got), 'the quote form holds them: ' + got);
+    await ctx.close();
+  }
+  { // the link in a clean profile
+    const ctx = await profile(1366), page = await go(ctx, link.slice(link.indexOf('#'))), t = await rowsOf(page);
+    ok(await page.innerText('#lp-title') === 'Quagga line' && /Xeniaville, OH to Yukonburg, OK/.test(await page.innerText('#lp-lane')), 'same name and lane');
+    ok(/8 in too tall/.test(t[0]) && /Fits/.test(t[1]) && /Zebrapump/.test(await page.innerText('#lp-pieces')) && /RGN from the side/.test(await page.innerText('#lp-say')), 'same plan, same drawing');
+    ok(await page.evaluate(() => localStorage.getItem('efg-load-plan')) === null, 'reading a plan stores nothing');
+    ok(await page.evaluate(() => document.getElementById('lp').querySelector('#lp-result').compareDocumentPosition(document.getElementById('lp-form')) & 4), 'the plan stands above the boxes');
+    const again = await page.evaluate(() => { document.getElementById('lp-copy').click(); return new Promise(r => setTimeout(() => navigator.clipboard.readText().then(r), 200)); }); ok(again === link, 'copied again it is the same link');
+    await type(page, 0, { l: '14' }); ok(!(await page.url()).includes('#') && /14 ft/.test(await page.innerText('#lp-pieces')), 'changed: it is their own now');
+    await ctx.close();
+  }
+  { // nothing typed left the browser: not in an address, not in a header, not in a body
+    const all = asked.concat(outside).join('\n');
+    for (const w of ['Zebrapump', 'Quagga', 'Xeniaville', 'Yukonburg', '28000', '28,000', '28%2C000', 'plan=1', link.split('.').pop().slice(0, 30)]) ok(!all.includes(w), 'sent somewhere: ' + w);
+    const here = outside.filter(u => !/lfeeder|cloudflareinsights/.test(u)); ok(!here.length, 'asked outside: ' + here.slice(0, 3)); asked.length = 0;
+  }
+  { // this page alone asks for nothing outside
+    outside.length = 0; const ctx = await profile(1366), page = await go(ctx, link.slice(link.indexOf('#'))); await page.waitForTimeout(500); ok(!outside.length, 'this page asked outside: ' + outside); await ctx.close();
+  }
+  { // bad and cut links, and names that try to be code
+    const ctx = await profile(1366), h = link.slice(link.indexOf('#'));
+    for (const bad of [h.slice(0, -9), '#plan=9.1.x', '#plan', h + '%3Cb%3E']) { const page = await go(ctx, bad); ok(/can’t be read/.test(await page.innerText('#lp-note')) && await page.isHidden('#lp-result') && await page.locator('.lp-row').count() === 1 && !(await page.inputValue('.lp-row [data-k=l]')), 'bad link: ' + bad.slice(0, 30)); if (bad === h.slice(0, -9)) await shot(page, 'bad-link'); await page.close(); }
+    const page = await go(ctx); await type(page, 0, Object.assign({}, TYPED, { name: '<img src=x onerror=alert(1)>' })); await page.fill('#lp-name', '<script>alert(1)</script>'); await page.waitForTimeout(600);
+    ok(await page.locator('#lp-result img, #lp-result script, #lp-sheet img, #lp-sheet script').count() === 0 && (await page.innerText('#lp-title')).includes('<script>'), 'typed text stays text');
+    const next = await go(ctx, h); ok(/plan of your own/.test(await next.innerText('#lp-note')), 'their own draft is not lost'); await next.click('#lp-note button'); ok(/<script>/.test(await next.innerText('#lp-title')), 'and opens');
+    await next.goto(base + PAGE + '?r' + h); await next.click('#lp-over'); ok(await next.evaluate(() => localStorage.getItem('efg-load-plan')) !== null, 'start over on a plan from a link keeps their own'); await next.goto(base + PAGE);
+    ok(await next.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top; return y('#lp-form') < y('#lp-result'); }), 'boxes first on their own plan');
+    await next.click('#lp-over'); ok(await next.isHidden('#lp-result') && await next.evaluate(() => localStorage.getItem('efg-load-plan')) === null && await next.evaluate(() => document.activeElement.dataset.k) === 'name', 'start over clears it');
+    await ctx.close();
+  }
+  { // slips, the ten line limit, and no clipboard
+    const ctx = await profile(1366), page = await go(ctx); await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await type(page, 0, { l: '144', w: '8', h: '8', wt: '9,000' }); ok(/Is the length of 144 in inches/.test(await page.innerText('.lp-row')) && await page.isHidden('#lp-result'), 'asks about 144');
+    await page.click('.lp-ask button'); ok(await page.isVisible('#lp-result') && await page.inputValue('[data-k=l]') === '12 ft', 'and goes on');
+    await page.click('#lp-copy'); ok(await page.isVisible('#lp-link') && (await page.inputValue('#lp-link')).includes('#plan=1.'), 'the link can be copied by hand');
+    for (let i = 0; i < 9; i++) await page.click('#lp-add'); ok(await page.locator('.lp-row').count() === 10 && await page.isHidden('#lp-add'), 'ten lines');
+    await type(page, 1, { n: '99', l: '1', w: '1', h: '1', wt: '100' }); ok(/plans up to 60/.test(await page.innerText('#lp-wait')), 'sixty pieces');
+    await ctx.close();
+  }
+  const FULL = { name: 'Riverside pump station, second delivery', rows: [['Pump on a skid', 2, "12'", "8'", "9'4\"", '14,000'], ['Control panel crate', 1, '6 ft', '4 ft', '7 ft', '2,100'], ['Pipe spool', 4, '9 ft', '3 ft', '3 ft', '650'], ['Valve crate', 3, '4 ft', '4 ft', '4 ft', '900'], ['Grating bundle', 2, '10 ft', '3 ft', '2 ft', '1,400'], ['Ladder section', 1, '16 ft', '2 ft', '2 ft', '380'], ['Handrail bundle', 1, '20 ft', '3 ft', '2 ft', '900'], ['Motor', 2, '5 ft', '4 ft', '5 ft', '3,200'], ['Tall tank', 1, '9 ft', "9 ft", '11 ft 2 in', '4,000'], ['Base plate', 1, '8 ft', '8 ft 10 in', '4 in', '5,000']] };
+  async function full(page, k) { for (let i = 0; i < k; i++) { if (i) await page.click('#lp-add'); const r = FULL.rows[i]; await page.locator('.lp-row').nth(i).evaluate((e, r) => ['name', 'n', 'l', 'w', 'h', 'wt'].forEach((k, j) => { e.querySelector('[data-k=' + k + ']').value = r[j]; }), r); } await page.fill('#lp-name', FULL.name); await page.fill('#lp-from', 'Dayton, OH'); await page.fill('#lp-to', 'Tulsa, OK'); await page.waitForTimeout(600); }
+  { // the worst sheet: ten long names, every kind of question at once
+    const ctx = await profile(1366), page = await go(ctx); await full(page, 10);
+    const L = 'Welded frame, left hand, with guards on.', worst = [['20', '8 ft', '9 ft'], ['30', '9 ft', '9 ft 2 in'], ['55', '9 ft 4 in', '11 ft'], ['54', '10', '12 ft 6 in'], ['56', '9', '8 ft 10 in'], ['20', '9', '12 ft 8 in'], ['20', '9', '11 ft 2 in'], ['20', '9', '10 ft 11 in'], ['20', '9 ft 1 in', '9 ft'], ['20', '9', '12 ft 11 in']];
+    for (let i = 0; i < 10; i++) await page.locator('.lp-row').nth(i).evaluate((e, r) => ['name', 'n', 'l', 'w', 'h', 'wt'].forEach((k, j) => { e.querySelector('[data-k=' + k + ']').value = r[j]; }), [L, '2', ...worst[i], '49,000']);
+    await page.fill('#lp-name', 'Wide plan name that runs all the way to the sixty letters ok'); await page.waitForTimeout(600);
+    const pdf = await page.pdf({ preferCSSPageSize: true }); ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length === 1, 'the worst list still prints on one page'); if (SHOTS) fs.writeFileSync(path.join(SHOTS, 'print-worst.pdf'), pdf); await ctx.close();
+  }
+  { // one Letter page, with one piece and with the longest list
+    const ctx = await profile(1366), page = await go(ctx);
+    for (const k of [1, 3, 10]) {
+      await page.click('#lp-over'); await full(page, k);
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: false }); ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length === 1, k + ' lines print on one page'); ok(/MediaBox\s*\[\s*0 0 61[12]\S* 79[12]/.test(pdf.toString('latin1')), 'Letter');
+      if (SHOTS) fs.writeFileSync(path.join(SHOTS, 'print-' + k + '.pdf'), pdf);
+      await page.emulateMedia({ media: 'print' }); const t = await page.innerText('body');
+      ok(t.startsWith('Riverside') && /Made \w+ \d+, 20\d\d/.test(t) && /efg-usa\.com/.test(t) && /What to settle/i.test(t) && /Planning figures, not limits/.test(t) && !/@|\(\d{3}\)/.test(t) && await page.isHidden('header.hd') && await page.isHidden('#lp-form'), 'the sheet holds the plan and nothing else');
+      await page.emulateMedia({ media: null });
+    }
+    await ctx.close();
+  }
+  { // by keyboard alone
+    const ctx = await profile(1366), page = await go(ctx); await page.focus('.lp-row [data-k=name]');
+    for (const v of ['Pump', '1', '12', '8', '9 4', '28000']) { await page.keyboard.type(v); await page.keyboard.press('Tab'); } await page.waitForTimeout(600);
+    ok(await page.innerText('#lp-pick') === 'Step deck', 'typed with the keyboard'); await page.focus('input[name=lp-show]:checked'); await page.keyboard.press('ArrowRight'); ok(/RGN/.test(await page.innerText('#lp-dname')), 'arrow keys change the trailer');
+    ok(await page.$$eval('#lp input', a => a.every(i => i.labels && i.labels.length || i.getAttribute('aria-label'))), 'every box has a label'); await ctx.close();
+  }
+  for (const w of [360, 390, 768, 1024, 1366, 1920, 2560, 3440]) { // every width
+    const ctx = await profile(w), page = await go(ctx); await full(page, w === 390 || w === 1366 ? 3 : w === 1920 ? 1 : 6); await page.click('#how summary');
+    const r = await page.evaluate(() => { const W = document.documentElement.clientWidth, z = document.documentElement.currentCSSZoom || 1, bad = [...document.querySelectorAll('#lp *, #how *')].filter(e => { if (e.closest('thead')) return false; const b = e.getBoundingClientRect(); return b.width > 1 && (b.right > W * z + 1.5 && b.right > innerWidth + 1.5 || b.left < -1.5); }).slice(0, 3).map(e => e.className && e.className.baseVal || e.className || e.tagName);
+      const svg = document.querySelector('#lp-draw svg'), texts = [...svg.querySelectorAll('text')], px = Math.min(...texts.map(t => t.getAttribute('font-size') * svg.getBoundingClientRect().width / svg.viewBox.baseVal.width)), sb = svg.getBoundingClientRect();
+      const boxes = texts.map(t => t.getBoundingClientRect()), hit = boxes.some((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 5 && b.top < a.bottom - 5));
+      return { side: document.documentElement.scrollWidth - W, bad, px, cut: boxes.some(b => b.right > sb.right + 3 || b.left < sb.left - 3), hit, small: [...document.querySelectorAll('#lp button, #lp a.btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 43).length }; });
+    ok(r.side <= 0 && !r.bad.length, w + ': runs off the side ' + JSON.stringify(r)); ok(r.px >= 11.9 && !r.cut && !r.hit, w + ': the drawing lettering ' + JSON.stringify(r)); ok(!r.small, w + ': small buttons');
+    if ([390, 1366, 1920, 768, 3440].includes(w)) await shot(page, 'plan-' + w); await ctx.close();
+  }
+  ok(!errors.filter(e => !/ERR_FAILED|404/.test(e)).length, 'errors: ' + [...new Set(errors)].slice(0, 5).join(' | '));
+  await browser.close(); server.close();
+  console.log(fail ? fail + ' of ' + n + ' failed' : 'All ' + n + ' load plan page checks pass.'); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
