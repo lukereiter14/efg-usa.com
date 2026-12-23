@@ -119,14 +119,14 @@ ${TOP}<main id="main" tabindex="-1">
     <div class="mz-lists">
     ${groups}
     </div>
-    <p class="note">Sizes are rounded up to a quarter inch. Trailers and limits are worked out on paper from typical decks: 8 ft 6 in wide, 13 ft 6 in tall on the trailer, 80,000 lb gross. &ldquo;Check width&rdquo; means the maker&rsquo;s width leaves out a bucket or blade. <a class="more" href="size-weight-limits-by-state.html">Limits by state</a></p>
+    <p class="note">Sizes are rounded up to a quarter inch. Trailers and limits are worked out on paper from typical decks: 8 ft 6 in wide, 13 ft 6 in tall on the trailer, 80,000 lb gross. &ldquo;Check width&rdquo; means the maker&rsquo;s width leaves out a bucket or blade. See <a href="size-weight-limits-by-state.html">limits by state</a>.</p>
   </div></div>
 </section>
 </main>
 ${FOOT.trim()}
 
 <script src="${v('quote-tools.js')}" defer></script>
-<script src="assets/machine-sizes.js?v=2" defer></script>
+<script src="assets/machine-sizes.js?v=3" defer></script>
 <script src="${v('site.js')}" defer></script>
 <script src="${v('motion.js')}" defer></script>
 <script src="assets/visit-log.js" defer></script>

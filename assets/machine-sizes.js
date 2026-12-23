@@ -28,15 +28,18 @@
   function search(list, text) {
     var words = String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), all = norm(text);
     if (!all) return [];
-    return list.map(function (m) {
+    var found = list.map(function (m) {
       var model = norm(m.model), mk = norm(m.make), makes = [mk].concat(MAKE[m.make] || []), hay = [makes.join(' '), model, norm(m.type), norm(KIND[m.type] && KIND[m.type][0])].join(' ');
       var whole = all === model || makes.some(function (x) { return all === x + model; });
       // inside the model, or the make and then the model. Never the end of one and the start of the other: D6 is not a Deere 644
       var joined = model.indexOf(all) > -1 || makes.some(function (x) { return (x + model).indexOf(all) === 0; });
       var every = words.every(function (w) { return hay.indexOf(w) > -1 || hay.indexOf(w.replace(/s$/, '')) > -1; });
       var last = words[words.length - 1];
-      return { m: m, r: whole ? 0 : !(joined || every) ? 9 : words.indexOf(model) > -1 ? 1 : model.indexOf(last) === 0 ? 2 : 3 };
-    }).filter(function (x) { return x.r < 9; }).sort(function (a, b) { return a.r - b.r || list.indexOf(a.m) - list.indexOf(b.m); }).map(function (x) { return x.m; });
+      return { m: m, j: joined, r: whole ? 0 : !(joined || every) ? 9 : words.indexOf(model) > -1 ? 1 : model.indexOf(last) === 0 ? 2 : 3 };
+    }).filter(function (x) { return x.r < 9; });
+    // an exact model was typed, dash or not: T-650 is the T650, never also the S650
+    if (found.some(function (x) { return x.r === 0; })) found = found.filter(function (x) { return x.j; });
+    return found.sort(function (a, b) { return a.r - b.r || list.indexOf(a.m) - list.indexOf(b.m); }).map(function (x) { return x.m; });
   }
   // the one machine the words can only mean, or null
   function exact(list, text) {
@@ -82,7 +85,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- 2. the picker, the same one on both pages ---------- */
-  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=2', loading = null;
+  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=3', loading = null;
   if (!Q) return;
   function el(tag, attrs, kids) {
     var e = doc.createElement(tag), k;
