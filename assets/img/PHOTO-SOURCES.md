@@ -20,3 +20,5 @@ Old AI illustrations (hero-, plant-, steel-, machinery-, lumber-, road-, heavy-*
 Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" key shows p-plant (forklift loading a flatbed); the earlier labels above are swapped accordingly.
 - Removed Dec 23: grader-on-lowboy (pexels 5961982; the trailer shows a Belgian rental firm's name and phone), white dry vans (2199293), desert semi (6563903). machinery key = heavy2 (40906554), vans key = p-lumber, desert key = p-timber, road key = p-timber.
 - guides key (Resources page) = p-tractor, so Industries (steel2) and Guides differ.
+
+## Dec 23 rule (Luke): no photograph is used twice on the site. In use now: u-home (Home), heavy2 (Heavy haul), steel2 (Industries), p-plant (Guides), u-beams (Steel), u-truss (Flatbed), p-lumber (Lumber), p-wind, p-tractor (Agriculture), p-cont, p-timber. All other page heads have no photo. u-home = pexels.com/photo/34969468; u-beams = 36003982; u-truss = 36556568. tools/check-photos.py (and a GitHub Action) fails on any repeat.

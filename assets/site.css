@@ -2055,3 +2055,19 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:640px){.phd[data-photo=machinery]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=vans]{--ph:url(img/p-lumber-640.jpg)}}
 .phd[data-photo=guides]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
 @media (max-width:900px){.phd[data-photo=guides]{--ph:url(img/p-tractor-900.jpg)}}
+
+/* one photograph per page, never repeated (checked by tools/check-photos.py) */
+.hero{background-image:url(img/u-home-1920.jpg);background-position:22% 45%}
+@media (max-width:1000px){.hero{background-image:url(img/u-home-1000.jpg)}}
+.phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
+.phd[data-photo=industries]{--ph:url(img/steel2-1200.jpg);background-position:50% 50%}
+.phd[data-photo=guides]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
+.phd[data-photo=beams]{--ph:url(img/u-beams-1600.jpg);background-position:50% 50%}
+.phd[data-photo=truss]{--ph:url(img/u-truss-1600.jpg);background-position:50% 50%}
+.phd[data-photo=lumber]{--ph:url(img/p-lumber-1200.jpg);background-position:50% 40%}
+.phd[data-photo=wind]{--ph:url(img/p-wind-1600.jpg);background-position:50% 45%}
+.phd[data-photo=ag]{--ph:url(img/p-tractor-1600.jpg);background-position:50% 40%}
+.phd[data-photo=cont]{--ph:url(img/p-cont-1600.jpg);background-position:50% 40%}
+.phd[data-photo=timber]{--ph:url(img/p-timber-1600.jpg);background-position:30% 50%}
+@media (max-width:900px){.phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=guides]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=beams]{--ph:url(img/u-beams-900.jpg)}.phd[data-photo=truss]{--ph:url(img/u-truss-900.jpg)}.phd[data-photo=wind]{--ph:url(img/p-wind-900.jpg)}.phd[data-photo=ag]{--ph:url(img/p-tractor-900.jpg)}.phd[data-photo=cont]{--ph:url(img/p-cont-900.jpg)}.phd[data-photo=timber]{--ph:url(img/p-timber-900.jpg)}}
+@media (max-width:640px){.phd[data-photo=industries]{--ph:url(img/steel2-640.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
