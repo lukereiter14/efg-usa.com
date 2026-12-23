@@ -100,6 +100,7 @@
       });
       return loading;
     }
+    function hasPw(u) { return !!(u.user_metadata && u.user_metadata.pw_set); }      // only decides whether the "Set a password" note shows
     return {
       client: get,
       signIn: function (email) {
@@ -111,8 +112,12 @@
             return { sent: true, demo: false };
           });
       },
-      verifyCode: function (email, code) {
-        return get().then(function (c) { return c.auth.verifyOtp({ email: email, token: code, type: 'email' }); })
+      verifyCode: function (email, code, type) {
+        return get().then(function (c) { return c.auth.verifyOtp({ email: email, token: code, type: type || 'email' }); })
+          .then(function (r) { if (r.error) throw r.error; return true; });
+      },
+      verifyLink: function (hash, type) {
+        return get().then(function (c) { return c.auth.verifyOtp({ token_hash: hash, type: type }); })
           .then(function (r) { if (r.error) throw r.error; return true; });
       },
       session: function () {
@@ -121,16 +126,20 @@
             var u = r.data && r.data.session && r.data.session.user; if (!u) return null;
             return get().then(function (c) { return c.from('companies').select('name').limit(1); }).then(function (q) {
               var n = q && q.data && q.data[0] && q.data[0].name;
-              return { email: u.email, account: n || u.email, linked: !(q && !q.error && q.data && !q.data.length), demo: false };      // linked is false only when the lookup worked and found no company
-            }).catch(function () { return { email: u.email, account: u.email, demo: false }; });
+              return { email: u.email, account: n || u.email, hasPw: hasPw(u), linked: !(q && !q.error && q.data && !q.data.length), demo: false };      // linked is false only when the lookup worked and found no company
+            }).catch(function () { return { email: u.email, account: u.email, hasPw: hasPw(u), demo: false }; });
           });
       },
       signInPw: function (email, pw) {
         return get().then(function (c) { return c.auth.signInWithPassword({ email: email, password: pw }); })
-          .then(function (r) { if (r.error) throw r.error; return true; });
+          .then(function (r) {
+            if (r.error) throw r.error;
+            if (r.data && r.data.user && !hasPw(r.data.user)) return get().then(function (c) { return c.auth.updateUser({ data: { pw_set: true } }); }).then(function () { return true; }, function () { return true; });
+            return true;
+          });
       },
       signUpPw: function (email, pw) {
-        return get().then(function (c) { return c.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
+        return get().then(function (c) { return c.auth.signUp({ email: email, password: pw, options: { data: { pw_set: true }, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
           .then(function (r) { if (r.error) throw r.error; return { confirm: !(r.data && r.data.session) }; });
       },
       resetPw: function (email) {
@@ -138,7 +147,7 @@
           .then(function (r) { if (r.error) throw r.error; return true; });
       },
       setPw: function (pw) {
-        return get().then(function (c) { return c.auth.updateUser({ password: pw }); })
+        return get().then(function (c) { return c.auth.updateUser({ password: pw, data: { pw_set: true } }); })
           .then(function (r) { if (r.error) throw r.error; return true; });
       },
       onRecovery: function (fn) {
@@ -487,36 +496,54 @@
     });
   }
 
+  function viewPassword() {
+    view.innerHTML = '<div class="pt-card"><h2>' + (state.session.hasPw ? 'Change your password' : 'Set a password') + '</h2><p class="pt-lede">Sign in with ' + esc(state.session.email) + ' and this password from now on.</p>' +
+      '<form class="msgf" id="pt-chg" novalidate><input type="email" autocomplete="username" value="' + esc(state.session.email) + '" hidden readonly><div class="fld"><label for="pt-chg-pw">New password (8 or more characters)</label>' +
+      '<div class="pt-pwbox"><input id="pt-chg-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="pt-show" type="button" data-for="pt-chg-pw" aria-pressed="false">Show</button></div></div>' +
+      '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn send" type="submit">Save password</button></div></form></div>';
+    var f = $('#pt-chg'), i = $('#pt-chg-pw'), e1 = $('#pt-chg-e'), ok = $('#pt-chg-ok');
+    $('.pt-show', f).addEventListener('click', function () { flip(this); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); e1.hidden = true; ok.hidden = true;
+      if (i.value.length < 8) { e1.textContent = 'Use 8 or more characters.'; e1.hidden = false; i.focus(); return; }
+      var b = $('button[type=submit]', f); b.disabled = true;
+      Auth.setPw(i.value).then(function () { b.disabled = false; i.value = ''; state.session.hasPw = true; $('#pt-setpw').hidden = true; ok.textContent = 'Saved. Use it next time you sign in.'; ok.hidden = false; })
+        .catch(function (er) { b.disabled = false; e1.textContent = er && er.code === 'same_password' ? 'That is your current password. Pick a different one.' : pwDown(er); e1.hidden = false; });
+    });
+  }
+
   /* ------------------------------------------------------------------ routing and sign-in */
   function route() {
     turn++;
     if (!state.session) return;
     var parts = location.hash.replace(/^#\/?/, '').split('/'), v = parts[0] || 'loads';
     var cur = v === 'load' ? 'loads' : v;
-    var pages = PORTAL_CONFIG.mode === 'demo' ? ['loads', 'docs', 'quote', 'contact', 'profile'] : ['loads', 'quote', 'contact'];      // paperwork and shipping rules are not built for real accounts
+    var pages = PORTAL_CONFIG.mode === 'demo' ? ['loads', 'docs', 'quote', 'contact', 'profile'] : ['loads', 'quote', 'contact', 'password'];      // paperwork and shipping rules are not built for real accounts
     if (pages.indexOf(cur) < 0) { cur = 'loads'; v = 'loads'; }
     $$('a', nav).forEach(function (a) { if (a.getAttribute('data-v') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'docs') viewDocs(); else if (v === 'quote') viewQuote(); else if (v === 'contact') viewContact(); else if (v === 'profile') viewProfile(); else viewLoads();
+    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'docs') viewDocs(); else if (v === 'quote') viewQuote(); else if (v === 'contact') viewContact(); else if (v === 'password') viewPassword(); else if (v === 'profile') viewProfile(); else viewLoads();
   }
   var recovering = false;      // the customer came in by a reset link: the new-password form stays up until it is saved
   function showDash(sess) {
     if (recovering) return;
     state.session = sess; sign.hidden = true; dash.hidden = false;
     $('#pt-acct').textContent = sess.account || DEMO_DATA.account.name; $('#pt-user').textContent = sess.email;
+    $('#pt-setpw').hidden = !!sess.demo || sess.hasPw !== false || pwLater();
     if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
     route();
   }
   function showSign() {
     turn++; state.session = null; dash.hidden = true; sign.hidden = false; view.innerHTML = '';
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
-    $('#pt-sent').hidden = true;
+    $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
   }
+  function pwLater() { try { return sessionStorage.getItem('pt-pw-later') === '1'; } catch (e) { return false; } }
   function emailError(v) { return !v ? 'Add your email.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check that email. It should look like name@company.com.'); }
 
   var sf = $('#pt-signin-form'), semail = $('#pt-email'), serr = $('#pt-email-e');
 
   /* Email and password sign-in (primary). The emailed link below stays as the backup. */
-  var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwok = $('#pt-pw-ok'), pwgo = $('#pt-pw-go'), pwmode = $('#pt-pw-mode'), creating = false;
+  var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwok = $('#pt-pw-ok'), pwgo = $('#pt-pw-go'), creating = false;
   var npf = $('#pt-newpw-form'), npw = $('#pt-newpw'), nperr = $('#pt-newpw-e');
   function pwMsg(t, good) { pwerr.hidden = !!good || !t; pwok.hidden = !good || !t; (good ? pwok : pwerr).textContent = t || ''; }
   function pwDown(er) {      // says what went wrong, and never "wrong password" for a fault on our side
@@ -528,11 +555,25 @@
     return 'Sign-in is not working right now. Check your connection and try again, or ' + callUs();
   }
   function setCreating(on) {
-    creating = on; pwgo.textContent = on ? 'Create my account' : 'Sign in'; pwmode.textContent = on ? 'Already have an account? Sign in' : 'New here? Create an account';
+    creating = on; pwgo.textContent = on ? 'Create my account' : 'Sign in';
+    $('#pt-tab-in').setAttribute('aria-pressed', on ? 'false' : 'true'); $('#pt-tab-new').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('#pt-lede').textContent = on ? 'Enter your work email and pick a password. We email you a code to confirm it is you.' : 'Use your email and password.';
+    $('#pt-pw-l').textContent = on ? 'Pick a password (8 or more characters)' : 'Password'; $('#pt-pw-more').hidden = on;
     pwp.setAttribute('autocomplete', on ? 'new-password' : 'current-password'); pwMsg('');
   }
+  var codeType = 'email';      // what the emailed code is for: 'email' (new account or sign-in) or 'recovery' (forgot password)
+  function askCode(email, type, isNew) {
+    codeType = type; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true;
+    $('#pt-sent-to').textContent = email; $('#pt-code').value = ''; $('#pt-code-e').hidden = true; $('#pt-sent-had').hidden = !isNew;
+    $('#pt-code-go').textContent = type === 'recovery' ? 'Continue' : isNew ? 'Confirm and sign in' : 'Sign in';
+    var s = $('#pt-sent'); $('.pt-demonote', s).hidden = true; s.hidden = false; $('#pt-code').focus();
+  }
+  function askNewPw() { recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true; $('#pt-sent').hidden = true; npf.hidden = false; npw.focus(); }
+  $$('.pt-show').forEach(function (b) { b.addEventListener('click', function () { flip(b); }); });
+  function flip(b) { var i = document.getElementById(b.getAttribute('data-for')), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); i.focus(); }
   if (Auth.signInPw) {
-    pwmode.addEventListener('click', function () { setCreating(!creating); });
+    $('#pt-tab-in').addEventListener('click', function () { setCreating(false); sf.hidden = true; pwf.hidden = false; });
+    $('#pt-tab-new').addEventListener('click', function () { setCreating(true); sf.hidden = true; pwf.hidden = false; });
     pwf.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = trim(pwe.value), msg = emailError(v), p = pwp.value;
@@ -543,28 +584,31 @@
       if (creating) {
         Auth.signUpPw(v, p).then(function (r) {
           pwgo.disabled = false;
-          if (r.confirm) { setCreating(false); pwMsg('Check your email at ' + v + ' and open the link to confirm your account. Then come back and sign in. If you already had an account, no email comes. Sign in, or use Forgot password.', true); }
+          if (r.confirm) { setCreating(false); pwp.value = ''; askCode(v, 'email', true); }
           else Auth.session().then(function (s) { if (s) showDash(s); });
-        }).catch(function (er) { pwgo.disabled = false; pwMsg(/already|registered/i.test((er && er.message) || '') ? 'That email already has an account. Sign in, or use Forgot password.' : pwDown(er)); });
+        }).catch(function (er) { pwgo.disabled = false; pwMsg(/already|registered/i.test((er && er.message) || '') ? 'That email already has an account. Sign in, or tap Forgot your password.' : pwDown(er)); });
       } else {
         Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
-          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or use Forgot password.' : pwDown(er)); });
+          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or tap Forgot your password.' : pwDown(er)); });
       }
     });
     $('#pt-pw-forgot').addEventListener('click', function () {
       var v = trim(pwe.value), msg = emailError(v);
-      if (msg) { pwMsg('Enter your email above, then tap Forgot password.'); pwe.focus(); return; }
-      Auth.resetPw(v).then(function () { pwMsg('If ' + v + ' has an account, we sent a link to choose a new password.', true); }).catch(function (er) { pwMsg(pwDown(er)); });
+      if (msg) { pwMsg('Enter your email above, then tap Forgot your password.'); pwe.focus(); return; }
+      Auth.resetPw(v).then(function () { askCode(v, 'recovery', false); }).catch(function (er) { pwMsg(pwDown(er)); });
     });
-    $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; semail.value = pwe.value; semail.focus(); });
-    Auth.onRecovery(function () { recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; npf.hidden = false; npw.focus(); });
+    $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; $('#pt-lede').textContent = 'We email you a link and a code. No password needed.'; semail.value = pwe.value; semail.focus(); });
+    [pwe, pwp].forEach(function (i) { i.addEventListener('input', function () { pwMsg(''); }); });
+    $('#pt-link-back').addEventListener('click', function () { sf.hidden = true; pwf.hidden = false; setCreating(false); });
+    Auth.onRecovery(askNewPw);
     npf.addEventListener('submit', function (e) {
       e.preventDefault();
       if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
       Auth.setPw(npw.value).then(function () { recovering = false; return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
         .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : er && er.code === 'same_password' ? 'That is your old password. Pick a different one.' : 'That did not save. Try the reset link again, or ' + callUs(); nperr.hidden = false; });
     });
-  } else { pwf.hidden = true; sf.hidden = false; }
+    $('#pt-setpw-no').addEventListener('click', function () { try { sessionStorage.setItem('pt-pw-later', '1'); } catch (e) { /* it shows again next time */ } $('#pt-setpw').hidden = true; });
+  } else { pwf.hidden = true; sf.hidden = false; $('#pt-tabs').hidden = true; $('#pt-link-back').parentNode.hidden = true; $('#pt-code-form').hidden = true; }
   sf.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = trim(semail.value), msg = emailError(v);
@@ -579,7 +623,8 @@
         serr.textContent = 'We do not have this email set up yet. Call or text us' + (ph ? ' at ' + ph : '') + ' and we will get you started.';
         serr.hidden = false; semail.setAttribute('aria-invalid', 'true'); semail.parentNode.classList.add('bad'); return;
       }
-      b.disabled = false; sf.hidden = true; $('#pt-sent-to').textContent = v;
+      b.disabled = false; if (!r.demo) { askCode(v, 'email', false); return; }
+      sf.hidden = true; $('#pt-sent-to').textContent = v;
       var s = $('#pt-sent'); s.hidden = false; $('.pt-demonote', s).hidden = !r.demo; s.focus({ preventScroll: true });
     }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or call us.'; serr.hidden = false; });
   });
@@ -588,16 +633,33 @@
   cf.addEventListener('submit', function (e) {
     e.preventDefault();
     var c = trim(ccode.value).replace(/\s+/g, ''), email = trim($('#pt-sent-to').textContent);
-    if (!/^\d{6}$/.test(c)) { cerr.textContent = 'The code is 6 numbers. Check your email.'; cerr.hidden = false; ccode.focus(); return; }
+    if (!/^\d{6,10}$/.test(c)) { cerr.textContent = 'The code is numbers only. Check your email.'; cerr.hidden = false; ccode.focus(); return; }
     var b = $('button[type=submit]', cf); b.disabled = true;
-    Auth.verifyCode(email, c).then(function () { return Auth.session(); }).then(function (s) { b.disabled = false; if (s) showDash(s); else { cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; } })
-      .catch(function () { b.disabled = false; cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; });
+    if (codeType === 'recovery') recovering = true;      // before the call: the sign-in that follows must not open the loads
+    Auth.verifyCode(email, c, codeType).then(function () { return Auth.session(); }).then(function (s) { b.disabled = false; if (codeType === 'recovery') askNewPw(); else if (s) showDash(s); else { cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; } })
+      .catch(function () { b.disabled = false; if (codeType === 'recovery') recovering = false; cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; });
   });
   ccode.addEventListener('input', function () { cerr.hidden = true; });
   $('#pt-demo-open').addEventListener('click', function () { Auth.openDemoLink().then(showDash); });
-  $('#pt-sent-back').addEventListener('click', function () { $('#pt-sent').hidden = true; sf.hidden = false; semail.focus(); });
+  $('#pt-sent-back').addEventListener('click', function () { showSign(); if (Auth.signInPw) { setCreating(false); pwe.focus(); } else semail.focus(); });
   $('#pt-out').addEventListener('click', function () { Auth.signOut().then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
   window.addEventListener('hashchange', route);
+
+  /* An emailed link opens this page as #/enter/<email or recovery>/<token>. The token is spent only when the button is pressed:
+   * company mail scanners open every link in an email, and a link that signs in by itself would be used up before the customer sees it. */
+  var enter = Auth.verifyLink && /^#\/enter\/(email|recovery)\/([\w-]{16,})$/.exec(location.hash);
+  if (enter) {
+    recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true; $('#pt-enter').hidden = false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the token works once anyway */ }
+    var rec = enter[1] === 'recovery', eb = $('#pt-enter-go'), ee = $('#pt-enter-e');
+    if (rec) { $('#pt-enter-h').textContent = 'Choose a new password'; $('#pt-enter-t').textContent = 'Press the button, then pick your new password.'; eb.textContent = 'Continue'; }
+    eb.addEventListener('click', function () {
+      eb.disabled = true; ee.hidden = true;
+      Auth.verifyLink(enter[2], enter[1]).then(function () { $('#pt-enter').hidden = true; if (rec) { askNewPw(); return; } recovering = false; return Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }); })
+        .catch(function (er) { eb.disabled = false; ee.textContent = er && er.status >= 400 && er.status < 500 ? 'This link was already used or has expired. Go to sign in and ask for a new one.' : 'That did not go through. Check your connection and try again.'; ee.hidden = false; });
+    });
+    $('#pt-enter-back').addEventListener('click', function () { recovering = false; $('#pt-enter').hidden = true; Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }, showSign); });
+  }
 
   Auth.session().then(function (s) { if (s) showDash(s); else if (!recovering) showSign(); }).catch(function () { if (!recovering) showSign(); });
   window.EFGPortal = { config: PORTAL_CONFIG, Auth: Auth, Data: Data };      // handles for the test and for the console; nothing secret is on them

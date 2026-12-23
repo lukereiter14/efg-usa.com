@@ -82,26 +82,30 @@
       <div class="pt-card">
         <div class="label">Welcome</div>
         <h2>Welcome to your EFG account.</h2>
-        <p class="pt-lede" id="pt-lede">Sign in with your email and password. New here? Create an account and we email you a link to confirm it.</p>
+        <div class="pt-tabs" id="pt-tabs">
+          <button type="button" id="pt-tab-in" aria-pressed="true">Sign in</button>
+          <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
+        </div>
+        <p class="pt-lede" id="pt-lede">Use your email and password.</p>
         <form class="msgf" id="pt-pw-form" novalidate>
           <div class="fld" data-f="email">
             <label for="pt-pw-email">Email</label>
             <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required>
           </div>
           <div class="fld" data-f="password">
-            <label for="pt-pw">Password</label>
-            <input id="pt-pw" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required>
+            <label for="pt-pw" id="pt-pw-l">Password</label>
+            <div class="pt-pwbox"><input id="pt-pw" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required><button class="pt-show" type="button" data-for="pt-pw" aria-pressed="false">Show</button></div>
           </div>
           <p class="err" id="pt-pw-e" role="alert" hidden></p>
           <p class="fine" id="pt-pw-ok" role="status" hidden></p>
           <div class="fact"><button class="btn send" id="pt-pw-go" type="submit">Sign in</button></div>
-          <p class="fine"><button class="pt-linkbtn" id="pt-pw-mode" type="button">New here? Create an account</button> &middot; <button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot password?</button> &middot; <button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
+          <p class="fine" id="pt-pw-more"><button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot your password?</button> &middot; <button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
         </form>
         <form class="msgf" id="pt-newpw-form" novalidate hidden>
           <h3>Choose a new password</h3>
           <div class="fld" data-f="password">
             <label for="pt-newpw">New password (8 or more characters)</label>
-            <input id="pt-newpw" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            <div class="pt-pwbox"><input id="pt-newpw" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="pt-show" type="button" data-for="pt-newpw" aria-pressed="false">Show</button></div>
           </div>
           <p class="err" id="pt-newpw-e" role="alert" hidden></p>
           <div class="fact"><button class="btn send" type="submit">Save password and sign in</button></div>
@@ -113,25 +117,33 @@
             <p class="err" id="pt-email-e" hidden></p>
           </div>
           <div class="fact"><button class="btn send" type="submit">Email me my sign-in link</button></div>
+          <p class="fine"><button class="pt-linkbtn" id="pt-link-back" type="button">Use my password instead</button></p>
         </form>
+        <div class="pt-sent" id="pt-enter" hidden>
+          <h3 id="pt-enter-h">You are almost in</h3>
+          <p id="pt-enter-t">Press the button to finish signing in.</p>
+          <p class="err" id="pt-enter-e" role="alert" hidden></p>
+          <div class="fact"><button class="btn send" id="pt-enter-go" type="button">Finish signing in</button></div>
+          <p class="fine"><button class="pt-linkbtn" id="pt-enter-back" type="button">Go to sign in</button></p>
+        </div>
         <div class="pt-sent" id="pt-sent" tabindex="-1" hidden>
           <span class="pin" aria-hidden="true"></span>
           <h3>Check your email</h3>
-          <p>We sent a sign-in link to <b class="pt-to" id="pt-sent-to"></b>. Open it on this device and you are signed in.</p>
-          <form class="msgf" id="pt-code-form" novalidate hidden>
+          <p>We sent an email to <b class="pt-to" id="pt-sent-to"></b>. <span id="pt-sent-do">Type the code from it here, or open the link in it.</span></p>
+          <form class="msgf" id="pt-code-form" novalidate>
             <div class="fld" data-f="code">
-              <label for="pt-code">Your 6-digit code</label>
-              <input id="pt-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-describedby="pt-code-e">
+              <label for="pt-code">Code from the email</label>
+              <input id="pt-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" pattern="[0-9 ]*" aria-describedby="pt-code-e">
               <p class="err" id="pt-code-e" hidden></p>
             </div>
-            <div class="fact"><button class="btn send" type="submit">Sign in</button></div>
+            <div class="fact"><button class="btn send" id="pt-code-go" type="submit">Continue</button></div>
           </form>
           <div class="pt-demonote">
             <p class="pt-tag">Demo</p>
             <p>No email was sent, because this is the demo. Use the button to sign in to the sample account.</p>
             <button class="btn" id="pt-demo-open" type="button">Open the demo link</button>
           </div>
-          <p class="fine">No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
+          <p class="fine"><span id="pt-sent-had" hidden>Already had an account? Then no email comes. Go back and sign in. </span>No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
         </div>
       </div>
       <div class="pt-side">
@@ -150,11 +162,16 @@
         <div class="pt-who"><b id="pt-acct">Sample Shipper Co</b><span id="pt-user"></span></div>
         <button class="btn line" id="pt-out" type="button">Sign out</button>
       </div>
+      <div class="pt-setpw" id="pt-setpw" hidden>
+        <p><b>Set a password.</b> Then you can sign in any time without waiting for an email.</p>
+        <div><a class="btn" href="#/password">Set a password</a> <button class="pt-linkbtn" id="pt-setpw-no" type="button">Not now</button></div>
+      </div>
       <div class="pt-shell">
         <nav class="pt-nav" id="pt-nav" aria-label="Portal sections">
           <a href="#/loads" data-v="loads">Loads</a>
           <a href="#/quote" data-v="quote">Freight quote</a>
           <a href="#/contact" data-v="contact">Contact</a>
+          <a href="#/password" data-v="password">Password</a>
         </nav>
         <div class="pt-view" id="pt-view" tabindex="-1"></div>
       </div>
