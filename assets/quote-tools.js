@@ -591,11 +591,52 @@
 
   /* ---------- 6. the quote page ---------- */
   var KEY = 'efg-quote-draft', IKEY = api.IKEY, MAXAGE = 30 * 864e5;
+  /* The boxes a form cannot go without. A .fld with data-need="words" must be filled: the words show under it when it is not.
+     Returns the names still missing. The name, phone and email are marked in the same go, so one press of Submit shows everything. */
+  function missing(f) {
+    function text(n) { return f.elements[n].value.trim(); }
+    function mark(w, msg) {
+      var box = $('input,select,textarea', w), e = $('.err', w);
+      w.classList.toggle('bad', !!msg);
+      if (msg) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
+      if (e) { e.textContent = msg; e.hidden = !msg; }
+    }
+    var out = $$('[data-need]', f).filter(function (w) {
+      var none = !$('input,select,textarea', w).value.trim();
+      mark(w, none ? w.getAttribute('data-need') : '');
+      return none;
+    }).map(function (w) { return w.getAttribute('data-f'); });
+    if (out.length) {
+      mark($('[data-f="name"]', f), text('name') ? '' : 'Add your name.');
+      var pair = $('.pair', f), none = !text('phone') && !text('email');
+      if (pair) pair.classList.toggle('bad', none);
+      if (none) ['phone', 'email'].forEach(function (n) { f.elements[n].setAttribute('aria-invalid', 'true'); });
+    }
+    return out;
+  }
+  // a form with no error list of its own: stop the send and go to the first empty box
+  function needs(card) {
+    var f = $('form', card);
+    if (!f || !$('[data-need]', f)) return;
+    f.noValidate = true;   // our own words under each box, not the browser's bubble
+    doc.addEventListener('submit', function (e) {
+      if (e.target !== f) return;
+      var m = missing(f);
+      if (!m.length) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      f.elements[m[0]].focus();
+    }, true);
+  }
+
   function quotePage(card) {
     var f = $('form', card), done = $('.done', card), fx = $('details.fx', f), desc = f.elements.description;
     var SIZES = { length_ft: 'length', width_ft: 'width', height_ft: 'height', weight_lb: 'weight' };
-    var state = { ans: {}, skip: {}, carried: false }, saveT = 0, auto = {};
+    var state = { ans: {}, skip: {}, carried: false, shown: false }, saveT = 0, auto = {};
     f.noValidate = true;   // the page's own checks run instead; without script the browser's do
+    // size and weight stay out of sight until "Heavy haul, oversize or machinery" is ticked, or numbers arrive from a tool or a saved copy
+    var heavy = $('[data-heavy]', f), sizes = $('.qs-size', f), SIZED = ['pieces', 'length_ft', 'width_ft', 'height_ft', 'weight_lb'], put_away = null;
+    function showSizes() { sizes.classList.toggle('on', heavy.checked || state.shown); }
+    function hasSizes() { return SIZED.some(function (n) { return v(n); }) || pieces().some.length > 0; }
     var store = null; try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
     function v(n) { var e = f.elements[n]; return e && e.value ? e.value.trim() : ''; }
     function set(n, x) { var e = f.elements[n]; e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -694,6 +735,21 @@
       });
       return { full: full, some: some };
     }
+    // unticked: what is out of sight is not sent. Ticked again, it comes back.
+    heavy.addEventListener('change', function () {
+      if (heavy.checked && put_away) {
+        tbody.textContent = ''; put_away.rows.forEach(function (r) { addRow(r); });
+        SIZED.forEach(function (n) { set(n, put_away.f[n]); });
+        auto = put_away.auto; put_away = null;
+      } else if (!heavy.checked) {
+        put_away = { rows: rowValues(), auto: auto, f: {} };
+        SIZED.forEach(function (n) { put_away.f[n] = v(n); });
+        tbody.textContent = ''; auto = {}; addRow();
+        SIZED.forEach(function (n) { set(n, ''); });
+        state.carried = state.shown = false;
+      }
+      showSizes();
+    });
     // the table fills the longest, widest, tallest, weight and count boxes, but never over something typed by hand
     function fromTable() {
       var p = pieces(), f4 = p.full;
@@ -760,7 +816,7 @@
           var row = inp.closest('.fr') || inp.parentNode, after = row;
           while (after.nextElementSibling && after.nextElementSibling.classList.contains('qt-fix')) after = after.nextElementSibling;
           row.parentNode.insertBefore(old, after.nextSibling);
-          inp.setAttribute('aria-describedby', id); fx.open = true;
+          inp.setAttribute('aria-describedby', id);
         }
         if (old.textContent !== d.q) old.textContent = d.q;
         if (d.slip.hold) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
@@ -789,7 +845,6 @@
     var sumBox = el('div', { 'class': 'qt-sum' }, [sumText, change]);
     sumBox.hidden = true; f.insertBefore(sumBox, f.firstChild);
     change.addEventListener('click', function () {
-      fx.open = true;
       var rowInput = pieces().some.length ? (table.open = true, $('input', tbody)) : null;
       (rowInput || f.elements.length_ft).focus();
     });
@@ -840,16 +895,12 @@
           if (take) take(o); else if (id === 'pu' || id === 'de') { $('#qt-' + id).value = o; method(); } else state.ans[id] = o;
         }]; }) };
       }
-      if (widest() > WIDE && slug !== 'boats-marine' && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
-      var sized = v('length_ft') || v('width_ft') || v('height_ft'), kind = kindNow();
-      if (!sized && !v('weight_lb') && !v('commodity')) return null;
       var d1 = v('pickup_date'), d2 = v('delivery_date');
       if (d1 && d2 && d2 < d1 && !state.skip['dates:' + d1 + d2]) return { id: 'dates:' + d1 + d2, q: 'The delivery date is before the ready date. Fix the delivery date?', opts: [['Yes, take me there', function () { fx.open = true; f.elements.delivery_date.focus(); }], ['No, keep it', null]] };
-      // only the sizes this kind of load turns on
-      var ASK = { length_ft: 'How long is the longest piece, in feet?', width_ft: 'How wide is the widest piece, in feet?', height_ft: 'How tall is the tallest piece, in feet?', weight_lb: 'What does it weigh in all, in pounds?', pieces: kind === 'coil' ? 'How many coils?' : 'How many pallets or pieces?' };
-      var all4 = ['length_ft', 'width_ft', 'height_ft', 'weight_lb'];
-      var need = kind === 'drive' || kind === 'lift' ? all4 : kind === 'long' ? ['length_ft', 'weight_lb'] : kind ? ['weight_lb', 'pieces'] : sized || v('weight_lb') ? all4 : ['weight_lb'];
-      for (var i = 0; i < need.length; i++) if (!v(need[i]) && !state.skip['miss:' + need[i]]) return { id: 'miss:' + need[i], q: ASK[need[i]], field: need[i], skip: true };
+      // a plain load is asked nothing more here: the rest is asked in the reply
+      if (!heavy.checked && !state.carried) return null;
+      if (widest() > WIDE && slug !== 'boats-marine' && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
+      var kind = kindNow();
       var k = known(), r = k.length && !held() ? evaluate(k) : null;
       var oversize = widest() > WIDE || (!!r && (r.over.height || r.longLoad));
       // crane, forklift and dock: only for a load that turns on them
@@ -878,17 +929,6 @@
       return null;
     }
     var shown = '';
-    // text still waiting in the question's own box goes into the real box it was asked for
-    function waiting() {
-      var a = $('#qt-a', ask), e = a && f.elements[a.getAttribute('data-for')];
-      return e && a.value.trim() && !e.value.trim() ? { box: e, name: e.name, text: a.value.trim() } : null;
-    }
-    function commit() {
-      var w = waiting();
-      if (!w) return;
-      set(w.name, w.text);
-      if (!state.carried) fx.open = true;
-    }
     // "it drives on" was said about a machine: once the load is something else, take it and what it filled back
     function undrive() {
       var a = state.ans.drive;
@@ -905,29 +945,18 @@
       if (errs.parentNode) summarise(false);
       var c = question(), id = c ? c.id + '|' + c.q : '';
       if (id === shown) return;
-      if (waiting()) { commit(); return refresh(refocus); }
       shown = id; live.textContent = ''; ask.classList.toggle('qt-off', !c);
       if (c) { ask.setAttribute('role', 'region'); ask.setAttribute('aria-label', 'A quick question'); } else { ask.removeAttribute('role'); ask.removeAttribute('aria-label'); }
       if (!c) { if (refocus) $('button[type=submit]', f).focus({ preventScroll: true }); return; }
       var row = el('div', { 'class': 'qt-opts' }), first = null;
       function next() { save(); refresh(true); }
-      if (c.field) {
-        var inp = el('input', { type: 'text', id: 'qt-a', inputmode: c.field === 'pieces' ? 'numeric' : 'decimal', autocomplete: 'off', maxlength: '24', 'data-for': c.field });
-        live.appendChild(el('label', { 'class': 'qt-q', 'for': 'qt-a', text: c.q }));
-        var add = el('button', { type: 'button', 'class': 'qt-mini', text: 'Add it' });
-        var put = function () { if (!inp.value.trim()) return inp.focus(); set(c.field, inp.value.trim()); if (!state.carried) fx.open = true; next(); };
-        add.addEventListener('click', put);
-        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); put(); } });
-        row.appendChild(inp); row.appendChild(add); first = inp;
-      } else {
-        live.appendChild(el('p', { 'class': 'qt-q', id: 'qt-qq', text: c.q }));
-        row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', 'qt-qq');
-        c.opts.forEach(function (o) {
-          var b = el('button', { type: 'button', 'class': 'qt-mini', text: o[0] });
-          b.addEventListener('click', function () { if (o[1]) { o[1](); if (c.id.indexOf('dates:') === 0) return; } else state.skip[c.id] = 1; next(); });
-          row.appendChild(b); first = first || b;
-        });
-      }
+      live.appendChild(el('p', { 'class': 'qt-q', id: 'qt-qq', text: c.q }));
+      row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', 'qt-qq');
+      c.opts.forEach(function (o) {
+        var b = el('button', { type: 'button', 'class': 'qt-mini', text: o[0] });
+        b.addEventListener('click', function () { if (o[1]) { o[1](); if (c.id.indexOf('dates:') === 0) return; } else state.skip[c.id] = 1; next(); });
+        row.appendChild(b); first = first || b;
+      });
       if (c.skip) {
         var sk = el('button', { type: 'button', 'class': 'qt-skip', text: 'Skip' });
         sk.addEventListener('click', function () { state.skip[c.id] = 1; next(); });
@@ -939,10 +968,10 @@
 
     /* what stopped the send, listed in one place at the top. This listener runs after the form's own checks. */
     var errs = el('div', { 'class': 'qt-errs', tabindex: '-1', role: 'group', 'aria-labelledby': 'qt-errh' });
-    var warned = {}, blocked = false;
+    var warned = {}, blocked = false, NEED = $$('[data-need]', f).map(function (w) { return w.getAttribute('data-f'); });
     function problems() {
       var out = [];
-      ['name', 'phone', 'email'].forEach(function (n) {
+      NEED.concat(['name', 'phone', 'email']).forEach(function (n) {
         var w = $('[data-f="' + n + '"]', f);
         if (w.classList.contains('bad')) out.push([n, $('.err', w).textContent]);
       });
@@ -977,18 +1006,15 @@
     var bar = el('p', { 'class': 'qt-saved' }), over = el('button', { type: 'button', 'class': 'qt-mini', text: 'Start over' });
     bar.appendChild(el('span', { text: store ? 'What you type is saved on this device only, until you send it or start over.' : 'Start over clears what you typed.' }));
     bar.appendChild(over);
-    f.insertBefore(bar, fact);
+    f.insertBefore(bar, fact.nextSibling);
     function save() {
       if (!store) return;
-      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, nocoil: state.nocoil, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
+      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, nocoil: state.nocoil, heavy: heavy.checked, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
       fields().forEach(function (e) {
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
       });
-      // half typed in the question box: saved as the box it is meant for
-      var w = waiting();
-      if (w) { d.f[w.box.id] = w.text; any = true; }
-      any = any || !!d.pu || !!d.de || Object.keys(d.ans).length > 0 || pieces().some.length > 0;
+      any = any || d.heavy || !!d.pu || !!d.de || Object.keys(d.ans).length > 0 || pieces().some.length > 0;
       try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
     }
     function forget() { clearTimeout(saveT); try { if (store) store.removeItem(KEY); } catch (e) {} }
@@ -999,14 +1025,14 @@
         if (!(e.id in d.f)) return;
         if (e.type === 'checkbox') e.checked = true; else if (!e.value) e.value = d.f[e.id];
       });
-      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; state.nocoil = !!d.nocoil; auto = d.auto || {};
+      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; state.nocoil = !!d.nocoil; heavy.checked = !!d.heavy; auto = d.auto || {};
       $('#qt-pu').value = d.pu || ''; $('#qt-de').value = d.de || ''; method();
       (d.rows || []).slice(0, 10).forEach(function (r) { addRow(r); });
       if (pieces().some.length) table.open = true;
       return true;
     }
     function clearAll() {
-      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = false; state.nocoil = false; auto = {};
+      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = state.shown = false; state.nocoil = false; auto = {}; put_away = null; showSizes();
       tbody.textContent = ''; addRow(); table.open = false;
       $('#qt-pu').value = ''; $('#qt-de').value = '';
       industry(); shown = null; live.textContent = ''; warned = {}; blocked = false;
@@ -1026,6 +1052,7 @@
     f.addEventListener('change', function (e) {
       if (ask.contains(e.target)) return;
       var k = e.target.getAttribute('data-ik'); if (k) { state.ans[k] = e.target.value; only(); }
+      if (e.target.name === 'trailer' && e.target.value === 'Heavy haul' && !heavy.checked) { heavy.checked = true; heavy.dispatchEvent(new Event('change')); }
       if (e.target.id === 'qt-pu' || e.target.id === 'qt-de') method();
       // "12 6" and fractions read here but not in the deck drawing: write them the usual way
       if (SIZES[e.target.name] && e.target.name !== 'weight_lb' && /^\s*\d+(\s+|-)\d{1,2}\s*$|[\/\u00bc-\u00be\u215b-\u215e]/.test(e.target.value)) {
@@ -1037,7 +1064,7 @@
 
     /* what goes into the Message box, in one labeled block, only while the form is being sent */
     function block() {
-      var L = [], p = pieces();
+      var L = [], p = pieces(), first = heavy.checked ? ['Heavy haul, oversize or machinery: Yes'] : [];
       if (p.some.length) {
         L.push('Pieces (length x width x height, weight):');
         p.some.forEach(function (o, i) {
@@ -1063,12 +1090,17 @@
         if (held()) L.push('Website fit check: left out, sizes may be in inches or the weight is unclear');
         else { var r = evaluate(k); L.push('Website fit check: ' + r.name + (r.trucks ? ', more than one truck' : '') + ' (not confirmed)'); }
       }
+      L = first.concat(L);
       return L.length ? '--- Load details ---\n' + L.join('\n') : '';
     }
     var typed = null;
     doc.addEventListener('submit', function (e) {           // capture: runs before the form's own send code reads the boxes
       if (e.target !== f) return;
-      if (waiting()) { commit(); refresh(); }
+      if (missing(f).length) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        blocked = false; summarise(true);
+        return;
+      }
       undrive();
       // a number that may be in the wrong unit stops the send once, so it is seen; the next Submit sends it
       var fresh = doubts().filter(function (d) { return d.slip.hold && !warned[d.id]; });
@@ -1144,6 +1176,7 @@
       }
       save();
     }
+    state.shown = hasSizes(); showSizes();
     industry();
     if (had && !state.carried && fields().some(function (e) { return e.type !== 'checkbox' && e.closest('details.fx') && e.value; })) fx.open = true;
     f.elements.length_ft.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1153,4 +1186,5 @@
   $$('[data-fit]').forEach(fitTool);
   var card = $('.msg[data-fp="send"]');
   if (card) quotePage(card);
+  $$('.msg').forEach(function (c) { if (c !== card) needs(c); });
 })(this);

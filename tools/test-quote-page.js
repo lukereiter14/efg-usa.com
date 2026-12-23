@@ -41,8 +41,10 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     for (const [name, v] of Object.entries(values)) { await page.fill('[name="' + name + '"]', v); await page.locator('[name="' + name + '"]').dispatchEvent('change'); }
   }
   const openDetails = page => page.evaluate(() => { document.querySelector('details.fx').open = true; });
+  const needed = async page => { for (const [k, v] of Object.entries({ commodity: 'Freight', pickup_city: 'Ada, MI', delivery_city: 'Troy, OH', pickup_date: '2027-01-05', name: 'Test Person', phone: '555 010 0199' })) if (!await page.inputValue('[name=' + k + ']')) await page.fill('[name=' + k + ']', v); };
+  const heavy = page => page.click('label[for=f-send-heavy]');   // size and weight are behind this box now
   async function send(page) {
-    await page.fill('[name=name]', 'Test Person'); await page.fill('[name=phone]', '555 010 0199');
+    await needed(page);
     const before = posts.length;
     await page.click('button[type=submit]');
     await page.waitForSelector('.done:not([hidden])');
@@ -55,7 +57,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     let labels = null;
     for (let i = 0; !labels || i < labels.length; i++) {
       const page = await open('send-a-load.html');
-      await openDetails(page);
+      await openDetails(page); await heavy(page);
       await type(page, { length_ft: '30', width_ft: width || '8', height_ft: '6', weight_lb: '30,000' });
       for (let k = 0; k < 4 && !(await question(page)).startsWith(q); k++) await page.click('.qt-ask .qt-skip');
       const buttons = page.locator('.qt-ask button.qt-mini');
@@ -78,6 +80,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   {
     const page = await open('send-a-load.html');
     await openDetails(page);
+    ok(!(await page.isVisible('[name=weight_lb]')) && !(await page.isVisible('[name=length_ft]')), 'size and weight out of sight');
     ok(!(await page.isVisible('.ckg')), 'old loading boxes hidden');
     await page.selectOption('#qt-pu', 'Forklift and crane'); await page.selectOption('#qt-de', 'It drives off');
     const body = await send(page);
@@ -115,9 +118,11 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     ok(!seen.some(u => /load=|240|126|52000/.test(u)), 'numbers not in any address');
     ok(!/load=/.test(page.url()), 'clean address');
     await page.click('.qt-sum button');
-    ok(await page.evaluate(() => document.activeElement.name === 'length_ft' && document.querySelector('details.fx').open), 'Change opens and focuses Length');
+    ok(await page.evaluate(() => document.activeElement.name === 'length_ft' && !document.querySelector('details.fx').open), 'Change focuses Length');
     await page.reload();
-    ok(await page.isVisible('.qt-sum'), 'summary survives a reload');
+    ok(await page.isVisible('.qt-sum') && await page.isVisible('[name=weight_lb]'), 'summary and boxes survive a reload');
+    const body = await send(page);
+    ok(field(body, 'length_ft') === '30' && field(body, 'width_ft') === "10' 6\"" && field(body, 'height_ft') === '11' && field(body, 'weight_lb') === '52,000', 'carried numbers are sent');
     await page.context().close();
   }
 
@@ -134,9 +139,9 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     ok(await page.locator('#will-it-fit .qt-go').count() === 1, 'answered once it is feet');
     await page.context().close();
     const quote = await open('send-a-load.html');
-    await openDetails(quote);
+    await openDetails(quote); await heavy(quote);
     await type(quote, { length_ft: '480', width_ft: '96', height_ft: '60', weight_lb: '42000' });
-    await quote.fill('[name=name]', 'Test Person'); await quote.fill('[name=phone]', '555 010 0199');
+    await needed(quote);
     const before = posts.length;
     await quote.click('button[type=submit]');
     ok(await quote.locator('.qt-errs').count() === 1 && posts.length === before, 'a doubtful size stops the first send');
@@ -155,13 +160,43 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   }
   {
     const page = await open('send-a-load.html?from=machinery');
-    await openDetails(page);
+    await openDetails(page); await heavy(page);
     await page.selectOption('#qt-i0', 'Yes, it drives on');
     await type(page, { length_ft: '20', width_ft: '8', height_ft: '8', weight_lb: '20000' });
     ok(await question(page) === '', 'drive-on machinery: no loading question, got ' + await question(page));
     await page.context().close();
   }
 
+  // 6. the short form: what is needed, what is not, and one tick box for size and weight
+  {
+    const page = await open('send-a-load.html'), before = posts.length;
+    const shown = await page.$$eval('.msgf input:not([type=hidden]),.msgf select,.msgf textarea', a => a.filter(e => !e.closest('.hp') && e.checkVisibility()).map(e => e.name || e.id));
+    ok(shown.join() === 'commodity,pickup_city,delivery_city,pickup_date,f-send-heavy,name,phone,email', 'on the short screen: ' + shown);
+    await page.click('button[type=submit]');
+    ok(await page.locator('.qt-errs li').count() === 6 && posts.length === before, 'six things needed, nothing sent');
+    await page.fill('[name=commodity]', 'Lumber'); await page.fill('[name=email]', 'test@example.com');
+    ok(await page.locator('.qt-errs li').count() === 4, 'the list shrinks as boxes are filled');
+    await page.fill('[name=email]', '');
+    await heavy(page); await type(page, { length_ft: '40', width_ft: '10', height_ft: '9', weight_lb: '60,000' });
+    ok(/taken apart/.test(await question(page)), 'heavy: the wide question');
+    await heavy(page);
+    ok(!(await page.isVisible('[name=weight_lb]')) && await page.inputValue('[name=weight_lb]') === '' && await question(page) === '', 'unticked: gone and not sent');
+    await heavy(page);
+    ok(await page.inputValue('[name=weight_lb]') === '60,000', 'ticked again: back');
+    await page.waitForTimeout(500); await page.reload();
+    ok(await page.isChecked('#f-send-heavy') && await page.isVisible('[name=weight_lb]') && await page.inputValue('[name=weight_lb]') === '60,000', 'tick and sizes survive a reload');
+    const body = await send(page);
+    ok(/Heavy haul, oversize or machinery: Yes/.test(field(body, 'description')) && field(body, 'weight_lb') === '60,000', 'heavy: said and sent');
+    await page.context().close();
+    const plain = await open('send-a-load.html'), b2 = await send(plain);
+    const names = [...b2.matchAll(/; name="([^"]+)"/g)].map(m => m[1]).filter(x => x !== 'came_from');
+    ok(names.join() === 'source,access_key,from_name,commodity,pickup_city,delivery_city,pickup_date,name,phone,subject' && field(b2, 'subject') === 'Website RFQ: Test Person', 'plain load sends only what was typed: ' + names);
+    await plain.context().close();
+    const pick = await open('send-a-load.html');
+    await openDetails(pick); await pick.selectOption('[name=trailer]', 'Heavy haul');
+    ok(await pick.isVisible('[name=weight_lb]'), 'Heavy haul as the trailer shows size and weight');
+    await pick.context().close();
+  }
   ok(!errors.length, 'page errors: ' + errors.join(' | '));
   await browser.close(); server.close();
   console.log(n + ' browser checks, ' + fail + ' failed');
