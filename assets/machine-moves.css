@@ -1,0 +1,50 @@
+/* machine-moves.html, branch-transfers.html, auction-pickup.html, seller-to-buyer.html. Loads after look.css. */
+.pg-mm .phd:not(.hs) .in{padding-block:clamp(28px,4vw,56px)}
+.pg-mm .phd:not(.hs) h1{margin-top:10px;max-width:24ch}
+.pg-mm .phd:not(.hs) .sub{margin-top:14px;max-width:60ch}
+.pg-mm [hidden]{display:none!important}
+/* the five kinds */
+.mm-kinds{min-width:0;margin:22px 0 0;padding:0;border:0}
+.mm-kinds legend{margin-bottom:10px;padding:0;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.mm-kinds>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.mm-k{grid-column:span 2}.mm-k:nth-child(n+4){grid-column:span 3}
+.mm-k{position:relative;min-width:0}
+.mm-k input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.mm-k label{display:flex;align-items:center;justify-content:center;min-height:56px;height:100%;padding:8px 10px;text-align:center;font:700 16px/1.2 var(--disp);color:var(--graphite);background:#fff;border:2px solid var(--graphite);border-radius:3px}
+.mm-k input:hover+label,.mm-k input:checked+label{background:var(--graphite);color:#fff}
+.mm-k input:focus-visible+label{outline:3px solid var(--sig);outline-offset:2px}
+.mm-from{margin-top:18px;padding:12px 16px;font-weight:700;color:var(--graphite);background:var(--galv);border-left:5px solid var(--sig)}
+.mm-from+.mm-kinds{margin-top:18px}
+.pg-mm .msgf .ck.one{margin-top:-8px}
+.mm-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:end;padding:18px;background:var(--galv);border-left:5px solid var(--sig)}
+.mm-wide{grid-column:1/-1}
+.mm-hint{margin:-6px 0 0;font-weight:700;color:var(--graphite)}
+.mm-fit{margin:0;font-weight:700;color:var(--graphite)}.mm-fit:empty{display:none}
+.mm-saved{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0;font:400 14px/1.45 var(--disp);color:var(--steel)}
+.mm-over{min-height:44px;padding:6px 14px;font:700 15px/1.2 var(--disp);color:var(--graphite);background:#fff;border:2px solid var(--graphite);border-radius:3px;cursor:pointer}
+.mm-over:hover{background:var(--graphite);color:#fff}.mm-over:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+/* beside the form */
+.mm-side h2{font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}
+.mm-side ol{margin:20px 0 0;padding:0;list-style:none}
+.mm-side li{padding:18px 0;border-top:2px solid var(--graphite)}
+.mm-side li p{margin-top:6px}
+.mm-side a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* the link a seller copies */
+.mm-out{margin-top:22px;padding:20px 22px;background:var(--galv);border-left:5px solid var(--sig)}
+.mm-out:focus{outline:none}
+.mm-out h3{font:900 1.375rem/1.2 var(--disp);color:var(--graphite)}
+.mm-out pre{margin:14px 0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:3px;font:400 14px/1.6 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.mm-out .rowb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.mm-out .mm-see{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--graphite)}
+.pg-mm .band .act{margin-top:32px}
+@media (min-width:901px){.pg-mm .phv.draw .trk.ck4 ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.pg-mm .ck4 li:nth-child(2){border-top:0}}
+@media (max-width:640px){.mm-extra{grid-template-columns:minmax(0,1fr);padding:16px}.mm-kinds .mm-k{grid-column:span 3}.mm-kinds .mm-k:last-child{grid-column:1/-1}.mm-out .btn{width:100%}}
+@media (hover:none){.pg-mm .btn:hover::before{transform:translateX(-101%)}.pg-mm .btn.dark:hover{color:#fff}}
+.pts.mm4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1200px){.pts.mm4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pts.mm4{grid-template-columns:minmax(0,1fr)}}
+.mm-card{min-width:0;padding:clamp(22px,3vw,36px);background:#fff;border:1px solid var(--line);border-top:3px solid var(--graphite);border-radius:4px}
+.mm-card h2{margin-bottom:22px;font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}
+.pg-mm .cal{margin-top:clamp(36px,4vw,56px)}
+.mm-extra>:nth-child(3){grid-column:1/-1}
+.mm-fine{margin-top:20px;color:var(--steel)}
