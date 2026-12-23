@@ -161,3 +161,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - vet-blocks (wide strip, Carrier vetting, replaces vet-yard): 32865462
 - heavy-pipe is gone from Heavy haul. No unused photo was right for it.
 - home-top-1400 is a middle size of home-top for phones. home-top-2000 is the same picture saved smaller.
+
+## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
+- h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped to the two far rows, looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
