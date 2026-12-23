@@ -116,7 +116,7 @@
     if (!l.history.length) return '<p class="pt-none">Nothing is on record yet.</p>';
     var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' };
     return '<ol class="lp-hist">' + l.history.slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }).map(function (h) {
-      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'cancelled' ? 'Cancelled' : STEP[h.key];
+      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : STEP[h.key];
       return '<li><b>' + esc(t) + '</b><span class="lp-src">' + esc(said(h.at, h.source, h.noted)) + '</span></li>';
     }).join('') + '</ol>';
   }

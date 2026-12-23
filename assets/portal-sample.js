@@ -87,6 +87,7 @@
   function keep(l, q) {      // the same rules a real request meets, kept in this tab only
     var was = /_date$/.test(q.what) ? l.facts[q.what.split('_')[0]].date : /_place$/.test(q.what) ? city(q.what === 'pickup_place' ? l.origin : l.dest) : null;
     if (q.on && q.on === was || q.city && (q.city + ', ' + q.state).toLowerCase() === was.toLowerCase()) return { ok: false, why: 'same' };
+    if (q.kind === 'rating' && q.what === 'bad' && !q.note && l.asks.some(function (a) { return a.what === 'bad' && a.stands === 'open'; })) return { ok: true };      // said already: the comment stays
     l.asks.forEach(function (a) { if (a.kind === q.kind && q.kind !== 'problem' && (q.kind === 'rating' || a.what === q.what) && (a.stands === 'open' || a.stands === 'noted')) a.stands = 'replaced'; });
     l.asks.push({ kind: q.kind, what: q.what, wanted_on: q.on || null, city: q.city || null, state: q.state || null, note: q.note || null, was: was, at: new Date().toISOString(), stands: q.kind === 'rating' && q.what === 'good' ? 'noted' : 'open' });
     return { ok: true };
