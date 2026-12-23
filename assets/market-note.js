@@ -19,7 +19,7 @@
   }
 
   function draw(d) {
-    var made = day(d.updated), now = new Date(), old = (now - made) / 864e5 > STALE;
+    var made = day(d.updated), now = new Date(), old = Math.floor((now - made) / 864e5) > STALE;
     function src(ids) {
       if (!ids || !ids.length) return null;
       var p = el('p', 'mk-src', 'Source: ');
@@ -70,7 +70,7 @@
         var pair = el('div', 'mk-pair', null, z, a); pair.setAttribute('role', 'img'); pair.setAttribute('aria-label', 'Week ending ' + p.week + ': ' + p.now.toFixed(1) + ' this year, ' + p.was.toFixed(1) + ' a year before');
         bars.appendChild(el('li', '', null, pair, el('span', 'mk-wk', p.week)));
       });
-      var f = el('figure', 'mk-fig', null, el('p', 'mk-key', null, el('span', 'was', c.wasLabel), el('span', '', c.nowLabel)), bars, el('figcaption', '', c.caption)), cs = src(c.src);
+      var f = el('figure', 'mk-fig', null, el('p', 'mk-key', null, el('span', 'was', c.wasLabel), el('span', '', c.nowLabel)), bars, el('p', 'mk-cap', c.caption)), cs = src(c.src);
       if (cs) f.appendChild(cs);
       s.inn.appendChild(f); out.appendChild(s);
     }

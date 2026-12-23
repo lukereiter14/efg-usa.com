@@ -25,7 +25,7 @@
     ]
   },
   "chart": {
-    "title": "More loads per truck than last year, every week",
+    "title": "More loads per truck than last year, four weeks running",
     "lead": "Flatbed loads posted for each flatbed truck posted, on the DAT board.",
     "wasLabel": "Same week a year before",
     "nowLabel": "2026",
@@ -69,21 +69,28 @@
     "rows": [
       { "when": "Late December to mid-January", "months": [12, 1], "dir": "loose", "text": "Job sites and mills close around Christmas and New Year, which takes freight out of flatbed. This year started the break tighter than usual.", "src": ["dat1221"], "act": "Confirm who is open at both ends. Use the slow weeks to plan spring freight." },
       { "when": "Mid-January to mid-February", "months": [2], "dir": "flat", "text": "Usually steady. Snow and ice can shut a region for a few days at a time.", "act": "Give winter loads an extra day, and say so to your customer." },
-      { "when": "Mid-February to mid-May", "months": [3, 4, 5], "dir": "tighter", "text": "Building season starts. Michigan also cuts axle weights on its seasonal roads while the ground thaws, so heavy freight can need more trucks.", "act": "Book Michigan's heavy loads before the thaw, or ask whether the route is an all-season road." },
+      { "when": "Mid-February to mid-May", "months": [3, 4, 5], "dir": "tighter", "text": "Building season starts. Michigan also cuts axle weights on its seasonal roads while the ground thaws, so heavy freight can need more trucks. In 2026 the last state limits came off May 15.", "src": ["mdot"], "act": "Book Michigan's heavy loads before the thaw, or ask whether the route is an all-season road." },
       { "when": "June to October", "months": [6, 7, 8, 9, 10], "dir": "tight", "text": "Construction, farm and building freight all move at once. A hurricane can pull trucks toward the coast for days.", "act": "Book earlier and give wider pickup windows. Keep a second date ready." },
       { "when": "November to Christmas", "months": [11], "dir": "looser", "text": "Outdoor work slows after Thanksgiving. In 2026 it did not ease the way it usually does.", "src": ["dat1130", "dat1207"], "act": "Move what you can before the holiday weeks. Don't count on easy trucks this year." }
     ],
-    "note": "Rows with no source are general trade practice, not a measured figure."
+    "note": "Where a row has no source, and for the building season itself, this is general trade practice, not a measured figure."
   },
   "behind": {
     "title": "What is behind it",
     "lead": "The freight that fills flatbeds, and the newest month published for each.",
     "rows": [
-      { "name": "Factory orders", "dir": "up", "text": "November was the 11th month in a row of growth in the ISM factory survey, and new orders picked up. Lead times on materials got longer.", "src": ["dat1207"] }
+      { "name": "Factory orders", "dir": "up", "text": "November was the 11th month in a row of growth in the ISM factory survey, and new orders picked up. Lead times on materials got longer.", "src": ["dat1207"] },
+      { "name": "Flatbed loads moved", "dir": "up", "text": "November was up on the November before. It was down from October, as it usually is with Thanksgiving and fewer work days.", "src": ["tvi"] },
+      { "name": "Construction spending", "dir": "up", "text": "October is the newest month out. It was up from September, with home building up the most, and about flat against the October before. November comes out January 4.", "src": ["census"] },
+      { "name": "Freight shipments, all kinds", "dir": "up", "text": "The Cass Freight Index for November was up from October and up on the year before. Cass also reports drivers are hard to find and expects that to last into 2027.", "src": ["cass"] }
     ],
     "note": "These come out weeks after the month they describe, so they explain the market. They don't show today's."
   },
   "sources": {
+    "census": { "name": "US Census construction spending for October", "when": "Dec 1, 2026", "url": "https://www.census.gov/construction/c30/pdf/release.pdf" },
+    "mdot": { "name": "Michigan DOT", "when": "May 13, 2026", "url": "https://www.michigan.gov/mdot/news-outreach/pressreleases/2026/05/13/mdot-lifting-all-remaining-spring-weight-restrictions-friday-may-15" },
+    "tvi": { "name": "DAT Truckload Volume Index for November", "when": "Dec 10, 2026", "url": "https://www.dat.com/company/news-events/news-releases/dat-reefer-spot-rate-hits-record-3-64-a-mile-in-november" },
+    "cass": { "name": "Cass Freight Index for November, in FreightWaves", "when": "Dec 14, 2026", "url": "https://freightwaves.com/news/tl-linehaul-rates-surge-12-in-november-as-capacity-tightens" },
     "dat1221": { "name": "DAT flatbed report", "when": "Dec 21, 2026", "url": "https://www.dat.com/blog/flatbed-report-rates-are-outrunning-freight-volume-and-capacity-is-the-reason" },
     "ajot1221": { "name": "DAT weekly summary in AJOT", "when": "Dec 21, 2026", "url": "https://www.ajot.com/news/dat-spot-market-rates-and-load-to-truck-ratios-dec-12-18" },
     "dat1214": { "name": "DAT flatbed report", "when": "Dec 14, 2026", "url": "https://www.dat.com/blog/flatbed-report-factory-orders-are-climbing-while-plants-wait-on-inputs" },
