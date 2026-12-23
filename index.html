@@ -109,14 +109,6 @@
   </div></div>
 </section>
 
-<!-- BOX 2, the lane map (assets/lane-map.js). To turn it on, rename data-load-later to data-load once lane-map.js and lane-map-data.json are on the site. home.js calls EFGLaneMap.draw on the .slot and shows the section only when the data is there. -->
-<section class="band dark piece" id="home-lanes" data-load-later="assets/lane-map.js?v=1" data-css="assets/lane-map.css?v=1" hidden>
-  <div class="pad"><div class="in">
-    <h2 class="big">Where this freight moves.</h2>
-    <div class="slot"></div>
-  </div></div>
-</section>
-
 <section class="band" id="home-equipment">
   <div class="pad"><div class="in">
     <h2 class="big">Which trailer?</h2>
@@ -127,13 +119,12 @@
   </div></div>
 </section>
 
-<section class="split rv dk" id="home-heavy">
-  <div class="spi"><img src="assets/img/home-heavy-1500.jpg?v=3" width="1500" height="1000" alt="" loading="lazy" decoding="async"></div>
-  <div class="pad"><div class="in"><div>
-    <h2 class="big">Over legal size or weight.</h2>
-    <p class="lead">Wider than 8'6", taller than the state allows, too long or too heavy for a legal load. The trailer, permits, escorts and route are planned with the carrier before you get a number.</p>
-    <div class="act3"><a class="btn ghost" href="heavy-haul.html">How heavy haul runs</a><a class="more" href="oversize-permits-guide.html">When a load needs a permit</a></div>
-  </div></div></div>
+<!-- BOX 2, the lane map (assets/lane-map.js). To turn it on, rename data-load-later to data-load once lane-map.js and lane-map-data.json are on the site. home.js calls EFGLaneMap.draw on the .slot and shows the section only when the data is there. -->
+<section class="band dark piece" id="home-lanes" data-load="assets/lane-map.js?v=4" data-css="assets/lane-map.css?v=2" hidden>
+  <div class="pad"><div class="in">
+    <h2 class="big">Where this freight moves.</h2>
+    <div class="slot"></div>
+  </div></div>
 </section>
 
 <section class="band proof" id="home-proof">
@@ -150,6 +141,15 @@
       </dl>
     </div>
   </div></div>
+</section>
+
+<section class="split rv dk" id="home-heavy">
+  <div class="spi"><img src="assets/img/home-heavy-1500.jpg?v=3" width="1500" height="1000" alt="" loading="lazy" decoding="async"></div>
+  <div class="pad"><div class="in"><div>
+    <h2 class="big">Over legal size or weight.</h2>
+    <p class="lead">Wider than 8'6", taller than the state allows, too long or too heavy for a legal load. The trailer, permits, escorts and route are planned with the carrier before you get a number.</p>
+    <div class="act3"><a class="btn ghost" href="heavy-haul.html">How heavy haul runs</a><a class="more" href="oversize-permits-guide.html">When a load needs a permit</a></div>
+  </div></div></div>
 </section>
 
 <section class="band galv" id="home-how">
@@ -390,6 +390,7 @@
         <li><a href="securement-guide.html">Securement guide</a></li>
         <li><a href="oversize-permits-guide.html">Oversize permits guide</a></li>
         <li><a href="open-deck-market.html">Open deck market</a></li>
+        <li><a href="open-deck-lanes.html">Open deck lane map</a></li>
       </ul>
       <h3>Carriers and bids</h3>
       <ul>
