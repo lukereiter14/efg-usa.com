@@ -2161,3 +2161,4 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:900px){.phd[data-photo=machinery2]{--ph:url(img/u-machinery2-900.jpg)}}
 .phd[data-photo=rgn2]{--ph:url(img/u-rgn2-1600.jpg);background-position:50% 50%}
 @media (max-width:900px){.phd[data-photo=rgn2]{--ph:url(img/u-rgn2-900.jpg)}}
+@media (min-width:1421px) and (max-width:1620px){.hd .in{gap:18px}.hd nav{gap:17px}.hd nav a{font-size:14.5px}.hd .lg{height:38px}.hd .btn,.hd .btn:hover{padding:0 16px;font-size:15px}.hd .tel{font-size:15px}}
