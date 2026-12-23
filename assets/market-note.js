@@ -84,7 +84,7 @@
 
     // 5. Luke's CapacityNow check. Hidden until all three are filled, and it never shows a price.
     var n = d.capacityNow || {};
-    if (n.checked && n.lean in ARROW && n.text && !/[$%]|per mile/i.test(n.text)) {
+    if (n.checked && n.lean in ARROW && n.text && !/[$%]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\/mi\b/i.test(n.text)) {
       s = band('mk-cn', ' galv', 'What CapacityNow shows'); s.inn.appendChild(el('div', '', null, dir(n.lean, 'p'), el('p', 'lead', n.text), el('p', 'mk-src', 'CapacityNow, checked ' + long(day(n.checked)))));
       out.appendChild(s);
     }
@@ -93,7 +93,7 @@
     var y = d.season;
     s = band('mk-season', ' galv', y.title, y.lead);
     s.inn.appendChild(table('stk', ['When', 'What flatbed usually does', 'What to do'], y.rows.map(function (x) {
-      var tr = el('tr', !old && x.months.indexOf(now.getMonth() + 1) > -1 ? 'now' : '', null, rowhead(x.when), cell('What flatbed usually does', el('div', '', null, dir(x.dir, 'span'), el('p', '', x.text), src(x.src))), cell('What to do', x.act)); return tr;
+      var tr = el('tr', !old && x.months.indexOf(now.getMonth() + 1) > -1 ? 'now' : '', null, rowhead(x.when), cell('What flatbed usually does', el('div', '', null, x.dir ? dir(x.dir, 'span') : null, el('p', '', x.text), src(x.src))), cell('What to do', x.act)); return tr;
     })));
     if (y.note) s.inn.appendChild(el('p', 'mk-note', y.note)); out.appendChild(s);
 

@@ -16,7 +16,7 @@ const WORDS = ['up', 'down', 'flat', 'tight', 'loose', 'tighter', 'looser'];
     if (k === 'src') return v[k].forEach(s => ok(D.sources[s] && /^https:/.test(D.sources[s].url) && /20\d\d/.test(D.sources[s].when), at + ' source ' + s + ' needs a name, a dated when and an https link'));
     walk(v[k], at + '.' + k);
   });
-  if (typeof v === 'string') { ok(!/[$%]|\bpercent\b|\bcents?\b|per mile|a mile\b|\/mi\b/i.test(v), at + ' reads as a price or a percent: ' + v); ok(!/\u2014|\bbroker|\bpartner|\bfounder/i.test(v), at + ' uses a word the site does not use: ' + v); }
+  if (typeof v === 'string') { ok(!/[$%]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\/mi\b/i.test(v), at + ' reads as a price or a percent: ' + v); ok(!/\u2014|\bbroker|\bpartner|\bfounder/i.test(v), at + ' uses a word the site does not use: ' + v); }
 })(D, 'note');
 D.signals.forEach(s => ok(s.src && s.src.length, s.name + ' has no source')); D.behind.rows.forEach(s => ok(s.src && s.src.length, s.name + ' has no source'));
 ok(/^\d{4}-\d\d-\d\d$/.test(D.updated), 'updated must look like 2027-01-20');
@@ -48,7 +48,7 @@ ok(/^\d{4}-\d\d-\d\d$/.test(D.updated), 'updated must look like 2027-01-20');
     p = await open(390, { age: 47 }); ok(/Last updated/.test(await p.textContent('.mk-old')), 'an old note says last updated'); ok(!await p.$('.now'), 'an old note marks no season as now'); if (shots) await p.screenshot({ path: path.join(shots, 'mk-old.png') }); await p.context().close();
     const cn = t => Object.assign({}, D, { capacityNow: { checked: D.updated, lean: 'tight', text: t } });
     p = await open(1366, { data: cn('Trucks out of Michigan are hard to find this week.') }); ok(await p.isVisible('#mk-cn'), 'a filled CapacityNow check shows'); if (shots) await (await p.$('#mk-cn')).screenshot({ path: path.join(shots, 'mk-cn.png') }); await p.context().close();
-    p = await open(1366, { data: cn('Around $3 a mile.') }); ok(!await p.$('#mk-cn'), 'a price in the CapacityNow text keeps it hidden'); await p.context().close();
+    for (const t of ['Around $3.', 'Up 5%.', 'Around 3 dollars.', 'One dollar more.', 'Up 5 percent.', 'Ten cents more.', 'About three per mile.', 'About three a mile.', 'About 3/mi.']) { p = await open(1366, { data: cn(t) }); ok(!await p.$('#mk-cn'), 'CapacityNow stays hidden for: ' + t); await p.context().close(); }
     p = await open(390, { gone: true }); ok(/did not load/.test(await p.textContent('#mk')), 'a missing file says so'); await p.context().close();
     await browser.close(); server.close();
   }
