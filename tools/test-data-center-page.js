@@ -53,6 +53,8 @@ function inches(s) {   // "154.4 x 71.0 x 67.3 in", "42 ft x 12 ft x 12 ft", 18'
     ok(r.trailer === v.name, r.id + ' trailer: page ' + r.trailer + ', worked out ' + v.name);
     ok(overLine(v) ? r.why.startsWith(overLine(v)) : !/over legal/i.test(r.why), r.id + ' permit line: ' + r.why);
     ok(/Height is close/.test(r.why) === v.close.height, r.id + ' close height'); ok(!/room to spare/.test(r.why) || v.fit === 'yes', r.id + ' room to spare');
+    ok(/needs a longer or measured deck/.test(r.why) === v.close.length, r.id + ' close length: ' + r.why);
+    if (r.id === 'exl') ok(/Tarped, or on a conestoga/.test(r.why), 'the UPS row says it rides covered');
     ok(r.host === host && words.test(r.counts), r.id + ' source and what it counts');
   }
   ok(await p.locator('.dce tbody tr').count() === 7, 'seven kinds of equipment');
