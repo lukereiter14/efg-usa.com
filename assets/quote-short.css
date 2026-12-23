@@ -1,0 +1,27 @@
+/* The short quote form (send-a-load.html). Loads after quote-tools.css. */
+.phd.pg-send.qs-hd{min-height:0}
+.phd.pg-send.qs-hd .in{padding-block:clamp(20px,2.4vw,32px)}
+.phd.pg-send.qs-hd h1{margin:0;font-size:clamp(2rem,1.4rem + 2vw,3rem)}
+.phd.pg-send.qs-hd .sub{max-width:none;margin-top:8px;font-size:clamp(1rem,.95rem + .3vw,1.1875rem)}
+#message{padding-top:clamp(16px,2.4vw,32px)}
+.qs-when{align-items:start}
+/* size and weight only when they matter: ticked, or carried in from a tool. Without script the tick box alone does it */
+.qs-size{display:grid;gap:18px;min-width:0;padding:18px;background:var(--galv);border-left:5px solid var(--sig)}
+.qs-when:not(:has([data-heavy]:checked))+.qs-size:not(.on){display:none}
+.qs-size .ldraw{background:#fff}
+.qs-side{min-width:0}
+.qs-side img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+.qs-side h2{margin-top:24px;font:900 clamp(1.5rem,1.2rem + 1vw,2rem)/1.1 var(--disp);letter-spacing:-.015em;color:var(--graphite)}
+.qs-side ul{margin:16px 0 0;padding:0;list-style:none}
+.qs-side li{padding:14px 0;border-top:1px solid var(--line)}
+.qs-side b{display:block;font:800 1.0625rem/1.3 var(--disp);color:var(--graphite)}
+.qs-side span{display:block;margin-top:2px}
+@media (max-width:640px){.qs-size{padding:16px 14px}}
+.pg-send~#message .msg{padding:clamp(18px,2.2vw,28px)}
+.pg-send~#message .msgf>.fld input,.pg-send~#message .msgf>.fr input:not([type=checkbox]){min-height:50px;padding-block:9px}
+.pg-send~#message .msgf{gap:14px;margin-top:14px}
+.pg-send~#message .msgf .fact{margin-top:0}
+.qs-when .ck{min-height:50px;margin-top:26px}
+.pg-send~#message .fx>summary{padding-block:12px}
+.qt-saved .qt-mini{min-height:44px;padding:8px 0;background:none;border:0;color:var(--graphite);text-decoration:underline}
+@media (max-width:640px){.msgf .qs-lane{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.qs-when{gap:6px}.qs-when .ck{margin-top:0}}

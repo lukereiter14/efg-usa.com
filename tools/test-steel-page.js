@@ -73,6 +73,8 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   const beam = ['beam', { name: 'W12x26', l: '40' }, '10'], coil = ['coil', { od: '60', id: '24', w: '48' }], plate = ['plate', { t: '1', w: '96', l: '20' }];
   let f = await form(await sent([beam]));
   ok(f[0][1] === 'Beam' && f[1][0] && !f[2][0] && f[2][1] === '40 ft long', 'beam list: ' + JSON.stringify(f));
+  page = await sent([beam]);
+  ok(await page.isVisible('[name=weight_lb]') && await page.inputValue('[name=weight_lb]') === '10,400' && await page.inputValue('[name=length_ft]') === '40' && await page.inputValue('[name=pieces]') === '10' && !(await page.isChecked('#f-send-heavy')), 'the list is shown in the size and weight boxes');
   f = await form(await sent([coil]));
   ok(f[0][1] === 'Coil' && !f[1][0] && /60 in outside/.test(f[2][1]), 'coil list: ' + JSON.stringify(f));
   page = await sent([beam, plate]);

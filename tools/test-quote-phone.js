@@ -60,20 +60,21 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   let slowest = 0, asked = {};
   for (const width of [360, 390]) for (const [i, load] of LOADS.entries()) {
     const id = width + ' load ' + (i + 1), page = await open(width);
-    const typed = { commodity: load.commodity.trim(), pickup_city: load.originCity + ', ' + load.originState, delivery_city: load.destinationCity + ', ' + load.destinationState, name: 'Test Person', phone: '555 010 0199' };
+    const typed = { commodity: load.commodity.trim(), pickup_city: load.originCity + ', ' + load.originState, delivery_city: load.destinationCity + ', ' + load.destinationState, pickup_date: '2027-01-05', name: 'Test Person', phone: '555 010 0199' };
     let keys = 0, stops = 0;
     ok(await tabTo(page, 'commodity'), id + ': the first box is reached by Tab');
     for (const [name, v] of Object.entries(typed)) {
       ok(await active(page) === name, id + ': focus order, expected ' + name + ' got ' + await active(page));
-      await page.keyboard.type(v); keys += v.length + 1; stops++;
-      await page.keyboard.press('Tab');
+      await page.keyboard.type(name === 'pickup_date' ? '01052027' : v); keys += v.length + 1; stops++;
+      for (let k = 0; k < 5 && await active(page) === name; k++) await page.keyboard.press('Tab');   // a date has parts, and its picker button
+      if (name === 'pickup_date') { ok(await active(page) === 'f-send-heavy', id + ': the heavy haul box is next'); await page.keyboard.press('Tab'); }
     }
     const secs = keys * PER_KEY + (stops + 1) * PER_FIELD;
     slowest = Math.max(slowest, secs);
     ok(secs < 60, id + ': required parts take ' + secs.toFixed(0) + ' s');
-    // optional: the weight, under Add details
+    // optional: the weight, behind the heavy haul box
     if (load.weight) {
-      await page.evaluate(() => document.querySelector('details.fx>summary').focus()); await page.keyboard.press('Enter');
+      await page.focus('#f-send-heavy'); await page.keyboard.press('Space');
       ok(await tabTo(page, 'weight_lb'), id + ': weight reached by Tab');
       await page.keyboard.type(String(load.weight)); await page.keyboard.press('Tab');
     }
@@ -98,16 +99,17 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const seen = await questions(page);
     asked[load.commodity.trim()] = seen;
     const kind = q.loadKind(load.commodity), all = seen.join(' | ');
-    if (kind === 'pallet') ok(!/how (long|wide|tall)|pickup|drive/i.test(all), id + ': pallets are not asked about size or pickup: ' + all);
+    ok(!/how (long|wide|tall)|weigh|how many/i.test(all), id + ': size and weight are never asked twice: ' + all);
+    if (!load.weight) ok(!all, id + ': a plain load is asked nothing: ' + all);
+    if (kind === 'pallet') ok(!/pickup|drive/i.test(all), id + ': pallets are not asked about pickup: ' + all);
     if (kind !== 'drive') ok(!/drive on and off/.test(all), id + ': drive question only for machines that move: ' + all);
-    if (kind === 'long') ok(!/how (wide|tall)/i.test(all), id + ': long stock: ' + all);
     ok(!/\$|price|rate|cost/i.test(all), id + ': nothing about money');
     const before = posts.length;
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     ok(posts.length === before + 1, id + ': one post caught');
     const names = [...posts[posts.length - 1].matchAll(/; name="([^"]+)"/g)].map(m => m[1]);
-    ok(names.every(x => NAMES.includes(x) && x !== 'botcheck') && ['commodity', 'pickup_city', 'delivery_city', 'name', 'phone', 'subject'].every(x => names.includes(x)), id + ': field names ' + names);
+    ok(names.every(x => NAMES.includes(x) && x !== 'botcheck') && ['commodity', 'pickup_city', 'delivery_city', 'pickup_date', 'name', 'phone', 'subject'].every(x => names.includes(x)), id + ': field names ' + names);
     ok(await page.evaluate(() => localStorage.getItem('efg-quote-draft') === null), id + ': the saved copy is gone once sent');
     await page.context().close();
   }
@@ -118,7 +120,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390), t0 = Date.now();
     await tabTo(page, 'commodity');
-    for (const v of ['Bagged stone', 'South Haven, MI', 'Grand Haven, MI', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); }
+    for (const v of ['Bagged stone', 'South Haven, MI', 'Grand Haven, MI', '01052027', 'Test Person', '555 010 0199']) { if (v === 'Test Person') await tabTo(page, 'name'); await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); }
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     const secs = (Date.now() - t0) / 1000;
@@ -129,7 +131,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // thumbs: every control 44px or more, boxes 16px type or more (no zoom on focus), no sideways scroll, nothing stuck
   for (const width of [360, 390]) {
     const page = await open(width);
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=commodity]', 'Excavator'); await page.fill('[name=length_ft]', '480'); await page.press('[name=length_ft]', 'Tab');
     await page.click('button[type=submit]');
     const bad = await page.evaluate(() => [...document.querySelectorAll('.msg input,.msg select,.msg textarea,.msg button,.msg summary,.qt-errs a')].filter(e => {
@@ -153,7 +155,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // a machine: does it drive on, then nothing about cranes
   {
     const page = await open(390);
-    await page.fill('[name=commodity]', 'Skid steer'); await page.press('[name=commodity]', 'Tab');
+    await page.fill('[name=commodity]', 'Skid steer'); await page.click('label[for=f-send-heavy]');
     for (let i = 0; i < 6 && !/drive on and off/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
     ok(/drive on and off/.test(await question(page)), 'machine: drive question, got ' + await question(page));
     await page.focus('.qt-ask button.qt-mini'); await page.keyboard.press('Enter');
@@ -163,50 +165,19 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   }
 
   const field = (body, name) => { const m = new RegExp('; name="' + name + '"\\r\\n\\r\\n([\\s\\S]*?)\\r\\n-').exec(body || ''); return m ? m[1] : ''; };
-  async function filled(commodity, width) {
+  async function filled(commodity, width, tick) {
     const page = await open(width || 390);
-    for (const [name, v] of [['commodity', commodity], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
+    for (const [name, v] of [['commodity', commodity], ['pickup_city', 'Ada, MI'], ['delivery_city', 'Troy, OH'], ['pickup_date', '2027-01-05'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
+    if (tick) await page.click('label[for=f-send-heavy]');
     await page.press('[name=phone]', 'Tab');
     return page;
   }
   const submit = async page => { await page.click('.msgf button[type=submit]'); await page.waitForTimeout(400); };
 
-  // typed in the question box, then Submit without Add it: it goes out
-  {
-    const page = await filled('Lumber'), before = posts.length;
-    ok(/longest piece/.test(await question(page)), 'question box: asked, got ' + await question(page));
-    await page.fill('#qt-a', '45'); await submit(page);
-    ok(posts.length === before + 1 && field(posts[posts.length - 1], 'length_ft') === '45', 'question box: typed, Submit, sent');
-    await page.context().close();
-  }
-  // and a reload keeps it
-  {
-    const page = await filled('Lumber');
-    await page.fill('#qt-a', '45'); await page.waitForTimeout(600); await page.reload();
-    ok(await page.inputValue('[name=length_ft]') === '45', 'question box: typed, reload, kept');
-    await page.context().close();
-  }
-  // the question changing under it does not throw it away either
-  {
-    const page = await filled('Lumber');
-    await page.fill('#qt-a', '45'); await page.fill('[name=commodity]', 'Bagged stone'); await page.press('[name=commodity]', 'Tab');
-    ok(await page.inputValue('[name=length_ft]') === '45', 'question box: kept when the question changes');
-    await page.context().close();
-  }
-  // a slip in the question box, then Submit: stops once like any other
-  {
-    const page = await filled('Lumber'), before = posts.length;
-    await page.fill('#qt-a', '45000'); await submit(page);
-    ok(posts.length === before && await page.inputValue('[name=length_ft]') === '45000', 'question box slip: held, not sent');
-    ok(/45,000/.test(await page.textContent('.qt-errs')), 'question box slip: listed');
-    await submit(page);
-    ok(posts.length === before + 1 && /Please check: Length typed as 45000/.test(field(posts[posts.length - 1], 'description')), 'question box slip: second Submit sends with a note');
-    await page.context().close();
-  }
   // a slip typed just before Submit: listed once, linked, then sent with a plain line; or kept
   for (const [name, v, line] of [['weight_lb', '42', 'Weight typed as 42: unit unclear'], ['length_ft', '480', 'Length typed as 480: may be inches']]) {
     let page = await filled('Pipe'), before = posts.length;
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=' + name + ']', v); await page.press('[name=' + name + ']', 'Enter'); await page.waitForTimeout(400);
     ok(posts.length === before, name + ' slip: first Submit stops');
     ok(await page.evaluate(() => document.activeElement.className) === 'qt-errs' && /to check before it sends/.test(await page.textContent('.qt-errs')), name + ' slip: focus on the list');
@@ -217,7 +188,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     await page.context().close();
 
     page = await filled('Pipe'); before = posts.length;
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=' + name + ']', v); await page.press('[name=' + name + ']', 'Enter'); await page.waitForTimeout(400);
     await page.click('.qt-ask button:text-matches("^No, ")');
     ok(await page.locator('.qt-errs').count() === 0, name + ' slip: kept, the list goes');
@@ -227,7 +198,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   }
   // drive answer goes when the load stops being a machine
   for (const answer of ['Yes', 'Not sure']) {
-    const page = await filled('Skid steer'), before = posts.length;
+    const page = await filled('Skid steer', 390, true), before = posts.length;
     for (let i = 0; i < 6 && !/drive on and off/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
     await page.click('.qt-ask button:text-is("' + answer + '")');
     await page.fill('[name=commodity]', 'Steel coils'); await page.press('[name=commodity]', 'Tab');
@@ -237,20 +208,20 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     ok(posts.length === before + 1 && !field(body, 'load_method') && !/drive|Loading help/i.test(field(body, 'description')), answer + ': coils are not sent as driving on');
     await page.context().close();
   }
-  // parts are not asked if they drive; crated machines are asked size and offered a crane
+  // parts are not asked if they drive; crated machines are asked what loads them
   for (const c of ['Tractor parts', 'Forklift attachments', 'Loader tires']) {
-    const page = await filled(c), all = (await questions(page)).join(' | ');
+    const page = await filled(c, 390, true), all = (await questions(page)).join(' | ');
     ok(!/drive on and off/.test(all), c + ': ' + all);
     await page.context().close();
   }
   for (const c of ['Crated transformer', 'Crated machine', 'Precast boxes']) {
-    const page = await filled(c), all = (await questions(page)).join(' | ');
-    ok(/longest/.test(all) && /wide/.test(all) && /tall/.test(all) && /loads it/.test(all), c + ': ' + all);
+    const page = await filled(c, 390, true), all = (await questions(page)).join(' | ');
+    ok(/loads it/.test(all), c + ': ' + all);
     await page.context().close();
   }
   for (const c of ['Crated machine', 'Bagged stone']) {   // one heavy piece: a crane is offered
     const page = await filled(c);
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=pieces]', '1'); await page.fill('[name=weight_lb]', '30000'); await page.press('[name=weight_lb]', 'Tab');
     for (let i = 0; i < 8 && !/loads it/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
     ok(await page.locator('.qt-ask button:text-is("Crane")').count() === 1, c + ': crane offered at ' + await question(page));
@@ -259,7 +230,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // long is not called oversize
   for (const [size, want] of [[['54', '4', '3'], /^It is longer than a 53 ft deck\./], [['40', '10', '3'], /^It is oversize\./]]) {
     const page = await filled('Machine');
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     for (const [i, name] of ['length_ft', 'width_ft', 'height_ft'].entries()) await page.fill('[name=' + name + ']', size[i]);
     await page.fill('[name=weight_lb]', '9000'); await page.press('[name=weight_lb]', 'Tab');
     for (let i = 0; i < 8 && !/long trailer/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
@@ -269,7 +240,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // the slip words get the width of the form, not of one narrow box
   for (const width of [360, 390]) {
     const page = await filled('Excavator', width);
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     for (const name of ['length_ft', 'weight_lb']) {
       await page.fill('[name=' + name + ']', name === 'weight_lb' ? '42' : '480'); await page.press('[name=' + name + ']', 'Tab');
       const w = await page.evaluate(n => document.getElementById('qt-e-' + n).getBoundingClientRect().width, name);
@@ -285,19 +256,25 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     await page.click('.qt-saved button');
     ok(await active(page) === 'commodity', 'Start over focus: ' + await active(page));
     await page.goto(base + 'send-a-load.html?from=lumber');
-    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.click('.qt-ind .qt-mini');
     ok(await active(page) === 'commodity', 'Hide these focus: ' + await active(page));
     await page.context().close();
   }
-  // only the published reply time, only for a load to quote
-  ok(!/Vendor setup<\/dt><dd>[^\n]*same business day/.test(fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8')), 'no reply time promised for vendor setup');
+  // one reply promise, word for word, everywhere the page says when; and no contact block in the body
+  {
+    const html = fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8'), text = html.replace(/<[^>]+>/g, ''), P = 'A reply within the hour during business hours. Overnight, a reply by 7:30 AM.';
+    ok(!/business day|call back|callback|Eastern/i.test(html), 'no older reply promise');
+    ok(text.split('7:30').length === text.split(P).length && text.split(P).length === 4 && [...html.matchAll(/content="([^"]*7:30[^"]*)"/g)].every(m => m[1].includes(P)), 'the reply promise is worded one way');
+    const body = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<p class="fail"[\s\S]*?<\/p>/, '');
+    ok(!/tel:|mailto:|approved-vendor/.test(body), 'no phone, email or vendor link in the body');
+  }
 
   // without script the plain form still sends, with the same names
   {
     const page = await open(390, { javaScriptEnabled: false });
     ok(await page.isVisible('button[type=submit]'), 'no script: a Submit button');
-    for (const [name, v] of [['commodity', 'Lumber'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
+    for (const [name, v] of [['commodity', 'Lumber'], ['pickup_city', 'Ada, MI'], ['delivery_city', 'Troy, OH'], ['pickup_date', '2027-01-05'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
     const before = posts.length;
     await page.press('[name=phone]', 'Enter'); await page.waitForTimeout(800);
     ok(posts.length === before + 1, 'no script: the form posts');
@@ -310,7 +287,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const page = await open(width);
     await page.screenshot({ path: path.join(process.env.SHOTS, width + '-top.png') });
     await page.locator('#message').screenshot({ path: path.join(process.env.SHOTS, width + '-form.png') });
-    await page.fill('[name=commodity]', 'Excavator'); await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.fill('[name=commodity]', 'Excavator'); await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=length_ft]', '480'); await page.press('[name=length_ft]', 'Tab'); await page.click('button[type=submit]');
     await page.locator('#message').screenshot({ path: path.join(process.env.SHOTS, width + '-errors.png') });
     await page.context().close();
