@@ -336,3 +336,37 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 @media (max-width:1000px){.aft{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.aft{grid-template-columns:minmax(0,1fr)}}
 .hpr{margin-top:24px;max-width:58ch;padding-left:18px;border-left:4px solid var(--sig);line-height:1.55}.hpr b{display:block;color:var(--graphite)}.hpr a{font-weight:800;color:var(--graphite)}
 #how-we-price .more{display:inline-block;margin-top:28px}
+
+/* industry and trailer pages (Dec 23): the photograph split, the spec strip, the securement numbers */
+.ps{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:clamp(480px,36vw,820px);background:var(--galv)}
+.ps figure{margin:0;position:relative;min-height:100%;border-bottom:5px solid var(--sig)}
+.ps figure img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.pstx{align-self:center;padding:var(--sec) max(var(--gut),min(5vw,96px))}
+.pstx h2.big{margin-top:16px;max-width:18ch;font-size:clamp(2rem,1.2rem + 1.9vw,3rem)}
+.pstx ul.iask{margin-top:28px}
+.pstx .lead{margin-top:20px;max-width:46ch}
+.pstx dl{margin:28px 0 0;border-top:3px solid var(--graphite)}
+.pstx dl>div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pstx dt{font:700 15px/1.6 var(--disp);color:var(--steel)}.pstx dd{margin:0;font-weight:800;color:var(--graphite);line-height:1.45}
+.ps.np{grid-template-columns:minmax(0,1fr);min-height:0;background:var(--graphite);color:var(--fog)}
+.ps.np .pstx{width:100%;max-width:var(--max);margin-inline:auto}
+.ps.np h2.big,.ps.np dd,.ps.np li{color:#fff}.ps.np .label{color:var(--sig-hi)}.ps.np dt{color:var(--mist)}.ps.np dl,.ps.np dl>div{border-color:#454D55}
+@media (min-width:901px){.ps.np ul.iask{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}}
+@media (max-width:1100px){.ps{grid-template-columns:minmax(0,1fr);min-height:0}.ps figure{min-height:0}.ps figure img{position:static;height:auto;aspect-ratio:3/2}}
+@media (max-width:480px){.pstx dl>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+.sstrip{background:var(--graphite);color:var(--fog);padding-block:var(--sec-t)}
+.sstrip .label{color:var(--sig-hi)}.sstrip h2.big{margin-top:16px;color:#fff;max-width:26ch;font-size:clamp(2rem,1.2rem + 1.9vw,3rem)}
+.scards,.snums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:2px;margin:var(--blk) 0 0;padding:0;list-style:none}
+.scards li{display:flex;flex-direction:column;padding:clamp(20px,2vw,32px);background:var(--d-panel);border-top:4px solid var(--sig)}
+.scards h3{font:900 clamp(1.5rem,1.1rem + 1vw,2rem)/1.05 var(--disp);letter-spacing:-.02em}
+.scards h3 a{display:inline-block;padding-block:6px;color:#fff;text-decoration:none}.scards h3 a:hover{text-decoration:underline;text-decoration-color:var(--sig);text-underline-offset:6px}
+.scards p{margin-top:8px;line-height:1.45;text-wrap:pretty}
+.scards dl{margin:auto 0 0;padding-top:20px}.scards dl>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #454D55}
+.scards dt{color:var(--mist);font-size:15px}.scards dd{margin:0;text-align:right;font:800 1.125rem/1.3 var(--disp);color:#fff}
+.ssec{margin-top:24px;padding-left:18px;border-left:4px solid var(--sig);color:#fff}.ssec b{display:block;color:var(--mist);font-size:15px}
+.snums li{padding:24px 24px 0 0;border-top:1px solid #454D55}
+.snums b{display:block;font:900 clamp(3rem,1.5rem + 4vw,5rem)/1 var(--disp);letter-spacing:-.04em;color:#fff}
+.snums p{margin-top:12px;max-width:34ch}
+.sstrip .iguides{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:24px}.sstrip .more{margin:0;color:#fff}
+.ps.np .lead{color:#E3E7E9}
