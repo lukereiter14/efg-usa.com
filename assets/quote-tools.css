@@ -111,3 +111,14 @@
 .qt-saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0;font-size:15px;color:var(--steel)}
 .qt-saved span{flex:1 1 14rem}
 @media (max-width:640px){.qt-prow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.qt-ask.qt-off{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.qt-fix{margin:8px 0 0;font:700 14px/1.45 var(--disp);color:var(--deep)}
+.qt-errs{padding:16px 18px;border:3px solid var(--deep);border-radius:3px;background:#fff}
+.qt-errs h3{margin:0;font-size:1.125rem;color:var(--graphite)}
+.qt-errs ul{margin:6px 0;padding:0;list-style:none}
+.qt-errs a{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--deep)}
+.qt-errs p{margin:0;font-size:15px;color:var(--steel)}
+.qt-when{margin:0}
+/* on a phone the quote form gets the whole screen: the header scrolls away with the page */
+@media (max-width:640px){body:has(.pg-send) .hd{position:static}}

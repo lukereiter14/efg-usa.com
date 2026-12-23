@@ -224,7 +224,63 @@
   function isLegal(r) { return !overLine(r) && !!r.trailer && r.fit !== 'no' && !r.trucks && !(r.close && (r.close.height || r.close.weight)); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
-  var api = { parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
+  /* ---------- quote page only: what kind of load the words describe, and what is wrong with a box ---------- */
+  var MOVES = 'skid ?steers?|skid ?loaders?|excavators?|tractors?|dozers?|bulldozers?|backhoes?|loaders?|telehandlers?|forklifts?|scissor ?lifts?|boom ?lifts?|man ?lifts?|combines?|sprayers?|graders?|compactors?|trenchers?|mowers?|dump trucks?|service trucks?';
+  var HEAVYWORD = 'machines?|machinery|press|presses|cnc|lathes?|transformers?|generators?|compressors?|tanks?|vessels?|boilers?|chillers?|rooftop units?|hvac units?|turbines?|precast|equipment';
+  // a part or an attachment off a machine does not drive, whatever machine it came off
+  var PART = 'parts?|attachments?|tires?|tyres?|tracks?|buckets?|blades?|forks?|body|bodies|booms?|cabs?|engines?|counterweights?|headers?|decks?|implements?|batter(?:y|ies)|arms?|masts?|seats?|sticks?|axles?|wheels?|chassis|frames?';
+  function loadKind(text) {
+    var s = ' ' + String(text || '').toLowerCase() + ' ', W = '(?:' + MOVES + '|' + HEAVYWORD + ')';
+    s = s.replace(new RegExp('\\b(?:' + W + ' )+(?:' + PART + ')\\b', 'g'), ' part ')
+      .replace(new RegExp('\\b(?:' + PART + ') (?:for|from|off) (?:(?:a|an|the) )?' + W + '\\b', 'g'), ' part ');
+    function has(p) { return new RegExp('\\b(' + p + ')\\b').test(s); }
+    if (has('pallets?|palletized|palletised|bags?|bagged|crates?|crated|boxes|boxed|totes?|drums?|super ?sacks?')) {
+      // how it is packed does not change what a coil or a machine needs
+      return has('coils?') ? 'coil' : has(HEAVYWORD + '|' + MOVES) ? 'lift' : 'pallet';
+    }
+    if (has(MOVES)) return 'drive';
+    if (has('coils?')) return 'coil';
+    if (has(HEAVYWORD + '|modular|vaults?|girders?|truss|trusses|containers?|sheds?|hvac')) return 'lift';
+    if (has('lumber|timbers?|steel|rebar|pipes?|tubes?|tubing|beams?|joists?|poles?|rails?|guardrail|decking|siding')) return 'long';
+    if (has('mulch|pavers|blocks?|bricks?|skids|shingles|roofing|drywall|insulation|sod|tiles?|feed|seed|fertilizer')) return 'pallet';
+    return '';
+  }
+  // like slip(), for the quote page: also what cannot be read at all, and every question says how to put it right
+  function fixFor(kind, text) {
+    var t = clean(text), weight = kind === 'weight', m;
+    if (!t) return null;
+    var Name = kind.charAt(0).toUpperCase() + kind.slice(1), quoted = '\u201c' + String(text).trim() + '\u201d';
+    var how = weight ? 'Type it in pounds, like 42000.' : 'Type it in feet, like 40, or 40.5 for 40 ft 6 in.';
+    function out(q, fix, opts, keep, hold) { return { q: q, how: fix, opts: opts || [], keep: keep || 'Leave it as typed', hold: hold !== false }; }
+    function feet(inches) { return String(Math.round(inches / 12 * 100) / 100); }
+    if (weight) {
+      if ((m = t.match(/^(\d{1,3}) (\d{3})$/))) return out(Name + ': ' + quoted + ' has a space in it.', 'Type ' + m[1] + m[2] + ' with no space.', [[commas(+(m[1] + m[2])) + ' lb', commas(+(m[1] + m[2]))]]);
+    } else {
+      if ((m = t.match(re(NUM + ' ?' + FT + ' ?-? ?' + NUM + ' ?' + IN + '?'))) && +m[2] >= 12) {
+        var all = m[1] * 12 + +m[2];
+        return out(Name + ': ' + m[2] + ' in is more than a foot. ' + quoted + ' comes to ' + say(all) + '.', 'Type ' + feet(all) + ' if that is right.', [['Use ' + say(all), say(all)]], 'No, leave it', false);
+      }
+      if ((m = t.match(re(NUM))) && +m[1] >= 1000) return out(Name + ': ' + commas(+m[1]) + ' looks like a weight, not a ' + kind + '.', how + ' Pounds go in Weight.');
+    }
+    if (weight ? parseWeight(text) : parseSize(text)) {
+      var s = slip(kind, text);
+      if (!s) return null;
+      var w = weight && parseWeight(text), p = !weight && parseSize(text), fix, opts = s.opts;
+      if (w && (w.unit === 'kg' || w.unit === 'tonne')) {
+        fix = 'Type ' + w.lb + ' for pounds.';
+        if (w.unit === 'kg' && w.n >= 1000) opts = opts.concat([['No, it is ' + commas(w.n) + ' lb', commas(w.n)]]);
+      } else if (w) fix = w.unit === 'ton' ? 'Type ' + w.lb + ' for pounds.' : 'Type the whole number of pounds, like ' + Math.round(w.n * 1000) + '.';
+      else if (p.unit !== 'ft') fix = 'Type ' + feet(p.inches) + ' for feet.';
+      else fix = 'If it is inches, type ' + feet(p.n) + ' (that is ' + say(p.n) + ').';
+      return { q: s.q, how: fix, opts: opts, keep: s.keep, hold: s.hold };
+    }
+    if (!weight && /\d ?(lbs?|pounds?|#|kgs?|kilos?|tons?|tonnes?)\b|\d ?#$/.test(t)) return out(Name + ': ' + quoted + ' is a weight.', how + ' Pounds go in Weight.');
+    if (weight && /\d ?('|"|ft\b|feet\b|foot\b|in\b|inch|m\b|mm\b|cm\b)/.test(t)) return out(Name + ': ' + quoted + ' is a size, not a weight.', how);
+    if (/\d ?(x|by) ?\d/.test(t)) return out(Name + ': ' + quoted + ' is more than one number.', 'Put one number in each box. ' + how);
+    return out(Name + ': ' + quoted + ' cannot be read.', how);
+  }
+
+  var api = { loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.EFGQuote = api;
 
@@ -488,6 +544,7 @@
     var f = $('form', card), done = $('.done', card), fx = $('details.fx', f), desc = f.elements.description;
     var SIZES = { length_ft: 'length', width_ft: 'width', height_ft: 'height', weight_lb: 'weight' };
     var state = { ans: {}, skip: {}, carried: false }, saveT = 0, auto = {};
+    f.noValidate = true;   // the page's own checks run instead; without script the browser's do
     var store = null; try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
     function v(n) { var e = f.elements[n]; return e && e.value ? e.value.trim() : ''; }
     function set(n, x) { var e = f.elements[n]; e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -516,9 +573,9 @@
       indBox.appendChild(hide);
       hide.addEventListener('click', function () {
         slug = ''; try { root.sessionStorage.removeItem(IKEY); } catch (e) {}
-        industry(); save(); f.elements.pickup_city.focus();
+        industry(); save(); f.elements.commodity.focus();
       });
-      f.insertBefore(indBox, $('.fr', f));
+      $('.fxb', fx).insertBefore(indBox, $('.fxb', fx).firstChild);   // optional, so under Add details with the rest
     }
 
     /* loading at each end, and the pieces table: inside "Add details", with no names, so the form sends no new field */
@@ -535,7 +592,7 @@
     var tbody = el('div', { 'class': 'qt-ptable' }), addBtn = el('button', { type: 'button', 'class': 'qt-mini', text: 'Add a piece' });
     var sug = el('p', { 'class': 'qt-sug', role: 'status' });
     var table = el('details', { 'class': 'qt-pieces' }, [el('summary', { text: 'More than one size? List the pieces' }),
-      el('p', { 'class': 'help' }, ['Up to 10. Feet, or type the unit: ', el('span', { 'class': 'nb', text: '12\' 6"' }), ', ', el('span', { 'class': 'nb', text: '12 6' }), ', ', el('span', { 'class': 'nb', text: '150 in' }), '.']), tbody, addBtn]);
+      el('p', { 'class': 'help' }, ['Up to 10. Sizes in feet: ', el('span', { 'class': 'nb', text: '12, or 12.5 for 12 ft 6 in' }), '.']), tbody, addBtn]);
     var dims = $('.dims', f); dims.parentNode.insertBefore(table, dims.nextSibling);
     var cap = $('.ldraw figcaption', f); cap.insertBefore(sug, $('.ldf', cap));   // the trailer line sits right under the deck drawing
 
@@ -550,7 +607,7 @@
       row.appendChild(el('div', { 'class': 'qt-ph' }, [el('b', { 'class': 'qt-pn' }), rm]));
       DIMS.forEach(function (d) {
         var id = 'qt-p' + n + d[0];
-        var i = el('input', { id: id, type: 'text', autocomplete: 'off', maxlength: '24', 'data-d': d[0] });
+        var i = el('input', { id: id, type: 'text', inputmode: 'decimal', autocomplete: 'off', maxlength: '24', 'data-d': d[0] });
         i.value = vals && vals[d[0]] || '';
         row.appendChild(el('div', { 'class': 'fld' }, [el('label', { 'for': id, text: d[1] }), i]));
       });
@@ -607,8 +664,11 @@
     function doubts() {
       var out = [];
       function look(id, pre, kind, text, put) {
-        var s = slip(kind, text), key = id + ':' + text;
-        if (s && !state.skip[key]) out.push({ id: key, q: pre + s.q, slip: s, put: put });
+        var s = fixFor(kind, text), key = id + ':' + text;
+        if (!s || state.skip[key]) return;
+        var p = kind !== 'weight' && parseSize(text);
+        var note = pre + kind.charAt(0).toUpperCase() + kind.slice(1) + ' typed as ' + String(text).trim() + ': ' + (p && p.bare ? 'may be inches' : 'unit unclear');
+        out.push({ id: key, q: pre + s.q + ' ' + s.how, slip: s, put: put, box: id, note: note });
       }
       $$('.qt-prow', tbody).forEach(function (r, i) {
         DIMS.forEach(function (d) {
@@ -623,6 +683,23 @@
         look(n, '', kind, v(n), function (x) { set(n, x); });
       });
       return out;
+    }
+    // the same words under the box itself, where the mistake is; what was typed stays put
+    function notes(found) {
+      Object.keys(BOX).forEach(function (kind) {
+        var n = BOX[kind], inp = f.elements[n], id = 'qt-e-' + n, old = doc.getElementById(id);
+        var d = found.filter(function (x) { return x.box === n; })[0];
+        if (!d) { if (old) { old.remove(); inp.removeAttribute('aria-describedby'); inp.removeAttribute('aria-invalid'); } return; }
+        if (!old) {
+          old = el('p', { 'class': 'qt-fix', id: id });
+          var row = inp.closest('.fr') || inp.parentNode, after = row;
+          while (after.nextElementSibling && after.nextElementSibling.classList.contains('qt-fix')) after = after.nextElementSibling;
+          row.parentNode.insertBefore(old, after.nextSibling);
+          inp.setAttribute('aria-describedby', id); fx.open = true;
+        }
+        if (old.textContent !== d.q) old.textContent = d.q;
+        if (d.slip.hold) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+      });
     }
     function held() { return doubts().some(function (d) { return d.slip.hold; }); }
     function onPaper(r) {
@@ -666,8 +743,8 @@
     }
 
     /* one short question at a time */
-    var ask = el('div', { 'class': 'qt-ask', role: 'region', 'aria-label': 'A quick question' }), live = el('div', { 'aria-live': 'polite' });
-    ask.appendChild(live); ask.hidden = true;
+    var ask = el('div', { 'class': 'qt-ask qt-off' }), live = el('div', { 'aria-live': 'polite' });
+    ask.appendChild(live);   // always in the page, so a screen reader hears the first question too
     var fact = $('.fact', f);
     // the question sits under the carried load when there is one, else by the Submit button
     function place() {
@@ -689,31 +766,84 @@
     function question() {
       var d = doubts()[0];
       if (d) return { id: d.id, q: d.q, opts: d.slip.opts.map(function (o) { return [o[0], function () { d.put(o[1]); }]; }).concat([[d.slip.keep, null]]) };
-      function choose(id, q, opts) {
-        return { id: id, q: q, opts: opts.map(function (o) { return [o, function () { if (id === 'wide') state.ans.wide = o; else { $('#qt-' + id).value = o; method(); } }]; }) };
+      function choose(id, q, opts, take) {
+        return { id: id, q: q, skip: true, opts: opts.map(function (o) { return [o, function () {
+          if (take) take(o); else if (id === 'pu' || id === 'de') { $('#qt-' + id).value = o; method(); } else state.ans[id] = o;
+        }]; }) };
       }
       if (widest() > WIDE && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
-      var sized = v('length_ft') || v('width_ft') || v('height_ft');
+      var sized = v('length_ft') || v('width_ft') || v('height_ft'), kind = loadKind(v('commodity'));
       if (!sized && !v('weight_lb') && !v('commodity')) return null;
       var d1 = v('pickup_date'), d2 = v('delivery_date');
       if (d1 && d2 && d2 < d1 && !state.skip['dates:' + d1 + d2]) return { id: 'dates:' + d1 + d2, q: 'The delivery date is before the ready date. Fix the delivery date?', opts: [['Yes, take me there', function () { fx.open = true; f.elements.delivery_date.focus(); }], ['No, keep it', null]] };
-      var miss = [['length_ft', 'How long is the longest piece?'], ['width_ft', 'How wide is the widest piece?'], ['height_ft', 'How tall is the tallest piece?'], ['weight_lb', 'What does it weigh, in pounds?']];
-      if (sized || v('weight_lb')) for (var i = 0; i < miss.length; i++) if (!v(miss[i][0]) && !state.skip['miss:' + miss[i][0]]) return { id: 'miss:' + miss[i][0], q: miss[i][1], field: miss[i][0] };
-      if (!$('#qt-pu').value && !state.skip.pu && !covered('pu')) return choose('pu', 'At pickup, what loads it?', PICKUP);
-      if (!$('#qt-de').value && !state.skip.de && !covered('de')) return choose('de', 'At delivery, what unloads it?', DELIVERY);
+      // only the sizes this kind of load turns on
+      var ASK = { length_ft: 'How long is the longest piece, in feet?', width_ft: 'How wide is the widest piece, in feet?', height_ft: 'How tall is the tallest piece, in feet?', weight_lb: 'What does it weigh in all, in pounds?', pieces: kind === 'coil' ? 'How many coils?' : 'How many pallets or pieces?' };
+      var all4 = ['length_ft', 'width_ft', 'height_ft', 'weight_lb'];
+      var need = kind === 'drive' || kind === 'lift' ? all4 : kind === 'long' ? ['length_ft', 'weight_lb'] : kind ? ['weight_lb', 'pieces'] : sized || v('weight_lb') ? all4 : ['weight_lb'];
+      for (var i = 0; i < need.length; i++) if (!v(need[i]) && !state.skip['miss:' + need[i]]) return { id: 'miss:' + need[i], q: ASK[need[i]], field: need[i], skip: true };
+      var k = known(), r = k.length && !held() ? evaluate(k) : null;
+      var oversize = widest() > WIDE || (!!r && (r.over.height || r.longLoad));
+      // crane, forklift and dock: only for a load that turns on them
+      var count = +v('pieces'), one = count === 1 || (k.length === 1 && !(count > 1)), wt = k.length === 1 ? k[0].wt : (parseWeight(v('weight_lb')) || {}).lb;
+      var big = oversize || (one && wt >= 10000);
+      if (kind === 'drive' && !state.ans.drive && !state.skip.drive && !$('#qt-pu').value && !$('#qt-de').value && !covered('pu')) {
+        return choose('drive', 'Does it drive on and off under its own power?', ['Yes', 'No', 'Not sure'], function (o) {
+          state.ans.drive = o;
+          if (o !== 'No') { $('#qt-pu').value = o === 'Yes' ? 'It drives on' : o; $('#qt-de').value = o === 'Yes' ? 'It drives off' : o; method(); }
+        });
+      }
+      if (kind ? kind !== 'drive' || state.ans.drive === 'No' : big) {
+        var opts = function (list) {
+          if (kind === 'pallet' && !big) return list.filter(function (o) { return !/drives|rane/.test(o); });
+          return kind ? list.filter(function (o) { return !/drives/.test(o); }) : list;
+        };
+        // pallets and bags leave a shipper who loads them every day: the far end is the open question
+        if ((kind !== 'pallet' || big) && !$('#qt-pu').value && !state.skip.pu && !covered('pu')) return choose('pu', 'At pickup, what loads it?', opts(PICKUP));
+        if (!$('#qt-de').value && !state.skip.de && !covered('de')) return choose('de', 'At delivery, what unloads it?', opts(DELIVERY));
+      }
+      if (oversize && !state.ans.access && !state.skip.access) {
+        // length alone is not called oversize: state limits for length differ
+        var why = widest() > WIDE || (r && r.over.height) ? 'It is oversize.' : 'It is longer than a 53 ft deck.';
+        return choose('access', why + ' Can a long trailer get in and out easily at both ends?', ['Yes', 'No, it is tight', 'Not sure']);
+      }
       return null;
     }
     var shown = '';
+    // text still waiting in the question's own box goes into the real box it was asked for
+    function waiting() {
+      var a = $('#qt-a', ask), e = a && f.elements[a.getAttribute('data-for')];
+      return e && a.value.trim() && !e.value.trim() ? { box: e, name: e.name, text: a.value.trim() } : null;
+    }
+    function commit() {
+      var w = waiting();
+      if (!w) return;
+      set(w.name, w.text);
+      if (!state.carried) fx.open = true;
+    }
+    // "it drives on" was said about a machine: once the load is something else, take it and what it filled back
+    function undrive() {
+      var a = state.ans.drive;
+      if (!a || loadKind(v('commodity')) === 'drive') return;
+      if (a !== 'No') {
+        if ($('#qt-pu').value === (a === 'Yes' ? 'It drives on' : a)) $('#qt-pu').value = '';
+        if ($('#qt-de').value === (a === 'Yes' ? 'It drives off' : a)) $('#qt-de').value = '';
+        method();
+      }
+      delete state.ans.drive;
+    }
     function refresh(refocus) {
-      suggestion(); place();
+      undrive(); suggestion(); notes(doubts()); place();
+      if (errs.parentNode) summarise(false);
       var c = question(), id = c ? c.id + '|' + c.q : '';
       if (id === shown) return;
-      shown = id; live.textContent = ''; ask.hidden = !c;
+      if (waiting()) { commit(); return refresh(refocus); }
+      shown = id; live.textContent = ''; ask.classList.toggle('qt-off', !c);
+      if (c) { ask.setAttribute('role', 'region'); ask.setAttribute('aria-label', 'A quick question'); } else { ask.removeAttribute('role'); ask.removeAttribute('aria-label'); }
       if (!c) { if (refocus) $('button[type=submit]', f).focus({ preventScroll: true }); return; }
       var row = el('div', { 'class': 'qt-opts' }), first = null;
       function next() { save(); refresh(true); }
       if (c.field) {
-        var inp = el('input', { type: 'text', id: 'qt-a', autocomplete: 'off', maxlength: '24' });
+        var inp = el('input', { type: 'text', id: 'qt-a', inputmode: c.field === 'pieces' ? 'numeric' : 'decimal', autocomplete: 'off', maxlength: '24', 'data-for': c.field });
         live.appendChild(el('label', { 'class': 'qt-q', 'for': 'qt-a', text: c.q }));
         var add = el('button', { type: 'button', 'class': 'qt-mini', text: 'Add it' });
         var put = function () { if (!inp.value.trim()) return inp.focus(); set(c.field, inp.value.trim()); if (!state.carried) fx.open = true; next(); };
@@ -721,25 +851,62 @@
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); put(); } });
         row.appendChild(inp); row.appendChild(add); first = inp;
       } else {
-        live.appendChild(el('p', { 'class': 'qt-q', text: c.q }));
+        live.appendChild(el('p', { 'class': 'qt-q', id: 'qt-qq', text: c.q }));
+        row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', 'qt-qq');
         c.opts.forEach(function (o) {
           var b = el('button', { type: 'button', 'class': 'qt-mini', text: o[0] });
           b.addEventListener('click', function () { if (o[1]) { o[1](); if (c.id.indexOf('dates:') === 0) return; } else state.skip[c.id] = 1; next(); });
           row.appendChild(b); first = first || b;
         });
       }
-      if (c.field || c.id === 'wide' || c.id === 'pu' || c.id === 'de') {
+      if (c.skip) {
         var sk = el('button', { type: 'button', 'class': 'qt-skip', text: 'Skip' });
         sk.addEventListener('click', function () { state.skip[c.id] = 1; next(); });
         row.appendChild(sk);
       }
       live.appendChild(row);
-      if (refocus && first) first.focus({ preventScroll: true });
+      if (refocus && first) { first.focus({ preventScroll: true }); live.scrollIntoView({ block: 'nearest' }); }
     }
 
-    /* keep the unfinished request on this computer only */
+    /* what stopped the send, listed in one place at the top. This listener runs after the form's own checks. */
+    var errs = el('div', { 'class': 'qt-errs', tabindex: '-1', role: 'group', 'aria-labelledby': 'qt-errh' });
+    var warned = {}, blocked = false;
+    function problems() {
+      var out = [];
+      ['name', 'phone', 'email'].forEach(function (n) {
+        var w = $('[data-f="' + n + '"]', f);
+        if (w.classList.contains('bad')) out.push([n, $('.err', w).textContent]);
+      });
+      if ($('.pair', f).classList.contains('bad')) out.push(['phone', 'Add a phone number or an email address.']);
+      if (blocked || out.length) doubts().forEach(function (d) { if (d.slip.hold && warned[d.id]) out.push([d.box, d.q, true]); });
+      return out;
+    }
+    function summarise(focus) {
+      var p = problems();
+      if (!p.length) { errs.remove(); return; }
+      errs.textContent = '';
+      var soft = p.every(function (x) { return x[2]; }), word = soft ? ' to check' : ' to fix';
+      errs.appendChild(el('h3', { id: 'qt-errh', text: p.length === 1 ? 'One thing' + word + ' before it sends' : p.length + ' things' + word + ' before it sends' }));
+      errs.appendChild(el('ul', {}, p.map(function (x) {
+        var box = f.elements[x[0]] || doc.getElementById(x[0]);
+        var a = el('a', { href: '#' + box.id, text: x[1] });
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          for (var d = box.closest('details'); d && f.contains(d); d = d.parentNode.closest('details')) d.open = true;
+          box.focus();
+        });
+        return el('li', {}, [a]);
+      })));
+      errs.appendChild(el('p', { text: soft ? 'Fix it, or press Submit request again to send it as typed.' : 'Everything you typed is still here.' }));
+      if (!errs.parentNode) f.insertBefore(errs, f.firstChild);
+      if (focus) { errs.focus({ preventScroll: true }); errs.scrollIntoView({ block: 'nearest' }); }
+    }
+    f.addEventListener('submit', function () { summarise(true); });
+    f.addEventListener('input', function () { if (errs.parentNode) summarise(false); });
+
+    /* keep the unfinished request on this device only */
     var bar = el('p', { 'class': 'qt-saved' }), over = el('button', { type: 'button', 'class': 'qt-mini', text: 'Start over' });
-    bar.appendChild(el('span', { text: store ? 'What you type is saved on this computer only, until you send it or start over.' : 'Start over clears what you typed.' }));
+    bar.appendChild(el('span', { text: store ? 'What you type is saved on this device only, until you send it or start over.' : 'Start over clears what you typed.' }));
     bar.appendChild(over);
     f.insertBefore(bar, fact);
     function save() {
@@ -749,6 +916,9 @@
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
       });
+      // half typed in the question box: saved as the box it is meant for
+      var w = waiting();
+      if (w) { d.f[w.box.id] = w.text; any = true; }
       any = any || !!d.pu || !!d.de || Object.keys(d.ans).length > 0 || pieces().some.length > 0;
       try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
     }
@@ -770,17 +940,17 @@
       f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = false; auto = {};
       tbody.textContent = ''; addRow(); table.open = false;
       $('#qt-pu').value = ''; $('#qt-de').value = '';
-      industry(); shown = null;
+      industry(); shown = null; live.textContent = ''; warned = {}; blocked = false;
       f.elements.length_ft.dispatchEvent(new Event('input', { bubbles: true }));   // redraws the deck picture
       $$('[aria-invalid]', f).forEach(function (e) { e.removeAttribute('aria-invalid'); });
       $$('.bad', f).forEach(function (e) { e.classList.remove('bad'); });
       $$('.err', f).forEach(function (e) { e.hidden = true; });
+      errs.remove();
       refresh();
     }
-    over.addEventListener('click', function () { clearAll(); f.elements.pickup_city.focus(); });
+    over.addEventListener('click', function () { clearAll(); f.elements.commodity.focus(); });
     f.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-ik'); if (k) state.ans[k] = e.target.value;
-      if (ask.contains(e.target)) return;
       clearTimeout(saveT); saveT = setTimeout(save, 400);
     });
     // questions change when a box is left, never while someone is typing in it
@@ -810,14 +980,17 @@
       if ($('#qt-pu').value) L.push('Loading help at pickup: ' + $('#qt-pu').value);
       if ($('#qt-de').value) L.push('Unloading help at delivery: ' + $('#qt-de').value);
       if (state.ans.wide && widest() > WIDE) L.push('Over 8 ft 6 in wide, can it be taken apart: ' + state.ans.wide);
+      if (state.ans.drive && loadKind(v('commodity')) === 'drive') L.push('Drives on and off under its own power: ' + state.ans.drive);
+      if (state.ans.access) L.push('Easy truck access at both ends: ' + state.ans.access);
       var d = slug && INDUSTRY[slug];
       if (d) {
         var a = [];
         d.slice(1).forEach(function (item, i) { var x = (state.ans[slug + ':' + i] || '').trim(); if (x) a.push(item[0].replace(/\?$/, '') + ': ' + x); });
         if (a.length) L = L.concat([d[0] + ':'], a.map(function (x) { return '  ' + x; }));
       }
-      var k = known();
-      if (L.length && k.length) {
+      var k = known(), checked = L.length;
+      doubts().forEach(function (d) { if (d.slip.hold) L.push('Please check: ' + d.note); });
+      if (checked && k.length) {
         if (held()) L.push('Website fit check: left out, sizes may be in inches or the weight is unclear');
         else { var r = evaluate(k); L.push('Website fit check: ' + r.name + (r.trucks ? ', more than one truck' : '') + ' (not confirmed)'); }
       }
@@ -826,6 +999,18 @@
     var typed = null;
     doc.addEventListener('submit', function (e) {           // capture: runs before the form's own send code reads the boxes
       if (e.target !== f) return;
+      if (waiting()) { commit(); refresh(); }
+      undrive();
+      // a number that may be in the wrong unit stops the send once, so it is seen; the next Submit sends it
+      var fresh = doubts().filter(function (d) { return d.slip.hold && !warned[d.id]; });
+      fresh.forEach(function (d) { warned[d.id] = 1; });
+      // with a name or a way to reply missing, the form's own checks stop it and the list shows both
+      blocked = fresh.length > 0 && !!v('name') && !!(v('phone') || v('email'));
+      if (blocked) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        notes(doubts()); refresh(); summarise(true);
+        return;
+      }
       var b = block();
       if (!b) return;
       typed = desc.value;
@@ -835,7 +1020,12 @@
       if (e.target === f && typed !== null) { desc.value = typed; typed = null; }
     });
     // sent: forget the saved copy
-    new MutationObserver(function () { if (!done.hidden) forget(); }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(function () {
+      if (done.hidden) return;
+      forget();
+      // no gliding for someone who has asked their computer for less motion
+      if (root.matchMedia('(prefers-reduced-motion: reduce)').matches) card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
     $('.again', done).addEventListener('click', clearAll);
 
     /* start: saved copy first, then numbers carried from "Will it fit?" */
