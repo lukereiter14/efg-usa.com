@@ -151,3 +151,4 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - home-heavy (Pexels 15229827): cut above the paper labels on the tarp.
 - h-boats-marine (Pexels 13059995): now the stern half of the boat with the blue cover. No registration letters and no trailer. The boat maker's script (Glasply) and part of the outboard maker's name remain, like other maker badges.
 - h-agricultural-equipment (Pexels 17680166): same picture, saved smaller (under 200 KB).
+- h-formwork-scaffold (Pexels 35155685): cut to the frames below the guard boards, because the boards carry a contractor's name.
