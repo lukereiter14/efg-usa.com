@@ -13,7 +13,8 @@ const OURS = [
   ['how-we-work.html', 'You hear it from us first.', 'If something changes, you hear it from us first.'],
   ['carrier-vetting.html', 'We stay on the load until it is delivered.', 'We stay on the load until it is delivered.'],
   ['approved-vendor.html', 'call us the same day. We take it to the carrier and stay on it with you.', 'call us the same day, at the number at the top of the page. We take it to the carrier and stay on it with you.'],
-  ['approved-vendor.html', 'Damage or a short count', 'it goes the same way as damage. Call us the same day, and we take it to the carrier.']
+  ['approved-vendor.html', 'Damage or a short count', 'it goes the same way as damage. Call us the same day, and we take it to the carrier.'],
+  ['truck-canceled.html', 'How we vet a carrier', 'How we vet a carrier']
 ];
 
 (async () => {
@@ -81,6 +82,15 @@ const OURS = [
     if (shots) await page.pdf({ path: path.join(shots, 'page.pdf') });
     await page.emulateMedia({ media: 'screen' });
     await page.click('#ww-clear'); ok((await page.textContent('#ww-text')).split('(not filled in)').length === 8, 'clear');
+    // a year typed short is this century, in the box and in the note; a year that can't be right is asked about, not printed
+    const typed = async keys => { await page.click('#ww-clear'); await page.focus('#ww-date'); await page.keyboard.type(keys); while (await page.evaluate(() => document.activeElement.id) === 'ww-date') await page.keyboard.press('Tab'); return page.textContent('#ww-text'); };
+    for (const [keys, box, said] of [['122326', '2026-12-23', 'December 23, 2026'], ['12232026', '2026-12-23', 'December 23, 2026'], ['022928', '2028-02-29', 'February 29, 2028'], ['12231926', '1926-12-23', ''], ['12230202', '0202-12-23', '']]) {
+      const t = await typed(keys), line = t.split('Date and time:\n')[1].split('\n')[0];
+      ok(await page.inputValue('#ww-date') === box && line === (said || '(not filled in)'), 'typed ' + keys + ': box ' + await page.inputValue('#ww-date') + ', note ' + line);
+      ok(await page.isVisible('#ww-date-e') === !said && (await page.getAttribute('#ww-date', 'aria-invalid') === 'true') === !said, 'typed ' + keys + ': the year warning');
+    }
+    if (shots) await page.locator('#ww-n').screenshot({ path: path.join(shots, 'year.png') });
+    await page.fill('#ww-date', '2026-12-23'); ok(!await page.isVisible('#ww-date-e'), 'the warning stays after the year is fixed'); await page.click('#ww-clear');
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined })); await page.click('#ww-copy');
     ok(/selected/.test(await page.textContent('#ww-msg')) && /DAMAGE NOTE/.test(await page.evaluate(() => getSelection().toString())), 'without a clipboard the note is selected');
     ok(asked.length === 0, 'the note maker asked for: ' + asked.join(', ')); ok(await store() === before, 'something was saved');

@@ -5,9 +5,22 @@
   if (!box) return;
   var out = $('text'), msg = $('msg'), ids = ['load', 'date', 'time', 'what', 'count', 'pack', 'sign'], BLANK = '(not filled in)';
   function val(id) { return $(id).value.trim(); }
+  // A date box takes "26" as the year 0026. Read that as 2026; any other year outside 2000 to 2099 is a slip and stays out of the note.
+  function day() {
+    var p = val('date').split('-'), y = +p[0];
+    if (p.length !== 3) return null;
+    if (y < 100) y += 2000;
+    return { y: y, m: p[1], d: p[2], ok: y >= 2000 && y < 2100 };
+  }
+  function warn(on) { var e = $('date-e'); e.hidden = !on; e.textContent = on ? 'Check the year.' : ''; if (on) $('date').setAttribute('aria-invalid', 'true'); else $('date').removeAttribute('aria-invalid'); }
+  function settle() {  // once the person leaves the box, so it never fights the typing
+    var d = day();
+    if (d && d.ok && +val('date').split('-')[0] !== d.y) $('date').value = d.y + '-' + d.m + '-' + d.d;
+    warn(!!d && !d.ok);
+  }
   function when() {
-    var d = val('date'), t = val('time'), a = [];
-    if (d) { var p = d.split('-'); a.push(new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })); }
+    var d = day(), t = val('time'), a = [];
+    if (d && d.ok) { a.push(new Date(d.y, d.m - 1, +d.d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })); }
     if (t) { var h = +t.slice(0, 2); a.push((h % 12 || 12) + t.slice(2, 5) + (h < 12 ? ' AM' : ' PM')); }
     return a.join(', ');
   }
@@ -26,15 +39,17 @@
   }
   box.addEventListener('input', draw);
   box.addEventListener('change', draw);
+  $('date').addEventListener('blur', function () { settle(); draw(); });
+  $('date').addEventListener('input', function () { var d = day(); if (!d || d.ok) warn(false); });
   $('copy').addEventListener('click', function () {
     if (!navigator.clipboard || !navigator.clipboard.writeText) return pick();
     navigator.clipboard.writeText(build()).then(function () { msg.textContent = 'Copied. Paste it into an email or a text.'; }, pick);
   });
   $('print').addEventListener('click', function () { document.body.classList.add('ww-one'); window.print(); });
   window.addEventListener('afterprint', function () { document.body.classList.remove('ww-one'); });
-  function clear() { ids.forEach(function (id) { $(id).value = ''; }); $('ph-y').checked = $('ph-n').checked = false; draw(); }
+  function clear() { ids.forEach(function (id) { $(id).value = ''; }); $('ph-y').checked = $('ph-n').checked = false; warn(false); draw(); }
   $('clear').addEventListener('click', function () { clear(); $('load').focus(); msg.textContent = 'Cleared.'; });
-  window.addEventListener('pageshow', draw);  // the back button may bring typed words back: show the note that matches them
+  window.addEventListener('pageshow', function () { settle(); draw(); });  // the back button may bring typed words back: show the note that matches them
   box.hidden = false;
   draw();
 })();
