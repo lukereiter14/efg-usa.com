@@ -66,13 +66,32 @@ for (const k in t.BEAMS) ok(steel.parseShape(k).listed && Math.abs(t.BEAMS[k][1]
 // the hand-over is numbers only
 a = get('pipe', { od: '6.625', t: '0.280', l: '21' });
 ok(t.forQuote(a.r, 115) === 'send-a-load.html#load=4,115,252,6.625,6.625,399,6.625,0.28,0', t.forQuote(a.r, 115));
-ok(t.forQuote(get('lumber', L).r, 18).split(';').length === 10 && t.forQuote(get('lumber', L).r, 3).split(';').length === 3, 'ten bundles at most');
+// bundles stay out of the hand-over, and get a line to copy
+a = get('lumber', L);
+ok(t.forQuote(a.r, 18) === 'send-a-load.html#message', 'no bundle list goes to the form');
+ok(t.lineFor(a.r, a.f) === '18 bundles, 48 in wide x 32 in high x 16 ft long, 2,000 lb each, 36,000 lb in all, stacked, one flatbed', t.lineFor(a.r, a.f));
+a = get('lumber', Object.assign({}, L, { l: '50', wt: '30,000' }));
+ok(/^1 bundle, .*30,000 lb in all, one 53 ft flatbed$/.test(t.lineFor(a.r, a.f)), t.lineFor(a.r, a.f));
+// messages: the kind's own word, light pipe, a plate typed the wrong way round, a bundle typed in feet
+ok(/^One bundle is 50,000 lb/.test(get('lumber', Object.assign({}, L, { wt: '50,000' })).f.no), 'a heavy bundle is called a bundle');
+ok(/"Lumber or other bundle"/.test(get('pipe', { od: '1', t: '0.065', l: '20' }).f.no), 'light pipe is sent to a choice that is not only lumber');
+ok(/whole bundle/.test(t.fit({ l: 192, w: 48, h: 32, wt: 10, one: 'bundle' }).no), 'a light bundle is not told to pick bundle');
+a = get('plate', { t: '1/4', w: '240', l: '8' });
+ok(/swapped.*type 8 ft for the width and 20 ft for the length/.test(a.f.no), 'a swapped plate: ' + a.f.no);
+ok(get('plate', { t: '1/4', w: '8 ft', l: '20 ft' }).f.n === get('plate', { t: '1/4', w: '96', l: '20' }).f.n, 'and the advice counts when typed');
+ok(/oversize/.test(get('plate', { t: '1/4', w: '120', l: '20' }).f.no), 'a plate wide both ways is still oversize');
+for (const k of ['w', 'h']) {
+  const four = Object.assign({}, L, { [k]: '4' });
+  a = t.piece('lumber', four); ok(a.key === k && a.ask.opts[0][1] === '4 ft', 'a bare 4 in ' + k + ' is asked about');
+  ok(t.piece('lumber', Object.assign({}, four, { [k]: '4 ft' })).p[k] === 48 && t.piece('lumber', four, { [k]: '4' }).p[k] === 4 && t.piece('lumber', Object.assign({}, four, { [k]: '4 in' })).p[k] === 4, 'feet, kept, and plain inches in ' + k);
+}
 
 // the page
 const page = fs.readFileSync(m.PAGE, 'utf8');
 ok(m.put(page) === page, 'the printed tables equal a fresh run of make-truck-tables.js');
 const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
 ok(!/\$|\bprice|\bsav(e|es|ing|ings)\b|\bcheap|guarantee|\u2014/i.test(main), 'no price, no savings');
+ok(!/steelpy/i.test(page) && (page.match(/<caption>[^<]*12 in is standard wall/g) || []).length === 2, 'no package name; both pipe tables carry the 12 in exception');
 ok(/planning count/i.test(main) && /not a promise/.test(main), 'called a planning count');
 console.log('published weights: worst ' + (worst * 100).toFixed(2) + '% off; ' + n + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

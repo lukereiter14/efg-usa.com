@@ -30,7 +30,7 @@
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
 <link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/steel-calc.css?v=2">
-<link rel="stylesheet" href="assets/truck-full.css?v=1">
+<link rel="stylesheet" href="assets/truck-full.css?v=2">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "How many fit on a flatbed", "item": "https://efg-usa.com/how-many-per-truck.html"}]}</script>
 </head>
 <body>
@@ -85,7 +85,7 @@
     <div class="sc tf" id="tf" hidden>
       <form class="msgf" novalidate>
         <div class="tf-pick">
-          <div class="fld"><label for="tf-kind">What is it</label><select id="tf-kind"><option value="pipe">Pipe or round tube</option><option value="beam">Beam</option><option value="plate">Plate or sheet</option><option value="lumber">Lumber bundle</option></select></div>
+          <div class="fld"><label for="tf-kind">What is it</label><select id="tf-kind"><option value="pipe">Pipe or round tube</option><option value="beam">Beam</option><option value="plate">Plate or sheet</option><option value="lumber">Lumber or other bundle</option></select></div>
           <div class="fld" id="tf-sizebox"><label for="tf-size">Common size</label><select id="tf-size"></select></div>
         </div>
         <div class="sc-fields" id="tf-fields"></div>
@@ -93,9 +93,10 @@
       </form>
       <div>
         <div class="sc-out" id="tf-out" role="status"></div>
+        <div class="tf-copy" id="tf-copy" hidden><p id="tf-line"></p><button type="button" class="qt-mini" id="tf-copybtn">Copy this line</button> <span id="tf-copied" role="status"></span></div>
         <a class="btn dark" id="tf-go" href="send-a-load.html" hidden>Use this load in a quote request</a>
         <p class="tf-note" id="tf-gonote" hidden></p>
-        <p class="tf-note">A planning count, not a promise. Nothing you type here is stored. The button carries it to the quote form, and nothing is sent until you send that form.</p>
+        <p class="tf-note">A planning count, not a promise. Nothing you type here is stored or sent.</p>
       </div>
     </div>
   </div></div>
@@ -107,7 +108,7 @@
     <p class="lead">One size, one length, one 48 ft flatbed, planned at 46,000 lb. Steel reaches the weight before it fills the deck in every row.</p>
     <div class="tf-tabs">
       <!-- truck tables: written by tools/make-truck-tables.js -->
-      <table class="tf-tab" id="pipe-21"><caption>Steel pipe, schedule 40, 21 ft long</caption>
+      <table class="tf-tab" id="pipe-21"><caption>Steel pipe, schedule 40 (12 in is standard wall), 21 ft long</caption>
         <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
         <tbody>
           <tr><th scope="row">2 in<span>2.375 x 0.154 in wall</span></th><td class="n">77 lb</td><td class="n k">597</td><td class="n">45,969 lb</td><td>Weight</td></tr>
@@ -121,7 +122,7 @@
           <tr><th scope="row">10 in<span>10.75 x 0.365 in wall</span></th><td class="n">851 lb</td><td class="n k">54</td><td class="n">45,954 lb</td><td>Weight</td></tr>
           <tr><th scope="row">12 in standard wall<span>12.75 x 0.375 in wall</span></th><td class="n">1,042 lb</td><td class="n k">44</td><td class="n">45,848 lb</td><td>Weight</td></tr>
         </tbody></table>
-      <table class="tf-tab" id="pipe-40"><caption>Steel pipe, schedule 40, 40 ft long</caption>
+      <table class="tf-tab" id="pipe-40"><caption>Steel pipe, schedule 40 (12 in is standard wall), 40 ft long</caption>
         <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
         <tbody>
           <tr><th scope="row">2 in<span>2.375 x 0.154 in wall</span></th><td class="n">146 lb</td><td class="n k">314</td><td class="n">45,844 lb</td><td>Weight</td></tr>
@@ -170,7 +171,7 @@
       <div class="pt"><h3>Deck room</h3><p>A 48 ft deck, 8 ft 6 in wide, loaded up to 8 ft 2 in high. Pieces lie along the deck in straight rows and stacks. Pipe is not nested.</p></div>
       <div class="pt"><h3>What can lower it</h3><p>Dunnage, stakes, how the mill bundles it, axle weight, and what the carrier's own truck and trailer weigh empty. Ask before you order to the last piece.</p></div>
     </div>
-    <p class="tf-note tf-src">Deck and weight figures are trade practice from our freight library (carrier guides and maker sheets). Steel is figured at 490 lb a cubic foot and checked against the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/002-Steel-Structural.pdf" rel="noopener">Alro beam table</a>, the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/003-Steel-Plate-Sht.pdf" rel="noopener">Alro plate table</a>, the AISC shapes table (as packaged in steelpy 1.1.1) and a <a href="https://blog.projectmaterials.com/charts/pipe-weight-chart/" rel="noopener">pipe weight chart</a>. Pipe walls: <a href="https://www.wheatland.com/wp-content/uploads/2017/12/ASTM-A53-Schedule-40-Submittal-Sheet.pdf" rel="noopener">Wheatland schedule 40 sheet</a>. Mill weights run a little over or under.</p>
+    <p class="tf-note tf-src">Deck and weight figures are trade practice from our freight library (carrier guides and maker sheets). Steel is figured at 490 lb a cubic foot and checked against the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/002-Steel-Structural.pdf" rel="noopener">Alro beam table</a>, the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/003-Steel-Plate-Sht.pdf" rel="noopener">Alro plate table</a>, the AISC Shapes Database v15 and a <a href="https://blog.projectmaterials.com/charts/pipe-weight-chart/" rel="noopener">pipe weight chart</a>. Pipe walls: <a href="https://www.wheatland.com/wp-content/uploads/2017/12/ASTM-A53-Schedule-40-Submittal-Sheet.pdf" rel="noopener">Wheatland schedule 40 sheet</a>. Mill weights run a little over or under.</p>
     <p class="tf-note tf-src">How it is held down has its own rules: pipe has to be kept from rolling (<a href="https://www.ecfr.gov/current/title-49/section-393.106" rel="noopener">49 CFR 393.106</a>), and stacked tiers of lumber need stakes, blocking or their own tiedowns (<a href="https://www.ecfr.gov/current/title-49/section-393.118" rel="noopener">49 CFR 393.118</a>).</p>
     <div class="iguides"><a class="more" href="steel-weight-calculator.html">Steel weight calculator</a><a class="more" href="project-freight.html">Truck count for a mixed list</a><a class="more" href="pipe-tube-freight.html">Hauling pipe and tube</a><a class="more" href="lumber-freight.html">Hauling lumber</a></div>
   </div></div>
@@ -254,7 +255,7 @@
 
 <script src="assets/quote-tools.js?v=11" defer></script>
 <script src="assets/steel-calc.js?v=4" defer></script>
-<script src="assets/truck-full.js?v=1" defer></script>
+<script src="assets/truck-full.js?v=2" defer></script>
 <script src="assets/site.js?v=10" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
 <script src="assets/visit-log.js" defer></script>

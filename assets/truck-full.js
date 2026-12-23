@@ -23,8 +23,8 @@
   var PIPE = [['2 in', '2.375', '0.154'], ['2-1/2 in', '2.875', '0.203'], ['3 in', '3.5', '0.216'], ['3-1/2 in', '4', '0.226'], ['4 in', '4.5', '0.237'], ['5 in', '5.563', '0.258'],
     ['6 in', '6.625', '0.280'], ['8 in', '8.625', '0.322'], ['10 in', '10.75', '0.365'], ['12 in standard wall', '12.75', '0.375']];
   var TABLES = [
-    { id: 'pipe-21', kind: 'pipe', title: 'Steel pipe, schedule 40, 21 ft long', rows: PIPE.map(function (p) { return [p[0], { od: p[1], t: p[2], l: '21' }, p[1] + ' x ' + p[2] + ' in wall']; }) },
-    { id: 'pipe-40', kind: 'pipe', title: 'Steel pipe, schedule 40, 40 ft long', rows: PIPE.map(function (p) { return [p[0], { od: p[1], t: p[2], l: '40' }, p[1] + ' x ' + p[2] + ' in wall']; }) },
+    { id: 'pipe-21', kind: 'pipe', title: 'Steel pipe, schedule 40 (12 in is standard wall), 21 ft long', rows: PIPE.map(function (p) { return [p[0], { od: p[1], t: p[2], l: '21' }, p[1] + ' x ' + p[2] + ' in wall']; }) },
+    { id: 'pipe-40', kind: 'pipe', title: 'Steel pipe, schedule 40 (12 in is standard wall), 40 ft long', rows: PIPE.map(function (p) { return [p[0], { od: p[1], t: p[2], l: '40' }, p[1] + ' x ' + p[2] + ' in wall']; }) },
     { id: 'beam-40', kind: 'beam', title: 'Steel beams, 40 ft long', rows: ['W8x31', 'W10x49', 'W12x26', 'W12x50', 'W14x90', 'W16x40', 'W18x50', 'W24x76'].map(function (n) { return [n, { name: n, bf: String(BEAMS[n][0]), d: String(BEAMS[n][1]), l: '40' }, '']; }) },
     { id: 'plate-20', kind: 'plate', title: 'Steel plate, 8 ft x 20 ft', rows: ['1/4', '3/8', '1/2', '3/4', '1'].map(function (t) { return [t + ' in', { t: t, w: '96', l: '20' }, '']; }) }
   ];
@@ -35,7 +35,7 @@
     pipe: { name: 'Pipe or round tube', one: 'piece', fields: S.pipe.fields },
     beam: { name: 'Beam', one: 'piece', fields: [S.beam.fields[0], ['bf', 'Flange width, in', 'in', '6.49'], ['d', 'Depth, in', 'in', '12.2'], S.beam.fields[1]] },
     plate: { name: 'Plate or sheet', one: 'piece', fields: S.plate.fields },
-    lumber: { name: 'Lumber bundle', one: 'bundle', fields: [['w', 'Bundle width, in', 'in', '48'], ['h', 'Bundle height, in', 'in', '32'], ['l', 'Bundle length, ft', 'ft', '16'], ['wt', 'Bundle weight, lb', 'lb', 'From the mill']] }
+    lumber: { name: 'Lumber or other bundle', one: 'bundle', fields: [['w', 'Bundle width, in', 'in', '48'], ['h', 'Bundle height, in', 'in', '32'], ['l', 'Bundle length, ft', 'ft', '16'], ['wt', 'Bundle weight, lb', 'lb', 'From the mill']] }
   };
 
   // one kind of piece as typed. Returns {p: {l, w, h, wt}, row, readAs, note} in inches and pounds, or {ask, key}, or {missing, bad, why} as weigh() does
@@ -48,20 +48,23 @@
       x = unit === 'lb' ? q.parseWeight(t) : q.parseSize(t);
       if (!x) return bad.push(k);
       v[k] = unit === 'lb' ? x.lb : unit === 'in' && x.bare ? x.n : x.inches;
-      s = unit === 'in' || (kept && kept[k] === t) ? null : q.slip(unit === 'lb' ? 'weight' : 'length', t);
+      if (kept && kept[k] === t) return;
+      s = unit !== 'in' ? q.slip(unit === 'lb' ? 'weight' : 'length', t) : kind === 'lumber' && x.bare && x.n < 12 ? feet(k, x.n) : null;
       if (s && s.hold && !ask) ask = { key: k, ask: s };
     }
+    // a bundle is feet across: a bare 4 is more likely 4 ft than 4 in
+    function feet(k, n) { return { q: 'Is the bundle ' + (k === 'w' ? 'width' : 'height') + ' of ' + n + ' in feet? That would be ' + inches(n * 12) + '.', opts: [['Yes, change it', n + ' ft']], keep: 'No, it is inches', hold: true }; }
     if (kind === 'lumber') {
       KINDS.lumber.fields.forEach(function (f) { own(f[0], f[2]); });
       if (missing.length || bad.length) return { missing: missing, bad: bad };
       if (ask) return ask;
-      return { p: { l: v.l, w: v.w, h: v.h, wt: v.wt }, row: null, note: '', readAs: 'bundle ' + inches(v.w) + ' wide, ' + inches(v.h) + ' high, ' + q.say(v.l) + ' long, ' + q.commas(v.wt) + ' lb' };
+      return { p: { l: v.l, w: v.w, h: v.h, wt: v.wt, one: 'bundle', turn: true }, row: null, note: '', readAs: 'bundle ' + inches(v.w) + ' wide, ' + inches(v.h) + ' high, ' + q.say(v.l) + ' long, ' + q.commas(v.wt) + ' lb' };
     }
     if (kind === 'beam') { own('bf', 'in'); own('d', 'in'); }
     r = steel.weigh(kind, raw, kept);
     if (missing.length || bad.length || r.missing || r.bad) return { missing: missing.concat(r.missing || []), bad: bad.concat(r.bad || []), why: r.why };
     if (r.ask) return r;
-    var beam = kind === 'beam', p = { l: r.row[2], w: beam ? v.bf : r.row[3], h: beam ? v.d : r.row[4], wt: Math.round(r.lb), full: Math.max(r.lb, Math.round(r.lb)) };
+    var beam = kind === 'beam', p = { l: r.row[2], w: beam ? v.bf : r.row[3], h: beam ? v.d : r.row[4], wt: Math.round(r.lb), full: Math.max(r.lb, Math.round(r.lb)), one: 'piece', turn: kind === 'plate' };
     return { p: p, row: r.row, note: r.note, readAs: r.readAs + (beam ? ', flange ' + inches(v.bf) + ', depth ' + inches(v.d) : '') };
   }
   function inches(n) { return Math.round(n * 1000) / 1000 + ' in'; }
@@ -69,12 +72,14 @@
   /* The rule of project-freight.js for one kind of piece with stacking set to Yes: rows side by side, straight stacks, end to end along the deck,
      and never more than the planning weight. Returns the count, or {no: why it is not counted here}. */
   function fit(p) {
-    var full = p.full || p.wt;                                     // the weight before rounding down, so neither the shown weight nor the real one passes the planning weight
-    if (full > DECK.wt) return { no: 'One piece is ' + q.commas(p.wt) + ' lb, more than the ' + q.commas(DECK.wt) + ' lb this page plans on. It needs its own look.' };
+    var one = p.one || 'piece', full = p.full || p.wt;                                     // the weight before rounding down, so neither the shown weight nor the real one passes the planning weight
+    if (full > DECK.wt) return { no: 'One ' + one + ' is ' + q.commas(p.wt) + ' lb, more than the ' + q.commas(DECK.wt) + ' lb this page plans on. It needs its own look.' };
     if (p.l > DECK.long) return { no: 'At ' + q.say(p.l) + ' it is longer than a 53 ft deck. It takes a stretch trailer or hangs over, so it is not counted here.' };
+    if (p.turn && p.w > DECK.wide && p.l <= DECK.wide) return { no: 'The width and length look swapped. The long side goes along the deck: type ' + q.say(p.l) + ' for the width and ' + q.say(p.w) + ' for the length.' };
     if (p.w > DECK.wide) return { no: 'At ' + q.say(p.w) + ' wide it is wider than the 8 ft 6 in deck. That is an oversize load, so it is not counted here.' };
     if (p.h > DECK.h) return { no: 'At ' + q.say(p.h) + ' tall it is too tall to plan on a flatbed. Look at a step deck.' };
-    if (p.wt < LIGHT) return { no: 'Under ' + LIGHT + ' lb each. Pieces this light ship in bundles, so count the bundles: pick Lumber bundle and type the size and weight of yours.' };
+    if (p.wt < LIGHT) return { no: one === 'bundle' ? 'Under ' + LIGHT + ' lb a bundle. Check that this is the weight of the whole bundle.' :
+      'Under ' + LIGHT + ' lb each. Pieces this light ship in bundles, so count the bundles: pick "' + KINDS.lumber.name + '" above and type the size and weight of yours.' };
     var deck = p.l > DECK.len ? DECK.long : DECK.len, o = { deck: deck, across: Math.floor(DECK.wide / p.w + E), up: Math.floor(DECK.h / p.h + E), along: Math.floor(deck / p.l + E) };
     o.room = o.across * o.up * o.along;
     o.byWeight = Math.floor(DECK.wt / full + E);
@@ -84,16 +89,21 @@
     return o;
   }
 
-  // the hand-over to the quote form (#load=, never sent to a server). Steel goes as one line with the count; the form takes 10 bundles, one line each.
+  // the hand-over to the quote form (#load=, never sent to a server). Steel goes as one line with the count.
+  // Bundles do not go: the form lays every piece flat on the deck, so a stacked load would read as more than one truck. They get one line to copy instead.
   function forQuote(r, n) {
-    var a = r.row && r.row.slice();
-    if (a) { a[1] = n; a[5] = r.p.wt; return 'send-a-load.html#load=' + a.join(','); }
-    var one = [r.p.l, r.p.w, r.p.h, r.p.wt].join(','), all = [];
-    while (all.length < Math.min(n, 10)) all.push(one);
-    return 'send-a-load.html#load=' + all.join(';');
+    if (!r.row) return 'send-a-load.html#message';
+    var a = r.row.slice();
+    a[1] = n; a[5] = r.p.wt;
+    return 'send-a-load.html#load=' + a.join(',');
+  }
+  function lineFor(r, o) {
+    var p = r.p;
+    return q.commas(o.n) + ' bundle' + (o.n === 1 ? '' : 's') + ', ' + inches(p.w) + ' wide x ' + inches(p.h) + ' high x ' + q.say(p.l) + ' long, ' + q.commas(p.wt) + ' lb each, ' + q.commas(o.total) + ' lb in all' +
+      (o.n > o.across * o.along ? ', stacked' : '') + ', one ' + (o.deck > DECK.len ? '53 ft ' : '') + 'flatbed';
   }
 
-  var api = { DECK: DECK, BEAMS: BEAMS, TABLES: TABLES, KINDS: KINDS, piece: piece, fit: fit, forQuote: forQuote };
+  var api = { DECK: DECK, BEAMS: BEAMS, TABLES: TABLES, KINDS: KINDS, piece: piece, fit: fit, forQuote: forQuote, lineFor: lineFor };
   if (node) { module.exports = api; return; }
 
   /* ---------- the page ---------- */
@@ -106,7 +116,7 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
     return e;
   }
-  var form = box.querySelector('form'), kind = $('tf-kind'), size = $('tf-size'), fields = $('tf-fields'), out = $('tf-out'), go = $('tf-go'), gonote = $('tf-gonote');
+  var form = box.querySelector('form'), kind = $('tf-kind'), size = $('tf-size'), fields = $('tf-fields'), out = $('tf-out'), go = $('tf-go'), gonote = $('tf-gonote'), copy = $('tf-copy'), line = $('tf-line'), copied = $('tf-copied');
   var kept = {}, timer = 0, sizes = [];
   function input(k) { return $('tf-' + k); }
   function fill(raw) { Object.keys(raw).forEach(function (k) { input(k).value = raw[k]; }); }
@@ -126,12 +136,13 @@
   }
   function label(k) { return KINDS[kind.value].fields.filter(function (f) { return f[0] === k; })[0][1].replace(/, (in|ft|lb)$/, '').toLowerCase(); }
   function say(cls, text) { return el('p', { 'class': cls, text: text }); }
+  function away() { go.hidden = gonote.hidden = copy.hidden = true; copied.textContent = ''; }
   function run() {
     var raw = {}, k = kind.value, r, o, nodes, one = KINDS[k].one;
     [].forEach.call(fields.querySelectorAll('input'), function (i) { raw[i.getAttribute('data-k')] = i.value; i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
     function wrong(key) { input(key).setAttribute('aria-invalid', 'true'); input(key).setAttribute('aria-describedby', 'tf-out'); }
     r = piece(k, raw, kept); o = r.p && fit(r.p);
-    go.hidden = gonote.hidden = true;
+    away();
     if (r.ask) {
       wrong(r.key);
       nodes = [say('sc-read', r.ask.q)].concat(r.ask.opts.concat([[r.ask.keep, null]]).map(function (x) {
@@ -151,8 +162,11 @@
         r.p.wt > 40000 ? say('sc-read sc-note', 'A lot of weight in one piece. The axle weights have to be worked out first.') : null,
         r.note ? say('sc-read sc-note', r.note) : null,
         say('sc-read', 'Read as: ' + r.readAs + '.')];
-      go.setAttribute('href', forQuote(r, o.n)); go.hidden = false;
-      if (k === 'lumber' && o.n > 10) { gonote.textContent = 'The quote form takes 10 bundles, so the first 10 go with it. Put the full count, ' + o.n + ', in the message.'; gonote.hidden = false; }
+      go.setAttribute('href', forQuote(r, o.n)); go.hidden = gonote.hidden = false;
+      go.textContent = r.row ? 'Use this load in a quote request' : 'Open the quote form';
+      gonote.textContent = r.row ? 'The button carries it to the quote form, and nothing is sent until you send that form.' :
+        'The quote form does not stack bundles, so this count does not go with the button. Copy the line above, press Add details on the form, and paste it in the Message box.';
+      if (!r.row) { line.textContent = lineFor(r, o); copy.hidden = false; }
     }
     out.textContent = ''; nodes.forEach(function (x) { if (x) out.appendChild(x); });
   }
@@ -164,8 +178,13 @@
     size.value = '';
     // a new beam name brings its own flange and depth, or empties the ones that belonged to the last beam
     if (e.target.id === 'tf-name') { var s = steel.parseShape(e.target.value), b = s && BEAMS[s.name]; input('bf').value = b ? b[0] : ''; input('d').value = b ? b[1] : ''; }
-    go.hidden = gonote.hidden = true;                             // the old count is not sent while a new one is being typed
+    away();                                                       // the old count is not sent while a new one is being typed
     clearTimeout(timer); timer = setTimeout(run, 400);
+  });
+  $('tf-copybtn').addEventListener('click', function () {
+    function byHand() { root.getSelection().selectAllChildren(line); copied.textContent = 'Your browser did not allow the copy. The line is selected, ready to copy.'; }
+    if (!root.navigator.clipboard) return byHand();
+    root.navigator.clipboard.writeText(line.textContent).then(function () { copied.textContent = 'Line copied.'; }, byHand);
   });
   form.addEventListener('submit', function (e) { e.preventDefault(); now(); });
   box.hidden = false;

@@ -51,15 +51,38 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   for (const v of ['48', '32', '16', '2,000']) { await page.keyboard.press('Tab'); await page.keyboard.type(v); }
   await wait(page);
   ok(/18 bundles/.test(await out(page)) && /Ran out first\s+Deck room/.test(await out(page)), 'lumber: ' + await out(page));
-  ok(/first 10 go with it/.test(await page.textContent('#tf-gonote')), 'told that ten bundles go');
+  const LINE = '18 bundles, 48 in wide x 32 in high x 16 ft long, 2,000 lb each, 36,000 lb in all, stacked, one flatbed';
+  ok(await page.innerText('#tf-line') === LINE && /does not go with the button/.test(await page.innerText('#tf-gonote')), 'a line to copy, and why');
   ok(!during.length, 'no request while typing: ' + during);
   ok(await page.evaluate(() => !/2,?000|lumber/i.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie)), 'nothing typed is stored');
+  await page.keyboard.press('Tab'); ok(await at() === 'tf-copybtn', 'Copy comes next');
+  await page.keyboard.press('Enter'); await page.waitForFunction(() => document.getElementById('tf-copied').textContent);
+  ok(/Line copied|is selected/.test(await page.innerText('#tf-copied')), 'Copy answers');
+  if (/is selected/.test(await page.innerText('#tf-copied'))) ok((await page.evaluate(() => String(getSelection()))).trim() === LINE, 'the line is selected');
   await page.keyboard.press('Tab');
   ok(await at() === 'tf-go', 'the link comes next');
   ok(await page.$eval('#tf-go', e => { const s = getComputedStyle(e); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; }), 'the link shows it is chosen');
   await page.keyboard.press('Enter');
-  await page.waitForURL(/send-a-load/); await page.waitForFunction(() => { const e = document.querySelector('[name=length_ft]'); return e && e.value; }, null, { timeout: 8000 });
-  ok(await page.inputValue('[name=length_ft]') === '16' && await page.inputValue('[name=width_ft]') === '4' && await page.inputValue('[name=weight_lb]') === '20,000' && await page.inputValue('[name=pieces]') === '10', 'ten bundles on the form');
+  await page.waitForURL(/send-a-load/); await page.waitForSelector('[name=pieces]', { state: 'attached' }); await wait(page);
+  const split = page => page.evaluate(() => /more than one truck/i.test(document.body.innerText));
+  ok(await page.inputValue('[name=pieces]') === '' && await page.inputValue('[name=weight_lb]') === '' && !(await split(page)), 'the plain form: no short count, no second truck');
+  await page.click('details.fx summary:has-text("Add details")');
+  await page.fill('textarea[name=description]', LINE); await wait(page);
+  ok(!(await split(page)), 'the pasted line does not read as a second truck');
+
+  // the form never says more than one truck for a count this page calls one flatbed
+  for (const [k, size] of [['pipe', '2 in, 21 ft'], ['pipe', '12 in standard wall, 40 ft'], ['beam', 'W14x90, 40 ft'], ['plate', '1/4 in x 8 ft x 20 ft'], ['lumber', '']]) {
+    page = await open();
+    await page.selectOption('#tf-kind', k);
+    if (size) await page.selectOption('#tf-size', { label: size });
+    else { for (const [f, v] of [['w', '48'], ['h', '32'], ['l', '16'], ['wt', '4,600']]) await page.fill('#tf-' + f, v); await wait(page); ok(/10 bundles/.test(await out(page)), 'ten at 4,600 lb'); }
+    ok(/on one flatbed/.test(await out(page)), 'one flatbed: ' + k + ' ' + size);
+    await page.click('#tf-go'); await page.waitForURL(/send-a-load/);
+    if (size) await page.waitForFunction(() => { const e = document.querySelector('[name=weight_lb]'); return e && e.value; }, null, { timeout: 8000 });
+    await wait(page);
+    ok(!(await split(page)), 'the form agrees on one truck: ' + k + ' ' + size);
+    await page.context().close();
+  }
 
   // steel: the count, the total and the line arrive
   page = await open();
@@ -83,6 +106,12 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   await page.selectOption('#tf-size', { label: 'W12x26, 40 ft' }); ok(/44 pieces/.test(await out(page)), 'a common size counts at once');
   await page.fill('#tf-l', '70'); await wait(page); ok(/longer than a 53 ft deck/.test(await out(page)) && !(await page.isVisible('#tf-go')), 'too long to count');
 
+  await page.selectOption('#tf-kind', 'lumber');
+  for (const [f, v] of [['w', '4'], ['h', '32'], ['l', '16'], ['wt', '2,000']]) await page.fill('#tf-' + f, v);
+  await wait(page); ok(/bundle width of 4 in feet/.test(await out(page)) && !(await page.isVisible('#tf-go')) && !(await page.isVisible('#tf-copy')), 'a bare 4 is asked about');
+  await page.click('#tf-out button >> nth=0'); ok(/18 bundles/.test(await out(page)) && await page.isVisible('#tf-copy'), 'changed to feet');
+  await page.selectOption('#tf-kind', 'pipe'); ok(!(await page.isVisible('#tf-copy')) && /carries it/.test(await page.innerText('#tf-gonote')), 'the line leaves with the bundles');
+
   // tables without JavaScript
   page = await open(390, { javaScriptEnabled: false });
   ok(await page.locator('.tf-tab').count() === 4 && await page.locator('.tf-tab tbody tr').count() === 33, 'all the rows');
@@ -94,6 +123,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     page = await open(width);
     for (const k of ['pipe', 'beam', 'plate', 'lumber']) {
       await page.selectOption('#tf-kind', k);
+      if (k === 'lumber') { for (const [f, v] of [['w', '48'], ['h', '32'], ['l', '16'], ['wt', '2,000']]) await page.fill('#tf-' + f, v); await wait(page); if (shots && (width === 390 || width === 1366)) await page.locator('#count').screenshot({ path: path.join(shots, 'bundle-' + width + '.png') }); }
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.tf-tab')].every(t => t.scrollWidth <= t.parentNode.clientWidth + 1)), 'no sideways scroll at ' + width + ', ' + k);
     }
     if (shots && (width === 390 || width === 1366 || width === 3440)) { await page.selectOption('#tf-kind', 'pipe'); await page.screenshot({ path: path.join(shots, 'truck-' + width + '.png'), fullPage: true }); }
