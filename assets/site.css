@@ -2097,3 +2097,55 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 /* heavy haul: plain four-up text lists in two columns */
 .pts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:640px){.pts.two{grid-template-columns:minmax(0,1fr)}}
+
+/* EFG look kit: portal (approved Dec 22). Portal classes only. */
+.phd.pg-portal{border-bottom:4px solid #F2641B}
+#pt-signin .pt-card{padding-top:0!important;}
+.pt-card{border-radius:3px!important;overflow:hidden}
+.pt-card:not(#pt-signin .pt-card){border-top:4px solid #F2641B!important}
+#pt-signin .pt-card::before{content:"";display:block;height:84px;margin:0 -40px 28px;background:#1F2328 url(sig/efg-logo-email-2.png) 40px 50%/216px auto no-repeat;border-bottom:4px solid #F2641B}
+.pt-top{background:#1F2328!important;border-bottom:4px solid #F2641B!important;padding:18px 24px!important;border-radius:3px 3px 0 0}
+.pt-top,.pt-top *{color:#fff!important}
+.pt-top button{border-color:#fff!important;background:transparent!important}
+.pt-nav{background:#fff;border-bottom:1px solid #D3D8DB}
+.pt-view{border-radius:3px!important}
+.pt-load,.pt-card button,.pt-view input,.pt-view select{border-radius:3px!important}
+.pt-spec,.pt-dl{background:#EEF1F2;border:1px solid #D3D8DB;border-radius:3px;padding:4px 16px}
+@media (prefers-color-scheme:dark){
+ #portal{background:#15181B!important;color:#E9ECEE}
+ .pt-card,.pt-view,.pt-load,.pt-nav,.pt-nav *[aria-current],.pt-nav button{background:#1B1F23!important;border-color:#2F353C!important;color:#E9ECEE!important}
+ #portal h2,#portal h3,#portal label,#portal p,#portal li,#portal dt,#portal dd,#portal a,#portal span:not([class]),#portal b,#portal .label{color:#E9ECEE!important}
+ #portal input,#portal select,#portal textarea,.pt-spec,.pt-dl{background:#22272C!important;color:#E9ECEE!important;border-color:#7A838C!important}
+ #portal dt{color:#FF8F52!important}
+ #portal button:not([type=submit]){background:#22272C!important;color:#E9ECEE!important;border-color:#7A838C!important}
+ #portal button[type=submit]{color:#1F2328!important}
+ .pt-top,.pt-top *{background-color:transparent}.pt-top{background:#1F2328!important}
+ .pg-portal+.bc,.pg-portal+.bc .pad{background:#1B1F23!important}.pg-portal+.bc *{color:#A4ADB5!important}
+}
+@media (prefers-color-scheme:dark){#portal [class*=pill],#portal [class*=chip],#portal [class*=tag]{background:#22272C!important;color:#E9ECEE!important;border:1px solid #7A838C!important}}
+@media (prefers-color-scheme:dark){#portal .pt-quote{background:#22272C!important;border-color:#7A838C!important}#portal .pt-quote *{color:#E9ECEE!important}}
+.pt-top .btn{border:2px solid #fff!important}
+@media (prefers-color-scheme:dark){
+ #portal .pt-route,#portal .pt-det,#portal .pt-lid,#portal .pt-sn b,#portal .pt-dn b{color:#E9ECEE!important}
+ #portal .pt-meta,#portal .pt-when,#portal .pt-route i,#portal h2 i,#portal .pt-dh i{color:#A4ADB5!important}
+ #portal input::placeholder{color:#A4ADB5!important}
+ #portal .pt-hex{background:#7A838C!important}#portal .pt-hex::before{background:#1B1F23!important}
+ #portal .pt-filter button[aria-pressed=true]{background:#E9ECEE!important;border-color:#E9ECEE!important;color:#1F2328!important}
+ #portal .pt-top .btn{border-color:#fff!important}
+}
+@media (prefers-color-scheme:dark){
+ #portal button.pt-linkbtn,#portal button.pt-show{background:transparent!important}
+ #portal .pt-tabs button[aria-pressed=true]{background:#E9ECEE!important;color:#1F2328!important}
+}
+@media (prefers-color-scheme:dark){
+ #portal .pt-setpw,#portal .pt-det,#portal .pt-demonote{background:#22272C!important}
+ #portal a.btn:not(.line){color:#1F2328!important}
+ #portal a.btn:not(.line) *{color:#1F2328!important}
+ #portal .pt-dd,#portal .grph small{color:#A4ADB5!important}
+ #portal .req{color:#FF8F52!important}
+ #portal li[data-state=done] .pt-hex{background:#F2641B!important}
+}
+
+/* photo bar raised Dec 23: crisp, well-lit, our trailer with secured freight; weaker heads go plain */
+.phd[data-photo=industries]{--ph:url(img/u-flatload-1600.jpg);background-position:50% 70%}
+@media (max-width:900px){.phd[data-photo=industries]{--ph:url(img/u-flatload-900.jpg)}}

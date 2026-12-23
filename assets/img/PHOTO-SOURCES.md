@@ -23,3 +23,8 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 
 ## Dec 23 rule (Luke): no photograph is used twice on the site. In use now: u-home (Home), heavy2 (Heavy haul), steel2 (Industries), p-plant (Guides), u-beams (Steel), u-truss (Flatbed), p-lumber (Lumber), p-wind, p-tractor (Agriculture), p-cont, p-timber. All other page heads have no photo. u-home = pexels.com/photo/34969468; u-beams = 36003982; u-truss = 36556568. tools/check-photos.py (and a GitHub Action) fails on any repeat.
 - Added Dec 23 (photo standard): u-steel = pexels.com/photo/32126810 (steel on flatbed, Steel page) u-secure = 15229827 (tarped machine on trailer, Securement guide); u-bmat = 37124297 (loaded flatbed, Building materials); u-pallets = 18699606 and u-blocks = 18699604 (forklift loading flatbed; Industries, Precast); u-home = 34969468; u-truss = 36556568.
+
+## Dec 23, photo bar raised (crisp, well-lit, our trailer with secured freight)
+- u-flatload (Industries): Pexels 40728481, mirrored and cropped so the truck sits right of the headline. Pexels License.
+- Removed as too weak (overcast, people in frame, foreign signage or blur): u-pallets, u-blocks, u-truss, p-tractor, p-pipe, u-secure. Those heads are plain dark.
+- Kept: Home hero (original flatbed with steel), heavy2 (Heavy haul), u-steel (Steel), p-lumber (Lumber).
