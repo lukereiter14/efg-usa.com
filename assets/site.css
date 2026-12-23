@@ -2149,3 +2149,15 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 /* photo bar raised Dec 23: crisp, well-lit, our trailer with secured freight; weaker heads go plain */
 .phd[data-photo=industries]{--ph:url(img/u-flatload-1600.jpg);background-position:50% 70%}
 @media (max-width:900px){.phd[data-photo=industries]{--ph:url(img/u-flatload-900.jpg)}}
+
+/* Dec 23 photo bar: Unsplash License photos, credits in PHOTO-SOURCES.md */
+.phd[data-photo=steel2]{--ph:url(img/u-steel2-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=steel2]{--ph:url(img/u-steel2-900.jpg)}}
+.phd[data-photo=pipe2]{--ph:url(img/u-pipe2-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=pipe2]{--ph:url(img/u-pipe2-900.jpg)}}
+.phd[data-photo=flatbed2]{--ph:url(img/u-flatbed2-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=flatbed2]{--ph:url(img/u-flatbed2-900.jpg)}}
+.phd[data-photo=machinery2]{--ph:url(img/u-machinery2-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=machinery2]{--ph:url(img/u-machinery2-900.jpg)}}
+.phd[data-photo=rgn2]{--ph:url(img/u-rgn2-1600.jpg);background-position:50% 50%}
+@media (max-width:900px){.phd[data-photo=rgn2]{--ph:url(img/u-rgn2-900.jpg)}}

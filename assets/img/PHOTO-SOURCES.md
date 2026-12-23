@@ -28,3 +28,11 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - u-flatload (Industries): Pexels 40728481, mirrored and cropped so the truck sits right of the headline. Pexels License.
 - Removed as too weak (overcast, people in frame, foreign signage or blur): u-pallets, u-blocks, u-truss, p-tractor, p-pipe, u-secure. Those heads are plain dark.
 - Kept: Home hero (original flatbed with steel), heavy2 (Heavy haul), u-steel (Steel), p-lumber (Lumber).
+
+## Dec 23, Unsplash (Unsplash License: free commercial use, no attribution required; ids logged as credit)
+- u-steel2 (Steel): unsplash photo-1709244596179-0a9d4d913788, steel coils on a flatbed, cropped away from the cab.
+- u-pipe2 (Pipe and tube): photo-1690176287055-6673ef2c20cc, strapped pipe on a flatbed.
+- u-flatbed2 (Flatbed): photo-1591768793355-74d04bb6608f, loaded flatbed on a wet road.
+- u-machinery2 (Machinery): photo-1773415314118-0dfdfb36ce36, excavator on a lowboy.
+- u-rgn2 (RGN): photo-1697847726197-bc8bd6cc6e4d, lowboy hauling a scraper.
+- Home hero (hero-1920) is the ORIGINAL dusk flatbed-with-steel image from the first site build, put back at Luke's request Dec 23. It is an illustration, not a stock photograph.
