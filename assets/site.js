@@ -25,6 +25,17 @@ document.addEventListener('click', function (e) {
   } else { pick(); }
 });
 
+// where this visit started: the site that linked here and the first page opened. Kept in this tab only, gone when it closes, sent only inside a form the visitor sends
+var EFG_CK = 'efg-from';
+try {
+  if (!sessionStorage.getItem(EFG_CK)) {
+    var rh = ''; try { rh = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (rh === location.hostname) rh = '';
+    sessionStorage.setItem(EFG_CK, (rh || 'no linking site') + ', first page ' + location.pathname.slice(0, 80));
+  }
+} catch (e) {}
+function cameFrom() { try { return sessionStorage.getItem(EFG_CK) || ''; } catch (e) { return ''; } }
+
 // The message form (home page and Send a load page). The build sets data-mode on each .msg:
 //   preview  the private preview: shows the thank-you and sends nothing
 //   mailto   opens the visitor's email app with the message filled in, addressed to data-to (no form service needed)
@@ -162,6 +173,7 @@ document.addEventListener('click', function (e) {
             var v = val(f, n);
             if (v) fd.append(n, v);
           });
+          var cf = cameFrom(); if (cf) fd.append('came_from', cf);
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;

@@ -26,6 +26,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=20261223w">
+<link rel="stylesheet" href="assets/motion.css?v=3">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Request a quote", "item": "https://efg-usa.com/send-a-load.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
 </head>
@@ -76,23 +77,28 @@
   <div class="pad"><div class="in send">
     <div class="msg" data-fp="send" data-mode="post" data-endpoint="https://api.web3forms.com/submit" data-service="web3forms" data-to="quote@efg-usa.com">
   <div class="mhead">
-    <h2>Send us a message.</h2>
+    <h2>Tell us about the load.</h2>
     <p class="mpr">Fast replies. Always reachable.</p>
   </div>
   <form class="msgf" method="post" novalidate>
     <noscript><p class="fail">This form needs JavaScript, which is off in your browser. To send a message, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
     <input type="hidden" name="source" value="Request a quote page"><input type="hidden" name="access_key" value="a0018221-9bcf-430b-882e-07b724bb7ea1"><input type="hidden" name="from_name" value="EFG website">
-    <div class="fr">
-      <div class="fld" data-f="name">
+    <div class="fr"><div class="fld" data-f="pickup_city">
+          <label for="f-send-pickup_city">Pickup</label>
+          <input id="f-send-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
+        </div><div class="fld" data-f="delivery_city">
+          <label for="f-send-delivery_city">Delivery</label>
+          <input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
+        </div></div>
+    <div class="fld" data-f="commodity">
+        <label for="f-send-commodity">What is it?</label>
+        <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
+      </div>
+    <div class="fld" data-f="name">
         <label for="f-send-name">Name <span class="req">Required</span></label>
         <input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required aria-describedby="f-send-name-e">
         <p class="err" id="f-send-name-e" hidden></p>
       </div>
-      <div class="fld" data-f="company">
-        <label for="f-send-company">Company</label>
-        <input id="f-send-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120">
-      </div>
-    </div>
     <div class="fr">
       <div class="fld" data-f="phone">
         <label for="f-send-phone">Phone</label>
@@ -106,22 +112,23 @@
       </div>
     </div>
     <p class="help pair" id="f-send-pair">Add a phone or an email so we can reach you.</p>
-    <div class="fx" role="group" aria-labelledby="f-send-fxh"><p class="fxh" id="f-send-fxh">About the load<small>Optional. It gets you a number faster.</small></p><div class="fxb">
+    
+    
+    <details class="fx"><summary><span>Add details<small>Optional. Dates, size, weight, trailer and tarps get you a number faster.</small></span></summary><div class="fxb">
+      <div class="fr"><div class="fld" data-f="company">
+        <label for="f-send-company">Company</label>
+        <input id="f-send-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120">
+      </div><div class="fld" data-f="reply_by">
+        <label for="f-send-reply_by">Best way to reach you</label>
+        <select id="f-send-reply_by" name="reply_by"><option value="">Choose one</option><option>Call</option><option>Text</option><option>Email</option></select>
+      </div></div>
       <div class="fr">
-        <div class="fld" data-f="pickup_city">
-          <label for="f-send-pickup_city">Pickup</label>
-          <input id="f-send-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
-        </div>
+        
         <div class="fld" data-f="pickup_date">
           <label for="f-send-pickup_date">Ready to load</label>
           <input id="f-send-pickup_date" name="pickup_date" type="date" autocomplete="off">
         </div>
-      </div>
-      <div class="fr">
-        <div class="fld" data-f="delivery_city">
-          <label for="f-send-delivery_city">Delivery</label>
-          <input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
-        </div>
+        
         <div class="fld" data-f="delivery_date">
           <label for="f-send-delivery_date">Needs to deliver by</label>
           <input id="f-send-delivery_date" name="delivery_date" type="date" autocomplete="off">
@@ -132,10 +139,7 @@
         <label for="f-send-dock_hours">Dock hours or appointments, at either end</label>
         <input id="f-send-dock_hours" name="dock_hours" type="text" autocomplete="off" placeholder="Ships 6 AM to 2 PM, receiver needs an appointment" maxlength="160">
       </div>
-      <div class="fld" data-f="commodity">
-        <label for="f-send-commodity">What is it?</label>
-        <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
-      </div>
+      
       <div class="fr">
         <div class="fld" data-f="pieces">
           <label for="f-send-pieces">Pieces</label>
@@ -198,15 +202,13 @@
           <input id="f-send-target" name="target" type="text" autocomplete="off" maxlength="60">
         </div>
       </div>
-      <div class="fld" data-f="reply_by">
-        <label for="f-send-reply_by">Best way to reach you</label>
-        <select id="f-send-reply_by" name="reply_by"><option value="">Choose one</option><option>Call</option><option>Text</option><option>Email</option></select>
-      </div>
-    </div></div>
-    <div class="fld" data-f="description">
+      
+    
+      <div class="fld" data-f="description">
       <label for="f-send-description">Message</label>
       <textarea id="f-send-description" name="description" rows="5" maxlength="4000" placeholder="Tell us what it is and where it's going. Add what you know." aria-describedby="f-send-files"></textarea>
     </div>
+    </div></details>
     <p class="help files" id="f-send-files">This form cannot take files. Email a drawing, a spec sheet, a load sheet or a photo to <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>, or text a photo to <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span>.</p>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
@@ -384,6 +386,7 @@
     <div class="legal">
       <span>&copy; 2026 Engineered Freight Group <i class="dot">&middot;</i> Grand Rapids, Michigan</span>
       
+      <a class="pvl" href="privacy.html">Privacy</a>
       <p>Photographs are licensed stock images. Trailer drawings are illustrations.</p>
     </div>
   </div></div>
@@ -391,7 +394,8 @@
 <nav class="callbar" aria-label="Call, text or request a quote"><a href="tel:+16162725369">Call</a><a href="sms:+16162725369">Text</a><a href="#message">Request a quote</a></nav>
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?v=2" defer></script>
+<script src="assets/motion.js?v=3" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
