@@ -149,6 +149,7 @@
 
   var api = { parseShape: parseShape, weigh: weigh, checks: checks, SHAPES: SHAPES, LB_IN3: LB_IN3 };
   if (node) { module.exports = api; return; }
+  root.EFGSteel = api;   // the project page takes its example weights from here
 
   /* ---------- the page ---------- */
   var doc = root.document, box = doc.getElementById('sc');
