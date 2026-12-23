@@ -2016,3 +2016,16 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .prow span{font-size:.9375rem;line-height:1.4;color:var(--ink)}
 .prow i{font:600 12px/1.4 var(--mono);font-style:normal;padding:2px 8px;border-radius:10px;background:var(--galv);color:var(--graphite)}
 @media (max-width:560px){.prow li{grid-template-columns:minmax(0,1fr) auto}.prow span{grid-column:1/-1;order:3}}
+/* real photographs (Pexels License, sources in assets/img/PHOTO-SOURCES.md) */
+.hero{background-image:url(img/p-hero-1920.jpg);background-position:62% 50%}
+@media (max-width:900px){.hero{background-image:url(img/p-hero-1000.jpg)}}
+@media (max-width:560px){.hero{background-image:url(img/p-hero-900.jpg);background-position:58% 50%}}
+.phd[data-photo=hero]{--ph:url(img/p-hero-1920.jpg);background-position:62% 50%}
+.phd[data-photo=heavy]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
+.phd[data-photo=steel]{--ph:url(img/steel2-1200.jpg);background-position:50% 55%}
+.phd[data-photo=plant]{--ph:url(img/p-road-1200.jpg);background-position:62% 50%}
+.phd[data-photo=machinery]{--ph:url(img/p-machinery-1200.jpg);background-position:50% 55%}
+.phd[data-photo=lumber]{--ph:url(img/p-lumber-1200.jpg);background-position:50% 35%}
+.phd[data-photo=road]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
+@media (max-width:900px){.phd[data-photo=heavy]{--ph:url(img/heavy2-1000.jpg)}.phd[data-photo=road]{--ph:url(img/p-plant-900.jpg)}.phd[data-photo=hero]{--ph:url(img/p-hero-1000.jpg)}}
+@media (max-width:640px){.phd[data-photo=plant]{--ph:url(img/p-road-640.jpg)}.phd[data-photo=steel]{--ph:url(img/steel2-640.jpg)}.phd[data-photo=machinery]{--ph:url(img/p-machinery-640.jpg)}.phd[data-photo=lumber]{--ph:url(img/p-lumber-640.jpg)}}
