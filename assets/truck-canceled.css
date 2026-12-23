@@ -17,3 +17,4 @@
 .tc-talk{padding-top:18px;border-top:2px solid var(--graphite);font-weight:700;color:var(--graphite)}
 .tc-fine{margin-top:20px}
 .tc-draw{margin-top:28px}
+@media (hover:none){.pg-tc .btn.send:hover::before{transform:translateX(-101%)}}
