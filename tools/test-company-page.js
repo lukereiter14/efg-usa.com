@@ -125,6 +125,7 @@ function tool() {
     r = run(at('in.csv'), '--hold', at(h), ...K);
     ok(r.status === 1 && r.stdout.trim().split('\n').length === 2 && /REFUSED Company 2 .*hold list/.test(r.stderr) && /REFUSED Company 3 .*no source/.test(r.stderr), h + ': ' + r.stdout + r.stderr);
   }
+  for (const inside of [[path.join(site, 'tools', 'make-company-link.js'), ...H], [at('in.csv'), '--hold', path.join(site, 'tools', 'make-company-link.js')]]) ok(run(...inside, ...K).status === 2 && /is in the website folder/.test(run(...inside, ...K).stderr), 'no list from the public folder');
   r = run(at('in.csv'), ...H, ...K, '--out', path.join(site, 'tools', 'links.csv'));
   ok(r.status === 2 && !fs.existsSync(path.join(site, 'tools', 'links.csv')), 'links saved in the public folder');
   ok(run(at('in.csv'), ...H, ...K, '--out', at('links.csv')).status === 1 && /&n=Example_Harbor/.test(fs.readFileSync(at('links.csv'), 'utf8')), '--out');

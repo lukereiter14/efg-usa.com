@@ -12,6 +12,7 @@
 // --hold is a must: the companies that get no page. One name to a line, or a .csv with a company or name column. The tool will not run without it.
 // A name that only shares a distinctive word of a held name is refused too, as "check this one". If it is another company, name it with --checked.
 // A held name made only of common words does the same for its first two words, or its first word if that is two letters (AK Steel).
+// Initials and trade names are not recognised: put each one a held company goes by on the hold list as its own line.
 // THIS REPOSITORY IS PUBLIC. Never save a company list, a hold list, the links or the private key in it.
 // From another program: const { readHold, readKey, makeLink } = require('./make-company-link.js'); makeLink(row, readHold(a), readKey(b)) gives { ok, link, note } or { ok: false, reason }.
 'use strict';
@@ -239,6 +240,7 @@ function main(argv) {
     if (!fs.existsSync(path.dirname(path.resolve(to)))) throw new Error('No such folder: ' + path.dirname(path.resolve(to)));
     if (inFolder(to)) throw new Error('The links cannot be saved in the website folder: that repository is public. Pick another folder.');
   }
+  for (const f of [file, hold]) if (inFolder(f)) throw new Error('The company list or the hold list is in the website folder: that repository is public. Move it out. Nothing was made.');
   const held = readHold(hold);
   if (!keyFile) throw new Error('No key. Add --key and the private key file. Nothing was made.');
   const signer = readKey(keyFile), rows = csv(text(file, 'the CSV'));
