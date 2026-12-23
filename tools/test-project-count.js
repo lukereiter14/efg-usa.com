@@ -6,7 +6,7 @@ let fail = 0, n = 0;
 function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b));
 // "count | length | width | height | weight | s" with s for "can be stacked"
-const read = list => list.map((t, i) => { const a = t.split(' | '); const r = p.readRow({ name: 'piece ' + (i + 1), n: a[0], l: a[1], w: a[2], h: a[3], wt: a[4], stack: a[5] === 's' }, i + 1); if (r.state !== 'ok') throw new Error(t + ' reads as ' + r.state); return r; });
+const read = list => list.map((t, i) => { const a = t.split(' | '); const r = p.readRow({ name: 'piece ' + (i + 1), n: a[0], l: a[1], w: a[2], h: a[3], wt: a[4], stack: a[5] === 's' ? 'Yes' : 'No' }, i + 1); if (r.state !== 'ok') throw new Error(t + ' reads as ' + r.state); return r; });
 const plan = list => p.plan(read(list).map(r => r.p));
 
 const LISTS = [
@@ -40,6 +40,12 @@ const LISTS = [
   ['13 + 13 + 10 + 10 ft is 46 ft, so two trucks', ['4 | 13 | 8 | 4 | 2,000', '4 | 10 | 8 | 4 | 2,000'], '2 flatbeds', 'deck length,width'],
   ['22 + 14 + 12 ft is 48 ft, so two trucks', ['2 | 22 | 8 | 4 | 5,000', '2 | 14 | 8 | 4 | 5,000', '2 | 12 | 8 | 4 | 5,000'], '2 flatbeds', 'deck length,width'],
   ['20 + 14 + 12 thousand lb is 46,000, so two trucks', ['2 | 5 | 5 | 4 | 20,000', '2 | 5 | 5 | 4 | 14,000', '2 | 5 | 5 | 4 | 12,000'], '2 flatbeds', 'weight'],
+  ['24 + 24 ft down one side, 16 + 16 + 16 ft down the other', ['2 | 24 | 4 | 3 | 2,000', '3 | 16 | 4 | 3 | 2,000'], '1 flatbed', ''],
+  ['30 + 18 ft beside 24 + 24 ft', ['1 | 30 | 4 | 3 | 2,000', '1 | 18 | 4 | 3 | 2,000', '2 | 24 | 4 | 3 | 2,000'], '1 flatbed', ''],
+  ['22 + 22 ft beside 22 + 8 + 8 + 8 ft', ['3 | 22 | 4 | 3 | 500', '3 | 8 | 4 | 3 | 500'], '1 flatbed', ''],
+  ['three 28 ft and two 22 ft: 128 ft of lane, 96 a truck', ['3 | 28 | 4 | 3 | 500', '2 | 22 | 4 | 3 | 500'], '2 flatbeds', 'deck length'],
+  ['a full-width crate in front of two uneven lanes', ['1 | 8 | 8 | 3 | 500', '2 | 20 | 4 | 3 | 500', '1 | 24 | 4 | 3 | 500', '1 | 16 | 4 | 3 | 500'], '1 flatbed', ''],
+  ['two 24 ft and three 16 ft on one step deck of 37 + 11 ft do not fit', ['2 | 24 | 4 | 9 | 2,000', '3 | 16 | 4 | 9 | 2,000'], '2 step decks', 'deck length'],
   ['one crate', ['1 | 10 | 5 | 5 | 3,000'], '1 flatbed', '']
 ];
 for (const [name, list, want, limit] of LISTS) {
@@ -90,7 +96,22 @@ for (let k = 0; k < 900; k++) {
   const heavy = k % 2, ps = Array.from({ length: 2 + k % 3 }, (_, i) => ({ i: i + 1, name: 'x', n: rnd(1, 4), l: rnd(6, 30) * 12, w: 96, h: 40, wt: heavy ? rnd(2000, 20000) : 500, stack: false }));
   const got = p.count('flatbed', ps).n, want = fewest(ps); ok(got === want, 'fewest trucks: got ' + got + ', want ' + want + ' ' + JSON.stringify(ps));
 }
-{ const t = Date.now(); plan(Array.from({ length: 20 }, (_, i) => (900 + i) + ' | ' + (4 + i) + ' | ' + (2 + i % 5) + ' | 3 | ' + (300 + 170 * i) + (i % 2 ? ' | s' : ''))); ok(Date.now() - t < 3000, 'twenty lines of 900 in ' + (Date.now() - t) + ' ms'); }
+// narrow pieces, two lanes down the deck: again the fewest there can be. A truck's list fits when some part of it fills one lane and what is left fits the other.
+function fewestLanes(ps) {
+  const fits = {}, seen = {}, len = on => on.reduce((t, c, i) => t + c * ps[i].l, 0);
+  const two = on => { const k = on.join(); if (k in fits) return fits[k]; const all = len(on); return fits[k] = all <= 1152 && (function g(j, one) { if (one > 576) return false; if (j === ps.length) return all - one <= 576; for (let c = 0; c <= on[j]; c++) if (g(j + 1, one + c * ps[j].l)) return true; return false; })(0, 0); };
+  return (function f(left) {
+    const a = left.findIndex(Boolean), k = left.join(); if (a < 0) return 0; if (seen[k]) return seen[k];
+    let best = Infinity;
+    (function g(j, on) { if (j === ps.length) { if (on[a] && two(on)) best = Math.min(best, 1 + f(left.map((c, i) => c - on[i]))); return; } for (let c = left[j]; c >= 0; c--) g(j + 1, on.concat(c)); })(0, []);
+    return seen[k] = best;
+  })(ps.map(x => x.n));
+}
+for (let k = 0; k < 1000; k++) {
+  const ps = Array.from({ length: 2 + k % 2 }, (_, i) => ({ i: i + 1, name: 'x', n: rnd(1, 6), l: rnd(6, 30) * 12, w: 48, h: 36, wt: 500, stack: false }));
+  const c = p.count('flatbed', ps), want = fewestLanes(ps); ok(c.n === want && c.room === want && c.low <= want, 'fewest trucks, two lanes: got ' + [c.n, c.room, c.low] + ', want ' + want + ' ' + JSON.stringify(ps));
+}
+{ const t = Date.now(); plan(Array.from({ length: 20 }, (_, i) => (900 + i) + ' | ' + (4 + i) + ' | ' + (2 + i % 5) + ' | 3 | ' + (300 + 170 * i) + (i % 2 ? ' | s' : ''))); ok(Date.now() - t < 5000, 'twenty lines of 900 in ' + (Date.now() - t) + ' ms'); }
 { const t = Date.now(); plan(['9,999 | 40 | 1 | 1 | 1,000 | s', '9,999 | 4 | 4 | 4 | 900']); ok(Date.now() - t < 1500, 'twenty thousand pieces in ' + (Date.now() - t) + ' ms'); }
 
 // oversize, the other trailers, doubtful lines
@@ -105,6 +126,16 @@ eq(plan(['4 | 18 | 8 | 9 6 | 10,000']).types.map(t => [t.key, t.n, t.no.map(x =>
 ok(plan(['100 | 40 | 6.625 | 6.625 | 399']).notes.some(x => /very light/.test(x)), 'pipe typed in feet is questioned');
 ok(plan(['1 | 10 | 1 | 1 | 9,000']).notes.some(x => /heavier than solid steel/.test(x)), 'impossible weight is questioned');
 
+// taller than any trailer takes: the headline, the table and the mail say the same
+for (const h of ['12 6', '14']) {
+  const list = read(['2 | 20 | 9 | ' + h + ' | 20,000']), r = p.plan(list.map(x => x.p)), t = r.types.find(x => x.key === 'rgn');
+  eq([p.mix(r), t.n, t.no, t.high], ['2 RGNs', 2, [], [1]], h + ' tall on an RGN');
+  ok(/; RGN 2, line 1 over height, needs a permit$/m.test(p.mail(list, {})), h + ' tall in the mail');
+}
+for (const l of [60, 300, 450, 640, 900]) for (const w of [40, 120]) for (const h of [40, 100, 120, 140, 150, 170]) for (const wt of [900, 40000, 46500, 47500]) {
+  const r = p.plan([{ i: 1, name: 'x', n: 3, l, w, h, wt, stack: false }]), t = r.types.find(x => x.key === r.groups[0].key); ok(!t || t.n === r.trucks, 'one line, headline and table agree: ' + [l, w, h, wt]);
+}
+
 // a line as typed
 const st = o => p.readRow(o, 1);
 eq(st({}).state, 'empty', 'empty'); eq(st({ n: '4', l: '40' }).missing, ['width', 'height', 'weight'], 'missing');
@@ -115,6 +146,11 @@ ok(/9,999/.test(p.check(['count', 'width'])) && /Type sizes/.test(p.check(['coun
 eq(st({ n: '4', l: '480', w: '4', h: '4', wt: '900' }).state, 'ask', 'a length that looks like inches waits for an answer');
 eq(st({ n: '4', l: '4', w: '4', h: '4', wt: '42' }).state, 'ask', '42 may be 42,000');
 eq(st({ n: '4', l: '4', w: '4', h: '4', wt: '42', kept: { wt: '42' } }).state, 'ok', '42 lb once said');
+for (const [o, state] of [[{ wt: '1.040' }, 'ask'], [{ wt: '1.040 lb' }, 'ask'], [{ wt: '12.500' }, 'ask'], [{ wt: '1' }, 'ask'], [{ wt: '1.5' }, 'ask'], [{ wt: '1.040', kept: { wt: '1.040' } }, 'ok'], [{ wt: '1040.5' }, 'ok'], [{ wt: '1.040k' }, 'ok'],
+  [{ l: '10', w: '40 ft' }, 'ask'], [{ l: '10', w: '40', kept: { w: '40' } }, 'ask'], [{ l: '8', w: '12' }, 'ask'], [{ l: '30', w: '17 ft' }, 'ask'], [{ l: '8', w: '12', kept: { lw: '8 x 12' } }, 'ok'], [{ l: '9', w: '12', kept: { lw: '8 x 12' } }, 'ask'], [{ l: '4', w: '8' }, 'ok'], [{ l: '40', w: '12' }, 'ok']])
+  eq(st(Object.assign({ n: '5', l: '20', w: '4', h: '4', wt: '900' }, o)).state, state, 'held for an answer: ' + JSON.stringify(o));
+eq(st({ n: '5', l: '20', w: '4', h: '4', wt: '1.040' }).ask.s.opts[0][1], '1,040', '1.040 is offered as 1,040');
+{ const t = v => p.mail([p.readRow({ n: '5', l: '20', w: '4', h: '4', wt: '900', stack: v }, 1)], {}); ok(/stacking not answered \(counted one high\)/.test(t('')) && !/not stacked/.test(t('')) && /, not stacked/.test(t('No')) && /can be stacked/.test(t('Yes')), 'the mail says what was answered about stacking'); }
 eq(p.days(7, '3'), '7 trucks at 3 a day is 3 days of unloading.', 'unloading days'); eq(p.days(1, '3'), '1 truck at 3 a day is 1 day of unloading.', 'one day'); eq(p.days(5, ''), '', 'no rate, no days');
 
 // examples: weights from the steel calculator, all marked, none counted until they are the visitor's

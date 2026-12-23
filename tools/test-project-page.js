@@ -111,6 +111,22 @@ ok(read('sitemap.xml').includes('/' + PAGE), 'in the sitemap');
     await type(page, 0, { wt: '1040 lbs each' }); ok(/Check the weight. Type pounds, like 1,040\.$/.test((await line(page, 0).locator('.pf-say').innerText()).trim()), 'a bad weight talks about pounds only');
     await ctx.close();
   }
+  { // a swapped width, a weight with a point, a piece too tall, stacking never answered
+    const ctx = await context(390), page = await go(ctx); posts = [];
+    await type(page, 0, { name: 'Vessel', n: '2', l: '9', w: '20 ft', h: '12 6', wt: '20.000' });
+    ok(/Is 20.000 meant as 20,000 lb/.test(await line(page, 0).innerText()) && !/truck\b|trucks\b.*RGN/.test(await out(page)), 'a point for a comma is asked about');
+    await line(page, 0).locator('.pf-ask button').first().click(); ok(/swapped/.test(await line(page, 0).innerText()), 'then the width');
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'pf-swap-390.png'), fullPage: true });
+    await line(page, 0).locator('.pf-ask button').first().click(); await page.waitForTimeout(100);
+    ok(await line(page, 0).locator('[data-k=l]').inputValue() === '20 ft' && await line(page, 0).locator('[data-k=w]').inputValue() === '9', 'one tap swaps them');
+    const t = await out(page); ok(/2 RGNs/.test(t) && /Line 1 over height, needs a permit/.test(t), 'the table agrees with the headline: ' + t);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'pf-tall-390.png'), fullPage: true });
+    await type(page, 0, { l: '8', w: '9' }); await line(page, 0).locator('.pf-ask button').last().click(); await page.waitForTimeout(100); ok(/trucks?\b/.test(await out(page)) && !/swapped/.test(await line(page, 0).innerText()), 'a width that is right can be kept');
+    await page.reload(); ok(!/swapped/.test(await line(page, 0).innerText()) && await line(page, 0).locator('[data-k=stack]').inputValue() === 'Not sure', 'and stays kept, stacking still open');
+    await page.fill('#f-prj-name', 'Dana Example'); await page.fill('#f-prj-phone', '5550100199'); await page.click('button[type=submit]'); await wait(page);
+    const d = parts(posts[0]).description; ok(/stacking not answered/.test(d) && !/not stacked/.test(d) && /RGN \d, line 1 over height/.test(d), 'and the mail says so: ' + d);
+    await ctx.close();
+  }
   { // memory, keyboard, the steel list
     const ctx = await context(1366); let page = await go(ctx);
     await line(page, 0).locator('[data-k=name]').focus();
