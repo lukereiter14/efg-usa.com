@@ -57,7 +57,7 @@ function tool() {
   for (const d of disguises) { const r = make({ company: d, products: 'steel' }); ok(!r.ok && /on the hold list/.test(r.reason), 'held name got through: ' + JSON.stringify(d) + ' ' + JSON.stringify(r)); }
   for (const d of ['Tolland Quay Manufacturing', 'TOLLAND QUAY MFG., LLC']) ok(!make({ company: d, products: 'steel' }).ok, 'short form got through: ' + d);
   ok(/hold list/.test(make({ company: 'Example Plant', products: 'steel', 'sent by': 'Bramblewick Forge & Steel' }).reason), 'held company as the sender');
-  ok(make({ company: 'Ace Example', products: 'steel' }, M.holdList(['Palace Example'])).ok, 'a short name inside a longer word is not a match');
+  ok(make({ company: 'Ace Steel', products: 'steel' }, M.holdList(['Palace Steel'])).ok, 'a short name inside a longer word is not a match');
 
   const no = (row, why) => { const r = make(Object.assign({ company: 'Example Plant', products: 'steel' }, row)); ok(!r.ok && why.test(r.reason), JSON.stringify(row) + ' gave ' + JSON.stringify(r)); };
   no({ products: 'steel;unicorns' }, /unknown product "unicorns"/); no({ products: '' }, /no product/); no({ products: 'steel;pipe;lumber' }, /more than 2/); no({ products: 'constructor' }, /unknown product/);
@@ -78,7 +78,19 @@ function tool() {
     ['Orvane Building Prods', ['Orvane Bldg Products']], ['Kestrand Metals', ['Kestrand Mtls']], ['Quorn Corp', ['Qu0rn']]]) {
     for (const d of names) { const r = make({ company: d, products: 'steel' }, M.holdList([held])); ok(!r.ok && /hold list/.test(r.reason), 'no warning for ' + d + ' against ' + held); }
   }
-  for (const [held, other] of [['National Steel Products', 'National Pipe Products'], ['Great Lakes Forge', 'Great Lakes Example Tube'], ['Bramblewick Forge & Steel', 'Example Forge & Steel']])
+  // United States written any way, a word that is not first, and another ending: stopped whichever side of the list each spelling is on
+  const stopped = (held, name) => { const r = make({ company: name, products: 'steel' }, M.holdList([held])); return !r.ok && /hold list/.test(r.reason); };
+  for (const [a, b] of [['United States Glimmer Corporation', 'US Glimmer Corp'], ['United States Glimmer Corporation', 'USG Glimmer'], ['United States Glimmer Corporation', 'Glimmer Building Products'],
+    ['United States of America Glimmer', 'USA Glimmer'], ['United States Glimmer Steel', 'U. S. Glimmer Steel'], ['United States Steel Corporation', 'U.S. Steel'], ['U.S. Steel', 'United States Steel'],
+    ['United States Steel', 'USSteel'], ['Mid-States Zorvex', 'Zorvex Tube'], ['The Kettering-Vance Group', 'Vance Castings'],
+    ['Great Lakes Forge', 'Great Lakes Forging'], ['American Steel Fab', 'American Steel Fabricators']]) {
+    ok(stopped(a, b), 'no warning for ' + b + ' against ' + a);
+    ok(stopped(b, a), 'no warning for ' + a + ' against ' + b);
+  }
+  // held names with no distinctive word: the first two words, or a first word of two letters
+  for (const [held, other] of [['AK Steel', 'AK Tube'], ['A.K. Steel', 'AK Tube'], ['Great Lakes Forge', 'Great Lakes Example Tube'], ['American Steel Fab', 'American Steel Supply']])
+    ok(stopped(held, other), 'no warning for ' + other + ' against ' + held);
+  for (const [held, other] of [['National Steel Products', 'National Pipe Products'], ['Great Lakes Forge', 'Great Plains Example Tube'], ['AK Steel', 'Example Tube of AK'], ['Bramblewick Forge & Steel', 'Example Forge & Steel']])
     ok(make({ company: other, products: 'steel' }, M.holdList([held])).ok, 'common words alone stopped ' + other);
   const seen = make({ company: 'Bramblewick Dairy', products: 'steel' }, hold, { checked: ['bramblewick dairy'] });
   ok(!make({ company: 'Bramblewick Dairy', products: 'steel' }).ok && seen.ok, 'checked by hand lets another company through');
@@ -101,8 +113,9 @@ function tool() {
   const pem = at('key.pem'), H = ['--hold', at('hold.txt')];
   let r = run(at('in.csv'), ...H); ok(r.status === 2 && !r.stdout && /No key/.test(r.stderr), 'ran with no key: ' + r.stderr);
   r = run('--new-key', path.join(site, 'key.pem')); ok(r.status === 2 && !fs.existsSync(path.join(site, 'key.pem')), 'private key saved in the public folder');
+  const version = () => +/company-key\.js\?v=(\d+)/.exec(fs.readFileSync(path.join(site, PAGE), 'utf8'))[1], was = version();
   r = run('--new-key', pem);
-  ok(r.status === 0 && /PRIVATE KEY/.test(fs.readFileSync(pem, 'utf8')) && !/PRIVATE/.test(fs.readFileSync(path.join(site, 'assets/company-key.js'), 'utf8')) && /company-key\.js\?v=2/.test(fs.readFileSync(path.join(site, PAGE), 'utf8')), '--new-key: ' + r.stderr);
+  ok(r.status === 0 && /PRIVATE KEY/.test(fs.readFileSync(pem, 'utf8')) && !/PRIVATE/.test(fs.readFileSync(path.join(site, 'assets/company-key.js'), 'utf8')) && version() === was + 1, '--new-key: ' + r.stderr);
   const first = fs.readFileSync(path.join(site, 'assets/company-key.js'), 'utf8');
   r = run('--new-key', at('key2.pem')); ok(r.status === 2 && fs.readFileSync(path.join(site, 'assets/company-key.js'), 'utf8') === first && !fs.existsSync(at('key2.pem')), 'a second key replaced the first unasked');
   fs.writeFileSync(at('other.pem'), THEIRS.pem);
@@ -273,10 +286,12 @@ function tool() {
   }
 
   // ---- trailer cards make even rows: three in one row, five as three and two, four as two and two
-  for (const [products, rows] of [['lumber', '3'], ['lumber;machinery', '3,2'], ['lumber;steel', '2,2'], ['tanks;rental', '3,2']]) for (const width of [1100, 1366, 1600]) {
+  for (const [products, rows] of [['lumber', '3'], ['lumber;machinery', '3,2'], ['lumber;steel', '2,2'], ['solar;guardrail', '2,2'], ['tanks;rental', '3,2']]) for (const width of [1100, 1366, 1600, 1920, 2560, 2999, 3000, 3440]) {
+    // from 3000 wide the four fit in one row
+    const even = rows === '2,2' && width >= 3000 ? '4' : rows;
     p = await open(hashOf({ company: 'Example Plant', products }), width);
     const got = await p.$$eval('[data-trailer]', a => { const r = {}; for (const e of a) if (!e.hidden) r[e.offsetTop] = (r[e.offsetTop] || 0) + 1; return Object.values(r).join(); });
-    ok(got === rows && await wide(p) <= 0, products + ' cards at ' + width + ': ' + got);
+    ok(got === even && await wide(p) <= 0, products + ' cards at ' + width + ': ' + got);
     await done(p);
   }
 

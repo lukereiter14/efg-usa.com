@@ -10,7 +10,8 @@
 //   lanes are state codes, IN-TX; OH-MI (up to 4). lane source is public (a public source) or shipper (they said so): one for all, or one for each lane, separated by ;
 //   sent by is the company that passed the page on. Its name goes in only when "sent by said yes" is yes.
 // --hold is a must: the companies that get no page. One name to a line, or a .csv with a company or name column. The tool will not run without it.
-// A name that only shares the distinctive word of a held name is refused too, as "check this one". If it is another company, name it with --checked.
+// A name that only shares a distinctive word of a held name is refused too, as "check this one". If it is another company, name it with --checked.
+// A held name made only of common words does the same for its first two words, or its first word if that is two letters (AK Steel).
 // THIS REPOSITORY IS PUBLIC. Never save a company list, a hold list, the links or the private key in it.
 // From another program: const { readHold, readKey, makeLink } = require('./make-company-link.js'); makeLink(row, readHold(a), readKey(b)) gives { ok, link, note } or { ok: false, reason }.
 'use strict';
@@ -22,13 +23,16 @@ const ROOT = path.join(__dirname, '..'), KEY_FILE = path.join(ROOT, 'assets', 'c
 // ---- names, made comparable: case, accents, punctuation, legal endings and common short forms no longer matter
 const LEGAL = new Set('inc incorporated llc llp lp ltd limited corp corporation co company companies cos plc gmbh sa ag nv bv ulc pllc the and of dba aka fka'.split(' '));
 const SAME = { mfg: 'manufacturing', mfrs: 'manufacturers', intl: 'international', int: 'international', bros: 'brothers', ind: 'industries', inds: 'industries', industry: 'industries', industrial: 'industries',
-  svc: 'services', svcs: 'services', service: 'services', prod: 'products', prods: 'products', product: 'products', fab: 'fabricating', fabrication: 'fabricating', equip: 'equipment', natl: 'national', amer: 'american', assoc: 'associates', tech: 'technologies', technology: 'technologies', sys: 'systems', st: 'saint', mt: 'mount', ft: 'fort', grp: 'group',
+  svc: 'services', svcs: 'services', service: 'services', prod: 'products', prods: 'products', product: 'products', fab: 'fabricating', fabrication: 'fabricating', fabricator: 'fabricating', fabricators: 'fabricating', forging: 'forge', forgings: 'forge', equip: 'equipment', natl: 'national', amer: 'american', assoc: 'associates', tech: 'technologies', technology: 'technologies', sys: 'systems', st: 'saint', mt: 'mount', ft: 'fort', grp: 'group',
   bldg: 'building', bldgs: 'building', metal: 'metals', mtl: 'metals', mtls: 'metals', stl: 'steel', mnfg: 'manufacturing', const: 'construction', constr: 'construction', hldg: 'holdings', hldgs: 'holdings' };
 const LOOKS = { '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i', '\u0455': 's', '\u0412': 'b', '\u0432': 'b', '\u043c': 'm', '\u043d': 'h', '\u0442': 't', '\u043a': 'k', '\u0501': 'd', '\u03bf': 'o', '\u03b1': 'a', '\u03bd': 'v' };
-function words(name) {
+// United States, however it is written, is the one word "us", unless asSpelled is set
+function words(name, asSpelled) {
   const plain = String(name).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f\u00ad\u200b-\u200f\u2060\ufeff]/g, '').replace(/[^\x00-\x7f]/g, c => LOOKS[c] || c)
     .replace(/\u00f8/g, 'o').replace(/\u00df/g, 'ss').replace(/\u00e6/g, 'ae').replace(/['\u2018\u2019`.]/g, '');
-  const all = plain.split(/[^\p{L}\p{N}]+/u).filter(Boolean), some = all.filter(w => !LEGAL.has(w));
+  let all = plain.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (!asSpelled) all = all.join(' ').replace(/(^| )(united states( of america)?|u s a|u s|usa)(?= |$)/g, '$1us').split(' ').filter(Boolean);
+  const some = all.filter(w => !LEGAL.has(w));
   return (some.length ? some : all).map(w => C.has(SAME, w) ? SAME[w] : w);
 }
 const digits = s => s.replace(/[013457]/g, d => ({ 0: 'o', 1: 'l', 3: 'e', 4: 'a', 5: 's', 7: 't' }[d]));
@@ -45,8 +49,11 @@ function inside(a, b, whole) {
   for (let i = 0; i < a.length; i++) { let s = ''; for (let j = i; j < a.length && s.length < want.length; j++) { s += a[j]; if (s === want) return true; } }
   return !whole && want.length >= 6 && a.join('').includes(want);
 }
+// compared with United States as one word, and again as spelled, so that a name run together or mistyped still counts
 function sameName(name, held) {
-  const a = words(name), b = words(held);
+  return sameWords(words(name), words(held)) || sameWords(words(name, true), words(held, true));
+}
+function sameWords(a, b) {
   if (!a.length || !b.length) return false;
   const x = a.join(''), y = b.join('');
   return inside(a, b) || inside(b, a, true) || (b.length > 1 && b.every(w => a.includes(w))) || (a.length > 1 && a.every(w => b.includes(w))) ||
@@ -55,19 +62,23 @@ function sameName(name, held) {
 
 // words that many companies share: they do not tell one company from another
 const COMMON = new Set(('steel metals forge forging tube tubing pipe piping products manufacturing manufacturers industries services supply supplies building materials construction works ' +
-  'fabricating fabricators welding machine machinery tool tools equipment systems technologies international national american america united general group holdings enterprises associates brothers sons ' +
-  'standard premier quality precision advanced global first new great lakes north south east west northern southern eastern western central midwest atlantic pacific coast valley river city county state ' +
+  'fabricating welding machine machinery tool tools equipment systems technologies international national american america united general group holdings enterprises associates brothers sons ' +
+  'standard premier quality precision advanced global first new great lakes states mid north south east west northern southern eastern western central midwest atlantic pacific coast valley river city county state ' +
   'usa saint mount fort lumber timber wood concrete precast brick block stone iron wire glass plastics electric electrical power energy solutions transport logistics freight truck trailer trailers ' +
   'farm marine boats tank tanks plant mill mills castings foundry structural structures roofing door doors window windows sales tri bay plus ' +
   Object.values(C.STATES).join(' ').toLowerCase()).split(' '));
 const bare = w => digits(w.length > 3 ? w.replace(/s$/, '') : w);
-// The held name's distinctive first word, when the row has it too (one letter off counts in a word of five or more). '' otherwise.
+// What the row shares with a held name, or ''. Any distinctive word of the held name counts (one letter off counts in a word of five or more).
+// A held name with none: its first two words, or its first word when that is two letters and the row starts with it.
 function nearName(name, held) {
-  const key = words(held).find(w => w.length >= 3 && !COMMON.has(w));
-  if (!key) return '';
-  const want = bare(key), a = words(name);
-  const has = a.concat(a.slice(1).map((w, i) => a[i] + w)).some(w => bare(w) === want || (want.length >= 5 && oneOff(bare(w), want)));
-  return has ? key : '';
+  const h = words(held), a = words(name), keys = h.filter(w => w.length >= 3 && !COMMON.has(w));
+  if (keys.length) {
+    const has = a.concat(a.slice(1).map((w, i) => a[i] + w)).map(bare);
+    return keys.find(k => { const want = bare(k); return has.some(w => w === want || (want.length >= 5 && oneOff(w, want))); }) || '';
+  }
+  const two = h.slice(0, 2);
+  if (inside(a, two, true)) return two.join(' ');
+  return h[0].length === 2 && (a[0] === h[0] || a[0] + a[1] === h[0]) ? h[0] : '';
 }
 
 // ---- the hold list
