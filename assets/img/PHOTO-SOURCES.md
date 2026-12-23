@@ -117,34 +117,34 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - heavy2b (Heavy haul): 40906554, haulier name on the door blurred out
 
 ## Dec 23, industry and trailer pages: second photo (split section, s-<page>-1500/900.jpg)
-Pexels License or Unsplash License (free commercial use, no attribution required). Cropped; company names, signs and plates blurred where they could be read. Each was looked at before use.
+Pexels License or Unsplash License (free commercial use, no attribution required). Cropped; company names, signs and plates blurred or painted out where they could be read (the model codes "WA320PZ" and "200 G" remain). Each was looked at before use.
 - s-aggregates-crushing-equipment: unsplash photo-1783428673297-17e7fc9f85fb
-- s-agricultural-equipment: https://www.pexels.com/photo/10893500/
+- s-agricultural-equipment: unsplash photo-1708621738382-b8a6c86e1a7e
 - s-boats-marine: unsplash photo-1776221307349-717fc7944510
 - s-brick-block-pavers: unsplash photo-1762608675529-c7454690ff75
 - s-building-materials: https://www.pexels.com/photo/15456627/
 - s-containers-storage-units: unsplash photo-1707848303274-51d4bf4f15de
 - s-conveyors-material-handling: unsplash photo-1684695747561-9372850cf165
 - s-crane-mats-timber: unsplash photo-1766148891408-af4013825cb7
-- s-equipment-rental: unsplash photo-1709687854460-5302b969d599
-- s-formwork-scaffold: https://www.pexels.com/photo/32865462/
-- s-guardrail-highway-products: unsplash photo-1768459226204-809c7d19dd34
+- s-equipment-rental: unsplash photo-1597399069243-e782acdca4d6
+- s-formwork-scaffold: unsplash photo-1543412970-5673add7e407
+- s-guardrail-highway-products: unsplash photo-1707457512227-f9cc156a08d7
 - s-hvac-rooftop-units: unsplash photo-1698479603408-1a66a6d9e80f
 - s-lumber: unsplash photo-1783887110442-19e7f98fc87a
 - s-machinery: unsplash photo-1787672357830-ef4281855d47
 - s-nursery-landscape: unsplash photo-1776437210658-e490b4b4e586
 - s-pipe-tube: https://www.pexels.com/photo/39686932/
-- s-playground-site-furnishings: unsplash photo-1746226389054-a881bebe23f2
-- s-precast: https://www.pexels.com/photo/31361164/
-- s-solar-racking: unsplash photo-1654172747739-903d426a5932
+- s-playground-site-furnishings: unsplash photo-1729147947344-865151ce9abf
+- s-precast: https://www.pexels.com/photo/35678263/
+- s-solar-racking: https://www.pexels.com/photo/36003984/
 - s-steel-metals: https://www.pexels.com/photo/11891953/
 - s-tanks-vessels: unsplash photo-1783247007596-cca4a61a16f5
-- s-transformers-electrical: https://www.pexels.com/photo/36358684/
+- s-transformers-electrical: unsplash photo-1509390144018-eeaf65052242
 - s-truck-bodies-trailers: unsplash photo-1792202141286-8cd5f43a9c8b
 - s-utility-poles-towers: unsplash photo-1759542877886-39d81e8f2eee
 - s-wind-energy: unsplash photo-1792493675663-db5235cbfe57
 - s-flatbed: unsplash photo-1785695924834-29245f6e6951
-- s-rgn: unsplash photo-1709687854491-c6f8df59606f
+- s-rgn: unsplash photo-1709687854460-5302b969d599
 - s-step-deck: unsplash photo-1766607119088-9248b00440a4
 - s-hotshot: unsplash photo-1763515188616-b72e33065350
-- No second photo: conestoga (no free photo of a loaded conestoga found on Unsplash or Pexels; its page strip is still lumber stacks, not a loaded trailer), modular buildings.
+- No second photo: conestoga (no free photo of a loaded conestoga found on Unsplash or Pexels; its photo strip is lumber stacks, not a loaded trailer), modular buildings.
