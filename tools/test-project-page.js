@@ -24,10 +24,10 @@ const head = h => h.slice(h.indexOf('<header'), h.indexOf('</header>'));
 ok(head(html) === head(read('steel-weight-calculator.html')), 'the header is untouched');
 for (const f of ['steel-metals', 'pipe-tube', 'solar-racking', 'precast', 'building-materials', 'modular-buildings', 'utility-poles-towers', 'conveyors-material-handling', 'formwork-scaffold', 'guardrail-highway-products']) ok(read(f + '-freight.html').split(PAGE).length === 2, f + ' links here once');
 ok(read('sitemap.xml').includes('/' + PAGE), 'in the sitemap');
-{ // every tool in the free tools list is there, at the place the link names
-  const r = read('resources.html'), s = r.slice(r.indexOf('id="free-tools"'), r.indexOf('id="resources-questions"')), links = [...s.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)];
-  ok(links.length === 8 && links[0][1] === PAGE, 'eight free tools, this one first');
-  links.forEach(m => ok(fs.existsSync(path.join(root, m[1])) && (!m[2] || read(m[1]).includes('id="' + m[2] + '"')), 'free tool link ' + m[0]));
+{ // the resources page links here, and every link in that group works
+  const r = read('resources.html'), i = r.indexOf('id="know-plan"'), s = r.slice(i, r.indexOf('</section>', i)), links = [...s.matchAll(/href="([^"#]+)(?:#([^"]+))?"/g)];
+  ok(i > 0 && links.some(m => m[1] === PAGE), 'linked from the resources page');
+  links.forEach(m => ok(fs.existsSync(path.join(root, m[1])) && (!m[2] || read(m[1]).includes('id="' + m[2] + '"')), 'link ' + m[0]));
 }
 
 (async () => {

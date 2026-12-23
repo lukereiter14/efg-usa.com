@@ -1,7 +1,6 @@
 /* when-something-goes-wrong.html only. Loads after look.css. */
 .pg-ww .phd .in{padding-block:clamp(32px,4.4vw,72px)}
 .pg-ww a:where(:not(.btn,.gcite,.ww-jump li a)){color:inherit;text-decoration:underline;text-underline-offset:3px}
-.pg-ww :is(section,h2)[id]{scroll-margin-top:calc(var(--hd) + 12px)}
 
 /* what happened? six big targets */
 .ww-jump h2{font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}

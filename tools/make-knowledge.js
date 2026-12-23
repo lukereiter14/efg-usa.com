@@ -38,6 +38,7 @@ const GROUPS = [
     ['securement-guide.html', 'Cargo securement, rule by rule', 'Working load limits, edge protection, coils, lumber, pipe, machinery', 'tiedown chain strap wll 393 coil securement 392.9 393.110 393.118 393.120 393.124 393.130 393.136 rule cfr'],
     ['securement-guide.html#sg-calc', 'Tiedown check', 'How many, and how strong', 'tiedown count calculator tool', 'tool'],
     [TANK, 'How to ship a tank', 'Diameter, saddles, permits and tiedowns', 'tank vessel silo saddle cradle diameter round'],
+    ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and a ready list to print', 'measure dimensions tarp cover forklift crane dock photo ready list prep tool', 'tool'],
     ['shipper-checklists.html', 'Shipper checklists', 'Steel and precast, one printed page each', 'checklist print pdf dock tool', 'tool']
   ] },
   { id: 'know-plan', q: 'What does it weigh, and how many trucks?', note: 'Work it out before you call.', items: [
@@ -60,6 +61,7 @@ const GROUPS = [
     [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press bill of lading NUMBERS'],
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
+    ['when-something-goes-wrong.html', 'When something goes wrong', 'Late truck, breakdown, damage, short count, and a damage note to print', 'damage claim late breakdown short count osd wrong trailer note tool', 'tool'],
     ['truck-canceled.html', 'Your truck canceled', 'Same-day freight', 'canceled cancelled no show same day urgent'],
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],

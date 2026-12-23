@@ -421,6 +421,7 @@ details.nums[open] summary::after{background:linear-gradient(currentColor,curren
 /* the load board: the short side sits level with the long side */
 .lbh{align-self:center}
 }
+@media (min-width:641px) and (max-width:900px){.hs-hh .phv .trk{top:16px;bottom:auto}}
 @media (max-width:640px){
 /* a chip that wraps keeps room above and below; on a phone the table has no blanks to explain */
 .gjump a{padding-block:9px}.pg-how-who .gt caption{display:none}
