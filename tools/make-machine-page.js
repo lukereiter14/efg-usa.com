@@ -73,7 +73,7 @@ const html = `<!doctype html>
 <link rel="stylesheet" href="${v('site.css')}">
 <link rel="stylesheet" href="${v('motion.css')}"><link rel="stylesheet" href="${v('look.css')}">
 ${TRACK}
-<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=1">
+<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=2">
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -126,7 +126,7 @@ ${TOP}<main id="main" tabindex="-1">
 ${FOOT.trim()}
 
 <script src="${v('quote-tools.js')}" defer></script>
-<script src="assets/machine-sizes.js?v=1" defer></script>
+<script src="assets/machine-sizes.js?v=2" defer></script>
 <script src="${v('site.js')}" defer></script>
 <script src="${v('motion.js')}" defer></script>
 <script src="assets/visit-log.js" defer></script>

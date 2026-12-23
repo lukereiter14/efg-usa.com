@@ -20,7 +20,7 @@
     'tractor': ['farm ag', 'the front loader, the wheels, ballast and a cab'],
     'crane': ['rough terrain rt', 'the counterweight, the jib and the hook block']
   };
-  var MAKE = { 'Cat': 'caterpillar', 'John Deere': 'jd', 'Skyjack': 'sj' };
+  var MAKE = { 'Cat': ['caterpillar'], 'John Deere': ['jd', 'deere'] };
   function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
   function name(m) { return m.make + ' ' + m.model; }
   function full(m) { return name(m) + ' ' + m.type; }
@@ -29,9 +29,10 @@
     var words = String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), all = norm(text);
     if (!all) return [];
     return list.map(function (m) {
-      var model = norm(m.model), mk = norm(m.make), alias = norm(MAKE[m.make] || ''), hay = [mk, alias, model, norm(m.type), norm(KIND[m.type] && KIND[m.type][0])].join(' ');
-      var whole = [model, mk + model, alias && alias + model].indexOf(all) > -1;
-      var joined = (mk + model).indexOf(all) > -1 || (alias && (alias + model).indexOf(all) > -1);
+      var model = norm(m.model), mk = norm(m.make), makes = [mk].concat(MAKE[m.make] || []), hay = [makes.join(' '), model, norm(m.type), norm(KIND[m.type] && KIND[m.type][0])].join(' ');
+      var whole = all === model || makes.some(function (x) { return all === x + model; });
+      // inside the model, or the make and then the model. Never the end of one and the start of the other: D6 is not a Deere 644
+      var joined = model.indexOf(all) > -1 || makes.some(function (x) { return (x + model).indexOf(all) === 0; });
       var every = words.every(function (w) { return hay.indexOf(w) > -1 || hay.indexOf(w.replace(/s$/, '')) > -1; });
       var last = words[words.length - 1];
       return { m: m, r: whole ? 0 : !(joined || every) ? 9 : words.indexOf(model) > -1 ? 1 : model.indexOf(last) === 0 ? 2 : 3 };
@@ -40,8 +41,8 @@
   // the one machine the words can only mean, or null
   function exact(list, text) {
     var t = norm(text), hit = list.filter(function (m) {
-      var mo = norm(m.model), mk = norm(m.make), al = norm(MAKE[m.make] || ''), k = norm(m.type);
-      return [mo, mk + mo, al && al + mo, mo + k, mk + mo + k].indexOf(t) > -1;
+      var mo = norm(m.model), mk = norm(m.make), k = norm(m.type);
+      return t === mo || t === mo + k || [mk].concat(MAKE[m.make] || []).some(function (x) { return t === x + mo || t === x + mo + k; });
     });
     return t && hit.length === 1 ? hit[0] : null;
   }
@@ -51,31 +52,37 @@
   function feet(i) { var ft = Math.floor(i / 12), r = i - ft * 12; return r ? (ft ? ft + "' " + r + '"' : r + ' in') : String(ft); }
   function boxes(m, Q) { var p = piece(m); return { length_ft: feet(p.l), width_ft: feet(p.w), height_ft: feet(p.h), weight_lb: Q.commas(p.wt) }; }
   function sizeLine(m, Q) { var p = piece(m); return Q.say(p.l) + ' long, ' + Q.say(p.w) + ' wide, ' + Q.say(p.h) + ' tall, ' + Q.commas(p.wt) + ' lb'; }
+  // the part the maker's width leaves out, 'bucket' or 'blade', or nothing
+  function widthLess(m) { return /width|blade/.test(m.left_out) ? m.left_out.split(/ |,/)[0] : ''; }
+  function measureIt(m) { var w = widthLess(m); return w ? 'The width is without the ' + w + '. Measure it with the ' + w + ' on.' : ''; }
   // legal width, height and weight, in the words of the site's own trailer rules
   function checks(m, Q) {
-    var p = piece(m), r = Q.evaluate([p]), partWidth = /width|blade/.test(m.left_out), what = m.left_out.split(/ |,/)[0];
+    var p = piece(m), r = Q.evaluate([p]), what = widthLess(m);
     return { r: r, rows: [
-      { k: 'Width', v: Q.say(p.w), s: r.over.width ? 'over' : partWidth ? 'close' : 'ok',
-        t: r.over.width ? 'Over 8 ft 6 in. A permit is usually needed.' : partWidth ? 'Inside 8 ft 6 in without the ' + what + '. Measure it with the ' + what + ' on.' : 'Inside 8 ft 6 in.' },
+      { k: 'Width', v: Q.say(p.w), s: r.over.width ? 'over' : what ? 'close' : 'ok',
+        t: r.over.width ? 'Over 8 ft 6 in. A permit is usually needed.' + (what ? ' ' + measureIt(m) : '') : what ? 'Inside 8 ft 6 in without the ' + what + '. Measure it with the ' + what + ' on.' : 'Inside 8 ft 6 in.' },
       { k: 'Height', v: Q.say(p.h) + ' tall', s: r.over.height ? 'over' : r.close.height ? 'close' : 'ok',
         t: r.over.height ? 'Over 13 ft 6 in on the trailer. A permit is usually needed.' : r.close.height ? 'Close to 13 ft 6 in on the trailer. It depends on the measured deck.' : 'Inside 13 ft 6 in on this trailer.' },
       { k: 'Weight', v: Q.commas(p.wt) + ' lb', s: r.over.weight ? 'over' : r.close.weight ? 'close' : 'ok',
         t: r.over.weight ? 'Likely over 80,000 lb with the truck and trailer. A permit is usually needed.' : r.close.weight ? 'Close to 80,000 lb with the truck and trailer. It depends on what they weigh empty.' : 'Inside 80,000 lb with the truck and trailer.' }
     ] };
   }
-  var HEAD = 'Machine picked from the size list: ', TAIL = 'Confirmed on the site: built this way and ships this way.';
+  var HEAD = 'Machine picked from the size list: ', TAIL = 'Confirmed on the site: built this way', SHIPS = ' and ships this way.', LESS = ['bucket', 'blade'].map(function (w) { return '. Still to be measured: the width with the ' + w + ' on.'; });
   function note(m, Q) {
-    return HEAD + full(m) + ' (' + m.id + ')\nMaker\u2019s numbers: ' + sizeLine(m, Q) + '\nBuilt as: ' + m.measured_as + (m.left_out ? '\nNot in the numbers: ' + m.left_out + '.' : '') + '\n' + TAIL;
+    return HEAD + full(m) + ' (' + m.id + ')\nMaker\u2019s numbers: ' + sizeLine(m, Q) + '\nBuilt as: ' + m.measured_as + (m.left_out ? '\nNot in the numbers: ' + m.left_out + '.' : '') + '\n' + TAIL + (LESS[['bucket', 'blade'].indexOf(widthLess(m))] || SHIPS);
   }
   function strip(text) {
     var a = text.indexOf(HEAD), b = a < 0 ? -1 : text.indexOf(TAIL, a);
-    return b < 0 ? text : (text.slice(0, a).trim() + '\n\n' + text.slice(b + TAIL.length).trim()).trim();
+    if (b < 0) return text;
+    b += TAIL.length;
+    [SHIPS].concat(LESS).some(function (x) { if (text.indexOf(x, b) !== b) return false; b += x.length; return true; });
+    return (text.slice(0, a).trim() + '\n\n' + text.slice(b).trim()).trim();
   }
-  var api = { KIND: KIND, norm: norm, name: name, full: full, search: search, exact: exact, piece: piece, feet: feet, boxes: boxes, sizeLine: sizeLine, checks: checks, note: note, strip: strip };
+  var api = { KIND: KIND, norm: norm, name: name, full: full, search: search, exact: exact, piece: piece, feet: feet, boxes: boxes, sizeLine: sizeLine, checks: checks, measureIt: measureIt, note: note, strip: strip };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- 2. the picker, the same one on both pages ---------- */
-  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=1', loading = null;
+  var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=2', loading = null;
   if (!Q) return;
   function el(tag, attrs, kids) {
     var e = doc.createElement(tag), k;
@@ -227,6 +234,8 @@
     var body = el('div', { 'class': 'mz-in' }), help = el('details', { 'class': 'mz-help' }, [el('summary', { text: 'Moving a machine? Fill in its size from the model' }), body]);
     var H = picker(body, { id: 'mzq', label: 'Make and model', unknown: 'That one is not on the list. The boxes stay as they are. Type the size and weight below.', show: function (m, card) {
       var after = el('p', { 'class': 'mz-after', tabindex: '-1' }), many = listed(), typed = !many && BOX.some(val) && !(mine && same(mine.box));
+      var less = el('p', { 'class': 'mz-less', text: measureIt(m) });
+      if (measureIt(m)) card.appendChild(less);
       var ask = confirmBox(m, button(many ? 'Yes, add it to my pieces' : typed ? 'Yes, replace the sizes I typed' : 'Yes, fill in the boxes', function () {
         var done;
         if (listed()) {
@@ -238,11 +247,11 @@
           BOX.forEach(function (n) { put(f.elements[n], b[n]); });
           words(m); mine = { box: b, name: full(m) }; done = true;
         }
-        ask.remove(); tell();
-        after.textContent = done ? 'Done. The size and weight are in. Change any box if yours measures different.' : 'All ten piece rows are in use. Put this one in the message.';
+        ask.remove(); less.remove(); tell();
+        after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the message.';
         after.focus();
       }), button('No, mine is different', function () {
-        unfill(); tell(); ask.remove();
+        unfill(); tell(); ask.remove(); less.remove();
         after.textContent = 'Then these are not your numbers, and nothing is filled in. Type yours below, as it will ship.';
         after.focus();
       }));

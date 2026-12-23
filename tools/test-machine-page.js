@@ -88,11 +88,15 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     // yes, then no on another machine: what the picker filled is taken back
     const choose = async (q, b) => { await page.fill('#mzq-q', ''); await page.focus('#mzq-q'); await page.keyboard.type(q); await page.keyboard.press('Enter'); await page.waitForSelector('.mz-help .mz-ask'); await page.click('.mz-help .mz-ask button:has-text("' + b + '")'); };
     await choose('Cat 320', 'Yes'); await choose('Cat 336', 'No'); ok(await sizes(page) === '|||' && await page.inputValue('#f-send-commodity') === '' && await page.inputValue('#f-send-description') === '', 'taken back');
+    await page.focus('#mzq-q'); await page.fill('#mzq-q', 'John Deere 544 P-Tier'); await page.keyboard.press('Enter'); await page.waitForSelector('.mz-help .mz-ask');
+    ok(/Measure it with the bucket on/.test(await page.textContent('.mz-help .mz-less')), 'the helper asks for the bucket width'); await shot(page, 'form-bucket-390');
+    await page.click('.mz-help .mz-ask button:has-text("Yes")'); ok(/bucket on/.test(await page.textContent('.mz-help .mz-after')), 'and says so again after yes');
+    ok(await page.$$eval('#f-send-length_ft,#f-send-width_ft,#f-send-height_ft', a => a.every(i => i.scrollWidth <= i.clientWidth)), 'the sizes fit their boxes'); await page.locator('#f-send-width_ft').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await shot(page, 'form-filled-390');
     // send it: the note goes with it and no new field does
     await choose('S650', 'Yes'); await page.fill('#f-send-name', 'Test Person'); await page.fill('#f-send-phone', '616 555 0100');
     await page.click('button[type=submit]'); await page.waitForSelector('.done:not([hidden])'); const b = posts[0] || '', keys = [...b.matchAll(/name="([^"]+)"/g)].map(x => x[1]);
     ok(field(b, 'weight_lb') === '7,901' && field(b, 'commodity') === 'Bobcat S650 skid steer', 'sent: size and name');
-    ok(/bobcat-s650/.test(field(b, 'description')) && /Not in the numbers: bucket/.test(field(b, 'description')) && /Confirmed on the site/.test(field(b, 'description')), 'sent: the note'); ok(!keys.some(k => /mz/.test(k)), 'no new field: ' + keys);
+    ok(/bobcat-s650/.test(field(b, 'description')) && /Not in the numbers: bucket/.test(field(b, 'description')) && /Still to be measured: the width with the bucket on/.test(field(b, 'description')), 'sent: the note'); ok(!keys.some(k => /mz/.test(k)), 'no new field: ' + keys);
     await page.context().close();
     // several pieces: the machine goes in its own row
     page = await open('send-a-load.html', 390); await page.click('details.fx > summary'); await page.click('.qt-pieces > summary');

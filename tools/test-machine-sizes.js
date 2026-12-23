@@ -28,7 +28,7 @@ for (const m of L) {
   ok(/^[a-z0-9-]+$/.test(m.id) && !ids.has(m.id), m.id + ': id used twice or not plain'); ids.add(m.id);
   const key = M.norm(m.make + m.model); ok(!names.has(key), m.id + ': machine listed twice'); names.add(key);
   let u = null; try { u = new URL(m.source); } catch (e) {}
-  ok(u && u.protocol === 'https:' && u.hostname === HOSTS[m.make], m.id + ': source is not the maker\'s own site: ' + m.source);
+  ok(u && u.protocol === 'https:' && [HOSTS[m.make], HOSTS[m.make].replace(/^www\./, '')].includes(u.hostname), m.id + ': source is not the maker\'s own site: ' + m.source);
   ok(['page', 'sheet'].includes(m.source_kind), m.id + ': source kind');
   ok(/^\d{4}-\d\d-\d\d$/.test(m.date_read) && m.date_read <= file.updated, m.id + ': date read');
   ok(m.measured_as.length > 10 && typeof m.left_out === 'string', m.id + ': says what build it is');
@@ -51,12 +51,18 @@ for (const m of L) {
 const first = q => (M.search(L, q)[0] || {}).id;
 ok(first('320') === 'cat-320' && first('caterpillar 320 gc') === 'cat-320-gc' && first('cat320') === 'cat-320', 'cat 320');
 ok(first('JD 850k lgp') === 'john-deere-850k-lgp' && first('8fgu25') === 'toyota-50-8fgu25' && first('gs1930') === 'genie-gs-1930' && first('kx040') === 'kubota-kx040-5', 'other ways to type it');
+ok(first('deere 644') === 'john-deere-644-p-tier' && first('deere644') === 'john-deere-644-p-tier' && first('jd644') === 'john-deere-644-p-tier' && first('john deere 6') && first('cat 3'), 'make run into the model');
 ok(M.search(L, 'mini excavators').length === L.filter(m => m.type === 'excavator').length, 'by kind');
-for (const q of ['Cat 999', 'Case 580', 'zz', '', '   ', '???']) ok(M.search(L, q).length === 0 && M.exact(L, q) === null, 'unknown stays empty: ' + q);
+for (const q of ['D6', 'Cat D6', 'catd6', 'Cat 999', 'Case 580', 'zz', '', '   ', '???']) ok(M.search(L, q).length === 0 && M.exact(L, q) === null, 'unknown stays empty: ' + q);
 ok(M.exact(L, 'cat') === null && M.exact(L, 'SJ4740').id === 'skyjack-sj4740', 'a make alone is not a machine');
 // a loader that is legal only because its bucket is off is never called legal
 const d = M.checks(L.find(m => m.id === 'john-deere-544-p-tier'), Q); ok(d.rows[0].s === 'close' && /without the bucket/.test(d.rows[0].t), 'bucket width is asked about');
 const c320 = M.checks(L.find(m => m.id === 'cat-320'), Q); ok(c320.rows[0].s === 'over' && c320.rows[2].s === 'over' && c320.r.name === 'RGN', 'Cat 320 is over width and weight');
+for (const m of L) {
+  const t = M.note(m, Q), w = /bucket.*width/.test(m.left_out) ? 'bucket' : m.left_out === 'blade' ? 'blade' : '';
+  ok(w ? M.measureIt(m).includes('with the ' + w + ' on') && t.endsWith('Still to be measured: the width with the ' + w + ' on.') && !/ships this way/.test(t) : !M.measureIt(m) && t.endsWith('ships this way.'), m.id + ': the note says what is still to be measured');
+  ok(M.strip('A\n\n' + t + '\n\nB') === 'A\n\nB', m.id + ': note strips clean');
+}
 // the note comes off again without touching what the person wrote
 const nt = M.note(L[0], Q); ok(M.strip('Hello\n\n' + nt) === 'Hello' && M.strip('A\n\n' + nt + '\n\nB') === 'A\n\nB' && M.strip('plain') === 'plain', 'note strips clean');
 // words and files
