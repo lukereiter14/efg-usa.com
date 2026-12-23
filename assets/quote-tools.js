@@ -620,8 +620,13 @@
     if (!f || !$('[data-need]', f)) return;
     f.noValidate = true;   // our own words under each box, not the browser's bubble
     var hv = $('[data-heavy]', f), LINE = 'Heavy haul, oversize or machinery: Yes';
-    if (hv) hv.addEventListener('change', function () {   // boxes put out of sight are never sent
-      if (!hv.checked) ['pieces', 'length_ft', 'width_ft', 'height_ft', 'weight_lb'].forEach(function (n) { var e = f.elements[n]; if (e && e.value) { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); } });
+    var away = {};
+    if (hv) hv.addEventListener('change', function () {   // boxes put out of sight are never sent, and come back with the tick
+      ['pieces', 'length_ft', 'width_ft', 'height_ft', 'weight_lb'].forEach(function (n) {
+        var e = f.elements[n]; if (!e) return;
+        if (!hv.checked) { away[n] = e.value; e.value = ''; } else if (!e.value && away[n]) e.value = away[n];
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+      });
     });
     doc.addEventListener('submit', function (e) {
       if (e.target !== f) return;
