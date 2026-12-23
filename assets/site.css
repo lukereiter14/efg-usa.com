@@ -2057,8 +2057,9 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 @media (max-width:900px){.phd[data-photo=guides]{--ph:url(img/p-tractor-900.jpg)}}
 
 /* one photograph per page, never repeated (checked by tools/check-photos.py) */
-.hero{background-image:url(img/u-home-1920.jpg);background-position:22% 45%}
-@media (max-width:1000px){.hero{background-image:url(img/u-home-1000.jpg)}}
+.hero{background-image:url(img/hero-1920.jpg);background-position:72% 42%}
+@media (max-width:900px){.hero{background-image:url(img/hero-1000.jpg);background-position:70% 40%}}
+@media (max-width:560px){.hero{background-image:url(img/hero-m-900.jpg);background-position:62% 50%}}
 .phd[data-photo=heavyhaul]{--ph:url(img/heavy2-1920.jpg);background-position:50% 50%}
 .phd[data-photo=industries]{--ph:url(img/u-pallets-1600.jpg);background-position:50% 50%}
 .phd[data-photo=guides]{--ph:url(img/p-plant-1600.jpg);background-position:50% 55%}
