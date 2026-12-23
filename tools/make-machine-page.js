@@ -76,7 +76,7 @@ const html = `<!doctype html>
 <link rel="stylesheet" href="${v('site.css')}">
 <link rel="stylesheet" href="${v('motion.css')}"><link rel="stylesheet" href="${v('look.css')}">
 ${TRACK}
-<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=3">
+<link rel="stylesheet" href="${v('quote-tools.css')}"><link rel="stylesheet" href="assets/machine-sizes.css?v=4">
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
 <body>

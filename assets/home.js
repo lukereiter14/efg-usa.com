@@ -22,6 +22,7 @@
   }
   // its files wait until the reader is about a screen and a half away. The section before it is the one to watch.
   [].forEach.call(document.querySelectorAll('.piece[data-load]'), function (sec) {
+    sec.setAttribute('data-on', '');
     var near = sec.previousElementSibling;
     if (!near || !window.IntersectionObserver) return bring(sec);
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); bring(sec); } }, { rootMargin: '99999px 0px 1200px 0px' });

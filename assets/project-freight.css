@@ -55,4 +55,4 @@
 @media (max-width:640px){.pf-fs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (hover:none){.pg-pf .btn.send:hover::before{transform:translateX(-101%)}}
 /* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
-@media (scripting:enabled){#pf[hidden]{display:block!important;visibility:hidden}#pf-site[hidden]{display:grid!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) #pf[hidden]{display:block!important;visibility:hidden}html:not(.late) #pf-site[hidden]{display:grid!important;visibility:hidden}}

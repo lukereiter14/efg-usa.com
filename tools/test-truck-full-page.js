@@ -45,6 +45,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   const at = () => page.evaluate(() => document.activeElement.id);
   while (await at() !== 'tf-kind' && i++ < 60) await page.keyboard.press('Tab');
   ok(await at() === 'tf-kind', 'Tab reaches the tool');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 0));   // the two marks in the page's foot load when it is reached
   page.on('request', r => during.push(r.url()));
   await page.keyboard.type('Lumber');
   ok(await page.inputValue('#tf-kind') === 'lumber', 'picked by typing');
@@ -105,6 +106,13 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   ok(await page.inputValue('#tf-d') === '' && /Still needed: flange width, depth/.test(await out(page)), 'an unknown beam asks for its sizes');
   await page.selectOption('#tf-size', { label: 'W12x26, 40 ft' }); ok(/44 pieces/.test(await out(page)), 'a common size counts at once');
   await page.fill('#tf-l', '70'); await wait(page); ok(/longer than a 53 ft deck/.test(await out(page)) && !(await page.isVisible('#tf-go')), 'too long to count');
+
+  await page.fill('#tf-l', '50'); await wait(page); ok(/about 44,000 lb/.test(await out(page)), 'a 53 ft deck comes with its own caution');
+  await page.selectOption('#tf-kind', 'plate'); await page.fill('#tf-t', '1/4'); await page.fill('#tf-w', '8'); await page.fill('#tf-l', '20'); await wait(page);
+  ok(/plate width of 8 in feet/.test(await out(page)) && !(await page.isVisible('#tf-go')), 'a bare plate width of 8 is asked about');
+  await page.click('#tf-out button >> nth=0'); ok(/28 pieces/.test(await out(page)), 'changed to feet, the same as the ready table');
+  await page.fill('#tf-w', '8'); await wait(page); await page.click('#tf-out button >> nth=1'); ok(/337 pieces/.test(await out(page)), 'or kept in inches');
+  await page.fill('#tf-t', '16 ga'); await wait(page); ok(/Gauge is not read here/.test(await out(page)), 'gauge gets a plain answer');
 
   await page.selectOption('#tf-kind', 'lumber');
   for (const [f, v] of [['w', '4'], ['h', '32'], ['l', '16'], ['wt', '2,000']]) await page.fill('#tf-' + f, v);

@@ -189,3 +189,9 @@ body.lp-has>:not(.lp-sheet){display:none!important}
 .lp-sheet.lp-tight svg{max-height:35mm}
 .lp-sheet.lp-tight .lp-pe{margin-top:4pt;padding-top:2pt}
 }
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){html:not(.late) .pg-lp #lp[hidden]{display:block!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) .pg-lp #lp[hidden]{min-height:1122px}}
+@media (scripting:enabled) and (min-width:600px){html:not(.late) .pg-lp #lp[hidden]{min-height:983px}}
+@media (scripting:enabled) and (min-width:768px){html:not(.late) .pg-lp #lp[hidden]{min-height:728px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-lp #lp[hidden]{min-height:635px}}

@@ -9,7 +9,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = { line: line, KEY: KEY }; return; }
   var sheet = document.querySelector('.lp-sheet'); if (!sheet) return;
   var boxes = [].slice.call(sheet.querySelectorAll('input[type=checkbox]')), bar = sheet.querySelector('.lp-bar'), out = sheet.querySelector('.lp-n'), undo = sheet.querySelector('[data-lp=undo]'), last = null, store = null;
-  try { store = root.localStorage; store.getItem(KEY); } catch (e) { undo = sheet.querySelector('[data-lp=undo]'), last = null, store = null; }
+  try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
   function show() {
     var r = line(boxes.map(function (b) { return { on: b.checked, s: b.getAttribute('data-s') }; }));
     out.querySelector('b').textContent = r.count; out.querySelector('span').textContent = r.missing;

@@ -69,7 +69,8 @@
   // a link to a state in the last section opens it
   function open() { var d = /^#s-[A-Z]{2}$/.test(location.hash) && document.getElementById(location.hash.slice(1)); if (d) { d.open = true; d.scrollIntoView(); } }
   window.addEventListener('hashchange', open); open();
+  form.setAttribute('data-on', '');                       // the table is on its way, so the form's room stays
   fetch('assets/state-limits.json?v=1').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (t) { table = t; form.hidden = false; }).catch(function () {
-    form.insertAdjacentElement('beforebegin', el('p', 'lead', 'The route check did not load. The tables below have the same numbers.'));
+    form.removeAttribute('data-on'); form.insertAdjacentElement('beforebegin', el('p', 'lead', 'The route check did not load. The tables below have the same numbers.'));
   });
 })();

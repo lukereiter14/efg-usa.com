@@ -50,8 +50,8 @@
 .mm-fine{margin-top:20px;color:var(--steel)}
 /* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
 @media (scripting:enabled){
-  .pg-mm .mm-kinds[data-js][hidden],.pg-mm .msgf>div[data-js][hidden]:not(.mm-extra,.fr){display:block!important;visibility:hidden}
-  .pg-mm .msgf>.fr[data-js][hidden]{display:grid!important;visibility:hidden}.pg-mm .msgf>.mm-saved[hidden]{display:flex!important;visibility:hidden}
+  html:not(.late) .pg-mm .mm-kinds[data-js][hidden],html:not(.late) .pg-mm .msgf>div[data-js][hidden]:not(.mm-extra,.fr){display:block!important;visibility:hidden}
+  html:not(.late) .pg-mm .msgf>.fr[data-js][hidden]{display:grid!important;visibility:hidden}html:not(.late) .pg-mm .msgf>.mm-saved[hidden]{display:flex!important;visibility:hidden}
 }
 /* the second list beside the form */
 .mm-side .label{margin-top:clamp(28px,3vw,44px)}.mm-side .label+h2,.mm-side .label+h2+p{margin-top:12px}

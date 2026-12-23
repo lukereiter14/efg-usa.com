@@ -49,11 +49,11 @@
       if (!x) return bad.push(k);
       v[k] = unit === 'lb' ? x.lb : unit === 'in' && x.bare ? x.n : x.inches;
       if (kept && kept[k] === t) return;
-      s = unit !== 'in' ? q.slip(unit === 'lb' ? 'weight' : 'length', t) : kind === 'lumber' && x.bare && x.n < 12 ? feet(k, x.n) : null;
+      s = unit !== 'in' ? q.slip(unit === 'lb' ? 'weight' : 'length', t) : (kind === 'lumber' || kind === 'plate') && x.bare && x.n < 12 ? feet(k, x.n) : null;
       if (s && s.hold && !ask) ask = { key: k, ask: s };
     }
-    // a bundle is feet across: a bare 4 is more likely 4 ft than 4 in
-    function feet(k, n) { return { q: 'Is the bundle ' + (k === 'w' ? 'width' : 'height') + ' of ' + n + ' in feet? That would be ' + inches(n * 12) + '.', opts: [['Yes, change it', n + ' ft']], keep: 'No, it is inches', hold: true }; }
+    // a bundle or a plate is feet across: a bare 4 is more likely 4 ft than 4 in
+    function feet(k, n) { return { q: 'Is the ' + (kind === 'plate' ? 'plate' : 'bundle') + ' ' + (k === 'w' ? 'width' : 'height') + ' of ' + n + ' in feet? That would be ' + inches(n * 12) + '.', opts: [['Yes, change it', n + ' ft']], keep: 'No, it is inches', hold: true }; }
     if (kind === 'lumber') {
       KINDS.lumber.fields.forEach(function (f) { own(f[0], f[2]); });
       if (missing.length || bad.length) return { missing: missing, bad: bad };
@@ -61,9 +61,10 @@
       return { p: { l: v.l, w: v.w, h: v.h, wt: v.wt, one: 'bundle', turn: true }, row: null, note: '', readAs: 'bundle ' + inches(v.w) + ' wide, ' + inches(v.h) + ' high, ' + q.say(v.l) + ' long, ' + q.commas(v.wt) + ' lb' };
     }
     if (kind === 'beam') { own('bf', 'in'); own('d', 'in'); }
+    if (kind === 'plate' && text('w')) own('w', 'in');
     r = steel.weigh(kind, raw, kept);
     if (missing.length || bad.length || r.missing || r.bad) return { missing: missing.concat(r.missing || []), bad: bad.concat(r.bad || []), why: r.why };
-    if (r.ask) return r;
+    if (r.ask || ask) return r.ask ? r : ask;
     var beam = kind === 'beam', p = { l: r.row[2], w: beam ? v.bf : r.row[3], h: beam ? v.d : r.row[4], wt: Math.round(r.lb), full: Math.max(r.lb, Math.round(r.lb)), one: 'piece', turn: kind === 'plate' };
     return { p: p, row: r.row, note: r.note, readAs: r.readAs + (beam ? ', flange ' + inches(v.bf) + ', depth ' + inches(v.d) : '') };
   }
@@ -152,13 +153,13 @@
       }));
     } else if (!r.p) {
       r.bad.forEach(wrong);
-      nodes = [say('sc-wait', r.bad.length ? r.why || (r.bad[0] === 'name' ? 'Type the beam like W12x26. The number after the x is its pounds a foot.' : 'Check the ' + label(r.bad[0]) + '. ' + (r.bad[0] === 'wt' ? 'Pounds, like 3,200.' : 'A number like 96, 1/2 or 20 ft.')) : 'Still needed: ' + r.missing.map(label).join(', ') + '.')];
+      nodes = [say('sc-wait', r.bad.length ? r.why || (r.bad[0] === 'name' ? 'Type the beam like W12x26. The number after the x is its pounds a foot.' : 'Check the ' + label(r.bad[0]) + '. ' + (r.bad[0] === 'wt' ? 'Pounds, like 3,200.' : r.bad[0] === 't' ? 'Inches, like 1/4 or 0.0598. Gauge is not read here.' : 'A number like 96, 1/2 or 20 ft.')) : 'Still needed: ' + r.missing.map(label).join(', ') + '.')];
     } else if (o.no) nodes = [say('sc-wait', o.no), say('sc-read', 'Read as: ' + r.readAs + '.')];
     else {
       nodes = [el('p', { 'class': 'sc-lb' }, [el('b', { text: q.commas(o.n) + ' ' + one + (o.n === 1 ? '' : 's') }), ' on one flatbed']),
         el('dl', { 'class': 'qt-facts' }, [['Weight each', q.commas(r.p.wt) + ' lb'], ['Total weight', q.commas(o.total) + ' lb'], ['Ran out first', o.first]].map(function (x) { return el('div', {}, [el('dt', { text: x[0] }), el('dd', { text: x[1] })]); })),
         say('sc-read', 'By weight: ' + q.commas(o.byWeight) + '. By deck room: ' + q.commas(o.room) + ' (' + o.across + ' side by side, ' + o.up + ' high, ' + o.along + ' along the deck).'),
-        o.deck > DECK.len ? say('sc-read sc-note', 'Longer than 48 ft, so this is counted on a 53 ft deck.') : null,
+        o.deck > DECK.len ? say('sc-read sc-note', 'Longer than 48 ft, so this is counted on a 53 ft deck. A 53 ft flatbed often carries less, from about 44,000 lb, so ask before you order to the last piece.') : null,
         r.p.wt > 40000 ? say('sc-read sc-note', 'A lot of weight in one piece. The axle weights have to be worked out first.') : null,
         r.note ? say('sc-read sc-note', r.note) : null,
         say('sc-read', 'Read as: ' + r.readAs + '.')];

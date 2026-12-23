@@ -42,6 +42,9 @@ try {
 } catch (e) {}
 function cameFrom() { try { return sessionStorage.getItem(EFG_CK) || ''; } catch (e) { return ''; } }
 
+// A page keeps room for its tool from the start, so nothing jumps. Once everything has loaded, a tool still hidden is one whose script never came: html.late gives its room back.
+window.addEventListener('load', function () { document.documentElement.classList.add('late'); });
+
 // The message form (home page and Send a load page). The build sets data-mode on each .msg:
 //   preview  the private preview: shows the thank-you and sends nothing
 //   mailto   opens the visitor's email app with the message filled in, addressed to data-to (no form service needed)

@@ -62,4 +62,4 @@
 @media (min-width:761px){.gcard.mk-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
 .mk-card svg{grid-row:1/4;height:100%;min-height:220px;padding-bottom:14px;border:0;border-right:1px solid var(--line)}.mk-card .go{margin-top:0}}
 /* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
-@media (scripting:enabled){#mk[aria-busy=true]{min-height:130vh}}
+@media (scripting:enabled){html:not(.late) #mk[aria-busy=true],#mk[data-on][aria-busy=true]{min-height:130vh}}

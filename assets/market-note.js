@@ -106,6 +106,7 @@
     box.textContent = ''; box.appendChild(out); box.removeAttribute('aria-busy');
   }
 
+  box.setAttribute('data-on', '');                        // the note is on its way, so its room stays
   fetch('assets/market-note.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw).catch(function () {
     var p = box.querySelector('p'); if (p) p.textContent = "This month's note did not load. Please refresh the page."; box.removeAttribute('aria-busy');
   });

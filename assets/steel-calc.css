@@ -52,4 +52,4 @@
   .pg-checklist.print-precast #precast{break-before:auto}
 }
 /* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
-@media (scripting:enabled){#sc[hidden]{display:grid!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) #sc[hidden]{display:grid!important;visibility:hidden}}

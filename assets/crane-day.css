@@ -138,3 +138,15 @@ body:has(.pg-cd)>:not(main),.pg-cd>:not(.cd-p1,.cd-p2),.cd-scr,.cd-siteform,.cd-
 .pg-cd .cd-p1 .in,.pg-cd .cd-paper{display:flex;flex-direction:column;min-height:246mm}
 .pg-cd .cd-foot{display:block;margin-top:auto;padding-top:14pt;font-size:10pt;font-weight:700;color:#000}
 }
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){html:not(.late) .pg-cd [data-cd][hidden]{display:block!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) .pg-cd #cd[hidden]{min-height:1870px}}
+@media (scripting:enabled) and (min-width:500px){html:not(.late) .pg-cd #cd[hidden]{min-height:1818px}}
+@media (scripting:enabled) and (min-width:768px){html:not(.late) .pg-cd #cd[hidden]{min-height:1427px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-cd #cd[hidden]{min-height:875px}}
+@media (scripting:enabled){html:not(.late) .pg-cd #times[hidden]{min-height:255px}}
+@media (scripting:enabled) and (min-width:600px){html:not(.late) .pg-cd #times[hidden]{min-height:185px}}
+@media (scripting:enabled){html:not(.late) .pg-cd #site-sheet[hidden]{min-height:2150px}}
+@media (scripting:enabled) and (min-width:600px){html:not(.late) .pg-cd #site-sheet[hidden]{min-height:2077px}}
+@media (scripting:enabled) and (min-width:768px){html:not(.late) .pg-cd #site-sheet[hidden]{min-height:1400px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-cd #site-sheet[hidden]{min-height:890px}}

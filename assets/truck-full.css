@@ -10,6 +10,13 @@
 .tf-why{margin:4px 0 0;max-width:62ch}
 .tf-note{margin:14px 0 0;font-size:.9375rem}
 .tf-src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){html:not(.late) #tf[hidden]{display:grid!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) #tf[hidden]{min-height:939px}}
+@media (scripting:enabled) and (min-width:500px){html:not(.late) #tf[hidden]{min-height:597px}}
+@media (scripting:enabled) and (min-width:901px){html:not(.late) #tf[hidden]{min-height:463px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) #tf[hidden]{min-height:417px}}
+@media (scripting:enabled) and (min-width:1300px){html:not(.late) #tf[hidden]{min-height:370px}}
 /* the ready tables stay tables on a phone: five short columns */
 .tf-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 56px;align-items:start;margin-top:32px}
 .tf-tab{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}

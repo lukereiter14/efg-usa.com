@@ -44,6 +44,7 @@ const GROUPS = [
   { id: 'know-plan', q: 'What does it weigh, and how many trucks?', note: 'Work it out before you call.', items: [
     ['steel-weight-calculator.html', 'Steel weight calculator', 'Beams, plate, coil, pipe, tube and bar', 'steel beam plate coil pipe weight calculator tool', 'tool'],
     ['project-freight.html', 'Truck count for a project', 'A piece list in, a likely number of trucks out', 'project truck count jobsite calculator tool', 'tool'],
+    ['how-many-per-truck.html', 'How many fit on a flatbed', 'Pipe, beams, plate and bundles, counted for one truck', 'pieces per truck how many bundles flatbed pipe beam plate lumber count full truckload tool', 'tool'],
     ['load-plan.html', 'Open deck load plan', 'Compare four trailers and send one page', 'load plan trailer compare flatbed step deck rgn conestoga print share tool', 'tool'],
     ['crane-day-planner.html', 'Crane day planner', 'A time for every truck and a sheet for the site', 'crane jobsite truck arrival schedule precast steel rooftop unit planner tool', 'tool'],
     ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model cat caterpillar deere komatsu tool', 'tool'],
@@ -57,6 +58,7 @@ const GROUPS = [
     ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland']
   ] },
   { id: 'know-freight', q: 'How does my kind of freight ship?', note: 'How it rides, what we ask, and the rule that covers it.', industries: true, items: [
+    ['data-center-freight.html', 'Data center equipment', 'Generators, chillers, switchgear, transformers and UPS', 'data center datacenter generator genset chiller cooling tower switchgear ups battery power module'],
     ['industries.html', 'All industries', 'Find your freight', 'industry industries freight types']
   ] },
   { id: 'know-work', q: 'Who hauls it, and what if something goes wrong?', note: 'How a load runs with us.', items: [
