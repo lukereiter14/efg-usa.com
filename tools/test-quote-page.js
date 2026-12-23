@@ -88,6 +88,18 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     await page.context().close();
   }
 
+  // opened in a new tab, the numbers still arrive and still never reach the server
+  for (const how of [{ modifiers: ['Control'] }, { modifiers: ['Shift'] }, { button: 'middle' }]) {
+    const page = await open('index.html', 1366);
+    for (const [i, v] of ['30', '8', '8', '20,000'].entries()) await page.locator('#will-it-fit input').nth(i).fill(v);
+    await page.locator('#will-it-fit input').nth(3).press('Enter');
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.click('#will-it-fit .qt-go', how)]);
+    await tab.waitForSelector('.qt-sum:not([hidden])', { timeout: 5000 }).catch(() => {});
+    ok(/30 ft/.test(await tab.textContent('.qt-sum span').catch(() => '')), 'new tab keeps the numbers ' + JSON.stringify(how));
+    ok(!seen.some(u => /load=/.test(u)), 'new tab numbers not in a request');
+    await page.context().close();
+  }
+
   // 3. Home to quote: numbers said back at the top, question under them, nothing in an address
   for (const width of [390, 1366]) {
     const page = await open('index.html', width);

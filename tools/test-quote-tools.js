@@ -125,6 +125,8 @@ ok(q.evaluate([piece('40 | 10 | 6 | 40,000')]).conestoga === 'no', 'conestoga to
 });
 [['90 | 8 | 4 | 60,000'], ['60 | 8 | 4 | 60,000']].forEach(([s]) => { const r = q.evaluate([piece(s)]); ok(r.trailer === null && r.over.weight, s + ': no RGN named past 50 ft, ' + r.name); });
 ONE.forEach(([s]) => { const r = q.evaluate([piece(s)]); if (!r.trailer || r.fit === 'no') ok(!q.isLegal(r), s + ': not called legal'); });
+// a close height or weight is a judgment call, never called legal
+[['40 | 8 6 | 8 6 | 42,000', false], ['40 | 8 6 | 8 | 42,000', true]].forEach(([s, v]) => ok(q.isLegal(q.evaluate([piece(s)])) === v, s + ': legal line ' + v));
 // nothing the engine says reads as money
 ok(!/\$|\bprice[ds]? (is|at|of)\b|\brate\b|\bcost/i.test(JSON.stringify(ONE.map(c => q.evaluate([piece(c[0])])))), 'no money words');
 

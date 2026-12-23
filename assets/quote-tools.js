@@ -221,7 +221,7 @@
     return t;
   }
   // the general legal line is only true of a load that was placed on one trailer
-  function isLegal(r) { return !overLine(r) && !!r.trailer && r.fit !== 'no' && !r.trucks; }
+  function isLegal(r) { return !overLine(r) && !!r.trailer && r.fit !== 'no' && !r.trucks && !(r.close && (r.close.height || r.close.weight)); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
   var api = { parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
@@ -238,7 +238,7 @@
     (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
     return e;
   }
-  var DIMS = [['l', 'Length', 'length', '20\' 6"'], ['w', 'Width', 'width', '8 6'], ['h', 'Height', 'height', '102 in'], ['wt', 'Weight, lb', 'weight', '18,000']];
+  var DIMS = [['l', 'Length', 'length', '20\' 6"'], ['w', 'Width', 'width', '8 6'], ['h', 'Height', 'height', '96 in'], ['wt', 'Weight, lb', 'weight', '18,000']];
   function readPiece(get) {
     var p = {}, missing = [], bad = [];
     DIMS.forEach(function (d) {
@@ -258,7 +258,10 @@
     function keep() {
       try { root.sessionStorage.setItem(LKEY, packed(ps)); } catch (e) { a.setAttribute('href', 'send-a-load.html#load=' + packed(ps)); }
     }
-    a.addEventListener('click', keep); a.addEventListener('auxclick', keep);
+    // a new tab has its own session storage, so opening one carries the numbers after the # instead
+    function newTab() { a.setAttribute('href', 'send-a-load.html#load=' + packed(ps)); setTimeout(function () { a.setAttribute('href', 'send-a-load.html#message'); }, 1500); }
+    a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) newTab(); else keep(); });
+    a.addEventListener('mousedown', function (e) { if (e.button === 1) newTab(); });
     return a;
   }
 
@@ -370,7 +373,7 @@
         var pre = all.length > 1 ? 'Piece ' + (i + 1) + ': ' : '';
         $$('input', row).forEach(function (inp) {
           var q = doubt(inp);
-          if (q && q.hold && !held) held = 'Check ' + (all.length > 1 ? 'piece ' + (i + 1) : 'this') + ' first: ' + q.q.charAt(0).toLowerCase() + q.q.slice(1);
+          if (q && q.hold && !held) held = all.length > 1 ? 'Check piece ' + (i + 1) + ' first: ' + q.q.charAt(0).toLowerCase() + q.q.slice(1) : 'Answer that first and the trailer shows here.';
         });
         if (r.bad.length) waiting.push(pre + 'check the ' + list(r.bad) + '.');
         else if (r.missing.length) waiting.push(pre + 'add the ' + list(r.missing) + '.');
