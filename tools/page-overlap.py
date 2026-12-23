@@ -33,4 +33,5 @@ def family(name,files):
     return over
 over=family('industry',[f for f in sorted(glob.glob('*-freight.html')) if f[:-13] not in TRAILERS])
 over+=family('state limits',[f for f in sorted(glob.glob('size-weight-limits-*.html')) if f!='size-weight-limits-by-state.html'])
+over+=family('machine moves',['machine-moves.html','branch-transfers.html','auction-pickup.html','seller-to-buyer.html','equipment-rental-freight.html','machinery-freight.html','agricultural-equipment-freight.html'])
 sys.exit(1 if over else 0)
