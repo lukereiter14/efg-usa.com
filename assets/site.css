@@ -1968,3 +1968,14 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 .indc>.indg .fn dt{font:600 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--deep)}
 .indc>.indg .fn dd{margin:6px 0 0;font-size:1rem;line-height:1.5;color:var(--ink)}
 @media (max-width:760px){ .indc>.indg .fn{grid-template-columns:minmax(0,1fr)} }
+
+/* heavy haul page: blueprint cards and grid panels, matching the industries page */
+.hhc{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(28px,4vw,48px)}
+.hhc svg{aspect-ratio:380/118}
+.hhc>a p{padding-bottom:16px}
+.hhc>a .go{margin-top:auto}
+@media (max-width:1000px){.hhc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.hhc{grid-template-columns:minmax(0,1fr)}}
+figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-gradient(#D9DFE2 .6px,transparent .6px),linear-gradient(90deg,#D9DFE2 .6px,transparent .6px);background-size:16px 16px}
+.setups .sd{padding:14px 14px 10px;border:1px solid var(--line);border-radius:3px;box-sizing:border-box}
+.setups .sd svg{background:none}
