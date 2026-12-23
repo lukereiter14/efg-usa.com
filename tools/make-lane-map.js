@@ -1,6 +1,7 @@
 // Turns the official Freight Analysis Framework state file into assets/lane-map-data.json, and writes the tables on open-deck-lanes.html from it.
 //
-// 1. Download the state database (CSV, zipped) from the source, https://faf.ornl.gov/faf5/ or https://www.bts.gov/faf. Never from a copy on another site.
+// 1. Download the state database (CSV, zipped) from the source, https://faf.ornl.gov/faf5/ or https://www.bts.gov/faf.
+//    BTS now also lists version 6 (2022 survey) at https://faf.ornl.gov/faf6/data/Download_Files/ZIP/FAF6.0_State.zip. The script takes either; it stops if a column is not where it expects it. Never from a copy on another site.
 // 2. node tools/make-lane-map.js <file.csv or file.zip> --year <year> --version <as printed on the source page> --from <the address it was downloaded from>
 //      The year has to be one the source calls a survey year or an estimate. The file also holds forecasts, so the script asks and does not guess.
 // 3. node tools/test-lane-map.js && node tools/test-lane-map-page.js
@@ -22,7 +23,7 @@ function cells(line) {
   for (let i = 0; i < line.length; i++) { const c = line[i]; if (c === '"') { if (q && line[i + 1] === '"') { s += '"'; i++; } else q = !q; } else if (c === ',' && !q) { out.push(s); s = ''; } else s += c; }
   out.push(s); return out;
 }
-// Adds up the truck tons (thousands) for our goods, by state of origin and destination. Imports and exports count for the part of the trip inside the country.
+// Adds up the truck tons for our goods, by state of origin and destination. The FAF5 user guide: tons are thousands of tons, dms_mode 1 is truck. Imports and exports count for the part of the trip inside the country.
 async function read(lines, year) {
   let at = null, rows = 0, kept = 0; const n = STATES.length, sum = Object.fromEntries(CODES.map(c => [c, new Float64Array(n * n)]));
   const seen = { from: new Set(), to: new Set(), codes: new Set(), modes: new Set() };
@@ -38,9 +39,9 @@ async function read(lines, year) {
     rows++;
     if (r.length !== at.width) throw new Error('row ' + rows + ' has ' + r.length + ' cells, the heading has ' + at.width);
     const from = FIPS[two(r[at.from])], to = FIPS[two(r[at.to])], code = two(r[at.code]), mode = String(+r[at.mode]);
-    if (!from || !to) throw new Error('row ' + rows + ' has a state number we do not know: ' + r[at.from] + ' to ' + r[at.to]);
-    seen.from.add(from[0]); seen.to.add(to[0]); seen.codes.add(code); seen.modes.add(mode);
+    if (from) seen.from.add(from[0]); if (to) seen.to.add(to[0]); seen.codes.add(code); seen.modes.add(mode);
     if (mode !== TRUCK || !sum[code]) continue;
+    if (!from || !to) throw new Error('row ' + rows + ' has a state number we do not know: ' + r[at.from] + ' to ' + r[at.to]);
     const t = r[at.tons].trim() === '' ? NaN : +r[at.tons]; if (!(t >= 0)) throw new Error('row ' + rows + ' has no usable tons: "' + r[at.tons] + '"');
     sum[code][STATES.indexOf(from[0]) * n + STATES.indexOf(to[0])] += t; kept++;
   }
@@ -67,7 +68,7 @@ function save(d) { return JSON.stringify(Object.assign({}, d, { codes: 0 })).rep
 // ---- the page
 const lane = l => '<tr><th scope="row">' + NAME[l.from] + ' to ' + NAME[l.to] + '</th><td>' + L.tons(l.k) + '</td></tr>';
 function tables(d) {
-  const M = L.model(d), when = d.year + (d.year === 2017 ? '' : ' estimate');
+  const M = L.model(d), when = d.year + (L.survey(d) ? ' survey' : ' estimate');
   return L.ORDER.map((k, i) => { const F = L.FREIGHT[k]; return '      <details' + (i ? '' : ' open') + '><summary>' + F.name + ': busiest lanes between states</summary>' + (F.note ? '<p>' + F.note + '</p>' : '') + '<table class="ln"><thead><tr><th scope="col">Lane</th><th scope="col">By truck, ' + when + '</th></tr></thead><tbody>' + M.top(k, 10).map(lane).join('') + '</tbody></table></details>'; }).join('\n') +
     '\n      <details><summary>Every state: what leaves and what arrives</summary><p>All the goods above together.</p><table class="st"><thead><tr><th scope="col">State</th><th scope="col">Leaves for other states</th><th scope="col">Most goes to</th><th scope="col">Arrives from other states</th><th scope="col">Most comes from</th></tr></thead><tbody>' +
     STATES.slice().sort((a, b) => NAME[a] < NAME[b] ? -1 : 1).map(s => { const v = M.state('all', s), c = (k, t) => '<td data-k="' + k + '">' + t + '</td>'; return '<tr><th scope="row">' + NAME[s] + '</th>' + c('Leaves for other states', L.tons(v.leaves)) + c('Most goes to', v.out[0] ? NAME[v.out[0].to] : 'None of 1,000 tons') + c('Arrives from other states', L.tons(v.arrives)) + c('Most comes from', v.into[0] ? NAME[v.into[0].from] : 'None of 1,000 tons') + '</tr>'; }).join('') + '</tbody></table></details>';
@@ -76,7 +77,7 @@ const between = (t, tag, body) => { const a = '<!--' + tag + '-->', b = '<!--/' 
 function page(t, d) {
   t = between(t, 'robots', d ? '' : '<meta name="robots" content="noindex">');
   t = between(t, 'tables', d ? '\n' + tables(d) + '\n      ' : '\n      <p>The federal figures are not in yet, so there is nothing to show here.</p>\n      ');
-  return between(t, 'edition', d ? ' This page uses version ' + d.version + ', ' + (d.year === 2017 ? 'the 2017 survey year' : 'the estimate for ' + d.year) + '.' : '');
+  return between(t, 'edition', d ? ' This page uses version ' + d.version + ', ' + (L.survey(d) ? 'the ' + d.year + ' survey year' : 'the estimate for ' + d.year) + '.' : '');
 }
 function sitemap(t, d) {
   const line = / *<url><loc>https:\/\/efg-usa\.com\/open-deck-lanes\.html<\/loc>.*<\/url>\n/;
@@ -90,7 +91,7 @@ async function main(args) {
   if (file) {
     const year = +flag('year'), version = flag('version'), from = flag('from');
     if (!(year >= 2017 && year < new Date().getFullYear())) throw new Error('--year: the year to show, 2017 or later and already over');
-    if (!/^5(\.\d+)+$/.test(version || '')) throw new Error('--version: as printed on the source page, for example the 5.x.x in the file name');
+    if (!/^[56](\.\d+)+$/.test(version || '')) throw new Error('--version: as printed on the source page, for example 5.x.x or 6.x');
     if (!official(from || '')) throw new Error('--from: the address it was downloaded from, on faf.ornl.gov or bts.gov');
     const hash = crypto.createHash('sha256'); await new Promise((ok, no) => fs.createReadStream(file).on('data', b => hash.update(b)).on('end', ok).on('error', no));
     let input = fs.createReadStream(file), done = Promise.resolve();

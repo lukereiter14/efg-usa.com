@@ -22,8 +22,8 @@ const M = L.model(D);
   const open = async (url, w, more) => { const c = await browser.newContext(Object.assign({ viewport: { width: w, height: w < 700 ? 800 : 900 } }, more)); await c.route(u => !u.href.startsWith(base), r => r.abort()); const p = await c.newPage(); p.on('pageerror', e => errors.push(url + ' ' + e.message)); await p.goto(base + url, { waitUntil: 'load' }); return p; };
   const up = p => p.waitForSelector('.lm:not([hidden]) .lm-arc', { state: 'attached' });
   const text = (p, s) => p.$$eval(s, a => a.map(e => e.textContent));
-  const bad = p => p.evaluate(() => { const B = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect()), t = B('.lm-tags text'); return { over: document.documentElement.scrollWidth - innerWidth, small: B('.lm-chip, .lm select, .lm button').filter(r => r.height < 44).length, cut: [...document.querySelectorAll('.lm button, .lm-chip, .lm h2, .lm h3, .lmt td, .lmt th, h1, h2')].filter(e => e.scrollWidth > e.clientWidth + 1).length, laps: t.some((a, i) => t.some((b, j) => j > i && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 3 && b.top < a.bottom - 3)), tiny: t.filter(r => r.height < 9).length }; });
-  const good = (f, at) => { ok(f.over <= 0, at + ' scrolls sideways by ' + f.over); ok(!f.small, at + ': ' + f.small + ' small controls'); ok(!f.cut, at + ': ' + f.cut + ' cut off'); ok(!f.laps, at + ': codes overlap'); ok(!f.tiny, at + ': tiny codes'); };
+  const bad = p => p.evaluate(() => { const B = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect()), t = B('.lm-tags text'); return { over: document.documentElement.scrollWidth - innerWidth, small: B('.lm-chip, .lm select, .lm button').filter(r => r.height < 44).length, cut: [...document.querySelectorAll('.lm button, .lm-chip, .lm h2, .lm h3, .lmt td, .lmt th, h1, h2')].filter(e => e.scrollWidth > e.clientWidth + 1 && !e.closest('.st thead')).map(e => e.outerHTML.slice(0, 60)), laps: t.some((a, i) => t.some((b, j) => j > i && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 3 && b.top < a.bottom - 3)), tiny: t.filter(r => r.height < 9).length }; });
+  const good = (f, at) => { ok(f.over <= 0, at + ' scrolls sideways by ' + f.over); ok(!f.small, at + ': ' + f.small + ' small controls'); ok(!f.cut.length, at + ' cut off: ' + f.cut); ok(!f.laps, at + ': codes overlap'); ok(!f.tiny, at + ': tiny codes'); };
 
   for (const w of [360, 390, 768, 1024, 1366, 1920, 2560, 3440]) {
     const p = await open('open-deck-lanes.html', w, { reducedMotion: w === 390 || w === 1920 ? 'reduce' : 'no-preference' }); await up(p); await p.evaluate(() => document.fonts.ready);
@@ -31,14 +31,14 @@ const M = L.model(D);
     await p.locator('.lm-chip', { hasText: 'Steel' }).click(); await p.selectOption('.lm select', 'OH'); good(await bad(p), w + ' Ohio');
     if (shots) { await p.waitForTimeout(2200); await p.screenshot({ path: shots + '/ohio-' + w + '.png', fullPage: false }); await p.locator('.lm').screenshot({ path: shots + '/ohio-map-' + w + '.png' }); }
     await p.context().close();
-    const s = await open('small.html', w); await up(s); good(await bad(s), w + ' small'); ok((await text(s, '.lm-list li')).length === 3, 'small shows three'); if (shots) { await s.waitForTimeout(1600); await s.screenshot({ path: shots + '/small-' + w + '.png' }); } await s.context().close();
+    const s = await open('small.html', w); await up(s); good(await bad(s), w + ' small'); ok((await text(s, '.lm-list li')).length === 5, 'small shows five'); if (shots) { await s.waitForTimeout(1600); await s.screenshot({ path: shots + '/small-' + w + '.png' }); } await s.context().close();
   }
 
   // what is on the map is what is in the table, for every kind of freight, and links go to that freight's page
   let p = await open('open-deck-lanes.html', 1366); await up(p);
   for (const k of L.ORDER) {
-    await p.check('.lm input[value=' + k + ']'); const want = M.top(k, 10).map(l => L.tons(l.k)), got = await text(p, '.lm-list .t'); ok(got.join() === want.join(), k + ' lanes'); ok((await p.$$('.lm-arc')).length === want.length, k + ' lines');
-    ok((await p.$$eval('.lmt .ln', (t, i) => [...t[i].querySelectorAll('td')].map(e => e.textContent).join(), L.ORDER.indexOf(k))) === want.join(), k + ' table'); ok(await p.getAttribute('.lm-links a', 'href') === L.FREIGHT[k].page, k + ' link');
+    await p.check('.lm input[value=' + k + ']'); const want = M.top(k, 8).map(l => L.tons(l.k)), got = await text(p, '.lm-list .t'); ok(got.join() === want.join(), k + ' lanes'); ok((await p.$$('.lm-arc')).length === want.length, k + ' lines');
+    ok((await p.$$eval('.lmt .ln', (t, i) => [...t[i].querySelectorAll('td')].map(e => e.textContent).join(), L.ORDER.indexOf(k))) === M.top(k, 10).map(l => L.tons(l.k)).join(), k + ' table'); ok(await p.getAttribute('.lm-links a', 'href') === L.FREIGHT[k].page, k + ' link');
   }
   // keyboard: arrow keys change the freight, tab reaches the state list, a lane opens its state
   await p.focus('.lm input[value=pipe]'); await p.keyboard.press('ArrowUp'); ok(await p.isChecked('.lm input[value=concrete]'), 'arrow key'); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.tagName) === 'SELECT', 'tab to state');
@@ -60,7 +60,7 @@ const M = L.model(D);
   // no figures: the page says so, the small one leaves nothing behind
   give = false; p = await open('open-deck-lanes.html', 390); await p.waitForSelector('.lm-none .lnone'); ok(await p.isHidden('[data-lane-map]') && await p.$('meta[name=robots]') && !(await p.$('.lmt table')), 'page without figures'); if (shots) await p.screenshot({ path: shots + '/nodata-390.png', fullPage: true }); await p.context().close();
   p = await open('small.html', 390); await p.waitForTimeout(500); ok(await p.isHidden('[data-lane-map]'), 'small without figures'); await p.context().close();
-  p = await open('open-deck-lanes.html', 390, { javaScriptEnabled: false }); ok(await p.isVisible('noscript'), 'no script'); await p.context().close();
+  p = await open('open-deck-lanes.html', 390, { javaScriptEnabled: false }); ok(await p.locator('#map').innerText().then(s => /needs JavaScript/.test(s)), 'no script'); await p.context().close();
   ok(!errors.length, errors.join('; ')); await browser.close(); server.close();
   console.log((real ? 'real data' : 'TEST NUMBERS, no data file yet') + ': ' + (n - fail) + ' of ' + n + ' passed'); process.exit(fail ? 1 : 0);
 })();

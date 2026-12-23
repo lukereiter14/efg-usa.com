@@ -33,6 +33,7 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
   ok(M.top('pipe', 9).map(l => l.from + l.to + l.k).join() === 'INMI2', 'pipe'); ok(M.top('all', 1)[0].k === 48, 'all');
   const s = M.state('all', 'MI'); ok(s.leaves === 4 && s.arrives === 3 && s.stays === 8, 'one state');
   ok(L.tons(0) === 'under 1,000 tons' && L.tons(7) === '7,000 tons' && L.tons(999) === '999,000 tons' && L.tons(1000) === '1.0 million tons' && L.tons(12345) === '12.3 million tons', 'words for tons');
+  ok(L.survey({ year: 2017, version: '5.7' }) && !L.survey({ year: 2022, version: '5.7' }) && L.survey({ year: 2022, version: '6.0' }), 'survey or estimate');
   const p = fs.readFileSync(T.PAGE, 'utf8'), full = T.page(p, d);
   ok(!/noindex/.test(full) && /Alabama to Texas<\/th><td>48,000 tons/.test(full) && T.page(full, null) === T.page(p, null), 'page turns on and off');
   ok(/noindex/.test(T.page(p, null)), 'no figures, no search');
@@ -45,7 +46,7 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
   r = spawnSync(process.execPath, [path.join(__dirname, 'make-lane-map.js'), '--check'], { encoding: 'utf8' }); ok(r.status === 0, r.stderr);
 
   if (had) { // the real figures
-    const D = JSON.parse(had); ok(T.official(D.from) && /^[0-9a-f]{64}$/.test(D.sha256) && /^5\./.test(D.version) && D.year >= 2017, 'where it came from'); ok(D.states.join() === T.STATES.join(), 'states');
+    const D = JSON.parse(had); ok(T.official(D.from) && /^[0-9a-f]{64}$/.test(D.sha256) && /^[56]\./.test(D.version) && D.year >= 2017, 'where it came from'); ok(D.states.join() === T.STATES.join(), 'states');
     for (const c of T.CODES) { ok(D.codes[c].length === 2601 && D.codes[c].every(v => Number.isInteger(v) && v >= 0), c); ok(Math.abs(D.codes[c].reduce((a, b) => a + b, 0) - D.totals[c]) <= 1301, 'code ' + c + ' adds up to the total in the source file'); }
     const R = L.model(D); for (const k of L.ORDER) { let o = 0, i = 0; T.STATES.forEach(x => { const v = R.state(k, x); o += v.leaves; i += v.arrives; }); ok(o === i && o > 0, k + ': what leaves equals what arrives'); }
     console.log('real data: version ' + D.version + ', ' + D.year);

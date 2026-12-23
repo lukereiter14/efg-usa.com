@@ -1,5 +1,5 @@
 // The open deck lane map. EFGLaneMap.draw(box, options) draws it into any element.
-//   options.small    the short version for Home: three lanes at a time and a link to the full page
+//   options.small    the short version for Home: fewer lanes and a link to the full page
 //   options.freight  what it opens on: all, steel, lumber, machinery, concrete, pipe
 //   options.url      keep the choice in the page address (the full page only)
 // draw() resolves to true when the map is up. With no data file it resolves to false and leaves the box hidden, so a page never shows an empty map.
@@ -52,7 +52,9 @@
     if (!k) return 'under 1,000 tons';
     return k >= 1000 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons';
   }
-  var api = { FREIGHT: FREIGHT, ORDER: ORDER, LIMITS: LIMITS, model: model, tons: tons };
+  // each edition is built on one survey year; its other past years are the source's estimates
+  function survey(data) { return data.year === ({ 5: 2017, 6: 2022 })[parseInt(data.version, 10)]; }
+  var api = { survey: survey, FREIGHT: FREIGHT, ORDER: ORDER, LIMITS: LIMITS, model: model, tons: tons };
   if (typeof document === 'undefined') return api;
 
   var NS = 'http://www.w3.org/2000/svg', serial = 0, files = {};
@@ -94,9 +96,9 @@
     Object.keys(US).sort(function (a, b) { return name(a) < name(b) ? -1 : 1; }).forEach(function (c) { sel.appendChild(new Option(name(c), c)); });
     sel.addEventListener('change', function () { now.state = sel.value; show(); });
     var words = el('div', 'lm-words'), live = el('p', 'lm-vh'), links = el('div', 'lm-links'), src = el('p', 'lm-src'); live.setAttribute('role', 'status');
-    side.appendChild(lab); side.appendChild(sel); side.appendChild(words); side.appendChild(links); side.appendChild(live);
-    src.textContent = 'Tons moved by truck, ' + data.year + (data.year === 2017 ? '. ' : ' estimate. ') + data.source + ', version ' + data.version + '. Not a count of our loads.';
-    box.appendChild(pick); box.appendChild(map); box.appendChild(side); box.appendChild(src);
+    var where = el('div', 'lm-where'); where.appendChild(lab); where.appendChild(sel); side.appendChild(words); side.appendChild(live); map.appendChild(links);
+    src.textContent = 'Tons moved by truck, ' + data.year + (api.survey(data) ? ' survey. ' : ' estimate. ') + data.source + ', version ' + data.version + '. Not a count of our loads.';
+    var top = el('div', 'lm-top'); top.appendChild(pick); top.appendChild(where); box.appendChild(top); box.appendChild(map); box.appendChild(side); box.appendChild(src);
 
     // a tap goes to the state under it, or to a small state whose middle is right beside it
     function at(e) {
@@ -161,10 +163,10 @@
         words.appendChild(list(into, 'come', 'Arrives from', tons(v.arrives) + ' from all other states', most, out.length));
         words.appendChild(el('p', 'lm-stay', 'Stays inside ' + name(now.state) + ': ' + tons(v.stays) + '.'));
       } else {
-        rows = M.top(now.freight, o.small ? 6 : 10); most = rows.length ? rows[0].k : 1; title = 'Busiest lanes between states, ' + F.say;
+        rows = M.top(now.freight, o.small ? 5 : 8); most = rows.length ? rows[0].k : 1; title = 'Busiest lanes between states, ' + F.say;
         rows.forEach(function (l, i) { lines.push(line(l, 'go', most, i)); });
         words.appendChild(el('h2', '', 'Busiest lanes between states'));
-        words.appendChild(list(rows.slice(0, o.small ? 3 : 10), 'go', F.name, '', most, 0));
+        words.appendChild(list(rows, 'go', F.name, '', most, 0));
       }
       if (F.note) words.appendChild(el('p', 'lm-note', F.note));
       // the biggest lane goes on last, so it sits on top
@@ -178,14 +180,15 @@
       live.textContent = title + (rows.length ? '. ' + name(rows[0].from) + ' to ' + name(rows[0].to) + ', ' + tons(rows[0].k) + '.' : '. No lanes of 1,000 tons or more.');
       if (o.url) history.replaceState(null, '', url());
       // the light runs along the lanes for a few seconds after each choice, then the map is still
-      clearTimeout(timer); svg.classList.remove('run'); void svg.getBoundingClientRect(); svg.classList.add('run'); timer = setTimeout(function () { svg.classList.remove('run'); }, 4900);
+      if (seen) run();
     }
+    function run() { clearTimeout(timer); svg.classList.remove('run'); void svg.getBoundingClientRect(); svg.classList.add('run'); timer = setTimeout(function () { svg.classList.remove('run'); }, 4900); }
     function url() {
       var q = new URLSearchParams(location.search); now.freight === 'all' ? q.delete('freight') : q.set('freight', now.freight); now.state ? q.set('state', now.state) : q.delete('state');
       var t = q.toString(); return location.pathname + (t ? '?' + t : '') + location.hash;
     }
-    show();
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e, w) { if (e.some(function (x) { return x.isIntersecting; })) { w.disconnect(); show(); } }, { threshold: .3 }).observe(map);
+    var seen = false; show();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e, w) { if (e.some(function (x) { return x.isIntersecting; })) { w.disconnect(); seen = true; run(); } }, { threshold: .3 }).observe(map);
     var last = 0; if ('ResizeObserver' in window) new ResizeObserver(function () { var w = Math.round(map.clientWidth); if (w !== last) { last = w; label(); } }).observe(map);
   }
 
