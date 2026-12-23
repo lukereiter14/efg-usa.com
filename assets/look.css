@@ -1,21 +1,26 @@
 /* The look, sitewide (Dec 23). Loads after site.css and motion.css. To go back: remove the look.css link from the pages, or revert the commit. */
 
-/* page heads: show the photograph, keep the words readable */
-.phd{min-height:clamp(420px,40vw,640px)}
-.phd::before{background:linear-gradient(90deg,rgba(22,25,28,.9) 0%,rgba(22,25,28,.78) 36%,rgba(22,25,28,.3) 66%,rgba(22,25,28,.08) 100%),linear-gradient(0deg,rgba(22,25,28,.5) 0%,rgba(22,25,28,0) 46%)}
-.phd h1{max-width:18ch;font-size:clamp(2.375rem,1rem + 5vw,5rem);line-height:.98;letter-spacing:-.03em}
-.phd .sub{max-width:46ch;color:#fff}
-.phd.bare{min-height:clamp(340px,30vw,470px);background:linear-gradient(100deg,#1F2328 0%,#1F2328 46%,#2B3238 100%)}
-.phd.bare::before{content:"";background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,transparent 1px 34px);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 100%);mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
-.phd.pg-portal{min-height:0}
-/* the tape measure: one mark that runs along the foot of every page head and closing band */
-.phd::after,.hero::after,.cta::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2px,transparent 2px 120px) 0 100%/100% 16px no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.26) 0 1px,transparent 1px 12px) 0 100%/100% 7px no-repeat}
-.phd::after{border-bottom:3px solid var(--sig)}
-.hero,.cta{position:relative}
+/* page heads: words on graphite, the photograph clear beside them. No filter on the picture */
+.phd{min-height:0;align-items:stretch;background:var(--graphite)}
+.phd::before{content:none}
+.phd .in{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(56px,6vw,104px)}
+.phd h1{max-width:20ch;font-size:clamp(2.25rem,1.1rem + 3.1vw,4rem);line-height:1.03;letter-spacing:-.028em}
+.phd .sub{max-width:46ch;margin-top:24px;color:#E3E7E9}
+.phd::after,.cta::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sig);pointer-events:none}
+.phv{overflow:hidden;background:#2A3036}
+.phv img{display:block;width:100%;height:100%;object-fit:cover}
+.phv.draw{display:grid;place-items:center;padding:24px;background-color:#262B31;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:40px 40px}
+.phv.draw svg{width:100%;max-width:820px;height:auto}
+@media (min-width:901px){
+.phd.pv{min-height:clamp(440px,36vw,680px)}
+.phd.pv .in>*{max-width:min(100%,calc(50% - clamp(32px,4vw,72px)))}
+.phd.pv .in>h1{max-width:min(20ch,calc(50% - clamp(32px,4vw,72px)))}
+.phv{position:absolute;left:50%;right:0;top:0;bottom:0}
+}
 @media (max-width:900px){
-.phd{min-height:clamp(380px,62vw,520px)}
-.phd::before{background:linear-gradient(0deg,rgba(22,25,28,.92) 0%,rgba(22,25,28,.74) 60%,rgba(22,25,28,.42) 100%)}
-.phd.bare{min-height:0}
+.phd.pv{display:block}
+.phv{height:clamp(220px,56vw,440px)}
+.phd .in{padding-block:40px 48px}
 }
 
 /* type: larger section heads, no small print in working text */
@@ -133,8 +138,10 @@ h2.big{max-width:20ch;font-size:clamp(2.125rem,1rem + 3.6vw,4rem);line-height:1;
 .indc>.indg h3{font-weight:900;font-size:clamp(1.75rem,1rem + 2.2vw,2.75rem);line-height:1.02;letter-spacing:-.025em}
 .indc>.indg p{margin-top:10px;font-size:1.125rem;color:var(--text)}
 .indc>.indg .fn{margin:24px 0 8px}.indc>.indg .fn dt{font:800 15px/1.3 var(--disp);letter-spacing:0;text-transform:none}.indc>.indg .fn dd{font-size:1.0625rem}
-.indc>a{border-width:0;border-top:3px solid var(--graphite);border-radius:0;background:var(--galv);transition:background-color .2s,color .2s}
+.indc>a{border-width:0;border-bottom:3px solid var(--graphite);border-radius:0;background:var(--galv);transition:background-color .2s,color .2s}
 .indc>a::before{content:none}
+.indc>a img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.indc>a:hover img{transform:scale(1.03)}.indc>a h3{position:relative;background:inherit}
 .indc>a h3{padding:22px 22px 0;font-weight:900;font-size:clamp(1.375rem,1rem + .9vw,1.75rem);line-height:1.08}
 .indc>a p{padding:8px 22px 18px;font-size:1.0625rem;color:var(--text)}
 .indc>a .sp{margin:auto 22px 0;padding:6px 0 14px}.indc>a .sp div{padding-top:10px}
@@ -171,3 +178,22 @@ h2.big{max-width:20ch;font-size:clamp(2.125rem,1rem + 3.6vw,4rem);line-height:1;
 @media (min-width:1421px) and (max-width:1620px){.hd .in{gap:18px}.hd nav{gap:17px}.hd nav a{font-size:14.5px}.hd .lg{height:38px}.hd .btn,.hd .btn:hover{padding:0 16px;font-size:15px}.hd .tel{font-size:15px}}
 .cal{max-width:none;width:100%}.exl{grid-template-columns:minmax(0,1fr)!important}
 .which svg{display:none}
+
+/* rhythm: one spacing scale for every section on every page.
+   section edge = --sec. label to head 16, head to intro 20, intro to content --blk, content to note 28, block to block --blk2 */
+:root{--sec:clamp(56px,6.4vw,112px);--sec-t:clamp(40px,4.4vw,72px);--blk:clamp(32px,3.4vw,56px);--blk2:clamp(48px,5vw,80px)}
+.band>.pad>.in:has(>h2.big+.lead){display:block}
+.band>.pad>.in>.lead{max-width:62ch;padding-bottom:0;margin-top:20px}
+.band>.pad>.in>h2.big,.two>div>h2.big{margin-top:16px}
+.band>.pad>.in>h2.big{max-width:26ch}
+h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spacing:-.025em}
+.band>.pad>.in>:is(.lead,h2.big)+:is(.pts,.inds,.indc,.six,.exl,.gt,.gtab,.itb,.srct,.steps,.tdn,.tsp,.which,.kv,.gcom,.gmi,.gcards,.faq,.lim,.next,.two,.also,.day,.cdl,.st){margin-top:var(--blk)}
+.band>.pad>.in>*+.ish{margin-top:var(--blk2)}
+.band>.pad>.in>.ish+*{margin-top:24px}
+.band>.pad>.in>*+:is(.note,.fine,.after,.htn,.ships,.act2,.gnext,.iguides,.mores,.eqn){margin-top:28px}
+.band>.pad>.in>*+.more{margin-top:24px}
+.htn+.which{margin-top:var(--blk)!important}
+.trip .top>div{max-width:none}
+#home-portal h2.big,#home-guides h2.big,#heavy-project h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05}
+/* short cards: the link sits on its own line */
+.pt p>.more:last-child{display:table;margin-top:14px}
