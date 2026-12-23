@@ -2088,3 +2088,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .phd[data-photo=secure]{--ph:url(img/u-secure-1600.jpg);background-position:50% 50%}
 .phd[data-photo=bmat]{--ph:url(img/u-steel-1600.jpg);background-position:50% 50%}
 @media (max-width:900px){.phd[data-photo=steel]{--ph:url(img/u-steel-900.jpg)}.phd[data-photo=tank]{--ph:url(img/u-steel-900.jpg)}.phd[data-photo=secure]{--ph:url(img/u-secure-900.jpg)}.phd[data-photo=bmat]{--ph:url(img/u-steel-900.jpg)}}
+
+/* the short table row-header links (RGN) get the same 44px hit area as the rest of the site */
+.gt tbody th a{position:relative;display:inline-block}
+.gt tbody th a::before{content:"";position:absolute;inset:-12px -8px}
