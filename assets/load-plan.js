@@ -13,6 +13,7 @@
   var ROAD = { flatbed: 60, step_deck: 40, rgn: 22, conestoga: 60 };          // typical deck height, for the drawing only. The same as live-deck.js
   var COMMON = 576, NEEDS53 = 'It needs a 53 ft flatbed. Many are 48 ft.';     // evaluate counts a flatbed at 53 ft. The common one is 48 ft, as on project-freight.js
   var MAXROWS = 10, MAXPIECES = 60, MAXLINK = 6000, VERSION = '1';
+  var ANSWER = { yes: 'Fits', judge: 'Close', no: 'Does not fit' };
   var DIMS = [['l', 'Length', 'length'], ['w', 'Width', 'width'], ['h', 'Height', 'height'], ['wt', 'Weight, lb', 'weight']];
 
   function said(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -94,7 +95,7 @@
     };
     return o;
   }
-  // the most each trailer takes, and only when it has been measured. Every "too tall" is counted from here.
+  // the most some trailers of each kind take. Every "too tall" is counted from here.
   function most(key) {
     var t = T[key];
     return { h: q.say(t.h[1]), len: key === 'step_deck' ? q.say(t.len[1]) + ' lower, ' + q.say(t.all[1]) + ' in all' : q.say(t.len[1]) + (key === 'rgn' ? ' well' : ''), wt: lb(t.wt[1]) };
@@ -109,7 +110,7 @@
       if (o.wt === 'no') n.push(m.wt);
       if (n.length) out.push(o.name + ': ' + said(n) + '.');
     });
-    return out.length ? 'The amounts over are counted from the most a measured trailer takes, not from the planning figure in the table. ' + out.join(' ') : '';
+    return out.length ? 'The amounts over are counted from the most some trailers take, not from the planning figure in the table. ' + out.join(' ') : '';
   }
   function why(o, t) {
     var n = [], d = o.d;
@@ -127,6 +128,15 @@
     if (!n.length) n.push('Inside the planning figures.');
     if (o.key === 'flatbed' && d.total > COMMON) n.push(NEEDS53);
     return n.join(' ');
+  }
+  // the answer over the drawing. Close means one or more of three things, and only a height or a deck past its planning figure asks for a tape measure.
+  function verdict(o) {
+    var n = [];
+    if (o.fit === 'judge') {
+      if (o.h === 'judge' || o.len === 'judge' && o.d.past > 0) n.push('a measured trailer');
+      if (o.wt === 'judge') n.push('a light truck' + (n.length ? '' : ' and trailer'));
+    }
+    return ANSWER[o.fit].toLowerCase() + (n.length ? ', needs ' + said(n) : '') + (o.fit === 'judge' && o.side ? ', with pieces side by side' : '');
   }
   // rows: the finished lines. Everything the page shows comes from here.
   function plan(rows) {
@@ -152,8 +162,17 @@
   // the reason for a second truck stands in the headline, on the page and on paper, so it is not said again here
   function settle(rows, ps, r, long53) {
     var out = [], wt = sum(ps, 'wt'), long = T.flatbed.len[1], OFF = 'Does something come off, such as a mast, rail, bucket or skid?';
-    function who(list) { return (list.length > 1 ? 'pieces ' : 'piece ') + said(list.map(function (p) { return p.i; })); }
-    function by(list, k, max) { return said(list.map(function (p) { return 'piece ' + p.i + ' by ' + q.say(p[k] - max); })); }
+    function who(list) {   // three or more in a row are said as one: pieces 1 to 4 and 7
+      var runs = [];
+      list.forEach(function (p) { var r = runs[runs.length - 1]; if (r && p.i === r[r.length - 1] + 1) r.push(p.i); else runs.push([p.i]); });
+      return (list.length > 1 ? 'pieces ' : 'piece ') + said([].concat.apply([], runs.map(function (r) { return r.length > 2 ? [r[0] + ' to ' + r[r.length - 1]] : r; })));
+    }
+    function by(list, k, max) {   // the same amount is said once, for all the pieces it is true of
+      var sets = [];
+      list.forEach(function (p) { var t = q.say(p[k] - max), s = sets.filter(function (s) { return s.t === t; })[0]; if (s) s.on.push(p); else sets.push({ t: t, on: [p] }); });
+      var out = sets.map(function (s) { return who(s.on) + ' by ' + s.t + (s.on.length > 1 ? ' each' : ''); });
+      return sets.length < list.length ? out.join('; ') : said(out);
+    }
     function near(k, max) { return rows.filter(function (p) { return p[k] > max && p[k] - max <= LITTLE; }); }
     if (r.trucks && wt > T.flatbed.wt[1] && wt - T.flatbed.wt[1] <= 2000) out.push({ t: 'The weight is only ' + lb(wt - T.flatbed.wt[1]) + ' past ' + lb(T.flatbed.wt[1]) + '. Is it from a scale or an estimate?' });
     if (long53) out.push({ t: r.trucks ? 'The longest piece needs a 53 ft flatbed. Many are 48 ft.' : NEEDS53 });
@@ -254,7 +273,7 @@
   // the quote page reads length,width,height,weight; one group for each piece, the first 10
   function forQuote(ps) { return 'send-a-load.html#load=' + ps.slice(0, 10).map(function (p) { return [p.l, p.w, p.h, p.wt].join(','); }).join(';'); }
 
-  var api = { KEYS: KEYS, ROAD: ROAD, MAXPIECES: MAXPIECES, readRow: readRow, each: each, check: check, most: most, basis: basis, plan: plan, headline: headline, layout: layout, describe: describe, pack: pack, unpack: unpack, tally: tally, b64: b64, day: day, forQuote: forQuote, mark: mark, tidy: tidy };
+  var api = { KEYS: KEYS, ROAD: ROAD, MAXPIECES: MAXPIECES, readRow: readRow, each: each, check: check, most: most, basis: basis, verdict: verdict, plan: plan, headline: headline, layout: layout, describe: describe, pack: pack, unpack: unpack, tally: tally, b64: b64, day: day, forQuote: forQuote, mark: mark, tidy: tidy };
   if (node) { module.exports = api; return; }
 
   /* ---------- 6. the drawing ---------- */
@@ -275,7 +294,7 @@
   // px: how wide it will stand, so the lettering keeps its size on a phone and on paper. One unit is one inch.
   function draw(o, v, px, label) {
     var size = px < 520 ? 12.5 : px < 900 ? 13 : 15, end = v.end, u, fs, left = 12, right, W, i;
-    for (i = 0; i < 3; i++) { fs = (fs || 14); right = fs * 5.6; W = left + end + right; u = W / px; fs = size * u; }
+    for (i = 0; i < 3; i++) { fs = (fs || 14); right = fs * 6.2; W = left + end + right; u = W / px; fs = size * u; }
     var head = Math.max(LEGAL, v.top) + fs * 1.9, foot = fs * 5.2, s = svg('svg', { viewBox: [-left, -head, W, head + foot].map(function (n) { return Math.round(n * 10) / 10; }).join(' '), role: 'img', 'aria-label': label });
     function add(tag, attrs, text) { var e = svg(tag, attrs, text); s.appendChild(e); return e; }
     function words(x, y, text, cls, anchor) { add('text', { x: x, y: y, 'class': cls || '', 'text-anchor': anchor || 'middle', 'font-size': fs }, text); }
@@ -315,7 +334,7 @@
       across(it.x, it.x + it.l, fs * 1, mark(it.l));
     });
     // the legal height most states use, and the sizes
-    add('line', { 'class': 'lp-lim', x1: -left, y1: -LEGAL, x2: end + fs * .9, y2: -LEGAL });
+    add('line', { 'class': 'lp-lim', x1: -left, y1: -LEGAL, x2: end + fs * .3, y2: -LEGAL });   // stops short of the total height, which can stand at the same level
     words(-left, -LEGAL - fs * .5, "13' 6\" above the road", 'lp-limt', 'start');
     k.forEach(function (d) { var t = mark(d.l) + ' ' + d.name; across(d.x, d.x + d.l, fs * 3.2, room(t) <= d.l ? t : mark(d.l)); });
     var hi = v.items.reduce(function (m, it) { return it.y + it.h > m.y + m.h ? it : m; }), x = end + fs * 1.3;
@@ -323,7 +342,7 @@
     add('path', { 'class': 'lp-dim', d: 'M' + x + ' 0V' + -(hi.y + hi.h) + [0, hi.y, hi.y + hi.h].map(function (y) { return 'M' + (x - fs * .35) + ' ' + -y + 'h' + fs * .7; }).join('') });
     words(x + fs * .6, -hi.y / 2 + fs * .35, mark(hi.y), '', 'start');
     words(x + fs * .6, -hi.y - hi.h / 2 + fs * .35, mark(hi.h), '', 'start');
-    words(end + right - left - fs * .1, -(hi.y + hi.h) - fs * .5, mark(hi.y + hi.h), 'lp-tag', 'end');
+    words(x - fs * .35, -(hi.y + hi.h) - fs * .5, mark(hi.y + hi.h), 'lp-tag lp-total', 'start');
     return s;
   }
 
@@ -332,7 +351,6 @@
   var form = $('lp-form'), rowsBox = $('lp-rows'), add = $('lp-add'), wait = $('lp-wait'), res = $('lp-result'), sheet = $('lp-sheet'), note = $('lp-note'), copied = $('lp-copied'), link = $('lp-link');
   var top3 = { name: $('lp-name'), from: $('lp-from'), to: $('lp-to') };
   var KEY = 'efg-load-plan', MAXAGE = 30 * 864e5, uid = 0, timer = 0, show = '', made = '', now = null, last = '', lastw = 0, opened = false, sample = false, mine = null, dirty = false;
-  var ANSWER = { yes: 'Fits', judge: 'Close', no: 'Does not fit' };
   var store = null; try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 
   function rows() { return [].slice.call(rowsBox.children); }
@@ -413,7 +431,7 @@
   function picture() {
     var o = shown(), v = layout(o), say = describe(o, v), at = $('lp-draw'), w = Math.max(220, Math.round(at.clientWidth || 1100));
     lastw = w; at.textContent = ''; at.appendChild(draw(o, v, w, say));
-    $('lp-say').textContent = say; $('lp-dname').textContent = o.name + ': ' + ANSWER[o.fit].toLowerCase() + (o.fit === 'judge' ? ', needs a measured trailer' : '');
+    $('lp-say').textContent = say; $('lp-dname').textContent = o.name + ': ' + verdict(o);
     [].forEach.call(res.querySelectorAll('input[name="lp-show"]'), function (i) { i.checked = i.value === o.key; });
     paper(o, v, say);
   }

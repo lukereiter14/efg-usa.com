@@ -82,7 +82,24 @@ ok(p.readRow({ l: '100', w: '8', h: '8', wt: '9000', kept: { l: '100' } }, 1).st
 for (const c of ['0', '-1', '1.5', 'two', '12345']) ok(R({ n: c, l: '1', w: '1', h: '1', wt: '900' }).state === 'bad', 'count ' + c);
 ok(R({ l: '2.4384 m', w: '1', h: '1', wt: '900' }).p.l === 96, 'a metric size that is a whole inch stays one');
 
+// ---- what close means: a tape measure only for height and deck length
+{ const V = (k, ...r) => p.verdict(p.plan(r.map((a, i) => row(i + 1, '', ...a))).all[p.KEYS.indexOf(k)]);
+  for (const [k, want, ...r] of [
+    ['flatbed', 'fits', [1, 240, 96, 90, 20000]], ['flatbed', 'does not fit', [1, 240, 96, 112, 20000]],
+    ['flatbed', 'close, needs a measured trailer', [1, 240, 96, 100, 20000]],
+    ['conestoga', 'close, needs a measured trailer', [1, 600, 96, 90, 20000]],
+    ['flatbed', 'close, needs a light truck and trailer', [1, 240, 96, 90, 47000]],
+    ['conestoga', 'close, with pieces side by side', [20, 48, 48, 48, 1000]],
+    ['conestoga', 'close, needs a measured trailer, with pieces side by side', [2, 576, 48, 48, 9000]],
+    ['flatbed', 'close, needs a measured trailer and a light truck', [1, 240, 96, 100, 47000]],
+    ['flatbed', 'close, needs a light truck and trailer, with pieces side by side', [20, 48, 48, 48, 2350]]]) ok(V(k, ...r) === want, k + ' ' + JSON.stringify(r) + ': ' + V(k, ...r) + ', not ' + want);
+  const how = fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8'); ok(/Close is one or more of three things\. The height or the deck length is past its planning figure, so it needs a measured trailer\. The weight is past its planning figure, so it needs a light truck and trailer\. Or it only goes on with pieces side by side\./.test(how), 'and the page explains the three'); }
+
 // ---- what to settle
+{ // the same amount is said once
+  const W = a => { const s = p.plan(a.map((w, i) => row(i + 1, '', 1, 40, w, 60, 900))).settle.map(x => x.t); return [(s.find(t => /^A little over/.test(t)) || '').replace(/^.*wide: |\. Does.*$/g, ''), (s.find(t => /^Wider/.test(t)) || '').replace(/^.*wide: |\. A permit.*$/g, '').replace(/^Wider than 8 ft 6 in: /, '')]; };
+  for (const [a, by, who] of [[Array(10).fill(103), 'pieces 1 to 10 by 1 in each', 'pieces 1 to 10'], [[103, 103], 'pieces 1 and 2 by 1 in each', 'pieces 1 and 2'], [[103], 'piece 1 by 1 in', 'piece 1'],
+    [[103, 104], 'piece 1 by 1 in and piece 2 by 2 in', 'pieces 1 and 2'], [[103, 103, 103, 96, 103, 105], 'pieces 1 to 3 and 5 by 1 in each; piece 6 by 3 in', 'pieces 1 to 3, 5 and 6'], [[103, 104, 103], 'pieces 1 and 3 by 1 in each; piece 2 by 2 in', 'pieces 1 to 3']]) ok(W(a)[0] === by && W(a)[1] === who, a + ': ' + W(a).join(' | ')); }
 const S = x => x.settle.map(s => s.t).join(' ');
 ok(/A little over 8 ft 6 in wide: piece 1 by 4 in/.test(S(one(240, 106, 90, 20000))) && /Wider than 8 ft 6 in: piece 1\. A permit is usually needed/.test(S(one(240, 106, 90, 20000))), 'width');
 ok(!/little/.test(S(one(240, 140, 90, 20000))) && /Wider/.test(S(one(240, 140, 90, 20000))), 'far too wide is not called a little');

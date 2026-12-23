@@ -158,6 +158,24 @@ ok(html.includes('<title>Open Deck Load Plan: Compare Trailers and Share It | EF
     await page.click('#how summary'); ok(await page.$$eval('.lp-fig tbody td[data-k]', a => a.length === 24 && a.every(e => getComputedStyle(e, '::before').content === JSON.stringify(e.dataset.k))), 'a label on every figure'); if (SHOTS) await page.locator('#how').screenshot({ path: path.join(SHOTS, 'how-390.png') });
     await ctx.close();
   }
+  { // the answer over the drawing, and the total height clear of the 13 ft 6 in line at every height near it
+    for (const w of [360, 768, 1366]) {
+      const ctx = await profile(w), page = await go(ctx), name = () => page.innerText('#lp-dname');
+      await type(page, 0, { n: '20', l: '4', w: '4', h: '4', wt: '1,000' }); await page.locator('#lp-showing label').nth(3).click(); ok(await name() === 'Conestoga: close, with pieces side by side', w + ': side by side needs no measuring: ' + await name());
+      await page.locator('#lp-showing label').nth(0).click();
+      await type(page, 0, { n: '1', l: '20', w: '8', h: '8', wt: '47,000' }); ok(await name() === 'Flatbed: close, needs a light truck and trailer', w + ': weight needs no measuring: ' + await name());
+      await type(page, 0, { h: '8 ft 4 in' }); ok(await name() === 'Flatbed: close, needs a measured trailer and a light truck', w + ': height does: ' + await name());
+      for (const len of ['4 ft', '20 ft', '60 ft']) for (const h of ['8 ft', '8 ft 2 in', '8 ft 5 in', '8 ft 6 in', '8 ft 8.25 in', '8 ft 10.25 in', '9 ft 4 in']) {
+        await page.evaluate(([l, h]) => { const r = document.querySelector('.lp-row'); r.querySelector('[data-k=l]').value = l; r.querySelector('[data-k=h]').value = h; document.getElementById('lp-form').requestSubmit(); }, [len, h]);
+        const g = await page.evaluate(() => [...document.querySelectorAll('#lp-draw svg, #lp-sheet svg')].filter(s => s.getBoundingClientRect().width).map(s => { const t = s.querySelector('.lp-total').getBBox(), l = s.querySelector('.lp-lim').getBBox(), v = s.viewBox.baseVal, fs = +s.querySelector('.lp-total').getAttribute('font-size'); return { gap: (t.x - l.x - l.width) / fs, room: (v.x + v.width - t.x - t.width) / fs }; }));
+        ok(g.length > 0 && g.every(x => x.gap >= .3 && x.room >= 0), w + ', ' + len + ' by ' + h + ': the total height against the line ' + JSON.stringify(g));
+        if (len === '20 ft' && h === '8 ft 5 in' && w !== 768 && SHOTS) await page.locator('.lp-fg').screenshot({ path: path.join(SHOTS, 'line-' + w + '.png') });
+      }
+      await ctx.close();
+    }
+    const ctx = await profile(390), page = await go(ctx); for (let i = 0; i < 10; i++) { if (i) await page.click('#lp-add'); await page.locator('.lp-row').nth(i).evaluate(e => [['l', '4'], ['w', '8 ft 7 in'], ['h', '4'], ['wt', '900']].forEach(([k, v]) => { e.querySelector('[data-k=' + k + ']').value = v; })); } await page.evaluate(() => document.getElementById('lp-form').requestSubmit());
+    ok(/wide: pieces 1 to 10 by 1 in each\./.test(await page.innerText('#lp-settle')) && /pieces 1 to 10 by 1 in each\./.test(await page.evaluate(() => document.querySelector('.lp-sheet').textContent)), 'ten the same, said once on the page and the paper'); if (SHOTS) await page.locator('#lp-settle').screenshot({ path: path.join(SHOTS, 'settle-390.png') }); await ctx.close();
+  }
   for (const w of [360, 390, 768, 1024, 1366, 1920, 2560, 3440]) { // every width
     const ctx = await profile(w), page = await go(ctx); await full(page, w === 390 || w === 1366 ? 3 : w === 1920 ? 1 : 6); await page.click('#how summary');
     const r = await page.evaluate(() => { const W = document.documentElement.clientWidth, z = document.documentElement.currentCSSZoom || 1, bad = [...document.querySelectorAll('#lp *, #how *')].filter(e => { if (e.closest('thead')) return false; const b = e.getBoundingClientRect(); return b.width > 1 && (b.right > W * z + 1.5 && b.right > innerWidth + 1.5 || b.left < -1.5); }).slice(0, 3).map(e => e.className && e.className.baseVal || e.className || e.tagName);
