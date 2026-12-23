@@ -13,8 +13,8 @@
     { "name": "Spot rates, next few weeks", "dir": "flat", "text": "DAT's forecast has flatbed spot rates holding level through late January. Holiday shutdowns usually take freight out of flatbed, so holding level would be a firm result.", "src": ["dat1221", "ajot1221"] }
   ],
   "todo": {
-    "title": "What I would do as a shipper",
-    "lead": "This is my advice for a tight market, not data.",
+    "title": "What we would do as a shipper",
+    "lead": "This is our advice for a tight market, not data.",
     "items": [
       { "do": "Book earlier", "why": "Send the load as soon as the order is firm, not when it is on the dock. Every extra day gives you more trucks to choose from." },
       { "do": "Give more days", "why": "A pickup window of two or three days fits far more trucks than one fixed hour. The same goes for delivery." },
