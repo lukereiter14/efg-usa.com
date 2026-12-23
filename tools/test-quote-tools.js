@@ -15,10 +15,19 @@ const piece = s => { const [l, w, h, wt] = s.split(' | '); return { l: inch(l), 
 ['', 'abc', '-3', '0', '12 14', '12x8'].forEach(t => ok(q.parseSize(t) === null, 'size should not read: ' + t));
 [['42,000', 42000], ['42000 lbs', 42000], ['42k', 42000], ['21 tons', 42000], ['1000 kg', 2205], ['10 tonnes', 22046], ['500#', 500]]
   .forEach(([t, v]) => ok(q.parseWeight(t) && q.parseWeight(t).lb === v, 'weight ' + t));
-ok(q.slip('length', '480') && q.slip('length', '480').yes === '40 ft', 'length in inches');
+ok(q.slip('length', '480') && q.slip('length', '480').opts[0][1] === '40 ft' && q.slip('length', '480').hold, 'length in inches');
 ok(q.slip('width', '96'), 'width in inches');
 ok(q.slip('height', '102'), 'height in inches');
-ok(q.slip('weight', '19000 kg').yes === '41,888', 'kilograms');
+ok(q.slip('weight', '19000 kg').opts[0][1] === '41,888' && !q.slip('weight', '19000 kg').hold, 'kilograms');
+const offers = t => { const s = q.slip('weight', t); return s ? s.opts.map(o => o[1]).join('/') : ''; };
+ok(offers('42') === '42,000/84,000', 'bare 42: thousands or tons');
+ok(offers('22') === '22,000/44,000', 'bare 22');
+ok(offers('60') === '60,000', 'bare 60: no unbelievable tons');
+ok(offers('99') === '' && offers('1') === '', 'no tons offered for 99 lb or 1 lb');
+// fractions
+[["12' 6 1/2\"", 150.5], ["12'6 1/2", 150.5], ['12 1/2', 150], ['12\u00bd', 150], ['12 6 1/2', 150.5], ['6 1/2 in', 6.5], ['150 1/4 in', 150.25], ["12' 6\u00bd\"", 150.5], ['8 3/8\'', 100.5], ['102-1/2"', 102.5]]
+  .forEach(([t, v]) => ok(q.parseSize(t) && q.parseSize(t).inches === v, 'fraction ' + t + ' ' + JSON.stringify(q.parseSize(t))));
+['12 3/2', '12/14'].forEach(t => ok(q.parseSize(t) === null, 'bad fraction: ' + t));
 ok(q.slip('weight', '22'), 'tons');
 ok(q.slip('length', '3 m'), 'metres');
 ['40', "12'6\"", '150 in', '75'].forEach(t => ok(!q.slip('length', t), 'no slip: length ' + t));
@@ -63,7 +72,7 @@ const ONE = [
   ['60 | 8 | 4 | 20,000', 'flatbed', 'LSJ'],
   ['80 | 8 | 8 | 40,000', 'flatbed', 'LSJ'],
   ['90 | 8 | 4 | 20,000', null, 'LJ'],
-  ['60 | 8 | 10 | 20,000', null, 'LJ'],
+  ['60 | 8 | 10 | 20,000', null, 'HLJ'],
   ["480 in | 96 in | 60 in | 40000 lbs", 'flatbed', ''],
   ['39 4 | 8 6 | 9 10 | 21 tons', 'step_deck', 'J'],
   ['22 | 8.5 | 11.5 | 19000 kg', 'rgn', 'J'],
@@ -78,7 +87,9 @@ ONE.forEach(([s, trailer, flags]) => {
 });
 
 // 3. several pieces
+let MANY = 0;
 function many(list, trailer, test, label) {
+  MANY++;
   const r = q.evaluate(list.map(piece));
   ok(r.trailer === trailer, label + ': trailer ' + r.trailer);
   ok(test(r), label + ': ' + JSON.stringify({ fit: r.fit, over: r.over, used: r.deckUsed, trucks: r.trucks, why: r.why, calls: r.calls }));
@@ -87,8 +98,17 @@ const x = (k, s) => Array(k).fill(s);
 many(x(4, '10 | 8 | 4 | 8,000'), 'flatbed', r => r.fit === 'yes' && r.deckUsed === 480 && r.weight === 32000, 'four crates');
 many(x(10, '5 | 4 | 4 | 4,000'), 'flatbed', r => r.fit === 'yes' && r.deckUsed === 600, 'ten pallets');
 many(x(10, '10 | 4 | 4 | 4,000'), 'flatbed', r => r.side && r.judgment && r.deckUsed === 600, 'side by side only');
-many(x(3, '20 | 8 | 6 | 10,000'), 'flatbed', r => r.trucks && r.judgment, 'too much deck');
-many(x(3, '12 | 8 | 4 | 20,000'), 'flatbed', r => r.over.weight && r.trucks && /more than one truck/.test(r.why.join()), 'too heavy together');
+const split = r => r.trucks && r.judgment && /more than one truck/.test(r.split) && !r.stretch && r.name !== 'Stretch flatbed' && !q.isLegal(r);
+many(x(3, '20 | 8 | 6 | 10,000'), 'flatbed', r => split(r) && r.name === 'Flatbed', 'too much deck');
+many(x(5, '20 | 8 | 5 | 6,000'), 'flatbed', r => split(r) && r.name === 'Flatbed', 'five pieces over one deck');
+many(x(2, '28 | 8 | 5 | 6,000'), 'flatbed', r => split(r) && r.name === 'Flatbed', 'two 28 ft');
+many(x(4, '40 | 8 | 5 | 6,000'), 'flatbed', r => split(r) && r.name === 'Flatbed', 'four 40 ft');
+many(x(3, '20 | 8 | 9 | 10,000'), 'step_deck', r => split(r) && r.name === 'Step deck' && !r.over.height, 'three tall pieces');
+many(['60 | 8 | 4 | 10,000', '5 | 4 | 4 | 1,000'], 'flatbed', r => r.stretch && !r.trucks, 'one long piece and a crate');
+many(['31 | 8 | 9 | 10,000', '8 | 8 | 6 | 3,000', '8 | 8 | 6 | 3,000'], 'step_deck', r => r.fit === 'judge' && r.judgment, 'upper deck holds one 8 ft piece');
+many(['36 6 | 8 | 9 | 10,000', '5 8 | 8 | 6 | 2,000', '5 8 | 8 | 6 | 2,000'], 'step_deck', r => r.fit === 'judge', '42 ft 2 in below');
+many(['31 | 8 | 9 | 10,000', '5 | 8 | 6 | 3,000', '5 | 8 | 6 | 3,000'], 'step_deck', r => r.fit === 'yes', 'two 5 ft pieces both ride up top');
+many(x(3, '12 | 8 | 4 | 20,000'), 'flatbed', r => split(r) && /80,000/.test(r.split), 'too heavy together');
 many(['30 | 8 | 9 6 | 25,000', '10 | 8 | 5 | 8,000'], 'step_deck', r => r.fit === 'yes' && r.deckUsed === 480, 'tall below, short up top');
 many(['30 | 8 | 9 6 | 25,000', '12 | 8 | 9 | 8,000'], 'step_deck', r => r.fit === 'judge', 'two tall pieces past the lower deck');
 many(['20 | 8 | 5 | 8,000', '15 | 10 | 5 | 8,000'], 'flatbed', r => r.over.width && /piece 2/.test(r.why.join()), 'names the wide piece');
@@ -98,6 +118,13 @@ ok(q.evaluate([piece('40 | 8 | 8 | 40,000')]).conestoga === 'yes', 'conestoga fi
 ok(q.evaluate([piece('40 | 8 | 8 2 | 40,000')]).conestoga === 'judge', 'conestoga tight');
 ok(q.evaluate([piece('40 | 8 | 9 | 40,000')]).conestoga === 'no', 'conestoga too tall');
 ok(q.evaluate([piece('40 | 10 | 6 | 40,000')]).conestoga === 'no', 'conestoga too wide');
+// too long for the step deck and RGN: height is judged on the 60 in deck it would ride; never called legal
+['52 | 8 | 9 2 | 30,000', '53 | 8 | 8 9 | 30,000', '51 | 8 | 10 | 30,000', '62 | 8 | 11 | 30,000'].forEach(s => {
+  const r = q.evaluate([piece(s)]);
+  ok(r.over.height && !q.isLegal(r) && /height/.test(q.overLine(r)), s + ': over height ' + q.overLine(r));
+});
+[['90 | 8 | 4 | 60,000'], ['60 | 8 | 4 | 60,000']].forEach(([s]) => { const r = q.evaluate([piece(s)]); ok(r.trailer === null && r.over.weight, s + ': no RGN named past 50 ft, ' + r.name); });
+ONE.forEach(([s]) => { const r = q.evaluate([piece(s)]); if (!r.trailer || r.fit === 'no') ok(!q.isLegal(r), s + ': not called legal'); });
 // nothing the engine says reads as money
 ok(!/\$|\bprice[ds]? (is|at|of)\b|\brate\b|\bcost/i.test(JSON.stringify(ONE.map(c => q.evaluate([piece(c[0])])))), 'no money words');
 
@@ -134,5 +161,5 @@ if (lib && fs.existsSync(path.join(lib, 'tools', 'expert.py'))) {
   console.log('expert.py runs: ' + runs);
 } else console.log('Freight library not set (EFG_LIBRARY): expert.py cross-check skipped.');
 
-console.log(ONE.length + ' one-piece and 10 multi-piece load cases, ' + n + ' checks, ' + fail + ' failed');
+console.log(ONE.length + ' one-piece and ' + MANY + ' multi-piece load cases, ' + n + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
