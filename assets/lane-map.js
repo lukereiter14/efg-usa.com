@@ -17,7 +17,7 @@
     steel: { name: 'Steel and metals', say: 'steel and metals', codes: ['32', '33'], page: 'steel-metals-freight.html', link: 'How steel and metals ride' },
     lumber: { name: 'Lumber and wood', say: 'lumber and wood', codes: ['26'], page: 'lumber-freight.html', link: 'How lumber rides' },
     machinery: { name: 'Machinery', say: 'machinery', codes: ['34'], page: 'machinery-freight.html', link: 'How machinery rides' },
-    concrete: { name: 'Concrete and stone', say: 'concrete and stone products', codes: ['10', '31'], page: 'precast-freight.html', link: 'How precast concrete rides' },
+    concrete: { name: 'Concrete and stone', say: 'concrete and stone products', codes: ['10', '31'], page: 'precast-freight.html', link: 'How precast concrete rides', note: 'The source counts concrete together with brick, glass and similar goods, so this shows that whole group.' },
     pipe: { name: 'Pipe', say: 'pipe and other finished metal goods', codes: ['33'], page: 'pipe-tube-freight.html', link: 'How pipe and tube ride', note: 'The source counts metal pipe together with other finished metal goods, so this shows that whole group.' }
   };
   var ORDER = ['all', 'steel', 'lumber', 'machinery', 'concrete', 'pipe'];
@@ -38,7 +38,8 @@
       FREIGHT[freight].codes.forEach(function (c) { data.codes[c].forEach(function (v, i) { g[i] += v; }); });
       return (memo[freight] = g);
     }
-    function sort(rows) { return rows.filter(function (r) { return r.k > 0; }).sort(function (a, b) { return b.k - a.k || (a.from + a.to < b.from + b.to ? -1 : 1); }); }
+    // a lane counts once it rounds to 1,000 tons
+    function sort(rows) { return rows.filter(function (r) { return r.k >= .5; }).sort(function (a, b) { return b.k - a.k || (a.from + a.to < b.from + b.to ? -1 : 1); }); }
     return {
       states: S,
       // the busiest lanes between two different states
@@ -53,16 +54,16 @@
       },
       // everything about one state: what leaves for other states, what arrives from them, what never leaves
       state: function (freight, code, far) {
-        var g = grid(freight), s = S.indexOf(code), out = [], into = [], sum = function (a, r) { return a + r.k; };
+        var g = grid(freight), s = S.indexOf(code), out = [], into = [], sum = function (by) { return FREIGHT[freight].codes.reduce(function (t, c) { return t + by[c][s]; }, 0); };
         for (var i = 0; i < n; i++) if (i !== s) { out.push({ from: code, to: S[i], k: g[s * n + i] }); into.push({ from: S[i], to: code, k: g[i * n + s] }); }
         var ok = function (l) { return !far || far(l.from, l.to); };
-        return { out: sort(out.filter(ok)), into: sort(into.filter(ok)), leaves: out.reduce(sum, 0), arrives: into.reduce(sum, 0), stays: g[s * n + s] };
+        return { out: sort(out.filter(ok)), into: sort(into.filter(ok)), leaves: sum(data.leaves), arrives: sum(data.arrives), stays: g[s * n + s] };
       }
     };
   }
   function tons(k) {
-    if (!k) return 'under 1,000 tons';
-    return k >= 1000 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons';
+    if (k < .5) return 'under 1,000 tons';
+    return k >= 999.5 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons';
   }
   // each edition is built on one survey year; its other past years are the source's estimates
   function survey(data) { return data.year === ({ 5: 2017, 6: 2022 })[parseInt(data.version, 10)]; }
@@ -71,7 +72,9 @@
 
   var NS = 'http://www.w3.org/2000/svg', serial = 0, files = {};
   var here = (document.currentScript && document.currentScript.src) || location.href;
-  function get(name) { return files[name] || (files[name] = fetch(new URL(name, here)).then(function (r) { if (!r.ok) throw new Error(name + ' ' + r.status); return r.json(); })); }
+  // the data carries the script's ?v=, so a new script never meets an old file from the browser's store
+  function address(name) { var u = new URL(name, here); if (here !== location.href) u.search = new URL(here).search; return u; }
+  function get(name) { return files[name] || (files[name] = fetch(address(name)).then(function (r) { if (!r.ok) throw new Error(name + ' ' + r.status); return r.json(); })); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function sv(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
 
@@ -116,16 +119,17 @@
       i.addEventListener('change', function () { now.far = k[0] === 'longer'; show(); });
       l.appendChild(i); l.appendChild(el('span', '', k[1])); fr.appendChild(l);
     });
-    src.textContent = 'Tons moved by truck, ' + data.year + (api.survey(data) ? ' survey. ' : ' estimate. ') + data.source + ', version ' + data.version + '. Not a count of our loads.';
+    src.textContent = 'Tons moved by truck, ' + data.year + (api.survey(data) ? ' survey. ' : ' estimate. ') + data.source + ', version ' + data.version + '. The trailer is not recorded. Not a count of our loads.';
     var top = el('div', 'lm-top'); top.appendChild(pick); top.appendChild(where); box.appendChild(top); if (!o.small) box.appendChild(far); box.appendChild(map); box.appendChild(side); box.appendChild(links); box.appendChild(src);
 
-    // a tap goes to the state under it, or to a small state whose middle is right beside it
+    // a tap goes to the state under it. A small state takes it only when its dot is within a finger's slip and nearer than the dot of the state under the finger. On water the nearest dot in reach takes it: Hawaii's sits between its islands
     function at(e) {
-      var b = svg.getBoundingClientRect(), z = b.width / 978, best = '', d = e.pointerType === 'mouse' ? 0 : 16;
-      ['RI', 'DE', 'DC', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT'].forEach(function (c) { var h = Math.hypot(b.left + (US[c][1] + 6) * z - e.clientX, b.top + US[c][2] * z - e.clientY); if (h < d) { d = h; best = c; } });
-      return best || (e.target.getAttribute && e.target.getAttribute('data-s')) || '';
+      var b = svg.getBoundingClientRect(), z = b.width / 978, under = (e.target.getAttribute && e.target.getAttribute('data-s')) || '', best = under;
+      var away = function (c) { return Math.hypot(b.left + (US[c][1] + 6) * z - e.clientX, b.top + US[c][2] * z - e.clientY); }, d = !under ? 9 : e.pointerType === 'mouse' ? 0 : Math.min(9, away(under));
+      (under ? ['RI', 'DE', 'DC', 'CT', 'NJ', 'MD', 'MA', 'NH', 'VT'] : Object.keys(US)).forEach(function (c) { var h = away(c); if (h < d) { d = h; best = c; } });
+      return best;
     }
-    land.addEventListener('click', function (e) { var c = at(e); now.state = c === now.state ? '' : c; show(); });
+    svg.addEventListener('click', function (e) { var c = at(e); if (!c) return; now.state = c === now.state ? '' : c; show(); });
     land.addEventListener('pointerover', function (e) { var c = e.target.getAttribute('data-s'); if (c) svg.setAttribute('data-over', c); });
 
     var lines = [], rank = [];
@@ -215,7 +219,7 @@
       var t, far = now.far, miles = far ? ' of ' + LONG + ' miles or more' : '';
       if (now.state) t = 'Lines: up to ' + DRAWN_STATE + ' of the busiest lanes' + miles + ' out of ' + name(now.state) + ' and up to ' + DRAWN_STATE + ' in, ' + n + ' in all. The brightest are in the list. Thicker means more tons.';
       else t = 'Lines: the ' + (far ? DRAWN_LONG : DRAWN) + ' busiest lanes between states' + miles + ', plus each state\u2019s own busiest lane out' + (far ? ' at that distance' : '') + ', ' + n + ' in all. The brightest ' + listed + ' are in the list. Thicker means more tons. A lighter state sends more tons to other states.';
-      return t + (far ? ' Miles are straight between the dots.' : '') + ' Lanes under 1,000 tons are not drawn.';
+      return t + (far ? ' Miles are straight between the dots.' : '') + ' Lanes that round to less than 1,000 tons are not drawn.';
     }
     // one draw-in, the first time the map is on the screen. After that every choice shows at once.
     function run() { svg.classList.add('run'); setTimeout(function () { svg.classList.remove('run'); }, 4900); }

@@ -6,7 +6,7 @@ const T = require('./make-lane-map.js'), L = require('../assets/lane-map.js'), r
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
 let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 const real = fs.existsSync(T.DATA) ? JSON.parse(fs.readFileSync(T.DATA)) : null;
-const D = real || { source: 'TEST NUMBERS, NOT FREIGHT', version: 'TEST', year: 2017, made: '2026-01-01', states: T.STATES, totals: {}, codes: Object.fromEntries(T.CODES.map((c, k) => [c, T.STATES.flatMap((a, i) => T.STATES.map((b, j) => (i * 7919 + j * 104729 + k * 31) % 2003 < 40 ? (i * 37 + j * 91 + k * 53) % 997 : (i + j + k) % 9))])) };
+const D = real || T.pack({ sum: Object.fromEntries(T.CODES.map((c, k) => [c, T.STATES.flatMap((a, i) => T.STATES.map((b, j) => (i * 7919 + j * 104729 + k * 31) % 2003 < 40 ? (i * 37 + j * 91 + k * 53) % 997 : (i + j + k) % 9))])) }, { source: 'TEST NUMBERS, NOT FREIGHT', version: 'TEST', year: 2017, made: '2026-01-01' });
 const M = L.model(D), FAR = L.longer(JSON.parse(fs.readFileSync(path.join(root, 'assets/us-states.json'))));
 (async () => {
   let give = true;
@@ -56,6 +56,16 @@ const M = L.model(D), FAR = L.longer(JSON.parse(fs.readFileSync(path.join(root, 
   p = await open('open-deck-lanes.html', 390, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); await up(p);
   for (const c of ['RI', 'DE', 'TX']) { await p.locator('.lm-map').scrollIntoViewIfNeeded(); await p.touchscreen.tap(...await spot(p, c)); ok(await p.inputValue('.lm select') === c, 'tap ' + c + ' gave ' + await p.inputValue('.lm select')); }
   ok(await p.evaluate(() => document.getAnimations().filter(a => a.effect.target.closest('.lm-arcs')).length) === 0 && await p.$$eval('.lm-arc .l', a => a.every(e => getComputedStyle(e).strokeDasharray === 'none')), 'reduced motion: still and complete'); await p.context().close();
+  // on a phone a tap on any state's dot opens that state, and a tap well inside a big state does not go to its small neighbor
+  for (const w of [360, 390]) {
+    p = await open('open-deck-lanes.html', w, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' }); await up(p); await p.locator('.lm-map').scrollIntoViewIfNeeded();
+    const US = JSON.parse(fs.readFileSync(path.join(root, 'assets/us-states.json'))), wrong = [], hit = {};
+    const tap = async (x, y) => { await p.selectOption('.lm select', ''); const b = await p.locator('.lm-map svg').boundingBox(), z = b.width / 978; await p.touchscreen.tap(b.x + (x + 6) * z, b.y + y * z); return p.inputValue('.lm select'); };
+    for (const c of T.STATES) { const g = await tap(US[c][1], US[c][2]); if (g !== c) wrong.push(c + ' gave ' + (g || 'nothing')); }
+    ok(!wrong.length, w + ' dots: ' + wrong.join(', '));
+    for (const c of ['PA', 'NY', 'VA']) { const pts = await p.$eval('.lm-land path[data-s=' + c + ']', e => { const b = e.getBBox(), s = e.ownerSVGElement, a = []; for (let x = b.x + 4; x < b.x + b.width; x += 12) for (let y = b.y + 4; y < b.y + b.height; y += 12) { const q = s.createSVGPoint(); q.x = x; q.y = y; if (e.isPointInFill(q)) a.push([x, y]); } return a; }); let y = 0; const miss = {}; for (const q of pts) { const g = await tap(...q); if (g === c) y++; else miss[g] = (miss[g] || 0) + 1; } hit[c] = y + '/' + pts.length + ' ' + JSON.stringify(miss); ok(y / pts.length >= .7, w + ' inside ' + c + ': ' + hit[c] + ' ' + JSON.stringify(miss)); }
+    console.log(w + ' wide, taps inside the state that open it: ' + JSON.stringify(hit)); await p.context().close();
+  }
   // motion ends by itself
   p = await open('open-deck-lanes.html', 1366); await up(p); await p.waitForTimeout(6500); ok(!await p.$('.run'), 'the map comes to rest'); await p.context().close();
   // small one carries the choice to the full page

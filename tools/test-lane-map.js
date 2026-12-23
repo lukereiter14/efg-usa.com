@@ -32,6 +32,9 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
   ok(M.top('steel', 9).map(l => l.from + l.to + l.k).join() === 'MIIN4,INMI3', 'steel is two codes, in-state is not a lane');
   ok(M.top('pipe', 9).map(l => l.from + l.to + l.k).join() === 'INMI2', 'pipe'); ok(M.top('all', 1)[0].k === 48, 'all');
   const s = M.state('all', 'MI'); ok(s.leaves === 4 && s.arrives === 3 && s.stays === 8, 'one state');
+  // 0.4 + 0.4 thousand tons in two codes is 1,000 tons, never nothing: rounded once, when shown
+  const h = L.model(T.pack(await T.read([HEAD, row(2, 48, 1, 32, .4), row(2, 48, 1, 33, .4), row(2, 53, 1, 33, .3)], 2017), {})); ok(h.state('steel', 'AK').leaves.toFixed(3) === '1.100' && h.top('steel', 9).length === 1 && h.top('pipe', 9).length === 0, 'rounded once');
+  ok(L.tons(.49) === 'under 1,000 tons' && L.tons(.5) === '1,000 tons' && L.tons(999.6) === '1.0 million tons', 'words at the edges');
   ok(L.tons(0) === 'under 1,000 tons' && L.tons(7) === '7,000 tons' && L.tons(999) === '999,000 tons' && L.tons(1000) === '1.0 million tons' && L.tons(12345) === '12.3 million tons', 'words for tons');
   ok(L.survey({ year: 2017, version: '5.7' }) && !L.survey({ year: 2022, version: '5.7' }) && L.survey({ year: 2022, version: '6.0' }), 'survey or estimate');
   const p = fs.readFileSync(T.PAGE, 'utf8'), full = T.page(p, d);
@@ -47,8 +50,10 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
 
   if (had) { // the real figures
     const D = JSON.parse(had); ok(T.official(D.from) && /^[0-9a-f]{64}$/.test(D.sha256) && /^[56]\./.test(D.version) && D.year >= 2017, 'where it came from'); ok(D.states.join() === T.STATES.join(), 'states');
-    for (const c of T.CODES) { ok(D.codes[c].length === 2601 && D.codes[c].every(v => Number.isInteger(v) && v >= 0), c); ok(Math.abs(D.codes[c].reduce((a, b) => a + b, 0) - D.totals[c]) <= 1301, 'code ' + c + ' adds up to the total in the source file'); }
-    const R = L.model(D); for (const k of L.ORDER) { let o = 0, i = 0; T.STATES.forEach(x => { const v = R.state(k, x); o += v.leaves; i += v.arrives; }); ok(o === i && o > 0, k + ': what leaves equals what arrives'); }
+    for (const c of T.CODES) { ok(D.codes[c].length === 2601 && D.codes[c].every(v => v >= 0 && Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6), c); ok(Math.abs(D.codes[c].reduce((a, b) => a + b, 0) - D.totals[c]) <= 2, 'code ' + c + ' adds up to the total in the source file'); }
+    const R = L.model(D); for (const k of L.ORDER) { let o = 0, i = 0; T.STATES.forEach(x => { const v = R.state(k, x); o += v.leaves; i += v.arrives; }); ok(Math.abs(o - i) < 1 && o > 0, k + ': what leaves equals what arrives'); }
+    // read off the source file by hand: Alaska sends 2,262 tons and gets 13,654. Rounding each lane first gave 1,000 and 12,000
+    if (D.version === '5.7.1' && D.year === 2024) { const a = R.state('all', 'AK'); ok(L.tons(a.leaves) === '2,000 tons' && L.tons(a.arrives) === '14,000 tons', 'Alaska ' + a.leaves + ' ' + a.arrives); ok(L.tons(R.state('all', 'WY').leaves) === '901,000 tons' && L.tons(R.state('all', 'RI').leaves) === '2.9 million tons', 'Wyoming and Rhode Island'); }
     // longer lanes: pairs well clear of the 500 mile line on both sides, and OH+IN, whose letters hide an HI
     const U = US, far = L.longer(U); for (const [a, b, y] of [['OH', 'IN', 0], ['OH', 'IL', 0], ['PA', 'NJ', 0], ['TX', 'LA', 0], ['TX', 'CA', 1], ['WA', 'CA', 1], ['IL', 'TX', 1], ['AK', 'WA', 1], ['HI', 'CA', 1], ['MI', 'MI', 0]]) ok(far(a, b) === !!y && far(b, a) === !!y, a + ' ' + b);
     for (const k of L.ORDER) for (const f of [null, far]) {

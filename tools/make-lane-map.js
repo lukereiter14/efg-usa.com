@@ -58,9 +58,10 @@ function whole(got) {
   return bad;
 }
 function pack(got, about) {
-  const codes = {}, totals = {};
-  CODES.forEach(c => { codes[c] = Array.from(got.sum[c], Math.round); totals[c] = Math.round(got.sum[c].reduce((a, b) => a + b, 0)); });
-  return Object.assign({ unit: 'thousand tons, truck' }, about, { states: STATES, totals, codes });
+  // Kept to a tenth of a ton, so figures are rounded once, when shown. What leaves and arrives is added up here from the unrounded tons.
+  const codes = {}, totals = {}, leaves = {}, arrives = {}, n = STATES.length, ton = v => Math.round(v * 1e4) / 1e4;
+  CODES.forEach(c => { const g = got.sum[c], out = new Array(n).fill(0), into = new Array(n).fill(0); g.forEach((v, i) => { const a = Math.floor(i / n), b = i % n; if (a !== b) { out[a] += v; into[b] += v; } }); leaves[c] = out.map(ton); arrives[c] = into.map(ton); codes[c] = Array.from(g, ton); totals[c] = Math.round(got.sum[c].reduce((a, b) => a + b, 0)); });
+  return Object.assign({ unit: 'thousand tons, truck' }, about, { states: STATES, totals, leaves, arrives, codes });
 }
 const official = u => { try { const h = new URL(u).hostname; return h === 'faf.ornl.gov' || h === 'bts.gov' || h.endsWith('.bts.gov'); } catch (e) { return false; } };
 function save(d) { return JSON.stringify(Object.assign({}, d, { codes: 0 })).replace('"codes":0', '"codes":{\n' + CODES.map(c => '"' + c + '":[' + d.codes[c].join(',') + ']').join(',\n') + '\n}') + '\n'; }
