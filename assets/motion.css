@@ -14,9 +14,9 @@
 .trip.run .pin{position:sticky;top:var(--hd);height:calc((100vh / var(--z,1)) - var(--hd));height:calc((100svh / var(--z,1)) - var(--hd));min-height:480px;display:flex;flex-direction:column;overflow:hidden;padding-top:clamp(20px,5vh,64px)}
 .trip.run .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,6vw,96px)}
 .trip.run .st{display:grid;margin:0;gap:0;grid-template-columns:minmax(0,1fr)}
-.trip.run .st li{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.trip.run .st li{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .1s linear,transform .45s cubic-bezier(.2,.7,.2,1)}
 .trip.run .st li.past{transform:translateY(-16px)}
-.trip.run .st li.on{opacity:1;transform:none;transition-delay:.08s}
+.trip.run .st li.on{opacity:1;transform:none;transition:opacity .3s .12s,transform .45s .12s cubic-bezier(.2,.7,.2,1)}
 .trip.run .st h3{font-size:clamp(1.5rem,1.1rem + 1.5vw,2.25rem)}
 .trip.run .stage{flex:1;min-height:0;display:flex;align-items:flex-end}
 .trip.run .art{margin:0;height:100%;max-height:430px;margin-inline:auto}
