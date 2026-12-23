@@ -1,0 +1,49 @@
+/* steel-weight-calculator.html and the shipper checklists */
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:32px}
+.sc[hidden]{display:none}
+@media (max-width:900px){.sc{grid-template-columns:minmax(0,1fr)}}
+.sc .msgf{display:block;min-width:0}
+.sc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}
+.sc .fld label{min-height:18px}
+.sc-out{margin:20px 0;padding:18px 20px;background:#fff;border-left:4px solid var(--sig);min-height:96px}
+.sc-out p{margin:0}
+.sc-lb{font-size:1.125rem}.sc-lb b{font:900 clamp(1.75rem,1.4rem + 1.5vw,2.5rem)/1.2 var(--disp);color:var(--graphite)}
+.sc-read,.sc-wait{font-size:.9375rem;color:var(--steel);overflow-wrap:anywhere}
+.sc .btn[disabled]{cursor:default}
+.sc-msg{margin:12px 0 0;font-size:.9375rem;overflow-wrap:anywhere}
+.sl{min-width:0}
+.sl h3{margin:0 0 12px}
+.sl ol{margin:0;padding:0;list-style:none}
+.sl ol li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.sl ol li span{min-width:0;overflow-wrap:anywhere}
+.sl ol li button{flex:none}
+.sl .qt-facts{margin-top:20px}
+.sl-notes{margin:16px 0;padding-left:20px}.sl-notes li{margin:8px 0}
+.sl-notes a,.src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.sl .fine{margin-top:16px}
+
+/* checklists: on screen two cards, on paper one sheet each */
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px;margin-top:32px}
+.chk article{background:#fff;padding:24px;border-top:3px solid var(--graphite)}
+.chk h2{margin:0 0 4px;font-size:1.5rem}
+.chk h3{margin:18px 0 6px;font-size:1rem}
+.chk ul{margin:0;padding:0;list-style:none}
+.chk li{position:relative;padding:5px 0 5px 28px}
+.chk li::before{content:"";position:absolute;left:0;top:9px;width:13px;height:13px;border:2px solid var(--graphite)}
+.chk a{color:inherit}
+.chk .btn{margin-top:20px}
+.chk-foot{display:none}
+@media print{
+  @page{size:letter;margin:12mm}
+  .pg-checklist .hd,.pg-checklist .phd,.pg-checklist .bc,.pg-checklist footer,.pg-checklist .pbar,.pg-checklist .chk-intro,.pg-checklist .chk .btn,.pg-checklist .skip{display:none!important}
+  .pg-checklist,.pg-checklist .band{background:#fff!important;padding:0!important;margin:0!important}
+  .pg-checklist .pad{padding:0!important;max-width:none!important}
+  .pg-checklist .chk{display:block;margin:0}
+  .pg-checklist .chk article{border:0;padding:0;break-inside:avoid;color:#000;font-size:11pt;line-height:1.35}
+  .pg-checklist .chk article+article{break-before:page}
+  .pg-checklist .chk li{padding-block:3px}
+  .pg-checklist .chk li::before{top:6px}
+  .pg-checklist .chk-foot{display:block;margin-top:14px;font-size:10pt}
+  .pg-checklist.print-steel #precast,.pg-checklist.print-precast #steel{display:none}
+  .pg-checklist.print-precast #precast{break-before:auto}
+}

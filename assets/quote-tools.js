@@ -226,7 +226,7 @@
 
   /* ---------- quote page only: what kind of load the words describe, and what is wrong with a box ---------- */
   var MOVES = 'skid ?steers?|skid ?loaders?|excavators?|tractors?|dozers?|bulldozers?|backhoes?|loaders?|telehandlers?|forklifts?|scissor ?lifts?|boom ?lifts?|man ?lifts?|combines?|sprayers?|graders?|compactors?|trenchers?|mowers?|dump trucks?|service trucks?';
-  var HEAVYWORD = 'machines?|machinery|press|presses|cnc|lathes?|transformers?|generators?|compressors?|tanks?|vessels?|boilers?|chillers?|rooftop units?|hvac units?|turbines?|precast|equipment';
+  var HEAVYWORD = 'machines?|machinery|press|presses|cnc|lathes?|transformers?|generators?|compressors?|tanks?|vessels?|boilers?|chillers?|rooftop units?|hvac units?|turbines?|precast|equipment|boats?|yachts?|hulls?|planters?|balers?';
   // a part or an attachment off a machine does not drive, whatever machine it came off
   var PART = 'parts?|attachments?|tires?|tyres?|tracks?|buckets?|blades?|forks?|body|bodies|booms?|cabs?|engines?|counterweights?|headers?|decks?|implements?|batter(?:y|ies)|arms?|masts?|seats?|sticks?|axles?|wheels?|chassis|frames?';
   function loadKind(text) {
@@ -241,7 +241,7 @@
     if (has(MOVES)) return 'drive';
     if (has('coils?')) return 'coil';
     if (has(HEAVYWORD + '|modular|vaults?|girders?|truss|trusses|containers?|sheds?|hvac')) return 'lift';
-    if (has('lumber|timbers?|steel|rebar|pipes?|tubes?|tubing|beams?|joists?|poles?|rails?|guardrail|decking|siding')) return 'long';
+    if (has('lumber|timbers?|steel|plates?|rebar|pipes?|tubes?|tubing|beams?|joists?|poles?|rails?|guardrail|decking|siding')) return 'long';
     if (has('mulch|pavers|blocks?|bricks?|skids|shingles|roofing|drywall|insulation|sod|tiles?|feed|seed|fertilizer')) return 'pallet';
     return '';
   }
@@ -280,7 +280,35 @@
     return out(Name + ': ' + quoted + ' cannot be read.', how);
   }
 
-  var api = { loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
+  /* ---------- a steel list from the weight calculator ----------
+     One group per line, numbers only: shape, count, length, width, height (inches, 0 = not known), lb each, then the three sizes typed. */
+  var STEEL = { 1: 'beam', 2: 'plate', 3: 'coil', 4: 'pipe or round tube', 5: 'square or rectangular tube', 6: 'round bar', 7: 'square bar', 8: 'flat bar' };
+  function steelLine(a) {
+    var code = a[0], n = a[1], l = a[2], wt = a[5], x = a[6], y = a[7], z = a[8], size;
+    function i(v) { return Math.round(v * 1000) / 1000 + ' in'; }
+    if (code === 3) size = i(x) + ' outside, ' + i(y) + ' inside, ' + i(z) + ' wide';
+    else if (code === 1) size = (x ? x + ' in deep, ' : '') + y + ' lb a foot, ' + say(l) + ' long';
+    else size = (code === 4 ? i(x) + ' outside, ' + i(y) + ' wall' : code === 5 ? i(x) + ' x ' + i(y) + ', ' + i(z) + ' wall' : code === 2 || code === 8 ? i(x) + ' thick x ' + i(y) + ' wide' : i(x)) + ', ' + say(l) + ' long';
+    return n + ' x ' + STEEL[code] + ', ' + size + ', ' + commas(wt) + ' lb each';
+  }
+  function steelLoad(rows) {
+    var out = { pieces: 0, weight: 0, longest: 0, widest: 0, tallest: 0, heaviest: 0, lines: [], kinds: [] };
+    var allW = true, allH = true;
+    rows.forEach(function (a) {
+      out.pieces += a[1]; out.weight += a[1] * a[5]; out.heaviest = Math.max(out.heaviest, a[5]);
+      out.longest = Math.max(out.longest, a[2], a[0] === 3 ? a[3] : 0);
+      out.widest = Math.max(out.widest, a[3]); out.tallest = Math.max(out.tallest, a[4]);
+      if (!a[3]) allW = false;
+      if (!a[4]) allH = false;
+      out.lines.push(steelLine(a));
+      var k = a[0] === 1 ? 'beams' : a[0] === 2 ? 'plate' : a[0] === 3 ? 'coil' : a[0] < 6 ? 'pipe and tube' : 'bar';
+      if (out.kinds.indexOf(k) < 0) out.kinds.push(k);
+    });
+    out.allWidths = allW; out.allHeights = allH;
+    return out;
+  }
+
+  var api = { steelLine: steelLine, steelLoad: steelLoad, loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.EFGQuote = api;
 
@@ -309,17 +337,20 @@
   // length,width,height (inches),weight (lb); one group per piece. Without storage they ride after the #, which is not sent either.
   var LKEY = 'efg-load';
   function packed(ps) { return ps.map(function (p) { return [p.l, p.w, p.h, p.wt].join(','); }).join(';'); }
-  function quoteLink(ps) {
-    var a = el('a', { 'class': 'btn qt-go', href: 'send-a-load.html#message', text: 'Use these numbers in a quote' });
+  function handLink(data, text, before) {
+    var a = el('a', { 'class': 'btn qt-go', href: 'send-a-load.html#message', text: text });
     function keep() {
-      try { root.sessionStorage.setItem(LKEY, packed(ps)); } catch (e) { a.setAttribute('href', 'send-a-load.html#load=' + packed(ps)); }
+      if (before) before();
+      try { root.sessionStorage.setItem(LKEY, data()); } catch (e) { a.setAttribute('href', 'send-a-load.html#load=' + data()); }
     }
     // a new tab has its own session storage, so opening one carries the numbers after the # instead
-    function newTab() { a.setAttribute('href', 'send-a-load.html#load=' + packed(ps)); setTimeout(function () { a.setAttribute('href', 'send-a-load.html#message'); }, 1500); }
+    function newTab() { if (before) before(); a.setAttribute('href', 'send-a-load.html#load=' + data()); setTimeout(function () { a.setAttribute('href', 'send-a-load.html#message'); }, 1500); }
     a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) newTab(); else keep(); });
     a.addEventListener('mousedown', function (e) { if (e.button === 1) newTab(); });
     return a;
   }
+  function quoteLink(ps) { return handLink(function () { return packed(ps); }, 'Use these numbers in a quote'); }
+  api.handLink = handLink; api.IKEY = 'efg-industry';
 
   /* Home: the side view with the three general legal limits, the piece drawn on the deck as it is typed. 10 units to the foot. */
   var DECKS = {   // deck outline [from, to, height off the road in inches], and where the piece sits
@@ -484,7 +515,7 @@
      Keyed by the industry page's file name. Each entry: [name, [question, answers]...]. No answers means a short text box. */
   var Y = ['Yes', 'No', 'Not sure'];
   var INDUSTRY = {
-    'steel-metals': ['Steel and metals', ['Coil, plate or beam?', ['Coil', 'Plate or sheet', 'Beam', 'Pipe or bar', 'Other']], ['Coils: how do they ride?', ['Eye to the sky', 'Eye to the side', 'Not coils', 'Not sure']], ['Coil size or longest piece']],
+    'steel-metals': ['Steel and metals', ['Coil, plate or beam?', ['Coil', 'Plate or sheet', 'Beam', 'Pipe or bar', 'Other']], ['Coils: how do they ride?', ['Eye to the sky', 'Eye to the side', 'Not sure'], ['', 'Coil', 'Other']], ['Coil size or longest piece']],
     'machinery': ['Machinery', ['Does it drive on?', ['Yes, it drives on', 'No, it is lifted on', 'Not sure']], ['How is it packed?', ['On a skid', 'Crated', 'Bare']], ['Make and model']],
     'precast': ['Precast concrete', ['Panels standing or flat?', ['Standing', 'Flat', 'Not panels', 'Not sure']], ['Who has the crane?', ['Plant and site both', 'Plant only', 'Need to check']], ['Pieces per load, if you know']],
     'agricultural-equipment': ['Agricultural equipment', ['Does it drive on under its own power?', Y], ['What comes off?'], ['Make and model']],
@@ -512,7 +543,16 @@
     'wind-energy': ['Wind energy', ['One piece or a set in order?', ['One piece', 'A set, in order']], ['Part name']]
   };
   function known_(slug) { return Object.prototype.hasOwnProperty.call(INDUSTRY, slug); }
-  function slugOf(url) { var m = /\/([a-z0-9-]+)-freight(\.html)?$/.exec(url || ''); return m && known_(m[1]) ? m[1] : ''; }
+  function slugOf(url) {
+    if (/\/steel-weight-calculator(\.html)?$/.test(url || '')) return 'steel-metals';
+    var m = /\/([a-z0-9-]+)-freight(\.html)?$/.exec(url || ''); return m && known_(m[1]) ? m[1] : '';
+  }
+  // what kind of load an industry page means, until the words typed say otherwise
+  var PAGEKIND = { 'boats-marine': 'lift', 'agricultural-equipment': 'drive', 'transformers-electrical': 'lift', 'steel-metals': 'long' };
+  function pageKind(slug, first) {
+    if (slug === 'steel-metals' && first === 'Coil') return 'coil';
+    return PAGEKIND[slug] || '';
+  }
   // industry questions that already say what loads or unloads it: the follow-up does not ask that end again.
   // [question number, the ends it covers, the answers that count (none listed: any answer)]
   var COVERS = {
@@ -539,7 +579,7 @@
   var METHOD = { 'Forklift': ['Forklift'], 'Crane': ['Overhead crane'], 'Forklift and crane': ['Forklift', 'Overhead crane'], 'Dock': ['Dock'], 'It drives on': ['Drives on'], 'It drives off': ['Drives on'], 'Not sure': ['Not sure'] };
 
   /* ---------- 6. the quote page ---------- */
-  var KEY = 'efg-quote-draft', IKEY = 'efg-industry', MAXAGE = 30 * 864e5;
+  var KEY = 'efg-quote-draft', IKEY = api.IKEY, MAXAGE = 30 * 864e5;
   function quotePage(card) {
     var f = $('form', card), done = $('.done', card), fx = $('details.fx', f), desc = f.elements.description;
     var SIZES = { length_ft: 'length', width_ft: 'width', height_ft: 'height', weight_lb: 'weight' };
@@ -568,8 +608,11 @@
         else c = el('input', { id: id, type: 'text', autocomplete: 'off', maxlength: '160' });
         c.setAttribute('data-ik', slug + ':' + i);
         c.value = state.ans[slug + ':' + i] || '';
-        indBox.appendChild(el('div', { 'class': 'fld' }, [el('label', { 'for': id, text: item[0] }), c]));
+        var wrap = el('div', { 'class': 'fld' }, [el('label', { 'for': id, text: item[0] }), c]);
+        if (item[2]) wrap.setAttribute('data-only', item[2].join('|'));
+        indBox.appendChild(wrap);
       });
+      only();
       indBox.appendChild(hide);
       hide.addEventListener('click', function () {
         slug = ''; try { root.sessionStorage.removeItem(IKEY); } catch (e) {}
@@ -577,6 +620,17 @@
       });
       $('.fxb', fx).insertBefore(indBox, $('.fxb', fx).firstChild);   // optional, so under Add details with the rest
     }
+
+    // a question that belongs to one answer of the first one (coils) is put away for the others
+    function only() {
+      if (!indBox) return;
+      var first = state.ans[slug + ':0'] || '';
+      $$('[data-only]', indBox).forEach(function (w) {
+        w.hidden = w.getAttribute('data-only').split('|').indexOf(first) < 0;
+        if (w.hidden) { var c = w.lastChild; c.value = ''; delete state.ans[c.getAttribute('data-ik')]; }
+      });
+    }
+    function kindNow() { return loadKind(v('commodity')) || pageKind(slug, state.ans[slug + ':0']); }
 
     /* loading at each end, and the pieces table: inside "Add details", with no names, so the form sends no new field */
     function select(id, label, opts) {
@@ -763,6 +817,10 @@
       var a = (state.ans[slug + ':' + c[0]] || '').trim();
       return !!a && (!c[2] || c[2].indexOf(a) > -1);
     }
+    function saidNo() {
+      var c = slug && COVERS[slug];
+      return !!c && /drive/i.test(INDUSTRY[slug][c[0] + 1][0]) && /^No/.test(state.ans[slug + ':' + c[0]] || '');
+    }
     function question() {
       var d = doubts()[0];
       if (d) return { id: d.id, q: d.q, opts: d.slip.opts.map(function (o) { return [o[0], function () { d.put(o[1]); }]; }).concat([[d.slip.keep, null]]) };
@@ -771,8 +829,8 @@
           if (take) take(o); else if (id === 'pu' || id === 'de') { $('#qt-' + id).value = o; method(); } else state.ans[id] = o;
         }]; }) };
       }
-      if (widest() > WIDE && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
-      var sized = v('length_ft') || v('width_ft') || v('height_ft'), kind = loadKind(v('commodity'));
+      if (widest() > WIDE && slug !== 'boats-marine' && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
+      var sized = v('length_ft') || v('width_ft') || v('height_ft'), kind = kindNow();
       if (!sized && !v('weight_lb') && !v('commodity')) return null;
       var d1 = v('pickup_date'), d2 = v('delivery_date');
       if (d1 && d2 && d2 < d1 && !state.skip['dates:' + d1 + d2]) return { id: 'dates:' + d1 + d2, q: 'The delivery date is before the ready date. Fix the delivery date?', opts: [['Yes, take me there', function () { fx.open = true; f.elements.delivery_date.focus(); }], ['No, keep it', null]] };
@@ -786,13 +844,13 @@
       // crane, forklift and dock: only for a load that turns on them
       var count = +v('pieces'), one = count === 1 || (k.length === 1 && !(count > 1)), wt = k.length === 1 ? k[0].wt : (parseWeight(v('weight_lb')) || {}).lb;
       var big = oversize || (one && wt >= 10000);
-      if (kind === 'drive' && !state.ans.drive && !state.skip.drive && !$('#qt-pu').value && !$('#qt-de').value && !covered('pu')) {
+      if (kind === 'drive' && !state.ans.drive && !saidNo() && !state.skip.drive && !$('#qt-pu').value && !$('#qt-de').value && !covered('pu')) {
         return choose('drive', 'Does it drive on and off under its own power?', ['Yes', 'No', 'Not sure'], function (o) {
           state.ans.drive = o;
           if (o !== 'No') { $('#qt-pu').value = o === 'Yes' ? 'It drives on' : o; $('#qt-de').value = o === 'Yes' ? 'It drives off' : o; method(); }
         });
       }
-      if (kind ? kind !== 'drive' || state.ans.drive === 'No' : big) {
+      if (kind ? kind !== 'drive' || state.ans.drive === 'No' || saidNo() : big) {
         var opts = function (list) {
           if (kind === 'pallet' && !big) return list.filter(function (o) { return !/drives|rane/.test(o); });
           return kind ? list.filter(function (o) { return !/drives/.test(o); }) : list;
@@ -823,7 +881,7 @@
     // "it drives on" was said about a machine: once the load is something else, take it and what it filled back
     function undrive() {
       var a = state.ans.drive;
-      if (!a || loadKind(v('commodity')) === 'drive') return;
+      if (!a || kindNow() === 'drive') return;
       if (a !== 'No') {
         if ($('#qt-pu').value === (a === 'Yes' ? 'It drives on' : a)) $('#qt-pu').value = '';
         if ($('#qt-de').value === (a === 'Yes' ? 'It drives off' : a)) $('#qt-de').value = '';
@@ -950,13 +1008,13 @@
     }
     over.addEventListener('click', function () { clearAll(); f.elements.commodity.focus(); });
     f.addEventListener('input', function (e) {
-      var k = e.target.getAttribute('data-ik'); if (k) state.ans[k] = e.target.value;
+      var k = e.target.getAttribute('data-ik'); if (k) { state.ans[k] = e.target.value; only(); }
       clearTimeout(saveT); saveT = setTimeout(save, 400);
     });
     // questions change when a box is left, never while someone is typing in it
     f.addEventListener('change', function (e) {
       if (ask.contains(e.target)) return;
-      var k = e.target.getAttribute('data-ik'); if (k) state.ans[k] = e.target.value;
+      var k = e.target.getAttribute('data-ik'); if (k) { state.ans[k] = e.target.value; only(); }
       if (e.target.id === 'qt-pu' || e.target.id === 'qt-de') method();
       // "12 6" and fractions read here but not in the deck drawing: write them the usual way
       if (SIZES[e.target.name] && e.target.name !== 'weight_lb' && /^\s*\d+(\s+|-)\d{1,2}\s*$|[\/\u00bc-\u00be\u215b-\u215e]/.test(e.target.value)) {
@@ -980,7 +1038,7 @@
       if ($('#qt-pu').value) L.push('Loading help at pickup: ' + $('#qt-pu').value);
       if ($('#qt-de').value) L.push('Unloading help at delivery: ' + $('#qt-de').value);
       if (state.ans.wide && widest() > WIDE) L.push('Over 8 ft 6 in wide, can it be taken apart: ' + state.ans.wide);
-      if (state.ans.drive && loadKind(v('commodity')) === 'drive') L.push('Drives on and off under its own power: ' + state.ans.drive);
+      if (state.ans.drive && kindNow() === 'drive') L.push('Drives on and off under its own power: ' + state.ans.drive);
       if (state.ans.access) L.push('Easy truck access at both ends: ' + state.ans.access);
       var d = slug && INDUSTRY[slug];
       if (d) {
@@ -1035,6 +1093,26 @@
     try { load = root.sessionStorage.getItem(LKEY); root.sessionStorage.removeItem(LKEY); } catch (e) {}
     if (inHash) { load = inHash[1]; root.history.replaceState(null, '', root.location.pathname + root.location.search + '#message'); card.scrollIntoView(); }
     var carried = false;
+    // a list from the steel calculator: it fills the same boxes and adds its lines to the Message box
+    var steel = load ? load.split(';').slice(0, 10).map(function (g) { return g.split(',').map(Number); })
+      .filter(function (a) { return a.length === 9 && STEEL[a[0]] && a[1] > 0 && a[2] >= 0 && a[5] > 0 && a.every(function (x) { return x >= 0 && x < 1e7; }); }) : [];
+    if (steel.length) {
+      var sl = steelLoad(steel), head = 'From the steel weight calculator (estimate):';
+      carried = state.carried = true; state.skip = {};
+      tbody.textContent = ''; addRow(); table.open = false; auto = {};
+      set('pieces', String(sl.pieces)); set('weight_lb', commas(sl.weight));
+      set('length_ft', sl.longest ? feetText(sl.longest) : '');
+      set('width_ft', sl.allWidths ? feetText(sl.widest) : '');
+      // one height for one piece only: how several stack is not something the list knows
+      set('height_ft', sl.pieces === 1 && sl.allHeights ? feetText(sl.tallest) : '');
+      var words = 'Steel ' + list(sl.kinds);
+      if (!v('commodity') || /^Steel (beams|plate|coil|pipe and tube|bar)\b/.test(v('commodity'))) set('commodity', words);
+      var was = desc.value.split(head)[0].trim();
+      set('description', (was ? was + '\n\n' : '') + head + '\n' + sl.lines.join('\n'));
+      doubts().forEach(function (d) { state.skip[d.id] = 1; });
+      slug = 'steel-metals'; fx.open = true; save();
+      load = null;
+    }
     if (load) {
       var ps = load.split(';').slice(0, 10).map(function (g) { return g.split(',').map(Number); })
         .filter(function (a) { return a.length === 4 && a.every(function (x) { return x > 0 && x < 1e7; }); });
