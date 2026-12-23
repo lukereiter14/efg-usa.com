@@ -20,3 +20,4 @@ Old AI illustrations (hero-, plant-, steel-, machinery-, lumber-, road-, heavy-*
 - p-vans: pexels.com/photo/2199293 (white semis at sunset)
 - p-desert: pexels.com/photo/6563903 (semi in desert)
 Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" key shows p-plant (forklift loading a flatbed); the earlier labels above are swapped accordingly.
+- p-grader: pexels.com/photo/5961982 (grader on lowboy; machinery key). plant key now = steel2 (steel coils on flatbed); road key = p-vans.
