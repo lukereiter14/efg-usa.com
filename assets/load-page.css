@@ -50,8 +50,8 @@
 
 /* map */
 .lp-mapbox{margin-top:20px}
-.lp-map{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#DCE3E6}
-.lp-map svg{width:100%;height:auto;max-height:560px;aspect-ratio:1.6}
+.lp-map{position:relative;max-width:880px;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#DCE3E6}
+.lp-map svg{width:100%;height:auto;aspect-ratio:1.6}
 .lp-land{fill:#F7F8F8;stroke:#AEB6BC;stroke-width:1;vector-effect:non-scaling-stroke}
 .lp-lines{fill:none;stroke:#BCC5CA;stroke-width:1;vector-effect:non-scaling-stroke}
 .lp-gone,.lp-togo{fill:none;stroke:var(--graphite);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -70,13 +70,13 @@
 .sp-strip b{font:900 1.25rem/1.2 var(--disp);letter-spacing:.04em}
 .sp-strip p{margin-top:4px;font-size:1rem;line-height:1.45}
 .sp-mark{display:inline-block;margin:0 0 12px;padding:5px 10px 4px;border-radius:3px;background:#F4D58A;color:#3A2A00;font:800 14px/1.2 var(--disp)}
-.pt-back+.sp-mark{margin-left:14px}
-@media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} .pt-back+.sp-mark{margin-left:0} }
+.pt-back+.sp-mark{display:table}
+@media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} }
 @media (prefers-color-scheme:dark){
  #portal .lp-alert{background:#3A2417!important}#portal .lp-alert[data-k=quiet]{background:#33302A!important;border-left-color:#E9ECEE}
  #portal .lp-alert b,#portal .lp-val,#portal .lp-pend,#portal .lp-warn,#portal .lp h4,#portal .lp q,#portal .lp-say{color:#E9ECEE!important}
  #portal .lp-pend{background:#3A2417!important}#portal .lp-warn{background:#22272C!important;border-left-color:#E9ECEE}
- #portal .lp-src{color:#A4ADB5!important}
+ #portal .lp-src{color:#A4ADB5!important}#portal .lp li[data-state=now] .pt-hex,#portal .lp li[data-state=now] .pt-hex::before{background:#E9ECEE}#portal .lp li[data-state=done]::after{background:#E9ECEE}
  #portal .lp-flag{color:#FF8F52!important}#portal .lp-flag[data-k=quiet],#portal .lp-flag[data-k=ask],#portal .lp-next{color:#E9ECEE!important}
  #portal .lp-sure{background:#22272C!important;border-color:#7A838C;color:#E9ECEE!important}#portal .lp-sure[data-k=yes]{background:#E9ECEE!important;color:#1F2328!important}
  #portal .lp-map{background:#C6CFD3!important}#portal .lp-pin b{color:#1F2328!important}

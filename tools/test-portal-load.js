@@ -135,6 +135,7 @@ async function office(route) {
     await p.click('.lp-more summary'); ok(await fits(), name + ' ' + w + ': no sideways scroll on the load');
     ok(await p.evaluate(() => [...document.querySelectorAll('#pt-view input, #pt-view select, #pt-view textarea')].every(x => x.labels && x.labels.length)), name + ' ' + w + ': every field has a label');
     ok(await p.evaluate(() => { const b = document.querySelector('.lp-map').getBoundingClientRect(); return [...document.querySelectorAll('.lp-pin b')].every(x => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= b.left - 1 && r.right <= b.right + 1); }); }), name + ' ' + w + ': the town names fit the map');
+    ok(await p.evaluate(() => { const l = [...document.querySelectorAll('.lp-map polyline')], g = l.pop(), m = g.getScreenCTM(), z = g.points[g.points.numberOfItems - 1], q = z.matrixTransform(m), r = document.querySelectorAll('.lp-pin[data-k=end]')[1].getBoundingClientRect(); return Math.hypot(q.x - r.left, q.y - r.top) < 3; }), name + ' ' + w + ': the pin stands where the line ends');
     if (shots) await p.screenshot({ path: path.join(shots, name + '-load-' + w + '.png'), fullPage: true });
     await p.context().close();
   }

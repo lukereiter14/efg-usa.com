@@ -46,7 +46,7 @@
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
     if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
-    var now = { booked: 'Your load is booked.', truck: 'Your load is booked and the truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'The truck is at delivery.',
+    var now = { booked: 'Your load is booked.', truck: 'Your load is booked and the truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at pickup.', picked_up: 'Your freight is on the truck.', at_delivery: 'The truck is at delivery.',
       delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed paper is on file.' }[f.milestone] || 'Your load is booked.';
     var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed delivery paper.' }[f.next];
