@@ -152,3 +152,8 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - h-boats-marine (Pexels 13059995): now the stern half of the boat with the blue cover. No registration letters and no trailer. The boat maker's script (Glasply) and part of the outboard maker's name remain, like other maker badges.
 - h-agricultural-equipment (Pexels 17680166): same picture, saved smaller (under 200 KB).
 - h-formwork-scaffold (Pexels 35155685): cut to the frames below the guard boards, because the boards carry a contractor's name.
+
+## Dec 23, Home rework: freight pictures (f-<freight>.jpg, 1000x667). All Pexels License. Cropped only, each looked at before use
+- f-steel: 36003978; f-lumber: 12278570; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above); f-electrical: 36358684
+- f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: 6680155 (tractor, cropped so the cart maker's name is out of frame)
+- how-answer-1200.jpg is no longer used on How we work. home-steel now stands beside the form on Home, and h-approved-vendor beside the form on Vendor setup.
