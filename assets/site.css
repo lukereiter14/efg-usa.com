@@ -2093,3 +2093,7 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 /* the short table row-header links (RGN) get the same 44px hit area as the rest of the site */
 .gt tbody th a{position:relative;display:inline-block}
 .gt tbody th a::before{content:"";position:absolute;inset:-12px -8px}
+
+/* heavy haul: plain four-up text lists in two columns */
+.pts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.pts.two{grid-template-columns:minmax(0,1fr)}}
