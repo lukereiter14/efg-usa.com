@@ -1979,3 +1979,9 @@ li[data-state=now] .pt-det{padding:6px 10px;border-left:3px solid var(--sig);bac
 figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-gradient(#D9DFE2 .6px,transparent .6px),linear-gradient(90deg,#D9DFE2 .6px,transparent .6px);background-size:16px 16px}
 .setups .sd{padding:14px 14px 10px;border:1px solid var(--line);border-radius:3px;box-sizing:border-box}
 .setups .sd svg{background:none}
+/* industry pages: the large drawing is the blueprint style, tie-down circles sit inside the drawing */
+.ipl .bpfig{--cols:minmax(0,1fr);max-width:none}
+.ipl .bpfig .plot svg{overflow:hidden;border:1px solid var(--line);background:#fff;box-sizing:border-box;padding:6px}
+.ipl .ikeys li.ikg{grid-template-columns:auto minmax(0,1fr)}
+.imk.imr{width:auto;min-width:24px;padding:0 8px;border-radius:12px;font-size:12px}
+.ipl .ikeys li.ikp .ikd{width:8px;height:8px;margin:8px 0 0 8px;background:var(--graphite)}
