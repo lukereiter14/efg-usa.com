@@ -30,5 +30,6 @@
     boxes.forEach(function (x) { x.checked = false; }); show(); save();
   });
   root.addEventListener('pageshow', load);   // also when Back brings the page out of memory
+  root.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) load(); });   // ticked or cleared in another tab
   bar.hidden = false; load();
 })(typeof window !== 'undefined' ? window : this);

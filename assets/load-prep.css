@@ -14,6 +14,7 @@
 @media (max-width:640px){ .lp-fig.lp-fig{grid-column:1/-1} }
 
 .gtab.lp-tab td{font-family:var(--disp);font-size:16px;line-height:1.5}
+.lp-nb{white-space:nowrap}
 .gtab.lp-tab tbody th{width:14%;font-size:17px;line-height:1.35}
 .gtab.lp-tab th,.gtab.lp-tab td{padding-right:24px}
 .gtab.lp-tab th:last-child,.gtab.lp-tab td:last-child{padding-right:0}

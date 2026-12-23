@@ -17,7 +17,7 @@ const NUMBERS = [
   [/"8\.6" is not clear\. It could be 8'6" or 8\.6 feet/, '08 Quoting path.md', '"8.6" alone is unclear'],
   [/4, 6 (?:and|or) 8 ft/g, '02 Securement and tarps.md', '4, 6 or 8 ft'],
   [/about 5' off the road/g, 'data/trailers.json', '~5ft/60in typical'],
-  [/about 8' by 8'/g, '01 Trailers and weights.md', '8 ft 0 in to 8 ft 2 in under the frame'],
+  [/about 8' by 8'/g, '01 Trailers and weights.md', '8 ft 0 in to 8 ft 2 in under the frame'],   // the height only; the width is checked below
   [/49 CFR 393\.100/g, '02 Securement and tarps.md', '393.100(b)'],
   [/49 CFR 393\.104(?:\(f\)\(4\))?/g, null, 'https://www.ecfr.gov/current/title-49/section-393.104'],
   [/Dec(?:ember)? 23, 2026/g, null, 'datetime="2026-12-23"'], [/Dec 2, 2026/g, 'data/trailers.json', '2026-12-02'],
@@ -31,6 +31,15 @@ for (const [re, file, says] of NUMBERS) {
 }
 if (!fs.existsSync(LIB)) console.log('note: the freight library is not on this machine, so its lines were not read');
 ok(!/\d/.test(left), 'a number with no source: ' + (left.match(/.{0,40}\d.{0,40}/) || [''])[0]);
+/* the library has no inside width for a conestoga: this site's own conestoga page is where it stands */
+ok(fs.readFileSync(path.join(root, 'conestoga-freight.html'), 'utf8').includes("<dt>Inside width</dt><dd>about 8'</dd>"), 'conestoga-freight.html does not give the inside width');
+ok(/<th scope="row">Trailers<\/th>.*href="conestoga-freight\.html"/.test(src), 'the Trailers source row does not link the conestoga page');
+/* freight named beside the lumber tarp: each one has a lumber tarp line in the library */
+ok(src.includes('Finished lumber, plywood, drywall and roofing. Freight'), 'the lumber tarp row changed: check each kind of freight against the library, then this test');
+if (fs.existsSync(LIB)) {
+  const kinds = fs.readFileSync(path.join(LIB, '03 Commodities.md'), 'utf8').split(/^## /m);
+  for (const w of ['lumber', 'plywood', 'drywall', 'roofing']) ok(kinds.some(s => s.split('\n')[0].toLowerCase().includes(w) && /\*\*Tarp:\*\*.*lumber tarp/.test(s)), 'no lumber tarp line in the library for ' + w);
+}
 /* practice lines the page leans on */
 if (fs.existsSync(LIB)) for (const [f, s] of [['02 Securement and tarps.md', 'no federal rule says freight must be tarped against weather'], ['02 Securement and tarps.md', 'steel, drywall, finished lumber and machinery usually tarp'], ['02 Securement and tarps.md', 'Cold-rolled and galvanized coil almost always'], ['03 Commodities.md', 'some mills use smoke'], ['03 Commodities.md', 'smoke tarp or machinery tarp'], ['01 Trailers and weights.md', 'The gooseneck comes off and machines drive on. A step deck needs ramps. A plain double drop is loaded by crane or forklift'], ['data/trailers.json', 'crane/top with tarp fully retracted']])
   ok(fs.readFileSync(path.join(LIB, f), 'utf8').includes(s), f + ' does not say: ' + s);
@@ -73,7 +82,20 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
     if (shots) { await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}.hd{position:static!important}' }); await p.waitForTimeout(700); await p.screenshot({ path: path.join(shots, 'load-prep-' + w + '.png'), fullPage: true }); }
     await p.context().close();
   }
+  for (const w of [360, 768, 1024, 1366, 1920, 2560, 3440]) {
+    const p = await open(w); await p.evaluate(() => document.fonts.ready); const low = await p.$$eval('main table a', a => a.filter(x => {
+      const t = x.nextSibling; if (!t || t.nodeType !== 3 || !/^[.,]/.test(t.data)) return false;
+      const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 1);
+      return r.getBoundingClientRect().left < [...x.getClientRects()].pop().right - 2;   // it sits right after the link unless it has dropped
+    }).map(x => x.textContent));
+    ok(!low.length, w + ': a full stop or comma alone on the next line after ' + low.join(', ')); await p.context().close();
+  }
   let p = await open(1366);
+  ok(await p.$$eval('.lp-fig', a => {
+    const s = a.find(f => f.querySelector('h3').textContent === 'Coil').querySelector('svg'), all = [...s.querySelectorAll('path')];
+    const cradle = all.find(e => e.getAttribute('fill') === '#F2641B').getBBox(), L = all.map(e => e.getBBox()).find(b => b.y >= 90 && b.x < 150);
+    return Math.abs(L.x - cradle.x) < 1 && Math.abs(L.width - cradle.width) < 1;
+  }), 'the coil length arrow spans the cradle');
   ok(await p.$$eval('main svg', a => a.length === 6 && a.every(s => s.getAttribute('role') === 'img' && (s.getAttribute('aria-label') || '').length > 40)), 'every drawing has words');
   const boxes = await p.$$('.lp-it input'), total = boxes.length;
   ok(total === 14 && await p.$$eval('.lp-it input', a => a.every(b => b.labels.length === 1 && b.labels[0].textContent.trim() && b.closest('fieldset').querySelector('legend').textContent)), 'every tick box has a label and a group');
@@ -84,6 +106,12 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
   ok(await count() === '9 of ' + total + ' ready', '9 ticked by keyboard: ' + await count());
   ok(await miss() === 'Still to get: ' + rest.join(', ') + '.', 'names the rest: ' + await miss());
   await p.reload(); ok(await count() === '9 of ' + total + ' ready', 'remembered after a reload');
+  const q = await p.context().newPage(); await q.goto(base + PAGE);
+  const tenth = (await q.$$('.lp-it input'))[9], says = (g, k) => g.waitForFunction(s => document.querySelector('.lp-n b').textContent === s, k + ' of ' + total + ' ready', { timeout: 3000 }).then(() => true, () => false);
+  await tenth.check(); ok(await says(p, 10), 'a tick in a second tab shows in the first');
+  await p.uncheck('.lp-it input'); ok(await says(q, 9), 'and the other way round');
+  await p.reload(); ok(await says(p, 9), 'two tabs keep each other\'s ticks');
+  await p.check('.lp-it input'); await says(q, 10); await tenth.uncheck(); await says(p, 9); await q.close();
   await p.evaluate(() => { window.print = () => { window.__p = 1; }; }); await p.click('[data-lp=print]'); ok(await p.evaluate(() => window.__p === 1), 'the print button prints');
   const sheet = async () => {
     await p.emulateMedia({ media: 'print' }); const t = await p.evaluate(() => document.body.innerText); await p.emulateMedia({ media: null });
