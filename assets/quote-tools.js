@@ -309,7 +309,17 @@
     return out;
   }
 
-  var api = { SHAPEMARK: SHAPEMARK, steelLine: steelLine, steelLoad: steelLoad, loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
+  // what the list already answers of the steel questions on the quote form: what it is (one kind only) and its size
+  var FIRST = { 'beams': 'Beam', 'plate': 'Plate or sheet', 'coil': 'Coil', 'pipe and tube': 'Pipe or bar', 'bar': 'Pipe or bar' };
+  function steelAnswers(rows) {
+    var s = steelLoad(rows), a = s.kinds.map(function (k) { return FIRST[k]; });
+    var first = a.every(function (x) { return x === a[0]; }) ? a[0] : '';
+    var coil = rows.filter(function (r) { return r[0] === 3; }).sort(function (x, y) { return y[5] - x[5]; })[0];
+    var size = first === 'Coil' ? coil[6] + ' in outside, ' + coil[7] + ' in inside, ' + coil[8] + ' in wide' : s.longest ? say(s.longest) + ' long' : '';
+    return { first: first, size: size, coil: !!coil };
+  }
+
+  var api = { steelAnswers: steelAnswers, SHAPEMARK: SHAPEMARK, steelLine: steelLine, steelLoad: steelLoad, loadKind: loadKind, fixFor: fixFor, parseSize: parseSize, parseWeight: parseWeight, slip: slip, evaluate: evaluate, overLine: overLine, isLegal: isLegal, say: say, commas: commas, TRAILERS: T };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.EFGQuote = api;
 
@@ -627,7 +637,7 @@
       if (!indBox) return;
       var first = state.ans[slug + ':0'] || '';
       $$('[data-only]', indBox).forEach(function (w) {
-        w.hidden = w.getAttribute('data-only').split('|').indexOf(first) < 0;
+        w.hidden = w.getAttribute('data-only').split('|').indexOf(first) < 0 || (!first && state.nocoil && slug === 'steel-metals');
         if (w.hidden) { var c = w.lastChild; c.value = ''; delete state.ans[c.getAttribute('data-ik')]; }
       });
     }
@@ -970,7 +980,7 @@
     f.insertBefore(bar, fact);
     function save() {
       if (!store) return;
-      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
+      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, nocoil: state.nocoil, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
       fields().forEach(function (e) {
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
@@ -989,14 +999,14 @@
         if (!(e.id in d.f)) return;
         if (e.type === 'checkbox') e.checked = true; else if (!e.value) e.value = d.f[e.id];
       });
-      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; auto = d.auto || {};
+      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; state.nocoil = !!d.nocoil; auto = d.auto || {};
       $('#qt-pu').value = d.pu || ''; $('#qt-de').value = d.de || ''; method();
       (d.rows || []).slice(0, 10).forEach(function (r) { addRow(r); });
       if (pieces().some.length) table.open = true;
       return true;
     }
     function clearAll() {
-      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = false; auto = {};
+      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = false; state.nocoil = false; auto = {};
       tbody.textContent = ''; addRow(); table.open = false;
       $('#qt-pu').value = ''; $('#qt-de').value = '';
       industry(); shown = null; live.textContent = ''; warned = {}; blocked = false;
@@ -1111,14 +1121,18 @@
       var was = desc.value.split(head)[0].trim();
       set('description', (was ? was + '\n\n' : '') + head + '\n' + sl.lines.join('\n'));
       doubts().forEach(function (d) { state.skip[d.id] = 1; });
-      slug = 'steel-metals'; fx.open = true; save();
+      slug = 'steel-metals'; fx.open = true;
+      var said = steelAnswers(steel);
+      state.ans['steel-metals:0'] = said.first; state.ans['steel-metals:2'] = said.size; state.nocoil = !said.coil;
+      try { root.sessionStorage.setItem(IKEY, slug); } catch (e) {}
+      save();
       load = null;
     }
     if (load) {
       var ps = load.split(';').slice(0, 10).map(function (g) { return g.split(',').map(Number); })
         .filter(function (a) { return a.length === 4 && a.every(function (x) { return x > 0 && x < 1e7; }); });
       if (ps.length) {
-        carried = state.carried = true; state.skip = {};
+        carried = state.carried = true; state.skip = {}; state.nocoil = false;
         tbody.textContent = ''; auto = {};
         ['pieces', 'length_ft', 'width_ft', 'height_ft', 'weight_lb'].forEach(function (n) { f.elements[n].value = ''; });
         ps.forEach(function (a) { addRow({ l: feetText(a[0]), w: feetText(a[1]), h: feetText(a[2]), wt: commas(a[3]) }); });

@@ -2,7 +2,7 @@
 .sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .sc[hidden]{display:none}
 @media (max-width:900px){.sc{grid-template-columns:minmax(0,1fr)}}
-.sc .msgf{display:block;min-width:0}
+.sc .msgf{display:block;min-width:0;margin-top:0}
 .sc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}
 .sc .fld label{min-height:18px}
 .sc-out{margin:20px 0;padding:18px 20px;background:#fff;border-left:4px solid var(--sig);min-height:96px}
@@ -17,7 +17,9 @@
 .sl ol li span{min-width:0;overflow-wrap:anywhere}
 .sl ol li button{flex:none}
 .sl .qt-facts{margin-top:20px}
-.sl-notes{margin:16px 0;padding-left:20px}.sl-notes li{margin:8px 0}
+.sc-out .sc-note{margin-top:6px;font-weight:800;color:var(--graphite)}
+.sc-out .qt-mini{margin:10px 8px 0 0}
+.sl-notes{margin:16px 0;padding-left:20px;list-style:disc}.sl-notes li{margin:8px 0}
 .sl-notes a,.src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .sl .fine{margin-top:16px}
 
@@ -31,6 +33,7 @@
 .chk li::before{content:"";position:absolute;left:0;top:9px;width:13px;height:13px;border:2px solid var(--graphite)}
 .chk a{color:inherit}
 .chk .btn{margin-top:20px}
+.chk .chk-intro{margin-top:16px}
 .chk-foot{display:none}
 @media print{
   @page{size:letter;margin:12mm}
@@ -42,6 +45,8 @@
   .pg-checklist .chk article+article{break-before:page}
   .pg-checklist .chk li{padding-block:3px}
   .pg-checklist .chk li::before{top:6px}
+  /* a line to write the answer on */
+  .pg-checklist .chk li::after{content:"";display:block;height:1.5em;border-bottom:1px solid #777}
   .pg-checklist .chk-foot{display:block;margin-top:14px;font-size:10pt}
   .pg-checklist.print-steel #precast,.pg-checklist.print-precast #steel{display:none}
   .pg-checklist.print-precast #precast{break-before:auto}

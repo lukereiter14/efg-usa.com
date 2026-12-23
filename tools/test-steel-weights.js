@@ -31,6 +31,15 @@ function near(shape, raw, want, what) {
 // Fission Logistics, coil weights rounded to 100 lb: https://www.fissionlogistics.com/news/how-much-does-a-steel-coil-weigh/
 [[48, 20, 36, 15300], [60, 24, 48, 32300], [72, 24, 48, 49300], [72, 24, 60, 61600], [72, 20, 72, 76700]]
   .forEach(([od, id, w, lb]) => near('coil', { od: String(od), id: String(id), w: String(w) }, lb, 'coil ' + od + 'x' + id + 'x' + w));
+// Sugar Steel square tubing table, pounds per foot: https://sugarsteel.com/wp-content/uploads/SquareTubingFull.pdf
+[['2', '1/4', 5.41], ['3', '1/4', 8.81], ['3', '3/8', 12.16], ['4', '1/4', 12.21], ['4', '3/8', 17.27], ['4', '1/2', 21.63], ['6', '1/4', 19.02], ['6', '3/8', 27.48], ['6', '1/2', 35.24], ['8', '1/2', 48.85], ['12', '1/2', 76.07]]
+  .forEach(([s, t, plf]) => near('tube', { a: s, b: s, t, l: '20' }, plf * 20, 'square tube ' + s + 'x' + s + 'x' + t));
+
+// Carpenter Technology, weight of bar steel per lineal foot: https://www.carpentertechnology.com/hubfs/PDFs/WeightofBarSteelPerLinealFoot.pdf
+[['1/2', 0.6676, 0.85], ['1', 2.67, 3.4], ['2', 10.68, 13.6], ['3', 24.03, 30.6], ['6', 96.14, 122.4]].forEach(([d, round, square]) => {
+  near('round', { d, l: '20' }, round * 20, 'round bar ' + d);
+  near('square', { s: d, l: '20' }, square * 20, 'square bar ' + d);
+});
 const tables = n;
 
 // reading what people type
@@ -42,6 +51,24 @@ ok(c.weigh('coil', { od: '24', id: '60', w: '48' }).bad[0] === 'id', 'inside big
 ok(c.weigh('pipe', { od: '4', t: '2', l: '20' }).bad[0] === 't', 'wall too thick');
 ok(c.weigh('beam', { name: 'W12x26' }).missing[0] === 'l', 'length missing');
 
+// names not in the shape table are weighed, with a caution
+['W12x27', 'W13x26', 'W44x3'].forEach(t => ok(/Not a size/.test(c.weigh('beam', { name: t, l: '40' }).note), 'caution for ' + t));
+['W12x26', 'W 6 x 8.5', 'S24x121', 'C12x20.7', 'MC6x6.5', 'HP14x73', 'M12.5x12.4', 'WT6x13'].forEach(t => ok(c.weigh('beam', { name: t, l: '40' }).note === '', 'no caution for ' + t));
+
+// a bare length over 80 is asked about before a weight is given
+let asked = c.weigh('beam', { name: 'W14x30', l: '480' });
+ok(!asked.lb && asked.key === 'l' && /Is the length of 480 in inches/.test(asked.ask.q) && asked.ask.opts[0][1] === '40 ft', 'bare 480 asked');
+ok(c.weigh('beam', { name: 'W14x30', l: '480' }, { l: '480' }).lb === 14400, 'kept as feet');
+ok(c.weigh('beam', { name: 'W14x30', l: '480 in' }).lb === 1200 && c.weigh('beam', { name: 'W14x30', l: '80' }).lb === 2400, 'units given, or short enough');
+
+// what the list answers on the quote form
+const ans = rs => q.steelAnswers(rs);
+const one = (s, raw) => c.weigh(s, raw).row;
+const beam = one('beam', { name: 'W12x26', l: '40' }), coil = one('coil', { od: '60', id: '24', w: '48' }), plate = one('plate', { t: '1', w: '96', l: '20' });
+ok(ans([beam]).first === 'Beam' && ans([beam]).size === '40 ft long' && !ans([beam]).coil, 'beam list');
+ok(ans([coil]).first === 'Coil' && ans([coil]).size === '60 in outside, 24 in inside, 48 in wide', 'coil list');
+ok(ans([plate, beam]).first === '' && !ans([plate, beam]).coil && ans([plate, coil]).coil, 'mixed lists');
+
 // the list and what it means
 const row = (s, raw, count) => { const r = c.weigh(s, raw).row; r[1] = count || 1; return r; };
 const notes = rows => c.checks(rows).notes.map(x => x.text).join(' | ');
@@ -50,7 +77,15 @@ let s = q.steelLoad(rows);
 ok(s.pieces === 11 && Math.round(s.weight) === Math.round(10400 + c.weigh('coil', { od: '60', id: '24', w: '48' }).row[5]), 'totals');
 ok(s.longest === 480 && !s.allWidths, 'longest, and a beam width is not known');
 ok(/within what a flatbed/.test(notes(rows)) && /393\.120|own securement rule/.test(notes(rows)), 'under payload, coil rule');
-ok(/more than one truck/.test(notes([row('coil', { od: '72', id: '24', w: '60' })])) && /permit look/.test(notes([row('coil', { od: '72', id: '24', w: '60' })])), 'a 61,000 lb coil');
+const big = row('coil', { od: '72', id: '24', w: '60' });
+ok(!/more than one truck|another truck/.test(notes([big])) && /permit look and more axles/.test(notes([big])), 'a 61,000 lb coil cannot be split');
+ok(/Plan the other pieces on another truck/.test(notes([big, row('beam', { name: 'W12x26', l: '40' })])), 'a heavy coil and a beam');
+ok(/more than one truck/.test(notes([row('coil', { od: '72', id: '24', w: '60' }, 2)])), 'two heavy coils');
+// 49 CFR 393.120(a): coils that weigh 5,000 lb or more individually or grouped together
+const slit = row('coil', { od: '40', id: '20', w: '12' }, 4);
+ok(slit[5] < 5000 && /alone or together/.test(notes([slit])), 'four light coils');
+ok(/alone or together/.test(notes([row('coil', { od: '40', id: '20', w: '12' }), row('coil', { od: '40', id: '20', w: '12' })])), 'two lines of light coils');
+ok(!/393|securement rule/.test(notes([row('coil', { od: '40', id: '20', w: '12' })])), 'one light coil');
 ok(/axle weights/.test(notes([row('coil', { od: '72', id: '24', w: '40' })])), 'a heavy single coil');
 ok(/longer than a 53 ft/.test(notes([row('beam', { name: 'W12x26', l: '60' })])), 'long beam');
 ok(/needs a 53 ft/.test(notes([row('beam', { name: 'W12x26', l: '50' })])), '50 ft beam');
