@@ -1,0 +1,19 @@
+/* truck-canceled.html only. Loads after look.css. */
+.pg-tc .phd .in{padding-block:clamp(28px,4vw,56px)}
+.pg-tc .phd h1{margin-top:10px}
+.pg-tc .phd .sub{margin-top:14px}
+.tc-when{display:flex;flex-wrap:wrap;gap:12px}
+.tc-when input{flex:1 1 200px;width:auto!important;min-width:0}
+.tc-day{flex:0 1 auto;min-height:56px;padding:8px 20px;font:700 17px/1.2 var(--disp);color:var(--graphite);background:#fff;border:2px solid var(--graphite);border-radius:3px;cursor:pointer}
+.tc-day:hover,.tc-day[aria-pressed=true]{background:var(--graphite);color:#fff}
+.tc-day:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+@media (max-width:640px){.tc-day{flex:1 1 0}.tc-when input{flex-basis:100%}}
+.tc-no b{color:var(--graphite)}
+.tc-next h2{font-weight:900;font-size:clamp(1.625rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;letter-spacing:-.015em;color:var(--graphite)}
+.tc-next ol{margin:20px 0 0;padding:0;list-style:none}
+.tc-next li{padding:18px 0;border-top:2px solid var(--graphite)}
+.tc-next li p{margin-top:6px}
+.tc-next li a,.tc-talk a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.tc-talk{padding-top:18px;border-top:2px solid var(--graphite);font-weight:700;color:var(--graphite)}
+.tc-fine{margin-top:20px}
+.tc-draw{margin-top:28px}
