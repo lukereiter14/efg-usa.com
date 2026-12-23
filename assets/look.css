@@ -396,3 +396,37 @@ main a[href*="ecfr.gov"]{white-space:nowrap}
 .scards .dr svg{aspect-ratio:220/58}
 @media (min-width:1101px){.ps.flip .pstx{padding-left:max(var(--gut),calc((225% - var(--max))/2))}} /* % is of the text column, which is 1/2.25 of the row; 100vw is wrong under the page zoom */
 @media (max-width:1100px){.pstx,.pspec{padding-inline:var(--gut)}}
+
+/* finish pass (Dec 23) */
+.pt p a.more{text-decoration:none}
+.sysb .more{justify-self:start}
+details.nums summary{position:relative;display:block;padding-right:56px;list-style:none}details.nums summary::-webkit-details-marker{display:none}
+details.nums summary::after{content:"";position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px;color:var(--steel);background:linear-gradient(currentColor,currentColor) center/18px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 18px no-repeat}
+details.nums[open] summary::after{background:linear-gradient(currentColor,currentColor) center/18px 2px no-repeat}
+#pt-pw-more:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 20px}
+/* the footer starts below the screen while the portal script decides what to show */
+.band.pt-band{padding-top:0}.pt-band .pt-in{padding-top:24px}
+#portal{min-height:100vh;min-height:100svh}
+@media (min-width:901px){
+.indc>.s3 .sp>div:last-child dd{min-height:2.8em}
+.phd.pg-portal .in{padding-block:24px 20px}.phd.pg-portal .sub{margin-top:8px}
+/* heavy haul: the cab clear of the card */
+.hs-hh .phv>img{object-position:92% 50%}
+/* the quote page: the list to copy stands beside the form */
+.in.send>.tpl{display:block;margin:0}.in.send>.tpl pre{white-space:pre-wrap}.in.send>.tpl>*+*{margin-top:18px}
+/* RGN: the card sits above the machine, not on it */
+.hs-rgn .phv .trk{top:clamp(20px,2.4vw,40px);bottom:auto}.hs-rgn .phv .trk svg{display:none}.hs-rgn .phv>img{object-position:75% 100%}
+}
+@media (max-width:640px){
+/* the sample-load card sits under the photograph, not on the freight */
+.phv:not(.draw){height:auto}.phv:not(.draw)>img{height:clamp(220px,60vw,380px)}
+.phv:not(.draw)>.trk{position:static;width:auto;border-width:4px 0 0;border-radius:0;box-shadow:none;background:#16191C}
+.phv:not(.draw)>.trk .tkh{padding:12px var(--gut) 2px}.phv:not(.draw)>.trk .tks{padding:0 var(--gut) 12px}
+/* a link that wraps is underlined line by line */
+.more,.pt p a.more{background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.more:hover{text-decoration-color:var(--sig)}
+/* breadcrumb: one line, the page above and this page */
+.bc ol{flex-wrap:nowrap}.bc li:not(:nth-last-child(-n+2)){display:none}.bc li:nth-last-child(2){flex:none}.bc li:nth-last-child(2)::before{content:none}
+.bc li:last-child{display:block;min-width:0;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:380px){.qt-out .qt-go{font-size:16px;padding-inline:12px}.pt-tabs button{padding:0 8px;font-size:15px;white-space:nowrap}}

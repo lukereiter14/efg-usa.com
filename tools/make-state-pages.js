@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
-const V = { site: 93, motion: 5, look: 26, own: 1, js: 1, siteJs: 2, motionJs: 6 };
+const V = { site: 100, motion: 10, look: 40, own: 1, js: 1, siteJs: 10, motionJs: 10 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -87,14 +87,14 @@ function page(o) {
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="https://efg-usa.com/assets/og.png">
+<meta property="og:image" content="https://efg-usa.com/assets/og-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Engineered Freight Group.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(o.title)}">
 <meta name="twitter:description" content="${esc(o.desc)}">
-<meta name="twitter:image" content="https://efg-usa.com/assets/og.png">
+<meta name="twitter:image" content="https://efg-usa.com/assets/og-2.jpg">
 <meta name="twitter:image:alt" content="Engineered Freight Group.">
 <meta name="theme-color" content="#1F2328">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -177,7 +177,7 @@ function statePage(c) {
     <div><h2 class="big">A made-up ${n} load</h2><p class="lead">${txt(TRUCK[c])}</p>
     <h2 class="big" id="sources">Sources</h2><ol class="srsl">${sources}</ol>
     <p class="srnav"><a class="more" href="size-weight-limits-by-state.html#route">Route check</a></p>${near.length ? `<p class="srnear">Next door: ${near.map(x => `<a href="${slug(x)}">${T.states[x].name}</a>`).join(', ')}.</p>` : ''}
-    <p class="fine">Rules change.</p></div>
+    <p class="fine">Rules change. Each state's permit office has the last word.</p></div>
   </div></div>
 </section>`
   });

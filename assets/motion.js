@@ -2,12 +2,12 @@
 (function(){
 if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var $=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'99999px 0px -10% 0px'});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'99999px 0px 15% 0px'});
 var below=function(el){return el.getBoundingClientRect().top>innerHeight*.9};
 /* blocks rise into place once; anything already on screen is left alone */
 $('.band:not(.trip) h2.big,.band:not(.trip) .lead,.pts .pt,.eqc>a,.hts,.six li,.indc>a,.inds li,.hlim>div,.lbk li,.cal li,.gt tbody tr,.step,.qcard,.faq,.kv>div,.tpl,.next .pt').forEach(function(el){
   if(!below(el))return;var i=[].indexOf.call(el.parentNode.children,el);
-  el.style.setProperty('--d',(el.matches('.pt,.six li,.lbk li,.cal li,.inds li')?Math.min(i,5)*.07:0)+'s');el.classList.add('mo');io.observe(el)});
+  el.style.setProperty('--d',(innerWidth>820&&el.matches('.pt,.six li,.lbk li,.cal li,.inds li')?Math.min(i,5)*.07:0)+'s');el.classList.add('mo');io.observe(el)});
 /* line drawings draw themselves */
 $('.band.dark .rig,.vrig').forEach(function(f){
   if(f.matches('.rig')&&!below(f))return;

@@ -25,9 +25,10 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=93">
-<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=26">
-<noscript><style>.msgf .fact .send{display:none}</style></noscript>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=40">
+<link rel="preload" href="assets/portal.js?v=20261223j" as="script">
+<noscript><style>#pt-signin{display:none!important}.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
 </head>
 <body>
@@ -82,7 +83,8 @@
     <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
 
     <!-- sign in: email and password, with an emailed link as the backup -->
-    <div class="pt-sign" id="pt-signin" hidden>
+    <div class="pt-sign" id="pt-signin"><script>/* already signed in, or here from an emailed link: keep the sign-in card out of sight until portal.js decides */
+(function(){try{var on=location.hash.length>1||/[?&](code|token|demo)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$|^efg_portal_session$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
       <div class="pt-card">
         <div class="label">Welcome</div>
         <h2>Welcome to your EFG account.</h2>
@@ -91,7 +93,7 @@
           <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
         </div>
         <p class="pt-lede" id="pt-lede">Use your email and password.</p>
-        <form class="msgf" id="pt-pw-form" novalidate>
+        <form class="msgf" id="pt-pw-form" method="post" onsubmit="return false" novalidate>
           <div class="fld" data-f="email">
             <label for="pt-pw-email">Email</label>
             <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required>
@@ -103,7 +105,7 @@
           <p class="err" id="pt-pw-e" role="alert" hidden></p>
           <p class="fine" id="pt-pw-ok" role="status" hidden></p>
           <div class="fact"><button class="btn send" id="pt-pw-go" type="submit">Sign in</button></div>
-          <p class="fine" id="pt-pw-more"><button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot your password?</button> &middot; <button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
+          <p class="fine" id="pt-pw-more"><button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot your password?</button><button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
         </form>
         <form class="msgf" id="pt-newpw-form" novalidate hidden>
           <h3>Choose a new password</h3>
@@ -156,7 +158,7 @@
           <li>Your loads, in one place</li>
           <li>A freight quote request</li>
         </ul>
-        <p class="fine">Questions, or not set up yet? Call or text us and we will get you started. Not a customer yet? <a href="send-a-load.html">Send us a load</a>.</p>
+        <p class="fine">Not a customer yet? <a href="send-a-load.html">Send us a load</a>.</p>
       </div>
     </div>
 
@@ -302,11 +304,7 @@
   <div class="pt-card pt-wide">
     <div class="label">Contact</div>
     <h2 data-focus tabindex="-1">Reach us.</h2>
-    <dl class="pt-reach">
-      <dt>Call or text</dt><dd><a href="tel:+16162725369">(616) 272-5369</a></dd>
-      <dt>Email</dt><dd><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></dd>
-    </dl>
-    <p class="pt-lede">Any hour, any day. Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</p>
+    <p class="pt-lede">Our number is at the top of this page and our email is at the bottom. Any hour, any day. Miss us overnight? We call back by <span class="nb">7:30 AM Eastern</span>.</p>
     <div class="pt-msg msgf">
       <h3>Message us about a load</h3>
       <div class="fld">
@@ -412,7 +410,7 @@
 </footer>
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/site.js?v=2" defer></script>
+<script src="assets/site.js?v=10" defer></script>
 <script src="assets/portal.js?v=20261223j" defer></script>
 <script src="assets/visit-log.js" defer></script>
 </body>

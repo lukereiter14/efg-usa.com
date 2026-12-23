@@ -48,3 +48,7 @@
 .trip .st{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:1100px){.trip .st{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .trip .stage{margin-top:clamp(20px,3vw,40px)}
+
+/* phones: steps stay readable before their turn, and blocks arrive quickly */
+@media (max-width:820px){.trip.live .st li:not(.on) :is(b,h3,p){opacity:1}}
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){.mo.seen{transition-duration:.25s}}
