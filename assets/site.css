@@ -1985,3 +1985,13 @@ figure.rig,.setups .sd{background-color:var(--galv);background-image:linear-grad
 .ipl .ikeys li.ikg{grid-template-columns:auto minmax(0,1fr)}
 .imk.imr{width:auto;min-width:24px;padding:0 8px;border-radius:12px;font-size:12px}
 .ipl .ikeys li.ikp .ikd{width:8px;height:8px;margin:8px 0 0 8px;background:var(--graphite)}
+
+/* industry page sheet: the drawing runs the full width on top, the headline and facts sit under it */
+@media (min-width:1000px){
+  article.ipl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"sheet sheet" "ih sp" "keys keys";grid-template-rows:auto auto auto}
+  .ipl .isheet{display:block;padding:clamp(20px,2.4vw,32px) var(--cp) 14px}
+  .ipl .ih{border-left:0}
+  .ipl .isp{border-top:0}
+  .ipl .ih,.ipl .isp{border-top:1px solid var(--line)}
+}
+.ipl .bpfig .plot svg{padding:0;border:1px solid var(--line)}
