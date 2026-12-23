@@ -321,3 +321,7 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 #vet-where .in{padding-bottom:var(--sec)}
 .trip .top .more{display:inline-block;margin-top:20px}
 @media (min-width:901px){.pg-who-us .wgrid{grid-template-columns:minmax(260px,4fr) minmax(0,8fr);align-items:center;column-gap:clamp(40px,5vw,88px)}.pg-who-us .prin{grid-column:1/-1}.pg-who-us .prose p{max-width:none;font-size:clamp(1.5rem,1.1rem + 1.3vw,2.25rem);line-height:1.3;font-weight:800;color:var(--graphite);text-wrap:pretty}.pg-who-us .lkph{width:100%;max-width:340px;height:auto}}
+.phv.draw .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}.phd.tech .lr{position:relative}@media (max-width:900px){.phd.tech .phv{position:relative}}
+.phb{overflow:hidden;background:var(--graphite)}.phb img{display:block;width:100%;height:clamp(220px,25vw,560px);object-fit:cover}
+.split:not(.dk) .hcall span{color:var(--steel)}.split:not(.dk) .hcall a{color:var(--graphite)!important}
+.hd .ut .tel{word-spacing:.18em}.hd .ut .tel span{word-spacing:0}

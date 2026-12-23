@@ -102,3 +102,16 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - c-boats-marine (industry card): 13049633
 - c-playground-site-furnishings (industry card): 19336565
 - The old Home illustration (hero-1920) is no longer used.
+
+## Dec 23, second pass, from the shared photo library (Pexels License)
+- h-approved-vendor (page head, replaces the one above): 29224552
+- h-how-we-work (page head, replaces the one above): 36003991
+- h-technology: 1381938
+- how-answer: 29224599
+- vet-yard (wide strip): 36003989
+- equip-lumber (wide strip): 12278585
+- heavy-pipe (wide strip): 33996167
+- step-tanks (wide strip): 18568174 (process tanks)
+- hotshot-tube (wide strip): 15508178
+- conestoga-lumber (wide strip): 12278570
+- heavy2b (Heavy haul): 40906554, haulier name on the door blurred out
