@@ -18,7 +18,7 @@
   var SAME = 'efg-same-';                     // the key already used for these exact words, so a reload or a second tab reuses it
   var KEEP_MS = 7 * 24 * 3600 * 1000, SAME_MS = 24 * 3600 * 1000, KEEP_MAX = 100;
   var AGAIN = [5000, 15000, 30000, 60000];    // while the page stays open
-  var ASK_MS = 5 * 60 * 1000;                 // how long HQ's "on" or "off" is believed
+  var ASK_MS = 5 * 60 * 1000;                 // HQ's "on" or "off" is asked again after this
   var FILE_MAX = 4 * 1024 * 1024, FILES_MAX = 3;
   var FORMS = { 'Home page': 'home', 'Request a quote page': 'quote', 'Approved vendor page': 'vendor', 'Carrier form': 'carrier',
     'Carrier sign-up form': 'carrier', 'Forwarder form': 'forwarder', 'portal quote request': 'portal_quote' };
@@ -121,9 +121,17 @@
   // Asked with no words of the visitor's. "off" is off; any other answer means it is on; no answer means not known, and nothing waits for it.
   var door = null, doorAt = 0, asking = false, askedAt = 0;
   function heard(a) { if (a && (a.ok === true || a.why)) { door = a.why !== 'off'; doorAt = Date.now(); } }
-  function isOn() { return doorAt && Date.now() - doorAt < ASK_MS ? door : null; }
+  function fresh() { return !!doorAt && Date.now() - doorAt < ASK_MS; }
+  // An older "on" stands until HQ says otherwise: a visitor who stops to look something up still gets the reference in the mail. An older "off" is
+  // not known, so a door switched on since is not missed.
+  function isOn() { return fresh() || door ? door : null; }
+  // asked again while a form somebody touched is on the screen, and when they come back to it, so an older answer is rarely needed
   function ask() {
-    if (asking || isOn() !== null || Date.now() - askedAt < 20000) return;
+    if (!askedAt) {
+      setInterval(function () { if (!document.hidden) ask(); }, 60000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) ask(); });
+    }
+    if (asking || fresh() || Date.now() - askedAt < 20000) return;
     asking = true; askedAt = Date.now();
     rpc('site_request', { ask: 'open' }, 4000).then(function (a) { asking = false; heard(a); });
   }

@@ -11,12 +11,16 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 
 // 1. every page: the right file, once; the same address and key as the portal
 const js = read('assets/send-request.js'), portal = read('assets/portal.js');
-const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && !/^google/.test(f));
+// every page of the site, in whatever folder: only the two Google proof files and the folder of tools are not pages
+const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.name[0] === '.' || e.name === 'tools' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(d + e.name + '/') : [d + e.name]);
+const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f)), overview = pages.filter(f => f.startsWith('overview/'));
+ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
 ok(forms.length === 10, 'ten pages with a form, got ' + forms.length);
 for (const f of pages) {
   const s = read(f), a = s.split('assets/send-request.js?v=').length - 1, b = s.split('assets/request-retry.js?v=').length - 1, form = forms.includes(f);
   ok(form ? a === 1 && !b : b === 1 && !a, f + ': ' + (form ? 'send-request.js' : 'request-retry.js') + ' once');
+  if (f.includes('/')) ok(s.includes('src="/assets/request-retry.js?v='), f + ': the address works from a folder');
   if (form) for (const m of s.matchAll(/name="source" value="([^"]+)"/g)) ok(js.includes("'" + m[1] + "': '"), f + ': its form is known: ' + m[1]);
 }
 ok(js.includes(/url: '(https:[^']+)'/.exec(portal)[1]) && js.includes(/anonKey: '([^']+)'/.exec(portal)[1]), 'the address and key are the portal\'s');
@@ -26,12 +30,12 @@ ok(v.length === 1 && read('assets/request-retry.js').includes('send-request.js?v
 ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you type in our forms, and any file you attach, is saved in our own system so we can answer you. That system runs on a hosting service called Supabase. What you type is also emailed to us through our form service. Your browser keeps a copy on your device until our system has it. If you do not come back to our site, the copy stays until you clear your browser data. On your next visit it is sent again, or removed if it is more than 7 days old. For a day your browser also keeps a short code made from your message, so the same message is not counted twice. We do not sell it.</dd></div>').length === 2, 'the privacy words');
 
 (async () => {
-  const server = http.createServer((q, r) => { fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream'); r.end(b); }); });
+  const server = http.createServer((q, r) => { const file = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'); fs.readFile(path.join(root, file), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(file)] || 'application/octet-stream'); r.end(b); }); });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), errors = [];
   let state = 'on', mails = [], calls = [], mailUp = true;
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
-  async function open(file, width) {
+  async function open(file, width, clock) {
     const c = await browser.newContext({ viewport: { width: width || 1366, height: 900 }, reducedMotion: 'reduce' });
     await c.route(u => !u.href.startsWith(base), async route => {
       const q = route.request(), u = q.url();
@@ -43,7 +47,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
       if (state === 'down') return route.fulfill({ status: 503, body: '{}', headers: cors });
       return route.fulfill({ headers: cors, json: state === 'off' ? { ok: false, why: 'off' } : p.fields ? { ok: true, ref: 'W-' + p.key.slice(0, 6) } : { ok: false, why: 'on' } });
     });
-    const page = await c.newPage(); page.on('pageerror', e => errors.push(file + ': ' + e.message));
+    const page = await c.newPage(); if (clock) await page.clock.install(); page.on('pageerror', e => errors.push(file + ': ' + e.message));
     await page.goto(base + file, { waitUntil: 'load' }); return page;
   }
   const kept = p => p.evaluate(() => Object.keys(localStorage).filter(k => /^efg-(request|same)-/.test(k)).length);
@@ -90,6 +94,26 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     ok(!calls.length && await kept(p) === 0, 'a copy past 7 days and a code past a day are removed');
     if (process.env.SHOTS) { await p.setViewportSize({ width: 390, height: 900 }); await p.locator('#privacy').screenshot({ path: path.join(process.env.SHOTS, 'privacy-390.png') }); }
     await p.context().close();
+  }
+  { // the overview pages are pages too: each one sends what is waiting, and removes what is old
+    for (const o of overview) {
+      state = 'on'; calls = []; const p = await open('404.html'), at = d => new Date(Date.now() - d * 864e5).toISOString();
+      await p.evaluate(([now, old]) => { localStorage.setItem('efg-request-NEWONE', JSON.stringify({ key: 'NEWONE', form: 'quote', at: now, fields: { name: 'Dana Example' } })); localStorage.setItem('efg-request-OLDONE', JSON.stringify({ key: 'OLDONE', form: 'quote', at: old, fields: { name: 'Dana Example' } })); }, [at(1), at(8)]);
+      calls = []; await p.goto(base + o.replace('index.html', '')); for (let i = 0; i < 60 && await kept(p); i++) await p.waitForTimeout(50);
+      ok(saves().length === 1 && saves()[0].key === 'NEWONE' && await kept(p) === 0, o + ': the waiting copy is sent, the 8 day old one removed'); await p.context().close();
+    }
+  }
+  { // a visitor who stops for six minutes: HQ is asked again, and its last "on" stands while it does not answer
+    const idle = async (first, then) => {
+      state = first; mails = []; calls = []; const p = await open('carriers.html', 1366, true); await fillIn(p); await p.waitForTimeout(300);
+      const asked = calls.length; state = then; await p.clock.fastForward(6 * 60e3); await p.waitForTimeout(300);
+      ok(asked === 1 && calls.length > 1 && calls.every(c => !c.fields && c.ask === 'open'), 'idle, ' + first + ' then ' + then + ': asked again, with nothing typed: ' + asked + ', ' + calls.length);
+      await send(p); await sent(p); await p.waitForTimeout(300); return p;
+    };
+    for (const then of ['on', 'hang', 'down']) { const p = await idle('on', then), ref = /\[(W-[A-Z2-9]{6})\]/.exec(mails[0]); ok(mails.length === 1 && ref && (await receipt(p)).includes(ref[1]), 'idle, then ' + then + ': the mail and the page carry one reference'); await p.context().close(); }
+    { const p = await idle('on', 'off'); ok(mails.length === 1 && !/\[W-/.test(mails[0]) && await receipt(p) === '' && await kept(p) === 0 && !saves().length, 'idle, switched off meanwhile: today\'s form'); await p.context().close(); }
+    { const p = await idle('off', 'on'); ok(/\[W-/.test(mails[0]) && saves().length === 1, 'idle, switched on meanwhile: saved'); await p.context().close(); }
+    { const p = await idle('off', 'off'); ok(!/\[W-/.test(mails[0]) && await kept(p) === 0 && !saves().length, 'idle, still off: today\'s form'); await p.context().close(); }
   }
   ok(!errors.length, 'no script errors: ' + errors.join(' | '));
   await browser.close(); server.close();

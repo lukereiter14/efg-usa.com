@@ -1,5 +1,5 @@
 // A request our system had not confirmed when the visitor left goes again from the next page they open here, whichever page that is, and a copy
-// older than a week is removed. The pages with a form load send-request.js themselves; every other page loads this small file, which fetches
+// older than a week is removed. The pages with a form load send-request.js themselves; every other page, overview/ included, loads this small file, which fetches
 // send-request.js only when this browser still holds something of it. Nothing held: it does nothing.
 (function () {
   'use strict';

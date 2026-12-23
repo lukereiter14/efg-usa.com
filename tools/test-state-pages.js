@@ -9,6 +9,9 @@ let fail = 0, n = 0;
 function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 const WIDTHS = [360, 390, 768, 1366, 1920, 2560, 3440];
 
+const made = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'make-state-pages.js'), '--check'], { encoding: 'utf8' });
+ok(made.status === 0, 'the pages on disk are what the builder makes, shared versions included: ' + made.stdout.trim());
+
 (async () => {
   const server = http.createServer((req, res) => {
     const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
