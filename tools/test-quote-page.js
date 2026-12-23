@@ -90,7 +90,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 
   // opened in a new tab, the numbers still arrive and still never reach the server
   for (const how of [{ modifiers: ['Control'] }, { modifiers: ['Shift'] }, { button: 'middle' }]) {
-    const page = await open('index.html', 1366);
+    const page = await open('equipment.html', 1366);
     for (const [i, v] of ['30', '8', '8', '20,000'].entries()) await page.locator('#will-it-fit input').nth(i).fill(v);
     await page.locator('#will-it-fit input').nth(3).press('Enter');
     const [tab] = await Promise.all([page.context().waitForEvent('page'), page.click('#will-it-fit .qt-go', how)]);
@@ -100,9 +100,9 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     await page.context().close();
   }
 
-  // 3. Home to quote: numbers said back at the top, question under them, nothing in an address
+  // 3. Equipment to quote: numbers said back at the top, question under them, nothing in an address
   for (const width of [390, 1366]) {
-    const page = await open('index.html', width);
+    const page = await open('equipment.html', width);
     const boxes = page.locator('#will-it-fit input');
     for (const [i, v] of ['30', "10' 6\"", '11', '52,000'].entries()) await boxes.nth(i).fill(v);
     await boxes.nth(3).press('Enter');

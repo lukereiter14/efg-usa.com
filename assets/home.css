@@ -25,19 +25,12 @@
 .ffm{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* the two pieces that load on their own */
+/* the live deck and the lane map */
 .piece[hidden]{display:none}
-.piece .slot{margin-top:var(--blk)}
+:is(#home-deck,#home-lanes) .slot{margin-top:var(--blk)}
+#home-lanes{border-top:1px solid #454D55}
 
-/* will it fit: the drawing stays where it is and the answer has its room from the start */
-@media (min-width:1100px){
-#will-it-fit:not(.qt-many) .in,#will-it-fit:not(.qt-many).qt-answered .in{grid-template-areas:"head draw" "form draw" "out draw" "more draw";grid-template-rows:auto auto 1fr auto}
-#will-it-fit:not(.qt-many) .qt-out,#will-it-fit:not(.qt-many).qt-answered .qt-out{margin-top:18px;min-height:138px;align-self:stretch}
-#will-it-fit:not(.qt-many).qt-answered .qt-draw{margin-top:0}
-}
-.qt-eg{margin:10px 0 0;font-weight:700;color:var(--graphite)}
-.eg input{color:var(--steel)!important}
-.eg .qt-go,.eg .qt-why,.eg .qt-note{display:none!important}
+.dkm{margin-top:20px}
 
 /* trailers */
 #home-equipment .eqa{margin-top:16px}
@@ -83,6 +76,8 @@
 .run4.on>li:hover{border-left-color:var(--field)}
 .run4.on>li.now{border-left-color:var(--sig);background:#fff}
 .run4.on .sheet{position:absolute;top:0;right:0;width:58.333%;min-height:100%;margin:0;visibility:hidden;opacity:0}
+.run4.on .sheet{display:flex;flex-direction:column}.run4.on .sheet dl{flex:1;display:flex;flex-direction:column}.run4.on .sheet dl>div{flex:1;align-items:center}
+.run4.on .sheet .prow{flex:1;display:flex;flex-direction:column}.run4.on .sheet .prow li{flex:1;align-items:center}
 .run4.on .now .sheet{visibility:visible;opacity:1;transition:opacity .2s}
 .run4.on .sheet{cursor:auto}
 }

@@ -1,10 +1,9 @@
-// Home (Dec 23). Three small things, and the page reads the same without any of them.
+// Home (Dec 23). Two small things, and the page reads the same without any of them.
 (function () {
   'use strict';
 
-  // 1. the two pieces with their own file. Each section stays hidden until its piece has drawn, so a missing file leaves no gap.
+  // 1. the lane map has its own file. The section stays hidden until it has drawn, so a missing file leaves no gap.
   var DRAW = {
-    'home-deck': function (box) { if (!window.EFGDeck) return false; window.EFGDeck.mount(box, {}); return true; },
     'home-lanes': function (box) { return window.EFGLaneMap ? window.EFGLaneMap.draw(box, { small: true }) : false; }   // resolves to false when the data file is not there
   };
   [].forEach.call(document.querySelectorAll('.piece[data-load]'), function (sec) {
@@ -22,28 +21,7 @@
     document.head.appendChild(css);
   });
 
-  // 2. "Will it fit?" opens on a marked example. The first touch clears it, and the quote button waits for the visitor's own numbers.
-  var fit = document.querySelector('#will-it-fit[data-example]');
-  if (fit) {
-    var ins = [].slice.call(fit.querySelectorAll('input[data-d]')), eg = fit.getAttribute('data-example').split('|');
-    if (ins.length === eg.length && ins.every(function (i) { return !i.value; })) {
-      var note = document.createElement('p');
-      note.className = 'qt-eg'; note.textContent = 'Example shown. Type over it with yours.';
-      fit.querySelector('form').appendChild(note);
-      ins.forEach(function (i, n) { i.value = eg[n]; });
-      fit.classList.add('eg');
-      ins[0].dispatchEvent(new Event('change', { bubbles: true }));
-      fit.addEventListener('focusin', function clear(e) {
-        if (ins.indexOf(e.target) < 0) return;
-        fit.removeEventListener('focusin', clear);
-        ins.forEach(function (i) { i.value = ''; });
-        fit.classList.remove('eg'); note.remove();
-        ins[0].dispatchEvent(new Event('change', { bubbles: true }));
-      });
-    }
-  }
-
-  // 3. one load in four steps: pick a step, see its paper
+  // 2. one load in four steps: pick a step, see its paper
   var run = document.querySelector('.run4');
   if (run) {
     var steps = [].slice.call(run.children), wide = window.matchMedia('(min-width:901px)');
