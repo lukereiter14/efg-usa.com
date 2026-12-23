@@ -128,7 +128,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     ok((await page.textContent('#will-it-fit .qt-out')).startsWith('Type each piece'), 'empty line shows');
     for (const [i, v] of ['480', '96 in', '60 in', '42000'].entries()) await boxes.nth(i).fill(v);
     await boxes.nth(3).press('Enter');
-    ok(/Check this first: is the length of 480 in inches/.test(await page.textContent('#will-it-fit .qt-out')), 'held');
+    ok(/Answer that first/.test(await page.textContent('#will-it-fit .qt-out')), 'held');
     ok(await page.locator('#will-it-fit .qt-go').count() === 0, 'no quote button while held');
     await page.click('#will-it-fit .qt-hints button:has-text("No, it is feet")');
     ok(await page.locator('#will-it-fit .qt-go').count() === 1, 'answered once it is feet');
