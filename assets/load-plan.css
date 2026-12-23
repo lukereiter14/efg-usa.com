@@ -88,6 +88,7 @@
 #lp-draw text.lp-tag,.lp-sheet text.lp-tag{font-weight:800;fill:#1F2328;paint-order:stroke;stroke:#FBD9C5;stroke-width:0}
 #lp-draw text.lp-on,.lp-sheet text.lp-on{stroke-width:5px;vector-effect:non-scaling-stroke}
 #lp-draw text.lp-limt,.lp-sheet text.lp-limt{fill:#B8430A}
+#lp-draw text.lp-limt,.lp-sheet text.lp-limt{paint-order:stroke;stroke:#fff;stroke-width:.28em;stroke-linejoin:round}
 .lp-set{margin:12px 0 0;padding:0;list-style:none}
 .lp-set li{position:relative;max-width:88ch;padding:10px 0 10px 24px;overflow-wrap:anywhere}
 .lp-set li::before{content:"";position:absolute;left:0;top:1.05em;width:11px;height:11px;background:var(--sig);clip-path:var(--hex)}
