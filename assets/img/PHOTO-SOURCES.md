@@ -46,7 +46,7 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - h-crane-mats-timber (page head): 40441985
 - h-agricultural-equipment (page head): 17680166
 - h-containers-storage-units (page head): 16244327
-- h-truck-bodies-trailers (page head): 40458536
+- h-truck-bodies-trailers (page head): 14475776
 - h-conveyors-material-handling (page head): 11679684
 - h-tanks-vessels (page head): 7598915
 - h-equipment-rental (page head): 3964342
@@ -68,7 +68,6 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - h-approved-vendor (page head): 236709
 - h-bids (page head): 36003990
 - h-forwarders (page head): 14020705
-- h-carrier-list (page head): 35996049
 - h-securement-guide (page head): 17429095
 - h-oversize-permits-guide (page head): 36077392
 - h-resources (page head): 19596901
@@ -85,12 +84,12 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - c-crane-mats-timber (industry card): 5484741
 - c-machinery (industry card): 31352672
 - c-agricultural-equipment (industry card): 28930277
-- c-containers-storage-units (industry card): 18609057
+- c-containers-storage-units (industry card): 14890007
 - c-truck-bodies-trailers (industry card): 35177799
 - c-conveyors-material-handling (industry card): 34718926
 - c-tanks-vessels (industry card): 30527340
 - c-equipment-rental (industry card): 18812420
-- c-hvac-rooftop-units (industry card): 38228166
+- c-hvac-rooftop-units (industry card): 16076117
 - c-aggregates-crushing-equipment (industry card): 40799127
 - c-transformers-electrical (industry card): 236089
 - c-utility-poles-towers (industry card): 11483126
@@ -112,21 +111,17 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - equip-lumber (wide strip): 12278585
 - heavy-pipe (wide strip): 33996167
 - step-tanks (wide strip): 18568174 (process tanks)
-- hotshot-tube (wide strip): 15508178
-- conestoga-lumber (wide strip): 12278570
 - heavy2b (Heavy haul): 40906554, haulier name on the door blurred out
 
 ## Dec 23, industry and trailer pages: second photo (split section, s-<page>-1500/900.jpg)
-Pexels License or Unsplash License (free commercial use, no attribution required). Cropped; company names, signs and plates blurred or painted out where they could be read (the model codes "WA320PZ" and "200 G" remain). Each was looked at before use.
-- s-aggregates-crushing-equipment: unsplash photo-1783428673297-17e7fc9f85fb
+Pexels License or Unsplash License (free commercial use, no attribution required). Cropped. Each was looked at before use.
+- s-aggregates-crushing-equipment: https://www.pexels.com/photo/6109687/
 - s-agricultural-equipment: unsplash photo-1708621738382-b8a6c86e1a7e
-- s-boats-marine: unsplash photo-1776221307349-717fc7944510
 - s-brick-block-pavers: unsplash photo-1762608675529-c7454690ff75
 - s-building-materials: https://www.pexels.com/photo/15456627/
 - s-containers-storage-units: unsplash photo-1707848303274-51d4bf4f15de
 - s-conveyors-material-handling: unsplash photo-1684695747561-9372850cf165
 - s-crane-mats-timber: unsplash photo-1766148891408-af4013825cb7
-- s-equipment-rental: unsplash photo-1597399069243-e782acdca4d6
 - s-formwork-scaffold: unsplash photo-1543412970-5673add7e407
 - s-guardrail-highway-products: unsplash photo-1707457512227-f9cc156a08d7
 - s-hvac-rooftop-units: unsplash photo-1698479603408-1a66a6d9e80f
@@ -140,11 +135,9 @@ Pexels License or Unsplash License (free commercial use, no attribution required
 - s-steel-metals: https://www.pexels.com/photo/11891953/
 - s-tanks-vessels: unsplash photo-1783247007596-cca4a61a16f5
 - s-transformers-electrical: unsplash photo-1509390144018-eeaf65052242
-- s-truck-bodies-trailers: unsplash photo-1792202141286-8cd5f43a9c8b
-- s-utility-poles-towers: unsplash photo-1759542877886-39d81e8f2eee
-- s-wind-energy: unsplash photo-1792493675663-db5235cbfe57
 - s-flatbed: unsplash photo-1785695924834-29245f6e6951
-- s-rgn: unsplash photo-1709687854460-5302b969d599
-- s-step-deck: unsplash photo-1766607119088-9248b00440a4
-- s-hotshot: unsplash photo-1763515188616-b72e33065350
-- No second photo: conestoga (no free photo of a loaded conestoga found on Unsplash or Pexels; its photo strip is lumber stacks, not a loaded trailer), modular buildings.
+- No second photo (no honest free one without a readable name or plate; a spec panel or text panel stands there): conestoga, hotshot, step deck, rgn (its page head is a loaded lowbed), utility poles and towers, boats, equipment rental, truck bodies, wind energy, modular buildings.
+
+## Dec 23, names and plates: cropped, never smeared
+Re-cut from the originals so no carrier name, shipping line or plate can be read: s-flatbed, s-containers-storage-units, h-industries, h-agricultural-equipment, h-boats-marine, h-forwarders, h-carriers, h-send-a-load, home-heavy, h-conveyors-material-handling, h-who-we-are, u-flatbed2, u-machinery2. Maker badges on machines (CAT, Kenworth, Mack, JCB, Bobcat) remain. The carrier list head has no photo.
+Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-trailers (now Pexels 14475776), c-containers-storage-units (now Pexels 14890007), c-hvac-rooftop-units (now Pexels 16076117). Re-cut for the same reason: c-boats-marine, c-precast, p-lumber.
