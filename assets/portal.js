@@ -132,11 +132,8 @@
   var Auth = supabaseAuth(PORTAL_CONFIG.supabase);
 
   /* ------------------------------------------------------------------ 3. DATA */
-  var STATUS = [{ key: 'quote', label: 'Quote sent' }, { key: 'booked', label: 'Booked' }, { key: 'picked', label: 'Picked up' }, { key: 'transit', label: 'In transit' }, { key: 'delivered', label: 'Delivered' }];
-  var STEPS = [{ key: 'booked', label: 'Booked' }, { key: 'assigned', label: 'Truck assigned' }, { key: 'picked', label: 'Picked up' }, { key: 'transit', label: 'In transit' }, { key: 'delivered', label: 'Delivered' }];
+  var STAGES = window.EFGLoad.stages, stage = window.EFGLoad.stage, statusLabel = window.EFGLoad.stageName;      // the six stages, and what each older word means (load-page.js)
   var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
-  var DB_STATUS = { picked_up: 'picked', in_transit: 'transit' };      // the loads table's names for the two steps this page calls picked and transit
-  function statusLabel(k) { if (k === 'cancelled') return 'Cancelled'; for (var i = 0; i < STATUS.length; i++) if (STATUS[i].key === k) return STATUS[i].label; return k; }
 
   /* Two sources. The portal's own list of loads (row-level security: only the customer's own), and the office's function, which knows the latest and checks the company again. */
   function supabaseData(auth) {
@@ -214,14 +211,15 @@
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
-    return { id: r.ref || r.id, uid: r.id, status: DB_STATUS[r.status] || r.status || 'quote', equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
+    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), left: r.status === 'picked_up' || r.status === 'loaded', equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
   }
   /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
   function ref_(v) { return trim(v).toUpperCase(); }
   function spot(p, was) { return p && p.city ? { city: p.city, state: p.state || '' } : was; }
   function fromLive(f, was) {
-    var status = f.stage === 'in_transit' ? 'transit' : f.stage === 'delivered' ? 'delivered' : f.stage === 'cancelled' ? 'cancelled' : (was && was.status === 'picked' ? 'picked' : 'booked');
+    // "planned" says only that the truck has not left the pickup, so what our own list knows about the days before that stands. No word from the office: our own list
+    var status = was && (!f.stage || f.stage === 'planned' && (was.left || /^(open|covered|dispatched|pickup)$/.test(was.status))) ? was.status : stage(f.stage);
     var o = {}, k; for (k in was) o[k] = was[k];
     o.number = f.number || ''; o.ref = f.ref || '';
     if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },
@@ -231,7 +229,7 @@
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
     o.expectedAt = f.expected_at || '';
-    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = f.facts; o.status = window.EFGLoad.group(f.facts); }      // the dated facts, once EFG has turned them on
+    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = f.facts; o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
   }
   function merge(own, feed) {
@@ -260,7 +258,7 @@
     var out = [], at = l.last ? central(l.last.at) : '';
     if (l.last && at) out.push('Last update: near ' + city(l.last) + ', ' + at);
     if (l.expectedAt && new Date(l.expectedAt).getTime() > Date.now()) out.push('Expected delivery ' + central(l.expectedAt, true));
-    else if (l.status === 'transit' && l.delivery && l.delivery.date && l.delivery.date >= today_()) out.push('Expected delivery ' + fdate(l.delivery.date));
+    else if (l.status === 'loaded' && l.delivery && l.delivery.date && l.delivery.date >= today_()) out.push('Expected delivery ' + fdate(l.delivery.date));
     return out;
   }
   var Data = supabaseData(Auth);
@@ -281,7 +279,7 @@
   var state = { filter: 'all', q: '', session: null, loads: null, co: '' };
   function forget() { state.filter = 'all'; state.q = ''; state.loads = null; state.co = ''; view.innerHTML = ''; if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
-  function chip(k) { return '<span class="pt-chip" data-s="' + esc(k) + '">' + esc(statusLabel(k)) + '</span>'; }
+  var chip = window.EFGLoad.tag;
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function mount(node, name) {
     view.innerHTML = '';
@@ -318,7 +316,7 @@
       var h = '<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2>' +
         '<div class="pt-tools msgf"><div class="fld"><label for="pt-q">Search loads</label><input id="pt-q" type="search" inputmode="search" autocomplete="off" placeholder="Load, city, PO or freight" maxlength="60" value="' + esc(state.q) + '"></div>' +
         '<div class="pt-filter" role="group" aria-label="Show loads by status"><button type="button" data-f="all" aria-pressed="false">All</button>' +
-        STATUS.concat(loads.some(function (l) { return l.status === 'cancelled'; }) ? [{ key: 'cancelled', label: statusLabel('cancelled') }] : []).map(function (s) { return '<button type="button" data-f="' + s.key + '" aria-pressed="false">' + esc(s.label) + '</button>'; }).join('') + '</div></div>' +
+        STAGES.map(function (s) { return s.key; }).concat(loads.map(function (l) { return l.status; })).filter(function (k, i, all) { return all.indexOf(k) === i; }).map(function (k) { return '<button type="button" data-f="' + esc(k) + '" aria-pressed="false">' + esc(statusLabel(k)) + '</button>'; }).join('') + '</div></div>' +
         '<p class="pt-count" id="pt-count" role="status" aria-live="polite"></p><ul class="pt-loads" id="pt-list"></ul></div>';
       mount(h, 'loads');
       $('#pt-q').addEventListener('input', function (e) { state.q = e.target.value; paint(); });
@@ -330,7 +328,7 @@
       var list = state.loads.filter(function (l) {
         if (state.filter !== 'all' && l.status !== state.filter) return false;
         if (!q) return true;
-        return [l.id, l.po, l.commodity, l.equipment, city(l.origin), city(l.dest)].join(' ').toLowerCase().indexOf(q) >= 0;
+        return [l.id, statusLabel(l.status), l.po, l.commodity, l.equipment, city(l.origin), city(l.dest)].join(' ').toLowerCase().indexOf(q) >= 0;
       });
       $$('.pt-filter button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
       $('#pt-count').textContent = list.length + (list.length === 1 ? ' load' : ' loads') + (state.filter !== 'all' ? ' with status ' + statusLabel(state.filter) : '');
@@ -344,16 +342,16 @@
   }
 
   function timeline(l) {
-    // the load's status is the current step, and every step before it is done (a booked load moves to "Truck assigned" only if that step has a time on file)
+    // the load's status is the current stage, and every stage before it is done. A quote, or a word we do not know, lights none
     if (l.status === 'cancelled') return '<p class="pt-none">This load was cancelled.</p>';
-    var last = -1;
-    STEPS.forEach(function (s, i) { if (s.key === l.status || l.events[s.key]) last = i; });
-    return '<ol class="pt-steps">' + STEPS.map(function (s, i) {
+    var last = -1, lost = /^is:/.test(l.status);
+    STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; });
+    return '<ol class="pt-steps">' + STAGES.map(function (s, i) {
       var st = i < last || (i === last && l.status === 'delivered') ? 'done' : i === last ? 'now' : 'later';
       var detail = '';
-      if (st === 'later' && s.key === 'booked' && l.status === 'quote') detail = '<span class="pt-det">Starts when you say yes to the quote.</span>';
-      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + (st === 'done' ? 'done' : st === 'now' ? 'current step' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + (st === 'done' ? 'Done' : st === 'now' ? 'Now' : 'Not yet') + '</span>' + detail + '</li>';
+      if (s.key === 'open' && l.status === 'quote') detail = '<span class="pt-det">Starts when you say yes to the quote.</span>';
+      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + (st === 'done' ? 'done' : st === 'now' ? 'current stage' : lost ? 'not known' : 'not yet') + ')</span></span>' +
+        '<span class="pt-when">' + (st === 'done' ? 'Done' : st === 'now' ? 'Now' : lost ? 'Not known' : 'Not yet') + '</span>' + detail + '</li>';
     }).join('') + '</ol>';
   }
   function docRows(docs, load) {

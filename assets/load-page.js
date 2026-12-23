@@ -28,9 +28,26 @@
 
   /* ---------------------------------------------------------------- the words */
   var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };
-  var STEP = { booked: 'Booked', truck: 'Truck confirmed', dispatched: 'Driver has the load', at_pickup: 'At pickup', picked_up: 'Picked up', at_delivery: 'At delivery', delivered: 'Delivered', pod: 'Signed delivery paper on file' };
-  var CHIP = { booked: ['Booked', 'booked'], truck: ['Truck confirmed', 'booked'], dispatched: ['Dispatched', 'booked'], at_pickup: ['At pickup', 'booked'], picked_up: ['On the road', 'transit'], at_delivery: ['At delivery', 'transit'],
-    delivered: ['Delivered', 'delivered'], pod: ['Delivered', 'delivered'], cancelled: ['Cancelled', 'cancelled'] };
+  /* The six stages, the same names as in the office. fact: the step of the dated facts that says the stage was reached. also: a fact told under that stage. */
+  var STAGES = [{ key: 'open', label: 'Open', fact: 'booked' }, { key: 'covered', label: 'Covered', fact: 'truck' }, { key: 'dispatched', label: 'Dispatched', fact: 'dispatched' }, { key: 'pickup', label: 'Pickup', fact: 'at_pickup' },
+    { key: 'loaded', label: 'Loaded', fact: 'picked_up', also: 'at_delivery' }, { key: 'delivered', label: 'Delivered', fact: 'delivered', also: 'pod' }];
+  var ALSO = { at_delivery: 'At the delivery', pod: 'Signed delivery paper on file' };
+  /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" and "planned" say no more than Open: no truck is promised by them. */
+  var OLDER = { booked: 'open', planned: 'open', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
+    pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled' };
+  /* Any stored word -> the key of its stage. A word that is not known keeps itself behind "is:", so it is shown as it is and lights nothing. */
+  function stage(v) {
+    var t = typeof v === 'string' || typeof v === 'number' ? trim(v) : '', k = t.toLowerCase().replace(/[\s_-]+/g, '_');
+    if (STAGES.some(function (s) { return s.key === k; })) return k;
+    return Object.prototype.hasOwnProperty.call(OLDER, k) ? OLDER[k] : 'is:' + t;
+  }
+  function stageName(k) {
+    for (var i = 0; i < STAGES.length; i++) if (STAGES[i].key === k) return STAGES[i].label;
+    return k === 'cancelled' ? 'Cancelled' : k === 'quote' ? 'Quote sent' : k.slice(3) || 'Stage not known';
+  }
+  function tag(k) { return '<span class="pt-chip" data-s="' + esc(k) + '">' + esc(stageName(k)) + '</span>'; }
+  function known(k) { return STAGES.some(function (s) { return s.key === k; }); }
+  function eventName(k) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].fact === k) return STAGES[i].label; return ALSO[k] || k; }
   var ASK = { pickup_date: 'Pickup date', delivery_date: 'Delivery date', pickup_place: 'Pickup place', delivery_place: 'Delivery place', stops: 'Add or drop a stop' };
   var BAD = { late: 'It is late', no_contact: 'I cannot reach anyone', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
   var WHY = { off: 'Requests are not open here right now.', shape: 'That did not go through. Check what you typed and try again.', too_late: 'It is too late to ask for that here: that step already happened.', date: 'Pick a date from today up to a year out.',
@@ -46,8 +63,8 @@
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
     if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
-    var now = { booked: 'Your load is booked.', truck: 'Your load is booked and the truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at pickup.', picked_up: 'Your freight is on the truck.', at_delivery: 'The truck is at delivery.',
-      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed paper is on file.' }[f.milestone] || 'Your load is booked.';
+    var now = { booked: 'Your load is open. No truck is confirmed yet.', truck: 'Your load is covered. The truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at the pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'Your freight is loaded and the truck is at the delivery.',
+      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed paper is on file.' }[f.milestone] || 'The stage of this load is not known right now.';
     var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed delivery paper.' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
@@ -67,7 +84,7 @@
   function waiting(l) { return (l.asks || []).filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }); }
 
   /* The short version for the list of loads. */
-  function chip(l) { var c = CHIP[l.facts.milestone] || CHIP.booked; return '<span class="pt-chip" data-s="' + c[1] + '">' + esc(c[0]) + '</span>'; }
+  function chip(l) { return tag(stage(l.facts.milestone)); }
   function card(l) {
     var f = l.facts, bad = alerts(l), out = bad.map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
     if (f.place && !f.quiet_since) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
@@ -87,7 +104,7 @@
     }
     function line(name, mark, text, small, extra) { rows.push('<li><b>' + name + '</b>' + mark + '<span class="lp-val">' + text + '</span><span class="lp-src">' + small + '</span>' + (extra || '') + '</li>'); }
     var b = step('booked'), t = step('truck');
-    line('Booking', dead ? tag('off', 'Cancelled') : tag('yes', 'Confirmed'), dead ? 'Cancelled' : 'Booked with EFG', esc(dead ? said(f.cancelled_at, 'efg') : said(b.at, b.source, b.noted)));
+    line('Booking', dead ? tag('off', 'Cancelled') : tag('yes', 'Confirmed'), dead ? 'Cancelled' : 'This load is with EFG', esc(dead ? said(f.cancelled_at, 'efg') : said(b.at, b.source, b.noted)));
     if (dead) return '<ul class="lp-list">' + rows.join('') + '</ul>';
     if (t.done) line('Truck', tag('yes', 'Confirmed'), 'A carrier accepted the load', esc(said(t.at, t.source, t.noted)));
     else line('Truck', tag('wait', 'Waiting on a carrier'), 'No truck is confirmed yet', 'As of ' + esc(at(f.as_of)));
@@ -102,13 +119,15 @@
     return '<ul class="lp-list">' + rows.join('') + '</ul>';
   }
   function steps(l) {
-    var f = l.facts, last = -1;
-    f.steps.forEach(function (s, i) { if (s.done) last = i; });
+    var f = l.facts, last = -1, sure = known(stage(f.milestone));      // a stage we do not know lights nothing: what is on record keeps its time
+    function fact(k) { return f.steps.filter(function (s) { return s.key === k; })[0] || { key: k, done: false }; }
+    if (sure) STAGES.forEach(function (g, i) { if (fact(g.fact).done) last = i; });
     if (f.milestone === 'cancelled') return '<p class="pt-none">This load was cancelled' + (f.cancelled_at ? ', ' + esc(at(f.cancelled_at)) : '') + '.</p>';
-    return '<ol class="pt-steps">' + f.steps.map(function (s, i) {
-      var st = s.done ? (i === last && f.next !== 'none' ? 'now' : 'done') : 'later', next = !s.done && i === last + 1;
-      return '<li data-state="' + st + '" data-key="' + s.key + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(STEP[s.key]) + '</b><span class="pt-sr"> (' + (s.done ? 'done' : next ? 'next' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : i < last ? 'Not on record' : next ? 'Next' : 'Not yet') + '</span></li>';
+    return '<ol class="pt-steps">' + STAGES.map(function (g, i) {
+      var s = fact(g.fact), x = g.also && fact(g.also), st = !sure || !s.done ? 'later' : i === last && g.key !== 'delivered' ? 'now' : 'done', next = sure && !s.done && i === last + 1;
+      return '<li data-state="' + st + '" data-key="' + g.fact + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + g.label + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? 'current stage' : s.done ? 'done' : next ? 'next' : 'not yet') + ')</span></span>' +
+        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : !sure ? 'Not known' : i < last ? 'Not on record' : next ? 'Next' : 'Not yet') + '</span>' +
+        (x && x.done ? '<span class="pt-when">' + esc(ALSO[g.also] + ': ' + said(x.at, x.source, x.noted)) + '</span>' : '') + '</li>';
     }).join('') + '</ol>';
   }
   function history(l) {
@@ -116,7 +135,7 @@
     if (!l.history.length) return '<p class="pt-none">Nothing is on record yet.</p>';
     var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' };
     return '<ol class="lp-hist">' + l.history.slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }).map(function (h) {
-      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : STEP[h.key];
+      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : eventName(h.key);
       return '<li><b>' + esc(t) + '</b><span class="lp-src">' + esc(said(h.at, h.source, h.noted)) + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -264,5 +283,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
 
-  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, at: at, group: function (f) { return (CHIP[f.milestone] || CHIP.booked)[1]; }, label: function (f) { return (CHIP[f.milestone] || CHIP.booked)[0]; } };
+  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, at: at, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();

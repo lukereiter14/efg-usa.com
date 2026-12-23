@@ -69,7 +69,7 @@ async function office(route) {
 
   // switched off, or an office without it: the page as it was
   switches = false; let p = await start('portal.html'); await signIn(p); let t = await p.innerText('#pt-list');
-  ok(/In transit/.test(t) && !/Next:/.test(t), 'off: the short list as before');
+  ok(/Loaded/.test(t) && !/Next:/.test(t), 'off: the short list as before');
   t = await go(p, 'EFG-1'); ok(/Where your load is/.test(t) && !/Ask for a change/.test(t), 'off: the short load page as before'); await p.context().close(); switches = true;
 
   p = await start('portal.html'); await signIn(p); t = await p.innerText('#pt-list');

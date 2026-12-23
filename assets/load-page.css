@@ -65,6 +65,11 @@
 .lp-pin[data-k=here] b,.lp-pin[data-k=quiet] b{display:none}
 .lp-mapbox .lp-src{margin-top:8px}
 
+/* the chip of each of the six stages; anything else keeps the plain outline (cancelled, a word we do not know) */
+.pt-chip[data-s=covered],.pt-chip[data-s=dispatched]{background:var(--galv)}
+.pt-chip[data-s=pickup]{border-color:var(--deep);color:var(--deep);background:var(--tint)}
+.pt-chip[data-s=loaded]{border-color:var(--sig);background:var(--sig);color:var(--ink)}
+
 /* the sample portal: the mark is on every screen */
 .sp-strip{margin-bottom:20px;padding:14px 18px;border:3px solid #3A2A00;border-radius:3px;background:#F4D58A;color:#3A2A00}
 .sp-strip b{font:900 1.25rem/1.2 var(--disp);letter-spacing:.04em}
