@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=93">
-<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=26">
+<link rel="stylesheet" href="assets/motion.css?v=5"><link rel="stylesheet" href="assets/look.css?v=26"><link rel="stylesheet" href="assets/load-page.css?v=1">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script>
 </head>
@@ -79,7 +79,7 @@
 
 <nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Customer log in</li></ol></div></div></nav>
 
-<section class="band galv tight pt-band" id="portal" data-mode="live" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
+<section class="band galv tight pt-band" id="portal" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
     <div class="pad"><div class="in pt-in">
     <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
 
@@ -144,11 +144,6 @@
             </div>
             <div class="fact"><button class="btn send" id="pt-code-go" type="submit">Continue</button></div>
           </form>
-          <div class="pt-demonote">
-            <p class="pt-tag">Demo</p>
-            <p>No email was sent, because this is the demo. Use the button to sign in to the sample account.</p>
-            <button class="btn" id="pt-demo-open" type="button">Open the demo link</button>
-          </div>
           <p class="fine"><span id="pt-sent-had" hidden>Already had an account? Then no email comes. Go back and sign in. </span>No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
         </div>
       </div>
@@ -158,7 +153,7 @@
           <li>Your loads, in one place</li>
           <li>A freight quote request</li>
         </ul>
-        <p class="fine">Questions, or not set up yet? Call or text us and we will get you started. Not a customer yet? <a href="send-a-load.html">Send us a load</a>.</p>
+        <p class="fine">Questions, or not set up yet? Call or text us and we will get you started. Not a customer yet? <a href="send-a-load.html">Send us a load</a>, or <a href="portal-sample.html">look around the sample portal</a>.</p>
       </div>
     </div>
 
@@ -288,10 +283,8 @@
     </form>
     <div class="done pt-done" tabindex="-1" hidden>
       <span class="pin" aria-hidden="true"></span>
-      <h2 class="pt-d-demo">Request received (demo)</h2>
       <h2 class="pt-d-real">Request sent.</h2>
       <h2 class="pt-d-mail">Your email is ready.</h2>
-      <p class="pt-d-demo"><b>Nothing was sent.</b> This is the demo, so no one at EFG saw this request. To send a real load, use <a href="send-a-load.html">Request a quote</a>.</p>
       <p class="pt-d-real">We'll call or write back.</p>
       <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">quote@efg-usa.com</span></b>.</p>
       <div class="pt-sum" aria-label="What this request says"><p class="pt-tag">What the request says</p><pre class="cpy" id="pt-sum"></pre></div>
@@ -321,24 +314,6 @@
   </div>
 </template>
 
-<template id="tpl-profile">
-  <div class="pt-card pt-wide">
-    <div class="label">How you ship</div>
-    <h2 data-focus tabindex="-1">How you ship, saved once.</h2>
-    <p class="pt-lede">Tell us once. We use it on every load, so your next one is the pickup and delivery.</p>
-    <form class="msgf pt-pf" id="pt-pf" novalidate>
-      <div class="fld" data-f="dock"><label for="p-dock">Dock hours</label><input id="p-dock" name="dock" type="text" autocomplete="off" maxlength="160" placeholder="Mon to Fri, 6 AM to 2 PM"></div>
-      <div class="fld" data-f="tarps"><label for="p-tarps">Tarps and straps</label><input id="p-tarps" name="tarps" type="text" autocomplete="off" maxlength="160" placeholder="Every load, with edge guards"></div>
-      <div class="fld" data-f="appt"><label for="p-appt">Appointment rule</label><input id="p-appt" name="appt" type="text" autocomplete="off" maxlength="160" placeholder="Call the day before"></div>
-      <div class="fld" data-f="po"><label for="p-po">PO format</label><input id="p-po" name="po" type="text" autocomplete="off" maxlength="160" placeholder="PO number on the bill of lading"></div>
-      <div class="fact">
-        <button class="btn send" type="submit">Save how we ship</button>
-        <p class="fnote" id="pt-pf-note" role="status" aria-live="polite">Not saved yet.</p>
-      </div>
-    </form>
-    <p class="fine pt-demo-fine">Saved in this browser only. Nothing is sent to EFG.</p>
-  </div>
-</template>
 </main>
 <footer class="ft">
   <div class="pad"><div class="in">
@@ -415,7 +390,8 @@
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
 <script src="assets/site.js?v=2" defer></script>
-<script src="assets/portal.js?v=20261223l" defer></script>
+<script src="assets/load-page.js?v=1" defer></script>
+<script src="assets/portal.js?v=20261223m" defer></script>
 <script src="assets/visit-log.js" defer></script>
 </body>
 </html>

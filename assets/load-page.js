@@ -1,0 +1,268 @@
+/* One load, said plainly: what is done, when, who said so, what comes next, and what can be asked. Plain JavaScript, no libraries.
+ *
+ * Two pages draw with this file: the customer portal (portal.js, real loads after sign-in) and the sample portal (portal-sample.js, made-up loads). This file asks nobody for anything: it gets
+ * a load, returns the words and calls back when somebody presses a button.
+ *
+ * RULES IT KEEPS
+ *   Every fact has its time and its source, or it says that no time is on record. A truck nobody has heard from is called quiet, with the time of its last word. An expected time that has passed is
+ *   never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
+ */
+(function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function trim(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
+  function $(sel, ctx) { return ctx.querySelector(sel); }
+  function $$(sel, ctx) { return [].slice.call(ctx.querySelectorAll(sel)); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ZONE = 'America/Chicago';
+  function fdate(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : ''; }
+  function clock(d) { return d.toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' '); }
+  function dayOf(d) { return d.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' }); }
+  function at(iso) { var d = new Date(iso); return !iso || isNaN(d.getTime()) ? '' : dayOf(d) + ', ' + clock(d) + ' CT'; }      // Central time, always with the day
+  function win(from, to) {
+    var a = new Date(from), b = new Date(to); if (!from || isNaN(a.getTime())) return '';
+    if (!to || isNaN(b.getTime()) || +a === +b) return at(from);
+    return dayOf(a) === dayOf(b) ? dayOf(a) + ', ' + clock(a) + ' to ' + clock(b) + ' CT' : at(from) + ' to ' + at(to);
+  }
+  function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toLocaleDateString('en-CA', { timeZone: ZONE }); }
+  function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
+
+  /* ---------------------------------------------------------------- the words */
+  var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };
+  var STEP = { booked: 'Booked', truck: 'Truck confirmed', dispatched: 'Driver has the load', at_pickup: 'At pickup', picked_up: 'Picked up', at_delivery: 'At delivery', delivered: 'Delivered', pod: 'Signed delivery paper on file' };
+  var CHIP = { booked: ['Booked', 'booked'], truck: ['Truck confirmed', 'booked'], dispatched: ['Dispatched', 'booked'], at_pickup: ['At pickup', 'booked'], picked_up: ['On the road', 'transit'], at_delivery: ['At delivery', 'transit'],
+    delivered: ['Delivered', 'delivered'], pod: ['Delivered', 'delivered'], cancelled: ['Cancelled', 'cancelled'] };
+  var ASK = { pickup_date: 'Pickup date', delivery_date: 'Delivery date', pickup_place: 'Pickup place', delivery_place: 'Delivery place', stops: 'Add or drop a stop' };
+  var BAD = { late: 'It is late', no_contact: 'I cannot reach anyone', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
+  var WHY = { off: 'Requests are not open here right now.', shape: 'That did not go through. Check what you typed and try again.', too_late: 'It is too late to ask for that here: that step already happened.', date: 'Pick a date from today up to a year out.',
+    same: 'That is what the load already says.', place: 'Type the city and pick the state.', note: 'Tell us what you need in the box.', long: 'That is too long. Keep it under 1,000 letters.', busy: 'That is a lot of requests at once. Wait an hour and try again.' };
+  var STATES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NS ON PE QC SK'.split(' ');
+
+  function done(f, k) { return f.steps.some(function (s) { return s.key === k && s.done; }); }
+  function said(when, who, noted) {      // the small line under a fact: when, and who said so
+    if (!when) return 'No time on record';
+    return (noted ? 'Marked ' : '') + at(when) + (who && WHO[who] ? '. From ' + WHO[who] : '');
+  }
+  /* What is going on now, and what happens next. */
+  function status(l) {
+    var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
+    if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
+    var now = { booked: 'Your load is booked.', truck: 'Your load is booked and the truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'The truck is at delivery.',
+      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed paper is on file.' }[f.milestone] || 'Your load is booked.';
+    var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
+      picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed delivery paper.' }[f.next];
+    return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
+  }
+  /* What is wrong, said first. */
+  function alerts(l) {
+    var f = l.facts, out = [];
+    if (f.late === 'pickup_passed') out.push(['late', 'Late: the pickup time has passed', 'No pickup is on record yet.']);
+    if (f.late === 'delivery_passed') out.push(['late', 'Late: the delivery time has passed', 'No delivery is on record yet.']);
+    if (f.late === 'eta_late') out.push(['late', 'Running late', f.eta ? 'The truck is expected ' + at(f.eta.at) + ', after the delivery time.' : 'The truck is expected after the delivery time.']);
+    if (f.late === 'eta_passed') out.push(['late', 'The expected time has passed', 'No new time has come from the truck.']);
+    if (f.late === 'feed_late') out.push(['late', 'Running late', 'Truck tracking says the truck is behind.']);
+    if (f.quiet_since) out.push(['quiet', 'No word from the truck since ' + at(f.quiet_since), 'We do not know where it is right now.']);
+    if (f.problem) out.push(['late', 'A problem was written down at delivery', 'Ask us about it, or report what you found below.']);
+    return out;
+  }
+  function waiting(l) { return (l.asks || []).filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }); }
+
+  /* The short version for the list of loads. */
+  function chip(l) { var c = CHIP[l.facts.milestone] || CHIP.booked; return '<span class="pt-chip" data-s="' + c[1] + '">' + esc(c[0]) + '</span>'; }
+  function card(l) {
+    var f = l.facts, bad = alerts(l), out = bad.map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
+    if (f.place && !f.quiet_since) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
+    if (f.eta && f.late !== 'eta_late') out.push('<span class="pt-meta pt-live">Expected ' + esc(at(f.eta.at)) + '</span>');
+    if (f.waiting) out.push('<span class="pt-meta lp-flag" data-k="ask">' + (f.waiting === 1 ? 'A change you asked for is not confirmed' : f.waiting + ' changes you asked for are not confirmed') + '</span>');
+    out.push('<span class="pt-meta lp-next">' + esc(status(l)[1]) + '</span>');
+    return out.join('');
+  }
+
+  /* ---------------------------------------------------------------- the parts of the page */
+  function sure(l) {      // confirmed, planned, expected, or waiting on a carrier
+    var f = l.facts, dead = f.milestone === 'cancelled', rows = [], w = waiting(l);
+    function tag(k, t) { return '<span class="lp-sure" data-k="' + k + '">' + t + '</span>'; }
+    function step(k) { return f.steps.filter(function (s) { return s.key === k; })[0] || {}; }
+    function pend(which) {
+      return w.filter(function (a) { return a.what.indexOf(which) === 0; }).map(function (a) { return '<span class="lp-pend">You asked for ' + esc(a.what === which + '_date' ? fdate(a.wanted_on) : city(a)) + '. Not confirmed.</span>'; }).join('');
+    }
+    function line(name, mark, text, small, extra) { rows.push('<li><b>' + name + '</b>' + mark + '<span class="lp-val">' + text + '</span><span class="lp-src">' + small + '</span>' + (extra || '') + '</li>'); }
+    var b = step('booked'), t = step('truck');
+    line('Booking', dead ? tag('off', 'Cancelled') : tag('yes', 'Confirmed'), dead ? 'Cancelled' : 'Booked with EFG', esc(dead ? said(f.cancelled_at, 'efg') : said(b.at, b.source, b.noted)));
+    if (dead) return '<ul class="lp-list">' + rows.join('') + '</ul>';
+    if (t.done) line('Truck', tag('yes', 'Confirmed'), 'A carrier accepted the load', esc(said(t.at, t.source, t.noted)));
+    else line('Truck', tag('wait', 'Waiting on a carrier'), 'No truck is confirmed yet', 'As of ' + esc(at(f.as_of)));
+    [['pickup', 'Pickup', 'picked_up'], ['delivery', 'Delivery', 'delivered']].forEach(function (p) {
+      var s = f[p[0]] || {}, d = step(p[2]), place = city(p[0] === 'pickup' ? l.origin : l.dest);
+      if (d.done) line(p[1], tag('yes', 'Done'), esc(place), esc(said(d.at, d.source, d.noted)), pend(p[0]));
+      else if (s.how === 'appointment') line(p[1], tag('yes', 'Confirmed'), esc(win(s.from, s.to)) + '<br>' + esc(place), 'Appointment set ' + esc(said(s.said_at, s.source)), pend(p[0]));
+      else if (s.date) line(p[1], tag('plan', 'Planned'), esc(fdate(s.date)) + ', no set time yet<br>' + esc(place), esc(said(s.said_at, s.source)), pend(p[0]));
+      else line(p[1], tag('wait', 'No day yet'), esc(place), 'As of ' + esc(at(f.as_of)), pend(p[0]));
+    });
+    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), 'Said ' + esc(said(f.eta.said_at, f.eta.source)));
+    return '<ul class="lp-list">' + rows.join('') + '</ul>';
+  }
+  function steps(l) {
+    var f = l.facts, last = -1;
+    f.steps.forEach(function (s, i) { if (s.done) last = i; });
+    if (f.milestone === 'cancelled') return '<p class="pt-none">This load was cancelled' + (f.cancelled_at ? ', ' + esc(at(f.cancelled_at)) : '') + '.</p>';
+    return '<ol class="pt-steps">' + f.steps.map(function (s, i) {
+      var st = s.done ? (i === last && f.next !== 'none' ? 'now' : 'done') : 'later', next = !s.done && i === last + 1;
+      return '<li data-state="' + st + '" data-key="' + s.key + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(STEP[s.key]) + '</b><span class="pt-sr"> (' + (s.done ? 'done' : next ? 'next' : 'not yet') + ')</span></span>' +
+        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : i < last ? 'Not on record' : next ? 'Next' : 'Not yet') + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function history(l) {
+    if (!l.history) return '<p class="pt-none">The history did not load. Tap Check again.</p>';
+    if (!l.history.length) return '<p class="pt-none">Nothing is on record yet.</p>';
+    var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' };
+    return '<ol class="lp-hist">' + l.history.slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }).map(function (h) {
+      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'cancelled' ? 'Cancelled' : STEP[h.key];
+      return '<li><b>' + esc(t) + '</b><span class="lp-src">' + esc(said(h.at, h.source, h.noted)) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function asked(l) {
+    if (!l.asks || !l.asks.length) return '';
+    return '<h4>What you asked</h4><ul class="lp-asked">' + l.asks.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).map(function (a) {
+      var t, s, c = a.kind === 'change', ans = a.answered_at ? at(a.answered_at) : '';
+      if (c) t = ASK[a.what] + (a.wanted_on ? ': ' + (a.was ? fdate(a.was) + ' to ' : '') + fdate(a.wanted_on) : a.city ? ': ' + (a.was ? a.was + ' to ' : '') + city(a) : '');
+      else t = a.kind === 'rating' ? 'Delivery was ' + (a.what === 'good' ? 'good' : 'not good') : 'Problem: ' + BAD[a.what];
+      s = { open: c ? ['wait', 'Asked, not confirmed'] : ['wait', 'Sent to us'], replaced: ['off', 'Replaced by a newer one'], noted: ['yes', 'Saved'], confirmed: ['yes', 'Confirmed ' + ans], declined: ['off', 'Not changed, ' + ans], handled: ['yes', 'Answered ' + ans] }[a.stands];
+      return '<li><b>' + esc(t) + '</b><span class="lp-sure" data-k="' + s[0] + '">' + esc(s[1]) + '</span>' + (a.note ? '<q>' + esc(a.note) + '</q>' : '') + (a.answer ? '<span class="lp-val">EFG: ' + esc(a.answer) + '</span>' : '') + '<span class="lp-src">You asked ' + esc(at(a.at)) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function forms(l) {
+    var may = l.facts.may_ask || [], ch = Object.keys(ASK).filter(function (k) { return may.indexOf(k) >= 0; }), h = '';
+    function opts(o, keys) { return '<option value="">Choose one</option>' + keys.map(function (k) { return '<option value="' + k + '">' + esc(o[k]) + '</option>'; }).join(''); }
+    function note(id, label, max) { return '<div class="fld"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" name="note" rows="3" maxlength="' + (max || 1000) + '"></textarea></div>'; }
+    if (may.indexOf('rating') >= 0) h += '<div class="lp-rate" role="group" aria-labelledby="lp-rate-h"><h4 id="lp-rate-h">How did this delivery go?</h4><div class="lp-two"><button class="btn line" type="button" data-rate="good">Good</button><button class="btn line" type="button" data-rate="bad">Not good</button></div>' +
+      '<form class="msgf" id="lp-word" novalidate hidden>' + note('lp-word-n', 'What should we know? (your choice)') + '<div class="fact"><button class="btn send" type="submit">Send the comment</button></div></form><p class="lp-say" id="lp-rate-s" role="status"></p></div>';
+    var b = '';
+    if (ch.length) b += '<button class="btn line" type="button" data-open="lp-change" aria-expanded="false" aria-controls="lp-change">Ask for a change</button>';
+    if (may.indexOf('problem') >= 0) b += '<button class="btn line" type="button" data-open="lp-problem" aria-expanded="false" aria-controls="lp-problem">Report a problem</button>';
+    if (b) h += '<div class="lp-two">' + b + '</div>';
+    if (ch.length) h += '<form class="msgf lp-form" id="lp-change" novalidate hidden><h4>Ask for a change</h4><p class="lp-warn"><b>This is a request.</b> Nothing changes until we confirm it. A change can change the price, so we confirm the price with you too.</p>' +
+      '<div class="fld"><label for="lp-c-what">What should change?</label><select id="lp-c-what" name="what">' + opts(ASK, ch) + '</select></div>' +
+      '<div class="fld" data-for="date" hidden><label for="lp-c-on">New date</label><input id="lp-c-on" name="on" type="date" min="' + today() + '" max="' + today(364) + '"></div>' +
+      '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
+      '<div class="fld"><label for="lp-c-state">State or province</label><select id="lp-c-state" name="state"><option value="">Choose one</option>' + STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>' +
+      note('lp-c-note', 'Anything we should know?') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send the request</button></div></form>';
+    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4>Report a problem</h4><div class="fld"><label for="lp-p-what">What is wrong?</label><select id="lp-p-what" name="what">' + opts(BAD, Object.keys(BAD)) + '</select></div>' +
+      note('lp-p-note', 'Tell us more') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send it to us</button></div></form>';
+    return h + '<p class="lp-say" id="lp-said" role="status" tabindex="-1"></p>';
+  }
+
+  /* ---------------------------------------------------------------- the map: a picture of the points we have, on our own state lines */
+  var data = null;
+  function mapData(src) {
+    if (window.EFGMapData) return Promise.resolve(window.EFGMapData);
+    if (!data) data = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = function () { if (window.EFGMapData) ok(window.EFGMapData); else bad(new Error('no map')); }; s.onerror = function () { data = null; bad(new Error('no map')); }; document.head.appendChild(s); });
+    return data;
+  }
+  function point(m, p) {
+    if (!p || !p.city || !m.towns[p.state]) return null;
+    var want = function (s) { return s.toLowerCase().replace(/[^a-z]/g, '').replace(/^saint/, 'st').replace(/^mount/, 'mt'); }, w = want(p.city), list = m.towns[p.state].split('|');
+    for (var i = 0; i < list.length; i++) { var t = list[i], n = t.length - 6; if (want(t.slice(0, n)) === w) return { x: parseInt(t.slice(n, n + 3), 36), y: parseInt(t.slice(n + 3), 36) }; }
+    return null;
+  }
+  function drawMap(box, l, m) {
+    var f = l.facts, a = point(m, l.origin), z = point(m, l.dest), lost = [], way = [];
+    if (!a && city(l.origin)) lost.push(city(l.origin)); if (!z && city(l.dest)) lost.push(city(l.dest));
+    (l.history || []).filter(function (h) { return h.key === 'place'; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (h) { var p = point(m, h); if (p) way.push(p); });
+    var here = f.place ? point(m, f.place) : null, all = [a, z, here].concat(way).filter(Boolean);
+    if (all.length < 2) return false;
+    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var w = Math.max((x1 - x0) * 1.7, (y1 - y0) * 1.7 * 1.6, 420), h = w / 1.6, vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2;
+    function line(ps, c) { return ps.length > 1 ? '<polyline class="' + c + '" points="' + ps.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : ''; }
+    function pin(p, c, t, low) { if (!p) return ''; var px = (p.x - vx) / w * 100, py = (p.y - vy) / h * 100; return '<span class="lp-pin" data-k="' + c + '"' + (low ? ' data-low' : '') + ' style="left:' + px.toFixed(2) + '%;top:' + py.toFixed(2) + '%"><i></i><b>' + esc(t) + '</b></span>'; }
+    var gone = [a].concat(way, here ? [here] : []).filter(Boolean), now = gone[gone.length - 1], over = done(f, 'delivered');
+    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map: ' + city(l.origin) + ' to ' + city(l.dest) + (here ? ', last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
+      (over && a && z ? line([a, z], 'lp-gone') : line(gone, 'lp-gone') + (now && z ? line([now, z], 'lp-togo') : '')) + '</svg>' + pin(a, 'end', city(l.origin), !!z && a && a.y > z.y) + pin(z, 'end', city(l.dest), !!a && z && z.y >= a.y) + (here ? pin(here, f.quiet_since ? 'quiet' : 'here', '') : '') + '</div>' +
+      '<p class="lp-src">' + (here ? (f.quiet_since ? 'Last seen near ' : 'Truck near ') + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '. From truck tracking.' : done(f, 'picked_up') && !over ? 'No place from the truck yet.' : '') + ' Straight lines, not the road the truck takes.' +
+      (lost.length ? ' Not on the map: ' + esc(lost.join(' and ')) + '.' : '') + ' Towns: GeoNames.</p>';
+    return true;
+  }
+
+  /* ---------------------------------------------------------------- the page itself
+   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.docs: the paperwork rows, ready made.  o.foot: what stands under everything.  o.mark: a mark in front of the title. */
+  function page(l, o) {
+    var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
+    return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' + (o.mark || '') +
+      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l) + '</div>' +
+      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
+      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
+      '<p class="lp-src">This page was read ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
+      '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
+      '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
+      '<section aria-labelledby="lp-h-sure"><h3 id="lp-h-sure">What is confirmed</h3>' + sure(l) + '</section></div>' +
+      (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') +
+      '<section class="pt-sec" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + (o.docs || '<p class="pt-none">No paperwork yet.</p>') + '</section>' +
+      '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section>' + (o.foot || '') + '</div>';
+  }
+  function key() {      // one per request: the same request sent twice is one request
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16)), h; b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    h = [].map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  /* bind(box, l, o): the buttons.  o.ask(words) -> Promise<{ok, why}>.  o.again(message) draws the load anew and says the message.  o.map: address of the map file. */
+  function bind(box, l, o) {
+    $('#lp-again', box).addEventListener('click', function () { this.disabled = true; o.again(''); });
+    var mb = $('.lp-mapbox', box);
+    if (o.map && l.facts.milestone !== 'cancelled') mapData(o.map).then(function (m) { if (box.contains(mb)) mb.hidden = !drawMap(mb, l, m); }).catch(function () { /* the page says it all without a picture */ });
+    $$('[data-open]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-expanded') !== 'true';
+        $$('[data-open]', box).forEach(function (x) { var me = x === b && on; x.setAttribute('aria-expanded', me ? 'true' : 'false'); $('#' + x.getAttribute('data-open'), box).hidden = !me; });
+        if (on) $('select', $('#' + b.getAttribute('data-open'), box)).focus();
+      });
+    });
+    var last = {};      // what was sent and its key: pressing Send again after a fault is the same request
+    function send(words) {
+      var t = JSON.stringify(words); if (last.t !== t) last = { t: t, k: key() };
+      var q = {}, k; for (k in words) q[k] = words[k]; q.key = last.k;
+      return o.ask(q).then(function (r) { if (r && r.ok) { last = {}; return ''; } return (r && WHY[r.why]) || WHY.shape; }, function () { return 'That did not go through. Check your connection and try again. What you typed is still here.'; });
+    }
+    var cf = $('#lp-change', box), pf = $('#lp-problem', box), wf = $('#lp-word', box);
+    function form(f, build, thanks) {
+      if (!f) return; var err = $('.err', f), btn = $('button[type=submit]', f);
+      f.addEventListener('input', function () { err.hidden = true; $$('[aria-invalid]', f).forEach(function (x) { x.removeAttribute('aria-invalid'); }); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); err.hidden = true; var q = build(f.elements);
+        if (q.bad) { err.textContent = q.say; err.hidden = false; q.bad.setAttribute('aria-invalid', 'true'); q.bad.focus(); return; }
+        btn.disabled = true;
+        send(q).then(function (bad) { btn.disabled = false; if (!box.contains(f)) return; if (bad) { err.textContent = bad; err.hidden = false; } else o.again(thanks); });
+      });
+    }
+    if (cf) $('#lp-c-what', cf).addEventListener('change', function () { var v = this.value; $('[data-for=date]', cf).hidden = !/_date$/.test(v); $('[data-for=place]', cf).hidden = !/_place$/.test(v); });
+    form(cf, function (x) {
+      var w = x.what.value, q = { kind: 'change', what: w }, n = trim(x.note.value);
+      if (!w) return { bad: x.what, say: 'Choose what should change.' };
+      if (/_date$/.test(w)) { if (!x.on.value || x.on.value < today()) return { bad: x.on, say: 'Pick today or a later date.' }; q.on = x.on.value; }
+      if (/_place$/.test(w)) { q.city = trim(x.city.value).replace(/\s+/g, ' '); q.state = x.state.value; if (!/^[A-Za-z][A-Za-z .'-]*$/.test(q.city)) return { bad: x.city, say: 'Type the new city.' }; if (!q.state) return { bad: x.state, say: 'Pick the state.' }; }
+      if (w === 'stops' && !n) return { bad: x.note, say: 'Tell us which stop to add or drop.' };
+      if (n) q.note = n; return q;
+    }, 'Asked, not confirmed. The load stays as it is until we confirm the change and the price.');
+    form(pf, function (x) {
+      var w = x.what.value, n = trim(x.note.value), q = { kind: 'problem', what: w };
+      if (!w) return { bad: x.what, say: 'Choose what is wrong.' }; if (w === 'other' && !n) return { bad: x.note, say: 'Tell us what is wrong.' };
+      if (n) q.note = n; return q;
+    }, 'Sent to us. It is on this load now.');
+    // the rating: one tap is the answer. The comment is a second, own step
+    var rate = '', rs = $('#lp-rate-s', box);
+    $$('[data-rate]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        rate = b.getAttribute('data-rate'); $$('[data-rate]', box).forEach(function (x) { x.disabled = true; });
+        send({ kind: 'rating', what: rate }).then(function (bad) {
+          $$('[data-rate]', box).forEach(function (x) { x.disabled = false; x.setAttribute('aria-pressed', !bad && x === b ? 'true' : 'false'); });
+          rs.textContent = bad || (rate === 'good' ? 'Saved. Glad it went well.' : 'Saved. We have it now.'); if (!bad) wf.hidden = false;
+        });
+      });
+    });
+    if (wf) wf.addEventListener('submit', function (e) {
+      e.preventDefault(); var n = $('#lp-word-n', wf), b = $('button', wf); if (!trim(n.value)) { rs.textContent = 'Type a comment first.'; n.focus(); return; }
+      b.disabled = true; send({ kind: 'rating', what: rate, note: trim(n.value) }).then(function (bad) { b.disabled = false; if (!box.contains(wf)) return; if (bad) rs.textContent = bad; else o.again('Your comment is saved.'); });
+    });
+  }
+  function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
+
+  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, at: at, group: function (f) { return (CHIP[f.milestone] || CHIP.booked)[1]; }, label: function (f) { return (CHIP[f.milestone] || CHIP.booked)[0]; } };
+})();

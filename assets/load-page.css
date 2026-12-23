@@ -1,0 +1,85 @@
+/* The load page (load-page.js): used by the portal and by the sample portal. Tokens come from site.css. */
+#portal .lp h4{margin:22px 0 10px;font:800 1rem/1.3 var(--disp);color:var(--graphite)}
+#portal .lp .label{margin:0}
+.lp-src{display:block;font:400 13.5px/1.5 var(--mono);color:var(--steel)}
+.lp-alert{display:grid;gap:2px;margin-top:16px;padding:14px 16px;border-left:6px solid var(--deep);background:var(--tint);color:var(--ink)}
+.lp-alert b{font:800 1.0625rem/1.3 var(--disp)}
+.lp-alert[data-k=quiet]{border-left-color:var(--graphite);background:#F6EBCB}
+.lp-now{margin-top:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lp-now p+p{margin-top:6px}
+.lp-now p:first-child{max-width:62ch;font-size:1.125rem;line-height:1.5;color:var(--ink)}
+.lp-flag{font-weight:600!important;color:var(--deep)!important}
+.lp-flag[data-k=quiet],.lp-flag[data-k=ask]{color:var(--graphite)!important}
+.lp-next{color:var(--ink)!important}
+
+/* what is confirmed */
+.lp-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.lp-list>li:first-child{padding-top:4px}
+.lp-list b,.lp-asked b,.lp-hist b{font:800 1rem/1.3 var(--disp);color:var(--graphite)}
+.lp-list .lp-val,.lp-list .lp-src,.lp-list .lp-pend{grid-column:1/-1}
+.lp-val{font-size:1rem;line-height:1.45;color:var(--ink)}
+.lp-sure{padding:3px 9px 2px;border:1.5px solid var(--graphite);border-radius:3px;font:700 13px/1.25 var(--disp);color:var(--graphite);background:#fff}
+.lp-sure[data-k=yes]{background:var(--graphite);color:#fff}
+.lp-sure[data-k=plan],.lp-sure[data-k=est]{border-style:dashed}
+.lp-sure[data-k=wait]{border-color:var(--deep);color:var(--deep)}
+.lp-sure[data-k=off]{border-color:var(--field);color:var(--steel)}
+.lp-pend{margin-top:4px;padding:6px 10px;border-left:3px solid var(--deep);background:var(--tint);font:700 14.5px/1.4 var(--disp);color:var(--ink)}
+
+/* asks */
+.lp-two{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.lp-two .btn{min-height:52px}
+.lp-two .btn[aria-expanded=true],.lp-two .btn[aria-pressed=true]{background:var(--graphite)!important;color:#fff!important}
+.lp-form{max-width:640px;padding:4px 0 8px}
+.lp .msgf.lp-form,.lp .lp-rate .msgf{gap:18px}
+.lp-warn{padding:12px 14px;border-left:4px solid var(--graphite);background:var(--galv);font-size:1rem;line-height:1.5;color:var(--ink)}
+.lp-rate{max-width:640px;margin-bottom:24px}
+.lp-say{margin-top:14px;font-weight:700;color:var(--graphite)}
+.lp-say:empty{display:none}
+.lp-say:focus{outline:none}
+.lp-asked li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lp-asked q{flex-basis:100%;color:var(--text);overflow-wrap:anywhere}
+.lp-asked .lp-val,.lp-asked .lp-src{flex-basis:100%;overflow-wrap:anywhere}
+
+/* history */
+.lp-more summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}
+.lp-more summary::-webkit-details-marker{display:none}
+.lp-more summary::after{content:"";width:9px;height:9px;margin-top:-4px;border:solid var(--deep);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lp-more[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.pt-card .lp-more h3{margin:0}
+.lp-hist li{padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* map */
+.lp-mapbox{margin-top:20px}
+.lp-map{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#DCE3E6}
+.lp-map svg{width:100%;height:auto;max-height:560px;aspect-ratio:1.6}
+.lp-land{fill:#F7F8F8;stroke:#AEB6BC;stroke-width:1;vector-effect:non-scaling-stroke}
+.lp-lines{fill:none;stroke:#BCC5CA;stroke-width:1;vector-effect:non-scaling-stroke}
+.lp-gone,.lp-togo{fill:none;stroke:var(--graphite);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lp-togo{stroke:var(--deep);stroke-width:3;stroke-dasharray:3 8;stroke-linecap:round}
+.lp-pin{position:absolute;width:0;height:0}
+.lp-pin i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;background:var(--graphite);clip-path:var(--hex)}
+.lp-pin b{position:absolute;left:0;bottom:12px;transform:translateX(-50%);padding:3px 7px 2px;border-radius:3px;background:#fff;font:700 13px/1.3 var(--disp);color:var(--graphite)!important;white-space:nowrap}
+.lp-pin[data-low] b{bottom:auto;top:12px}
+.lp-pin[data-k=here] i,.lp-pin[data-k=quiet] i{left:-14px;top:-14px;width:28px;height:28px;background:var(--sig)}
+.lp-pin[data-k=quiet] i{background:var(--steel)}
+.lp-pin[data-k=here] b,.lp-pin[data-k=quiet] b{display:none}
+.lp-mapbox .lp-src{margin-top:8px}
+
+/* the sample portal: the mark is on every screen */
+.sp-strip{margin-bottom:20px;padding:14px 18px;border:3px solid #3A2A00;border-radius:3px;background:#F4D58A;color:#3A2A00}
+.sp-strip b{font:900 1.25rem/1.2 var(--disp);letter-spacing:.04em}
+.sp-strip p{margin-top:4px;font-size:1rem;line-height:1.45}
+.sp-mark{display:inline-block;margin:0 0 12px;padding:5px 10px 4px;border-radius:3px;background:#F4D58A;color:#3A2A00;font:800 14px/1.2 var(--disp)}
+.pt-back+.sp-mark{margin-left:14px}
+@media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} .pt-back+.sp-mark{margin-left:0} }
+@media (prefers-color-scheme:dark){
+ #portal .lp-alert{background:#3A2417!important}#portal .lp-alert[data-k=quiet]{background:#33302A!important;border-left-color:#E9ECEE}
+ #portal .lp-alert b,#portal .lp-val,#portal .lp-pend,#portal .lp-warn,#portal .lp h4,#portal .lp q,#portal .lp-say{color:#E9ECEE!important}
+ #portal .lp-pend{background:#3A2417!important}#portal .lp-warn{background:#22272C!important;border-left-color:#E9ECEE}
+ #portal .lp-src{color:#A4ADB5!important}
+ #portal .lp-flag{color:#FF8F52!important}#portal .lp-flag[data-k=quiet],#portal .lp-flag[data-k=ask],#portal .lp-next{color:#E9ECEE!important}
+ #portal .lp-sure{background:#22272C!important;border-color:#7A838C;color:#E9ECEE!important}#portal .lp-sure[data-k=yes]{background:#E9ECEE!important;color:#1F2328!important}
+ #portal .lp-map{background:#C6CFD3!important}#portal .lp-pin b{color:#1F2328!important}
+ #portal .sp-strip,#portal .sp-mark{background:#F4D58A!important}#portal .sp-strip *,#portal .sp-mark{color:#3A2A00!important}
+}
+#portal .pt-load{align-content:start}
