@@ -1,0 +1,24 @@
+/* how-many-per-truck.html. The tool's boxes and answer look like the steel calculator (steel-calc.css). */
+.tf .fld[hidden],.tf p[hidden],.tf .btn[hidden]{display:none}
+.tf-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.tf .sc-out{margin:0;padding:22px 24px}
+.tf .sc-out>*+*{margin-top:12px}
+.tf .qt-facts{margin-bottom:0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.tf #tf-go{margin-top:20px}
+.tf-why{margin:4px 0 0;max-width:62ch}
+.tf-note{margin:14px 0 0;font-size:.9375rem}
+.tf-src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* the ready tables stay tables on a phone: five short columns */
+.tf-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 56px;align-items:start;margin-top:32px}
+.tf-tab{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.tf-tab caption{padding-bottom:12px;text-align:left;font:800 1.25rem/1.25 var(--disp);color:var(--graphite)}
+.tf-tab th,.tf-tab td{padding:10px 14px 10px 0;border-top:1px solid var(--line);vertical-align:top;line-height:1.35}
+.tf-tab thead th{border-top:3px solid var(--graphite);font:700 14px/1.25 var(--disp);color:var(--steel);vertical-align:bottom}
+.tf-tab tbody th{font-weight:800;color:var(--graphite)}
+.tf-tab tbody th span{display:block;font-weight:400;font-size:.875rem;color:var(--steel)}
+.tf-tab .n{text-align:right}
+.tf-tab td.n{white-space:nowrap}
+.tf-tab td.k{font-weight:800;color:var(--graphite)}
+.tf-tab th:last-child,.tf-tab td:last-child{padding-right:0}
+@media (min-width:1180px){.tf-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.tf-tab{font-size:14px}.tf-tab thead th{font-size:13px}.tf-tab tbody th span{font-size:13px}.tf-tab th,.tf-tab td{padding-right:8px}}
