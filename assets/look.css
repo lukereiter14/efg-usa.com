@@ -55,30 +55,24 @@ h2.big{max-width:20ch;font-size:clamp(2.125rem,1rem + 3.6vw,4rem);line-height:1;
 .cta .reach dd:nth-of-type(1) a:hover{color:var(--sig)}
 .msgband .tag{font-size:clamp(3rem,1rem + 5vw,5.75rem)}
 
-/* how tall the freight can be on each trailer, to scale */
-.hts{--u:clamp(15px,1.75vw,25px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-column:1/-1;width:100%;max-width:none;margin:clamp(36px,4vw,60px) 0 0}
-.hts .ht{display:flex;flex-direction:column;color:var(--steel);text-decoration:none}
-.hts .c{position:relative;display:block;height:calc(var(--u)*13.5);border-top:2px dashed var(--steel);border-bottom:2px solid var(--graphite)}
-.hts .fr{position:absolute;left:6%;right:6%;bottom:calc(var(--u)*var(--d));height:calc(var(--u)*var(--f));display:flex;align-items:center;justify-content:center;background:#DDE2E5;border-radius:3px 3px 0 0;transition:background-color .2s}
-.hts .fr b{font:900 clamp(1.5rem,.6rem + 2.7vw,3.5rem)/1 var(--disp);letter-spacing:-.03em;color:var(--steel)}
-.hts .dk{position:absolute;left:6%;right:6%;bottom:0;height:calc(var(--u)*var(--d));background:#C5CCD1;border-top:7px solid var(--steel)}
-.hts .n{margin-top:18px;padding-inline:6%;font:800 clamp(1.0625rem,.8rem + .9vw,1.625rem)/1.1 var(--disp);letter-spacing:-.01em}
-.hts .w{margin-top:6px;padding-inline:6%;font-size:1rem;line-height:1.4}
-.hts .on .fr{background:var(--sig)}.hts .on .fr b{color:var(--ink)}
-.hts .on .dk{border-color:var(--graphite)}.hts .on .n{color:var(--graphite)}.hts .on .w{color:var(--text)}
-.hts .ht:hover .fr{background:var(--graphite)}.hts .ht:hover .fr b{color:#fff}.hts .ht:hover .n{color:var(--deep)}
-.htn{margin-top:20px;font-size:15px;line-height:1.5;color:var(--steel);max-width:72ch}
-.ish+.hts{margin-top:28px}.htn+.which{margin-top:36px}
-.hts+.htn+.eqn{margin-top:28px}
-@media (prefers-reduced-motion:no-preference){
-.hts.mo{opacity:1;transform:none}
-.hts.mo .fr{clip-path:inset(100% 0 0 0)}
-.hts.mo.seen .fr{clip-path:inset(0);transition:clip-path .8s cubic-bezier(.2,.7,.2,1),background-color .2s}
-.hts.mo .ht:nth-child(2) .fr{transition-delay:.08s,0s}.hts.mo .ht:nth-child(3) .fr{transition-delay:.16s,0s}.hts.mo .ht:nth-child(4) .fr{transition-delay:.24s,0s}.hts.mo .ht:nth-child(5) .fr{transition-delay:.32s,0s}
-}
-@media (max-width:640px){
-.hts{--u:13px}.hts .fr{left:4%;right:4%}.hts .fr b{font-size:1.1875rem}
-.hts .n{margin-top:10px;padding-inline:2px;font-size:.875rem;text-align:center}.hts .w{display:none}
+/* trailer spec table */
+.tsp{grid-column:1/-1;width:100%;margin:clamp(32px,3.4vw,52px) 0 0;border-collapse:collapse;border-top:3px solid var(--graphite);text-align:left;font-size:1.0625rem;line-height:1.4}
+.tsp thead th{padding:14px 20px 14px 0;font:600 .9375rem/1.3 var(--hd);color:var(--steel);border-bottom:1px solid var(--line);vertical-align:bottom}
+.tsp tbody th,.tsp td{padding:20px 20px 20px 0;border-bottom:1px solid var(--line);vertical-align:baseline;color:var(--text)}
+.tsp tbody th{font:800 clamp(1.25rem,1rem + .7vw,1.625rem)/1.15 var(--disp);letter-spacing:-.01em;white-space:nowrap}
+.tsp tbody th a{color:var(--graphite);text-decoration:none;display:inline-block;padding-block:10px;margin-block:-10px}
+.tsp tbody th a:hover{color:var(--deep);text-decoration:underline;text-underline-offset:4px}
+.tsp .fh{font-weight:700;color:var(--graphite)}
+.tsp td:last-child{padding-right:0;max-width:34ch}
+.tsp tbody tr{transition:background-color .15s}.tsp tbody tr:hover{background:rgba(91,102,112,.07)}
+.tsp .on>*{background:#fff}.tsp .on th{box-shadow:inset 4px 0 0 var(--sig);padding-left:18px}
+.htn{margin-top:20px;font-size:15px;line-height:1.5;color:var(--steel);max-width:80ch}
+.ish+.tsp{margin-top:24px}.htn+.which{margin-top:36px}.tsp+.htn+.eqn{margin-top:28px}
+@media (max-width:860px){
+.tsp,.tsp tbody,.tsp tr,.tsp th,.tsp td{display:block}.tsp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tsp tbody tr{padding:18px 0;border-bottom:1px solid var(--line)}.tsp tbody th,.tsp td{border:0;padding:0}
+.tsp td{display:grid;grid-template-columns:8.5rem 1fr;gap:12px;padding-top:9px;max-width:none!important}.tsp td::before{content:attr(data-k);color:var(--steel);font-weight:400}
+.tsp .on{padding-left:16px;background:#fff;box-shadow:inset 4px 0 0 var(--sig)}.tsp .on th{box-shadow:none;padding-left:0}
 }
 
 /* the load board: replaces the drawings on trailer and industry pages */
