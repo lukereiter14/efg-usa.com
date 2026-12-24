@@ -56,3 +56,9 @@
 }
 #mt-crate .pts{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){ #mt-crate .pts{grid-template-columns:minmax(0,1fr)} }
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){html:not(.late) #mt-form[hidden]{display:block!important;visibility:hidden;min-height:564px}}
+@media (scripting:enabled) and (min-width:480px){html:not(.late) #mt-form[hidden]{min-height:513px}}
+@media (scripting:enabled) and (min-width:600px){html:not(.late) #mt-form[hidden]{min-height:453px}}
+@media (scripting:enabled) and (min-width:768px){html:not(.late) #mt-form[hidden]{min-height:330px}}
+@media (scripting:enabled) and (min-width:1600px){html:not(.late) #mt-form[hidden]{min-height:362px}}

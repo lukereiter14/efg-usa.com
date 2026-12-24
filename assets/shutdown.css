@@ -129,3 +129,12 @@ body:has(.pg-sd)>:not(main),.pg-sd>:not(.sd-p1){display:none!important}
 .sd-plan,.sd-ov,#sd-how{margin-top:5pt;font-size:9pt}
 .sd-foot{display:block;margin-top:8pt;font-size:9pt;font-weight:700;color:#000}
 }
+/* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
+@media (scripting:enabled){html:not(.late) .pg-sd [data-sd][hidden]{display:block!important;visibility:hidden}}
+@media (scripting:enabled){html:not(.late) .pg-sd #sd[hidden]{min-height:2385px}html:not(.late) .pg-sd #dates[hidden]{min-height:228px}}
+@media (scripting:enabled) and (min-width:480px){html:not(.late) .pg-sd #sd[hidden]{min-height:2310px}html:not(.late) .pg-sd #dates[hidden]{min-height:202px}}
+@media (scripting:enabled) and (min-width:641px){html:not(.late) .pg-sd #sd[hidden]{min-height:1370px}html:not(.late) .pg-sd #dates[hidden]{min-height:174px}}
+@media (scripting:enabled) and (min-width:850px){html:not(.late) .pg-sd #sd[hidden]{min-height:1331px}html:not(.late) .pg-sd #dates[hidden]{min-height:148px}}
+@media (scripting:enabled) and (min-width:1000px){html:not(.late) .pg-sd #sd[hidden]{min-height:1305px}html:not(.late) .pg-sd #dates[hidden]{min-height:160px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-sd #sd[hidden]{min-height:1048px}html:not(.late) .pg-sd #dates[hidden]{min-height:185px}}
+@media (scripting:enabled) and (min-width:1600px){html:not(.late) .pg-sd #sd[hidden]{min-height:1155px}html:not(.late) .pg-sd #dates[hidden]{min-height:236px}}
