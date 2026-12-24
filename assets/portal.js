@@ -211,15 +211,15 @@
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
-    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), left: r.status === 'picked_up' || r.status === 'loaded', equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
+    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
   }
   /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
   function ref_(v) { return trim(v).toUpperCase(); }
   function spot(p, was) { return p && p.city ? { city: p.city, state: p.state || '' } : was; }
   function fromLive(f, was) {
-    // "planned" says only that the truck has not left the pickup, so what our own list knows about the days before that stands. No word from the office: our own list
-    var status = was && (!f.stage || f.stage === 'planned' && (was.left || /^(open|covered|dispatched|pickup)$/.test(was.status))) ? was.status : stage(f.stage);
+    // "planned" says only that the truck has not left the pickup, so our own list stands for every stage up to Loaded, whichever older word it was stored by. A list that says delivered or cancelled gives way to it. No word from the office: our own list
+    var status = was && (!f.stage || f.stage === 'planned' && /^(open|covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : stage(f.stage);
     var o = {}, k; for (k in was) o[k] = was[k];
     o.number = f.number || ''; o.ref = f.ref || '';
     if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },

@@ -34,7 +34,7 @@
   var ALSO = { at_delivery: 'At the delivery', pod: 'Signed delivery paper on file' };
   /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" and "planned" say no more than Open: no truck is promised by them. */
   var OLDER = { booked: 'open', planned: 'open', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
-    pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled' };
+    pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled', canceled: 'cancelled' };
   /* Any stored word -> the key of its stage. A word that is not known keeps itself behind "is:", so it is shown as it is and lights nothing. */
   function stage(v) {
     var t = typeof v === 'string' || typeof v === 'number' ? trim(v) : '', k = t.toLowerCase().replace(/[\s_-]+/g, '_');

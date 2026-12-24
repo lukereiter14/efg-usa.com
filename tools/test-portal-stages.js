@@ -18,16 +18,24 @@ const MAP = {
   Pickup: ['pickup', 'at_pickup', 'At pickup'], Loaded: ['loaded', 'picked', 'picked_up', 'Picked up', 'transit', 'in_transit', 'In transit', 'in-transit', 'On the road', 'at_delivery', 'At delivery'], Delivered: ['delivered', 'pod', 'pod_in', 'ready_to_bill']
 };
 for (const k in MAP) for (const v of MAP[k]) ok(name(v) === k, v + ' reads ' + k + ', got ' + name(v));
-ok(name('cancelled') === 'Cancelled' && name('quote') === 'Quote sent', 'cancelled and a quote are not one of the six');
+ok(name('cancelled') === 'Cancelled' && name('Canceled') === 'Cancelled' && name('quote') === 'Quote sent', 'cancelled and a quote are not one of the six');
 for (const v of ['held_at_border', 'Waiting <b>', 'constructor', '__proto__', 'all', 'open soon', 'not delivered']) { ok(name(v) === v, 'unknown, shown as it is: ' + v + ', got ' + name(v)); ok(!L.stages.some(s => s.key === L.stage(v)), 'unknown lights no stage: ' + v); }
 for (const v of [null, undefined, '', ' ', 7, {}]) ok(name(v) === (v === 7 ? '7' : 'Stage not known'), 'nothing said: ' + JSON.stringify(v) + ', got ' + name(v));
 
 // ---- no older name left where a page names a stage
 const OLD = /\bIn transit\b|\bTruck (assigned|confirmed)\b|\bOn the road\b|\bPicked up\b|>\s*Booked\s*<|\bAt pickup\b|\bAt delivery\b/;
+let cards = 0;
 for (const f of fs.readdirSync(root).filter(x => x.endsWith('.html'))) {
-  const h = read(f), parts = [...h.matchAll(/<p class="tks">[\s\S]*?<\/p>|<ul class="prow">[\s\S]*?<\/ul>|<ol class="lrs">[\s\S]*?<\/ol>|<div class="lr"[^>]*>/g)].map(m => m[0]).join('\n');
+  const h = read(f), parts = [...h.matchAll(/<p class="tks">[\s\S]*?<\/p>|<ul class="prow">[\s\S]*?<\/ul>|<ol class="lrs">[\s\S]*?<\/ol>|<div class="lr"[^>]*>|<figure class="trk"[\s\S]*?>(?=\s*<)/g)].map(m => m[0]).join('\n');
   ok(!OLD.test(parts) && !/in transit|booked/i.test(parts), f + ' names a stage by an older word: ' + (parts.match(/.{0,20}(in transit|booked|on the road).{0,20}/i) || [''])[0]);
+  // the sample load card is one picture to a screen reader: its label has to say the stage the card shows, and a bare " (as in 9'10") would cut the label short
+  for (const [, tag, card] of h.matchAll(/(<figure class="trk"[\s\S]*?>)(?=\s*<)([\s\S]*?)<\/figure>/g)) {
+    cards++; const label = (/ aria-label="([^"]*)">$/.exec(tag) || [])[1] || '', shown = (/<p class="tks"><b>([^<]*)<\/b>/.exec(card) || [])[1] || '';
+    ok(SIX.includes(shown) || (f === 'heavy-haul.html' && shown === 'Permits in hand'), f + ': the card names one of the six (heavy haul tells about its permits instead), got ' + shown);
+    ok(shown && label.endsWith(', ' + shown.toLowerCase()), f + ': the spoken label ends with the words on the card (' + shown + '), got ' + tag.slice(-60));
+  }
 }
+ok(cards >= 34, 'the sample load cards were found: ' + cards);
 
 // ---- a made-up office
 const now = Date.now(), ago = h => new Date(now - h * 36e5).toISOString(), ORDER = ['booked', 'truck', 'dispatched', 'at_pickup', 'picked_up', 'at_delivery', 'delivered', 'pod'];
@@ -44,8 +52,8 @@ Object.keys(FEED).forEach((s, i) => { live('FEED-' + i, s); want['FEED-' + i] = 
 FACT.forEach((s, i) => { live('FACT-' + (i + 1), 'planned', { facts: facts(i + 1) }); want['FACT-' + (i + 1)] = s; });
 live('FACT-X', 'planned', { facts: facts(5, { milestone: 'at_customs' }) }); want['FACT-X'] = 'at_customs'; live('FACT-0', 'planned', { facts: facts(5, { milestone: null }) }); want['FACT-0'] = 'Stage not known';
 live('FACT-C', 'planned', { facts: facts(2, { milestone: 'cancelled', cancelled_at: ago(1), next: 'none' }) }); want['FACT-C'] = 'Cancelled';
-// both lists know it: the office is newer; "planned" says only that the truck has not left, so what our own list says about the pickup stands
-for (const [ref, was, stage, reads] of [['BOTH-1', 'booked', 'in_transit', 'Loaded'], ['BOTH-2', 'picked_up', 'planned', 'Loaded'], ['BOTH-3', 'in_transit', 'planned', 'Open'], ['BOTH-4', 'delivered', null, 'Delivered'], ['BOTH-5', 'booked', 'customs', 'customs']]) { row(ref, was); live(ref, stage); want[ref] = reads; }
+// both lists know it: the office is newer; "planned" says only that the truck has not left, so what our own list says up to Loaded stands, by whichever word it was stored
+for (const [ref, was, stage, reads] of [['BOTH-1', 'booked', 'in_transit', 'Loaded'], ['BOTH-2', 'picked_up', 'planned', 'Loaded'], ['BOTH-3', 'in_transit', 'planned', 'Loaded'], ['BOTH-4', 'delivered', null, 'Delivered'], ['BOTH-5', 'booked', 'customs', 'customs'], ['BOTH-6', 'delivered', 'planned', 'Open'], ['BOTH-7', 'canceled', null, 'Cancelled']]) { row(ref, was); live(ref, stage); want[ref] = reads; }
 const outside = [];
 async function office(route) {
   const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, status = 200) => route.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
