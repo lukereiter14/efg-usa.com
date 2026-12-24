@@ -31,7 +31,7 @@ for (const f of fs.readdirSync(root).filter(x => x.endsWith('.html'))) {
   // the sample load card is one picture to a screen reader: its label has to say the stage the card shows, and a bare " (as in 9'10") would cut the label short
   for (const [, tag, card] of h.matchAll(/(<figure class="trk"[\s\S]*?>)(?=\s*<)([\s\S]*?)<\/figure>/g)) {
     cards++; const label = (/ aria-label="([^"]*)">$/.exec(tag) || [])[1] || '', shown = (/<p class="tks"><b>([^<]*)<\/b>/.exec(card) || [])[1] || '';
-    ok(SIX.includes(shown) || (f === 'heavy-haul.html' && shown === 'Permits in hand'), f + ': the card names one of the six (heavy haul tells about its permits instead), got ' + shown);
+    ok(SIX.includes(shown), f + ': the card names one of the six, got ' + shown);
     ok(shown && label.endsWith(', ' + shown.toLowerCase()), f + ': the spoken label ends with the words on the card (' + shown + '), got ' + tag.slice(-60));
   }
 }
