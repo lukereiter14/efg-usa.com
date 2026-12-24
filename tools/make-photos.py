@@ -10,7 +10,7 @@ A copy is made again when its master changes (assets/img/copies.json holds what 
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024
-V = {'f-farm': 2, 'home-heavy': 2}                                           # stem -> number, for a copy whose picture changed under the same address
+V = {'f-farm': 2, 'home-heavy': 4}                                           # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
 SIZES = [('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-width:900px) 100vw, 53vw'), ('home-steel', '35vw'),
          ('f-', '(max-width:640px) 150px, (max-width:900px) 50vw, (max-width:1799px) 32vw, 19vw'), ('luke-reiter', None),
