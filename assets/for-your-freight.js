@@ -260,7 +260,7 @@
     var i = el('img');
     if (lazy) { i.loading = 'lazy'; i.decoding = 'async'; }
     i.width = p[1]; i.height = p[2]; i.alt = p[3]; i.sizes = sizes;
-    // the copies tools/make-photos.py cuts, by the same rule. The jpg is for a browser too old for them.
+    // the copies tools/make-photos.py cuts, by the same rule. The jpg is for a browser too old for them (site.js drops srcset when a copy fails).
     i.srcset = [480, 800, 1100, 1500].filter(function (w) { return w < p[1] * .85; }).concat(p[1]).map(function (w) { return p[0].replace(/-\d+\.jpg.*/, '-' + w + '.webp') + ' ' + w + 'w'; }).join(', ');
     i.src = p[0].replace(/-\d+\.jpg/, '-' + p[4] + '.jpg');
     return i;

@@ -43,3 +43,5 @@
   .kn4 td:nth-child(3),.kn4 td:nth-child(4){grid-column:1/-1}
 }
 #tk-send .hexl,#pb-ready .hexl{margin-top:clamp(20px,2.4vw,32px)}
+/* the search box keeps its room until its script shows it; html.late (site.js) gives the room back when the script never came */
+@media (scripting:enabled){html:not(.late) #kn-form[hidden]{display:block!important;visibility:hidden}}

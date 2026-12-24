@@ -75,6 +75,12 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   ok(f[0][1] === 'Beam' && f[1][0] && !f[2][0] && f[2][1] === '40 ft long', 'beam list: ' + JSON.stringify(f));
   page = await sent([beam]);
   ok(await page.isVisible('[name=weight_lb]') && await page.inputValue('[name=weight_lb]') === '10,400' && await page.inputValue('[name=length_ft]') === '40' && await page.inputValue('[name=pieces]') === '10' && !(await page.isChecked('#f-send-heavy')), 'the list is shown in the size and weight boxes');
+  // the heading in the message is true for every tool that sends steel here, and one saved under the older heading is replaced, not kept twice
+  const HEAD = 'From the steel weight figures on this site (estimate):', msg = p => p.inputValue('textarea[name=description]');
+  ok((await msg(page)).startsWith(HEAD + '\n'), 'heading: ' + await msg(page));
+  await page.evaluate(() => { const d = document.querySelector('textarea[name=description]'); d.value = 'Gate 4\n\nFrom the steel weight calculator (estimate):\nold line'; d.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForTimeout(600); await page.goto(base + calc, { waitUntil: 'load' }); await enter(page, ...beam); await page.click('#sc-add'); await page.click('#sl-send a'); await page.waitForSelector('.qt-ind');
+  ok((await msg(page)).startsWith('Gate 4\n\n' + HEAD + '\n') && !/old line|calculator/.test(await msg(page)), 'older heading replaced: ' + await msg(page));
   f = await form(await sent([coil]));
   ok(f[0][1] === 'Coil' && !f[1][0] && /60 in outside/.test(f[2][1]), 'coil list: ' + JSON.stringify(f));
   page = await sent([beam, plate]);

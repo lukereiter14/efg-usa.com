@@ -162,9 +162,10 @@ function tool() {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const browser = await chromium.launch(), errors = [], sent = [], left = [], missing = [];
-  async function open(hash, width, opt) {
+  async function open(hash, width, opt, more) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: width || 1366, height: 800 } }, opt));
     await ctx.route(u => !u.href.startsWith(base), route => { left.push(route.request().url()); return route.abort(); });
+    if (more) await more(ctx);
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => { errors.push('dialog'); d.dismiss(); });
@@ -210,7 +211,12 @@ function tool() {
     ok(!/\$|customer of|\bper mile/i.test(text) && !/616\D*272/.test(text), c.company + ' no price, no phone number in the body');
     await done(p);
   }
-  let p = await open(hashOf(COMPANIES[6]));
+  // a browser that reads srcset but not WebP ends on the jpg
+  let p = await open(hashOf(COMPANIES[6]), 1366, {}, ctx => ctx.route('**/*.webp', r => r.fulfill({ contentType: 'image/webp', body: 'not a picture' })));
+  await p.$$eval('#fy-photo img, .ps img', a => a.forEach(i => { i.loading = 'eager'; }));
+  ok(await p.waitForFunction(() => { const a = [...document.querySelectorAll('#fy-photo img, .ps img')]; return a.length && a.every(i => i.naturalWidth && /\.jpg/.test(i.currentSrc)); }, null, { timeout: 15000 }).then(() => true, () => false), 'photos show without WebP');
+  await done(p);
+  p = await open(hashOf(COMPANIES[6]));
   ok(/North Carolina to Tennessee\s+From public information/.test(await main(p)) && /North Carolina to Ontario\s+From your team/.test(await main(p)), 'each lane says where it came from');
   await done(p);
   p = await open(hashOf({ company: 'Example Plant', products: 'lumber;machinery' }));
@@ -222,7 +228,7 @@ function tool() {
   await p.click('text=Set EFG up as a vendor'); await p.focus('.skip'); await p.keyboard.press('Enter');
   ok((await p.evaluate(() => location.hash)).startsWith('#k=') && await p.evaluate(() => document.activeElement.id) === 'main', 'links inside the page leave the address alone');
   await p.reload(); await ready(p); ok(/Imagined Presses/.test(await main(p)), 'still there after a reload');
-  await p.evaluate(h => { location.hash = h; }, hashOf(COMPANIES[3])); await p.waitForFunction(() => /Madeup Brickworks/.test(document.getElementById('fy-h1').textContent));
+  await p.evaluate(h => { location.hash = h; }, hashOf(COMPANIES[3])); await p.waitForFunction(() => /Madeup Brickworks/.test((document.getElementById('fy-h1') || {}).textContent));
   ok(await p.locator('.fy-load').count() === 1, 'another link in the same tab');
   await done(p);
 

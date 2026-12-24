@@ -1153,7 +1153,7 @@
     var steel = load ? load.split(';').slice(0, 10).map(function (g) { return g.split(',').map(Number); })
       .filter(function (a) { return a.length === 9 && STEEL[a[0]] && a[1] > 0 && a[2] >= 0 && a[5] > 0 && a.every(function (x) { return x >= 0 && x < 1e7; }); }) : [];
     if (steel.length) {
-      var sl = steelLoad(steel), head = 'From the steel weight calculator (estimate):';
+      var sl = steelLoad(steel), head = 'From the steel weight figures on this site (estimate):';
       carried = state.carried = true; state.skip = {};
       tbody.textContent = ''; addRow(); table.open = false; auto = {};
       set('pieces', String(sl.pieces)); set('weight_lb', commas(sl.weight));
@@ -1163,7 +1163,7 @@
       set('height_ft', sl.pieces === 1 && sl.allHeights ? feetText(sl.tallest) : '');
       var words = 'Steel ' + list(sl.kinds);
       if (!v('commodity') || /^Steel (beams|plate|coil|pipe and tube|bar)\b/.test(v('commodity'))) set('commodity', words);
-      var was = desc.value.split(head)[0].trim();
+      var was = desc.value.split(/From the steel weight (?:calculator|figures on this site) \(estimate\):/)[0].trim();   // the first wording can still sit in a saved copy
       set('description', (was ? was + '\n\n' : '') + head + '\n' + sl.lines.join('\n'));
       doubts().forEach(function (d) { state.skip[d.id] = 1; });
       slug = 'steel-metals'; fx.open = true;
