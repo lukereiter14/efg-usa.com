@@ -22,7 +22,10 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), errors = [];
   async function open(width, opt) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: width || 1366, height: 800 }, reducedMotion: 'reduce' }, opt));
-    await ctx.route(u => !u.href.startsWith(base), route => { if (route.request().method() !== 'GET') posts.push(route.request().url()); return route.abort(); });
+    await ctx.route(u => !u.href.startsWith(base), route => { const q = route.request();
+      // the quote form asks our own system one thing when it is first touched, on or off, with nothing typed in it (assets/send-request.js)
+      const asks = q.url().endsWith('/rest/v1/rpc/site_request') && (q.method() === 'OPTIONS' || q.postData() === '{"p":{"ask":"open"}}');
+      if (q.method() !== 'GET' && !asks) posts.push(q.url() + ' ' + q.postData()); return route.abort(); });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + PAGE, { waitUntil: 'load' });
