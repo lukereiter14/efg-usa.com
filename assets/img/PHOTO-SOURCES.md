@@ -38,7 +38,7 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - Home hero (hero-1920) is the ORIGINAL dusk flatbed-with-steel image from the first site build, put back at Luke's request Dec 23. It is an illustration, not a stock photograph.
 
 ## Dec 23, redesign: in use now. All Pexels License (free commercial use, no attribution required) unless a u- file above
-- home-top: 40728481; home-steel: 29274538; home-heavy: 15229827
+- home-top: 40728481; home-steel: 29274538; home-heavy: 40840366
 - h-precast (page head): 12387207
 - h-brick-block-pavers (page head): 37528607
 - h-building-materials (page head): 37627682
@@ -145,7 +145,7 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - h-forwarders (Pexels 14020705): cut above the near container rows, where a shipping line's name could be read. The few containers left are too small and turned away to read.
 - p-lumber (Pexels 17133452): now 1200x800, cut to the bundles and the deck edge. Toolbox plate, stencils and paper labels are out of frame.
 - s-transformers-electrical (Unsplash photo-1509390144018-eeaf65052242): cut to the top of the transformer. The labelled cabinets are out of frame.
-- home-heavy (Pexels 15229827): cut above the paper labels on the tarp.
+- home-heavy (Pexels 40840366): lowboy with an OVERSIZE LOAD sign, replaced the green tarp Dec 23. Pexels License.
 - h-boats-marine (Pexels 13059995): now the stern half of the boat with the blue cover. No registration letters and no trailer. The boat maker's script (Glasply) and part of the outboard maker's name remain, like other maker badges.
 - h-agricultural-equipment (Pexels 17680166): same picture, saved smaller (under 200 KB).
 - h-formwork-scaffold (Pexels 35155685): cut to the frames below the guard boards, because the boards carry a contractor's name.
