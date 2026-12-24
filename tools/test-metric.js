@@ -52,9 +52,16 @@ const big = go('19500', '3650', '4200', '48500'); is(big.r.trailer, null, 'past 
 // rounding up to the quarter inch, for the quote form, never changes what the engine says
 for (let i = 0; i < 20000; i++) {
   const r = (k, lo, hi) => Math.round(lo + (Math.imul(i * 7 + k, 2654435761) >>> 0) / 4294967296 * (hi - lo)), v = [r(1, 300, 20000), r(2, 300, 4000), r(3, 300, 4200), r(4, 100, 30000)], b = go(v[0] + ' mm', v[1] + ' mm', v[2] + ' mm', v[3] + ' kg');
+  const per = v[3] / (v[0] * v[1] * v[2] / 1e6); if (!!b.dense !== per > 11.4) { ok(false, 'too heavy for its size: ' + v); break; } if (b.dense) continue;
   const e = q.evaluate([{ l: v[0] / 25.4, w: v[1] / 25.4, h: v[2] / 25.4, wt: Math.round(v[3] / 0.45359237) }]);
   if (b.r.name !== e.name || b.r.fit !== e.fit || JSON.stringify(b.r.over) !== JSON.stringify(e.over)) { ok(false, 'rounding changed ' + v); break; }
 }
+
+// sizes in cm left on mm: heavier than lead, so it asks. Real heavy pieces are never asked about.
+const slip = go('600', '250', '290', '12000'); ok(slip.dense && slip.cm && !slip.r && !slip.quote, 'cm left on mm is asked about');
+const same = M.answer({ l: '600', w: '250', h: '290', wt: '12000' }, { size: 'cm', weight: 'kg' }); is(same.r.name, go('6000', '2500', '2900', '12000').r.name, 'and in cm it is the machine it was');
+ok(go('600 mm', '250 mm', '290 mm', '12000').dense && !go('600 mm', '250 mm', '290 mm', '12000').cm, 'a unit they typed is not talked over');
+ok(!go('6000', '2000', '100', '9420').dense && !go('1000', '1000', '1000', '11340').dense, 'solid steel plate and solid lead pass');
 
 // the table on the page against the engine
 const html = fs.readFileSync(path.join(__dirname, '../us-trailer-sizes-metric.html'), 'utf8'), T = q.TRAILERS, tab = html.slice(html.indexOf('<table class="gtab mt-tab"'), html.indexOf('</table>'));

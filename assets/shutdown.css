@@ -41,7 +41,7 @@ div.sd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .sd-rm{margin-left:auto}
 .sd-ticks{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;margin-top:8px}
 .sd-row .sd-over{margin:4px 0 8px;max-width:90ch;color:var(--ink)}
-.pg-sd .sd-over a,.sd-prac a,.sd-ov a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pg-sd .sd-over a,.sd-prac a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .sd-ask:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 8px;padding:12px 16px;background:var(--galv);border-left:5px solid var(--deep)}
 .sd-ask p{flex:1 1 18rem;font-weight:700;color:var(--graphite)}
 .pg-sd .qt-mini:disabled{opacity:.4;cursor:default;background:#fff;color:var(--graphite)}
@@ -68,7 +68,7 @@ div.sd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .sd-tag{display:block;font:700 13px/1.4 var(--disp);color:var(--deep)}
 .sd-plan,.sd-ov,#sd-how{margin-top:16px;max-width:90ch;color:var(--ink)}
 .sd-ov,#sd-how{margin-top:8px;overflow-wrap:anywhere}
-.sd-foot,.sd-onp{display:none}
+.sd-foot{display:none}
 .sd-end .sd-acts{margin-top:22px}
 .sd-end .btn[disabled]{opacity:.45;cursor:default}
 .sd-intro{margin-top:14px;max-width:72ch;font-size:1.0625rem;color:var(--ink)}
@@ -106,12 +106,11 @@ div.sd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 @page{size:letter;margin:11mm}
 html{zoom:1!important}
 body:has(.pg-sd){background:#fff!important;font-size:10pt}
-body:has(.pg-sd)>:not(main),.pg-sd>:not(.sd-p1),.sd-ov a,.sd-ov i{display:none!important}
+body:has(.pg-sd)>:not(main),.pg-sd>:not(.sd-p1){display:none!important}
 .pg-sd,.pg-sd .band,.pg-sd .pad,.pg-sd .in{display:block;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
 .pg-sd *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sd-ph{padding-bottom:6pt;border-bottom:2pt solid #000}
 .sd-ph h2{font-size:18pt}
-.sd-onp{display:block}.sd-onp[hidden]{display:none!important}
 .sd-mark{margin-top:6pt;padding:3pt 8pt;border:1px solid var(--line);border-left:4pt solid var(--sig)}
 .sd-lead{font-size:12pt;margin-top:8pt}
 .sd-flags{gap:3pt;margin:6pt 0}

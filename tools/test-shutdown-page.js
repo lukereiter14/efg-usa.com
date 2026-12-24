@@ -53,7 +53,7 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + J
   const ask = p.locator('.sd-row').nth(1).locator('.sd-ask');
   ok(/Sunday, April 18, 2027 is not a working day/.test(await ask.textContent()) && await box(p, 1, 'needed').inputValue() === '2027-04-18' && (await col(p, 0)).length === 1, 'says so, asks, and leaves it out until answered');
   ok(/your answer about Sun, Apr 18, 2027/.test(await p.textContent('#sd-wait')) && await p.isVisible('#sd-part'), 'and the result says what is left out');
-  await ask.locator('[data-k=keep]').click(); eq((await dates(p)).slice(5), ['2027-04-08', '2027-04-14', '2027-04-15', '2027-04-16', '2027-04-18'], 'kept on Sunday'); ok(await ask.isHidden(), 'asked once');
+  await ask.locator('[data-k=keep]').click(); eq((await dates(p)).slice(5), ['2027-04-08', '2027-04-14', '2027-04-15', '2027-04-16', '2027-04-18'], 'kept on Sunday'); ok(/Needed on a day off, kept on purpose: .*\(Sun, Apr 18, 2027\)/.test(await p.textContent('#sd-flags')), 'and the page to hand on says it was a choice'); ok(await ask.isHidden(), 'asked once');
   await p.reload(); ok(await ask.isHidden() && (await dates(p)).length === 10, 'the answer is kept too');
   await box(p, 1, 'needed').fill('2027-04-25'); ok(await ask.isVisible(), 'a new Sunday is a new question'); await ask.locator('[data-k=use]').click(); ok(await box(p, 1, 'needed').inputValue() === '2027-04-23' && await ask.isHidden(), 'use Friday, on a press');
   await box(p, 1, 'needed').fill('2027-04-02'); ok(/on your closed list/.test(await ask.textContent()), 'a closed date asks too');
@@ -89,7 +89,8 @@ const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + J
   await p.fill('#sd-end', '2027-04-14');
   for (let i = 0; i < 10; i++) await put(p, i, { name: ('Piece ' + (i + 1) + ' heat exchanger bundle with a long name for the paper').slice(0, 40), needed: '2027-04-' + (12 + i % 5), spare: '1', road: i % 3 ? '3' : '30', before: true, oversize: true });
   const pages = async name => { const b = await p.pdf({ preferCSSPageSize: true, printBackground: true }); if (shots) fs.writeFileSync(path.join(shots, name + '.pdf'), b); return (b.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; };
-  eq((await p.$$('#sd-flags li')).length, 4, 'every kind of flag at once');
+  await box(p, 9, 'needed').fill('2027-04-18'); await p.locator('.sd-row').nth(9).locator('[data-k=keep]').click();
+  eq((await p.$$('#sd-flags li')).length, 5, 'every kind of flag at once');
   eq(await pages('print-10'), 1, 'one page with 10 long pieces and flags'); await p.emulateMedia({ media: 'print' });
   const paper = await p.evaluate(() => document.body.innerText); ok(/efg-usa\.com/.test(paper) && /A plan, not a promise/.test(paper) && !/616|@|Request a quote|Load an example|Laydown/.test(paper) && (await dates(p)).length === 50, 'the table and the web address, nothing else'); await p.emulateMedia({ media: null });
   await p.context().close();

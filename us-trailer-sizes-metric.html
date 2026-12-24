@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page says nothing typed is sent. No outside script runs here, so that stays true. Keep the visitor counters off this page. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://docs.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://docs.google.com https://nqavmzupxmjkdayovsbx.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>US Trailer Sizes in Meters and Kilograms, Open Deck | EFG</title>
 <meta name="description" content="US flatbed, step deck, RGN and conestoga sizes in meters and kilograms, with a converter that says which trailer your machine is likely to need.">
@@ -28,8 +28,11 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/overpass-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=42"><link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/knowledge.css?v=2">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/quote-tools.css?v=4"><link rel="stylesheet" href="assets/knowledge.css?v=2">
 <script type="application/ld+json" data-pb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://efg-usa.com/"},{"@type":"ListItem","position":2,"name":"Resources","item":"https://efg-usa.com/resources.html"},{"@type":"ListItem","position":3,"name":"US trailer sizes in metric","item":"https://efg-usa.com/us-trailer-sizes-metric.html"}]}</script>
 <link rel="stylesheet" href="assets/metric.css?v=1">
 </head>
@@ -61,7 +64,7 @@
         <a href="equipment.html">Equipment</a>
         <a href="industries.html">Industries</a>
         <a href="heavy-haul.html">Heavy haul</a>
-        <a href="resources.html">Guides</a>
+        <a href="resources.html">Resources</a>
         <a href="who-we-are.html">Who we are</a>
         <div class="mr"><a href="tel:+16162725369">Call or text (616) 272-5369</a><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></div>
       </div>
@@ -133,7 +136,7 @@
     <h2 class="big">Before the crate is built.</h2>
     <div class="pts p2">
       <div class="pt"><h3>Put four things on the drawing.</h3><p>The crate's outside size, its gross weight, the lift points and the center of gravity. The trailer is picked from the first two. The crew that lifts it needs the other two.</p></div>
-      <div class="pt"><h3>Use treated, marked wood.</h3><p>Wood crates, pallets, skids and dunnage entering the US have to be free of pests and bark, heat treated or fumigated, and marked with the ISPM 15 logo. Shipments with wood packaging that doesn't meet the rule aren't allowed in. Read the <a href="https://www.aphis.usda.gov/plant-imports/wood-packaging-material/import" rel="noopener">USDA page</a> and the <a href="https://www.cbp.gov/border-security/protecting-agriculture/wpm" rel="noopener">US customs page</a>, and ask your forwarder how it applies to you.</p></div>
+      <div class="pt"><h3>Use treated, marked wood.</h3><p>Solid wood in crates, pallets, skids and dunnage entering the US has to be pest-free, debarked, heat treated or fumigated, and marked with the ISPM 15 logo. Plywood and similar made boards are not under this rule. The USDA page lists them. Shipments with wood packaging that doesn't meet the rule aren't allowed in. Read the <a href="https://www.aphis.usda.gov/plant-imports/wood-packaging-material/import" rel="noopener">USDA page</a> and the <a href="https://www.cbp.gov/border-security/protecting-agriculture/wpm" rel="noopener">US customs page</a>, and ask your forwarder how it applies to you.</p></div>
     </div>
   </div></div>
 </section>
@@ -245,12 +248,13 @@
     </div>
   </div></div>
 </footer>
-<div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
+<div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182" loading="lazy" decoding="async"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42" loading="lazy" decoding="async"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/site.js?v=10" defer></script>
+<script src="assets/site.js?v=11" defer></script>
 <script src="assets/quote-tools.js?v=11" defer></script>
 <script src="assets/metric.js?v=1" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
 <script src="assets/visit-log.js" defer></script>
+<script src="assets/request-retry.js?v=1" defer></script>
 </body>
 </html>

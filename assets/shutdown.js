@@ -36,6 +36,7 @@
     var rows = d.pieces.map(function (p) {
       var r = count(p.needed, p.spare, p.road, d.book, d.cal), left = STEPS.filter(function (s) { return r[s[0]] >= d.today; });
       r.id = p.id; r.name = p.name; r.before = !!p.before; r.oversize = !!p.oversize; r.spare = p.spare; r.road = p.road;
+      r.off = !works(p.needed, d.cal);   // only a day off the visitor chose to keep gets this far
       r.next = left.length ? Math.min.apply(null, left.map(function (s) { return r[s[0]]; })) : null;
       r.todo = left.filter(function (s) { return r[s[0]] === r.next; });
       r.past = STEPS.filter(function (s) { return r[s[0]] < d.today; });
@@ -58,6 +59,8 @@
       var after = rows.filter(function (r) { return r.needed > d.end; });
       if (after.length) out.push('Needed after the outage ends on ' + short(d.end) + ': ' + list(after.map(function (r) { return r.name; })) + '. Check the date.');
     }
+    var off = rows.filter(function (r) { return r.off; });
+    if (off.length) out.push('Needed on a day off, kept on purpose: ' + list(off.map(function (r) { return r.name + ' (' + short(r.needed) + ')'; })) + '.');
     rows.forEach(function (r) { (days[r.deliver] = days[r.deliver] || []).push(r.name); });
     var busy = Object.keys(days).map(Number).filter(function (n) { return days[n].length > 1; }).sort(function (a, b) { return a - b; });
     if (busy.length) out.push('More than one delivery on a day. ' + busy.map(function (n) { return short(n) + ': ' + list(days[n]) + '.'; }).join(' '));
@@ -82,7 +85,7 @@
         L.push('BEGIN:VEVENT', 'UID:' + r.id + '-' + s[0] + '.shutdown.efg-usa.com', 'DTSTAMP:' + stamp, 'SEQUENCE:' + (o.seq || 0),
           'DTSTART;VALUE=DATE:' + at(r[s[0]]), 'DTEND;VALUE=DATE:' + at(r[s[0]] + 1), 'TRANSP:TRANSPARENT',
           'SUMMARY:' + esc((o.example ? 'Example, not a real job: ' : '') + s[1] + ': ' + r.name),
-          'DESCRIPTION:' + esc(all + (r.oversize ? '\nOversize: the states decide when it may travel. Check the permit office.' : '') + '\nA plan, not a promise.'), 'END:VEVENT');
+          'DESCRIPTION:' + esc(all + (r.off ? '\nThe needed date is a day off, kept on purpose.' : '') + (r.oversize ? '\nOversize: the states decide when it may travel. Check the permit office.' : '') + '\nA plan, not a promise.'), 'END:VEVENT');
       });
     });
     L.push('END:VCALENDAR');

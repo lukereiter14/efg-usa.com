@@ -12,6 +12,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
 const html = read(PAGE), main = html.slice(html.indexOf('<main'), html.indexOf('</main>')), part = (h, a, b) => h.slice(h.indexOf(a), h.indexOf(b));
 ok(!/lfeeder|ldfdr|cloudflareinsights|<script[^>]+src="https?:/.test(html), 'no visitor counter and no outside script: one could read the plan in the address');
 ok(/http-equiv="Content-Security-Policy"[^>]*script-src 'self';/.test(html), 'the browser is told to refuse outside scripts');
+ok(/connect-src https:\/\/docs\.google\.com https:\/\/nqavmzupxmjkdayovsbx\.supabase\.co;/.test(html), 'and to connect only to the visit log and our own system, for a request still waiting');
 ok(!/location\.hash|\.hash\b(?!\))/.test(read('assets/visit-log.js').replace('u.pathname + u.search + u.hash', '')) && /location\.pathname/.test(read('assets/visit-log.js')), 'the visit log still sends the path only');
 ok(!/location\.(hash|href)/.test(read('assets/site.js') + read('assets/motion.js')), 'the shared scripts do not read the address');
 ok(!/tel:|mailto:|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/.test(main), 'no phone or email in the body');

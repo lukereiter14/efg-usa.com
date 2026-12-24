@@ -147,6 +147,7 @@ function tool() {
   const src = file(PAGE);
   ok(/<meta name="robots" content="noindex/.test(src), 'noindex');
   ok(!/lfeeder|cloudflareinsights|https?:\/\/[^"]*\.js/.test(src), 'no outside script');
+  ok(/connect-src https:\/\/docs\.google\.com https:\/\/nqavmzupxmjkdayovsbx\.supabase\.co;/.test(src), 'connects only to the visit log and our own system');
   ok(!/\bbroker|\u2014|\bpartner|web3forms/i.test(src.slice(src.indexOf('<main'), src.indexOf('</main>')) + file('assets/for-your-freight.js')), 'words we do not use');
   for (const f of fs.readdirSync(root).filter(f => /\.(html|xml|txt)$/.test(f) && f !== PAGE)) ok(!file(f).includes('for-your-freight'), 'named in ' + f);
 

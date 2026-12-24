@@ -53,6 +53,12 @@ eq(make([piece('A', '2027-04-12', 0, 1, { before: true }), piece('B', '2027-04-1
 eq(make([piece('A', '2027-04-12', 2, 3), piece('B', '2027-04-09', 1, 1), piece('C', '2027-04-08', 0, 2)]).flags, ['More than one delivery on a day. Thu, Apr 8, 2027: A, C and B.'], 'the same day');
 eq(make([piece('A', '2027-04-26', 0, 1)]).flags, ['Needed after the outage ends on Fri, Apr 23, 2027: A. Check the date.'], 'after the end');
 
+// a day off that was kept is said, on the page and in the calendar file
+p = make([piece('Pump skid', '2027-04-18', 0, 1), piece('Valve', '2027-04-14', 0, 1)], { cal: cal(['2027-04-14']) });
+eq(p.flags, ['Needed on a day off, kept on purpose: Valve (Wed, Apr 14, 2027) and Pump skid (Sun, Apr 18, 2027).'], 'kept days off');
+ok(S.ics({ rows: p.rows, now: new Date(0) }).replace(/\r\n /g, '').split('The needed date is a day off\\, kept on purpose.').length === 11, 'said in every entry of both');
+ok(!/day off/.test(make([piece('A', '2027-04-17', 0, 1)], { cal: cal([], true) }).flags.join()), 'a Saturday that counts is no day off');
+
 // the calendar file
 const file = S.ics({ rows: make([piece('Pump; big, "one"\nx', '2028-03-01', 1, 1, { id: 'idpump', oversize: true })], { start: null, end: null }).rows, seq: 2, now: new Date(Date.UTC(2027, 0, 2, 3, 4, 5)), example: true });
 eq([...file.matchAll(/^DTSTART;VALUE=DATE:(\d+)\r$/gm)].map(m => m[1]), ['20280221', '20280225', '20280228', '20280229', '20280301'], 'one all-day entry for each date');

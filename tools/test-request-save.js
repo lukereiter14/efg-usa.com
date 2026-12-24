@@ -24,6 +24,10 @@ for (const f of pages) {
   if (form) for (const m of s.matchAll(/name="source" value="([^"]+)"/g)) ok(js.includes("'" + m[1] + "': '"), f + ': its form is known: ' + m[1]);
 }
 ok(js.includes(/url: '(https:[^']+)'/.exec(portal)[1]) && js.includes(/anonKey: '([^']+)'/.exec(portal)[1]), 'the address and key are the portal\'s');
+// a page that tells the browser where it may connect has to name our system too, or a waiting request never leaves from it
+const HQ = /url: '(https:[^']+)'/.exec(js)[1], strict = pages.filter(f => read(f).includes('http-equiv="Content-Security-Policy"'));
+ok(strict.length >= 3, 'the pages with a connection rule are found: ' + strict);
+for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === 'https://docs.google.com ' + HQ, f + ': may reach the visit log and our system, and nothing else');
 const v = [...new Set(pages.map(f => (/assets\/send-request\.js\?v=(\d+)/.exec(read(f)) || [])[1]).filter(Boolean))];
 ok(v.length === 1 && read('assets/request-retry.js').includes('send-request.js?v=' + v[0]), 'one version everywhere');
 // the words Luke signed, letter for letter
@@ -124,8 +128,8 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     state = 'hang'; mailUp = false; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await p.waitForSelector('.fail:not([hidden])'); await p.waitForTimeout(300);
     ok(await kept(p) === 2, 'mail down and HQ silent: kept'); state = 'on'; mailUp = true; calls = []; await p.goto(base + 'privacy.html'); await p.waitForTimeout(800); ok(saves().length === 1, 'and sent on the next visit'); await p.context().close();
   }
-  { // the overview pages are pages too: each one sends what is waiting, and removes what is old
-    for (const o of overview) {
+  { // the overview pages, every page with a connection rule and the newest tools: each one sends what is waiting, and removes what is old
+    for (const o of new Set([...overview, ...strict, 'data-center-freight.html', 'how-many-per-truck.html', 'shutdown-freight-planner.html'])) {
       state = 'on'; calls = []; const p = await open('404.html'), at = d => new Date(Date.now() - d * 864e5).toISOString();
       await p.evaluate(([now, old]) => { localStorage.setItem('efg-request-NEWONE', JSON.stringify({ key: 'NEWONE', form: 'quote', at: now, fields: { name: 'Dana Example' } })); localStorage.setItem('efg-request-OLDONE', JSON.stringify({ key: 'OLDONE', form: 'quote', at: old, fields: { name: 'Dana Example' } })); }, [at(1), at(8)]);
       calls = []; await p.goto(base + o.replace('index.html', '')); for (let i = 0; i < 60 && await kept(p); i++) await p.waitForTimeout(50);

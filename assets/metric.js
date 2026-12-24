@@ -9,6 +9,7 @@
   var q = node ? require('./quote-tools.js') : root.EFGQuote;
   if (!q) return;
   var T = q.TRAILERS, WIDE = 102, LEGAL = 162, GROSS = 80000, LONG = 636, COMMON = 576;   // 8 ft 6 in, 13 ft 6 in, 80,000 lb, a 53 ft and a 48 ft deck
+  var LEAD = 11.4;                                                                         // kilograms in a liter of lead
   var KG = 0.45359237, USTON = 907.18474;                                                  // kilograms in a pound and in a US ton
   var MM = { mm: 1, cm: 10, m: 1000 }, KGS = { kg: 1, t: 1000 };
   var DIMS = [['l', 'length'], ['w', 'width'], ['h', 'height'], ['wt', 'weight']];
@@ -87,6 +88,12 @@
       if (r.state === 'empty') out.missing.push(d[1]); else if (r.state === 'bad') out.bad.push(d[1]); else if (r.state === 'ask') out.asks.push(d[1]);
     });
     if (out.missing.length || out.bad.length || out.asks.length) return out;
+    // heavier than solid lead for its size: no freight is, so a unit is wrong. Sizes in cm left on mm are the usual way there.
+    var litres = got.l.v.mm * got.w.v.mm * got.h.v.mm / 1e6, per = got.wt.v.kg / litres;
+    if (per > LEAD) {
+      out.dense = true; out.cm = units.size === 'mm' && per / 1000 <= LEAD && ['l', 'w', 'h'].every(function (k) { return !split(raw[k]).u && got[k].v.mm * 10 <= 40000; });
+      return out;
+    }
     var v = { l: got.l.v, w: got.w.v, h: got.h.v, wt: got.wt.v }, p = { l: up(v.l.inches), w: up(v.w.inches), h: up(v.h.inches), wt: v.wt.lb }, r = q.evaluate([p]);
     out.p = p; out.r = r;
     out.metric = [v.l, v.w, v.h].map(function (x) { return plain(x.mm); }).join(' x ') + ' mm, ' + plain(v.wt.kg) + ' kg';
@@ -153,6 +160,15 @@
   }
   function result(a) {
     res.textContent = '';
+    if (a.dense) {
+      res.appendChild(el('p', { text: 'That is heavier than solid lead of this size, so one unit is off.' + (a.cm ? ' Are the sizes in cm?' : ' Check the size and the weight.') }));
+      if (a.cm) {
+        var b = el('button', { type: 'button', 'class': 'qt-mini', text: 'Yes, they are in cm' });
+        b.addEventListener('click', function () { var c = form.querySelector('[name=mt-size][value=cm]'); c.checked = true; show(); c.focus(); });
+        res.appendChild(b);
+      }
+      $('mt-go').hidden = true; return;
+    }
     if (!a.r) {
       res.appendChild(el('p', { text: a.asks.length ? 'The ' + list(a.asks) + ' can be read more than one way. Pick one to see the trailer.' : a.bad.length ? 'Check the ' + list(a.bad) + '.' : a.missing.length === 4 ? 'Type the size and weight to see the trailer.' : 'Add the ' + list(a.missing) + ' to see the trailer.' }));
       $('mt-go').hidden = true; return;

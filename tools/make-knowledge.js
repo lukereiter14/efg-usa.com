@@ -47,6 +47,7 @@ const GROUPS = [
     ['how-many-per-truck.html', 'How many fit on a flatbed', 'Pipe, beams, plate and bundles, counted for one truck', 'pieces per truck how many bundles flatbed pipe beam plate lumber count full truckload tool', 'tool'],
     ['load-plan.html', 'Open deck load plan', 'Compare four trailers and send one page', 'load plan trailer compare flatbed step deck rgn conestoga print share tool', 'tool'],
     ['crane-day-planner.html', 'Crane day planner', 'A time for every truck and a sheet for the site', 'crane jobsite truck arrival schedule precast steel rooftop unit planner tool', 'tool'],
+    ['shutdown-freight-planner.html', 'Shutdown freight planner', 'Count back from the outage to each truck', 'shutdown outage turnaround plant maintenance delivery schedule calendar planner tool', 'tool'],
     ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model cat caterpillar deere komatsu tool', 'tool'],
     ['machine-moves.html', 'Moving a machine', 'What to have ready before the truck is booked', 'excavator dozer loader machine move'],
     ['auction-pickup.html', 'Auction pickup', 'Getting a machine off the auction yard', 'auction machine pickup'],
@@ -55,6 +56,7 @@ const GROUPS = [
   ] },
   { id: 'know-port', q: 'It lands at a port. How does it get inland?', note: 'The gate has its own rules, and they come before the load.', items: [
     [PORT, 'Port of Baltimore pickup', 'Gate rules, permits and what to have ready', 'port baltimore dundalk import machinery roro ro ro breakbulk bill of lading twic escort pickup maryland'],
+    ['us-trailer-sizes-metric.html', 'US trailer sizes in metric', 'Meters and kilograms, and the trailer your machine needs', 'metric meters mm cm kg tonnes trailer dimensions converter overseas machine builder export crate ispm 15 2.59 m 36,287 kg tool', 'tool'],
     ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland']
   ] },
   { id: 'know-freight', q: 'How does my kind of freight ship?', note: 'How it rides, what we ask, and the rule that covers it.', industries: true, items: [
@@ -435,7 +437,7 @@ function port() {
       <li>Loose parts and crates that travel with it</li>
       <li>The delivery address, and how it comes off the truck there</li>
     </ul>
-    <div class="gnext"><a class="more" href="forwarders.html">For freight forwarders</a><a class="more" href="rgn-freight.html">RGN freight</a><a class="more" href="resources.html">All guides and tools</a></div>
+    <div class="gnext"><a class="more" href="forwarders.html">For freight forwarders</a><a class="more" href="us-trailer-sizes-metric.html">US trailer sizes in metric</a><a class="more" href="rgn-freight.html">RGN freight</a><a class="more" href="resources.html">All guides and tools</a></div>
   </div></div>
 </section>
 

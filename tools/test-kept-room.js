@@ -9,6 +9,7 @@ let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
 // page, the script that fills the tool, what it fills, how far the kept height may be from the real one (null: the first answer from the data decides it)
 const TOOLS = [
   ['how-many-per-truck.html', 'truck-full.js', '#tf', 12], ['load-plan.html', 'load-plan.js', '#lp', 12], ['crane-day-planner.html', 'crane-day.js', '#cd', 20],
+  ['shutdown-freight-planner.html', 'shutdown.js', '#sd', 20], ['us-trailer-sizes-metric.html', 'metric.js', '#mt-form', 12],
   ['project-freight.html', 'project-freight.js', '#pf', null], ['steel-weight-calculator.html', 'steel-calc.js', '#sc', null], ['size-weight-limits-by-state.html', 'state-limits-route.js', '#sr', null],
   ['machine-sizes.html', 'machine-sizes.js', '#mz', null], ['open-deck-market.html', 'market-note.js', '#mk', null], ['machine-moves.html', 'machine-moves.js', '.mm-kinds', null], ['index.html', 'home.js', '#home-lanes', null]
 ];
