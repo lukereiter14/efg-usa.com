@@ -57,6 +57,11 @@ ok(!/localStorage|sessionStorage|cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(
     ok(Q.parseSize(got.length_ft || '').inches === 236.25 && Q.parseSize(got.width_ft || '').inches === 98.5 && Q.parseSize(got.height_ft || '').inches === 114.25 && Q.parseWeight(got.weight_lb || '').lb === 26455, 'the quote form holds them: ' + JSON.stringify(got));
     ok(!asked.some(a => /236\.25|26455/.test(a)), 'the hand-off is not in any request'); await page.context().close();
   }
+  { // sizes in cm left on mm: asked about, no quote link, and one press puts it right
+    const page = await open(390); await fill(page, { l: '600', w: '250', h: '290', wt: '12000' });
+    ok(/heavier than solid lead/.test(await out(page)) && await page.isHidden('#mt-go'), 'too heavy for its size: ' + await out(page)); await shot(page, 'cm-390');
+    await page.click('#mt-out button'); ok(/Step deck/.test(await out(page)) && await page.isVisible('#mt-go') && await page.evaluate(() => document.activeElement.value) === 'cm', 'in cm it is the step deck machine'); await page.context().close();
+  }
   { // one unit switch, one answer; one pick settles every size box written the same way; the old link never outlives a change
     const page = await open(1366); await fill(page, { l: '6', w: '2,5', h: '2.9', wt: '12' });
     await page.locator('label:has(> [name=mt-size][value=m])').click(); await page.locator('label:has(> [name=mt-weight][value=t])').click();
