@@ -13,7 +13,10 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 const js = read('assets/send-request.js'), portal = read('assets/portal.js');
 // every page of the site, in whatever folder: only the two Google proof files and the folder of tools are not pages
 const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.name[0] === '.' || e.name === 'tools' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(d + e.name + '/') : [d + e.name]);
-const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f)), overview = pages.filter(f => f.startsWith('overview/'));
+// The sample portal is made up and may reach nothing at all, so it holds no request and sends none. That is checked here and in tools/test-portal-load.js.
+const SAMPLE = 'portal-sample.html', closed = read(SAMPLE);
+ok(/connect-src 'none'/.test(closed) && /form-action 'none'/.test(closed) && !/send-request\.js|request-retry\.js|visit-log\.js/.test(closed), SAMPLE + ': reaches nothing');
+const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE), overview = pages.filter(f => f.startsWith('overview/'));
 ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
 ok(forms.length === 10, 'ten pages with a form, got ' + forms.length);
@@ -27,7 +30,9 @@ ok(js.includes(/url: '(https:[^']+)'/.exec(portal)[1]) && js.includes(/anonKey: 
 // a page that tells the browser where it may connect has to name our system too, or a waiting request never leaves from it
 const HQ = /url: '(https:[^']+)'/.exec(js)[1], strict = pages.filter(f => read(f).includes('http-equiv="Content-Security-Policy"'));
 ok(strict.length >= 3, 'the pages with a connection rule are found: ' + strict);
-for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === 'https://docs.google.com ' + HQ, f + ': may reach the visit log and our system, and nothing else');
+// the log in page also talks to its own files, the office's load list and the mail form
+const more = { 'portal.html': "'self' " + HQ + ' https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com' };
+for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === (more[f] || 'https://docs.google.com ' + HQ), f + ': may reach the visit log and our system, and nothing else');
 const v = [...new Set(pages.map(f => (/assets\/send-request\.js\?v=(\d+)/.exec(read(f)) || [])[1]).filter(Boolean))];
 ok(v.length === 1 && read('assets/request-retry.js').includes('send-request.js?v=' + v[0]), 'one version everywhere');
 // the words Luke signed, letter for letter
