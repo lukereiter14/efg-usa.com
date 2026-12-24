@@ -109,7 +109,7 @@
     truckbodies: {
       rides: "A truck body on a step deck", how: "On its frame, chained at the maker's points.",
       trailers: ["stepdeck", "rgn", "flatbed"],
-      head: ["assets/img/h-truck-bodies-trailers-1500.jpg?v=2", 1500, 1000, "", 900],
+      head: ["assets/img/h-truck-bodies-trailers-1500.jpg?v=3", 1500, 1181, "", 900, "0% 30%"],
       facts: [["What moves", "Truck bodies, dump bodies, plows, trailers"], ["Trailers", "RGN, step deck, flatbed"], ["Rule", "General rules, or 49 CFR 393.130 on wheels"], ["Cover", "Open"], ["Loads by", "Crane, forklift or drive on"]],
       ride: [["Body", "A heavy steel or aluminum box. It rides on its frame or on blocking."], ["Wheels", "A trailer on wheels takes the rule for equipment on wheels."], ["Tiedowns", "At the frame or the maker's points, never on lights, hoists or panels."], ["Width and height", "Width sets the permits."]],
       sec: "Bodies: 49 CFR 393.106. Rolling units over 10,000 lb: 393.130.",
@@ -118,7 +118,7 @@
     conveyors: {
       rides: "A conveyor section on a flatbed", how: "Laid flat, chained at the frame, with the length measured to the end.",
       trailers: ["flatbed", "stepdeck", "conestoga"],
-      head: ["assets/img/h-conveyors-material-handling-1500.jpg?v=2", 1500, 1000, "", 900], photo: ["assets/img/s-conveyors-material-handling-1500.jpg", 1500, 1000, "Roller conveyor sections in a warehouse", 900],
+      head: ["assets/img/h-conveyors-material-handling-1500.jpg?v=3", 1500, 1000, "", 900, "10% 70%"], photo: ["assets/img/s-conveyors-material-handling-1500.jpg", 1500, 1000, "Roller conveyor sections in a warehouse", 900],
       facts: [["What moves", "Conveyors, hoppers, sorters, racking"], ["Trailers", "Flatbed, step deck, stretch"], ["Rule", "General tiedown rules, 49 CFR 393.106"], ["Cover", "Open, or tarped for controls"], ["Loads by", "Forklift or crane"]],
       ride: [["Frame", "The rigid part. Rollers and belts stay inside it."], ["Tiedowns", "Chains go at the frame, never on rollers or the belt."], ["End", "If it hangs past the deck, the overhang is measured and flagged when it should be."], ["Width and height", "Narrow, so width rarely sets the load. Length does."]],
       sec: "Conveyor frames: 49 CFR 393.106. Overhang flags: 393.87.",
@@ -260,8 +260,9 @@
     var i = el('img');
     if (lazy) { i.loading = 'lazy'; i.decoding = 'async'; }
     i.width = p[1]; i.height = p[2]; i.alt = p[3]; i.sizes = sizes;
-    // the copies tools/make-photos.py cuts, by the same rule. The jpg is for a browser too old for them (site.js drops srcset when a copy fails).
-    i.srcset = [480, 800, 1100, 1500].filter(function (w) { return w < p[1] * .85; }).concat(p[1]).map(function (w) { return p[0].replace(/-\d+\.jpg.*/, '-' + w + '.webp') + ' ' + w + 'w'; }).join(', ');
+    // the copies tools/make-photos.py cuts, by the same rule. The jpg is for a browser too old for them (site.js drops srcset when a copy fails). A copy carries its jpg's ?v=, so a changed picture is fetched again.
+    i.srcset = [480, 800, 1100, 1500].filter(function (w) { return w < p[1] * .85; }).concat(p[1]).map(function (w) { return p[0].replace(/-\d+\.jpg/, '-' + w + '.webp') + ' ' + w + 'w'; }).join(', ');
+    if (p[5]) i.style.objectPosition = p[5];
     i.src = p[0].replace(/-\d+\.jpg/, '-' + p[4] + '.jpg');
     return i;
   }
