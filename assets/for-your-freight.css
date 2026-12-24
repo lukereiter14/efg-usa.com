@@ -14,6 +14,8 @@
 @media (min-width:1100px){.pg-fy .scards.fy-few:is([data-n="3"],[data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,420px))}}
 /* four in one row need 1686px of page, which site.css only gives from 3000 wide */
 @media (min-width:1100px) and (max-width:2999px){.pg-fy .scards.fy-few[data-n="4"]{grid-template-columns:repeat(2,minmax(0,420px))}}
+/* on a phone the head photo sits above the words: its box keeps the photo's height (look.css, .phv:not(.draw)>img) until the script puts it in; html.late (site.js) gives the room back when the script never came */
+@media (scripting:enabled) and (max-width:640px){html:not(.late) .pg-fy #fy-photo:empty{min-height:clamp(220px,60vw,380px)}}
 .fy-ph{display:none}
 #fy-setup:focus,#main:focus{outline:0}
 
