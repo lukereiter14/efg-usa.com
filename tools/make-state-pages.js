@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
-const V = { site: 100, motion: 10, look: 43, own: 3, js: 2, siteJs: 11, motionJs: 10 };
+const V = { site: 100, motion: 10, look: 43, own: 3, js: 2, siteJs: 12, motionJs: 10 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };

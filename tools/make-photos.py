@@ -4,7 +4,8 @@ Run from the repo root after a photo is added or cut again:   python3 tools/make
                                                               python3 tools/make-photos.py --check  (exits 1 if a page or a copy is behind)
 The largest jpg of a photo is the master and is never touched. Each copy is a WebP cut from it at the lowest quality that still measures like
 the master at that size (SSIM), so a busy photo gets more bytes than a plain one. Never over 190 KB,
-and never bigger than the master. The jpg in src is only what a browser too old for WebP shows.
+and never bigger than the master. The jpg in src is for a browser too old for WebP: one that knows srcset picks a
+WebP all the same, so assets/site.js takes srcset off a photo that failed. Every page with a photo needs site.js.
 A copy is made again when its master changes (assets/img/copies.json holds what each was cut from). A master cut again under the same name: raise its V here."""
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
