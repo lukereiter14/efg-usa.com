@@ -10,16 +10,16 @@ A copy is made again when its master changes (assets/img/copies.json holds what 
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024
-V = {}                                           # stem -> number, for a copy whose picture changed under the same address
+V = {'f-farm': 2, 'home-heavy': 2}                                           # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
 SIZES = [('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-width:900px) 100vw, 53vw'), ('home-steel', '35vw'),
-         ('f-', '(max-width:640px) 150px, (max-width:900px) 50vw, 23vw'), ('luke-reiter', None),
+         ('f-', '(max-width:640px) 150px, (max-width:900px) 50vw, (max-width:1799px) 32vw, 19vw'), ('luke-reiter', None),
          ('c-', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
          ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('', '100vw')]
 LUKE = {'index.html': '(max-width:900px) 30vw, 24vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
-WIDE = {'c-machinery', 'c-agricultural-equipment', 'c-containers-storage-units', 'c-truck-bodies-trailers', 'c-conveyors-material-handling', 'c-tanks-vessels', 'c-equipment-rental', 'c-hvac-rooftop-units', 'c-aggregates-crushing-equipment', 'c-wind-energy', 'c-solar-racking', 'c-guardrail-highway-products'}
+WIDE = {'c-steel-metals', 'c-building-materials', 'c-containers-storage-units', 'c-agricultural-equipment', 'c-tanks-vessels', 'c-machinery', 'c-lumber', 'c-precast', 'c-pipe-tube', 'c-equipment-rental', 'c-truck-bodies-trailers', 'c-aggregates-crushing-equipment', 'c-modular-buildings', 'c-utility-poles-towers', 'c-boats-marine', 'c-wind-energy', 'c-solar-racking', 'c-transformers-electrical'}   # three across on industries.html
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]
 def widths(full):
@@ -74,7 +74,7 @@ def main():
             for w in widths(full): copy(s, w)
             if any('%s-%d.webp' % (s, w) not in book for w in widths(full)): return tag
             size = LUKE.get(page) if s == 'luke-reiter' else next(z for n, z in SIZES if s.startswith(n))
-            if s.startswith('c-'): size = '(max-width:900px) 92vw, ' + ('31vw' if s in WIDE else '23vw' if s not in ('c-transformers-electrical', 'c-utility-poles-towers') else '45vw')
+            if s.startswith('c-'): size = '(max-width:900px) 92vw, ' + ('31vw' if s in WIDE else '23vw')
             tag = re.sub(r' (srcset|sizes)="[^"]*"', '', tag)
             return tag.replace(src[0], ' src="%s" srcset="%s" sizes="%s"' % (fallback(s, src[1]), ', '.join('%s %dw' % (address(s, w), w) for w in widths(full)), size))
         new = re.sub(r'<img [^>]*>', fix, old)

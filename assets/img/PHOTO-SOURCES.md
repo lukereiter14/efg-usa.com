@@ -151,9 +151,9 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - h-formwork-scaffold (Pexels 35155685): cut to the frames below the guard boards, because the boards carry a contractor's name.
 
 ## Dec 23, Home rework: freight pictures (f-<freight>.jpg, 1000x667). All Pexels License. Cropped only, each looked at before use
-- f-*-480.jpg: the same eight pictures at 480 wide, for phones and smaller screens
-- f-steel: 36003978; f-lumber: 12278566; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above); f-electrical: 36358684
-- f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: 6680155 (tractor, cropped so the cart maker's name is out of frame)
+- f-*-480.jpg: the same pictures at 480 wide, for phones and smaller screens
+- f-steel: 36003978; f-lumber: 12278566; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above)
+- f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: replaced, see Dec 24
 - how-answer-1200.jpg is no longer used on How we work. home-steel now stands beside the form on Home, and h-approved-vendor beside the form on Vendor setup.
 
 ## Dec 23, finish pass: three wide strips repeated a photo from the Industries page (Pexels License)
@@ -167,3 +167,10 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 
 ## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
 - h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
+
+## Dec 24: Home "Find your freight" now features building materials, containers, tanks and farm equipment (Luke). All Pexels License. Cropped and resized only, each looked at before use
+- f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
+- f-containers: https://www.pexels.com/photo/9716376/ (container yard from above, cropped to the plain 53 foot stacks so no shipping line can be read)
+- f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
+- f-farm: https://www.pexels.com/photo/14242144/ (tractor and grain cart in stubble; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
+- f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.
