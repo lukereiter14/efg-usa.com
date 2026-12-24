@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xnO4nwFWi8njGiQG31NHeAYWOQj83qaTMHsNaXo0cYs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nqavmzupxmjkdayovsbx.supabase.co https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Customer log in | Engineered Freight Group</title>
 <meta name="description" content="Sign in to see where each load is and to ask for a freight quote.">
@@ -29,10 +31,10 @@
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43">
-<link rel="preload" href="assets/portal.js?v=20261223j" as="script">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/load-page.css?v=2">
+<link rel="preload" href="assets/portal.js?v=20261224c" as="script">
 <noscript><style>#pt-signin{display:none!important}.msgf .fact .send{display:none}</style></noscript>
-<script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
+<script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -81,13 +83,13 @@
 
 <nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Customer log in</li></ol></div></div></nav>
 
-<section class="band galv tight pt-band" id="portal" data-mode="live" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
+<section class="band galv tight pt-band" id="portal" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
     <div class="pad"><div class="in pt-in">
     <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
 
     <!-- sign in: email and password, with an emailed link as the backup -->
-    <div class="pt-sign" id="pt-signin"><script>/* already signed in, or here from an emailed link: keep the sign-in card out of sight until portal.js decides */
-(function(){try{var on=location.hash.length>1||/[?&](code|token|demo)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$|^efg_portal_session$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
+    <div class="pt-sign" id="pt-signin"><script>/* already signed in, or here from an emailed link: keep the sign-in card out of sight until portal.js decides. A sign-in sent before portal.js is ready goes nowhere */
+(function(){try{document.addEventListener('submit',function(e){e.preventDefault()});var on=location.hash.length>1||/[?&](code|token)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
       <div class="pt-card">
         <div class="label">Welcome</div>
         <h2>Welcome to your EFG account.</h2>
@@ -96,7 +98,7 @@
           <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
         </div>
         <p class="pt-lede" id="pt-lede">Use your email and password.</p>
-        <form class="msgf" id="pt-pw-form" method="post" onsubmit="return false" novalidate>
+        <form class="msgf" id="pt-pw-form" method="post" novalidate>
           <div class="fld" data-f="email">
             <label for="pt-pw-email">Email</label>
             <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required>
@@ -147,11 +149,6 @@
             </div>
             <div class="fact"><button class="btn send" id="pt-code-go" type="submit">Continue</button></div>
           </form>
-          <div class="pt-demonote">
-            <p class="pt-tag">Demo</p>
-            <p>No email was sent, because this is the demo. Use the button to sign in to the sample account.</p>
-            <button class="btn" id="pt-demo-open" type="button">Open the demo link</button>
-          </div>
           <p class="fine"><span id="pt-sent-had" hidden>Already had an account? Then no email comes. Go back and sign in. </span>No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
         </div>
       </div>
@@ -163,7 +160,7 @@
     <!-- the signed-in portal -->
     <div id="pt-dash" hidden>
       <div class="pt-top">
-        <div class="pt-who"><b id="pt-acct">Sample Shipper Co</b><span id="pt-user"></span></div>
+        <div class="pt-who"><b id="pt-acct"></b><div id="pt-co-box" class="msgf" style="max-width:22rem" hidden><div class="fld"><label for="pt-co">Company</label><select id="pt-co" style="color:#1F2328!important"></select></div></div><span id="pt-user"></span></div>
         <button class="btn line" id="pt-out" type="button">Sign out</button>
       </div>
       <div class="pt-setpw" id="pt-setpw" hidden>
@@ -286,10 +283,8 @@
     </form>
     <div class="done pt-done" tabindex="-1" hidden>
       <span class="pin" aria-hidden="true"></span>
-      <h2 class="pt-d-demo">Request received (demo)</h2>
       <h2 class="pt-d-real">Request sent.</h2>
       <h2 class="pt-d-mail">Your email is ready.</h2>
-      <p class="pt-d-demo"><b>Nothing was sent.</b> This is the demo, so no one at EFG saw this request. To send a real load, use <a href="send-a-load.html">Request a quote</a>.</p>
       <p class="pt-d-real">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
       <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">quote@efg-usa.com</span></b>.</p>
       <div class="pt-sum" aria-label="What this request says"><p class="pt-tag">What the request says</p><pre class="cpy" id="pt-sum"></pre></div>
@@ -315,24 +310,6 @@
   </div>
 </template>
 
-<template id="tpl-profile">
-  <div class="pt-card pt-wide">
-    <div class="label">How you ship</div>
-    <h2 data-focus tabindex="-1">How you ship, saved once.</h2>
-    <p class="pt-lede">Tell us once. We use it on every load, so your next one is the pickup and delivery.</p>
-    <form class="msgf pt-pf" id="pt-pf" novalidate>
-      <div class="fld" data-f="dock"><label for="p-dock">Dock hours</label><input id="p-dock" name="dock" type="text" autocomplete="off" maxlength="160" placeholder="Mon to Fri, 6 AM to 2 PM"></div>
-      <div class="fld" data-f="tarps"><label for="p-tarps">Tarps and straps</label><input id="p-tarps" name="tarps" type="text" autocomplete="off" maxlength="160" placeholder="Every load, with edge guards"></div>
-      <div class="fld" data-f="appt"><label for="p-appt">Appointment rule</label><input id="p-appt" name="appt" type="text" autocomplete="off" maxlength="160" placeholder="Call the day before"></div>
-      <div class="fld" data-f="po"><label for="p-po">PO format</label><input id="p-po" name="po" type="text" autocomplete="off" maxlength="160" placeholder="PO number on the bill of lading"></div>
-      <div class="fact">
-        <button class="btn send" type="submit">Save how we ship</button>
-        <p class="fnote" id="pt-pf-note" role="status" aria-live="polite">Not saved yet.</p>
-      </div>
-    </form>
-    <p class="fine pt-demo-fine">Saved in this browser only. Nothing is sent to EFG.</p>
-  </div>
-</template>
 </main>
 <footer class="ft">
   <div class="pad"><div class="in">
@@ -411,7 +388,8 @@
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182" loading="lazy" decoding="async"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42" loading="lazy" decoding="async"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
 <script src="assets/site.js?v=12" defer></script>
-<script src="assets/portal.js?v=20261223j" defer></script>
+<script src="assets/load-page.js?v=4" defer></script>
+<script src="assets/portal.js?v=20261224c" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=1" defer></script>
 </body>

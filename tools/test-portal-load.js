@@ -1,0 +1,162 @@
+// The load page and the sample portal.  node tools/test-portal-load.js   (needs Playwright and Chromium)
+// Every request that leaves this folder is caught and answered here with made-up loads. No real portal, form or person is touched.
+// SHOTS=folder saves pictures at each width. The office side is tested in the HQ repository (docs/api/portal-load-page.md there).
+'use strict';
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+let fail = 0, n = 0;
+const ok = (c, msg) => { n++; if (!c) { fail++; console.log('FAIL ' + msg); } };
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+// ---- the files
+const sample = read('portal-sample.html'), sampleJs = read('assets/portal-sample.js'), loadJs = read('assets/load-page.js'), portal = read('portal.html'), portalJs = read('assets/portal.js');
+ok(/connect-src 'none'/.test(sample) && /form-action 'none'/.test(sample), 'the sample page may connect to nothing and send no form');
+ok(!/supabase|visit-log|web3forms|docs\.google|access_key/i.test(sample + sampleJs + loadJs), 'the sample carries no address, key or library of the real portal');
+ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(sampleJs + loadJs), 'the sample has no code that could send');
+ok(/name="robots" content="noindex"/.test(sample) && !/portal-sample/.test(read('sitemap.xml')), 'the sample is not for search engines');
+// The office side of the load page is not on yet, so a customer who signs in sees the short list, not what the sample shows. Until it is on, no page leads to the sample.
+// The day it is on: put the link back beside "Request a quote" on portal.html and beside the log in button on technology.html, and turn this check round.
+const leads = fs.readdirSync(root).filter(f => /\.html$/.test(f) && f !== 'portal-sample.html' && /href="portal-sample\.html/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+ok(!leads.length, 'no page leads to the sample while the office side is off: ' + leads);
+ok(!/\$\s?\d[\d,]/.test(sampleJs + loadJs + portalJs), 'no price in any portal file');
+ok(!/broker|partner|automatic|reefer|dry van|[\u2014\u2013]/i.test(loadJs.replace(/\/\*[\s\S]*?\*\//g, '') + sampleJs + sample.slice(sample.indexOf('<main'), sample.indexOf('</main>'))), 'the words keep the rules');
+ok(!/DEMO_DATA|DEMO-/.test(portalJs), 'no made-up load in the real portal');
+
+// ---- a made-up office
+const H = 36e5, now = Date.now(), ago = h => new Date(now - h * H).toISOString(), day = d => new Date(now + d * 24 * H).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+const ORDER = ['booked', 'truck', 'dispatched', 'at_pickup', 'picked_up', 'at_delivery', 'delivered', 'pod'];
+const said = iso => { const d = new Date(iso), z = { timeZone: 'America/Chicago' }; return d.toLocaleDateString('en-US', { ...z, month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { ...z, hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') + ' CT'; };
+const facts = (count, more = {}) => ({ as_of: new Date(now).toISOString(), milestone: ORDER[count - 1], cancelled_at: null, late: null, quiet_since: null, problem: false, eta: null, place: null, word: null, waiting: 0, may_ask: ['problem'],
+  steps: ORDER.map((key, i) => ({ key, done: i < count, at: i < count ? ago(60 - i * 5) : null, source: i < count ? ['efg', 'efg', 'carrier', 'tracking', 'tracking', 'tracking', 'carrier', 'efg'][i] : null, noted: false })),
+  pickup: { date: day(1), from: null, to: null, how: 'planned', said_at: ago(59), source: 'efg' }, delivery: { date: day(2), from: null, to: null, how: 'planned', said_at: ago(59), source: 'efg' }, next: ORDER[count] || 'none', ...more });
+const fresh = () => ({
+  'EFG-1': { facts: facts(1, { may_ask: ['problem', 'pickup_date', 'delivery_date', 'pickup_place', 'delivery_place', 'stops'] }), history: [], asks: [] },
+  'EFG-2': { facts: facts(5, { place: { city: 'Rolla', state: 'MO', at: ago(1), source: 'tracking' }, word: { at: ago(1), source: 'tracking' }, eta: { at: ago(-9), said_at: ago(1), source: 'tracking' }, may_ask: ['problem', 'delivery_date'] }), history: [{ at: ago(50), key: 'appointment', source: 'efg', stop: 'pickup', from: ago(45), to: ago(43) }, { at: ago(47), key: 'appointment_off', source: 'efg', stop: 'pickup' }, { at: ago(9), key: 'place', source: 'tracking', city: 'Champaign', state: 'IL' }, { at: ago(1), key: 'place', source: 'tracking', city: 'Rolla', state: 'MO' }, { at: ago(40), key: 'picked_up', source: 'tracking', noted: false }], asks: [] },
+  'EFG-3': { facts: facts(5, { late: 'eta_late', eta: { at: ago(-20), said_at: ago(2), source: 'efg' } }), history: [], asks: [] },
+  'EFG-4': { facts: facts(5, { quiet_since: ago(9), next: 'check_truck', word: { at: ago(9), source: 'tracking' }, place: { city: 'Rolla', state: 'MO', at: ago(9), source: 'tracking' } }), history: [], asks: [] },
+  'EFG-5': { facts: facts(7, { may_ask: ['problem', 'rating'] }), history: [], asks: [] },
+  'EFG-6': { facts: { ...facts(5), steps: facts(5).steps.map(s => s.key === 'picked_up' ? { ...s, noted: true, source: 'efg' } : s.key === 'at_pickup' ? { ...s, at: null, source: null } : s) }, history: [], asks: [] },
+  'EFG-7': { facts: { ...facts(2), milestone: 'cancelled', cancelled_at: ago(3), next: 'none', may_ask: ['problem'] }, history: [], asks: [] }
+});
+let world = fresh(), switches = true, down = false, answer = null; const asks = [], outside = [];
+const shown = ref => ({ ref, number: null, stage: 'in_transit', origin: { city: 'Gary', state: 'IN' }, destination: { city: 'Tulsa', state: 'OK' }, equipment: 'Flatbed', pickup_date: day(1), delivery_date: day(2), last: null, expected_at: null });
+async function office(route) {
+  const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, status = 200) => route.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
+  if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+  if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a'.repeat(8) + '-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
+  if (u.pathname === '/rest/v1/companies') return json([{ id: '11111111-1111-4111-8111-111111111111', name: 'Alpha Steel (made up)' }]);
+  if (u.pathname === '/rest/v1/loads') return json([]);
+  if (u.pathname === '/functions/v1/portal-loads') {
+    const b = q.postData() ? JSON.parse(q.postData()) : {};
+    if (b.do === 'papers') return json({ papers: [] });
+    if (b.do === 'load') { const x = world[b.load]; return !switches || down || !x ? json({ error: 'unavailable' }, 403) : json({ load: { ref: b.load, number: null, ...x.facts, history: x.history, asks: x.asks } }); }
+    if (b.do === 'ask') {
+      asks.push(b); if (answer === 'dead') return route.abort(); if (answer) return json({ ok: false, why: answer });
+      world[b.load].asks.push({ kind: b.kind, what: b.what, wanted_on: b.on || null, city: b.city || null, state: b.state || null, note: b.note || null, was: b.on ? day(1) : null, at: new Date().toISOString(), stands: b.kind === 'rating' && b.what === 'good' ? 'noted' : 'open', answered_at: null, answer: null });
+      if (b.kind === 'change') world[b.load].facts.waiting++;
+      return json({ ok: true });
+    }
+    return json({ loads: Object.keys(world).map(r => switches ? { ...shown(r), facts: world[r].facts } : shown(r)) });
+  }
+  outside.push(q.url()); return route.abort();
+}
+
+(async () => {
+  const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream'); r.end(b); }));
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [], shots = process.env.SHOTS;
+  const start = async (page, opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), office); const p = await c.newPage(); p.on('console', m => { if (m.type() === 'error' && !/status of 403|ERR_FAILED/.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/' + page); return p; };
+  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list li'); };
+  const go = async (p, ref) => { await p.evaluate(h => { location.hash = h; }, '#/loads'); await p.waitForSelector('#pt-list li'); await p.evaluate(h => { location.hash = h; }, '#/load/live:' + ref); await p.waitForSelector('.lp, .pt-steps'); return p.innerText('#pt-view'); };
+
+  // switched off, or an office without it: the page as it was
+  switches = false; let p = await start('portal.html'); await signIn(p); let t = await p.innerText('#pt-list');
+  ok(/Loaded/.test(t) && !/Next:/.test(t), 'off: the short list as before');
+  t = await go(p, 'EFG-1'); ok(/Where your load is/.test(t) && !/Ask for a change/.test(t), 'off: the short load page as before'); await p.context().close(); switches = true;
+
+  p = await start('portal.html'); await signIn(p); t = await p.innerText('#pt-list');
+  ok(/Running late/.test(t) && t.includes('No word from the truck since ' + said(ago(9))) && /Near Rolla, MO/.test(t), 'the list says late, quiet and where');
+  // every milestone has its time and source
+  t = await go(p, 'EFG-2');
+  for (const s of world['EFG-2'].facts.steps.filter(s => s.done)) { const x = await p.innerText('.pt-steps li[data-key=' + s.key + ']'); ok(x.includes(said(s.at)) && x.includes({ efg: 'From EFG', carrier: 'From the carrier', tracking: 'From truck tracking' }[s.source]), 'time and source: ' + s.key + ' ' + x); }
+  ok(/Next: the truck gets to Tulsa, OK/.test(t) && /Estimated/.test(t) && t.includes(said(ago(-9))) && t.includes('Last word on the truck: ' + said(ago(1))), 'what comes next, the estimate and the last word');
+  ok(/Planned/.test(t) && /no set time yet/.test(t), 'a planned day is not called confirmed');
+  await p.waitForSelector('.lp-map', { timeout: 15000 }); ok(await p.locator('.lp-pin').count() === 3 && /not the road the truck takes/.test(await p.innerText('.lp-mapbox')) && /near Rolla, MO/i.test(await p.innerText('.lp-mapbox')), 'the map: two ends and the last place, said to be straight lines');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.lp-hist li')].map(x => x.textContent)).then(h => h.some((x, i) => x === 'Pickup appointment taken off' + said(ago(47)) + '. From EFG' && /^Pickup appointment set for/.test(h[i + 1]))), 'an appointment that was taken off says so, with its time');
+  t = await go(p, 'EFG-1'); ok(/Waiting on a carrier/.test(t) && /No truck is confirmed yet/.test(t), 'no truck yet is said');
+  t = await go(p, 'EFG-3'); ok(/Running late/.test(t) && t.includes(said(ago(-20))), 'late is said first');
+  t = await go(p, 'EFG-4'); ok(t.includes('No word from the truck since ' + said(ago(9))) && /do not know where it is/.test(t) && !/on time/i.test(t), 'a quiet truck is said plainly');
+  t = await go(p, 'EFG-6'); ok(/No time on record/.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
+  t = await go(p, 'EFG-7'); ok(/was cancelled/.test(t) && !/Waiting on a carrier/.test(t), 'a cancelled load');
+  down = true; t = await go(p, 'EFG-2'); ok(/history did not load/i.test(await p.evaluate(() => document.querySelector('.lp-more').textContent)) && /From truck tracking/.test(t), 'no answer for the one load: what the list knows, and it says so'); down = false;
+
+  // a date change is a request
+  await go(p, 'EFG-1'); await p.click('[data-open=lp-change]'); ok(await p.evaluate(() => document.activeElement.id === 'lp-c-what'), 'the form takes the cursor');
+  ok(/This is a request/.test(await p.innerText('#lp-change')) && /can change the price/.test(await p.innerText('#lp-change')), 'the form says it is a request and the price needs a yes');
+  await p.click('#lp-change [type=submit]'); ok(/Choose what should change/.test(await p.innerText('#lp-change .err')) && !asks.length, 'nothing chosen, nothing sent');
+  await p.selectOption('#lp-c-what', 'pickup_date'); await p.fill('#lp-c-on', '2020-01-01'); await p.click('#lp-change [type=submit]'); ok(/today or a later date/.test(await p.innerText('#lp-change .err')) && !asks.length, 'a past day is not sent');
+  await p.fill('#lp-c-on', day(6)); await p.fill('#lp-c-note', 'Dock is <b>full</b>');
+  answer = 'dead'; await p.click('#lp-change [type=submit]'); await p.waitForSelector('#lp-change .err:visible'); ok(/still here/.test(await p.innerText('#lp-change .err')) && await p.inputValue('#lp-c-note') === 'Dock is <b>full</b>', 'a fault keeps what was typed');
+  answer = 'date'; await p.click('#lp-change [type=submit]'); await p.waitForFunction(() => /up to a year/.test(document.querySelector('#lp-change .err').innerText)); answer = null;
+  await p.click('#lp-change [type=submit]'); await p.waitForSelector('.lp-asked');
+  ok(asks.length === 3 && new Set(asks.map(a => a.key)).size === 1 && /^[0-9a-f-]{36}$/.test(asks[0].key), 'the same request sent again keeps its key');
+  ok(asks[2].kind === 'change' && asks[2].what === 'pickup_date' && asks[2].on === day(6) && asks[2].load === 'EFG-1', 'what went out: ' + JSON.stringify(asks[2]));
+  t = await p.innerText('#pt-view'); ok(/Asked, not confirmed/.test(t) && /You asked for .*\. Not confirmed\./.test(t) && /Dock is <b>full<\/b>/.test(t), 'it stays unconfirmed, and the note is only text');
+  const shownDay = d => { const m = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m[1] - 1] + ' ' + +m[2]; };
+  ok((await p.innerText('.lp-list li:nth-child(3)')).includes(shownDay(day(1)) + ', no set time yet'), 'the load still says the old day');
+  await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); ok(/A change you asked for is not confirmed/.test(await p.innerText('#pt-list')), 'the list says it too');
+  world['EFG-1'].asks[0] = { ...world['EFG-1'].asks[0], stands: 'confirmed', answered_at: ago(0), answer: 'See you then.' }; world['EFG-1'].facts.waiting = 0;
+  await go(p, 'EFG-1'); await p.click('#lp-again'); await p.waitForFunction(() => /See you then/.test(document.querySelector('#pt-view').innerText)); ok(/Confirmed /.test(await p.innerText('.lp-asked')) && !/Not confirmed\./.test(await p.innerText('.lp-list')), 'his yes shows after Check again');
+  // place, problem, rating
+  asks.length = 0; await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', 'delivery_place'); await p.fill('#lp-c-city', 'Joplin'); await p.click('#lp-change [type=submit]'); ok(/Pick the state/.test(await p.innerText('#lp-change .err')) && !asks.length, 'a town needs its state');
+  await p.click('[data-open=lp-problem]'); ok(await p.isHidden('#lp-change') && await p.isVisible('#lp-problem'), 'one form at a time');
+  await p.selectOption('#lp-p-what', 'damage'); await p.fill('#lp-p-note', 'Two bent'); await p.click('#lp-problem [type=submit]'); await p.waitForFunction(() => /Sent to us/.test(document.querySelector('#lp-said').innerText)); ok(asks.length === 1 && asks[0].kind === 'problem' && asks[0].what === 'damage', 'a problem goes to the load');
+  asks.length = 0; await go(p, 'EFG-5'); await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); ok(asks.length === 1 && asks[0].kind === 'rating' && asks[0].what === 'bad' && !asks[0].note, 'one tap is the answer, sent at once');
+  await p.fill('#lp-word-n', 'Came two hours late'); await p.click('#lp-word [type=submit]'); await p.waitForFunction(() => /comment is saved/.test(document.querySelector('#lp-said').innerText)); ok(asks.length === 2 && asks[1].note === 'Came two hours late' && asks[1].key !== asks[0].key, 'the comment follows');
+  ok(!/\$|rate con|margin/i.test(await p.innerText('#pt-view')), 'no price on the page'); await p.context().close();
+
+  // the sample: marked on every screen, sends nothing, holds nothing real
+  const before = outside.length + asks.length; p = await start('portal-sample.html'); await p.waitForSelector('#pt-list li');
+  const local = []; p.on('request', q => local.push(q.url()));
+  ok(/SAMPLE/.test(await p.innerText('.sp-strip')) && /SAMPLE/.test(await p.innerText('#pt-view')) && /^SAMPLE/.test(await p.title()), 'the sample list is marked');
+  t = await p.innerText('#pt-list'); ok(/No word from the truck since/.test(t) && /Running late/.test(t), 'the sample has a late and a quiet truck');
+  for (let i = 1; i <= 6; i++) { await p.evaluate(h => { location.hash = h; }, '#/load/SAMPLE-' + i); await p.waitForFunction(x => document.title.includes('SAMPLE-' + x), i); await p.waitForSelector('.lp-map'); ok(/SAMPLE\. Made-up load/.test(await p.innerText('.lp')) && await p.isVisible('.sp-strip'), 'marked: SAMPLE-' + i); ok(!/undefined|NaN|null|Invalid/.test(await p.evaluate(() => document.querySelector('#pt-view').textContent)), 'no hole in SAMPLE-' + i); ok(await p.locator('.lp-pin[data-k=end]').count() === 2, 'both ends on the map: SAMPLE-' + i); }
+  await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.fill('#lp-word-n', 'x'); await p.click('#lp-word [type=submit]'); await p.waitForFunction(() => /Nothing was sent/.test(document.querySelector('#lp-said').innerText)); ok(true);
+  await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForSelector('.lp-asked'); ok(await p.locator('.lp-asked li').count() === 2 && /Sent to us[\s\S]*x/.test(await p.innerText('.lp-asked li:first-child')), 'a bare second tap leaves the comment standing');
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('.pt-dl')]); ok(/sample\.pdf$/.test(d.suggestedFilename()) && /SAMPLE/.test(fs.readFileSync(await d.path(), 'latin1')), 'a sample paper says SAMPLE');
+  await p.evaluate(() => { location.hash = '#/load/SAMPLE-1'; }); await p.waitForFunction(() => document.title.includes('SAMPLE-1')); await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', 'pickup_date'); await p.fill('#lp-c-on', day(9)); await p.click('#lp-change [type=submit]'); await p.waitForSelector('.lp-asked'); ok(/Nothing was sent/.test(await p.innerText('#lp-said')) && /Asked, not confirmed/.test(await p.innerText('.lp-asked')), 'a sample request says nothing was sent');
+  // the same rules as the office: a newer day takes the place of the older one, two stop requests are two, and a second comment stands beside the first
+  const change = async (what, fill) => { const c = await p.locator('.lp-asked li').count(); await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', what); await fill(); await p.click('#lp-change [type=submit]'); await p.waitForFunction(k => document.querySelectorAll('.lp-asked li').length === k + 1, c); };
+  const asked = () => p.evaluate(() => [...document.querySelectorAll('.lp-asked li')].map(x => x.textContent));
+  await change('pickup_date', () => p.fill('#lp-c-on', day(10))); let own = await asked(); ok(own.filter(x => /Replaced by a newer one/.test(x)).length === 1, 'sample: a newer day replaces the older one: ' + own.join(' | '));
+  await change('stops', () => p.fill('#lp-c-note', 'Add a stop in Joliet')); await change('stops', () => p.fill('#lp-c-note', 'Also add a stop in Peoria')); own = await asked();
+  ok(['Joliet', 'Peoria'].every(w => own.some(x => x.includes(w) && /Asked, not confirmed/.test(x) && !/Replaced/.test(x))), 'sample: two stop requests both wait: ' + own.join(' | '));
+  await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForFunction(() => document.title.includes('SAMPLE-6')); await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.fill('#lp-word-n', 'second word'); await p.click('#lp-word [type=submit]'); await p.waitForFunction(() => /second word/.test(document.querySelector('.lp-asked').textContent)); own = await asked();
+  ok(own.filter(x => /Sent to us/.test(x) && !/Replaced/.test(x)).length === 2, 'sample: both comments wait: ' + own.join(' | '));
+  await p.click('[data-rate=good]'); await p.waitForFunction(() => /Glad it went well/.test(document.querySelector('#lp-rate-s').textContent)); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForSelector('.lp-asked'); own = await asked(); ok(!own.some(x => /not good/.test(x) && !/Replaced/.test(x)), 'sample: good takes them back: ' + own.join(' | '));
+  await p.evaluate(() => { location.hash = '#/load/SAMPLE-1'; }); await p.waitForFunction(() => document.title.includes('SAMPLE-1'));
+  ok(outside.length + asks.length === before && local.every(u => u.startsWith(base) || u.startsWith('blob:')), 'the sample asked for nothing outside: ' + local.filter(u => !u.startsWith(base)).join(' '));
+  const quiet = noise.length; ok(await p.evaluate(() => fetch('https://axyntpuyafmslzarlgds.supabase.co/functions/v1/portal-loads', { method: 'POST' }).then(() => false, () => true)), 'even by hand the sample page cannot reach the office'); await p.waitForTimeout(100); noise.length = quiet;
+  await p.reload(); await p.waitForSelector('#pt-view .lp'); ok(!/Asked, not confirmed/.test(await p.innerText('#pt-view')), 'a reload forgets'); await p.context().close();
+
+  // looks: every width, labels, still when asked to be still
+  world = fresh();
+  for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) for (const [name, page] of [['real', 'portal.html'], ['sample', 'portal-sample.html']]) {
+    p = await start(page, { viewport: { width: w, height: 900 }, reducedMotion: w === 390 ? 'reduce' : 'no-preference', colorScheme: w === 768 ? 'dark' : 'light' }); if (name === 'real') await signIn(p); else await p.waitForSelector('#pt-list li');
+    const fits = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    ok(await fits(), name + ' ' + w + ': no sideways scroll on the list'); if (shots) await p.screenshot({ path: path.join(shots, name + '-list-' + w + '.png'), fullPage: true });
+    await p.evaluate(h => { location.hash = h; }, name === 'real' ? '#/load/live:EFG-2' : '#/load/SAMPLE-' + (w < 700 ? 5 : w < 1400 ? 2 : 6)); await p.waitForSelector('.lp-map'); if (await p.isVisible('[data-open=lp-change]')) { await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', 'delivery_date'); }
+    await p.click('.lp-more summary'); ok(await fits(), name + ' ' + w + ': no sideways scroll on the load');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#pt-view input, #pt-view select, #pt-view textarea')].every(x => x.labels && x.labels.length)), name + ' ' + w + ': every field has a label');
+    ok(await p.evaluate(() => { const b = document.querySelector('.lp-map').getBoundingClientRect(); return [...document.querySelectorAll('.lp-pin b')].every(x => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= b.left - 1 && r.right <= b.right + 1); }); }), name + ' ' + w + ': the town names fit the map');
+    ok(await p.evaluate(() => { const l = [...document.querySelectorAll('.lp-map polyline')], g = l.pop(), m = g.getScreenCTM(), z = g.points[g.points.numberOfItems - 1], q = z.matrixTransform(m), r = document.querySelectorAll('.lp-pin[data-k=end]')[1].getBoundingClientRect(); return Math.hypot(q.x - r.left, q.y - r.top) < 3; }), name + ' ' + w + ': the pin stands where the line ends');
+    if (shots) await p.screenshot({ path: path.join(shots, name + '-load-' + w + '.png'), fullPage: true });
+    await p.context().close();
+  }
+  // by keyboard alone
+  p = await start('portal-sample.html#/load/SAMPLE-1'); await p.waitForSelector('.lp'); await p.focus('[data-open=lp-problem]'); await p.keyboard.press('Enter'); await p.keyboard.type('It'); await p.keyboard.press('Tab'); await p.keyboard.type('typed'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForSelector('.lp-asked').then(() => ok(true), () => ok(false, 'a problem can be sent by keyboard')); await p.context().close();
+
+  ok(outside.length === 0, 'nothing else was asked for: ' + outside.join(' ').slice(0, 300)); ok(noise.length === 0, 'no error: ' + noise.join(' | ').slice(0, 600));
+  await browser.close(); server.close(); console.log(fail ? fail + ' of ' + n + ' failed' : 'ok, ' + n + ' checks'); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
