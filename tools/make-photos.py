@@ -70,7 +70,9 @@ def main():
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
             if not src: return tag
-            s = stem(src[1].split('?')[0]); full = masters[s][1][0]
+            s = stem(src[1].split('?')[0])
+            if s.startswith('walk-'): return tag       # the walkthrough's own two small jpgs: walkthrough.js loads them when Play is pressed
+            full = masters[s][1][0]
             for w in widths(full): copy(s, w)
             if any('%s-%d.webp' % (s, w) not in book for w in widths(full)): return tag
             size = LUKE.get(page) if s == 'luke-reiter' else next(z for n, z in SIZES if s.startswith(n))

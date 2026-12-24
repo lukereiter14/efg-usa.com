@@ -167,3 +167,11 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 
 ## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
 - h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
+
+## Dec 23, the 60-second walkthrough on How we work (walk-*-1200/700.jpg). Pexels License. Cropped only, except walk-yard. Each looked at zoomed in
+- walk-yard: 33667908 (pipe yard, from the checked photo library; the white tank behind the crane hook had a food company's name and yellow logo on it, both painted out in the tank's own white in both sizes, nothing else changed)
+- walk-hook: 29224570 (crane hook, from the checked photo library)
+- walk-lift: 29224600 (Pickup: a strapped bundle of pipe on an overhead crane, cut so the worker, the crane sign and the machine names are out of frame; the faint red mark on the cabinet behind does not read as a word)
+- walk-road: 32126810 (loaded flatbed from behind, no name or plate readable; was u-steel, off the site before this)
+- walk-site: 41195807 (Delivered: scaffold tubes and braces standing on a building site, cut below the workers; no name or sign in it)
+- Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
