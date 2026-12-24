@@ -172,5 +172,5 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
 - f-containers: https://www.pexels.com/photo/9716376/ (container yard from above, cropped to the plain 53 foot stacks so no shipping line can be read)
 - f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
-- f-farm: https://www.pexels.com/photo/14242144/ (tractor and grain cart in stubble; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
+- f-farm: https://www.pexels.com/photo/37386690/ (tractor with a hay rake, cropped around both; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
 - f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.
