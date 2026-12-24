@@ -39,17 +39,20 @@ const fresh = () => ({
   'EFG-6': { facts: { ...facts(5), steps: facts(5).steps.map(s => s.key === 'picked_up' ? { ...s, noted: true, source: 'efg' } : s.key === 'at_pickup' ? { ...s, at: null, source: null } : s) }, history: [], asks: [] },
   'EFG-7': { facts: { ...facts(2), milestone: 'cancelled', cancelled_at: ago(3), next: 'none', may_ask: ['problem'] }, history: [], asks: [] }
 });
-let world = fresh(), switches = true, down = false, answer = null; const asks = [], outside = [];
+const own_ = [];
+let world = fresh(), switches = true, down = false, hang = '', papers = [],  answer = null; const asks = [], outside = [], asked_ = [];
 const shown = ref => ({ ref, number: null, stage: 'in_transit', origin: { city: 'Gary', state: 'IN' }, destination: { city: 'Tulsa', state: 'OK' }, equipment: 'Flatbed', pickup_date: day(1), delivery_date: day(2), last: null, expected_at: null });
 async function office(route) {
   const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, status = 200) => route.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
   if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
   if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a'.repeat(8) + '-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
   if (u.pathname === '/rest/v1/companies') return json([{ id: '11111111-1111-4111-8111-111111111111', name: 'Alpha Steel (made up)' }]);
-  if (u.pathname === '/rest/v1/loads') return json([]);
+  if (u.pathname === '/rest/v1/loads') return json(own_);
   if (u.pathname === '/functions/v1/portal-loads') {
     const b = q.postData() ? JSON.parse(q.postData()) : {};
-    if (b.do === 'papers') return json({ papers: [] });
+    if (b.do === 'papers') asked_.push(b);
+    if (hang === 'all' || (hang && hang === b.do)) return;      // the office takes the question and never answers
+    if (b.do === 'papers') return json({ papers });
     if (b.do === 'load') { const x = world[b.load]; return !switches || down || !x ? json({ error: 'unavailable' }, 403) : json({ load: { ref: b.load, number: null, ...x.facts, history: x.history, asks: x.asks } }); }
     if (b.do === 'ask') {
       asks.push(b); if (answer === 'dead') return route.abort(); if (answer) return json({ ok: false, why: answer });
@@ -90,6 +93,20 @@ async function office(route) {
   t = await go(p, 'EFG-6'); ok(/No time on record/.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
   t = await go(p, 'EFG-7'); ok(/was cancelled/.test(t) && !/Waiting on a carrier/.test(t), 'a cancelled load');
   down = true; t = await go(p, 'EFG-2'); ok(/history did not load/i.test(await p.evaluate(() => document.querySelector('.lp-more').textContent)) && /From truck tracking/.test(t), 'no answer for the one load: what the list knows, and it says so'); down = false;
+
+  // an office that never answers: the page is there in about 4 seconds, whichever question hangs, and paperwork never holds it up
+  const open = async (p, id) => { await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); const at = Date.now(); await p.evaluate(h => { location.hash = h; }, '#/load/' + id); await p.waitForSelector('.lp, .pt-steps', { timeout: 20000 }); return Date.now() - at; };
+  const BOL = [{ paper: 'p1', kind: 'bol', ref: 'EFG-2', number: null, date: ago(5) }], WEB = 'a'.repeat(8) + '-1111-4000-8000-000000000000';
+  own_.push({ id: WEB, company_id: 'c', ref: 'WEB-1', status: 'booked', origin: 'Erie, PA', destination: 'Reno, NV', pickup_date: day(1) });
+  { const q = await start('portal.html'); hang = 'all'; await signIn(q); asked_.length = 0; const ms = await open(q, WEB); ok(ms < 6000, 'nothing answers: the load opens in about 4 seconds, took ' + ms); console.log('  nothing answers: ' + ms + ' ms'); ok(/Erie, PA/.test(await q.innerText('#pt-view')) && !/aperwork/.test(await q.innerText('#pt-view')), 'nothing answers: our own list, and no word about papers'); ok(!asked_.length, 'nothing answers: papers are not asked for'); hang = ''; await q.context().close(); }
+  own_.length = 0; papers = BOL;
+  for (const on of [false, true]) {
+    switches = on; hang = ''; const q = await start('portal.html'), who = on ? 'switch on, ' : 'switch off, '; await signIn(q); hang = 'papers'; const ms = await open(q, 'live:EFG-2'); ok(ms < 3000, who + 'only the papers hang: the load does not wait for them, took ' + ms); console.log('  ' + who + 'papers hang: ' + ms + ' ms');
+    ok(on === /Looking for paperwork/.test(await q.innerText('#pt-view')), who + 'the full page says it is looking, the short one says nothing');
+    if (on) { await q.waitForFunction(() => /No paperwork yet/.test(document.querySelector('#pt-view').innerText), null, { timeout: 9000 }).then(() => ok(true), () => ok(false, 'still looking after the wait is over')); hang = 'load'; const m2 = await open(q, 'live:EFG-3'); ok(m2 < 6000, 'the one load hangs: about 4 seconds, took ' + m2); console.log('  switch on, the one load hangs: ' + m2 + ' ms'); }
+    hang = ''; await open(q, 'live:EFG-2'); await q.waitForSelector('.pt-dl'); ok(await q.locator('.pt-dl').count() === 1 && /Bill of lading/.test(await q.innerText('.pt-docs')) && !/Looking for|No paperwork/.test(await q.innerText('#pt-view')), who + 'the paper takes its place once'); await q.context().close();
+  }
+  switches = true; papers = [];
 
   // a date change is a request
   await go(p, 'EFG-1'); await p.click('[data-open=lp-change]'); ok(await p.evaluate(() => document.activeElement.id === 'lp-c-what'), 'the form takes the cursor');

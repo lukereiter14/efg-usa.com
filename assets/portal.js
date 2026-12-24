@@ -180,7 +180,7 @@
       },
       /* One load with its history and what was asked. No answer: null, and the page shows what the list already knows. */
       getFull: function (l) {
-        return token_().then(function (t) { return t ? send(t, { do: 'load', load: l.ref || l.number }, 8000).then(function (r) { return r.json(); }) : null; })
+        return token_().then(function (t) { return t ? send(t, { do: 'load', load: l.ref || l.number }, 4000).then(function (r) { return r.json(); }) : null; })
           .then(function (j) { return j && j.load && Array.isArray(j.load.steps) && j.load.as_of ? j.load : null; }).catch(function () { return null; });
       },
       /* A request, a problem or an answer about a delivery. It changes nothing on the load. */
@@ -189,9 +189,9 @@
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
       },
       fresh: function () { kept.at = 0; },
-      /* The papers we show for a load. No answer, or none shown: an empty list, never an error on the load page. */
+      /* The papers we show for a load. No answer, or none shown: an empty list, never an error on the load page. The office's list gives a load its ref or number: without either, the office did not answer or does not know the load, so it is not asked. */
       getDocuments: function (l) {
-        if (!l || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+        if (!l || !(l.ref || l.number) || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
         return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
           var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
           return ((j && Array.isArray(j.papers) && j.papers) || []).filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
@@ -368,15 +368,20 @@
   }
 
   function foot(l) { return '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or call or text <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div>'; }
+  /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
+  function whenPapers(papers, load, put) {
+    var my = turn;
+    papers.then(function (docs) { if (my !== turn) return; put(docs.length ? docRows(docs, load) : ''); bindDocs(view, docs, function () { return load; }); });
+  }
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
-  function loadPage(l, docs, message) {
+  function loadPage(l, papers, message) {
     var my = turn;
     Data.getFull(l).then(function (full) {
       if (my !== turn) return;
       var one = {}, k; for (k in l) one[k] = l[k];
       if (full) { one.facts = full; one.history = full.history || []; one.asks = full.asks || []; }
-      mount(window.EFGLoad.page(one, { docs: docs.length ? docRows(docs, one) : '', foot: foot(one) }), 'load');
-      bindDocs(view, docs, function () { return one; });
+      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', foot: foot(one) }), 'load');
+      whenPapers(papers, one, function (rows) { $('#pt-papers').outerHTML = rows || '<p class="pt-none">No paperwork yet.</p>'; });
       window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (my !== turn) return; Data.fresh(); turn++; viewLoad(key(l), t); } });
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (my === turn) loadFail(); });
@@ -384,10 +389,9 @@
 
   function viewLoad(id, message) {
     var my = turn;
-    Data.getLoad(id).then(function (l) { return (l ? Data.getDocuments(l) : settle([])).then(function (d) { return [l, d]; }); }).then(function (r) {
+    Data.getLoad(id).then(function (l) {
       if (my !== turn) return;
-      var l = r[0], docs = r[1];
-      if (l && l.facts) { loadPage(l, docs, message || ''); return; }
+      if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn" href="#/loads">Back to your loads</a></div>', 'load'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
         '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l.status) + '</div>' +
@@ -397,10 +401,9 @@
         row('RATE', 'Rate in writing from EFG') + '</div></section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
         liveLines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div>' +
-        (docs.length ? '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + docRows(docs, l) + '</section>' : '') +
         foot(l) + '</div>';
       mount(h, 'load');
-      bindDocs(view, docs, function () { return l; });
+      whenPapers(Data.getDocuments(l), l, function (rows) { if (rows) $('.pt-foot', view).insertAdjacentHTML('beforebegin', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>'); });
     }).catch(function () { if (my === turn) loadFail(); });
   }
 
