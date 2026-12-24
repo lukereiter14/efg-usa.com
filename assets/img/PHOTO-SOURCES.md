@@ -169,12 +169,12 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
 
 ## Dec 24, photo swap 1 (free licences, cropped and recompressed only). These lines replace the earlier ones for the same names
-- f-farm: https://www.pexels.com/photo/farm-tractor-in-the-field-14242144/ (Pexels License; tracked tractor pulling a spreader. The CASE IH badge and the spreader maker's name are maker badges)
+- f-farm: https://www.pexels.com/photo/farm-tractor-in-the-field-14242144/ (Pexels License; tracked tractor pulling a spreader, cut so the spreader maker's name is out of frame: do not move it left. The CASE IH badge is a maker badge)
 - f-machinery: https://www.pexels.com/photo/18569745/ (Pexels License; a large press in a fabrication shop)
 - f-precast: https://www.pexels.com/photo/close-up-of-circular-pipes-17375718/ (Pexels License; concrete pipe in a yard. A stencil sits just right of the cut: do not move it right)
 - f-pipe: https://www.pexels.com/photo/36878027/ (Pexels License; steel pipe under an overhead crane, cut above a barcode tag)
 - h-send-a-load: https://images.pexels.com/photos/8940222/pexels-photo-8940222.jpeg (Pexels License; wrapped coils and crated sheet on pallets)
-- h-forwarders: https://www.pexels.com/photo/41196685/ (Pexels License; transformer on a ship's crane. Cut clear of the carrier and ship line names in the full frame. A small ship's name on the wheelhouse behind the slings can still be read when enlarged, and the crane maker's badge shows)
+- h-forwarders: https://www.pexels.com/photo/14020705/ (Pexels License; the port cranes picture is back, same cut as before. The transformer picture tried on Dec 24 is not used: a ship's name could be read behind the slings)
 - h-truck-bodies-trailers: https://www.pexels.com/photo/16466054/ (Pexels License; yellow tractors, lowboys and chassis from above. Never publish wider than 1500: a small message board in it carries a phone number, unreadable at this size)
 - h-conveyors-material-handling: https://www.pexels.com/photo/industrial-conveyor-system-in-a-gravel-quarry-31096912/ (Pexels License; belt conveyors at a gravel plant)
 - c-solar-racking: https://images.unsplash.com/photo-1508514177221-188b1cf16e9d (Unsplash License; rows of ground-mount panels)
