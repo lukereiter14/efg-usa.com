@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), PAGE = 'how-we-work.html', SHOTS = process.env.SHOTS;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 let fail = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 const html = fs.readFileSync(path.join(root, PAGE), 'utf8'), a = html.indexOf('<section class="band galv wk"'), sec = html.slice(a, html.indexOf('</section>', a));
@@ -20,8 +20,9 @@ const text = words.slice(words.indexOf('Read it as text'));
 for (const m of sec.slice(0, sec.indexOf('wk-t')).matchAll(/<h3>([^<]+)<\/h3><p>([^<]+)/g)) ok(text.includes(m[1]) && text.includes(m[2]), 'the text version has: ' + m[1]);
 const rest = html.slice(0, a) + html.slice(a + sec.length), said = [...sec.slice(0, sec.indexOf('wk-t')).matchAll(/<h3>([^<]+)/g)].map(m => m[1]).concat('Say yes to it and we book the truck.');
 ok(!said.some(s => sec.includes(s) && rest.includes(s)), 'no scene repeats a line from the rest of the page: ' + said.filter(s => sec.includes(s) && rest.includes(s)));
-const pics = [...new Set([...sec.matchAll(/assets\/img\/walk-[a-z]+-\d+\.jpg/g)].map(m => m[0]))], size = r => pics.filter(p => r.test(p)).reduce((s, p) => s + fs.statSync(path.join(root, p)).size, 0);
-ok(pics.length === 10 && size(/1200/) < 520e3 && size(/700/) < 220e3, 'small pictures: ' + size(/1200/) + ' and ' + size(/700/));
+const pics = [...new Set([...sec.matchAll(/assets\/img\/walk-[a-z]+-\d+\.(?:jpg|webp)/g)].map(m => m[0]))], size = r => pics.filter(p => r.test(p)).reduce((s, p) => s + fs.statSync(path.join(root, p)).size, 0);
+ok(pics.length === 12 && size(/1200/) < 470e3 && size(/700/) < 220e3, 'small pictures: ' + pics.length + ', ' + size(/1200/) + ' and ' + size(/700/));
+ok(size(/yard-800\.webp/) > 0 && size(/yard-800\.webp/) < 30e3, 'the one photo that loads before Play is small on a phone and a laptop: ' + size(/yard-800\.webp/));
 const credits = fs.readFileSync(path.join(root, 'assets/img/PHOTO-SOURCES.md'), 'utf8'), walk = [...new Set(pics.map(p => p.match(/walk-[a-z]+/)[0]))];
 ok(walk.every(w => new RegExp('^- ' + w + ': \\d+ ', 'm').test(credits)), 'every walkthrough picture has its own credit line');
 ok(!walk.some(w => /18699603|36003982|8972008/.test((credits.match(new RegExp('^- ' + w + ': (\\d+)', 'm')) || [])[1])), 'no picture with a readable company name, and not the look-alike of the page head');
@@ -104,11 +105,11 @@ ok(fs.statSync(path.join(root, 'assets/walkthrough.js')).size + fs.statSync(path
     }
     ok(new Set(hs).size === 1, who + ': one height all the way through: ' + hs); await p.context().close();
   }
-  // ---- the tank in the first photo had a company name and a yellow logo: that patch must be plain in both sizes
+  // ---- the tank in the first photo had a company name and a yellow logo: that patch must be plain in every copy big enough to read
   p = await open();
-  for (const [f, k] of [['1200', 1], ['700', 700 / 1200]]) {
+  for (const [f, k] of [['1200.jpg', 1], ['700.jpg', 700 / 1200], ['1200.webp', 1], ['800.webp', 800 / 1200]]) {
     const bad = await p.evaluate(async ([s, k]) => { const i = new Image(); i.src = s; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
-      const d = g.getImageData(Math.round(574 * k), Math.round(442 * k), Math.round(31 * k), Math.round(14 * k)).data; let n = 0; for (let j = 0; j < d.length; j += 4) if (d[j] < 170 || d[j] - d[j + 2] > 25) n++; return n; }, [base + '/assets/img/walk-yard-' + f + '.jpg', k]);
+      const d = g.getImageData(Math.round(574 * k), Math.round(442 * k), Math.round(31 * k), Math.round(14 * k)).data; let n = 0; for (let j = 0; j < d.length; j += 4) if (d[j] < 170 || d[j] - d[j + 2] > 25) n++; return n; }, [base + '/assets/img/walk-yard-' + f, k]);
     ok(!bad, 'walk-yard-' + f + ': no lettering or logo on the tank, marked pixels: ' + bad);
   }
   await p.context().close();

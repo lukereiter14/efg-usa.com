@@ -17,7 +17,7 @@ SIZES = [('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-wid
          ('c-', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
-         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('', '100vw')]
+         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('walk-', '(max-width:760px) 100vw, 720px'), ('', '100vw')]
 LUKE = {'index.html': '(max-width:900px) 30vw, 24vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
 WIDE = {'c-machinery', 'c-agricultural-equipment', 'c-containers-storage-units', 'c-truck-bodies-trailers', 'c-conveyors-material-handling', 'c-tanks-vessels', 'c-equipment-rental', 'c-hvac-rooftop-units', 'c-aggregates-crushing-equipment', 'c-wind-energy', 'c-solar-racking', 'c-guardrail-highway-products'}
 
@@ -69,9 +69,8 @@ def main():
         old = open(page, encoding='utf-8').read()
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
-            if not src: return tag
+            if not src: return tag                     # also the walkthrough's later photos (data-src): their own two small jpgs, loaded when Play is pressed
             s = stem(src[1].split('?')[0])
-            if s.startswith('walk-'): return tag       # the walkthrough's own two small jpgs: walkthrough.js loads them when Play is pressed
             full = masters[s][1][0]
             for w in widths(full): copy(s, w)
             if any('%s-%d.webp' % (s, w) not in book for w in widths(full)): return tag
