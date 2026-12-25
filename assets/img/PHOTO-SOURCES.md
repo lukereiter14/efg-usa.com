@@ -203,6 +203,7 @@ The c-* cards, h-how-we-work, h-industries and the walk-* pictures are no longer
 - i-building: https://www.pexels.com/photo/32478430/ (Industries; same photo as the old card. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
 - i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
 - i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
+- i-brick: https://www.pexels.com/photo/41167516/ (Industries; same photo as the old card, now whole)
 - i-steel: https://www.pexels.com/photo/36003989/ (Industries; same photo as the old card)
 - i-excavator: https://www.pexels.com/photo/18812420/ (Industries; same photo as the old card)
 - i-poles: https://www.pexels.com/photo/11483126/ (Industries; same photo as the old card)

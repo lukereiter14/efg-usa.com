@@ -30,8 +30,8 @@
 .how .p-four h2{font-size:clamp(1.75rem,1.2rem + 1.3vw,2.5rem)}
 
 /* Industries: the title, four photos at their own shapes, then the list */
-.ind .open{padding-block:clamp(28px,2.6vw,48px) clamp(22px,2vw,36px);align-items:end}
-.ind h1{grid-column:1/8}.ind .open p{grid-column:8/13}.ind .open p{text-wrap:pretty;padding-bottom:.35em}
+.ind .open{display:block;padding-block:clamp(28px,2.8vw,52px) clamp(24px,2.2vw,40px)}
+.ind .open p{max-width:62ch;margin-top:clamp(12px,1vw,18px);text-wrap:pretty}
 .ind .pix{row-gap:clamp(36px,4.4vw,80px)}
 .ind .pix a{color:var(--text);text-decoration:none}
 .ind .pix h2{font-size:clamp(1.375rem,1.1rem + 1vw,2rem);line-height:1.15}
@@ -70,7 +70,6 @@
 @media (max-width:900px){
 .how .p-one>div,.how .p-two>div,.how .p-two dl,.how .p-three>h2,.how .p-three>div,.how .p-four>div,.how .p-one>img,.how .p-four>img{grid-column:1/-1;grid-row:auto}
 .how .p-one>img{margin-top:26px}.how .p-two dl{margin-top:20px}.how .p-three>div{margin-top:16px}.how .p-four>div{margin-top:22px}
-.ind h1,.ind .open p{grid-column:1/-1}.ind .open p{margin-top:14px}
 .ind .q1 img,.ind .q4 img{grid-column:1/-1;grid-row:auto}.ind .side .cap,.ind .q4 .cap{grid-column:1/-1;grid-row:auto;margin-top:14px}
 .ind .kind .about,.ind .kind ul,.ind .end h2,.ind .end>div{grid-column:1/-1}.ind .kind ul{margin-top:18px}.ind .end>div{margin-top:12px}
 .ind .kind .about img{max-width:460px}
