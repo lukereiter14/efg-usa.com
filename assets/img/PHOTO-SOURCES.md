@@ -181,5 +181,7 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - home-lowboy: https://www.pexels.com/photo/40840366/ (lowboy with an OVERSIZE LOAD sign. Same photo as the old home-heavy, which no page uses now)
 - home-containers: https://www.pexels.com/photo/9716376/ (container yard. The stacks to the right carry a leasing company's name: do not move the cut right)
 - home-building: https://www.pexels.com/photo/29817952/ (bagged cement on a pallet. Cut again Dec 25 to near square so the whole pallet and yard show)
-- home-tanks: https://www.pexels.com/photo/31257317/ (steel pressure tanks. Cut again Dec 25 to drop the blue cabinet at the right edge. The machines to the right carry a maker's name: do not move the cut right)
 - home-farm: https://www.pexels.com/photo/14242144/ (tracked tractor and spreader. The CASE IH badge is a maker badge)
+
+## Dec 25, Home: freight on a truck
+- home-tank-truck: unsplash photo-1714261975520-72717b242584, https://unsplash.com/s/photos/truck-transporting-tank (Unsplash License: free commercial use, no attribution required. White Kenworth, large steel tank strapped on a step deck. Cropped and resized only. Badges left: Kenworth, and DOONAN, the trailer maker, too small to read at the size shown.) Replaces home-tanks (Pexels 31257317), an installed plant room, which no page uses now

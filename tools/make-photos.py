@@ -12,8 +12,8 @@ IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024
 V = {'f-farm': 2, 'home-heavy': 4}                                           # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
-SIZES = [('home-flatbed', '100vw'), ('home-lowboy', '(max-width:700px) 120vw, 92vw'), ('home-containers', '(max-width:700px) 100vw, 61vw'), ('home-farm', '(max-width:700px) 100vw, 61vw'),
-         ('home-building', '(max-width:700px) 77vw, 30vw'), ('home-tanks', '(max-width:700px) 69vw, 30vw'), ('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-width:900px) 100vw, 53vw'), ('home-steel', '35vw'),
+SIZES = [('home-flatbed', '100vw'), ('home-lowboy', '(max-width:700px) 120vw, 92vw'), ('home-containers', '(max-width:700px) 77vw, 38vw'), ('home-farm', '(max-width:700px) 100vw, 54vw'),
+         ('home-building', '(max-width:700px) 77vw, 30vw'), ('home-tank-truck', '(max-width:700px) 100vw, 61vw'), ('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-width:900px) 100vw, 53vw'), ('home-steel', '35vw'),
          ('f-', '(max-width:640px) 150px, (max-width:900px) 50vw, (max-width:1799px) 32vw, 19vw'), ('luke-reiter', None),
          ('c-', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
