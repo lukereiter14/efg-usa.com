@@ -31,11 +31,7 @@
 <link rel="stylesheet" href="assets/site.css?v=100">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Technology", "item": "https://efg-usa.com/technology.html"}]}</script><script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do we need to use the portal?", "acceptedAnswer": {"@type": "Answer", "text": "No. Email, text or call instead."}}, {"@type": "Question", "name": "Can you work from our load sheet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, in the format you already use."}}, {"@type": "Question", "name": "Who tells us when something changes?", "acceptedAnswer": {"@type": "Answer", "text": "The person who planned your load."}}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
-<style>
-.pg-how-steps .step h3{grid-column:2;font-weight:800;font-size:var(--sh);line-height:1.15;letter-spacing:-.015em;color:var(--graphite)}
-@media (max-width:980px){#vet-dock .step h3{grid-column:2}}
-</style>
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/home.css?v=3">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/tech.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -73,52 +69,125 @@
   </div></div>
 </header>
 
-<main id="main" tabindex="-1">
-<section class="phd hs tech">
-  <div class="phv draw"><img class="bgp" src="assets/img/h-technology-900.jpg" srcset="assets/img/h-technology-480.webp 480w, assets/img/h-technology-800.webp 800w, assets/img/h-technology-1100.webp 1100w, assets/img/h-technology-1500.webp 1500w" sizes="(max-width:900px) 120vw, 60vw" width="1500" height="1000" alt="" fetchpriority="high"><div class="lr" role="img" aria-label="Sample load record: priced, carrier cleared, booked and in transit, with delivery and invoice next">
-  <div class="lrh"><b>EFG-10231</b><span>Sample load</span></div>
-  <p class="lrm"><b>Lumber, 46,000 lb</b>Grand Rapids, MI to Columbus, OH. 53' flatbed.</p>
-  <ol class="lrs"><li class="d"><b>Priced</b><span>CapacityNow, DAT</span></li><li class="d"><b>Carrier cleared</b><span>Carrier411, Highway, GenLogs, CarrierCheck</span></li><li class="d"><b>Booked</b><span>At the price you agreed</span></li><li class="n"><b>In transit</b><span>Live tracking in your portal</span></li><li><b>Delivered</b><span>Signed receipt on file</span></li><li><b>Invoiced</b><span>Matches the quote</span></li></ol>
-</div></div>
-  <div class="pad"><div class="in">
-    <h1>The systems behind every load.</h1>
-    <p class="sub">What sets your price, clears the carrier and shows you the load.</p>
-  </div></div>
-</section>
+<main id="main" tabindex="-1" class="tk tp">
 <nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Technology</li></ol></div></div></nav>
 
-<section class="band" id="tech-stack">
+<section class="vg-top">
   <div class="pad"><div class="in">
-    <h2 class="big">How we price a load, and who gets to haul it.</h2>
-    <ol class="jobs6">
-      <li><h3>Price it</h3><p>Our network's own load history, set against the open market. Then one of us checks the number against your freight.</p><ul><li><b>CapacityNow</b><span>Pricing that learns from the trucks and freight in our network</span></li><li><b>DAT</b><span>What trucks are being paid on your lane</span></li></ul></li>
-      <li><h3>Clear the carrier</h3><p>If one check does not clear, that carrier does not haul your freight.</p><ul><li><b>Carrier411</b><span>Reports from other freight companies</span></li><li><b>Highway</b><span>Identity and insurance</span></li><li><b>GenLogs</b><span>Trucks seen on the road</span></li><li><b>CarrierCheck</b><span>One report of all of it</span></li></ul></li>
-    </ol>
+    <h1>The systems behind every load.</h1>
+    <p>What sets your price, clears the carrier and shows you the load.</p>
+  </div></div>
+</section>
+
+<section class="tc" id="tech-load" aria-labelledby="tc-t">
+  <div class="tc-bar"><div class="pad"><div class="in">
+    <h2 id="tc-t">One load, price to invoice</h2><span class="tag">Sample</span>
+    <p>A made-up load with made-up records, not a live one. Pick any point to open its record.</p>
+    <button type="button" class="again js">Run it again</button>
+  </div></div></div>
+  <div class="pad"><div class="in">
+    <dl class="tc-f">
+      <div class="id"><dt>Load</dt><dd>EFG-10231</dd></div>
+      <div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div>
+      <div><dt>From</dt><dd>Grand Rapids, MI</dd></div>
+      <div><dt>To</dt><dd>Columbus, OH</dd></div>
+      <div><dt>Trailer</dt><dd>53' flatbed</dd></div>
+      <div><dt>Status</dt><dd>In transit</dd></div>
+    </dl>
+    <div class="tc-g" role="radiogroup" aria-label="Six points of sample load EFG-10231">
+      <input type="radio" name="tp" id="tp1" autocomplete="off"><label for="tp1" class="p1"><i class="m" aria-hidden="true"></i><b>Priced</b><em>Done</em><span class="fd"><span>CapacityNow<u>, </u></span><span>DAT</span></span></label>
+      <input type="radio" name="tp" id="tp2" autocomplete="off"><label for="tp2" class="p2"><i class="m" aria-hidden="true"></i><b>Carrier cleared</b><em>Done</em><span class="fd"><span>Carrier411<u>, </u></span><span>Highway<u>, </u></span><span>GenLogs<u>, </u></span><span>CarrierCheck</span></span></label>
+      <input type="radio" name="tp" id="tp3" autocomplete="off"><label for="tp3" class="p3"><i class="m" aria-hidden="true"></i><b>Booked</b><em>Done</em><span class="fd"><span>At the price you agreed</span></span></label>
+      <input type="radio" name="tp" id="tp4" autocomplete="off" checked><label for="tp4" class="p4 now"><i class="m" aria-hidden="true"></i><b>In transit</b><em>Now</em><span class="fd"><span>Live tracking in your portal</span></span></label>
+      <input type="radio" name="tp" id="tp5" autocomplete="off"><label for="tp5" class="p5 nx"><i class="m" aria-hidden="true"></i><b>Delivered</b><em>Not yet</em><span class="fd"><span>Signed receipt on file</span></span></label>
+      <input type="radio" name="tp" id="tp6" autocomplete="off"><label for="tp6" class="p6 nx"><i class="m" aria-hidden="true"></i><b>Invoiced</b><em>Not yet</em><span class="fd"><span>Matches the quote</span></span></label>
+
+      <div class="tc-r">
+        <div class="v v1" role="group" aria-label="Priced"><div class="ver"><b>Priced</b><p>Two systems, then one of us.</p><div class="seg" aria-hidden="true"><i class="h"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+          <div class="rc r1"><ol>
+            <li><i class="m" aria-hidden="true"></i><h3>CapacityNow</h3><h4>What it answers</h4><p>What our network's own load history says about this lane.</p></li>
+            <li><i class="m" aria-hidden="true"></i><h3>DAT</h3><h4>What it answers</h4><p>What trucks are being paid on this lane.</p></li>
+            <li><i class="m" aria-hidden="true"></i><h3>One of us</h3><h4>What we check</h4><p>The number, against the freight: lumber, 46,000 lb, on a 53' flatbed.</p></li></ol>
+            <div class="out"><b>Your price</b><span>No figure is shown on a sample.</span></div></div></div>
+        <div class="v v2" role="group" aria-label="Carrier cleared"><div class="ver"><b>Carrier cleared</b><p>All four systems clear.</p><div class="seg" aria-hidden="true"><i></i><i class="h"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+          <div class="rc r2"><p class="wh"><b>Sample Ridge Flatbed</b><span>S-01, truck 214</span></p>
+            <ul><li><i class="m" aria-hidden="true"></i><b>Carrier411</b><span>Reports from other freight companies</span><em>No open reports</em></li><li><i class="m" aria-hidden="true"></i><b>Highway</b><span>Identity and insurance</span><em>Both match</em></li><li><i class="m" aria-hidden="true"></i><b>GenLogs</b><span>Trucks seen on the road</span><em>Seen</em></li><li><i class="m" aria-hidden="true"></i><b>CarrierCheck</b><span>One report of all of it</span><em>Nothing left open</em></li></ul>
+            <a class="lk" href="carrier-vetting.html">See what stops a carrier</a></div></div>
+        <div class="v v3" role="group" aria-label="Booked"><div class="ver"><b>Booked</b><p>At the price you agreed.</p><div class="seg" aria-hidden="true"><i></i><i></i><i class="h"></i><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+          <div class="rc r3"><div class="pp"><p class="hd2"><b>Booking</b><span>EFG-10231</span></p><dl><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>Trailer</dt><dd>53' flatbed</dd></div><div><dt>From</dt><dd>Grand Rapids, MI</dd></div><div><dt>To</dt><dd>Columbus, OH</dd></div><div><dt>Carrier</dt><dd>Sample Ridge Flatbed</dd></div><div><dt>Carrier check</dt><dd>Cleared</dd></div></dl><p class="tot"><span>Price</span><b>As agreed</b></p></div></div></div>
+        <div class="v v4" role="group" aria-label="In transit"><div class="ver rn"><b>In transit</b><p>You can follow it from here.</p><div class="seg" aria-hidden="true"><i></i><i></i><i></i><i class="h"></i><i class="o"></i><i class="o"></i></div></div>
+          <div class="rc r4"><div class="pp"><p class="hd2"><b>What you see in the portal</b><span>EFG-10231</span></p>
+            <ol><li class="d"><i class="m" aria-hidden="true"></i><b>Booked</b><span>Done</span></li><li class="d"><i class="m" aria-hidden="true"></i><b>Truck assigned</b><span>Done</span></li><li class="d"><i class="m" aria-hidden="true"></i><b>Picked up</b><span>Done</span></li><li class="n"><i class="m" aria-hidden="true"></i><b>In transit</b><span>Now</span></li><li><i class="m" aria-hidden="true"></i><b>Delivered</b><span>Not yet</span></li></ol>
+            <p class="tot"><b>Live tracking in the portal, plus an update twice a day.</b></p></div></div></div>
+        <div class="v v5" role="group" aria-label="Delivered, not yet"><div class="ver nt"><b>Delivered</b><p>Not reached yet. This is what goes on file.</p><div class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="h o"></i><i class="o"></i></div></div>
+          <div class="rc r5"><div class="pp gh"><p class="hd2"><b>Signed receipt</b><span>EFG-10231</span></p><dl><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>Trailer</dt><dd>53' flatbed</dd></div><div><dt>From</dt><dd>Grand Rapids, MI</dd></div><div><dt>Delivered to</dt><dd>Columbus, OH</dd></div></dl><p class="sg"><span>Received by</span><b>Waiting for a signature</b></p></div></div></div>
+        <div class="v v6" role="group" aria-label="Invoiced, not yet"><div class="ver nt"><b>Invoiced</b><p>Not reached yet. It comes after delivery.</p><div class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="o"></i><i class="h o"></i></div></div>
+          <div class="rc r6"><div class="pp gh"><p class="hd2"><b>Invoice</b><span>EFG-10231</span></p><dl><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>Trailer</dt><dd>53' flatbed</dd></div><div><dt>Lane</dt><dd>MI to OH</dd></div><div><dt>Receipt</dt><dd>Signed, on file</dd></div></dl><p class="sg"><span>Price</span><b>Matches the quote</b></p></div></div></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="sr" role="status" id="tc-say"></p>
+  <script>!function(b,w){if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){b.classList.add('play');if(w)document.getElementById('tp1').checked=true;setTimeout(function(){if(!document.documentElement.classList.contains('vgjs')){b.classList.remove('play');if(w)document.getElementById('tp4').checked=true}},2500)}}(document.getElementById('tech-load'),matchMedia('(min-width:901px)').matches)</script>
+</section>
+
+<section class="ts" id="tech-stack">
+  <div class="pad"><div class="in">
+    <h2 class="sv">How we price a load, and who gets to haul it.</h2>
+    <div class="tj">
+      <div class="th sv"><h3>Price it</h3><p>Our network's own load history, set against the open market.</p></div>
+      <ul class="tn"><li class="sv"><i class="m" aria-hidden="true"></i><h4>CapacityNow</h4><p>Pricing that learns from the trucks and freight in our network.</p></li><li class="sv"><i class="m" aria-hidden="true"></i><h4>DAT</h4><p>What trucks are being paid on your lane.</p></li></ul>
+      <div class="te sv"><p>Then one of us checks the number against your freight.</p><b>Priced</b></div>
+    </div>
+    <div class="tj">
+      <div class="th sv"><h3>Clear the carrier</h3><p>Four systems, on every carrier. <a href="carrier-vetting.html">How we vet carriers</a></p></div>
+      <ul class="tn"><li class="sv"><i class="m" aria-hidden="true"></i><h4>Carrier411</h4><p>Reports from other freight companies.</p></li><li class="sv"><i class="m" aria-hidden="true"></i><h4>Highway</h4><p>Identity and insurance.</p></li><li class="sv"><i class="m" aria-hidden="true"></i><h4>GenLogs</h4><p>Trucks seen on the road.</p></li><li class="sv"><i class="m" aria-hidden="true"></i><h4>CarrierCheck</h4><p>One report of all of it.</p></li></ul>
+      <div class="te sv"><p>If one check does not clear, that carrier does not haul your freight.</p><b>Carrier cleared</b></div>
+    </div>
     <p class="note">Product names belong to the companies that make them.</p>
   </div></div>
 </section>
 
-<section class="band galv" id="tech-portal">
-  <div class="pad"><div class="in two">
-    <div>
-      <h2 class="big">What you see: every load in one place.</h2>
-      <p class="lead">The customer portal is ours. Follow each load live, open its details and ask for the next quote. An update also comes to you twice a day.</p>
-      <div class="pact"><a class="btn dark" href="portal.html">Customer log in</a></div>
+<section class="to" id="tech-portal">
+  <div class="pad"><div class="in">
+    <div class="hh sv"><h2>What you see: every load in one place.</h2>
+    <div><p>The customer portal is ours. Follow each load live, open its details and ask for the next quote.</p><a class="lb" href="portal.html">Customer log in</a></div></div>
+  </div></div>
+  <div class="tc-bar"><div class="pad"><div class="in"><h3>Customer portal</h3><span class="tag">Sample</span><p>A sample account with three made-up loads.</p></div></div></div>
+  <div class="pad"><div class="in">
+    <table role="table" aria-label="Sample account, three made-up loads">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Load</th><th role="columnheader" scope="col">Booked</th><th role="columnheader" scope="col">Truck assigned</th><th role="columnheader" scope="col">Picked up</th><th role="columnheader" scope="col">In transit</th><th role="columnheader" scope="col">Delivered</th><th role="columnheader" scope="col">Status</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row" class="sv n0"><th role="rowheader" scope="row"><b>EFG-10234</b><span>Machine tool</span><span>Holland, MI to Fort Wayne, IN</span></th><td role="cell" class="s n k0"><i class="m" aria-hidden="true"></i><span class="sr">current step</span></td><td role="cell" class="s x k1"><i class="m" aria-hidden="true"></i><span class="sr">not yet</span></td><td role="cell" class="s x k2"><i class="m" aria-hidden="true"></i><span class="sr">not yet</span></td><td role="cell" class="s x k3"><i class="m" aria-hidden="true"></i><span class="sr">not yet</span></td><td role="cell" class="s x k4"><i class="m" aria-hidden="true"></i><span class="sr">not yet</span></td><td role="cell" class="st"><b>Booked</b></td></tr>
+        <tr role="row" class="sv n3"><th role="rowheader" scope="row"><b>EFG-10231</b><span>Lumber</span><span>Grand Rapids, MI to Columbus, OH</span></th><td role="cell" class="s d k0"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s d k1"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s d k2"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s n k3"><i class="m" aria-hidden="true"></i><span class="sr">current step</span></td><td role="cell" class="s x k4"><i class="m" aria-hidden="true"></i><span class="sr">not yet</span></td><td role="cell" class="st"><b>In transit</b></td></tr>
+        <tr role="row" class="sv n4"><th role="rowheader" scope="row"><b>EFG-10228</b><span>Precast panels</span><span>Kalamazoo, MI to Toledo, OH</span></th><td role="cell" class="s d k0"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s d k1"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s d k2"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s d k3"><i class="m" aria-hidden="true"></i><span class="sr">done</span></td><td role="cell" class="s n k4"><i class="m" aria-hidden="true"></i><span class="sr">current step</span></td><td role="cell" class="st"><b>Delivered</b></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <div class="tu"><div class="pad"><div class="in">
+    <p class="sv">Live tracking in the portal, plus an update twice a day.</p>
+    <ul><li class="sv"><span>Today, first update <i class="tag">Sample</i></span><b>EFG-10231 is in transit.</b></li><li class="sv"><span>Today, second update <i class="tag">Sample</i></span><b>EFG-10231 is in transit.</b></li></ul>
+  </div></div></div>
+</section>
+
+<section class="td" id="tech-paper">
+  <div class="pad"><div class="in">
+    <div class="hh sv"><h2>From the quote to the invoice.</h2><p>Here is the same sample load once it has delivered: what we quoted, what was signed for, and what gets invoiced.</p></div>
+    <div class="tdg sv">
+      <div class="sh s1"><p class="hd2"><b>Quote</b><span class="tag">Sample</span></p><dl><div><dt>Load</dt><dd>EFG-10231</dd></div><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>From</dt><dd>Grand Rapids, MI</dd></div><div><dt>To</dt><dd>Columbus, OH</dd></div><div class="pr"><dt>Price</dt><dd>As agreed</dd></div></dl></div>
+      <div class="sh s2"><p class="hd2"><b>Signed receipt</b><span class="tag">Sample</span></p><dl><div><dt>Load</dt><dd>EFG-10231</dd></div><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>From</dt><dd>Grand Rapids, MI</dd></div><div><dt>To</dt><dd>Columbus, OH</dd></div><div class="pr"><dt>Received by</dt><dd><svg viewBox="0 0 220 56" role="img" aria-label="A sample signature"><path d="M6 40C18 10 34 4 32 18 30 34 12 48 20 46 34 42 40 22 50 26 56 29 44 42 52 42 62 42 64 24 72 26 78 28 70 42 78 41 88 40 96 6 104 8 110 11 92 44 100 43 110 42 112 26 120 28 128 31 114 44 126 41 140 36 140 24 150 28 156 31 146 42 156 40 174 36 190 30 214 24"/></svg></dd></div></dl></div>
+      <div class="sh s3"><p class="hd2"><b>Invoice</b><span class="tag">Sample</span></p><dl><div><dt>Load</dt><dd>EFG-10231</dd></div><div><dt>Freight</dt><dd>Lumber, 46,000 lb</dd></div><div><dt>From</dt><dd>Grand Rapids, MI</dd></div><div><dt>To</dt><dd>Columbus, OH</dd></div><div class="pr"><dt>Price</dt><dd>As quoted</dd></div></dl></div>
     </div>
-    <figure class="pcard">
-      <div class="pmast"><b>Customer portal</b><span>Sample account</span></div>
-      <ul class="prow"><li><b>EFG-10231</b><span>Lumber, Grand Rapids, MI to Columbus, OH</span><i>In transit</i></li><li><b>EFG-10228</b><span>Precast panels, Kalamazoo, MI to Toledo, OH</span><i>Delivered</i></li><li><b>EFG-10234</b><span>Machine tool, Holland, MI to Fort Wayne, IN</span><i>Booked</i></li></ul>
-    </figure>
+    <div class="tdv sv"><b>Matches the quote.</b><p>Invoiced at the price you agreed, with the signed receipt on file.</p></div>
   </div></div>
 </section>
 
-<section class="band" id="tech-questions">
+<section class="vq" id="tech-questions">
   <div class="pad"><div class="in">
-    <h2 class="big">What shippers ask.</h2>
-    <div class="faq">
-      <details><summary>Do we need to use the portal?</summary><p>No. Email, text or call instead.</p></details>
-      <details><summary>Can you work from our load sheet?</summary><p>Yes, in the format you already use.</p></details>
-      <details><summary>Who tells us when something changes?</summary><p>The person who planned your load.</p></details>
+    <h2>What shippers ask.</h2>
+    <div>
+      <details class="sv" open><summary>Do we need to use the portal?</summary><p>No. Email, text or call instead.</p></details>
+      <details class="sv"><summary>Can you work from our load sheet?</summary><p>Yes, in the format you already use.</p></details>
+      <details class="sv"><summary>Who tells us when something changes?</summary><p>The person who planned your load.</p></details>
     </div>
   </div></div>
 </section>
@@ -205,5 +274,6 @@
 <script src="assets/request-retry.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="assets/motion.js?v=10" defer></script>
+<script src="assets/tech.js?v=4" defer></script>
 </body>
 </html>
