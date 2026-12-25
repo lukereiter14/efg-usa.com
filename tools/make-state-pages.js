@@ -114,7 +114,6 @@ ${TRACK.trim()}
 ${TOP}<main id="main" tabindex="-1">
 <section class="phd">
   <div class="pad"><div class="in">
-    <div class="label">${txt(o.label)}</div>
     <h1>${txt(o.h1)}</h1>
     <p class="sub">${txt(o.sub)}</p>
   </div></div>

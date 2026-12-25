@@ -159,7 +159,6 @@ function shell(res, p) {
   return `${head}<main id="main" tabindex="-1">
 <section class="phd">
   <div class="pad"><div class="in">
-    <div class="label">${esc(p.label)}</div>
     <h1>${esc(p.h1)}</h1>
     <p class="sub">${esc(p.sub)}</p>
   </div></div>

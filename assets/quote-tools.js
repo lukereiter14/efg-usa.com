@@ -200,7 +200,7 @@
       else out.why.push('Together it is likely over 80,000 lb gross with the truck and trailer. Plan on more than one truck.');
     }
     if (out.longLoad) out.why.push('Longer than a 53 ft deck' + who(function (p) { return p.l > T.flatbed.len[1]; }) + '. It takes a stretch trailer or hangs over, and a permit may be needed.');
-    if (!out.trailer) out.calls.push('We work out the trailer from the piece. No standard figure covers it.');
+    if (!out.trailer) out.calls.push('I work out the trailer from the piece. No standard figure covers it.');
     if (out.close.height) out.calls.push('Height is close. It depends on the measured deck of the trailer.');
     if (out.close.weight) out.calls.push('Weight is close to the limit. It depends on what the truck and trailer weigh empty.');
     if (out.side) out.calls.push('It only fits if some pieces ride side by side.');
@@ -502,7 +502,7 @@
       if (over) nodes.push(el('p', { 'class': 'qt-over', text: over }));
       else if (isLegal(r)) nodes.push(el('p', { 'class': 'qt-legal', text: 'Inside the general legal size and weight.' }));
       if (r.calls.length) nodes.push(el('p', { 'class': 'qt-call', text: 'A judgment call: ' + r.calls[0].charAt(0).toLowerCase() + r.calls[0].slice(1) }));
-      nodes.push(el('p', { 'class': 'qt-note', text: 'We confirm the trailer before we price it.' }));
+      nodes.push(el('p', { 'class': 'qt-note', text: 'I confirm the trailer before I price it.' }));
       var more = r.why.concat(r.calls.slice(1));
       if (isLegal(r)) more.push('General legal limits: 8 ft 6 in wide, 13 ft 6 in tall on the trailer, 80,000 lb gross. Trailer figures are typical ones.');
       if (more.length) nodes.push(el('details', { 'class': 'qt-why' }, [el('summary', { text: 'Why' })].concat(more.map(function (x) { return el('p', { text: x }); }))));
@@ -846,9 +846,9 @@
       if (k.length && !held()) {
         var r = evaluate(k);
         if (r.trailer) t = 'On paper: ' + onPaper(r) + permit(r) + (r.trucks ? ', more than one truck' : '') + '.';
-        else t = 'This one needs a look. We work out the trailer' + permit(r) + '.';
+        else t = 'This one needs a look. I work out the trailer' + permit(r) + '.';
         if (r.tallest > T.flatbed.h[1]) t += ' Too tall for a flatbed deck.';
-        if (r.trailer) t += ' We confirm the trailer before we price it.';
+        if (r.trailer) t += ' I confirm the trailer before I price it.';
       }
       if (sug.textContent !== t) sug.textContent = t;
       summary(k);

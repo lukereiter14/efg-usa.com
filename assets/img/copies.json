@@ -89,6 +89,26 @@
 50,
 0.937
 ],
+"b-chillers-1100.webp": [
+"eefb9dc235c4",
+44,
+0.943
+],
+"b-chillers-1500.webp": [
+"eefb9dc235c4",
+44,
+0.946
+],
+"b-chillers-480.webp": [
+"eefb9dc235c4",
+44,
+0.946
+],
+"b-chillers-800.webp": [
+"eefb9dc235c4",
+44,
+0.943
+],
 "b-coil-plant-1100.webp": [
 "52ba008a53c5",
 44,
@@ -233,31 +253,6 @@
 "774458e072f3",
 50,
 0.94
-],
-"b-equipment-1100.webp": [
-"cbe30fcf4945",
-44,
-0.957
-],
-"b-equipment-1500.webp": [
-"cbe30fcf4945",
-44,
-0.954
-],
-"b-equipment-2400.webp": [
-"cbe30fcf4945",
-44,
-0.958
-],
-"b-equipment-480.webp": [
-"cbe30fcf4945",
-44,
-0.964
-],
-"b-equipment-800.webp": [
-"cbe30fcf4945",
-44,
-0.959
 ],
 "b-excavators-1100.webp": [
 "1a3b14e23ec0",
@@ -639,26 +634,6 @@
 50,
 0.935
 ],
-"b-rooftop-1100.webp": [
-"12316902449f",
-62,
-0.941
-],
-"b-rooftop-1500.webp": [
-"12316902449f",
-50,
-0.939
-],
-"b-rooftop-480.webp": [
-"12316902449f",
-62,
-0.937
-],
-"b-rooftop-800.webp": [
-"12316902449f",
-62,
-0.937
-],
 "b-solar-1100.webp": [
 "63e1fb8fec9d",
 50,
@@ -858,46 +833,6 @@
 "e8c766017913",
 74,
 0.943
-],
-"h-resources-1100.webp": [
-"4fa04809e5f5",
-44,
-0.963
-],
-"h-resources-1500.webp": [
-"4fa04809e5f5",
-44,
-0.967
-],
-"h-resources-480.webp": [
-"4fa04809e5f5",
-44,
-0.961
-],
-"h-resources-800.webp": [
-"4fa04809e5f5",
-44,
-0.961
-],
-"h-securement-guide-1100.webp": [
-"d29b849f0363",
-44,
-0.954
-],
-"h-securement-guide-1500.webp": [
-"d29b849f0363",
-44,
-0.959
-],
-"h-securement-guide-480.webp": [
-"d29b849f0363",
-44,
-0.945
-],
-"h-securement-guide-800.webp": [
-"d29b849f0363",
-44,
-0.952
 ],
 "home-building-site-1100.webp": [
 "e9eb2c9f7f88",
@@ -1174,40 +1109,20 @@
 50,
 0.947
 ],
-"i-guardrail-1100.webp": [
-"57b86d9586f1",
-62,
+"i-hvac-units-1200.webp": [
+"4504596b4577",
+50,
 0.937
 ],
-"i-guardrail-1600.webp": [
-"57b86d9586f1",
+"i-hvac-units-480.webp": [
+"4504596b4577",
 62,
-0.94
+0.946
 ],
-"i-guardrail-480.webp": [
-"57b86d9586f1",
+"i-hvac-units-800.webp": [
+"4504596b4577",
 62,
-0.94
-],
-"i-guardrail-800.webp": [
-"57b86d9586f1",
-62,
-0.934
-],
-"i-hvac-1200.webp": [
-"48f7ee755a83",
-50,
-0.947
-],
-"i-hvac-480.webp": [
-"48f7ee755a83",
-44,
-0.954
-],
-"i-hvac-800.webp": [
-"48f7ee755a83",
-44,
-0.945
+0.941
 ],
 "i-lumber-1100.webp": [
 "c86dfb18ee85",
@@ -1358,6 +1273,31 @@
 "0d951145df11",
 62,
 0.94
+],
+"i-rail-1100.webp": [
+"13e1408f226e",
+74,
+0.936
+],
+"i-rail-1500.webp": [
+"13e1408f226e",
+74,
+0.936
+],
+"i-rail-2000.webp": [
+"13e1408f226e",
+74,
+0.945
+],
+"i-rail-480.webp": [
+"13e1408f226e",
+62,
+0.934
+],
+"i-rail-800.webp": [
+"13e1408f226e",
+74,
+0.937
 ],
 "i-roof-tile-1200.webp": [
 "b65ff692f211",

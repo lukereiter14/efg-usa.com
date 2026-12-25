@@ -246,8 +246,7 @@ body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.p
 /* the other freight pages: the photo whole, then what ships, what I need and which trailer */
 .frt .top{padding-block:clamp(24px,2.4vw,44px) var(--gap);align-items:center}
 .frt .top .say1{margin-top:14px;font-size:clamp(1.125rem,1rem + .5vw,1.5rem)}
-.frt .pw>img{grid-column:1/-1;margin-bottom:clamp(18px,1.8vw,32px)}.frt .pw>div{grid-column:1/6;align-self:start}.frt .pw>.say1{grid-column:6/13;margin-top:0;align-self:start}
-.frt .pr>div{grid-column:1/7}.frt .pr>img{grid-column:7/13}
+.frt .pw>img{grid-column:1/-1;margin-bottom:clamp(18px,1.8vw,32px)}
 .frt .pt2>img{grid-column:1/7}.frt .pt2>div{grid-column:7/13}
 .frt td:last-child{width:30%}.pl .trl th:first-child{width:16%}.pl .trl :is(th,td):nth-child(2){width:32%}.pl .trl :is(th,td):nth-child(4){width:24%}
 
@@ -295,7 +294,7 @@ body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.p
 .q{--mono:var(--disp)}
 .q main .label::before,.q main h2::before,.q main .phd::after,.q main .btn::before,.q .phd::after,.q .hd::after{content:none!important}
 .q main .label{padding-left:0;letter-spacing:0;text-transform:none;font:400 16px/1.4 var(--disp)}
-.q main .kk{margin:0 0 6px;font-size:16px;color:var(--steel)}
+.q main .kk{margin:10px 0 0!important;font-size:16px;color:var(--steel)}
 .q main .hexl{list-style:disc;padding-left:1.15em}.q main .hexl>li{padding-left:.2em;list-style:disc}.q main .hexl>li::before{content:none!important}
 .q main ul>li::before{clip-path:none!important}
 .q main :is(.caveat,.srcav,.gres,.gform,.srmiss){border-left:0;padding-left:0}
@@ -314,3 +313,55 @@ body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.p
 .q .mk-tab .now,.q .mk-tab .now :is(th,td){background:var(--fog);box-shadow:none!important}
 .ths .line .big1{margin-top:6px}
 @media (max-width:900px){.mch .big2>div,.tfb .top>h1{margin-top:22px}.tfb .top>div{margin-top:10px}}
+/* the 22 freight pages: five openings, one per kind of page */
+.frt .top.pw>h1{grid-column:1/6;align-self:start}.frt .top.pw>div{grid-column:6/13;align-self:start}.frt .top.pw .say1{margin-top:0}
+.frt .top.pr>div{grid-column:1/6}.frt .top.pr>img{grid-column:6/13}
+.frt .top.dd{align-items:start}.frt .top.dd>h1{grid-column:1/7}.frt .top.dd>div{grid-column:7/13}.frt .top.dd .say1{margin-top:0}
+.frt .top.dd>img{grid-column:1/11;margin-top:clamp(20px,2.2vw,40px)}
+.frt .top.wide1>*{grid-column:1/10}.frt .top.wide1>img{grid-column:3/13;margin-top:clamp(20px,2.2vw,40px)}
+.frt .top.hh2{padding-block:clamp(36px,4vw,72px) clamp(36px,4vw,72px)}.frt .top.hh2>*{grid-column:1/10}
+.frt .top .say1+p,.frt .top div>p{margin-top:14px}
+.pl .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,2.2vw,40px) var(--gutc);margin-top:clamp(18px,2vw,32px)}
+.pl .qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.4vw,44px) var(--gutc);margin-top:clamp(18px,2vw,32px)}
+.pl .trio p,.pl .qs p{margin-top:5px;font-size:var(--small)}
+.frt table.t2 th:first-child{width:32%}.frt table.t2 td:last-child{width:auto}
+.frt .fin .lnk{margin-top:0}
+
+/* Technology and Carrier vetting: the system names set large, then plain tables */
+.tec .open{padding-bottom:var(--gap)}
+.pl main .sys{margin:0}
+.pl main .sys>div+div{margin-top:clamp(18px,1.9vw,34px)}
+.pl main .sys dt{font-weight:800;font-size:clamp(1.75rem,1.1rem + 2vw,3.25rem);line-height:1.08;letter-spacing:-.03em;color:var(--graphite)}
+.pl main .sys dd{margin:6px 0 0;font-size:var(--big);line-height:1.42;max-width:52ch}
+.pl main .sys+p{margin-top:clamp(24px,2.4vw,40px)}
+.pl main .sy4 th:first-child{width:28%}.pl main .sy4 tbody th{font-size:var(--big)}
+.pl main .sy4+p{margin-top:24px}
+.vet .open{padding-bottom:clamp(36px,4vw,72px)}.vet .open h1{max-width:18ch}.vet .open .say1{max-width:56ch}
+.pl main .stp{padding:.04em .3em .02em;background:var(--sig);color:var(--graphite);font-weight:800}
+.pl main .six6 th:first-child{width:15%}.pl main .six6 td:nth-child(2){width:36%}.pl main .six6 td:nth-child(3){width:17%}
+@media (max-width:900px){.pl .trio,.pl .qs{grid-template-columns:minmax(0,1fr)}.frt .top>img{margin-top:22px}.frt .top.pr>img,.frt .top.pt2>img,.frt .top.pw>img{margin-top:0}.frt .top.pw>div,.frt .top.dd>div{margin-top:14px}.pl .sec>.sys.c2{margin-top:26px!important}}
+@media (max-width:700px){.frt .top.pr>img,.frt .top.pt2>img,.frt .top.pw>img{margin-top:calc(-1*clamp(24px,2.4vw,44px))}}
+
+/* the guides, state pages and the rest: the opening is words on white, then the photo whole */
+.q main .phd{display:block;min-height:0;background:#fff;color:var(--text)}
+.q main .phd .in{display:block;padding-block:clamp(32px,3.4vw,60px)}
+.q main .phd h1{max-width:26ch;color:var(--graphite);font-weight:800;font-size:clamp(2.125rem,.95rem + 3.05vw,4.5rem);line-height:1.04;letter-spacing:-.03em}
+.q main .phd .sub{max-width:62ch;margin-top:clamp(12px,1vw,20px);color:var(--text)}
+.q main .phd :is(.sub a,.lk,.note,.hint){color:var(--graphite)}
+.q main .phd .whole .in{padding-top:0}
+.q main .phd .whole img{display:block;width:min(100%,1500px,66vw);height:auto}
+.q main .band.galv{background:#fff}.q main .band.galv+.band.galv,.q main .band+.band.galv,.q main .band.galv+.band{padding-top:0}
+.q main .band.galv{border-block:0}
+.q main .mk-src,.q main .mk-src a,.q main .srsl,.q main .srsl a{color:#454C54!important}
+.q main .nf .nfh{color:var(--steel)}.q main .nf .nfn,.q main .nf .nfn a{border-color:var(--line)}.q main .nf .nfn a{color:var(--graphite)}
+.q main .nf .btn,.q main .phd .btn{background:var(--graphite);color:#fff}
+@media (max-width:900px){.q main .phd .whole img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}}
+.pl main .fold+p{margin-top:20px}
+@media (max-width:900px){.tec .c2>h3:first-child{margin-top:20px}.pl .sec>.c1:is(h2)+.c2>.sys{margin-top:10px}}
+.q main .gfig,.q main .dwg{background:#fff}
+.pl main .dl dt a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.pl .half>dl{break-inside:auto}.pl .half .dl>div{break-inside:avoid}.pl h2+.half{margin-top:clamp(14px,1.4vw,24px)}.pl main .half>.dl{margin-top:0}
+.pl .half+p{margin-top:20px}
+.frt .pt2.sec{align-items:start}
+@media (max-width:900px){.frt .pt2>*{grid-column:1/-1!important}.frt .pt2.sec>img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}}
+.sal input[type=date]::-webkit-calendar-picker-indicator:focus-visible{outline:3px solid var(--graphite);outline-offset:3px}

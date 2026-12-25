@@ -282,3 +282,11 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-tower: https://www.pexels.com/photo/33708756/ (Pexels licence), Wind
 
 Conestoga and Hotshot open with words: no honest photo of either was found that passes the rules. The h-, s-, u-, p- and equip- photos these pages used before are gone from the folder.
+
+## Dec 25, second pass
+In:
+- i-hvac-units: https://www.pexels.com/photo/19016904/ (Pexels licence), Industries, HVAC card. Cut to the rows of units and brightened. Painted out: lettering on the wall at the left edge, a notice on a far balcony, small maker badges on some cabinets
+- i-rail: https://images.unsplash.com/photo-1776921334512-ae2c82aa563b (Unsplash licence), Industries, guardrail card. Cut top and bottom. The one readable sign is a river name
+- b-chillers: https://www.pexels.com/photo/37913513/ (Pexels licence), HVAC freight page
+
+Out, and gone from the folder: b-equipment (it was not a US flatbed; Equipment now opens with words and the table, because no honest free side view of one passed), i-hvac, i-guardrail, b-rooftop, h-securement-guide and h-resources (close-ups; those two guides open with words).

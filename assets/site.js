@@ -149,11 +149,11 @@ window.addEventListener('load', function () { document.documentElement.classList
       if (H) parts.push(say(H) + ' tall');
       t.textContent = parts.length ? 'Your piece: ' + parts.join(', ') + '.' : t.getAttribute('data-empty');
       var flags = [];
-      if (L > 53) flags.push('Longer than a 53 ft deck. We work out the trailer.');
-      if (W > 8.5) flags.push('Wider than 8 ft 6 in, the legal width. That means permits, and we work out what it takes.');
+      if (L > 53) flags.push('Longer than a 53 ft deck. I work out the trailer.');
+      if (W > 8.5) flags.push('Wider than 8 ft 6 in, the legal width. That means permits, and I work out what it takes.');
       if (lb > 48000) flags.push('Past about 48,000 lb, more than a flatbed typically carries.');
       // height: each state sets its own limit for the whole load and the figure is never printed here, so the note is in words. About 11 ft 6 in is the tallest freight the well of an RGN carries (the Equipment page's typical figure).
-      if (H > 11.5) flags.push('Taller than about 11 ft 6 in, more than fits under the state height limit on the lowest standard trailer. That means a permit and a checked route, and we work out what it takes.');
+      if (H > 11.5) flags.push('Taller than about 11 ft 6 in, more than fits under the state height limit on the lowest standard trailer. That means a permit and a checked route, and I work out what it takes.');
       // the flags are a live region (role=status in _form.html): they are rewritten only when they change, so a screen reader hears each new one once
       var key = flags.join('|');
       if (fl.getAttribute('data-k') !== key) {
