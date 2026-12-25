@@ -12,7 +12,10 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 // 1. every page: the right file, once; the same address and key as the portal
 const js = read('assets/send-request.js'), portal = read('assets/portal.js');
 // every page of the site, in whatever folder: only the two Google proof files and the folder of tools are not pages
-const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.name[0] === '.' || e.name === 'tools' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(d + e.name + '/') : [d + e.name]);
+const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.name[0] === '.' || e.name === 'tools' || /^portal-tool-/.test(e.name) || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(d + e.name + '/') : [d + e.name]);
+// The tools inside the portal (Tools) send nothing either: the portal page around them holds the request.
+const TOOLS = fs.readdirSync(root).filter(f => /^portal-tool-[a-z-]+\.html$/.test(f));
+for (const f of TOOLS) { const s = read(f); ok(/connect-src '(none|self)';/.test(s) && /form-action 'none'/.test(s) && !/send-request\.js|request-retry\.js|visit-log\.js|web3forms|supabase/.test(s), f + ': sends nothing'); }
 // The sample portal is made up and may reach nothing at all, so it holds no request and sends none. That is checked here and in tools/test-portal-load.js.
 const SAMPLE = 'portal-sample.html', closed = read(SAMPLE);
 ok(/connect-src 'none'/.test(closed) && /form-action 'none'/.test(closed) && !/send-request\.js|request-retry\.js|visit-log\.js/.test(closed), SAMPLE + ': reaches nothing');

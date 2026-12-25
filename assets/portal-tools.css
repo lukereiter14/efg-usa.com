@@ -1,0 +1,40 @@
+/* Tools in the portal: the list, and the frame of one tool. The colors are the portal's own; the last block follows its dark look. */
+.pt-tools h3{margin:26px 0 4px}
+.pt-tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pt-tl li{margin:0;padding:0;border-bottom:1px solid var(--line)}
+.pt-tl li::before{content:none}
+.pt-tool{display:grid;gap:2px;min-height:48px;padding:12px 28px 12px 4px;position:relative;color:var(--graphite);text-decoration:none}
+.pt-tool::after{content:"";position:absolute;right:8px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--steel);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.pt-tool b{font:800 1.0625rem/1.3 var(--disp)}
+.pt-tool span{font-size:.9375rem;line-height:1.4;color:var(--steel)}
+.pt-tool:hover b{text-decoration:underline;text-underline-offset:3px}
+.pt-late{margin-top:18px;padding-left:16px;border:1px solid var(--line);border-left:4px solid var(--sig)}
+.pt-toolhd{padding-bottom:16px}
+.pt-toolback{margin:0}
+.pt-toolback a{display:inline-flex;align-items:center;min-height:44px;color:var(--graphite);font-weight:700}
+.pt-toolrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.pt-card .pt-toolrow h2{margin-top:0}
+.pt-toolprint{min-height:44px}
+.pt-parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pt-parts a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--field);border-radius:3px;color:var(--graphite);font-weight:700;text-decoration:none}
+.pt-parts a[aria-current=page]{background:var(--graphite);border-color:var(--graphite);color:#fff}
+.pt-shell>.pt-toolhost{min-width:0;margin-top:-18px}
+#portal .pt-toolhost{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px}
+.pt-toolframe{display:block;width:100%;height:480px;border:0;background:#fff;color-scheme:light}
+.pt-toolframe[data-wait]{height:0}
+.pt-toolwait{margin:0;padding:24px;color:#1F2328!important}
+.pt-carried{margin:16px 0 0;padding:14px 16px;border-left:4px solid var(--sig);background:var(--galv)}
+.pt-carried p{margin:0}
+.pt-carried .pt-linkbtn,.pt-carried a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+.pt-view .tc-day{min-height:44px;margin:0 8px 8px 0;padding:0 16px;background:#fff;border:1px solid var(--field);color:var(--graphite);font:700 1rem/1 var(--disp);cursor:pointer}
+.pt-view .tc-day[aria-pressed=true]{background:var(--graphite);color:#fff}
+.pt-sample{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:14px 0 0;padding:16px;background:var(--galv);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){
+ #portal .pt-nav a:hover{background:#22272C!important}
+ #portal .tc-day[aria-pressed=true]{background:#E9ECEE!important;color:#1F2328!important}
+ #portal .pt-toolprint{border:1px solid #7A838C!important;box-shadow:none}
+ #portal .pt-tool span{color:#A4ADB5!important}
+ #portal .pt-parts a[aria-current=page]{background:#E9ECEE!important;color:#1F2328!important}
+ #portal .pt-carried,#portal .pt-sample{background:#22272C!important;color:#E9ECEE!important}
+ #portal .pt-toolhost button{background:#fff!important;color:#1F2328!important}
+}

@@ -80,7 +80,7 @@ function collect(pages) {
 function lost(groups, files) {
   const seen = new Set(Object.keys(LEFT_OUT));
   for (const g of groups) for (const x of g.items.concat(g.stateItems || [])) seen.add(x[0].split('#')[0]);
-  return files.filter(x => !seen.has(x) && !/^google[0-9a-f]+\.html$/.test(x));
+  return files.filter(x => !seen.has(x) && !/^(google[0-9a-f]+|portal-tool-[a-z-]+)\.html$/.test(x));      // the portal's tools are found in the portal
 }
 const siteFiles = () => fs.readdirSync(root).filter(f => /\.html$/.test(f) && !(f in require('./make-forwards.js').MOVED));   // the forward pages hold nothing to find
 

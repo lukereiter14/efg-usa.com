@@ -238,6 +238,15 @@ function chooser() {
 
 const out = { 'size-weight-limits-by-state.html': chooser() };
 for (const c of FULL) { if (!WORDS[c]) throw Error('no words for ' + c); out[slug(c)] = statePage(c); }
+// the route form of the portal's own tool. The hidden list tells its script which states have a page of their own.
+const TOOL = 'portal-tool-states.html';
+if (fs.existsSync(path.join(root, TOOL))) {
+  const was = fs.readFileSync(path.join(root, TOOL), 'utf8'), A = '<!-- route form: written by tools/make-state-pages.js -->', B = '<!-- end route form -->', a = was.indexOf(A), b = was.indexOf(B);
+  if (a < 0 || b < a) throw Error(TOOL + ' has lost its two markers');
+  const form = require('./route-form.js')(T, verified, date), open = out['size-weight-limits-by-state.html'];
+  if (open.includes('id="sr"') && !open.includes(form)) throw Error('the route form on the public page and in tools/route-form.js differ');
+  out[TOOL] = was.slice(0, a + A.length) + '\n    ' + form + '\n    <table id="sizes" hidden><tbody>' + FULL.map(c => `<tr><td><a href="${slug(c)}">${T.states[c].name}</a></td></tr>`).join('') + '</tbody></table>\n    ' + was.slice(b);
+}
 if (require.main === module) {
   let bad = 0;
   const stale = fs.readdirSync(root).filter(f => /^size-weight-limits-(?!by-state).*\.html$/.test(f) && !out[f]);

@@ -1,0 +1,27 @@
+/* One tool inside the portal's frame. The tool keeps its own style sheet; this only takes the page around it away. */
+html,html body{height:auto!important;min-height:0!important;background:#fff}
+html{zoom:1!important;overflow:hidden}
+body{display:flow-root;padding:0!important;margin:0!important}
+body::before,body::after{content:none!important}
+main{min-height:0!important}
+main>.band{padding-top:clamp(18px,3vw,30px)!important;padding-bottom:clamp(18px,3vw,30px)!important}
+main>.band>.pad{padding-left:clamp(14px,3vw,32px)!important;padding-right:clamp(14px,3vw,32px)!important}
+main .in{max-width:none!important}
+.tool-off,#tf-gonote,#tf-copy{display:none!important}
+.tool-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tool-say{margin:8px 0 0;font-weight:700}
+.tool-say:empty{display:none}
+.tool-plan{margin-top:12px}
+.tool-more{margin-top:18px;border-top:1px solid var(--line)}
+.tool-more>summary{min-height:48px;padding:12px 0;font:800 1.0625rem/1.4 var(--disp);color:var(--graphite);cursor:pointer}
+.tool-mb{padding:4px 0 18px}
+.tool-mb>:first-child{margin-top:0}
+.tool-machines ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0 0 14px;padding:0}
+.tool-machines .tool-more{margin-top:0}
+.tool-machines a{display:inline-flex;align-items:center;min-height:44px;color:var(--graphite)}
+.tool-mb table{max-width:100%}
+@media print{
+ .tool-more:not([open]),.tool-machines,.tool-plan{display:none!important}
+ .srr{display:block!important}
+ html{overflow:visible}
+}

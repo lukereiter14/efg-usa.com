@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-tool="metric">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>US trailers in metric | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4">
+<link rel="stylesheet" href="assets/knowledge.css?v=3">
+<link rel="stylesheet" href="assets/metric.css?v=1">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main" class="pg-mt">
+<section class="band tight" id="mt-tool">
+  <div class="pad"><div class="in">
+    <h2 class="big tool-sr" id="mt-title">Which trailer does it need?</h2>
+    <p class="lead">Give the outside size and the gross weight of one piece, with its crate or skid.</p>
+    <form id="mt-form" class="mt-form" novalidate autocomplete="off" aria-labelledby="mt-title" hidden>
+      <div class="mt-sws"><fieldset class="mt-sw"><legend>Size in</legend><label><input type="radio" name="mt-size" value="mm" checked><span>mm</span></label><label><input type="radio" name="mt-size" value="cm"><span>cm</span></label><label><input type="radio" name="mt-size" value="m"><span>m</span></label></fieldset><fieldset class="mt-sw"><legend>Weight in</legend><label><input type="radio" name="mt-weight" value="kg" checked><span>kg</span></label><label><input type="radio" name="mt-weight" value="t"><span>tonnes</span></label></fieldset></div>
+      <div class="mt-fs">
+        <div class="mt-f"><label for="mt-l">Length, <span id="mt-l-u">mm</span></label><input id="mt-l" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="6000" aria-describedby="mt-l-us"><div class="mt-us" id="mt-l-us"></div></div>
+        <div class="mt-f"><label for="mt-w">Width, <span id="mt-w-u">mm</span></label><input id="mt-w" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="2500" aria-describedby="mt-w-us"><div class="mt-us" id="mt-w-us"></div></div>
+        <div class="mt-f"><label for="mt-h">Height, <span id="mt-h-u">mm</span></label><input id="mt-h" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="2900" aria-describedby="mt-h-us"><div class="mt-us" id="mt-h-us"></div></div>
+        <div class="mt-f"><label for="mt-wt">Weight, <span id="mt-wt-u">kg</span></label><input id="mt-wt" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="12000" aria-describedby="mt-wt-us"><div class="mt-us" id="mt-wt-us"></div></div>
+      </div>
+      <div class="mt-foot"><p>2,5 and 2.5 are read as the same number. Nothing you type is stored or sent.</p><button type="button" class="qt-mini" id="mt-clear">Clear</button></div>
+      <div class="mt-out" id="mt-out" role="status"></div>
+      <div class="mt-go" id="mt-go" hidden><a class="btn" id="mt-link" href="send-a-load.html">Use these numbers in a quote</a><p>Sizes go over in feet, rounded up to the quarter inch.</p></div>
+    </form>
+  
+<details class="tool-more"><summary>The four trailers, in metric</summary><div class="tool-mb">
+
+    <p class="lead">Typical figures to plan on, not limits. Trailers vary, so the carrier confirms its own.</p>
+    <table class="gtab mt-tab">
+      <caption>Metric figures are rounded down, so freight built to them is not over the US figure.</caption>
+      <thead><tr><th scope="col">Trailer</th><th scope="col">Deck length</th><th scope="col">Freight height</th><th scope="col">Freight weight to plan on</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Flatbed</th><td data-k="Deck length"><b>16.15 m</b> <span>53 ft</span> <i>Many are 14.63 m (48 ft).</i></td><td data-k="Freight height"><b>2.48 m</b> <span>8 ft 2 in</span></td><td data-k="Freight weight to plan on"><b>20,865 kg</b> <span>46,000 lb</span></td></tr>
+        <tr><th scope="row">Step deck</th><td data-k="Deck length"><b>11.27 m</b> <span>37 ft</span> <i>lower deck</i><br><b>3.35 m</b> <span>11 ft</span> <i>upper deck</i></td><td data-k="Freight height"><b>2.99 m</b> <span>9 ft 10 in</span> <i>lower deck</i><br><b>2.48 m</b> <span>8 ft 2 in</span> <i>upper deck</i></td><td data-k="Freight weight to plan on"><b>20,865 kg</b> <span>46,000 lb</span></td></tr>
+        <tr><th scope="row">RGN</th><td data-k="Deck length"><b>7.31 m</b> <span>24 ft</span> <i>in the well. Some are longer.</i></td><td data-k="Freight height"><b>3.45 m</b> <span>11 ft 4 in</span></td><td data-k="Freight weight to plan on"><b>15,875 kg</b> <span>35,000 lb</span> <i>Some take more.</i></td></tr>
+        <tr><th scope="row">Conestoga</th><td data-k="Deck length"><b>14.32 m</b> <span>47 ft</span></td><td data-k="Freight height"><b>2.43 m</b> <span>8 ft</span></td><td data-k="Freight weight to plan on"><b>19,050 kg</b> <span>42,000 lb</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">An RGN is a low trailer whose front comes off, so a machine can drive on. A conestoga is a flatbed with a rolling cover. <a href="equipment.html">See the trailers</a>.</p>
+  
+</div></details>
+<details class="tool-more"><summary>The legal lines</summary><div class="tool-mb">
+
+    <div class="pts p3">
+      <div class="pt"><h3>Width: 2.59 m</h3><p>8 ft 6 in. Wider usually takes a permit. The federal rule calls 2.6 m the approximate metric equivalent, so draw to 2.59 m and stay under both.</p><p><a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a></p></div>
+      <div class="pt"><h3>Gross weight: 36,287 kg</h3><p>80,000 lb on the Interstate. That is the truck, the trailer and the freight together, not the freight alone. Axle weights have their own limits.</p><p><a href="https://www.ecfr.gov/current/title-23/section-658.17" rel="noopener">23 CFR 658.17</a></p></div>
+      <div class="pt"><h3>Height: 4.11 m in many states</h3><p>13 ft 6 in, measured from the road to the top of the freight on the trailer. Each state sets its own, and the lowest one on the route counts.</p><p><a href="size-weight-limits-by-state.html">Limits by state</a></p></div>
+    </div>
+  
+</div></details>
+<details class="tool-more"><summary>Before the crate is built</summary><div class="tool-mb">
+
+    <div class="pts p2">
+      <div class="pt"><h3>Put four things on the drawing.</h3><p>The crate's outside size, its gross weight, the lift points and the center of gravity. The trailer is picked from the first two. The crew that lifts it needs the other two.</p></div>
+      <div class="pt"><h3>Use treated, marked wood.</h3><p>Solid wood in crates, pallets, skids and dunnage entering the US has to be pest-free, debarked, heat treated or fumigated, and marked with the ISPM 15 logo. Plywood and similar made boards are not under this rule. The USDA page lists them. Shipments with wood packaging that doesn't meet the rule aren't allowed in. Read the <a href="https://www.aphis.usda.gov/plant-imports/wood-packaging-material/import" rel="noopener">USDA page</a> and the <a href="https://www.cbp.gov/border-security/protecting-agriculture/wpm" rel="noopener">US customs page</a>, and ask your forwarder how it applies to you.</p></div>
+    </div>
+  
+</div></details>
+<details class="tool-more"><summary>Where this comes from</summary><div class="tool-mb">
+
+    <table class="gtab gsrc">
+      <thead><tr><th scope="col">Source</th><th scope="col">What it covers</th><th scope="col">Link</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Federal, width</th><td>Legal width on the national truck network.</td><td><a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a></td></tr>
+        <tr><th scope="row">Federal, weight</th><td>Gross and axle weight on the Interstate.</td><td><a href="https://www.ecfr.gov/current/title-23/section-658.17" rel="noopener">23 CFR 658.17</a></td></tr>
+        <tr><th scope="row">USDA</th><td>Wood packaging coming into the US.</td><td><a href="https://www.aphis.usda.gov/plant-imports/wood-packaging-material/import" rel="noopener">USDA APHIS</a></td></tr>
+        <tr><th scope="row">US customs</th><td>How wood packaging is treated and marked.</td><td><a href="https://www.cbp.gov/border-security/protecting-agriculture/wpm" rel="noopener">US CBP</a></td></tr>
+        <tr><th scope="row">NIST</th><td>Metric and US units.</td><td><a href="https://www.nist.gov/pml/owm/metric-si/unit-conversion" rel="noopener">NIST unit conversion</a></td></tr>
+      </tbody>
+    </table>
+    <p class="note">Trailer figures are planning figures from carrier guides and maker sheets.</p>
+  
+</div></details>
+  </div></div>
+</section>
+</main>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/metric.js?v=1" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

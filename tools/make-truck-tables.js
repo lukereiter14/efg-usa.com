@@ -5,7 +5,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const t = require('../assets/truck-full.js'), q = require('../assets/quote-tools.js');
-const PAGE = path.join(__dirname, '..', 'how-many-per-truck.html'), A = '<!-- truck tables: written by tools/make-truck-tables.js -->', B = '<!-- end truck tables -->';
+// the same tables stand in the portal's tool, portal-tool-how-many.html
+const PAGE = path.join(__dirname, '..', 'how-many-per-truck.html'), PAGES = [PAGE, path.join(__dirname, '..', 'portal-tool-how-many.html')], A = '<!-- truck tables: written by tools/make-truck-tables.js -->', B = '<!-- end truck tables -->';
 function rows(tab) {
   return tab.rows.map(([name, raw, small]) => {
     const r = t.piece(tab.kind, raw), f = r.p && t.fit(r.p);
@@ -25,9 +26,14 @@ function put(page) {
   if (a < 0 || b < a) throw new Error('the page has lost its two markers');
   return page.slice(0, a) + html() + page.slice(b + B.length);
 }
-module.exports = { rows, html, put, PAGE };
+module.exports = { rows, html, put, PAGE, PAGES };
 if (require.main === module) {
-  const was = fs.readFileSync(PAGE, 'utf8'), now = put(was);
-  if (process.argv.includes('--check')) { console.log(was === now ? 'tables match' : 'tables are out of date'); process.exit(was === now ? 0 : 1); }
-  fs.writeFileSync(PAGE, now); console.log(t.TABLES.length + ' tables written');
+  let bad = 0;
+  // the portal's tool has to have the markers; the public page may be gone, or only a forward
+  for (const p of PAGES.filter(p => p !== PAGE || (fs.existsSync(p) && fs.readFileSync(p, 'utf8').includes(A)))) {
+    const was = fs.readFileSync(p, 'utf8'), now = put(was);
+    if (process.argv.includes('--check')) { if (was !== now) bad++; console.log(path.basename(p) + (was === now ? ': tables match' : ': tables are out of date')); }
+    else { fs.writeFileSync(p, now); console.log(path.basename(p) + ': ' + t.TABLES.length + ' tables written'); }
+  }
+  process.exit(bad ? 1 : 0);
 }

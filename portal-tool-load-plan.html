@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-tool="load-plan">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plan the load | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4">
+<link rel="stylesheet" href="assets/load-plan.css?v=10">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main" class="pg-lp">
+<section class="band tight" id="plan">
+  <div class="pad"><div class="in">
+
+    <div id="lp" hidden>
+      <p class="lp-note" id="lp-note" role="status" hidden></p>
+      <form id="lp-form" novalidate autocomplete="off" aria-labelledby="lp-fh">
+        <h2 class="big" id="lp-fh">The pieces.</h2>
+        <p class="lead">Up to 10 lines. A plain number is feet. For inches or metric, type the unit: <span class="nb">12' 6"</span>, <span class="nb">150 in</span>, <span class="nb">3.2 m</span>. Count the skid or crate in the size.</p>
+        <div class="lp-rows" id="lp-rows"></div>
+        <div class="lp-adds"><button type="button" class="qt-mini" id="lp-add">Add a piece</button><button type="button" class="qt-mini" id="lp-try">Show me an example</button></div>
+        <div class="lp-top">
+          <div class="lp-f"><label for="lp-name">Plan name <i>optional</i></label><input id="lp-name" type="text" maxlength="60" autocomplete="off" placeholder="Pump skids, line 2"></div>
+          <div class="lp-f"><label for="lp-from">From <i>optional</i></label><input id="lp-from" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
+          <div class="lp-f"><label for="lp-to">To <i>optional</i></label><input id="lp-to" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
+        </div>
+        <p class="lp-saved"><span id="lp-saved">What you type stays on this device until you sign out. It is not sent to us.</span><button type="button" class="qt-mini" id="lp-over">Start over</button></p>
+      </form>
+      <p class="lp-wait" id="lp-wait" role="status"></p>
+      <article class="lp-res" id="lp-result" aria-labelledby="lp-title" hidden>
+        <header class="lp-hd">
+          <div><h2 id="lp-title" tabindex="-1">Load plan</h2><p id="lp-lane"></p></div>
+          <div class="lp-pk" role="status"><p id="lp-lead"></p><p id="lp-pick"></p><p id="lp-line"></p></div>
+        </header>
+        <p class="lp-plain">Planning figures, not limits. Trailers vary. The carrier and the driver decide the final load.</p>
+        <section class="lp-s"><h3>Trailers side by side</h3><div id="lp-table"></div></section>
+        <section class="lp-s"><h3>On the trailer</h3>
+          <fieldset class="lp-showing" id="lp-showing"><legend>Draw it on</legend>
+            <label><input type="radio" name="lp-show" value="flatbed"><span>Flatbed</span></label><label><input type="radio" name="lp-show" value="step_deck"><span>Step deck</span></label><label><input type="radio" name="lp-show" value="rgn"><span>RGN</span></label><label><input type="radio" name="lp-show" value="conestoga"><span>Conestoga</span></label>
+          </fieldset>
+          <figure class="lp-fg"><figcaption><b id="lp-dname"></b><span>Planning drawing, not a load diagram for the driver.</span></figcaption><div id="lp-draw"></div><p id="lp-say"></p></figure>
+        </section>
+        <section class="lp-s"><h3>What to settle</h3><div id="lp-settle"></div></section>
+        <section class="lp-s"><h3>The pieces</h3><div id="lp-pieces"></div></section>
+        <section class="lp-s lp-send"><h3>Send the plan</h3>
+          <div class="lp-acts"><button type="button" class="qt-mini lp-main" id="lp-copy">Copy link</button><button type="button" class="qt-mini" id="lp-print">Print or save as PDF</button></div>
+          <p class="lp-warn">The link opens in the portal, so whoever gets it needs a sign-in. For your yard, send the PDF.</p>
+          <p class="lp-copied" id="lp-copied" role="status"></p>
+          <input class="lp-link" id="lp-link" type="text" readonly aria-label="Link to this plan" hidden>
+        </section>
+        <div class="lp-quote"><a class="btn" id="lp-go" href="send-a-load.html">Use these numbers in a quote</a><p id="lp-gonote" class="tool-off"></p><p class="tool-say" role="status"></p></div>
+      </article>
+    </div>
+    <details class="lp-how" id="how">
+      <summary>How this is worked out</summary>
+      <div class="lp-howb">
+      <table class="itb mv src lp-fig" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Trailer</th><th scope="col" role="columnheader">Deck counted</th><th scope="col" role="columnheader">Freight height</th><th scope="col" role="columnheader">Freight weight</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell">Flatbed</td><td role="cell" data-k="Deck counted">53 ft. Many flatbeds are 48 ft.</td><td role="cell" data-k="Freight height">8 ft 2 in</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">Step deck</td><td role="cell" data-k="Deck counted">37 ft lower, 11 ft upper</td><td role="cell" data-k="Freight height">9 ft 10 in lower, 8 ft 2 in upper</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">RGN</td><td role="cell" data-k="Deck counted">24 ft well, longer when a piece needs it</td><td role="cell" data-k="Freight height">11 ft 4 in</td><td role="cell" data-k="Freight weight">35,000 lb</td></tr><tr role="row"><td role="cell">Conestoga</td><td role="cell" data-k="Deck counted">47 ft</td><td role="cell" data-k="Freight height">8 ft</td><td role="cell" data-k="Freight weight">42,000 lb</td></tr></tbody></table>
+      <p class="fine src">Planning figures from carrier guides and maker sheets, not limits. Legal width is 8 ft 6 in (<a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a>) and gross weight 80,000 lb on the Interstate (<a href="https://www.ecfr.gov/current/title-23/section-658.17" rel="noopener">23 CFR 658.17</a>). Height is set by each state, 13 ft 6 in in many of them.</p>
+      <div id="lp-mostw" hidden>
+        <h3 id="lp-mosth">The most some trailers take</h3>
+        <p>The table above is what to plan on. Some trailers of each kind take this much. Too tall, too long and too heavy are counted from this second figure.</p>
+        <div id="lp-most"></div>
+      </div>
+      <h3>The formulas</h3>
+      <ul>
+        <li><b>Height.</b> The tallest piece against the freight height for each trailer. Freight height plus deck height is the height on the road.</li>
+        <li><b>Deck length.</b> The lengths added end to end. If that runs past the deck, narrow pieces are tried side by side on each trailer, in rows no wider than 8 ft 6 in. An answer that needs that is marked close.</li>
+        <li><b>Step deck.</b> Pieces up to 8 ft 2 in tall and 11 ft long fill the upper deck first. Everything else rides the lower deck.</li>
+        <li><b>Width.</b> Too wide for a conestoga is counted from 8 ft 6 in, because its cover closes over the freight. The open trailers can carry wider freight, usually on a permit.</li>
+        <li><b>Weight.</b> Weight each, times how many, added up. Axle weights are not worked out here.</li>
+        <li><b>Fits, close, does not fit.</b> Fits is inside the planning figure. Close is one or more of three things. The height or the deck length is past its planning figure, so it needs a measured trailer. The weight is past its planning figure, so it needs a light truck and trailer. Or it only goes on with pieces side by side. Does not fit is past the most some trailers take.</li>
+        <li><b>The trailer named at the top.</b> The first that fits in this order: flatbed, step deck, RGN. If none fits, the first that is close. If none is close, a very heavy or very tall piece is named an RGN, and a single long one a stretch flatbed. Past all of those, no standard trailer is named. If the pieces need more than one truck, it says so.</li>
+        <li><b>The drawing.</b> To scale, on decks of typical height: flatbed and conestoga 5 ft, step deck 3 ft 4 in on the lower deck, RGN 1 ft 10 in in the well.</li>
+      </ul>
+      <p>Sizes are rounded up to the quarter inch. Pieces are laid on the deck, not stacked. Tiedown room, dunnage and overhang are not counted.</p>
+      </div>
+    </details>
+  
+  </div></div>
+</section>
+</main>
+<div class="lp-sheet" id="lp-sheet"></div>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/load-plan.js?v=4" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

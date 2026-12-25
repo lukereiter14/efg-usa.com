@@ -1,7 +1,10 @@
-// truck-canceled.html: Today and Tomorrow buttons that fill the "Ready when?" date. The form itself is sent by site.js, like every other form here.
+// Today and Tomorrow buttons that fill a "ready when" date: on truck-canceled.html, and in the portal's "My truck didn't show" request (portal.js calls EFGDays).
+// The form itself is sent by the page it is on.
 (function () {
   'use strict';
-  var input = document.getElementById('f-urg-pickup_date');
+  window.EFGDays = days;
+  days(document.getElementById('f-urg-pickup_date'));
+  function days(input) {
   if (!input) return;
   function day(n) {                              // the visitor's own calendar day, not the UTC one
     var d = new Date(); d.setDate(d.getDate() + n);
@@ -19,4 +22,5 @@
   input.addEventListener('input', show);
   input.form.addEventListener('reset', function () { setTimeout(show, 0); });
   show();
+  }
 })();

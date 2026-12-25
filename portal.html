@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xnO4nwFWi8njGiQG31NHeAYWOQj83qaTMHsNaXo0cYs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nqavmzupxmjkdayovsbx.supabase.co https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xnO4nwFWi8njGiQG31NHeAYWOQj83qaTMHsNaXo0cYs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'self' https://nqavmzupxmjkdayovsbx.supabase.co https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Customer log in | Engineered Freight Group</title>
@@ -32,7 +32,8 @@
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
 <link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/load-page.css?v=2">
-<link rel="preload" href="assets/portal.js?v=20261224d" as="script">
+<link rel="stylesheet" href="assets/portal-tools.css?v=1">
+<link rel="preload" href="assets/portal.js?v=20261224e" as="script">
 <noscript><style>#pt-signin{display:none!important}.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script>
 </head>
@@ -171,6 +172,7 @@
         <nav class="pt-nav" id="pt-nav" aria-label="Portal sections">
           <a href="#/loads" data-v="loads">Loads</a>
           <a href="#/quote" data-v="quote">Freight quote</a>
+          <a href="#/tools" data-v="tools">Tools</a>
           <a href="#/contact" data-v="contact">Contact</a>
           <a href="#/password" data-v="password">Password</a>
         </nav>
@@ -390,7 +392,9 @@
 
 <script src="assets/site.js?v=12" defer></script>
 <script src="assets/load-page.js?v=4" defer></script>
-<script src="assets/portal.js?v=20261224d" defer></script>
+<script src="assets/portal-tools.js?v=1" defer></script>
+<script src="assets/truck-canceled.js?v=2" defer></script>
+<script src="assets/portal.js?v=20261224e" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=1" defer></script>
 </body>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-tool="load-ready">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ready list | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/load-prep.css?v=3">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body class="pg-loadprep">
+<main id="main">
+<section class="band tight" id="lp-list">
+  <div class="pad"><div class="in">
+    <div class="lp-sheet">
+      <h2 class="big">Ready list</h2>
+      <p class="lead">Tick what you have. If a line doesn&rsquo;t apply, tick it. The ticks stay on this device until you sign out.</p>
+      <p class="lp-pr">Fill in what you know. If a line doesn&rsquo;t apply, write &ldquo;none&rdquo;.</p>
+      <div class="lp-bar" hidden><p class="lp-n" role="status" aria-live="polite"><b>0 of 14 ready</b><span></span></p><div class="lp-bt"><button class="btn line" type="button" data-lp="print">Print the list</button><button class="btn line" type="button" data-lp="clear">Clear</button><button class="btn line" type="button" data-lp="undo" hidden>Undo clear</button></div></div>
+      <div class="lp-gr"><fieldset><legend>The freight</legend><div class="lp-it"><input type="checkbox" id="lpi-what" data-s="what it is"><label for="lpi-what">What it is, and how many pieces</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-size" data-s="largest piece"><label for="lpi-size">Largest piece: length, width, height, as loaded</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-weight" data-s="weights"><label for="lpi-weight">Weight of each piece, and how you know it</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-hazmat" data-s="hazardous or not"><label for="lpi-hazmat">Hazardous or not (batteries, fuel, cylinders)</label><i aria-hidden="true"></i></div></fieldset><fieldset><legend>The cover</legend><div class="lp-it"><input type="checkbox" id="lpi-cover" data-s="which cover"><label for="lpi-cover">Lumber, steel or smoke tarp, conestoga or none</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-edges" data-s="load height and edges"><label for="lpi-edges">Height of the load, and edges that need protection</label><i aria-hidden="true"></i></div></fieldset><fieldset><legend>Pickup</legend><div class="lp-it"><input type="checkbox" id="lpi-pu-when" data-s="pickup date and hours"><label for="lpi-pu-when">Pickup town, date and hours</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-pu-how" data-s="how it loads"><label for="lpi-pu-how">How it loads, and who loads it</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-pu-who" data-s="pickup contact"><label for="lpi-pu-who">Name of the person at pickup</label><i aria-hidden="true"></i></div></fieldset><fieldset><legend>Delivery</legend><div class="lp-it"><input type="checkbox" id="lpi-de-when" data-s="delivery date and hours"><label for="lpi-de-when">Delivery town, date and hours</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-de-how" data-s="how it unloads"><label for="lpi-de-how">How it unloads, and who unloads it</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-de-who" data-s="delivery contact"><label for="lpi-de-who">Name of the person at delivery</label><i aria-hidden="true"></i></div></fieldset><fieldset><legend>Papers</legend><div class="lp-it"><input type="checkbox" id="lpi-draw" data-s="drawing and photos"><label for="lpi-draw">Drawing or spec sheet, and your photos</label><i aria-hidden="true"></i></div><div class="lp-it"><input type="checkbox" id="lpi-value" data-s="invoice value"><label for="lpi-value">Invoice value, for the cargo insurance</label><i aria-hidden="true"></i></div></fieldset></div>
+      <p class="lp-foot">Engineered Freight Group <b>efg-usa.com</b></p>
+    </div>
+  
+    <p class="fine tool-ln">How to measure, tarp and load it: <a href="load-prep-guide.html">load preparation guide</a>.</p>
+  </div></div>
+</section>
+</main>
+<script src="assets/load-prep.js?v=4" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>
