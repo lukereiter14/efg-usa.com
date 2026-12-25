@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-tool="branch">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Machines between branches | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/machine-moves.css?v=3">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main" class="pg-mm">
+<section class="band tight" id="message">
+  <div class="pad"><div class="in">
+<div class="msg" data-fp="machine">
+  <p class="mm-from" hidden></p><div hidden><input type="radio" name="mm-kind" id="mm-k-branch" value="branch" checked aria-label="Branch transfer"></div>
+  <form class="msgf" novalidate>
+    <!-- who asks is filled in on the quote request itself; the script only looks that these are there -->
+    <input type="hidden" name="name" value="-"><input type="hidden" name="phone" value="-"><input type="hidden" name="email" value="-"><input type="hidden" name="company" value="">
+    <div class="fld" data-f="commodity">
+        <label for="mm-machine">Machines <span class="req">Required</span></label>
+        <input id="mm-machine" name="commodity" type="text" placeholder="Year, make and model" autocomplete="off" maxlength="160" required aria-describedby="mm-machine-e"><p class="err" id="mm-machine-e" hidden></p>
+      </div>
+    <div class="mm-extra" data-js hidden></div>
+    <p class="mm-hint" role="status" hidden></p>
+    <div class="fr">
+      <div class="fld" data-f="pickup_city">
+        <label for="mm-from">Pickup <span class="req">Required</span></label>
+        <input id="mm-from" name="pickup_city" type="text" placeholder="City, state" autocomplete="off" autocapitalize="words" maxlength="120" required aria-describedby="mm-from-e"><p class="err" id="mm-from-e" hidden></p>
+      </div>
+      <div class="fld" data-f="delivery_city">
+        <label for="mm-to">Delivery <span class="req">Required</span></label>
+        <input id="mm-to" name="delivery_city" type="text" placeholder="City, state" autocomplete="off" autocapitalize="words" maxlength="120" required aria-describedby="mm-to-e"><p class="err" id="mm-to-e" hidden></p>
+      </div>
+    </div>
+    <div data-js hidden><div class="fld">
+        <label for="mm-release">Who hands it over at pickup?</label>
+        <input id="mm-release" type="text" placeholder="Name and phone, or the yard office" autocomplete="off" maxlength="160">
+      </div></div>
+    <div class="fr" data-js hidden>
+      <div class="fld">
+        <label for="mm-pu">What loads it at pickup?</label>
+        <select id="mm-pu"><option value="">Choose one</option></select>
+      </div>
+      <div class="fld">
+        <label for="mm-de">What unloads it at delivery?</label>
+        <select id="mm-de"><option value="">Choose one</option></select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fld" data-f="pickup_date">
+        <label for="mm-ready">Ready to load</label>
+        <input id="mm-ready" name="pickup_date" type="date" autocomplete="off">
+      </div>
+      <div class="fld" data-f="delivery_date">
+        <label for="mm-by"><span class="mm-by">Needed there by</span> <span class="req">Required</span></label>
+        <input id="mm-by" name="delivery_date" type="date" autocomplete="off" aria-describedby="mm-by-e"><p class="err" id="mm-by-e" hidden></p>
+      </div>
+    </div>
+    <div class="ck one"><input id="mm-flex" name="delivery_flexible" type="checkbox" value="Yes"><label for="mm-flex">The date can move</label></div>
+    <details class="fx"><summary><span>Add details<small>Optional. Does it run, its size and weight, a note.</small></span></summary><div class="fxb">
+      <div data-js hidden><div class="fld">
+        <label for="mm-runs">Does it run?</label>
+        <select id="mm-runs"><option value="">Choose one</option></select>
+      </div></div>
+      <div class="dims" role="group" aria-labelledby="mm-dimh">
+        <p class="grph" id="mm-dimh">Size as it will ride<small>In feet, or type the unit: 102 in. Attachments on.</small></p>
+        <div class="fr f3">
+          <div class="fld">
+            <label for="mm-length_ft">Length, ft</label>
+            <input id="mm-length_ft" name="length_ft" type="text" inputmode="text" autocomplete="off" placeholder="24" maxlength="24">
+          </div>
+          <div class="fld">
+            <label for="mm-width_ft">Width, ft</label>
+            <input id="mm-width_ft" name="width_ft" type="text" inputmode="text" autocomplete="off" placeholder="8" maxlength="24">
+          </div>
+          <div class="fld">
+            <label for="mm-height_ft">Height, ft</label>
+            <input id="mm-height_ft" name="height_ft" type="text" inputmode="text" autocomplete="off" placeholder="9" maxlength="24">
+          </div>
+        </div>
+      </div>
+      <div class="fld">
+            <label for="mm-weight_lb">Weight, in pounds</label>
+            <input id="mm-weight_lb" name="weight_lb" type="text" inputmode="decimal" autocomplete="off" placeholder="18,000" maxlength="24">
+          </div>
+      <p class="mm-fit" role="status"></p>
+      <div class="fld" data-f="description">
+        <label for="mm-note">Anything else</label>
+        <textarea id="mm-note" name="description" rows="4" maxlength="3000" placeholder="What comes off, what is loose, gate rules at either end"></textarea>
+      </div>
+    </div></details>
+    <p class="mm-saved" data-js hidden><span>What you type stays on this device until you sign out. It is not sent to us.</span><button class="mm-over" type="button">Start over</button></p>
+    <div class="fact"><button class="btn send" type="submit">Put this in a quote request</button></div>
+    <p class="fine">You check it and press Send there.</p>
+  </form>
+  <div class="done" hidden><button class="again" type="button">Start again</button></div>
+</div>
+  </div></div>
+</section>
+
+<section class="band tight">
+  <div class="pad"><div class="in">
+<details class="tool-more"><summary>Start with the unit list</summary><div class="tool-mb">
+
+    <p class="lead">Your own unit numbers are how both yards know the machine, so we put them on the load.</p>
+    <div class="pts p3">
+      <div class="pt"><h3>One line per unit</h3><p>Unit number, make and model, and anything riding with it: a bucket, a breaker, a set of forks. Attachments take deck space too.</p></div>
+      <div class="pt"><h3>What can share a deck</h3><p>Give the list and we work out what rides together. Length, height and weight decide it, not the number of machines.</p></div>
+      <div class="pt"><h3>What is spoken for</h3><p>If one unit goes on rent the next morning and the rest are only stock, say which. That one sets the date.</p></div>
+    </div>
+  
+</div></details>
+<details class="tool-more"><summary>Two yards, one handoff</summary><div class="tool-mb">
+
+    <ul class="hexl iask"><li>Who checks the unit out, and who checks it in</li><li>Gate hours at each yard, and any day a yard is short of people</li><li>What your yards note at hand-off: hours, fuel, keys, damage</li><li>Booms, masts and railings folded, so the height we plan is the height that rides</li><li>Units that are down for repair: tell us which ones will not drive</li></ul>
+  
+</div></details>
+<details class="tool-more"><summary>Is anything coming back?</summary><div class="tool-mb">
+
+    <p class="lead">A transfer often has a second half. Tell us both halves at once and we quote them together.</p>
+    <div class="pts p3">
+      <div class="pt"><h3>A straight swap</h3><p>One out, one back, the same two yards. Say how long the driver has between unloading and loading.</p></div>
+      <div class="pt"><h3>A third stop</h3><p>Picking up at another branch on the way home changes the miles and the day. List every stop in order.</p></div>
+      <div class="pt"><h3>A seasonal shift</h3><p>Moving a group of units south for the winter? List them all and the order you can spare them in.</p></div>
+    </div>
+  
+</div></details>
+<details class="tool-more"><summary>Questions we get</summary><div class="tool-mb">
+
+    <div class="pts p3">
+      <div class="pt"><h3>Do I need the weights?</h3><p>No. Make and model gets us most of the way. If a unit has been changed from stock, tell us how.</p></div>
+      <div class="pt"><h3>Can the driver load it himself?</h3><p>Plan on your own people running your machines. If a yard has nobody that day, put that on the request.</p></div>
+      <div class="pt"><h3>Is this for jobsite deliveries too?</h3><p>Those have a customer, a gate and a pickup date of their own. <a href="equipment-rental-freight.html">Rental equipment to a jobsite</a></p></div>
+    </div>
+  
+</div></details>
+<details class="tool-more"><summary>How it gets on the trailer</summary><div class="tool-mb">
+
+    <table class="itb mv" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Your machine</th><th scope="col" role="columnheader">How it loads</th><th scope="col" role="columnheader">Trailer to look at first</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell">Drives, and is tall or heavy</td><td role="cell" data-k="How it loads">Up the front, with the gooseneck off</td><td role="cell" data-k="Trailer to look at first"><a href="rgn-freight.html">RGN</a></td></tr><tr role="row"><td role="cell">Drives, up to about 10' tall</td><td role="cell" data-k="How it loads">Up ramps at the rear</td><td role="cell" data-k="Trailer to look at first"><a href="step-deck-freight.html">Step deck with ramps</a></td></tr><tr role="row"><td role="cell">Small and light</td><td role="cell" data-k="How it loads">Up ramps, if the trailer has them</td><td role="cell" data-k="Trailer to look at first"><a href="hotshot-freight.html">Hotshot</a></td></tr><tr role="row"><td role="cell">Does not drive</td><td role="cell" data-k="How it loads">Lifted on by crane or forklift</td><td role="cell" data-k="Trailer to look at first">Picked from its size and the lift</td></tr></tbody></table>
+    <p class="fine mm-fine">Typical figures. We confirm the trailer against your machine before we quote.</p>
+  
+</div></details>
+  </div></div>
+</section>
+</main>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/machine-moves.js?v=2" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

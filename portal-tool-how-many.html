@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-tool="how-many">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>How many fit on a truck | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4">
+<link rel="stylesheet" href="assets/steel-calc.css?v=4">
+<link rel="stylesheet" href="assets/truck-full.css?v=3">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main">
+<section class="band tight">
+  <div class="pad"><div class="in">
+
+    <div class="sc tf" id="tf" hidden>
+      <form class="msgf" novalidate>
+        <div class="tf-pick">
+          <div class="fld"><label for="tf-kind">What is it</label><select id="tf-kind"><option value="pipe">Pipe or round tube</option><option value="beam">Beam</option><option value="plate">Plate or sheet</option><option value="lumber">Lumber or other bundle</option></select></div>
+          <div class="fld" id="tf-sizebox"><label for="tf-size">Common size</label><select id="tf-size"></select></div>
+        </div>
+        <div class="sc-fields" id="tf-fields"></div>
+        <p class="tf-why" id="tf-lumber" hidden>There is no lumber weight table here because the weight changes with species and moisture, so use the bundle size and weight your mill gives you.</p>
+      </form>
+      <div>
+        <div class="sc-out" id="tf-out" role="status"></div>
+        <div class="tf-copy" id="tf-copy" hidden><p id="tf-line"></p><button type="button" class="qt-mini" id="tf-copybtn">Copy this line</button> <span id="tf-copied" role="status"></span></div>
+        <a class="btn dark" id="tf-go" href="send-a-load.html" hidden>Use this load in a quote request</a>
+        <p class="tf-note tool-off" id="tf-gonote" hidden></p>
+        <p class="tf-note">A planning count, not a promise. Nothing you type here is stored or sent.</p>
+      </div>
+    </div>
+  
+<details class="tool-more" id="tables"><summary>Common steel sizes, already counted</summary><div class="tool-mb">
+
+    <p class="lead">One size, one length, one 48 ft flatbed, planned at 46,000 lb. Steel reaches the weight before it fills the deck in every row.</p>
+    <div class="tf-tabs">
+      <!-- truck tables: written by tools/make-truck-tables.js -->
+      <table class="tf-tab" id="pipe-21"><caption>Steel pipe, schedule 40 (12 in is standard wall), 21 ft long</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2 in<span>2.375 x 0.154 in wall</span></th><td class="n">77 lb</td><td class="n k">597</td><td class="n">45,969 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">2-1/2 in<span>2.875 x 0.203 in wall</span></th><td class="n">122 lb</td><td class="n k">377</td><td class="n">45,994 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3 in<span>3.5 x 0.216 in wall</span></th><td class="n">159 lb</td><td class="n k">288</td><td class="n">45,792 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3-1/2 in<span>4 x 0.226 in wall</span></th><td class="n">191 lb</td><td class="n k">240</td><td class="n">45,840 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">4 in<span>4.5 x 0.237 in wall</span></th><td class="n">227 lb</td><td class="n k">202</td><td class="n">45,854 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">5 in<span>5.563 x 0.258 in wall</span></th><td class="n">307 lb</td><td class="n k">149</td><td class="n">45,743 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">6 in<span>6.625 x 0.280 in wall</span></th><td class="n">399 lb</td><td class="n k">115</td><td class="n">45,885 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">8 in<span>8.625 x 0.322 in wall</span></th><td class="n">600 lb</td><td class="n k">76</td><td class="n">45,600 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">10 in<span>10.75 x 0.365 in wall</span></th><td class="n">851 lb</td><td class="n k">54</td><td class="n">45,954 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">12 in standard wall<span>12.75 x 0.375 in wall</span></th><td class="n">1,042 lb</td><td class="n k">44</td><td class="n">45,848 lb</td><td>Weight</td></tr>
+        </tbody></table>
+      <table class="tf-tab" id="pipe-40"><caption>Steel pipe, schedule 40 (12 in is standard wall), 40 ft long</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2 in<span>2.375 x 0.154 in wall</span></th><td class="n">146 lb</td><td class="n k">314</td><td class="n">45,844 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">2-1/2 in<span>2.875 x 0.203 in wall</span></th><td class="n">232 lb</td><td class="n k">198</td><td class="n">45,936 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3 in<span>3.5 x 0.216 in wall</span></th><td class="n">303 lb</td><td class="n k">151</td><td class="n">45,753 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3-1/2 in<span>4 x 0.226 in wall</span></th><td class="n">365 lb</td><td class="n k">126</td><td class="n">45,990 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">4 in<span>4.5 x 0.237 in wall</span></th><td class="n">432 lb</td><td class="n k">106</td><td class="n">45,792 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">5 in<span>5.563 x 0.258 in wall</span></th><td class="n">585 lb</td><td class="n k">78</td><td class="n">45,630 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">6 in<span>6.625 x 0.280 in wall</span></th><td class="n">760 lb</td><td class="n k">60</td><td class="n">45,600 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">8 in<span>8.625 x 0.322 in wall</span></th><td class="n">1,143 lb</td><td class="n k">40</td><td class="n">45,720 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">10 in<span>10.75 x 0.365 in wall</span></th><td class="n">1,621 lb</td><td class="n k">28</td><td class="n">45,388 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">12 in standard wall<span>12.75 x 0.375 in wall</span></th><td class="n">1,984 lb</td><td class="n k">23</td><td class="n">45,632 lb</td><td>Weight</td></tr>
+        </tbody></table>
+      <table class="tf-tab" id="beam-40"><caption>Steel beams, 40 ft long</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">W8x31</th><td class="n">1,240 lb</td><td class="n k">37</td><td class="n">45,880 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W10x49</th><td class="n">1,960 lb</td><td class="n k">23</td><td class="n">45,080 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W12x26</th><td class="n">1,040 lb</td><td class="n k">44</td><td class="n">45,760 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W12x50</th><td class="n">2,000 lb</td><td class="n k">23</td><td class="n">46,000 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W14x90</th><td class="n">3,600 lb</td><td class="n k">12</td><td class="n">43,200 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W16x40</th><td class="n">1,600 lb</td><td class="n k">28</td><td class="n">44,800 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W18x50</th><td class="n">2,000 lb</td><td class="n k">23</td><td class="n">46,000 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">W24x76</th><td class="n">3,040 lb</td><td class="n k">15</td><td class="n">45,600 lb</td><td>Weight</td></tr>
+        </tbody></table>
+      <table class="tf-tab" id="plate-20"><caption>Steel plate, 8 ft x 20 ft</caption>
+        <thead><tr><th scope="col">Size</th><th scope="col" class="n">Weight each</th><th scope="col" class="n">Pieces per truck</th><th scope="col" class="n">Total weight</th><th scope="col">Runs out first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1/4 in</th><td class="n">1,633 lb</td><td class="n k">28</td><td class="n">45,724 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3/8 in</th><td class="n">2,450 lb</td><td class="n k">18</td><td class="n">44,100 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">1/2 in</th><td class="n">3,267 lb</td><td class="n k">14</td><td class="n">45,738 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">3/4 in</th><td class="n">4,900 lb</td><td class="n k">9</td><td class="n">44,100 lb</td><td>Weight</td></tr>
+          <tr><th scope="row">1 in</th><td class="n">6,533 lb</td><td class="n k">7</td><td class="n">45,731 lb</td><td>Weight</td></tr>
+        </tbody></table>
+      <!-- end truck tables -->
+    </div>
+    <p class="tf-note">The 12 in pipe is standard wall, 0.375 in, which is lighter than 12 in schedule 40. Type your own wall in the tool above if yours is different.</p>
+  
+</div></details>
+<details class="tool-more"><summary>How it is counted</summary><div class="tool-mb">
+
+    <div class="pts">
+      <div class="pt"><h3>Weight</h3><p>46,000 lb divided by the weight of one piece, in whole pieces. Flatbeds usually carry 46,000 to 48,000 lb, so this plans on the lower figure.</p></div>
+      <div class="pt"><h3>Deck room</h3><p>A 48 ft deck, 8 ft 6 in wide, loaded up to 8 ft 2 in high. Pieces lie along the deck in straight rows and stacks. Pipe is not nested.</p></div>
+      <div class="pt"><h3>What can lower it</h3><p>Dunnage, stakes, how the mill bundles it, axle weight, and what the carrier's own truck and trailer weigh empty. Ask before you order to the last piece.</p></div>
+    </div>
+    <p class="tf-note tf-src">Deck and weight figures are trade practice from our freight library (carrier guides and maker sheets). Steel is figured at 490 lb a cubic foot and checked against the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/002-Steel-Structural.pdf" rel="noopener">Alro beam table</a>, the <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/003-Steel-Plate-Sht.pdf" rel="noopener">Alro plate table</a>, the AISC Shapes Database v15 and a <a href="https://blog.projectmaterials.com/charts/pipe-weight-chart/" rel="noopener">pipe weight chart</a>. Pipe walls: <a href="https://www.wheatland.com/wp-content/uploads/2017/12/ASTM-A53-Schedule-40-Submittal-Sheet.pdf" rel="noopener">Wheatland schedule 40 sheet</a>. Mill weights run a little over or under.</p>
+    <p class="tf-note tf-src">How it is held down has its own rules: pipe has to be kept from rolling (<a href="https://www.ecfr.gov/current/title-49/section-393.106" rel="noopener">49 CFR 393.106</a>), and stacked tiers of lumber need stakes, blocking or their own tiedowns (<a href="https://www.ecfr.gov/current/title-49/section-393.118" rel="noopener">49 CFR 393.118</a>).</p>
+  
+</div></details>
+  </div></div>
+</section>
+</main>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/steel-calc.js?v=4" defer></script>
+<script src="assets/truck-full.js?v=3" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

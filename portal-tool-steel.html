@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-tool="steel">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Steel weights | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4">
+<link rel="stylesheet" href="assets/steel-calc.css?v=4">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main">
+<section class="band tight">
+  <div class="pad"><div class="in">
+
+    <div class="sc" id="sc" hidden>
+      <form class="msgf" novalidate>
+        <div class="fld"><label for="sc-shape">Shape</label><select id="sc-shape"><option value="beam">Beam or channel</option><option value="plate">Plate or sheet</option><option value="coil">Coil</option><option value="pipe">Pipe or round tube</option><option value="tube">Square or rectangular tube</option><option value="round">Round bar</option><option value="square">Square bar</option><option value="flat">Flat bar</option></select></div>
+        <div class="sc-fields" id="sc-fields"></div>
+        <div class="fld"><label for="sc-count">How many</label><input id="sc-count" type="text" inputmode="numeric" autocomplete="off" placeholder="1" maxlength="5"></div>
+        <div class="sc-out" id="sc-out" role="status"></div>
+        <button class="btn dark" type="submit" id="sc-add">Add to my load</button>
+        <p class="sc-msg" id="sc-msg" role="status"></p>
+      </form>
+      <div class="sl">
+        <h3>My load</h3>
+        <p id="sl-empty">Nothing yet. Add a beam, plate, pipe or coil.</p>
+        <ol id="sl-rows"></ol>
+        <div id="sl-sum" aria-live="polite"></div>
+        <div id="sl-send"></div>
+        <p class="fine">An estimate from the sizes typed, not a price and not a promise. Flatbed payload, deck heights and the 40,000 lb figure for one piece are trade practice from our freight library (carrier guides and maker sheets). We confirm the trailer before we price it.</p>
+      </div>
+    </div>
+  
+<details class="tool-more"><summary>How it is figured</summary><div class="tool-mb">
+
+    <p class="lead src">Steel is taken at 490 lb a cubic foot, 0.2836 lb a cubic inch (<a href="https://ia.iowadot.gov/erl/current/IM/content/569.htm" rel="noopener">Iowa DOT IM 569</a>). Mill weights run a little over or under.</p>
+    <table class="itb mv src" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Shape</th><th scope="col" role="columnheader">How it is figured</th><th scope="col" role="columnheader">Source</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell">Beam or channel</td><td role="cell" data-k="How it is figured">lb a foot from the name &times; feet. A W12x26 is 26 lb a foot.</td><td role="cell" data-k="Source"><a href="https://ia.iowadot.gov/erl/current/IM/content/569.htm" rel="noopener">Iowa DOT IM 569</a> (nominal weight), <a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/002-Steel-Structural.pdf" rel="noopener">Alro shape table</a></td></tr><tr role="row"><td role="cell">Plate, sheet, flat bar</td><td role="cell" data-k="How it is figured">thickness &times; width &times; length, in inches, &times; 0.2836</td><td role="cell" data-k="Source"><a href="https://www.alro.com/Resources/WebResources/AlroCom/MetalsGuideCatalog/PDFs/003-Steel-Plate-Sht.pdf" rel="noopener">Alro plate table</a></td></tr><tr role="row"><td role="cell">Coil</td><td role="cell" data-k="How it is figured">0.7854 &times; (outside&sup2; &minus; inside&sup2;) &times; width &times; 0.2836. Assumes a tight wind.</td><td role="cell" data-k="Source"><a href="https://temperedmetals.com/piw-conversion-chart/" rel="noopener">Tempered Metals weight per inch chart</a></td></tr><tr role="row"><td role="cell">Pipe, round tube</td><td role="cell" data-k="How it is figured">3.1416 &times; (outside &minus; wall) &times; wall &times; length &times; 0.2836</td><td role="cell" data-k="Source"><a href="https://blog.projectmaterials.com/charts/pipe-weight-chart/" rel="noopener">Pipe weight chart, ASME B36.10 sizes</a></td></tr><tr role="row"><td role="cell">Square or rectangular tube</td><td role="cell" data-k="How it is figured">(2 &times; both sides &minus; 4 &times; wall) &times; wall &times; length &times; 0.2836. For walls over 0.120 in, 0.8584 &times; 3 &times; wall&sup2; comes off the area first for rounded corners (outside radius two walls). The table lists 3 to 4-1/2 in tube in 11 gauge at a 1/8 in wall weight, so enter 1/8 to match it.</td><td role="cell" data-k="Source"><a href="https://sugarsteel.com/wp-content/uploads/SquareTubingFull.pdf" rel="noopener">Sugar Steel square tubing table</a></td></tr><tr role="row"><td role="cell">Round bar, square bar</td><td role="cell" data-k="How it is figured">end area &times; length &times; 0.2836</td><td role="cell" data-k="Source"><a href="https://www.carpentertechnology.com/hubfs/PDFs/WeightofBarSteelPerLinealFoot.pdf" rel="noopener">Carpenter bar weight table</a></td></tr></tbody></table>
+  
+</div></details>
+  </div></div>
+</section>
+</main>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/steel-calc.js?v=4" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

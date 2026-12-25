@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-tool="project">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trucks for a project | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/quote-tools.css?v=4">
+<link rel="stylesheet" href="assets/project-freight.css?v=3">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main" class="pg-pf">
+<section class="band tight" id="truck-count">
+  <div class="pad"><div class="in">
+
+    <div id="pf" hidden>
+      <p class="lead">One line for each kind of piece. A plain number is feet: 40, or 12.5. For inches, type the unit: 6.5 in. A bundle or a pallet is one piece, with its skids or dunnage in the height.</p>
+      <div class="pf-start" role="group" aria-labelledby="pf-sth"><p id="pf-sth">Start from an example, then change it to your job</p>
+        <button type="button" class="qt-mini" data-start="steel">Steel</button><button type="button" class="qt-mini" data-start="pipe">Pipe</button><button type="button" class="qt-mini" data-start="solar">Solar racking</button><button type="button" class="qt-mini" id="pf-steel" hidden>My list from the steel calculator</button>
+      </div>
+      <div class="pf-rows" id="pf-rows"></div>
+      <button type="button" class="qt-mini pf-add" id="pf-add">Add a line</button>
+      <div class="qt-out pf-out" id="pf-out" role="region" aria-label="Likely truck count" aria-live="polite"></div>
+      <p class="fine">Don't know a steel weight? <a href="steel-weight-calculator.html">Work it out from the size</a>.</p>
+    </div>
+  
+  </div></div>
+</section>
+
+<section class="band galv tight" id="message">
+  <div class="pad"><div class="in">
+    <div class="msg" data-fp="project">
+  <h2 class="big">The site.</h2>
+  <form class="msgf" novalidate>
+    <input type="hidden" name="commodity" value=""><input type="hidden" name="pieces" value=""><input type="hidden" name="length_ft" value=""><input type="hidden" name="width_ft" value=""><input type="hidden" name="height_ft" value=""><input type="hidden" name="weight_lb" value="">
+    <div class="fr">
+      <div class="fld" data-f="delivery_city">
+        <label for="f-prj-delivery_city">Jobsite</label>
+        <input id="f-prj-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120">
+      </div>
+      <div class="fld" data-f="pickup_city">
+        <label for="f-prj-pickup_city">Ships from</label>
+        <input id="f-prj-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state. More than one is fine" maxlength="120">
+      </div>
+    </div>
+    <div class="pf-site" id="pf-site" hidden>
+    <div class="fr">
+      <div class="fld">
+        <label for="f-prj-first">First loads on site</label>
+        <input id="f-prj-first" type="date" autocomplete="off">
+      </div>
+      <div class="fld">
+        <label for="f-prj-weeks">Over how many weeks?</label>
+        <input id="f-prj-weeks" type="text" inputmode="text" autocomplete="off" placeholder="6" maxlength="40">
+      </div>
+    </div>
+    <div class="fld">
+        <label for="f-prj-sequence">What has to arrive first?</label>
+        <textarea id="f-prj-sequence" rows="3" maxlength="600" placeholder="Anchor bolts and base plates, then columns, then roof steel"></textarea>
+      </div>
+    <div class="fr">
+      <div class="fld">
+        <label for="f-prj-perday">Loads a day the site can unload</label>
+        <input id="f-prj-perday" type="text" inputmode="numeric" autocomplete="off" placeholder="3" maxlength="3">
+      </div>
+      <div class="fld">
+        <label for="f-prj-unload">What unloads it?</label>
+        <select id="f-prj-unload"><option value="">Choose one</option><option>Crane</option><option>Forklift or telehandler</option><option>Crane and forklift</option><option>Neither yet</option><option>Not sure</option></select>
+      </div>
+    </div>
+    <div class="fld">
+        <label for="f-prj-laydown">Laydown space</label>
+        <select id="f-prj-laydown"><option value="">Choose one</option><option>Room for several loads</option><option>Room for one load at a time</option><option>None, it comes off the truck and goes up</option><option>Not sure</option></select>
+      </div>
+    </div>
+    <div class="fld" data-f="description">
+        <label for="f-prj-description">Anything else about the site or the freight</label>
+        <textarea id="f-prj-description" name="description" rows="3" maxlength="3000" placeholder="Gate hours, a tight road in, freight that must stay dry"></textarea>
+      </div>
+    <p class="pf-carried" id="pf-carried" role="status"></p>
+    <p class="qt-saved"><span id="pf-saved">What you type stays on this device until you sign out. It is not sent to us.</span><button type="button" class="qt-mini" id="pf-over">Start over</button></p>
+    <p class="qt-fix" id="pf-fix" role="alert" hidden></p>
+    <div class="fact"><button class="btn send" type="submit">Put this in a quote request</button></div>
+    <p class="fine">You check it and press Send there.</p>
+  </form>
+  <div class="done" hidden><button class="again" type="button">Start again</button></div>
+</div>
+  </div></div>
+</section>
+
+<section class="band tight">
+  <div class="pad"><div class="in">
+<details class="tool-more"><summary>How it is counted</summary><div class="tool-mb">
+
+    <div class="pts p3">
+      <div class="pt"><h3>One trailer at a time</h3><p>Each line goes to the first usual trailer it fits: flatbed, then step deck, then RGN. Pieces lie as you typed them, length along the deck.</p></div>
+      <div class="pt"><h3>Room and weight together</h3><p>Pieces fill a deck side by side, then stacked if you said yes, then end to end. One line is not stacked on another. A truck is full when the deck or the weight runs out. On a mixed list a tight load plan may save a truck.</p></div>
+      <div class="pt"><h3>What it can't know</h3><p>Axle weights, tiedown room, dunnage you left out, and what may ride on top of what. The carrier and the driver decide those.</p></div>
+    </div>
+    <table class="itb mv src pf-tab" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Trailer</th><th scope="col" role="columnheader">Deck counted</th><th scope="col" role="columnheader">Freight height</th><th scope="col" role="columnheader">Freight weight</th></tr></thead><tbody role="rowgroup"><tr role="row"><td role="cell">Flatbed</td><td role="cell" data-k="Deck counted">48 ft, or 53 ft when a piece needs it</td><td role="cell" data-k="Freight height">8 ft 2 in</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">Step deck</td><td role="cell" data-k="Deck counted">37 ft lower, 11 ft upper</td><td role="cell" data-k="Freight height">9 ft 10 in lower, 8 ft 2 in upper</td><td role="cell" data-k="Freight weight">46,000 lb</td></tr><tr role="row"><td role="cell">RGN</td><td role="cell" data-k="Deck counted">24 ft well, longer when a piece needs it</td><td role="cell" data-k="Freight height">11 ft 4 in</td><td role="cell" data-k="Freight weight">35,000 lb</td></tr><tr role="row"><td role="cell">Conestoga</td><td role="cell" data-k="Deck counted">47 ft</td><td role="cell" data-k="Freight height">8 ft</td><td role="cell" data-k="Freight weight">42,000 lb</td></tr></tbody></table>
+    <p class="fine src">Planning figures from carrier guides and maker sheets, not limits. Legal width is 8 ft 6 in (<a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a>) and gross weight 80,000 lb on the Interstate (<a href="https://www.ecfr.gov/current/title-23/section-658.17" rel="noopener">23 CFR 658.17</a>). Height is set by each state, 13 ft 6 in in many of them.</p>
+  
+</div></details>
+  </div></div>
+</section>
+</main>
+<script src="assets/quote-tools.js?v=12" defer></script>
+<script src="assets/steel-calc.js?v=4" defer></script>
+<script src="assets/project-freight.js?v=4" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

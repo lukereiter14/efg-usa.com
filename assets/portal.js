@@ -277,8 +277,10 @@
   /* ------------------------------------------------------------------ views */
   var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin'), nav = $('#pt-nav');
   var state = { filter: 'all', q: '', session: null, loads: null, co: '' };
-  function forget() { state.filter = 'all'; state.q = ''; state.loads = null; state.co = ''; view.innerHTML = ''; if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
+  function forget() { if (tools) tools.close(); state.carry = null; state.filter = 'all'; state.q = ''; state.loads = null; state.co = ''; view.innerHTML = ''; if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
+  // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
+  var tools = window.EFGTools && nav && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
   var chip = window.EFGLoad.tag;
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function mount(node, name) {
@@ -412,20 +414,41 @@
    * and with no service it opens the visitor's email app, exactly like the site form's mailto mode. Hidden fields: source = "portal quote request", portal_email = the signed-in email. */
   var Q_FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['pickup_city', 'Pickup'], ['pickup_zip', 'Pickup zip'], ['pickup_date', 'Ready to load'],
     ['delivery_city', 'Delivery'], ['delivery_zip', 'Delivery zip'], ['commodity', 'What is it'], ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'],
-    ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'], ['portal_email', 'Signed in as'], ['source', 'Source']];
+    ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'], ['urgent', 'Urgent'], ['portal_email', 'Signed in as'], ['source', 'Source']];
   var STATE_AB = /[\s,](A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|AB|BC|MB|N[BLSTU]|ON|PE|QC|SK|YT)$/i;
   var STATE_NAME = /[\s,](alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|district of columbia|ontario|quebec|manitoba|saskatchewan|alberta|british columbia|new brunswick|nova scotia|newfoundland|canada|mexico)$/i;
   function hasState(t) {      // a zip, a state or province at the end, or anything after a comma
     t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
     return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
   }
-  function viewQuote() {
+  /* "My truck didn't show" is this same request with two marks on it (tools/URGENT-MARKS.md): the start of the subject and the field urgent. Same form, same address, same check of who asks. */
+  function rushLook(card, f, done) {
+    $('.label', card).textContent = 'Canceled truck'; $('h2', card).textContent = 'My truck didn\u2019t show';
+    $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other calls going until someone gives you a yes in writing.';
+    ['pickup_city', 'delivery_city'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
+    var u = document.createElement('input'); u.type = 'hidden'; u.name = 'urgent'; u.value = 'Truck canceled'; f.appendChild(u);
+    $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. A person reads it, then calls or writes to tell you whether we can cover it. No truck is booked yet, so keep your other calls going.';
+    $('.again', done).textContent = 'Send another load';
+    if (window.EFGDays) window.EFGDays(f.elements.pickup_date);
+  }
+  // numbers from a tool go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
+  function fillCarried(card, f) {
+    var c = state.carry; if (!c) return;
+    Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
+    var box = document.createElement('div'); box.className = 'pt-carried';
+    box.innerHTML = '<p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a><button class="pt-linkbtn" type="button">Start with an empty form</button>';
+    f.parentNode.insertBefore(box, f);
+    $('button', box).addEventListener('click', function () { state.carry = null; viewQuote(); });
+    f.addEventListener('input', function (e) { if (state.carry === c && e.target.name && e.target.name !== 'botcheck') c.fields[e.target.name] = e.target.value; });
+  }
+  function viewQuote(rush) {
     mount(tpl('tpl-quote'), 'quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     f.elements.pickup_date.min = today;
+    if (rush) rushLook(card, f, done); else fillCarried(card, f);
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function mark(n, msg) {
       var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;
@@ -434,11 +457,11 @@
     }
     function check() {
       var first = '', phone = val('phone'), email = val('email');
-      ['name', 'pickup_city', 'delivery_city'].forEach(function (n) {
+      (rush ? ['name'] : ['name', 'pickup_city', 'delivery_city']).forEach(function (n) {
         var bad = !val(n); mark(n, bad ? { name: 'Add your name.', pickup_city: 'Add the pickup city and state.', delivery_city: 'Add the delivery city and state.' }[n] : ''); if (bad && !first) first = n;
       });
       ['pickup', 'delivery'].forEach(function (n) {
-        var c = val(n + '_city'); if (!c || val(n + '_zip') || hasState(c)) return;
+        var c = val(n + '_city'); if (rush || !c || val(n + '_zip') || hasState(c)) return;
         mark(n + '_city', 'Add the state too, like Grand Rapids, MI.'); if (!first || first === 'name' || (n === 'pickup' && first === 'delivery_city')) first = n + '_city';
       });
       var d = val('pickup_date'), de = d && d < today ? 'Pick today or a later date.' : '';
@@ -456,7 +479,7 @@
       var m = val('description'); return L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
-      $('#pt-sum').textContent = compose();
+      $('#pt-sum').textContent = compose(); if (!rush) state.carry = null;
       done.setAttribute('data-dm', mode); f.hidden = true; $('.label', card).hidden = true; $('.pt-lede', card).hidden = true; $('h2', card).hidden = true; done.hidden = false;
       var h = $('h2:not([hidden])', done); done.focus({ preventScroll: true }); try { done.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { /* old browser */ } say(h ? h.textContent : 'Done');
     }
@@ -465,7 +488,7 @@
       e.preventDefault(); fail.hidden = true;
       var bad = check(); if (bad) { f.elements[bad].focus(); return; }
       if (val('botcheck')) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
-      var subject = 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : '');
+      var subject = (rush ? 'URGENT truck canceled, Website RFQ: ' : 'Portal quote request: ') + val('name') + (val('company') ? ' at ' + val('company') : '');
       var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
       if (endpoint) {
         busy(true);
@@ -491,7 +514,7 @@
       if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
       if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
     });
-    $('.again', done).addEventListener('click', function () { viewQuote(); });
+    $('.again', done).addEventListener('click', function () { viewQuote(rush); });
   }
 
   function viewContact() {
@@ -527,10 +550,11 @@
     if (!state.session) return;
     var parts = location.hash.replace(/^#\/?/, '').split('/'), v = parts[0] || 'loads';
     var cur = v === 'load' ? 'loads' : v;
-    var pages = ['loads', 'quote', 'contact', 'password'];
+    var pages = ['loads', 'quote', 'tools', 'contact', 'password'];
     if (pages.indexOf(cur) < 0) { cur = 'loads'; v = 'loads'; }
     $$('a', nav).forEach(function (a) { if (a.getAttribute('data-v') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'quote') viewQuote(); else if (v === 'contact') viewContact(); else if (v === 'password') viewPassword(); else viewLoads();
+    if (tools && v !== 'tools') tools.hide();
+    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'quote') viewQuote(parts[1] === 'rush'); else if (v === 'tools' && tools) tools.route(location.hash); else if (v === 'contact') viewContact(); else if (v === 'password') viewPassword(); else viewLoads();
   }
   var recovering = false;      // the customer came in by a reset link: the new-password form stays up until it is saved
   function showDash(sess) {
@@ -541,15 +565,16 @@
     state.co = many ? sess.companies[0].id : ''; $('#pt-co-box').hidden = !many; $('#pt-acct').hidden = many;
     pick.innerHTML = many ? sess.companies.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') : '';
     if (many && !pick.onchange) pick.onchange = function () {      // the other company: nothing of the first one stays
-      var id = pick.value; forget(); state.co = id; state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
+      var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
       if (/^#\/load\//.test(location.hash)) location.hash = '#/loads'; else route();
     };
+    if (tools) window.EFGTools.owner(sess.uid, state.co);      // what is typed in a tool belongs to one person and one company
     $('#pt-setpw').hidden = sess.hasPw !== false || pwLater();
     if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
     route();
   }
   function showSign() {
-    turn++; forget(); state.session = null; dash.hidden = true; sign.hidden = false; $('#pt-acct').textContent = ''; $('#pt-user').textContent = ''; $('#pt-co').innerHTML = '';
+    var out = state.session; turn++; forget(); if (tools && out) window.EFGTools.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; $('#pt-acct').textContent = ''; $('#pt-user').textContent = ''; $('#pt-co').innerHTML = '';
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
     $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
   }

@@ -96,7 +96,23 @@
     l.asks.push({ kind: q.kind, what: q.what, wanted_on: q.on || null, city: q.city || null, state: q.state || null, note: q.note || null, was: was, at: new Date().toISOString(), stands: q.kind === 'rating' && q.what === 'good' ? 'noted' : 'open' });
     return { ok: true };
   }
+  /* ---- tools: the same tools as in the real portal. What a tool hands over is shown here and goes nowhere. */
+  var T = window.EFGTools, nav = document.getElementById('pt-nav'), carried = null, NAMES = { commodity: 'What is it', pieces: 'Pieces', length_ft: 'Length (ft)', width_ft: 'Width (ft)', height_ft: 'Height (ft)', weight_lb: 'Weight (lb)', pickup_city: 'Pickup', delivery_city: 'Delivery', pickup_date: 'Ready to load', trailer: 'Trailer', description: 'Notes' };
+  if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); route(); } }); }
+  var tools = T && T.make({ view: view, mark: true, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
+  function quote(rush) {
+    var c = rush ? null : carried, h = '<div class="pt-card pt-wide"><p class="sp-mark">SAMPLE. Nothing is sent.</p><h2 data-focus tabindex="-1">' + (rush ? 'My truck didn\u2019t show' : 'Request a freight quote') + '</h2>';
+    h += '<p class="pt-lede">' + (rush ? 'In the real portal this opens the quote request, marked as a canceled truck. Your name and a phone or email are enough to send it.' : c ? 'In the real portal these details are already in the quote request. You check them, add what is missing and press Send.' : 'In the real portal this is the quote request form. Open a tool to see its details filled in here.') + '</p>';
+    if (c) h += '<pre class="pt-sample">' + esc(Object.keys(NAMES).filter(function (k) { return c.fields[k]; }).map(function (k) { return NAMES[k] + ': ' + (k === 'description' ? '\n' : '') + c.fields[k]; }).join('\n')) + '</pre>';
+    mount(h + '<p class="pt-toolback"><a href="#/tools' + (c ? '/' + c.tool.key : '') + '">' + (c ? 'Back to the tool' : 'See the tools') + '</a></p></div>', 'quote', 'quote request');
+  }
+
   function route(first) {
+    var v = /^#\/(tools|quote)(?=\/|$)/.exec(location.hash); v = tools && v ? v[1] : '';
+    [].forEach.call(nav.children, function (a) { if (a.getAttribute('data-v') === (v || 'loads')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (tools && v !== 'tools') tools.hide();
+    if (v === 'tools') { tools.route(location.hash); return; }
+    if (v === 'quote') { quote(location.hash === '#/quote/rush'); return; }
     var m = /^#\/load\/(SAMPLE-\d)$/.exec(location.hash), l = m && loads.filter(function (x) { return x.id === m[1]; })[0];
     if (l) one(l); else list(first === true);
   }

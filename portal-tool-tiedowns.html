@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-tool="tiedowns">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tiedown check | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main">
+<section class="band tight">
+  <div class="pad"><div class="in">
+    <form class="gcalc" data-gcalc="tiedown" hidden novalidate aria-labelledby="sg-calc-h">
+      <h3 id="sg-calc-h">Tiedown check</h3>
+      <div class="gfr">
+        <div class="gfld"><label for="sg-len">Article length, feet</label><input id="sg-len" name="len" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="24"></div>
+        <div class="gfld"><label for="sg-wt">Article weight, pounds</label><input id="sg-wt" name="wt" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="36,000"></div>
+      </div>
+      <div class="gfld"><label for="sg-wll">WLL of each tiedown, pounds <span>from its marking</span></label><input id="sg-wll" name="wll" type="text" inputmode="numeric" autocomplete="off" maxlength="7" value="6,600"></div>
+      <fieldset class="gopt">
+        <legend>How the tiedowns run</legend>
+        <label><input type="radio" name="path" value="full" checked><span>Over the top, side to side. Full WLL counts.</span></label>
+        <label><input type="radio" name="path" value="half"><span>Deck to the cargo, or back to the same side. Half counts.</span></label>
+      </fieldset>
+      <label class="gchk"><input type="checkbox" name="blocked"><span>Blocked in front by a headerboard, a bulkhead or other secured cargo</span></label>
+      <div class="gout">
+        <div class="row"><b>BY LENGTH</b><span><output data-o="count">4</output> tiedowns &middot; 393.110</span></div>
+        <div class="row"><b>WLL NEEDED</b><span><output data-o="need">18,000</output> lb, half the weight</span></div>
+        <div class="row"><b>BY WEIGHT</b><span><output data-o="bywll">3</output> tiedowns to reach it</span></div>
+      </div>
+      <p class="gres" role="status" aria-live="polite" data-o="say">Use at least 4 tiedowns.</p>
+    </form>
+    <p class="fine gnote">This checks one article under the general rules. Coils, lumber, concrete pipe, heavy machinery and boulders follow their own sections in the <a href="securement-guide.html">securement guide</a>. The carrier and its driver decide the final securement.</p>
+  </div></div>
+</section>
+</main>
+<script src="assets/guides.js" defer></script>
+<script src="assets/portal-tool.js?v=1" defer></script>
+</body>
+</html>

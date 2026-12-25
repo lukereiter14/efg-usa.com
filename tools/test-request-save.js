@@ -16,7 +16,10 @@ const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).fl
 // The sample portal is made up and may reach nothing at all, so it holds no request and sends none. That is checked here and in tools/test-portal-load.js.
 const SAMPLE = 'portal-sample.html', closed = read(SAMPLE);
 ok(/connect-src 'none'/.test(closed) && /form-action 'none'/.test(closed) && !/send-request\.js|request-retry\.js|visit-log\.js/.test(closed), SAMPLE + ': reaches nothing');
-const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE), overview = pages.filter(f => f.startsWith('overview/'));
+// The tools inside the portal (Tools) send nothing either: the portal page around them holds the request.
+const TOOLS = walk('').filter(f => /^portal-tool-[a-z-]+\.html$/.test(f));
+for (const f of TOOLS) { const s = read(f); ok(/connect-src '(none|self)';/.test(s) && /form-action 'none'/.test(s) && !/send-request\.js|request-retry\.js|visit-log\.js|web3forms|supabase/.test(s), f + ': sends nothing'); }
+const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE) && !TOOLS.includes(f, overview = pages.filter(f => f.startsWith('overview/'));
 ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
 ok(forms.length === 10, 'ten pages with a form, got ' + forms.length);

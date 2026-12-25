@@ -23,6 +23,16 @@ Two cautions for whoever builds the HQ side:
 | `page` | `/truck-canceled.html` |
 | `form` | `quote` (the page keeps the source `Request a quote page`, so the request lands on the Quote desk with no change to the door) |
 
+The signed-in portal sends the same two marks from Tools, "My truck didn't show". There the saved row differs in two columns:
+
+| Column in `core.site_requests` | Exact value |
+|---|---|
+| `fields ->> 'urgent'` | `Truck canceled` |
+| `page` | `/portal.html` |
+| `form` | `portal_quote` (source `portal quote request`), with `portal_email` in the fields |
+
+To check in HQ before it goes live: a rule that looks for `form = 'quote'` as well as the mark misses these.
+
 Test `fields ->> 'urgent' = 'Truck canceled'` first. The subject is not saved there. Anyone can post to a public form, so the mark means
 "look now", never "trust this". Leave out rows with `junk`, `is_test` or `rush`.
 

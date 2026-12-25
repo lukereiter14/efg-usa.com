@@ -1,10 +1,10 @@
-// Writes the ready tables on how-many-per-truck.html, between the two markers, from the same code the tool on the page runs.
+// Writes the ready tables on how-many-per-truck.html and in the portal's tool (portal-tool-how-many.html), between the two markers, from the same code the tool on the page runs.
 // node tools/make-truck-tables.js           writes the page
 // node tools/make-truck-tables.js --check   exits 1 if the page no longer matches
 'use strict';
 const fs = require('fs'), path = require('path');
 const t = require('../assets/truck-full.js'), q = require('../assets/quote-tools.js');
-const PAGE = path.join(__dirname, '..', 'how-many-per-truck.html'), A = '<!-- truck tables: written by tools/make-truck-tables.js -->', B = '<!-- end truck tables -->';
+const PAGE = path.join(__dirname, '..', 'how-many-per-truck.html'), PAGES = [PAGE, path.join(__dirname, '..', 'portal-tool-how-many.html')], A = '<!-- truck tables: written by tools/make-truck-tables.js -->', B = '<!-- end truck tables -->';
 function rows(tab) {
   return tab.rows.map(([name, raw, small]) => {
     const r = t.piece(tab.kind, raw), f = r.p && t.fit(r.p);
@@ -24,9 +24,13 @@ function put(page) {
   if (a < 0 || b < a) throw new Error('the page has lost its two markers');
   return page.slice(0, a) + html() + page.slice(b + B.length);
 }
-module.exports = { rows, html, put, PAGE };
+module.exports = { rows, html, put, PAGE, PAGES };
 if (require.main === module) {
-  const was = fs.readFileSync(PAGE, 'utf8'), now = put(was);
-  if (process.argv.includes('--check')) { console.log(was === now ? 'tables match' : 'tables are out of date'); process.exit(was === now ? 0 : 1); }
-  fs.writeFileSync(PAGE, now); console.log(t.TABLES.length + ' tables written');
+  let bad = 0;
+  for (const p of PAGES.filter(p => fs.existsSync(p))) {      // the public page may go once the tool lives in the portal only
+    const was = fs.readFileSync(p, 'utf8'), now = put(was);
+    if (process.argv.includes('--check')) { if (was !== now) bad++; console.log(path.basename(p) + (was === now ? ': tables match' : ': tables are out of date')); }
+    else { fs.writeFileSync(p, now); console.log(path.basename(p) + ': ' + t.TABLES.length + ' tables written'); }
+  }
+  process.exit(bad ? 1 : 0);
 }
