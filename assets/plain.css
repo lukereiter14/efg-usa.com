@@ -1,4 +1,4 @@
-/* Home, How we work and Industries: one set of type and spacing rules. Loads last, only on those three pages, body class "pl" plus the page's own: hm, how, ind.
+/* One set of type and spacing rules for the public pages in the plain look. Loads last. Body class "pl" plus the page's own: hm, how, ind, eq, hh, who, tr, sal, ven, car, fwd, stl, lum, mch, pre, frt.
    One typeface, no motion, orange on the logo and the quote button only. Photos run whole, with nothing on top. */
 .pl{--mono:var(--disp);--gutc:clamp(24px,2.6vw,44px);--big:clamp(1.125rem,1.04rem + .32vw,1.375rem);--small:clamp(1.0625rem,1rem + .2vw,1.25rem);--gap:clamp(64px,6.4vw,120px);--row:clamp(36px,3.6vw,64px);font-size:18px;font-variant-numeric:lining-nums tabular-nums}
 .pl .hd::after,.pl .btn::before{content:none}
@@ -80,12 +80,12 @@
 .ind .end h2{grid-column:1/6}.ind .end>div{grid-column:6/13}
 
 /* the short footer */
-.pl .ft .in{grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);row-gap:36px;padding-top:clamp(44px,4.4vw,72px)}
-.pl .fc p{margin-top:16px}.pl .fc .lg{margin-bottom:8px}
-.pl .fc a{display:inline-block;padding-block:8px;font-weight:700}
-.pl .fc .fph{padding-block:4px;font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.2vw,2rem);letter-spacing:-.01em}
-.pl .ft .fl li a{min-height:0;padding-block:7px}
-.pl .pbar .pnote{font-family:var(--disp)}
+body:is(.pl,.q) .ft .in{grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);row-gap:36px;padding-top:clamp(44px,4.4vw,72px)}
+body:is(.pl,.q) .fc p{margin-top:16px}body:is(.pl,.q) .fc .lg{margin-bottom:8px}
+body:is(.pl,.q) .fc a{display:inline-block;padding-block:8px;font-weight:700}
+body:is(.pl,.q) .fc .fph{padding-block:4px;font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.2vw,2rem);letter-spacing:-.01em}
+body:is(.pl,.q) .ft .fl li a{min-height:0;padding-block:7px}
+body:is(.pl,.q) .pbar .pnote{font-family:var(--disp)}
 
 @media (min-width:1101px){
 /* headline left, its line right, tight under the photo, so both show in a laptop window with the photo still edge to edge */
@@ -122,7 +122,7 @@
 .hm .also{columns:2}.hm .also a{padding:9px 0;font-size:16px}
 .hm .luke .in{display:block}.hm .say,.hm .fine{padding-top:0}.hm .luke img{aspect-ratio:1;margin:28px 0 24px}
 .hm .vet dl>div{display:block;padding-block:11px}.hm .vet dd{margin-top:3px}
-.pl .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}.pl .fc{grid-column:1/-1}
+body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.pl,.q) .fc{grid-column:1/-1}
 }
 /* a laptop window (wide and short): one line of headline beside two lines of text, and a sliver less sky and road, so the whole truck and the words fit in the first screen */
 @media (min-width:1280px) and (max-width:1600px) and (max-height:860px){
@@ -131,3 +131,184 @@
 .hm h1,.hm .top p{grid-column:auto}
 .hm h1{font-size:2rem;line-height:1.35}.hm .top p{max-width:none;font-size:1rem}
 }
+
+/* ---- The other main pages (Dec 25). Same type and spacing; every page has its own opening and is laid out for what it says.
+   Shared parts first: intro words, lists, term lists, tables, folded lines. ---- */
+.pl .up{margin-bottom:14px;font-size:16px}.pl .up a{font-weight:700}
+.pl .say1{max-width:46ch;font-size:clamp(1.1875rem,1.02rem + .7vw,1.625rem);line-height:1.42;color:var(--graphite)}
+.pl main ul.li{margin:18px 0 0;padding:0 0 0 1.15em;list-style:disc}
+.pl main ul.li li{padding:clamp(5px,.45vw,9px) 0 0 .2em;font-size:var(--big);line-height:1.42;max-width:60ch}
+.pl main ul.li li::marker{color:var(--steel);font-size:.8em}
+.pl main dl.dl{margin:clamp(14px,1.4vw,24px) 0 0}
+.pl main .dl>div{display:grid;grid-template-columns:minmax(6.5rem,3fr) minmax(0,7fr);column-gap:24px;padding-block:clamp(8px,.7vw,13px)}
+.pl main .dl dt{font-weight:800;font-size:var(--big);line-height:1.4;color:var(--graphite)}
+.pl main .dl dd{margin:0;font-size:var(--big);line-height:1.42;max-width:58ch}
+.pl main dd a,.pl main td a,.pl main li a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.pl main .sm,.pl main .sm a{font-size:var(--small);line-height:1.5}
+.pl main .lnk{display:flex;flex-wrap:wrap;gap:2px 32px;max-width:none;margin-top:18px}
+.pl main .lnk a{margin:0}
+.pl .c1{grid-column:1/6}.pl .c2{grid-column:6/13}.pl .ca{grid-column:1/7}.pl .cb{grid-column:7/13}.pl .cc{grid-column:1/-1}
+.pl .half{column-gap:var(--gutc);columns:2}.pl .half>*{break-inside:avoid}
+.pl main .bleed img{width:100%}
+
+/* a table: rows and one thin line, the first column in bold. On a phone each row is a small list, so nothing scrolls sideways */
+.pl main table{width:100%;margin-top:clamp(18px,2vw,32px);border-collapse:collapse;text-align:left}
+.pl main th,.pl main td{padding:clamp(11px,.95vw,18px) 24px clamp(11px,.95vw,18px) 0;border:0;border-bottom:1px solid var(--line);vertical-align:top;font:400 var(--small)/1.42 var(--disp);letter-spacing:0;color:var(--text);text-transform:none}
+.pl main thead th{padding-block:0 10px;font-weight:400;font-size:16px;color:var(--steel);border-bottom:1px solid var(--graphite)}
+.pl main tbody th{font-weight:800;color:var(--graphite)}
+.pl main tbody th a{color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;display:inline-block;padding-block:10px;margin-block:-10px}
+.pl main th:last-child,.pl main td:last-child{padding-right:0}
+
+/* folded lines: questions and sources. Nothing is hidden for good, the page just stays short */
+.pl main .fold{margin-top:clamp(14px,1.4vw,24px);border-top:1px solid var(--line)}
+.pl main details.f{border-bottom:1px solid var(--line)}
+.pl main details.f>summary{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:52px;padding:10px 0;font:700 var(--big)/1.3 var(--disp);color:var(--graphite);cursor:pointer;list-style:none}
+.pl main details.f>summary::-webkit-details-marker{display:none}
+.pl main details.f>summary::after{content:"+";flex:none;width:24px;text-align:center;font-weight:400;font-size:1.5em;line-height:1;color:var(--steel)}
+.pl main details.f[open]>summary::after{content:"\2212"}
+.pl main details.f>summary:hover{text-decoration:underline;text-underline-offset:5px}
+.pl main details.f>summary h3{font-size:inherit}
+.pl main details.f>:not(summary){margin-top:0}.pl main details.f>:last-child{margin-bottom:22px}
+.pl main details.f>p{max-width:66ch;font-size:var(--small)}
+.pl main details.f table{margin:0 0 18px}.pl main details.f>p+p{margin-top:12px}
+
+/* Equipment: a line of words, the loaded trailer from the side, then the table */
+.eq .top{align-items:end;padding-block:clamp(32px,3.4vw,60px) clamp(22px,2.2vw,40px)}
+.eq .top h1{grid-column:1/7}.eq .top p{grid-column:7/13}
+.eq .cmp{padding-top:clamp(28px,3vw,56px)}
+.eq .cmp th:first-child{width:14%}.eq .cmp td:nth-child(2){width:33%}
+.eq .ask .dl>div{grid-template-columns:minmax(6.5rem,2fr) minmax(0,10fr)}.eq .ask dd{max-width:90ch}
+
+/* Heavy haul: the limits beside the truck */
+.hh .top{padding-block:clamp(32px,3.4vw,60px) var(--gap);align-items:start}
+.hh .top>div{grid-column:1/7}.hh .top>img{grid-column:7/13}
+.hh .top .say1{margin-top:16px}
+.hh .lim2{margin-top:clamp(24px,2.4vw,40px)!important}
+.hh .six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.2vw,40px) var(--gutc);margin-top:clamp(20px,2vw,36px)}
+.hh .six p{margin-top:5px;font-size:var(--small)}
+
+/* Who we are: a letter beside the city */
+.who .top{padding-block:clamp(28px,3vw,56px) var(--gap);align-items:center}
+.who .top>img{grid-column:1/7}.who .top>div{grid-column:7/13}
+.who .top p{max-width:40ch;font-size:clamp(1.1875rem,1.02rem + .7vw,1.625rem);line-height:1.45;color:var(--graphite)}
+.who h1+p{margin-top:clamp(18px,2vw,32px)}
+.who .top .sig{margin-top:28px;font-size:var(--big)}.who .sig b{display:block;font-weight:800}
+
+/* the five trailer pages */
+.tr .top{padding-block:clamp(28px,3vw,52px) var(--gap)}
+.tr .top .say1{margin-top:14px}
+.tfb .top img{grid-column:1/-1;margin-bottom:clamp(20px,2vw,36px)}.tfb .top h1{grid-column:1/7}.tfb .top>div{grid-column:7/13}.tfb .top .say1{margin-top:0}
+.tsd .top h1{grid-column:1/-1;margin-bottom:clamp(18px,2vw,34px)}.tsd .top img{grid-column:1/8}.tsd .top>div{grid-column:8/13}.tsd .top .say1{margin-top:0}
+.tcg .top{padding-bottom:clamp(32px,3.4vw,60px)}.tcg .top h1{grid-column:1/-1}.tcg .top .say1{grid-column:1/9}
+.tcg .vs th:first-child{width:22%}.tcg .vs td{width:39%}
+.ths .top>div:first-child{grid-column:1/8}.ths .top>dl{grid-column:8/13;align-self:end;margin-top:0!important}
+.ths .line>div p{margin-top:8px}.ths .line .big1{display:block;font-weight:800;font-size:clamp(2.25rem,1.2rem + 3vw,4.5rem);line-height:1.05;letter-spacing:-.03em;color:var(--graphite)}
+.trg .top{align-items:end;padding-bottom:clamp(28px,3vw,52px)}.trg .top h1{grid-column:1/6}.trg .top .say1{grid-column:6/13;margin:0}
+.pl .shot img{grid-column:1/-1}
+
+/* a form page: the form's own boxes, on the page without a card round them */
+.pl .msg{padding:0!important;border:0!important;background:none}
+.pl .msg h2{font-weight:800;font-size:clamp(1.5rem,1.2rem + 1.1vw,2.125rem);letter-spacing:-.02em}
+.pl .msgf p{font-size:16px;line-height:1.45}.pl .msgf p+p{margin-top:0}
+.pl .req{font-family:var(--disp)}.pl .btn.send::before{content:none!important}
+.pl .qs-size{border-left:0}
+.pl main .tpl pre{margin:16px 0 18px;padding:0;background:none;border:0;font:400 var(--small)/1.75 var(--disp)}
+.sal .top{padding-block:clamp(26px,2.6vw,44px) var(--gap)}
+.sal .top .hd1{grid-column:1/-1;margin-bottom:clamp(18px,1.8vw,30px)}.sal .hd1 p{margin-top:8px}
+.sal .top .msg{grid-column:1/8}.sal .back{grid-column:8/13}
+.sal .back dl{margin-top:10px!important}.sal .back .dl>div{display:block}
+.ven .top{padding-block:clamp(28px,3vw,52px) var(--gap)}
+.ven .words{grid-column:1/8}.ven .msg{grid-column:8/13;align-self:start}
+.ven .words>.say1{margin-top:14px}
+.ven .words h2{margin-top:clamp(36px,3.6vw,60px)}
+.pl main .va>div{grid-template-columns:minmax(6rem,3fr) minmax(0,8fr) auto;column-gap:20px;padding-block:9px}
+.pl main .va dt,.pl main .va dd{font-size:17px}
+.pl main .va dd .more{display:block;width:max-content;max-width:100%;margin-top:4px;padding-block:4px;background:none;font-size:16px}
+.pl main .va button{min-height:44px;padding:0 6px;border:0;background:none;font:700 16px/1 var(--disp);color:var(--steel);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pl main .va button:hover{color:var(--graphite)}.pl main .va .copied{display:block;max-width:8rem;font:400 14px/1.3 var(--disp)}
+.car .top{padding-block:clamp(28px,3vw,52px) clamp(24px,2.4vw,40px)}.car .top h1{grid-column:1/7}.car .top p{grid-column:7/13}
+.car .sign .msg{grid-column:1/8}.car .sign .cs-next{grid-column:8/13}
+.pl .cs-next ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:none}.pl .cs-next li{padding:14px 0 0;border:0}.pl .cs-next li::before{content:none}.pl .cs-next li p{margin-top:3px;font-size:var(--small)}
+.pl .cs-rule{margin-top:22px!important;padding:0;border:0;font-size:var(--small)!important}
+.pl .cs-tile,.pl .cs-tile.wide{grid-column:auto;justify-content:center;min-height:56px;padding:12px 36px 12px 12px}.pl .cs-tile span{padding:0;font-size:15px}.pl .cs-tile::before{top:50%;bottom:auto;margin-top:-10px}.pl .cs-tile::after{top:50%;bottom:auto;margin-top:-8px}
+.pl .cs-tile:has(input:checked){background:#fff}
+.fwd .top{padding-block:clamp(36px,4vw,72px) clamp(36px,4vw,72px)}.fwd .top h1{grid-column:1/-1;max-width:20ch}.fwd .top .say1{grid-column:1/8;margin-top:16px}
+
+/* the four freight pages made by hand */
+.stl .top{padding-block:clamp(24px,2.4vw,44px) var(--gap);align-items:center}.stl .top>img{grid-column:1/8}.stl .top>div{grid-column:8/13}.stl .top .say1{margin-top:14px;font-size:clamp(1.125rem,1rem + .5vw,1.5rem)}
+.lum .top .in{padding-block:clamp(22px,2.2vw,40px) var(--gap)}.lum .top h1{grid-column:1/6}.lum .top .say1{grid-column:6/13}
+.lum .stack>div{padding-block:0 clamp(16px,1.5vw,26px)}.lum .stack h3+p{margin-top:4px}
+.mch .top{padding-block:clamp(36px,4vw,72px) clamp(32px,3.4vw,60px)}.mch .top>div{grid-column:1/11}.mch .top .say1{max-width:58ch;margin-top:16px}
+.mch .big2>img{grid-column:5/13;grid-row:1}.mch .big2>div{grid-column:1/5}
+.pre .top{align-items:end;padding-block:clamp(28px,3vw,52px) clamp(20px,2vw,36px)}.pre .top h1{grid-column:1/6}.pre .top .say1{grid-column:6/13;font-size:clamp(1.125rem,1rem + .5vw,1.5rem)}
+.pre .pday>div{grid-column:span 4;padding-top:clamp(24px,2.6vw,48px)}.pre .pday ul.li{margin-top:8px}
+
+/* the other freight pages: the photo whole, then what ships, what I need and which trailer */
+.frt .top{padding-block:clamp(24px,2.4vw,44px) var(--gap);align-items:center}
+.frt .top .say1{margin-top:14px;font-size:clamp(1.125rem,1rem + .5vw,1.5rem)}
+.frt .pw>img{grid-column:1/-1;margin-bottom:clamp(18px,1.8vw,32px)}.frt .pw>div{grid-column:1/6;align-self:start}.frt .pw>.say1{grid-column:6/13;margin-top:0;align-self:start}
+.frt .pr>div{grid-column:1/7}.frt .pr>img{grid-column:7/13}
+.frt .pt2>img{grid-column:1/7}.frt .pt2>div{grid-column:7/13}
+.frt td:last-child{width:30%}.pl .trl th:first-child{width:16%}.pl .trl :is(th,td):nth-child(2){width:32%}.pl .trl :is(th,td):nth-child(4){width:24%}
+
+@media (max-width:900px){
+.pl .c1,.pl .c2,.pl .ca,.pl .cb,.eq .top>*,.hh .top>*,.who .top>*,.tr .top>*,.ths .top>*,.sal .top>*,.ven .top>*,.car .top>*,.car .sign>*,.fwd .top>*,.stl .top>*,.lum .top .in>*,.mch .top>*,.mch .big2>*,.pre .top>*,.pre .pday>*,.frt .top>*{grid-column:1/-1!important;grid-row:auto!important}
+.pl .c2,.pl .cb,.pl .top>.say1,.lum .top .say1,.eq .top p,.car .top p,.ths .top>dl{margin-top:14px!important}
+.hh .top>img,.who .top>div,.stl .top>div,.frt .pt2>div,.tsd .top>div,.mch .big2>img{margin-top:22px}
+.frt .pr>img{order:-1;margin-bottom:18px}
+.pl .half{columns:1}
+.sal .back,.car .cs-next{margin-top:40px}
+.ven .msg{order:-1;margin-bottom:12px}.ven .words{display:contents}.ven .words>*{grid-column:1/-1}.ven .words>h1,.ven .words>.say1{order:-2}.ven .words>.say1{margin-bottom:26px}
+}
+@media (max-width:700px){
+.pl .top>img,.pl .shot>.in>img,.mch .big2>img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
+.frt .pw>img,.frt .pr>img,.frt .pt2>img,.stl .top>img,.tfb .top>img,.who .top>img{margin-top:calc(-1*clamp(24px,2.4vw,44px))}.who .top>img,.tfb .top>img{margin-top:-28px}
+.pl main .dl>div{grid-template-columns:minmax(5.75rem,2fr) minmax(0,5fr);column-gap:16px}
+.pl main table,.pl main tbody,.pl main tr,.pl main th,.pl main td{display:block;width:auto!important}
+.pl main thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pl main tr{padding:14px 0;border-bottom:1px solid var(--line)}
+.pl main tbody th,.pl main td{padding:2px 0;border:0}
+.pl main td[data-h]::before{content:attr(data-h) ": ";color:var(--steel)}
+.hh .six{grid-template-columns:minmax(0,1fr)}
+.pl main .va>div{grid-template-columns:minmax(0,1fr) auto}.pl main .va dd:not(.cp){grid-column:1/-1;grid-row:2}.pl main .va .cp{grid-column:2;grid-row:1}
+.sal .back .dl>div{display:block}
+}
+.pl main :is(table,ul,dl,ol)+p{margin-top:18px}
+.pl main p:not(.lnk) a{display:inline}
+.pl main .six,.pl main .six>div{background:none;padding:0;border:0}
+.pl main .flip>div{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.pl .pt0{padding-top:clamp(36px,4vw,72px)}
+.pl .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fwd .six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.2vw,40px) var(--gutc)}.fwd .six p{margin-top:5px;font-size:var(--small)}
+@media (max-width:700px){.fwd .six{grid-template-columns:minmax(0,1fr)}}
+.pl .tpl{display:block}.pl .tpl b,.pl .cpy b{color:var(--graphite)}.pl .req{color:var(--steel)}
+.pl main .va dd span+a{display:block;width:max-content;max-width:100%;margin-top:4px;padding-block:4px;font-size:16px}
+.sal .mhead{padding:0;margin:0}
+@media (max-width:700px){.pl main .va>div{row-gap:2px}.pl main .va dd{margin:0}.pl main .va .cp{margin-block:-8px}.pl main .dl>div{grid-template-columns:minmax(7rem,2fr) minmax(0,5fr)}}
+.pl main .cite{color:var(--steel)}.pl main .cite::before{content:"("}.pl main .cite::after{content:")"}
+.pl main .blk>div{display:block}
+.pl main .stack p{font-size:var(--small)}
+.stl .two2>img{grid-column:1/-1;margin-bottom:var(--row)}
+.pl main details.f>dl.dl{margin:0 0 18px}.pl main details.f .dl dt,.pl main details.f .dl dd{font-size:var(--small)}
+
+/* ---- The other public pages (guides, state pages, bids, map, market note): same page as before with the ornaments off (body class "q"). ---- */
+.q{--mono:var(--disp)}
+.q main .label::before,.q main h2::before,.q main .phd::after,.q main .btn::before,.q .phd::after,.q .hd::after{content:none!important}
+.q main .label{padding-left:0;letter-spacing:0;text-transform:none;font:400 16px/1.4 var(--disp)}
+.q main .kk{margin:0 0 6px;font-size:16px;color:var(--steel)}
+.q main .hexl{list-style:disc;padding-left:1.15em}.q main .hexl>li{padding-left:.2em;list-style:disc}.q main .hexl>li::before{content:none!important}
+.q main ul>li::before{clip-path:none!important}
+.q main :is(.caveat,.srcav,.gres,.gform,.srmiss){border-left:0;padding-left:0}
+.q main :is(.gcalc,aside){border-top-color:var(--line)}
+.q main :is(.gcite,.icite,.icite a,.grigl .d,.row b,pre b,td a,th a,th,dt){color:inherit}
+.q main :is(.gcite,.icite,.icite a,.gs,.gform,.gcap,figcaption,caption,pre,th,td,dt,li,.gres,.req){font-family:var(--disp);letter-spacing:0;text-transform:none}
+.q main .gtag{color:var(--steel);border-color:var(--line);font-family:var(--disp)}
+.q main figcaption::before{content:none!important}
+.q .req{color:var(--steel)}
+.q main .lp-ol>li::before{background:var(--graphite)!important;color:#fff;width:28px;border-radius:50%}
+.q main .step{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.q main .step :is(h2,h3){grid-column:1}.q main .step p{grid-column:2}
+@media (max-width:900px){.q main .step{grid-template-columns:minmax(0,1fr)}.q main .step p{grid-column:1}}
+@media (max-width:900px){.pl :is(.ca+.cb,.c1+.c2):has(>h2:first-child),.pl .pday>div+div{margin-top:44px!important}}
+@media (max-width:700px){.pl main .flip>div{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.pl .qt-ask{border-left:0}
+.q .mk-tab .now,.q .mk-tab .now :is(th,td){background:var(--fog);box-shadow:none!important}

@@ -8,9 +8,9 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
-const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files; Home itself does without motion
+const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), motion: ver('motion.css'), look: ver('look.css'), own: 3, siteJs: ver('site.js'), motionJs: ver('motion.js') };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 3, siteJs: ver('site.js'), plain: ver('plain.css') };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -105,12 +105,12 @@ function page(o) {
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=${V.site}">
-<link rel="stylesheet" href="assets/motion.css?v=${V.motion}"><link rel="stylesheet" href="assets/look.css?v=${V.look}">
+<link rel="stylesheet" href="assets/look.css?v=${V.look}">
 ${TRACK.trim()}
-<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}">
+<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}"><link rel="stylesheet" href="assets/plain.css?v=${V.plain}">
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
-<body>
+<body class="q">
 ${TOP}<main id="main" tabindex="-1">
 <section class="phd">
   <div class="pad"><div class="in">
@@ -124,7 +124,6 @@ ${TOP}<main id="main" tabindex="-1">
 ${o.body}
 </main>
 ${FOOT}<script src="assets/site.js?v=${V.siteJs}" defer></script>
-<script src="assets/motion.js?v=${V.motionJs}" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/request-retry.js?v=2" defer></script>
 ${BEACON}</body>
@@ -166,7 +165,7 @@ function statePage(c) {
   return page({
     file: slug(c), title: `${n} Legal Truck Size and Weight Limits | EFG`,
     desc: `Legal width, height, length and weight in ${n} without a permit. Every number links to the official page it came from.`,
-    label: `Limits by state: ${n}`, h1: `${n} legal size and weight.`, sub: WORDS[c], crumb: n, up: [['Limits by state', 'https://efg-usa.com/size-weight-limits-by-state.html']],
+    label: `Limits by state: ${n}`, h1: `${n} legal size and weight`, sub: WORDS[c], crumb: n, up: [['Limits by state', 'https://efg-usa.com/size-weight-limits-by-state.html']],
     body: `<section class="band tight" id="limits">
   <div class="pad"><div class="in">
     <h2 class="big">Legal in ${n}</h2>
@@ -210,7 +209,7 @@ function chooser() {
   return page({
     file: 'size-weight-limits-by-state.html', title: 'Legal Truck Size and Weight Limits by State | EFG',
     desc: 'Legal width, height, length and weight by state without a permit. Every number links to the official page it came from.',
-    label: 'Limits by state', h1: 'Legal size and weight, state by state.', crumb: 'Limits by state',
+    label: 'Limits by state', h1: 'Legal size and weight, state by state', crumb: 'Limits by state',
     sub: 'What each state allows without a permit, the condition on each number, and what we could not verify.',
     body: `<section class="band tight" id="sizes">
   <div class="pad"><div class="in">

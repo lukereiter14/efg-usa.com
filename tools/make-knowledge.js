@@ -207,7 +207,7 @@ function tank() {
 
 <section class="band" id="tk-states">
   <div class="pad"><div class="in">
-    <h2 class="big">The height limit changes at the state line.</h2>
+    <h2 class="big">The height limit changes at the state line</h2>
     <p class="lead">There is no federal height limit. A tank that stands at a legal height in Texas can need a height permit in Tennessee.</p>
     <table class="gtab kn4">
       <caption>Legal height of the loaded truck, ten states</caption>
@@ -222,18 +222,18 @@ function tank() {
 
 <section class="band galv" id="tk-width">
   <div class="pad"><div class="in">
-    <h2 class="big">Past 8'6" across, it is a permit load.</h2>
+    <h2 class="big">Past 8'6" across, it is a permit load</h2>
     <div class="pts p3">
-      <div class="pt"><h3>Width is the diameter.</h3><p>Add anything that sticks out past the shell: nozzles, ladder clips, lift lugs. Wider than 102 inches takes a permit from every state on the route.</p><p>${cfr(23, '658.15')}</p></div>
-      <div class="pt"><h3>Turn the nozzles if you can.</h3><p>A tank set on its saddles with the long nozzles up is narrower and taller. With them out to the side it is lower and wider. Pick the one that needs less before the saddles are welded.</p></div>
-      <div class="pt"><h3>Ask about escorts early.</h3><p>Escorts, travel hours and route surveys are set by each state's permit office. The widest and tallest tanks take the longest to clear.</p><p><a href="oversize-permits-guide.html">Permits guide</a></p></div>
+      <div class="pt"><h3>Width is the diameter</h3><p>Add anything that sticks out past the shell: nozzles, ladder clips, lift lugs. Wider than 102 inches takes a permit from every state on the route.</p><p>${cfr(23, '658.15')}</p></div>
+      <div class="pt"><h3>Turn the nozzles if you can</h3><p>A tank set on its saddles with the long nozzles up is narrower and taller. With them out to the side it is lower and wider. Pick the one that needs less before the saddles are welded.</p></div>
+      <div class="pt"><h3>Ask about escorts early</h3><p>Escorts, travel hours and route surveys are set by each state's permit office. The widest and tallest tanks take the longest to clear.</p><p><a href="oversize-permits-guide.html">Permits guide</a></p></div>
     </div>
   </div></div>
 </section>
 
 <section class="band" id="tk-tie">
   <div class="pad"><div class="in">
-    <h2 class="big">Saddles stop the roll. Tiedowns do the rest.</h2>
+    <h2 class="big">Saddles and tiedowns</h2>
     <p class="lead">There is no tank section in the federal rules, so the general ones apply. Something has to keep a round piece from rolling: saddles, a cradle, chocks or wedges. Then two checks, and the higher count wins.</p>
     <div class="two gsplit">
       <table class="gtab">
@@ -259,7 +259,7 @@ function tank() {
 
 <section class="band galv" id="tk-example">
   <div class="pad"><div class="in">
-    <h2 class="big">One tank, three trailers.</h2>
+    <h2 class="big">One tank, three trailers</h2>
     <p class="lead">An example, not a real load: ${ft(ex.d)} across, ${ex.len}' long, ${ex.lb.toLocaleString('en-US')} lb empty, on ${SADDLE}" saddles.</p>
     <table class="gtab">
       <caption>How tall it stands on the road</caption>
@@ -276,7 +276,7 @@ function tank() {
 
 <section class="band" id="tk-send">
   <div class="pad"><div class="in">
-    <h2 class="big">What to have ready.</h2>
+    <h2 class="big">What to have ready</h2>
     <ul class="hexl">
       <li>Outside diameter, length, and height standing on its saddles</li>
       <li>Empty weight, and that it ships empty and clean</li>
@@ -290,7 +290,7 @@ function tank() {
 
 <section class="band rule" id="tk-sources">
   <div class="pad"><div class="in">
-    <h2 class="big">Where the numbers come from.</h2>
+    <h2 class="big">Where the numbers come from</h2>
     <table class="gtab gsrc">
       <thead><tr><th scope="col">Source</th><th scope="col">What it covers</th><th scope="col">Link</th></tr></thead>
       <tbody>
@@ -304,7 +304,7 @@ function tank() {
   </div></div>
 </section>
 `;
-  return { file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank', h1: 'How to ship a tank.', sub: 'The diameter sets the width, the height and the trailer. Do these sums before the saddles are built.', body };
+  return { file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank', h1: 'How to ship a tank', sub: 'The diameter sets the width, the height and the trailer. Do these sums before the saddles are built.', body };
 }
 
 // Twelve questions, answer first. "a" and "more" are plain text, so the page and the search data say the same thing.
@@ -336,7 +336,7 @@ function answers() {
   </div></div>
 </section>
 `;
-  return { file: ANSWERS, title: 'Open Deck Shipping Questions, Answered Plainly | EFG', desc: 'Conestoga or tarps, who pays wait time, how wide and how tall without a permit, how many tiedowns. Twelve short answers for shippers, each with its source.', label: 'Plain answers', crumb: 'Plain answers', h1: 'Twelve questions, answered plainly.', sub: 'The answer first, then the reason, then where it comes from.', body, faq: FAQ };
+  return { file: ANSWERS, title: 'Open Deck Shipping Questions, Answered Plainly | EFG', desc: 'Conestoga or tarps, who pays wait time, how wide and how tall without a permit, how many tiedowns. Twelve short answers for shippers, each with its source.', label: 'Plain answers', crumb: 'Plain answers', h1: 'Twelve questions, answered plainly', sub: 'The answer first, then the reason, then where it comes from.', body, faq: FAQ };
 }
 
 function build() {

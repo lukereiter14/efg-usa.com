@@ -121,4 +121,4 @@
 .qt-errs p{margin:0;font-size:15px;color:var(--steel)}
 .qt-when{margin:0}
 /* on a phone the quote form gets the whole screen: the header scrolls away with the page */
-@media (max-width:640px){body:has(.pg-send) .hd{position:static}}
+@media (max-width:640px){.sal .hd{position:static}}

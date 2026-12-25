@@ -240,3 +240,45 @@ Not on any page now: the c-* cards, home-top, home-heavy, home-steel, the f-* ti
 - i-conveyors: https://images.unsplash.com/photo-1701328778019-e95dedbf5346 (Industries; new. The old card, 34718926, showed mostly an aisle)
 - i-boats: https://images.unsplash.com/photo-1711130361680-a3beb1369ef5 (Industries; new. The old card, 13049633, had a registration number that could be read)
 - Looked at and left: Unsplash 1591768793355 for building materials (bulk bags with a mineral company's print, so it stays on Flatbed as open deck freight); Unsplash 1543510425 (steel yard's name on the building); Unsplash 1712251903284 (tilt deck truck, not a lowboy).
+
+## Dec 25, 2026: the plain look, all other main pages (b-*)
+Most are the photos the pages already had, cut again from the originals so the whole thing shows. No AI pictures. Where nothing is noted, nothing was painted out.
+
+- b-equipment: https://www.pexels.com/photo/38095094/ (Pexels licence), Equipment
+- b-heavy: https://www.pexels.com/photo/40906554/ (Pexels licence), Heavy haul; the haulier's name and numbers painted out
+- b-grand-rapids: https://www.pexels.com/photo/34081686/ (Pexels licence), Who we are, new, downtown Grand Rapids and the river
+- b-flatbed: https://www.pexels.com/photo/37124297/ (Pexels licence), Flatbed; plate blanked
+- b-step-deck: https://images.unsplash.com/photo-1591768793355-74d04bb6608f (Unsplash licence), Step deck. It is a step deck; it used to sit on the flatbed page; plate cleaned. Never wider than 1600: the bags carry print
+- b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
+- b-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers; three plates blanked
+- b-port: https://www.pexels.com/photo/14020705/ (Pexels licence), Forwarders; cut above the readable container names
+- b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), Steel; cut left of the cab
+- b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, second photo
+- b-lumber: https://www.pexels.com/photo/12278570/ (Pexels licence), Lumber
+- b-press: https://www.pexels.com/photo/18569745/ (Pexels licence), Machinery
+- b-lowboy: https://images.unsplash.com/photo-1773415314118-0dfdfb36ce36 (Unsplash licence), Machinery, second photo; plate cleaned, the maker name and model on the excavator painted out
+- b-precast-yard: https://www.pexels.com/photo/35678263/ (Pexels licence), Precast
+- b-precast-pipe: https://www.pexels.com/photo/12387207/ (Pexels licence), Precast, second photo
+- b-crusher: https://www.pexels.com/photo/17320062/ (Pexels licence), Aggregates
+- b-combine: https://www.pexels.com/photo/17680166/ (Pexels licence), Agricultural; the maker name and model painted out
+- b-boats: https://www.pexels.com/photo/13059995/ (Pexels licence), Boats; registration numbers cleaned
+- b-block: https://www.pexels.com/photo/37528607/ (Pexels licence), Brick and block
+- b-framing: https://www.pexels.com/photo/37627682/ (Pexels licence), Building materials
+- b-containers: https://www.pexels.com/photo/16244327/ (Pexels licence), Containers
+- b-conveyor: https://images.unsplash.com/photo-1684695747561-9372850cf165 (Unsplash licence), Conveyors
+- b-timber: https://www.pexels.com/photo/40441985/ (Pexels licence), Crane mats and timber
+- b-excavators: https://www.pexels.com/photo/36465273/ (Pexels licence), Equipment rental; the maker name painted out on the booms, and the name on the crane behind
+- b-road: https://www.pexels.com/photo/5592563/ (Pexels licence), Guardrail
+- b-rooftop: https://www.pexels.com/photo/5463587/ (Pexels licence), HVAC
+- b-modular: https://www.pexels.com/photo/12444968/ (Pexels licence), Modular
+- b-nursery: https://images.unsplash.com/photo-1776437210658-e490b4b4e586 (Unsplash licence), Nursery
+- b-pipe: https://images.unsplash.com/photo-1690176287055-6673ef2c20cc (Unsplash licence), Pipe
+- b-playground: https://images.unsplash.com/photo-1729147947344-865151ce9abf (Unsplash licence), Playground
+- b-pole: https://www.pexels.com/photo/27433337/ (Pexels licence), Utility poles
+- b-solar: https://www.pexels.com/photo/6961122/ (Pexels licence), Solar
+- b-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5 (Unsplash licence), Tanks; cut to leave out another company's van
+- b-transformers: https://www.pexels.com/photo/41112160/ (Pexels licence), Transformers
+- b-campers: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Truck bodies and trailers, new
+- b-tower: https://www.pexels.com/photo/33708756/ (Pexels licence), Wind
+
+Conestoga and Hotshot open with words: no honest photo of either was found that passes the rules. The h-, s-, u-, p- and equip- photos these pages used before are gone from the folder.

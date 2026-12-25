@@ -28,14 +28,14 @@ let cards = 0;
 for (const f of fs.readdirSync(root).filter(x => x.endsWith('.html'))) {
   const h = read(f), parts = [...h.matchAll(/<p class="tks">[\s\S]*?<\/p>|<ul class="prow">[\s\S]*?<\/ul>|<ol class="lrs">[\s\S]*?<\/ol>|<div class="lr"[^>]*>|<figure class="trk"[\s\S]*?>(?=\s*<)/g)].map(m => m[0]).join('\n');
   ok(!OLD.test(parts) && !/in transit|booked/i.test(parts), f + ' names a stage by an older word: ' + (parts.match(/.{0,20}(in transit|booked|on the road).{0,20}/i) || [''])[0]);
-  // the sample load card is one picture to a screen reader: its label has to say the stage the card shows, and a bare " (as in 9'10") would cut the label short
+  // if a sample load card ever comes back: it is one picture to a screen reader: its label has to say the stage the card shows, and a bare " (as in 9'10") would cut the label short
   for (const [, tag, card] of h.matchAll(/(<figure class="trk"[\s\S]*?>)(?=\s*<)([\s\S]*?)<\/figure>/g)) {
     cards++; const label = (/ aria-label="([^"]*)">$/.exec(tag) || [])[1] || '', shown = (/<p class="tks"><b>([^<]*)<\/b>/.exec(card) || [])[1] || '';
     ok(SIX.includes(shown), f + ': the card names one of the six, got ' + shown);
     ok(shown && label.endsWith(', ' + shown.toLowerCase()), f + ': the spoken label ends with the words on the card (' + shown + '), got ' + tag.slice(-60));
   }
 }
-ok(cards >= 34, 'the sample load cards were found: ' + cards);
+ok(cards === 0, 'the sample load cards are gone from every page (Luke, Dec 23), found ' + cards);
 
 // ---- a made-up office
 const now = Date.now(), ago = h => new Date(now - h * 36e5).toISOString(), ORDER = ['booked', 'truck', 'dispatched', 'at_pickup', 'picked_up', 'at_delivery', 'delivered', 'pod'];
