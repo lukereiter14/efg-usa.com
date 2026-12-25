@@ -31,11 +31,7 @@
 <link rel="stylesheet" href="assets/site.css?v=100">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "How we work", "item": "https://efg-usa.com/how-we-work.html"}, {"@type": "ListItem", "position": 3, "name": "Carrier vetting", "item": "https://efg-usa.com/carrier-vetting.html"}]}</script><script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who does the checking?", "acceptedAnswer": {"@type": "Answer", "text": "Our back office runs carrier vetting in its own systems. We choose carriers with the right trailer and gear for your freight, and we book only the ones that clear."}}, {"@type": "Question", "name": "Can the carrier hand our load to someone else?", "acceptedAnswer": {"@type": "Answer", "text": "No. The carrier we book is the carrier that hauls it. A load we give a carrier is never passed to another carrier."}}, {"@type": "Question", "name": "What if our freight is worth more than the carrier's cargo insurance?", "acceptedAnswer": {"@type": "Answer", "text": "Tell us what the load is worth when you ask for the quote. If it is worth more than the carrier's cargo insurance covers, we settle the extra coverage with you before the load is booked."}}, {"@type": "Question", "name": "What happens when a carrier does not clear?", "acceptedAnswer": {"@type": "Answer", "text": "It is not booked, and we find one that does. If that changes your pickup, you hear it from us before you have to ask."}}, {"@type": "Question", "name": "Does vetting rule out every problem?", "acceptedAnswer": {"@type": "Answer", "text": "No. It keeps carriers with a known problem off your load. It can't promise a trip with no trouble. If something goes wrong, call us. We stay on the load until it is delivered."}}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
-<style>
-.pg-how-steps .step h3{grid-column:2;font-weight:800;font-size:var(--sh);line-height:1.15;letter-spacing:-.015em;color:var(--graphite)}
-@media (max-width:980px){#vet-dock .step h3{grid-column:2}}
-</style>
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/tech.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -73,71 +69,118 @@
   </div></div>
 </header>
 
-<main id="main" tabindex="-1">
-<section class="phd pg-vet hs">
-  <div class="phv"><img src="assets/img/h-carrier-vetting-900.jpg" srcset="assets/img/h-carrier-vetting-480.webp 480w, assets/img/h-carrier-vetting-800.webp 800w, assets/img/h-carrier-vetting-1100.webp 1100w, assets/img/h-carrier-vetting-1500.webp 1500w" sizes="(max-width:900px) 100vw, 64vw" width="1500" height="1000" alt="" fetchpriority="high"><div class="trk ck4"><div class="tkh"><b>Carrier check</b><span>Sample</span></div><ul><li><b>Carrier411</b><span>No open reports</span></li><li><b>Highway</b><span>Identity and insurance match</span></li><li><b>GenLogs</b><span>Trucks seen on the road</span></li><li><b>CarrierCheck</b><span>Nothing left open</span></li></ul></div></div>
-  <div class="pad"><div class="in">
-    <div class="label">Carrier vetting</div>
-    <h1>No carrier hauls your freight until it clears.</h1>
-    <p class="sub">Every carrier is vetted before it is booked on your load. Here is what gets checked, where, and what turns a carrier away.</p>
-  </div></div>
-</section>
+<main id="main" tabindex="-1" class="tk vg">
 <nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li><a href="how-we-work.html">How we work</a></li><li aria-current="page">Carrier vetting</li></ol></div></div></nav>
 
-<section class="band pgc" id="vet-checks">
+<section class="vg-top">
   <div class="pad"><div class="in">
-    <div class="label">What is checked</div>
-    <h2 class="big">Six things, before the truck is booked.</h2>
-    <p class="lead">A low rate does not get a carrier past any of these. If one of them does not clear, that carrier does not haul your freight.</p>
-    <table class="gt sw">
+    <h1>No carrier hauls your freight until it clears.</h1>
+    <p>Every carrier is vetted before it is booked on your load. Here is what gets checked, where, and what turns a carrier away.</p>
+  </div></div>
+</section>
+
+<section class="vb" id="vet-board" aria-labelledby="vb-t">
+  <div class="vb-bar"><div class="pad"><div class="in">
+    <h2 id="vb-t">Carrier board</h2><span class="tag">Sample</span>
+    <p>Made-up carriers, made-up records. It shows how a file is read, not a live lookup.<span class="js"> Pick any row or check.</span></p>
+    <button type="button" class="again js">Run it again</button>
+  </div></div></div>
+  <div class="vb-g">
+    <div class="vb-b">
+      <table role="table" aria-labelledby="vb-t">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Carrier</th><th role="columnheader" scope="col">Carrier<wbr>411<span>Reports</span></th><th role="columnheader" scope="col">Highway<span>ID, insurance</span></th><th role="columnheader" scope="col">GenLogs<span>Trucks seen</span></th><th role="columnheader" scope="col">Carrier<wbr>Check<span>One report</span></th><th role="columnheader" scope="col">The gate<span>Decision</span></th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row" data-id="S-01"><th role="rowheader" scope="row"><div class="k"><b class="nm">Sample Ridge Flatbed</b><span class="id">S-01</span><span class="tt">Flatbed</span></div></th><td role="cell" class="c ok" data-s="Carrier411"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">No open reports</span></div></td><td role="cell" class="c ok" data-s="Highway"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Identity and insurance match</span></div></td><td role="cell" class="c ok" data-s="GenLogs"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Trucks seen on the road</span></div></td><td role="cell" class="c ok" data-s="CarrierCheck"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Nothing left open</span></div></td><td role="cell" class="g ok"><div><b>Cleared</b><span>Can be booked</span></div></td></tr>
+          <tr role="row" data-id="S-02" class="on x"><th role="rowheader" scope="row"><div class="k"><b class="nm">Sample River Hauling</b><span class="id">S-02</span><span class="tt">RGN</span></div></th><td role="cell" class="c ok" data-s="Carrier411"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">No open reports</span></div></td><td role="cell" class="c no" data-s="Highway"><div class="k"><i class="m no" aria-hidden="true"></i><span class="r">Truck not on the certificate</span></div></td><td role="cell" class="c af" data-s="GenLogs"><div class="k"><i class="m af" aria-hidden="true"></i><span class="r">Trucks seen on the road</span></div></td><td role="cell" class="c af op" data-s="CarrierCheck"><div class="k"><i class="m af" aria-hidden="true"></i><span class="r">One item open: the truck</span></div></td><td role="cell" class="g no"><div><b>Stopped</b><span>Not booked</span></div></td></tr>
+          <tr role="row" data-id="S-03"><th role="rowheader" scope="row"><div class="k"><b class="nm">Example Valley Transport</b><span class="id">S-03</span><span class="tt">Step deck</span></div></th><td role="cell" class="c ok" data-s="Carrier411"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">No open reports</span></div></td><td role="cell" class="c ok" data-s="Highway"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Identity and insurance match</span></div></td><td role="cell" class="c ok" data-s="GenLogs"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Trucks seen on the road</span></div></td><td role="cell" class="c ok" data-s="CarrierCheck"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Nothing left open</span></div></td><td role="cell" class="g ok"><div><b>Cleared</b><span>Can be booked</span></div></td></tr>
+          <tr role="row" data-id="S-04" class="x"><th role="rowheader" scope="row"><div class="k"><b class="nm">Example Prairie Carriers</b><span class="id">S-04</span><span class="tt">Conestoga</span></div></th><td role="cell" class="c ok" data-s="Carrier411"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">No open reports</span></div></td><td role="cell" class="c q" data-s="Highway"><div class="k"><i class="m q" aria-hidden="true"></i><span class="r">Certificate came from the agent</span></div></td><td role="cell" class="c ok" data-s="GenLogs"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Trucks seen on the road</span></div></td><td role="cell" class="c ok" data-s="CarrierCheck"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">Nothing left open</span></div></td><td role="cell" class="g ok"><div><b>Cleared</b><span>Can be booked</span></div></td></tr>
+          <tr role="row" data-id="S-05" class="x"><th role="rowheader" scope="row"><div class="k"><b class="nm">Sample Harbor Hotshot</b><span class="id">S-05</span><span class="tt">Hotshot</span></div></th><td role="cell" class="c ok" data-s="Carrier411"><div class="k"><i class="m" aria-hidden="true"></i><span class="r">No open reports</span></div></td><td role="cell" class="c no" data-s="Highway"><div class="k"><i class="m no" aria-hidden="true"></i><span class="r">Not a verified contact</span></div></td><td role="cell" class="c af" data-s="GenLogs"><div class="k"><i class="m af" aria-hidden="true"></i><span class="r">Trucks seen on the road</span></div></td><td role="cell" class="c af op" data-s="CarrierCheck"><div class="k"><i class="m af" aria-hidden="true"></i><span class="r">One item open: identity</span></div></td><td role="cell" class="g no"><div><b>Stopped</b><span>Not booked</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="vb-p" id="vb-p" role="region" aria-label="Sample River Hauling"><div class="ver no"><b>Not booked</b><p>Stopped at check 03, the truck.</p><div class="seg" aria-hidden="true"><i></i><i></i><i class="x"></i><i></i><i></i><i></i></div></div><div class="hd1"><h3>Sample River Hauling</h3><span class="tag">Sample</span></div><p class="fct">S-02, RGN, excavator, truck 107</p><div class="pf mch no"><div class="lt"><h4>Truck coming</h4><b class="un">107</b></div><i aria-hidden="true"></i><div class="rt"><h4>Trucks on the certificate</h4><ul class="us"><li>101</li><li>102</li><li>103</li><li class="miss">107, not listed</li></ul></div></div><dl><div><dt><i>01</i>Authority</dt><dd>Active</dd></div><div><dt><i>02</i>Insurance</dt><dd>Current, from the agent</dd></div><div class="no"><dt><i>03</i>The truck</dt><dd>Not on the certificate</dd></div><div><dt><i>04</i>Safety record</dt><dd>Clear</dd></div><div><dt><i>05</i>Identity</dt><dd>Verified contact</dd></div><div><dt><i>06</i>Track record</dt><dd>No open reports</dd></div></dl><p class="tw"><b>Turned away if</b> the truck is not on the certificate.</p></div>
+  </div>
+  <div class="vb-key"><div class="pad"><div class="in">
+    <ul><li><i class="m" aria-hidden="true"></i>Clear</li><li><i class="m q" aria-hidden="true"></i>Questioned, then cleared</li><li><i class="m no" aria-hidden="true"></i>Stopped</li><li><i class="m af" aria-hidden="true"></i>Checked after the stop</li></ul>
+    <p>Product names belong to the companies that make them.</p>
+  </div></div></div>
+  <p class="sr" role="status" id="vb-say"></p>
+  <script>!function(b){if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var a=[].slice.call(b.querySelectorAll('tbody tr,.vb-p'));a.forEach(function(e){e.classList.add('play')});setTimeout(function(){if(!document.documentElement.classList.contains('vgjs'))a.forEach(function(e){e.classList.remove('play')})},2500)}}(document.getElementById('vet-board'))</script>
+</section>
+
+<section class="vl" id="vet-checks">
+  <div class="pad"><div class="in">
+    <div class="hh sv"><i class="post" aria-hidden="true"></i><h2>Six things, before the truck is booked.</h2>
+    <p>A low rate does not get a carrier past any of these. If one of them does not clear, that carrier does not haul your freight.</p></div>
+    <table role="table">
       <caption>Requirements can change by load and by state. Ask us about yours.</caption>
-      <thead><tr><th scope="col">Check</th><th scope="col">What we look for</th><th scope="col">What turns a carrier away</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><span class="n">01</span>Authority</th><td data-h="We look for">An active USDOT number and active federal operating authority.</td><td data-h="Turned away">Authority that is inactive or too new, or an out-of-service order.</td></tr>
-        <tr><th scope="row"><span class="n">02</span>Insurance</th><td data-h="We look for">Current liability and cargo insurance, on a certificate from the carrier's insurance agent, not from the carrier.</td><td data-h="Turned away">Insurance that has lapsed, is missing or can't be confirmed.</td></tr>
-        <tr><th scope="row"><span class="n">03</span>The truck</th><td data-h="We look for">The truck coming for your freight is listed on that certificate.</td><td data-h="Turned away">A truck that is not on the certificate.</td></tr>
-        <tr><th scope="row"><span class="n">04</span>Safety record</th><td data-h="We look for">The federal safety rating, roadside inspections and violations.</td><td data-h="Turned away">A Conditional or Unsatisfactory rating, or serious violations the carrier can't answer for.</td></tr>
-        <tr><th scope="row"><span class="n">05</span>Identity</th><td data-h="We look for">The person we are dealing with is a verified contact for that carrier.</td><td data-h="Turned away">A warning about who the carrier is that does not clear.</td></tr>
-        <tr><th scope="row"><span class="n">06</span>Track record</th><td data-h="We look for">Reports that other freight companies have filed about the carrier.</td><td data-h="Turned away">A report of stolen freight, an unresolved claim, or a load passed to another carrier without permission.</td></tr>
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Check</th><th role="columnheader" scope="col">What we look for</th><th role="columnheader" scope="col">A file that clears <span class="tag">Sample</span></th><th role="columnheader" scope="col">What turns a carrier away</th></tr></thead>
+      <tbody role="rowgroup">
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">01</span>Authority</th><td role="cell" class="lf">An active USDOT number and active federal operating authority.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><dl class="f1"><div><dt>USDOT number</dt><dd>Active</dd></div><div><dt>Operating authority</dt><dd>Active</dd></div><div><dt>Out-of-service order</dt><dd>None</dd></div></dl></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>Authority that is inactive or too new, or an out-of-service order.</p></td></tr>
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">02</span>Insurance</th><td role="cell" class="lf">Current liability and cargo insurance, on a certificate from the carrier's insurance agent, not from the carrier.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><div class="f2"><b class="ag">Insurance agent</b><i class="l1" aria-hidden="true"></i><div class="sh"><b>Certificate</b><span>Liability, current</span><span>Cargo, current</span></div></div></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>Insurance that has lapsed, is missing or can't be confirmed.</p><button type="button" class="see js" data-go="S-04" data-x="2">See S-04 questioned on this</button></td></tr>
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">03</span>The truck</th><td role="cell" class="lf">The truck coming for your freight is listed on that certificate.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><div class="f3"><div><span>Truck coming</span><b class="un">214</b></div><div class="rt"><span>On the certificate</span><ul><li>211</li><li class="hit">214</li><li>218</li></ul></div></div></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>A truck that is not on the certificate.</p><button type="button" class="see js" data-go="S-02" data-x="0">See S-02 stopped for this</button></td></tr>
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">04</span>Safety record</th><td role="cell" class="lf">The federal safety rating, roadside inspections and violations.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><div class="f4"><p><i class="m" aria-hidden="true"></i>Safety rating<b>Satisfactory</b></p><p><i class="m" aria-hidden="true"></i>Roadside inspections<b>Clear</b></p><p><i class="m" aria-hidden="true"></i>Violations<b>None serious</b></p><i class="scan" aria-hidden="true"></i></div></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>A Conditional or Unsatisfactory rating, or serious violations the carrier can't answer for.</p></td></tr>
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">05</span>Identity</th><td role="cell" class="lf">The person we are dealing with is a verified contact for that carrier.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><div class="f5"><div class="a"><span>Person booking</span><b>Sample contact&nbsp;2</b></div><div class="b"><span>Verified contact</span><b>Sample contact&nbsp;2</b></div></div></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>A warning about who the carrier is that does not clear.</p><button type="button" class="see js" data-go="S-05" data-x="0">See S-05 stopped for this</button></td></tr>
+          <tr role="row" class="sv"><th role="rowheader" scope="row"><span class="no3">06</span>Track record</th><td role="cell" class="lf">Reports that other freight companies have filed about the carrier.</td><td role="cell" class="fg sv"><span class="sm">Sample S-01</span><div class="f6"><ul><li>Stolen freight</li><li>Unresolved claim</li><li>Load passed on</li></ul><b>No open reports</b></div></td><td role="cell" class="ta sv"><span class="tl" aria-hidden="true">What turns a carrier away</span><p>A report of stolen freight, an unresolved claim, or a load passed to another carrier without permission.</p></td></tr>
       </tbody>
     </table>
   </div></div>
 </section>
 
-<section class="band trip" id="vet-where">
-  <div class="pin">
-    <div class="pad"><div class="in top">
-      <div><div class="label">Where it is checked</div><h2 class="big">Checked in four systems.</h2><p class="ld">Our back office runs all four on every carrier.</p></div>
-      <ol class="st"><li><b>01</b><h3>Carrier411</h3><p>What other freight companies have reported about the carrier.</p></li><li><b>02</b><h3>Highway</h3><p>Who the carrier is, who speaks for it, and its insurance certificate.</p></li><li><b>03</b><h3>GenLogs</h3><p>Where its trucks have been seen, from roadside cameras.</p></li><li><b>04</b><h3>CarrierCheck</h3><p>One report, with a list of anything still open. If an open item can't be cleared, we find another carrier.</p></li><li><b>05</b><h3>It clears. We book it.</h3><p>Only then does the carrier get your load.</p></li></ol>
-    </div></div>
-  </div>
-</section>
-
-<div class="phb"><img src="assets/img/vet-blocks-1000.jpg" srcset="assets/img/vet-blocks-480.webp 480w, assets/img/vet-blocks-800.webp 800w, assets/img/vet-blocks-1100.webp 1100w, assets/img/vet-blocks-1500.webp 1500w, assets/img/vet-blocks-1920.webp 1920w" sizes="100vw" width="1920" height="738" alt="" loading="lazy" decoding="async"></div>
-
-<section class="band pg-how-steps" id="vet-dock">
+<section class="vs" id="vet-where">
   <div class="pad"><div class="in">
-    <div class="label">At your dock</div>
-    <h2 class="big">Check the truck before you load it.</h2>
-    <p class="lead">The last check is yours, and it takes a minute.</p>
-    <ol class="steps" style="margin-top:clamp(28px,4vw,48px)">
-      <li class="step"><div class="hexn">01</div><div><h3>Know who is coming.</h3><p>Ask us, and we give you the carrier's name and USDOT number before pickup.</p></div></li>
-      <li class="step"><div class="hexn">02</div><div><h3>Match the truck.</h3><p>The carrier's name and USDOT number belong on both sides of the truck. A rented truck may show the rental company instead, so ask the driver for the rental agreement.</p></div></li>
-      <li class="step"><div class="hexn">03</div><div><h3>Call us if it is off.</h3><p>If the name or number does not match, don't load it. Call us and we sort it out while the truck waits.</p></div></li>
+    <div class="hh sv"><div><h2>Checked in four systems.</h2><p>Our back office runs all four on every carrier.</p></div><div class="zh"><b>Sample Ridge Flatbed</b><span class="tag">Sample</span></div></div>
+    <ol>
+      <li class="sv"><div class="sy"><h3><span>Carrier411</span></h3><p>What other freight companies have reported about the carrier.</p></div><div class="z"><i class="m" aria-hidden="true"></i><span class="sr">Sample carrier: </span><b>No open reports</b></div></li>
+      <li class="sv"><div class="sy"><h3><span>Highway</span></h3><p>Who the carrier is, who speaks for it, and its insurance certificate.</p></div><div class="z"><i class="m" aria-hidden="true"></i><span class="sr">Sample carrier: </span><b>Identity and insurance match</b></div></li>
+      <li class="sv"><div class="sy"><h3><span>GenLogs</span></h3><p>Where its trucks have been seen, from roadside cameras.</p></div><div class="z"><i class="m" aria-hidden="true"></i><span class="sr">Sample carrier: </span><b>Trucks seen on the road</b></div></li>
+      <li class="sv"><div class="sy"><h3><span>CarrierCheck</span></h3><p>One report, with a list of anything still open. If an open item can't be cleared, we find another carrier.</p></div><div class="z"><i class="m" aria-hidden="true"></i><span class="sr">Sample carrier: </span><b>Nothing left open</b></div></li>
     </ol>
+    <div class="end sv"><div class="sy"><h3>It clears. We book it.</h3><p>Only then does the carrier get your load.</p></div><div class="z" aria-hidden="true"><i class="gl"></i><i class="gr"></i><b>Cleared</b></div></div>
   </div></div>
 </section>
 
-<section class="band galv pgc" id="vet-questions">
+<section class="vd" id="vet-dock">
   <div class="pad"><div class="in">
-    <div class="label">Questions</div>
-    <h2 class="big">What shippers ask about carriers.</h2>
-    <div class="faq">
-      <details><summary>Who does the checking?</summary><p>Our back office runs carrier vetting in its own systems. We choose carriers with the right trailer and gear for your freight, and we book only the ones that clear.</p></details>
-      <details><summary>Can the carrier hand our load to someone else?</summary><p>No. The carrier we book is the carrier that hauls it. A load we give a carrier is never passed to another carrier.</p></details>
-      <details><summary>What if our freight is worth more than the carrier's cargo insurance?</summary><p>Tell us what the load is worth when you ask for the quote. If it is worth more than the carrier's cargo insurance covers, we settle the extra coverage with you before the load is booked.</p></details>
-      <details><summary>What happens when a carrier does not clear?</summary><p>It is not booked, and we find one that does. If that changes your pickup, you hear it from us before you have to ask.</p></details>
-      <details><summary>Does vetting rule out every problem?</summary><p>No. It keeps carriers with a known problem off your load. It can't promise a trip with no trouble. If <a href="when-something-goes-wrong.html">something goes wrong</a>, call us. We stay on the load until it is delivered.</p></details>
+    <div class="two2">
+      <div class="lft"><h2 class="sv">Check the truck before you load it.</h2><p>The last check is yours, and it takes a minute.</p>
+      <ol>
+        <li class="sv"><h3>Know who is coming.</h3><p>Ask us, and we give you the carrier's name and USDOT number before pickup.</p></li>
+        <li class="sv"><h3>Match the truck.</h3><p>The carrier's name and USDOT number belong on both sides of the truck. A rented truck may show the rental company instead, so ask the driver for the rental agreement.</p></li>
+        <li class="sv"><h3>Call us if it is off.</h3><p>If the name or number does not match, don't load it. Call us and we sort it out while the truck waits.</p></li>
+      </ol></div>
+      <fieldset class="dm sv">
+        <legend>What does the truck show? <span class="tag">Sample</span></legend>
+        <input type="radio" name="dm" id="dm1"><label for="dm1">It matches</label>
+        <input type="radio" name="dm" id="dm2"><label for="dm2">A rental</label>
+        <input type="radio" name="dm" id="dm3" checked><label for="dm3">Something else</label>
+        <div class="cmp">
+          <div class="cl"><h4>What we gave you</h4><b>Sample Ridge Flatbed</b><span>USDOT: sample number</span></div>
+          <i aria-hidden="true"></i><div class="cr"><h4>On the truck</h4>
+            <div class="o o1"><b>Sample Ridge Flatbed</b><span>USDOT: sample, same number</span></div>
+            <div class="o o2"><b>Example Truck Rental</b><span>USDOT: sample, different number</span></div>
+            <div class="o o3"><b>Example Valley Transport</b><span>USDOT: sample, different number</span></div>
+          </div>
+        </div>
+        <div class="vv">
+          <p class="o o1"><b>The name and number match.</b> It is the carrier we told you to expect.</p>
+          <p class="o o2"><b>Ask for the rental agreement.</b> A rented truck may show the rental company instead.</p>
+          <p class="o o3"><b>Don't load it.</b> Call us and we sort it out while the truck waits.</p>
+        </div>
+      </fieldset>
+    </div>
+  </div></div>
+</section>
+
+<section class="vq" id="vet-questions">
+  <div class="pad"><div class="in">
+    <h2>What shippers ask about carriers.</h2>
+    <div>
+      <details class="sv" open><summary>Who does the checking?</summary><p>Our back office runs carrier vetting in its own systems. We choose carriers with the right trailer and gear for your freight, and we book only the ones that clear.</p></details>
+      <details class="sv"><summary>Can the carrier hand our load to someone else?</summary><p>No. The carrier we book is the carrier that hauls it. A load we give a carrier is never passed to another carrier.</p></details>
+      <details class="sv"><summary>What if our freight is worth more than the carrier's cargo insurance?</summary><p>Tell us what the load is worth when you ask for the quote. If it is worth more than the carrier's cargo insurance covers, we settle the extra coverage with you before the load is booked.</p></details>
+      <details class="sv"><summary>What happens when a carrier does not clear?</summary><p>It is not booked, and we find one that does. If that changes your pickup, you hear it from us before you have to ask.</p></details>
+      <details class="sv"><summary>Does vetting rule out every problem?</summary><p>No. It keeps carriers with a known problem off your load. It can't promise a trip with no trouble. If <a href="when-something-goes-wrong.html">something goes wrong</a>, call us. We stay on the load until it is delivered.</p></details>
     </div>
   </div></div>
 </section>
@@ -225,5 +268,6 @@
 <script src="assets/request-retry.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="assets/motion.js?v=10" defer></script>
+<script src="assets/tech.js?v=7" defer></script>
 </body>
 </html>
