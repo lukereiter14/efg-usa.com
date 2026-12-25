@@ -114,11 +114,11 @@ ${TRACK.trim()}
 ${TOP}<main id="main" tabindex="-1">
 <section class="phd">
   <div class="pad"><div class="in">
+    <p class="up"><a href="${crumbs[crumbs.length - 2][1].replace('https://efg-usa.com/', '')}">${txt(crumbs[crumbs.length - 2][0])}</a></p>
     <h1>${txt(o.h1)}</h1>
     <p class="sub">${txt(o.sub)}</p>
   </div></div>
 </section>
-<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol>${crumbs.slice(0, -1).map(c => `<li><a href="${c[1].replace('https://efg-usa.com/', '') || 'index.html'}">${txt(c[0])}</a></li>`).join('')}<li aria-current="page">${txt(o.crumb)}</li></ol></div></div></nav>
 
 ${o.body}
 </main>

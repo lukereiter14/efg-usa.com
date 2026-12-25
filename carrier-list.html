@@ -30,10 +30,10 @@
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=101">
-<link rel="stylesheet" href="assets/look.css?v=44"><link rel="stylesheet" href="assets/plain.css?v=5">
+<link rel="stylesheet" href="assets/look.css?v=44"><link rel="stylesheet" href="assets/carriers.css?v=2"><link rel="stylesheet" href="assets/plain.css?v=6">
 <noscript><style>.msgf .fact .send{display:none}</style></noscript>
 </head>
-<body class="q">
+<body class="pl car">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="hd">
   <div class="ut"><div class="pad"><div class="utin">
@@ -70,14 +70,12 @@
 </header>
 
 <main id="main" tabindex="-1">
-<section class="phd">
-  <div class="pad"><div class="in">
-    <h1>Tell us how you run</h1>
-    <p class="sub">It takes about two minutes. It is not a promise of loads. Setup and pay still go through Resolve Logistics.</p>
-  </div></div>
-</section>
-<section class="band galv tight" id="message">
-  <div class="pad"><div class="in send">
+<section><div class="pad"><div class="in g top">
+<h1>Tell us how you run</h1>
+<p class="say1">It takes about two minutes.</p>
+</div></div></section>
+<section id="message">
+  <div class="pad"><div class="in g sec sign">
     <div class="msg" data-fp="carrier" data-mode="post" data-endpoint="https://api.web3forms.com/submit" data-service="web3forms" data-to="carriers@efg-usa.com" data-subject="EFG carrier form">
   <div class="mhead"><h2>Your trucks and lanes</h2><p class="mpr">We do not ask for bank, tax or insurance details here.</p></div>
   <form class="msgf" method="post" novalidate>
@@ -87,10 +85,10 @@
     <div class="fr"><div class="fld" data-f="name"><label for="f-car-name">Your name <span class="req">Required</span></label><input id="f-car-name" name="name" type="text" maxlength="160" autocomplete="name" autocapitalize="words" required><p class="err" id="f-car-name-e" hidden></p></div><div class="fld" data-f="phone"><label for="f-car-phone">Phone</label><input id="f-car-phone" name="phone" type="tel" maxlength="160" inputmode="tel" autocomplete="tel" aria-describedby="f-car-pair"><p class="err" id="f-car-phone-e" hidden></p></div></div>
     <div class="fr"><div class="fld" data-f="email"><label for="f-car-email">Email</label><input id="f-car-email" name="email" type="email" maxlength="160" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-describedby="f-car-pair"><p class="err" id="f-car-email-e" hidden></p></div><div class="fld" data-f="trucks"><label for="f-car-trucks">How many trucks</label><input id="f-car-trucks" name="trucks" type="text" maxlength="160" inputmode="numeric" autocomplete="off"><p class="err" id="f-car-trucks-e" hidden></p></div></div>
     <p class="help pair" id="f-car-pair">Add a phone or an email so we can reach you.</p>
-    <div class="fx" role="group" aria-labelledby="f-car-trh"><p class="fxh" id="f-car-trh">Trailers you run<small>Tick all that fit.</small></p><div class="fxb"><div class="ck"><input id="f-car-trailers-flatbed" name="trailers" type="checkbox" value="Flatbed"><label for="f-car-trailers-flatbed">Flatbed</label></div><div class="ck"><input id="f-car-trailers-stepdeck" name="trailers" type="checkbox" value="Step deck"><label for="f-car-trailers-stepdeck">Step deck</label></div><div class="ck"><input id="f-car-trailers-doubledrop" name="trailers" type="checkbox" value="Double drop"><label for="f-car-trailers-doubledrop">Double drop</label></div><div class="ck"><input id="f-car-trailers-rgn" name="trailers" type="checkbox" value="RGN"><label for="f-car-trailers-rgn">RGN</label></div><div class="ck"><input id="f-car-trailers-conestoga" name="trailers" type="checkbox" value="Conestoga"><label for="f-car-trailers-conestoga">Conestoga</label></div><div class="ck"><input id="f-car-trailers-hotshot" name="trailers" type="checkbox" value="Hotshot"><label for="f-car-trailers-hotshot">Hotshot</label></div><div class="ck"><input id="f-car-trailers-other" name="trailers" type="checkbox" value="Other"><label for="f-car-trailers-other">Other</label></div></div></div>
+    <fieldset class="cs-trailers"><legend>Trailers you run<small>Tick all that fit.</small></legend><div class="cs-tiles"><label class="cs-tile"><input id="f-car-trailers-flatbed" name="trailers" type="checkbox" value="Flatbed"><span>Flatbed</span></label><label class="cs-tile"><input id="f-car-trailers-stepdeck" name="trailers" type="checkbox" value="Step deck"><span>Step deck</span></label><label class="cs-tile"><input id="f-car-trailers-doubledrop" name="trailers" type="checkbox" value="Double drop"><span>Double drop</span></label><label class="cs-tile"><input id="f-car-trailers-rgn" name="trailers" type="checkbox" value="RGN"><span>RGN</span></label><label class="cs-tile"><input id="f-car-trailers-conestoga" name="trailers" type="checkbox" value="Conestoga"><span>Conestoga</span></label><label class="cs-tile"><input id="f-car-trailers-hotshot" name="trailers" type="checkbox" value="Hotshot"><span>Hotshot</span></label><label class="cs-tile"><input id="f-car-trailers-other" name="trailers" type="checkbox" value="Other"><span>Other</span></label></div></fieldset>
     <div class="fr"><div class="fld" data-f="home_base"><label for="f-car-home_base">Home base, city and state</label><input id="f-car-home_base" name="home_base" type="text" maxlength="160" autocomplete="off" autocapitalize="words"><p class="err" id="f-car-home_base-e" hidden></p></div><div class="fld" data-f="lanes"><label for="f-car-lanes">Lanes you like</label><input id="f-car-lanes" name="lanes" type="text" maxlength="160" autocomplete="off" placeholder="Midwest to Texas, regional, anywhere"><p class="err" id="f-car-lanes-e" hidden></p></div></div>
-    <div class="fx" role="group" aria-labelledby="f-car-ovh"><p class="fxh" id="f-car-ovh">Do you run oversize?</p><div class="fxb"><div class="ck"><input id="f-car-oversize-no" name="oversize" type="radio" value="No"><label for="f-car-oversize-no">No</label></div><div class="ck"><input id="f-car-oversize-sometimes" name="oversize" type="radio" value="Sometimes"><label for="f-car-oversize-sometimes">Sometimes</label></div><div class="ck"><input id="f-car-oversize-often" name="oversize" type="radio" value="Often"><label for="f-car-oversize-often">Often</label></div></div></div>
-    <div class="fx" role="group" aria-labelledby="f-car-rbh"><p class="fxh" id="f-car-rbh">Best way to reach you</p><div class="fxb"><div class="ck"><input id="f-car-reach_by-call" name="reach_by" type="radio" value="Call"><label for="f-car-reach_by-call">Call</label></div><div class="ck"><input id="f-car-reach_by-text" name="reach_by" type="radio" value="Text"><label for="f-car-reach_by-text">Text</label></div><div class="ck"><input id="f-car-reach_by-email" name="reach_by" type="radio" value="Email"><label for="f-car-reach_by-email">Email</label></div></div></div>
+    <fieldset class="cs-trailers"><legend>Do you run oversize?</legend><div class="cs-tiles"><label class="cs-tile"><input id="f-car-oversize-no" name="oversize" type="radio" value="No"><span>No</span></label><label class="cs-tile"><input id="f-car-oversize-sometimes" name="oversize" type="radio" value="Sometimes"><span>Sometimes</span></label><label class="cs-tile"><input id="f-car-oversize-often" name="oversize" type="radio" value="Often"><span>Often</span></label></div></fieldset>
+    <fieldset class="cs-trailers"><legend>Best way to reach you</legend><div class="cs-tiles"><label class="cs-tile"><input id="f-car-reach_by-call" name="reach_by" type="radio" value="Call"><span>Call</span></label><label class="cs-tile"><input id="f-car-reach_by-text" name="reach_by" type="radio" value="Text"><span>Text</span></label><label class="cs-tile"><input id="f-car-reach_by-email" name="reach_by" type="radio" value="Email"><span>Email</span></label></div></fieldset>
     <div class="fld" data-f="message"><label for="f-car-message">Anything else</label><textarea id="f-car-message" name="message" rows="4" maxlength="2000"></textarea></div>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:carriers@efg-usa.com?subject=EFG%20carrier%20form">carriers@efg-usa.com</a></span>. What you typed is still here.</p>
@@ -107,6 +105,13 @@
     <button class="btn line again" type="button">Send another</button>
   </div>
 </div>
+<div class="cs-next">
+      <h2>What happens next</h2>
+      <ol>
+        <li><h3>When a load fits how you run</h3><p>We reach out. It is not a promise of loads.</p></li>
+        <li><h3>Setup and pay</h3><p>Both still go through Resolve Logistics.</p></li>
+      </ol>
+    </div>
   </div></div>
 </section>
 <script>(function(){var m=/[?&]c=([^&#]*)/.exec(location.search),c=m?decodeURIComponent(m[1]).replace(/[^A-Za-z0-9]/g,'').slice(0,12):'',f=document.querySelector('input[name=code]');if(f)f.value=c;})();</script>

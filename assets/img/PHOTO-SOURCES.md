@@ -198,28 +198,28 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
 - w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
 - i-containers: https://www.pexels.com/photo/14890007/ (Industries; same photo as the old card)
-- i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
+(no longer used under this name) i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
 - i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
 - i-brick: https://www.pexels.com/photo/41167516/ (Industries; same photo as the old card, now whole)
 - i-steel: https://www.pexels.com/photo/36003989/ (Industries; same photo as the old card)
 - i-excavator: https://www.pexels.com/photo/18812420/ (Industries; same photo as the old card)
 
 ## Dec 24: Home rebuild. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals so they stay sharp on a wide screen
-- home-flatbed: https://www.pexels.com/photo/40728481/ (maroon truck, lumber on a flatbed; cab, load and every wheel in frame. Same photo as the old home-top, which no page uses now)
-- home-flatbed-phone: the same photo, 40728481, cut taller for phones. Loaded by the picture tag in place of home-flatbed, never beside it. Its WebP copies are made by hand, not by make-photos.py
+(no longer used under this name) home-flatbed: https://www.pexels.com/photo/40728481/ (maroon truck, lumber on a flatbed; cab, load and every wheel in frame. Same photo as the old home-top, which no page uses now)
+(no longer used under this name) home-flatbed-phone: the same photo, 40728481, cut taller for phones. Loaded by the picture tag in place of home-flatbed, never beside it. Its WebP copies are made by hand, not by make-photos.py
 - home-farm: https://www.pexels.com/photo/14242144/ (tracked tractor and spreader. The CASE IH badge is a maker badge)
 
 ## Dec 25, Home: freight on a truck
-- home-tank-truck: unsplash photo-1714261975520-72717b242584, https://unsplash.com/s/photos/truck-transporting-tank (Unsplash License: free commercial use, no attribution required. White Kenworth, large steel tank strapped on a step deck. Cropped and resized only. Badges left: Kenworth, and DOONAN, the trailer maker, too small to read at the size shown.) Replaces home-tanks (Pexels 31257317), an installed plant room, which no page uses now
+(no longer used under this name) home-tank-truck: unsplash photo-1714261975520-72717b242584, https://unsplash.com/s/photos/truck-transporting-tank (Unsplash License: free commercial use, no attribution required. White Kenworth, large steel tank strapped on a step deck. Cropped and resized only. Badges left: Kenworth, and DOONAN, the trailer maker, too small to read at the size shown.) Replaces home-tanks (Pexels 31257317), an installed plant room, which no page uses now
 
 ## Dec 25, one look for Home, How we work and Industries. Pexels License or Unsplash License (both free for commercial use, no attribution required). Cut from the full size originals, cropped and resized only except where a line says more. Each looked at before use
 Not on any page now: the c-* cards, home-top, home-heavy, home-steel, the f-* tiles, walk-*, h-how-we-work, h-industries, w-road, home-lowboy (empty), home-building (cement). Their files are gone; git has them.
-- home-flatbed: https://www.pexels.com/photo/40728481/ (same photo as before, now the full width of the original, so the whole truck fits a laptop window)
-- home-lowboy-load: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (blue US conventional, a scraper on a multi axle lowboy. The CAT badge on the machine is a maker badge)
+(no longer used under this name) home-flatbed: https://www.pexels.com/photo/40728481/ (same photo as before, now the full width of the original, so the whole truck fits a laptop window)
+(no longer used under this name) home-lowboy-load: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (blue US conventional, a scraper on a multi axle lowboy. The CAT badge on the machine is a maker badge)
 - home-container-yard: https://www.pexels.com/photo/9716376/ (the whole front stack. The stacks to the right carry a leasing company's name: do not move the cut right)
 - home-building-site: https://www.pexels.com/photo/32478430/ (moved here from Industries. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
 - w-bridge: https://images.unsplash.com/photo-1590079105886-f0f884bf4437 (How we work; green US conventional, strapped lumber on flatbeds, on the Mackinac Bridge. Cut above the dashboard it was taken over. No plate or name to read)
-- i-roof-tile: https://www.pexels.com/photo/31763542/ (Industries, Building materials; banded roof tile on a pallet)
+(no longer used under this name) i-roof-tile: https://www.pexels.com/photo/31763542/ (Industries, Building materials; banded roof tile on a pallet)
 - i-lumber: https://www.pexels.com/photo/12278585/ (Industries; same photo as the old card)
 - i-machinery: https://www.pexels.com/photo/31352672/ (Industries; same photo as the old card)
 - i-precast: https://www.pexels.com/photo/29417483/ (Industries; same photo as the old card. The words on the crane are a safety slogan, not a company)
@@ -278,7 +278,7 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-solar: https://www.pexels.com/photo/6961122/ (Pexels licence), Solar
 - b-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5 (Unsplash licence), Tanks; cut to leave out another company's van
 - b-transformers: https://www.pexels.com/photo/41112160/ (Pexels licence), Transformers
-- b-campers: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Truck bodies and trailers, new
+(no longer used under this name) b-campers: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Truck bodies and trailers, new
 - b-tower: https://www.pexels.com/photo/33708756/ (Pexels licence), Wind
 
 Conestoga and Hotshot open with words: no honest photo of either was found that passes the rules. The h-, s-, u-, p- and equip- photos these pages used before are gone from the folder.
@@ -300,3 +300,17 @@ Out, and gone from the folder: b-equipment (it was not a US flatbed; Equipment n
 - b-solar-field: https://www.pexels.com/photo/13932269/ (Pexels licence), Solar. Nothing painted out
 
 Out, and gone from the folder: b-port, b-solar, b-pipe, b-chillers and h-formwork-scaffold.
+
+## Dec 25, fourth pass (all from the full size originals, each looked at zoomed in; Unsplash or Pexels licence, cut, resized, nothing generated)
+
+- home-scraper: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (Unsplash licence), Home, opening photo. The original is 6000 wide, so 2560 is a true size. The whole rig is in the cut. Painted out: plate, unit number, small lettering on the sleeper. The CAT and model badges on the scraper are maker badges
+- home-scraper-phone: the same photo, 1697847726197, cut closer for phones, whole rig still in it. Loaded by the picture tag in place of home-scraper, never beside it. Its WebP copies are made by hand, not by make-photos.py
+- home-tank-truck: https://images.unsplash.com/photo-1714261975520-72717b242584 (Unsplash licence), Home, Oversize and overweight. Whole step deck rig with a large steel tank, cut wide
+- home-lumber-truck: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber tile. It was the opening photo. Whole trailer in the cut
+- b-open-deck: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Equipment. It was on Truck bodies as b-campers. Whole rig from the side. Painted out: USDOT and vehicle numbers, unit number, plate. The marks on the campers are maker badges
+- b-dump-trailer: https://www.pexels.com/photo/35685477/ (Pexels licence), Truck bodies and trailers. Painted out: company name on the door, unit number, both plates
+- i-joists: https://www.pexels.com/photo/17613801/ (Pexels licence), Industries, Building materials. Nothing painted out
+- i-vessels: https://www.pexels.com/photo/32399133/ (Pexels licence), Industries, Tanks and vessels. Whole vessels, top to ground. Brightened a little
+- i-crusher: https://www.pexels.com/photo/40799127/ (Pexels licence), Industries. Same photo; the INTERMOP sticker on the conveyor is now painted out in every size
+
+Out, and gone from the folder: home-flatbed, home-lowboy-load, i-roof-tile, i-tanks, b-campers (their photos moved as noted above, except the roof tile and the cut off tanks).
