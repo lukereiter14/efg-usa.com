@@ -98,7 +98,8 @@ function inspect(src, opt) {
       try { b = fs.readFileSync(p); } catch (e) { add('photo', img, 'file is missing: ' + f); continue; }
       if (b.length > KB) add('photo', img, Math.round(b.length / 1024) + ' KB, the limit is 200: ' + f);
       const w = /\.jpe?g$/i.test(f) ? jpegWidth(b) : /\.webp$/i.test(f) && b.toString('latin1', 12, 16) === 'VP8 ' ? b.readUInt16LE(26) & 0x3fff : 0; if (w && w <= 1000) small = true;
-      if (w > 1600) add('photo', img, w + ' wide, 1500 is plenty: ' + f);
+      const edge = img.attrs.sizes === '100vw';                // a photo that runs edge to edge needs more for a big screen
+      if (w > (edge ? 2400 : 1600)) add('photo', img, w + ' wide, ' + (edge ? 2400 : 1500) + ' is plenty: ' + f);
     }
     if (+img.attrs.width >= 1400 && !small) add('photo', img, 'no smaller copy for phones: ' + s);
     const sec = H.above(img, k => k.tag === 'section'); if (inMain(img) && sec && sections.indexOf(sec) > 0 && img.attrs.loading !== 'lazy') add('photo', img, 'below the top and not lazy: ' + s);

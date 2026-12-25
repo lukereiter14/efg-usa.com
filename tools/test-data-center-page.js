@@ -60,12 +60,12 @@ function inches(s) {   // "154.4 x 71.0 x 67.3 in", "42 ft x 12 ft x 12 ft", 18'
   }
   ok(await p.locator('.dce tbody tr').count() === 7, 'seven kinds of equipment');
   const body = await p.$eval('main', m => m.innerText);
-  ok(/not a rule/.test(body), 'order of arrival is labelled practice'); ok(await p.locator('#questions .pt').count() === 4, 'four questions');
+  ok(/not a rule/.test(body), 'order of arrival is labelled practice'); ok(await p.locator('#questions .rows>div').count() === 4, 'four questions');
   eq(await p.$$eval('main a', a => a.map(x => x.getAttribute('href')).filter(h => /^(tel|mailto|sms):|approved-vendor|send-a-load/.test(h))), [], 'no contact, vendor or quote link in the body');
   for (const f of ['hvac-rooftop-units-freight', 'transformers-electrical-freight']) ok(await p.locator('main a[href="' + f + '.html"]').count() > 0, 'links to ' + f);
   // the questions search engines read are the ones on the page
   const ld = await p.$$eval('script[type="application/ld+json"]', a => a.map(s => JSON.parse(s.textContent)).find(o => o['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]));
-  eq(await p.$$eval('#questions .pt', a => a.map(x => [x.children[0].textContent, x.children[1].textContent])), ld, 'same questions in the search data');
+  eq(await p.$$eval('#questions .rows>div', a => a.map(x => [x.children[0].textContent, x.children[1].textContent])), ld, 'same questions in the search data');
   await p.context().close();
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {
     p = await open(w);

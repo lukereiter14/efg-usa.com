@@ -12,13 +12,13 @@ IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024; WIDEST = 340 * 1024
 V = {'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
-SIZES = [('b-precast-yard', '100vw'), ('b-port', '100vw'), ('b-lumber', '100vw'), ('b-carriers', '100vw'),
+SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw'), ('b-carriers', '100vw'),
          ('b-coils', '(max-width:900px) 100vw, 55vw'), ('b-step-deck', '(max-width:900px) 100vw, 55vw'), ('b-lowboy', '(max-width:900px) 100vw, 63vw'),
          ('b-heavy', '(max-width:900px) 100vw, 47vw'), ('b-grand-rapids', '(max-width:900px) 100vw, 47vw'), ('b-press', '(max-width:900px) 100vw, 47vw'), ('b-precast-pipe', '(max-width:900px) 100vw, 47vw'),
-         ('b-crusher', '(max-width:900px) 100vw, 47vw'), ('b-boats', '(max-width:900px) 100vw, 47vw'), ('b-block', '(max-width:900px) 100vw, 47vw'), ('b-containers', '(max-width:900px) 100vw, 47vw'), ('b-conveyor', '(max-width:900px) 100vw, 78vw'), ('b-timber', '(max-width:900px) 100vw, 47vw'), ('b-chillers', '(max-width:900px) 100vw, 47vw'), ('b-modular', '(max-width:900px) 100vw, 78vw'), ('b-nursery', '(max-width:900px) 100vw, 47vw'), ('b-playground', '(max-width:900px) 100vw, 47vw'), ('b-solar', '(max-width:900px) 100vw, 78vw'), ('b-tank', '(max-width:900px) 100vw, 47vw'), ('b-pole', '(max-width:900px) 100vw, 47vw'), ('b-tower', '(max-width:900px) 100vw, 78vw'),
+         ('b-crusher', '(max-width:900px) 100vw, 47vw'), ('b-boats', '(max-width:900px) 100vw, 47vw'), ('b-block', '(max-width:900px) 100vw, 47vw'), ('b-containers', '(max-width:900px) 100vw, 47vw'), ('b-conveyor', '(max-width:900px) 100vw, 78vw'), ('b-timber', '(max-width:900px) 100vw, 47vw'), ('b-cooling', '(max-width:900px) 100vw, 47vw'), ('b-modular', '(max-width:900px) 100vw, 78vw'), ('b-nursery', '(max-width:900px) 100vw, 47vw'), ('b-playground', '(max-width:900px) 100vw, 47vw'), ('b-solar', '(max-width:900px) 100vw, 78vw'), ('b-tank', '(max-width:900px) 100vw, 47vw'), ('b-pole', '(max-width:900px) 100vw, 47vw'), ('b-tower', '(max-width:900px) 100vw, 78vw'),
          ('b-transformers', '(max-width:900px) 100vw, 78vw'), ('b-excavators', '(max-width:900px) 100vw, 78vw'), ('b-framing', '(max-width:900px) 100vw, 78vw'),
-         ('h-bids', '(max-width:900px) 100vw, 62vw'), ('h-data-center', '(max-width:900px) 100vw, 62vw'), ('h-oversize', '(max-width:900px) 100vw, 62vw'),
-         ('h-formwork', '(max-width:900px) 100vw, 47vw'),
+         ('h-bids', '(max-width:900px) 100vw, 55vw'), ('h-data-center', '(max-width:900px) 100vw, 55vw'), ('h-oversize', '(max-width:900px) 100vw, 55vw'),
+         ('b-scaffold', '(max-width:900px) 100vw, 47vw'),
          ('b-', '(max-width:900px) 100vw, 93vw'),
          ('home-flatbed', '100vw'), ('home-lowboy-load', '100vw'), ('home-tank-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 77vw, 38vw'), ('home-container-yard', '(max-width:700px) 77vw, 30vw'),
          ('luke-reiter', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),

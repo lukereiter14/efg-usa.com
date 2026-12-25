@@ -75,8 +75,7 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {
     const p = await open(w, w === 768 ? { reducedMotion: 'reduce' } : {});
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), w + ': scrolls sideways');
-    ok(await p.$$eval('main svg text', a => a.every(t => t.getBoundingClientRect().height >= 11)), w + ': letters in a drawing are too small');
-    ok(await p.$$eval('.lp-tab td,.lp-fig dd,.lp-set li', a => a.every(e => e.scrollWidth <= e.clientWidth + 1)), w + ': words run out of their box');
+    ok(await p.$$eval('main td,main .rows li', a => a.every(e => e.scrollWidth <= e.clientWidth + 1)), w + ': words run out of their box');
     if (shots) { await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}.hd{position:static!important}' }); await p.waitForTimeout(700); await p.screenshot({ path: path.join(shots, 'load-prep-' + w + '.png'), fullPage: true }); }
     await p.context().close();
   }
@@ -89,13 +88,10 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
     ok(!low.length, w + ': a full stop or comma alone on the next line after ' + low.join(', ')); await p.context().close();
   }
   let p = await open(1366);
-  ok(await p.$$eval('.lp-fig', a => {
-    const s = a.find(f => f.querySelector('h3').textContent === 'Coil').querySelector('svg'), all = [...s.querySelectorAll('path')];
-    const cradle = all.find(e => e.getAttribute('fill') === '#F2641B').getBBox(), L = all.map(e => e.getBBox()).find(b => b.y >= 90 && b.x < 150);
-    return Math.abs(L.x - cradle.x) < 1 && Math.abs(L.width - cradle.width) < 1;
-  }), 'the coil length arrow spans the cradle');
-  ok(await p.$$eval('main svg', a => a.length === 6 && a.every(s => s.getAttribute('role') === 'img' && (s.getAttribute('aria-label') || '').length > 40)), 'every drawing has words');
-  ok(await p.$$eval('.lp-set', a => a.length === 5 && a.every(s => s.querySelector('h3').textContent.trim())) && await p.locator('.lp-set li').count() === 14, 'fourteen facts under five heads');
+  ok(await p.locator('main svg').count() === 0, 'no drawings: the page is words and tables');
+  ok(await p.$$eval('.lp-m tbody tr', a => a.length === 5 && a.every(r => [...r.querySelectorAll('td')].map(c => c.dataset.h).join() === 'Length,Width,Height' && [...r.querySelectorAll('td')].every(c => c.textContent.trim().length > 10))), 'five shapes, each with its length, width and height');
+  ok(await p.$$eval('main table', a => a.every(t => { const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim()); return [...t.querySelectorAll('tbody tr')].every(r => r.children.length === h.length && [...r.querySelectorAll('td')].every((c, i) => c.dataset.h === h[i + 1])); })), 'each cell names its own column');
+  ok(await p.$$eval('#lp-list .rows>div', a => a.length === 5 && a.every(s => s.querySelector('h3').textContent.trim())) && await p.locator('#lp-list .rows li').count() === 14, 'fourteen facts under five heads');
   ok(await p.locator('main input, main button, main form, main select').count() === 0, 'nothing to fill in');
   await p.context().close();
   ok(!errors.length, 'script errors: ' + errors.join('; '));

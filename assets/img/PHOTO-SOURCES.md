@@ -251,7 +251,7 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-step-deck: https://images.unsplash.com/photo-1591768793355-74d04bb6608f (Unsplash licence), Step deck. It is a step deck; it used to sit on the flatbed page; plate cleaned. Never wider than 1600: the bags carry print
 - b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
 - b-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers; three plates blanked
-- b-port: https://www.pexels.com/photo/14020705/ (Pexels licence), Forwarders; cut above the readable container names
+(b-port, pexels 14020705, stood here for Forwarders. The line said it was cut above the readable container names. It was not: carrier names could be read. The photo is out and gone from the folder; see the third pass.)
 - b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), Steel; cut left of the cab
 - b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, second photo
 - b-lumber: https://www.pexels.com/photo/12278570/ (Pexels licence), Lumber
@@ -290,3 +290,13 @@ In:
 - b-chillers: https://www.pexels.com/photo/37913513/ (Pexels licence), HVAC freight page
 
 Out, and gone from the folder: b-equipment (it was not a US flatbed; Equipment now opens with words and the table, because no honest free side view of one passed), i-hvac, i-guardrail, b-rooftop, h-securement-guide and h-resources (close-ups; those two guides open with words).
+
+## Dec 25, third pass (cut from the full size originals, each looked at zoomed in)
+
+- b-harbor: https://www.pexels.com/photo/39358458/ (Pexels licence), Forwarders. Port cranes seen across the water, 2400 wide. Painted out: the port operator's letters on the cranes. No name on a container can be read at full size
+- b-scaffold: https://www.pexels.com/photo/40496814/ (Pexels licence), Formwork and scaffold. Cut to leave out a branded wrap at the left. Painted out: names on a window sign, a sticker and the wall foam
+- b-pipe-yard: https://www.pexels.com/photo/9914005/ (Pexels licence), Pipe and tube. Painted out: an oil brand on a drum, the maker's name on a pickup, three plates
+- b-cooling: https://www.pexels.com/photo/2539462/ (Pexels licence), HVAC. Nothing painted out. The Industries card i-hvac once used this photo; that card is gone, so it is on the site once
+- b-solar-field: https://www.pexels.com/photo/13932269/ (Pexels licence), Solar. Nothing painted out
+
+Out, and gone from the folder: b-port, b-solar, b-pipe, b-chillers and h-formwork-scaffold.

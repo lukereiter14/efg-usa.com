@@ -365,3 +365,52 @@ body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.p
 .frt .pt2.sec{align-items:start}
 @media (max-width:900px){.frt .pt2>*{grid-column:1/-1!important}.frt .pt2.sec>img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}}
 .sal input[type=date]::-webkit-calendar-picker-indicator:focus-visible{outline:3px solid var(--graphite);outline-offset:3px}
+
+/* ---- the guides, bids and data center (body class "gd"): plain lists, rows and tables all the way down. No cards, chips, panels or drawings ---- */
+.gd main section[id],.gd main article[id],.gd main div[id]{scroll-margin-top:calc(var(--hd) + 20px)}
+.gd main .jump{margin-top:clamp(20px,2vw,32px)}
+.gd main .jump ul{columns:3;column-gap:var(--gutc);margin:0;padding:0;list-style:none}
+.gd main .jump li{break-inside:avoid}
+.gd main .jump a{display:inline-block;padding-block:9px;font-size:var(--small);line-height:1.45;font-weight:700;color:var(--graphite)}
+.gd main .jump a,.gd main .rl a,.gd main .sts a{min-height:45px;min-width:45px}
+.gd main p.sm{max-width:72ch}
+.gd main h2+p{margin-top:14px}
+.gd main h3+p,.gd main h3+p.sm{margin-top:8px}
+.gd main .sub,.gd main .tw+h3,.gd main p+h3{margin-top:clamp(36px,3.6vw,60px)}
+.gd main table+.tw,.gd main p+.tw{margin-top:clamp(24px,2.4vw,40px)}
+.gd main caption{caption-side:top;padding:0 0 14px;text-align:left;font:400 16px/1.45 var(--disp);color:var(--steel);max-width:80ch;text-transform:none;letter-spacing:0}
+.gd main .sec>table th:first-child{width:24%}
+.gd main .tw{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--gutc)}
+.gd main .tw>*{min-width:0}.gd main .tw>:last-child>:first-child,.gd main .tw>table,.gd main ul.li:last-child{margin-top:0}
+.gd main .rows{margin-top:clamp(18px,2vw,32px)}
+.gd main .rows>*{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--gutc);padding-block:clamp(13px,1.1vw,20px);border-bottom:1px solid var(--line)}
+.gd main .rows>:first-child{border-top:1px solid var(--graphite)}
+.gd main .rows p{max-width:66ch;font-size:var(--small)}.gd main .rows p+p{margin-top:8px}
+.gd main .rows ul.li{margin:0}.gd main .rows ul.li li{padding-top:0;padding-bottom:5px;font-size:var(--small)}
+.gd main .rows .q3{font-size:var(--big);line-height:1.3;font-weight:700;letter-spacing:0}
+.gd main .rows .src a{margin-right:18px}
+.gd main .rows .src a{display:inline-block}.gd main .rows+p,.gd main table+p{margin-top:clamp(18px,1.8vw,28px)}
+.gd main .com{margin-top:clamp(28px,2.8vw,48px);padding-top:clamp(20px,2vw,32px);border-top:1px solid var(--line)}
+.gd main .com p,.gd main .com li,.gd main .tw p,.gd main .tw li{font-size:var(--small)}
+.gd main .mi>div{border-bottom:1px solid var(--line)}.gd main .mi>div:first-child{border-top:1px solid var(--graphite)}
+.gd main .mi dt,.gd main .mi dd{font-size:var(--small)}.gd main .mi dd{max-width:74ch}.gd main .mi .src{display:block;margin-top:4px;color:var(--steel)}
+.gd main .rl{columns:2;column-gap:var(--gutc);margin:clamp(16px,1.6vw,28px) 0 0;padding:0;list-style:none}
+.gd main .rl li{break-inside:avoid;padding-block:8px}
+.gd main .rl a{display:inline-block;padding-block:9px 3px;font-size:var(--big);line-height:1.3;color:var(--graphite)}
+.gd main .rl span{display:block;font-size:var(--small);line-height:1.4}
+.gd main .sts{margin-top:clamp(28px,2.8vw,44px)}
+.gd main .sts ul{display:flex;flex-wrap:wrap;gap:0 26px;margin:8px 0 0;padding:0;list-style:none}
+.gd main .sts a{display:inline-block;min-width:44px;padding-block:9px;font-size:var(--small);line-height:1.45}
+.gd main .knf .glinks{border-top:1px solid var(--graphite)}.gd main .glinks a{text-decoration:none}.gd main .glinks a::after{content:none}
+.gd main .knb .btn,.gd main .knm{border-radius:0}.gd main .knb input{border-width:1px;border-radius:0}
+.gd main .lp-nb{white-space:nowrap}
+.gd main .lp-m td{width:26%}
+.gd main td small,.gd main th small{display:block;margin-top:3px;font-size:16px;font-weight:400;line-height:1.4;color:var(--steel)}
+.gd.dcf main table{table-layout:fixed}.gd.dcf main td{overflow-wrap:anywhere;width:auto}.gd.dcf main .dcs th:first-child,.gd.dcf main .dce th:first-child{width:18%}.gd.dcf main .dcs th:nth-child(2){width:22%}.gd.dcf main .dcs thead th:nth-child(3){width:11%}
+.gd main ol.li{margin:18px 0 0;padding:0 0 0 1.4em;list-style:decimal}.gd main ol.li li{padding:6px 0 0 .3em;font-size:var(--big);line-height:1.42;max-width:60ch}.gd main ol.li+p{margin-top:22px}
+.gd main .rowb{margin-block:22px}.gd main .rowb .btn{border-radius:0}
+@media (max-width:1100px){.gd main .jump ul{columns:2}}
+@media (max-width:900px){.gd main .tw{grid-template-columns:minmax(0,1fr);row-gap:22px}.gd main .rows>*{grid-template-columns:minmax(0,1fr);row-gap:6px}}
+@media (max-width:700px){.gd main caption{display:block}.gd main caption{border-bottom:1px solid var(--graphite)}.gd main .rl{columns:1}.gd main .sec>table{border-top:1px solid var(--graphite)}.gd main .sec>table:has(caption){border-top:0}
+.gd main tbody th{font-size:var(--big)}.gd main .mi>div{display:block}.gd main .mi dd{margin-top:3px}}
+@media (max-width:480px){.gd main .jump ul{columns:1}}

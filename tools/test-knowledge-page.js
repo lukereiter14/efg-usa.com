@@ -31,7 +31,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
       const r = await p.evaluate(() => {
         const vis = e => { const b = e.getBoundingClientRect(); return b.width && b.height; };
         return { over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length,
-          small: [...document.querySelectorAll('#main .gjump a,#main .glinks a,#main .kst a,#main .pt p>a:only-child,#main .gtab td>a,#main .gtab th>a,#main .hexl li>a,#main button,#main input')].filter(e => vis(e) && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => e.textContent).slice(0, 3),
+          small: [...document.querySelectorAll('#main .jump a,#main .rl a,#main .glinks a,#main .sts a,#main button,#main input')].filter(e => vis(e) && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => e.textContent).slice(0, 3),
           cut: [...document.querySelectorAll('#main td,#main th,#main li,#main p,#main h1,#main h2,#main h3,#main a')].filter(e => vis(e) && !(e.closest('thead') && getComputedStyle(e.closest('thead')).position === 'absolute') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.tagName + ' ' + e.textContent.trim().slice(0, 40)).slice(0, 3) };
       });
       ok(r.over <= 0, f + ' at ' + w + ' scrolls sideways by ' + r.over); ok(r.h1 === 1, f + ' h1'); ok(!r.small.length, f + ' at ' + w + ' small: ' + r.small); ok(!r.cut.length, f + ' at ' + w + ' cut off: ' + r.cut);
