@@ -1,9 +1,10 @@
-// Writes the ready tables on how-many-per-truck.html and in the portal's tool (portal-tool-how-many.html), between the two markers, from the same code the tool on the page runs.
+// Writes the ready tables on how-many-per-truck.html, between the two markers, from the same code the tool on the page runs.
 // node tools/make-truck-tables.js           writes the page
 // node tools/make-truck-tables.js --check   exits 1 if the page no longer matches
 'use strict';
 const fs = require('fs'), path = require('path');
 const t = require('../assets/truck-full.js'), q = require('../assets/quote-tools.js');
+// the same tables stand in the portal's tool, portal-tool-how-many.html
 const PAGE = path.join(__dirname, '..', 'how-many-per-truck.html'), PAGES = [PAGE, path.join(__dirname, '..', 'portal-tool-how-many.html')], A = '<!-- truck tables: written by tools/make-truck-tables.js -->', B = '<!-- end truck tables -->';
 function rows(tab) {
   return tab.rows.map(([name, raw, small]) => {
@@ -27,7 +28,8 @@ function put(page) {
 module.exports = { rows, html, put, PAGE, PAGES };
 if (require.main === module) {
   let bad = 0;
-  for (const p of PAGES.filter(p => fs.existsSync(p))) {      // the public page may go once the tool lives in the portal only
+  // the portal's tool has to have the markers; the public page may be gone, or only a forward
+  for (const p of PAGES.filter(p => p !== PAGE || (fs.existsSync(p) && fs.readFileSync(p, 'utf8').includes(A)))) {
     const was = fs.readFileSync(p, 'utf8'), now = put(was);
     if (process.argv.includes('--check')) { if (was !== now) bad++; console.log(path.basename(p) + (was === now ? ': tables match' : ': tables are out of date')); }
     else { fs.writeFileSync(p, now); console.log(path.basename(p) + ': ' + t.TABLES.length + ' tables written'); }
