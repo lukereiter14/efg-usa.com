@@ -23,7 +23,6 @@ WIDE = {'c-machinery', 'c-agricultural-equipment', 'c-containers-storage-units',
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]
 def widths(full):
-    """The same rule is in assets/for-your-freight.js, which builds its photos in the browser."""
     ladder = [280, 480, 720] if full <= 720 else [320, 480, 640, 1000] if full <= 1000 else [480, 800, 1100, 1500]
     return [w for w in ladder if w < full * .85] + [full]
 

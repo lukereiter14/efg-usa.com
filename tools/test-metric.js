@@ -1,4 +1,4 @@
-// us-trailer-sizes-metric.html: known answers for the reading, the units and the table.   node tools/test-metric.js
+// The metric converter: known answers for the reading and the units.   node tools/test-metric.js
 'use strict';
 const fs = require('fs'), path = require('path'), M = require('../assets/metric.js'), q = require('../assets/quote-tools.js');
 let n = 0, fail = 0;
@@ -63,16 +63,6 @@ const same = M.answer({ l: '600', w: '250', h: '290', wt: '12000' }, { size: 'cm
 ok(go('600 mm', '250 mm', '290 mm', '12000').dense && !go('600 mm', '250 mm', '290 mm', '12000').cm, 'a unit they typed is not talked over');
 ok(!go('6000', '2000', '100', '9420').dense && !go('1000', '1000', '1000', '11340').dense, 'solid steel plate and solid lead pass');
 
-// the table on the page against the engine
-const html = fs.readFileSync(path.join(__dirname, '../us-trailer-sizes-metric.html'), 'utf8'), T = q.TRAILERS, tab = html.slice(html.indexOf('<table class="gtab mt-tab"'), html.indexOf('</table>'));
-const rows = [...tab.matchAll(/<tr><th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(m => [m[1], [...m[2].matchAll(/<b>(.*?)<\/b> <span>(.*?)<\/span>/g)].map(x => [x[1], x[2]])]);
-const len = i => [M.metres(i), q.say(i)], kg = l => [M.kilos(l), M.pounds(l)], S = T.step_deck;
-const want = [['Flatbed', [len(T.flatbed.len[0]), len(T.flatbed.h[0]), kg(T.flatbed.wt[0])]], ['Step deck', [len(S.len[0]), len(S.upper), len(S.h[0]), len(T.flatbed.h[0]), kg(S.wt[0])]], ['RGN', [len(T.rgn.len[0]), len(T.rgn.h[0]), kg(T.rgn.wt[0])]], ['Conestoga', [len(T.conestoga.len[0]), len(T.conestoga.h[0]), kg(T.conestoga.wt[0])]]];
-is(JSON.stringify(rows), JSON.stringify(want), 'the table');
-const inch = s => { const m = /^(?:(\d+) ft)? ?(?:([\d.]+) in)?$/.exec(s); return (+m[1] || 0) * 12 + (+m[2] || 0); }, num = s => parseFloat(s.replace(/,/g, ''));
-rows.forEach(([name, c]) => c.forEach(([m, us]) => ok(/ m$/.test(m) ? num(m) * 1000 <= inch(us) * 25.4 && num(m) * 1000 > inch(us) * 25.4 - 10 : num(m) <= num(us) * 0.45359237 && num(m) > num(us) * 0.45359237 - 1, name + ': ' + m + ' is larger than ' + us)));
-ok(html.includes('14.63 m (48 ft)') && M.metres(576) === '14.63 m', '48 ft');
-const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-for (const s of ['2.59 m', '4.11 m', '36,287 kg', '80,000 lb', '13 ft 6 in', '8 ft 6 in', 'the truck, the trailer and the freight together']) ok(main.includes(s), 'page says ' + s);
+// The pages these ran on left the public site on December 24, 2026 (tools/make-forwards.js). Checks that read those pages are in git at 62514fb.
 
 console.log(fail ? fail + ' of ' + n + ' failed' : 'All ' + n + ' metric checks pass.'); process.exit(fail ? 1 : 0);

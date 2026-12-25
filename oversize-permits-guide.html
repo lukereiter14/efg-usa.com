@@ -155,8 +155,8 @@
 
     <div class="two gsplit" id="op-calc">
       <div>
-        <h3>Check one group of axles</h3>
-        <p class="note">Pick the number of axles in the group and the distance from the first to the last. The check applies the formula, then the 34,000 lb tandem limit for axles 8 ft apart or less (23 CFR 658.5, 658.17(d)), the 20,000 lb single axle limit and the federal cap in 658.17(b). It works in whole feet.</p>
+        <h3>One group of axles, worked</h3>
+        <p class="note">Two facts decide it: the number of axles in the group and the distance from the first to the last. The formula comes first, then the 34,000 lb tandem limit for axles 8 ft apart or less (23 CFR 658.5, 658.17(d)), the 20,000 lb single axle limit and the federal cap in 658.17(b). The table works in whole feet.</p>
         <table class="gtab gwll">
           <caption>Three results from the formula</caption>
           <thead><tr><th scope="col">Axles</th><th scope="col">First to last</th><th scope="col">Formula allows</th></tr></thead>
@@ -168,20 +168,15 @@
         </table>
         <p class="fine gnote">Federal limits for the Interstate. Off the Interstate, and on a permit, state rules apply.</p>
       </div>
-      <form class="gcalc" data-gcalc="bridge" hidden novalidate aria-labelledby="op-calc-h">
-        <h3 id="op-calc-h">Bridge formula check</h3>
-        <div class="gfr">
-          <div class="gfld"><label for="op-n">Axles in the group</label><select id="op-n" name="n"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
-          <div class="gfld"><label for="op-l">First to last axle, whole feet</label><input id="op-l" name="l" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="20"></div>
-        </div>
+      <div class="gcalc">
+        <h3>Three axles, 20 ft from first to last</h3>
         <div class="gout">
-          <div class="row"><b>FORMULA</b><span><output data-o="formula">51,000 lb</output> &middot; 658.17(e)</span></div>
-          <div class="row"><b>AXLE CAP</b><span><output data-o="axle">60,000 lb</output>, at 20,000 lb an axle</span></div>
-          <div class="row"><b>INTERSTATE</b><span>at most <output data-o="limit">51,000 lb</output> on this group</span></div>
+          <div class="row"><b>FORMULA</b><span>51,000 lb &middot; 658.17(e)</span></div>
+          <div class="row"><b>AXLE CAP</b><span>60,000 lb, at 20,000 lb an axle</span></div>
+          <div class="row"><b>INTERSTATE</b><span>at most 51,000 lb on this group</span></div>
         </div>
-        <p class="gres" role="status" aria-live="polite" data-o="say">At most 51,000 lb on this group of 3 axles.</p>
-        <p class="fine" data-o="note" hidden></p>
-      </form>
+        <p class="gres">At most 51,000 lb on this group of 3 axles.</p>
+      </div>
     </div>
   </div></div>
 </section>
@@ -201,7 +196,7 @@
       <div class="pt"><span class="gtag s">Varies by state</span><h3>Route surveys</h3><p>Tall and very large loads may need the route checked before the permit. In Michigan, a load over the statute height needs the route driven first to prove the clearance (MDOT T-2).</p></div>
       <div class="pt"><span class="gtag s">Varies by state</span><h3>County roads and city streets</h3><p>A state permit covers the state's own roads. The last miles can need another one from the county or city.</p></div>
     </div>
-    <a class="more" href="size-weight-limits-by-state.html">Legal size and weight by state, with a route check</a>
+    <a class="more" href="size-weight-limits-by-state.html">Legal size and weight by state</a>
   </div></div>
 </section>
 
@@ -374,7 +369,6 @@
 
 <script src="assets/site.js?v=12" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
-<script src="assets/guides.js" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/request-retry.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->

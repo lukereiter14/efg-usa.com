@@ -91,25 +91,9 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     await page.context().close();
   }
 
-  // opened in a new tab, the numbers still arrive and still never reach the server
-  for (const how of [{ modifiers: ['Control'] }, { modifiers: ['Shift'] }, { button: 'middle' }]) {
-    const page = await open('equipment.html', 1366);
-    for (const [i, v] of ['30', '8', '8', '20,000'].entries()) await page.locator('#will-it-fit input').nth(i).fill(v);
-    await page.locator('#will-it-fit input').nth(3).press('Enter');
-    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.click('#will-it-fit .qt-go', how)]);
-    await tab.waitForSelector('.qt-sum:not([hidden])', { timeout: 5000 }).catch(() => {});
-    ok(/30 ft/.test(await tab.textContent('.qt-sum span').catch(() => '')), 'new tab keeps the numbers ' + JSON.stringify(how));
-    ok(!seen.some(u => /load=/.test(u)), 'new tab numbers not in a request');
-    await page.context().close();
-  }
-
-  // 3. Equipment to quote: numbers said back at the top, question under them, nothing in an address
+  // 3. a tool's numbers arrive on the quote form in the address after the #: numbers said back at the top, question under them, nothing in an address
   for (const width of [390, 1366]) {
-    const page = await open('equipment.html', width);
-    const boxes = page.locator('#will-it-fit input');
-    for (const [i, v] of ['30', "10' 6\"", '11', '52,000'].entries()) await boxes.nth(i).fill(v);
-    await boxes.nth(3).press('Enter');
-    await page.click('#will-it-fit .qt-go');
+    const page = await open('send-a-load.html#load=360,126,132,52000', width);
     await page.waitForSelector('.qt-sum:not([hidden])');
     const sum = await page.textContent('.qt-sum span');
     ok(/Your load: 30 ft x 10 ft 6 in x 11 ft, 52,000 lb\./.test(sum) && /permit usually needed/.test(sum), 'summary: ' + sum);
@@ -126,18 +110,8 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     await page.context().close();
   }
 
-  // 4. a doubtful size holds the answer and the fit check; saying it is feet lets it go on
+  // 4. a doubtful size stops the first send, and the line says what to check
   {
-    const page = await open('equipment.html');
-    const boxes = page.locator('#will-it-fit input');
-    ok((await page.textContent('#will-it-fit .qt-out')).startsWith('Type each piece'), 'empty line shows');
-    for (const [i, v] of ['480', '96 in', '60 in', '42000'].entries()) await boxes.nth(i).fill(v);
-    await boxes.nth(3).press('Enter');
-    ok(/Answer that first/.test(await page.textContent('#will-it-fit .qt-out')), 'held');
-    ok(await page.locator('#will-it-fit .qt-go').count() === 0, 'no quote button while held');
-    await page.click('#will-it-fit .qt-hints button:has-text("No, it is feet")');
-    ok(await page.locator('#will-it-fit .qt-go').count() === 1, 'answered once it is feet');
-    await page.context().close();
     const quote = await open('send-a-load.html');
     await openDetails(quote); await heavy(quote);
     await type(quote, { length_ft: '480', width_ft: '96', height_ft: '60', weight_lb: '42000' });

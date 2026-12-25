@@ -25,22 +25,19 @@
 .ffm{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* the live deck and the lane map */
+/* the lane map */
 .piece[hidden]{display:none}
 /* the map's place is kept while its files load, so the page below never jumps. home.js takes the section out if they do not come, and without home.js its room goes too. */
-@media (scripting:enabled){html:not(.late) .piece[hidden],.piece[data-on][hidden]{display:block!important;visibility:hidden}.piece .slot:empty{min-height:1220px}}
-@media (scripting:enabled) and (min-width:500px){.piece .slot:empty{min-height:1160px}}
-@media (scripting:enabled) and (min-width:700px){.piece .slot:empty{min-height:1220px}}
-@media (scripting:enabled) and (min-width:850px){.piece .slot:empty{min-height:1300px}}
-@media (scripting:enabled) and (min-width:900px){.piece .slot:empty{min-height:1340px}}
-@media (scripting:enabled) and (min-width:1101px){.piece .slot:empty{min-height:820px}}
-@media (scripting:enabled) and (min-width:1600px){.piece .slot:empty{min-height:880px}}
-@media (scripting:enabled) and (min-width:2200px){.piece .slot:empty{min-height:925px}}
-@media (scripting:enabled) and (min-width:3000px){.piece .slot:empty{min-height:1045px}}
-:is(#home-deck,#home-lanes) .slot{margin-top:var(--blk)}
-#home-lanes{border-top:1px solid #454D55}
-
-.dkm{margin-top:20px}
+@media (scripting:enabled){html:not(.late) .piece[hidden],.piece[data-on][hidden]{display:block!important;visibility:hidden}.piece .slot:empty{min-height:920px}}
+@media (scripting:enabled) and (min-width:640px){.piece .slot:empty{min-height:890px}}
+@media (scripting:enabled) and (min-width:850px){.piece .slot:empty{min-height:970px}}
+@media (scripting:enabled) and (min-width:1001px){.piece .slot:empty{min-height:590px}}
+@media (scripting:enabled) and (min-width:1101px){.piece .slot:empty{min-height:660px}}
+@media (scripting:enabled) and (min-width:1300px){.piece .slot:empty{min-height:722px}}
+@media (scripting:enabled) and (min-width:1600px){.piece .slot:empty{min-height:855px}}
+@media (scripting:enabled) and (min-width:2300px){.piece .slot:empty{min-height:905px}}
+@media (scripting:enabled) and (min-width:2900px){.piece .slot:empty{min-height:1039px}}
+#home-lanes .slot{margin-top:var(--blk)}
 
 /* trailers */
 #home-equipment .eqa{margin-top:16px}
@@ -99,6 +96,13 @@
 .run4.on .now h3 button::after{background:linear-gradient(currentColor,currentColor) center/18px 2px no-repeat}
 .run4.on li:not(.now) .sheet{display:none}
 }
+
+/* how Home ends: what we stand for, beside a photograph */
+.hclose{border-bottom:5px solid var(--sig)}
+.hclose .tag{max-width:13ch;font-weight:900;font-size:clamp(2.25rem,1rem + 3.4vw,4.5rem);line-height:1.02;letter-spacing:-.03em;color:#fff;text-wrap:balance}
+.hclose .in>div{padding-block:clamp(72px,9vw,168px)}
+.hclose .more{margin-top:24px}
+@media (min-width:2200px){.hclose .tag{font-size:5.25rem}}
 
 /* the closing form: a photograph fills the column beside it */
 .msgband .a{display:flex;flex-direction:column}

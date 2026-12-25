@@ -66,12 +66,7 @@ ok(beside >= 40, 'conestogas that only work side by side: ' + beside);
 ok(Object.keys(seen).length >= 8 && g3.yes > 200 && g3.judge > 100 && g3.no > 200, 'the made-up loads cover every kind: ' + Object.keys(seen) + JSON.stringify(g3));
 { const src = fs.readFileSync(path.join(__dirname, '../assets/live-deck.js'), 'utf8'); for (const k of p.KEYS) ok(new RegExp(k + ': \\{[^}]*deck: ' + p.ROAD[k] + ' \\}').test(src), 'deck height of a ' + k + ' is the one on the live deck drawing'); }
 
-// ---- the page's own figures are the engine's
-{ const html = fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8'), tab = html.slice(html.indexOf('lp-fig'), html.indexOf('</table>')), rows = tab.split('<tr').slice(2).map(r => r.replace(/<[^>]+>/g, '|'));
-  p.KEYS.forEach((k, i) => { const r = rows[i], t = T[k]; ok(r.includes(t.name) && r.includes(q.say(t.h[0])) && r.includes(q.commas(t.wt[0]) + ' lb') && r.includes(q.say(k === 'flatbed' ? t.len[1] : t.len[0])), 'the table row for ' + k + ': ' + r); });
-  const M = p.KEYS.map(k => Object.values(p.most(k)).join(' / ')).join('; '); ok(M === '8 ft 8 in / 53 ft / 48,000 lb; 10 ft 8 in / 43 ft lower, 53 ft in all / 48,000 lb; 12 ft / 50 ft well / 44,000 lb; 8 ft 2 in / 52 ft / 44,000 lb', 'the second figures: ' + M);
-  for (const s of [q.say(T.step_deck.upper), q.say(p.ROAD.step_deck), q.say(p.ROAD.rgn), q.say(p.ROAD.flatbed)]) ok(html.includes(s), 'the formulas say ' + s);
-  ok(/ecfr\.gov\/current\/title-23\/section-658\.15/.test(html) && /section-658\.17/.test(html), 'both rules are linked'); }
+// The pages these ran on left the public site on December 24, 2026 (tools/make-forwards.js). Checks that read those pages are in git at 62514fb.
 
 // ---- reading a line
 const R = o => p.readRow(Object.assign({ name: '', n: '', l: '', w: '', h: '', wt: '' }, o), 1);
@@ -92,8 +87,7 @@ ok(R({ l: '2.4384 m', w: '1', h: '1', wt: '900' }).p.l === 96, 'a metric size th
     ['conestoga', 'close, with pieces side by side', [20, 48, 48, 48, 1000]],
     ['conestoga', 'close, needs a measured trailer, with pieces side by side', [2, 576, 48, 48, 9000]],
     ['flatbed', 'close, needs a measured trailer and a light truck', [1, 240, 96, 100, 47000]],
-    ['flatbed', 'close, needs a light truck and trailer, with pieces side by side', [20, 48, 48, 48, 2350]]]) ok(V(k, ...r) === want, k + ' ' + JSON.stringify(r) + ': ' + V(k, ...r) + ', not ' + want);
-  const how = fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8'); ok(/Close is one or more of three things\. The height or the deck length is past its planning figure, so it needs a measured trailer\. The weight is past its planning figure, so it needs a light truck and trailer\. Or it only goes on with pieces side by side\./.test(how), 'and the page explains the three'); }
+    ['flatbed', 'close, needs a light truck and trailer, with pieces side by side', [20, 48, 48, 48, 2350]]]) ok(V(k, ...r) === want, k + ' ' + JSON.stringify(r) + ': ' + V(k, ...r) + ', not ' + want); }
 
 // ---- what to settle
 { // the same amount is said once
@@ -105,7 +99,7 @@ ok(/A little over 8 ft 6 in wide: piece 1 by 4 in/.test(S(one(240, 106, 90, 2000
 ok(!/little/.test(S(one(240, 140, 90, 20000))) && /Wider/.test(S(one(240, 140, 90, 20000))), 'far too wide is not called a little');
 ok(/Nothing stands out/.test(S(one(240, 96, 90, 20000))) && /set by each state/.test(S(one(240, 96, 90, 20000))), 'nothing to settle');
 ok(/scale or an estimate/.test(S(one(400, 96, 90, 49000))) && /80,000 lb gross/.test(S(one(400, 96, 90, 49000))), 'weight');
-{ const x = one(240, 96, 72, 49000); ok(p.headline(x).name === 'RGN' && x.all.every(o => o.fit === 'no') && /If none is close, a very heavy or very tall piece is named an RGN/.test(fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8')), 'a heavy piece is named an RGN, and the page says why'); }
+{ const x = one(240, 96, 72, 49000); ok(p.headline(x).name === 'RGN' && x.all.every(o => o.fit === 'no'), 'a heavy piece is named an RGN'); }
 { const x = p.plan([row(1, 'a', 3, 400, 96, 90, 20000)]), h = p.headline(x); ok(h.name === 'More than one truck' && h.line.length > 20 && !/more than one truck|one deck|Nothing stands out/i.test(S(x)), 'the second truck is said once, in the headline: ' + S(x)); }
 { const x = p.plan([row(1, 'a', 2, 240, 96, 90, 24300)]); ok(x.r.trucks && x.settle[0].t === 'The weight is only 600 lb past 48,000 lb. Is it from a scale or an estimate?', 'and the weight question stays: ' + S(x)); }
 { // a flatbed is counted at 53 ft, so the page has to say when 48 ft will not do
@@ -121,7 +115,7 @@ ok(/scale or an estimate/.test(S(one(400, 96, 90, 49000))) && /80,000 lb gross/.
 { const x = p.plan([row(1, '', 1, 700, 96, 60, 20000)]); ok(p.headline(x).name === 'Stretch flatbed' && /Longer than a 53 ft deck: piece 1 by 5 ft 4 in/.test(S(x)), 'stretch: ' + S(x)); }
 { const x = p.plan([row(1, '', 1, 700, 96, 150, 90000)]); ok(p.headline(x).name === 'No standard trailer on paper', 'no trailer'); }
 { // every sentence the page can say
-  const all = fs.readFileSync(path.join(__dirname, '../assets/load-plan.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '') + fs.readFileSync(path.join(__dirname, '../load-plan.html'), 'utf8').replace(/^[\s\S]*<main/, '').replace(/<\/main>[\s\S]*/, '');
+  const all = fs.readFileSync(path.join(__dirname, '../assets/load-plan.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '');
   for (const re of [/sav(e|es|ing|ings) (money|cost|you)/i, /\bcosts?\b/i, /\bcheap/i, /\bprice/i, /broker/i, /partner/i, /\bdesk\b/i, /guarante/i, /\u2014/, /sign up/i, /innerHTML|insertAdjacent|document\.write|\beval\b/, /mailto:|tel:/]) ok(!re.test(all), 'must not hold ' + re); }
 
 // ---- the link

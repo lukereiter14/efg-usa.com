@@ -86,7 +86,7 @@
     <nav class="gjump" aria-label="On this page">
       <a href="#sg-general">The general rules</a>
       <a href="#sg-count">How many tiedowns</a>
-      <a href="#sg-calc">Tiedown check</a>
+      <a href="#sg-calc">Worked example</a>
       <a href="#sg-commodity">Coils, lumber, pipe, machinery, boulders</a>
       <a href="#sg-dock">What to have at the dock</a>
       <a href="#securement-guide-questions">Questions</a>
@@ -208,32 +208,22 @@
 <section class="band" id="sg-calc">
   <div class="pad"><div class="in two">
     <div>
-      <div class="label">Tiedown check, one article</div>
-      <h2 class="big">Check one article against both rules.</h2>
+      <div class="label">Worked example, one article</div>
+      <h2 class="big">One article, both rules.</h2>
       <p class="note">The count by length (393.110) and the count it takes to reach half the weight (393.106(d)). The higher number is the minimum.</p>
-      <p class="note">Worked by hand for a 24 ft, 36,000 lb article with 6,600 lb chains over the top: length asks for 4. Half the weight is 18,000 lb, which takes 3. Use at least 4.</p>
-      <p class="fine gnote">This checks one article under the general rules. Coils, lumber, concrete pipe, heavy machinery and boulders follow their own sections below. The carrier and its driver decide the final securement.</p>
+      <p class="note">A tiedown from the deck to the cargo, or back to the same side, counts for half its WLL. Blocking in front of the article lowers the count by length.</p>
+      <p class="fine gnote">This is one article under the general rules. Coils, lumber, concrete pipe, heavy machinery and boulders follow their own sections below. The carrier and its driver decide the final securement.</p>
     </div>
-    <form class="gcalc" data-gcalc="tiedown" hidden novalidate aria-labelledby="sg-calc-h">
-      <h3 id="sg-calc-h">Tiedown check</h3>
-      <div class="gfr">
-        <div class="gfld"><label for="sg-len">Article length, feet</label><input id="sg-len" name="len" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="24"></div>
-        <div class="gfld"><label for="sg-wt">Article weight, pounds</label><input id="sg-wt" name="wt" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="36,000"></div>
-      </div>
-      <div class="gfld"><label for="sg-wll">WLL of each tiedown, pounds <span>from its marking</span></label><input id="sg-wll" name="wll" type="text" inputmode="numeric" autocomplete="off" maxlength="7" value="6,600"></div>
-      <fieldset class="gopt">
-        <legend>How the tiedowns run</legend>
-        <label><input type="radio" name="path" value="full" checked><span>Over the top, side to side. Full WLL counts.</span></label>
-        <label><input type="radio" name="path" value="half"><span>Deck to the cargo, or back to the same side. Half counts.</span></label>
-      </fieldset>
-      <label class="gchk"><input type="checkbox" name="blocked"><span>Blocked in front by a headerboard, a bulkhead or other secured cargo</span></label>
+    <div class="gcalc">
+      <h3>One article, 24 ft long, 36,000 lb</h3>
+      <p class="fine">6,600 lb chains over the top, side to side, so the full WLL counts.</p>
       <div class="gout">
-        <div class="row"><b>BY LENGTH</b><span><output data-o="count">4</output> tiedowns &middot; 393.110</span></div>
-        <div class="row"><b>WLL NEEDED</b><span><output data-o="need">18,000</output> lb, half the weight</span></div>
-        <div class="row"><b>BY WEIGHT</b><span><output data-o="bywll">3</output> tiedowns to reach it</span></div>
+        <div class="row"><b>BY LENGTH</b><span>4 tiedowns &middot; 393.110</span></div>
+        <div class="row"><b>WLL NEEDED</b><span>18,000 lb, half the weight</span></div>
+        <div class="row"><b>BY WEIGHT</b><span>3 tiedowns to reach it</span></div>
       </div>
-      <p class="gres" role="status" aria-live="polite" data-o="say">Use at least 4 tiedowns.</p>
-    </form>
+      <p class="gres">Use at least 4 tiedowns.</p>
+    </div>
   </div></div>
 </section>
 
@@ -525,7 +515,6 @@
 
 <script src="assets/site.js?v=12" defer></script>
 <script src="assets/motion.js?v=10" defer></script>
-<script src="assets/guides.js" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/request-retry.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->

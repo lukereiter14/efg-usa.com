@@ -8,11 +8,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 // page, the script that fills the tool, what it fills, how far the kept height may be from the real one (null: the first answer from the data decides it), the one width to check when the room is only for that one (from 641 up the freight page's head photo box has a height of its own)
 const TOOLS = [
-  ['how-many-per-truck.html', 'truck-full.js', '#tf', 12], ['load-plan.html', 'load-plan.js', '#lp', 12], ['crane-day-planner.html', 'crane-day.js', '#cd', 20],
-  ['shutdown-freight-planner.html', 'shutdown.js', '#sd', 20], ['us-trailer-sizes-metric.html', 'metric.js', '#mt-form', 12],
-  ['project-freight.html', 'project-freight.js', '#pf', null], ['steel-weight-calculator.html', 'steel-calc.js', '#sc', null], ['size-weight-limits-by-state.html', 'state-limits-route.js', '#sr', null],
-  ['machine-sizes.html', 'machine-sizes.js', '#mz', null], ['open-deck-market.html', 'market-note.js', '#mk', null], ['machine-moves.html', 'machine-moves.js', '.mm-kinds', null], ['index.html', 'home.js', '#home-lanes', null],
-  ['resources.html', 'knowledge.js', '#kn-form', 2], ['for-your-freight.html', 'for-your-freight.js', '#fy-photo', 1, 390]
+  ['open-deck-market.html', 'market-note.js', '#mk', null], ['index.html', 'home.js', '#home-lanes', null], ['resources.html', 'knowledge.js', '#kn-form', 2]
 ];
 (async () => {
   const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream'); r.end(b); }));

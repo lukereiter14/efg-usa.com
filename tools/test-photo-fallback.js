@@ -1,5 +1,5 @@
 // Every photo shows in a browser that reads srcset but not WebP (Safari before 14): the copies come back undecodable here, and each picture has to end on its jpg.
-// node tools/test-photo-fallback.js [page.html ...]   (needs Playwright and Chromium). Serves this folder; every other request is stopped. for-your-freight.html draws its photos itself: tools/test-company-page.js has the same check.
+// node tools/test-photo-fallback.js [page.html ...]   (needs Playwright and Chromium). Serves this folder; every other request is stopped.
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');

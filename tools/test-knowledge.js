@@ -11,7 +11,7 @@ const out = M.build(); for (const f in out) ok(read(f) === out[f], f + ' is out 
 ok(Object.keys(M.build()).every(f => M.build()[f] === out[f]), 'a second build changes something');
 const I = JSON.parse(read('assets/knowledge-index.json')), byU = Object.fromEntries(I.pages.map(p => [p.u, p]));
 ok(Object.keys(byU).length === I.pages.length, 'an address is in the index twice');
-ok(I.pages.length >= 65, 'only ' + I.pages.length + ' entries'); ok(Buffer.byteLength(read('assets/knowledge-index.json')) < 60000, 'the index is too big');
+ok(I.pages.length >= 55, 'only ' + I.pages.length + ' entries'); ok(Buffer.byteLength(read('assets/knowledge-index.json')) < 60000, 'the index is too big');
 const res = H.parse(read('resources.html')), main = H.all(res, 'main')[0], links = new Set(H.all(main, 'a').map(a => a.attrs.href));
 for (const p of I.pages) { const [f, id] = p.u.split('#'); ok(fs.existsSync(path.join(root, f)), 'broken: ' + p.u); ok(links.has(p.u), 'in the index and not on the page: ' + p.u); if (id) ok(new RegExp('\\sid="' + id + '"').test(read(f)), 'no such place: ' + p.u); ok(p.t && p.d, 'no words: ' + p.u); }
 // every page a visitor can find is one click from this page, or is left out by name
@@ -23,8 +23,8 @@ ok(!I.pages.some(p => /vendor|tools\/|gap/.test(p.u)), 'something is in the inde
 // ---- the search
 const top = q => (K.search(I, q)[0] || {}).u, top3 = q => K.search(I, q).slice(0, 3).map(r => r.u);
 for (const [q, u] of [['Ohio', 'size-weight-limits-ohio.html'], ['OR', 'size-weight-limits-oregon.html'], ['ok', 'size-weight-limits-oklahoma.html'], ['TX', 'size-weight-limits-texas.html'], ['IN', 'size-weight-limits-by-state.html'], ['Georgia', 'size-weight-limits-by-state.html'], ['new york', 'size-weight-limits-new-york.html'],
-  ['lowboy', 'rgn-freight.html'], ['drop deck', 'step-deck-freight.html'], ['conestga', 'conestoga-freight.html'], ['CONESTOGA', 'conestoga-freight.html'], ['tie-downs', 'securement-guide.html#sg-calc'], ['conex', 'containers-storage-units-freight.html'], ['excavator', 'equipment-rental-freight.html'],
-  ['wind turbine blades', 'wind-energy-freight.html'], ['how do I ship a tank?', M.TANK], ['bridge formula', 'oversize-permits-guide.html#op-calc'], ['who pays wait time', M.ANSWERS], ['detention', M.ANSWERS], ['baltimore', M.PORT], ['twic', M.PORT], ['ro-ro', M.PORT], ['steel beam weight', 'steel-weight-calculator.html'], ['how many trucks', 'project-freight.html'], ['truck cancelled', 'truck-canceled.html'], ['oversize permit', 'oversize-permits-guide.html'], ['weight limit', 'size-weight-limits-by-state.html']]) ok(top3(q).slice(0, /trucks|cancelled|excavator/.test(q) ? 3 : 1).includes(u), q + ' finds ' + top3(q));
+  ['lowboy', 'rgn-freight.html'], ['drop deck', 'step-deck-freight.html'], ['conestga', 'conestoga-freight.html'], ['CONESTOGA', 'conestoga-freight.html'], ['tie-downs', 'securement-guide.html'], ['conex', 'containers-storage-units-freight.html'], ['excavator', 'equipment-rental-freight.html'],
+  ['wind turbine blades', 'wind-energy-freight.html'], ['how do I ship a tank?', M.TANK], ['bridge formula', 'oversize-permits-guide.html'], ['who pays wait time', M.ANSWERS], ['detention', M.ANSWERS], ['bol', M.ANSWERS], ['port', 'forwarders.html'], ['steel beam weight', 'steel-metals-freight.html'], ['oversize permit', 'oversize-permits-guide.html'], ['weight limit', 'size-weight-limits-by-state.html']]) ok(top3(q).slice(0, /excavator/.test(q) ? 3 : 1).includes(u), q + ' finds ' + top3(q));
 for (const q of ['', '   ', '?!', 'zzzzqq', '<script>alert(1)</script>zz', 'zz'.repeat(400)]) ok(K.search(I, q).length === 0, JSON.stringify(q.slice(0, 20)) + ' finds something');
 // numbers the way people type them
 for (const q of ['40,000 lb press', '40000 lb press', '40,000 lb', '40000 lbs', '40k press', '40,000 pound press']) { const r = K.search(I, q)[0]; ok(r && r.all && r.u === M.ANSWERS, q + ' finds ' + top3(q)); }
@@ -49,10 +49,8 @@ ok(T.states.TX.limits.height.max === 168 && T.states.MI.limits.height.max === 16
 ok(M.FAQ.length === 12 && M.FAQ.every(f => f.src.length && f.a), 'twelve answers, each with a source');
 { const ld = [...ans.matchAll(/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(o => o['@type'] === 'FAQPage'); ok(ld && ld.mainEntity.length === 12 && ld.mainEntity.every((q, i) => q.name === M.FAQ[i].q && q.acceptedAnswer.text.startsWith(M.FAQ[i].a)), 'search data and page differ'); }
 
-{ const s = H.text(H.all(H.parse(read(M.PORT)), 'main')[0]); ok(T.states.MD.limits.height.max === 162 && s.includes("Legal height is 13'6\""), 'Baltimore height'); ok(!/\(?\d{3}\)?[- ]\d{3}-\d{4}/.test(s), 'a phone number in the body'); }
-
 // ---- the page inspector: 10 good pages pass, 10 planted faults are caught
-const GOOD = ['resources.html', M.TANK, M.PORT, M.ANSWERS, 'steel-weight-calculator.html', 'size-weight-limits-by-state.html', 'size-weight-limits-ohio.html', 'securement-guide.html', 'flatbed-freight.html', 'shipper-checklists.html'];
+const GOOD = ['resources.html', M.TANK, 'load-prep-guide.html', M.ANSWERS, 'forwarders.html', 'size-weight-limits-by-state.html', 'size-weight-limits-ohio.html', 'securement-guide.html', 'flatbed-freight.html', 'machinery-freight.html'];
 const look = (src, file) => P.inspect(src, { root, file: file || 'page.html' });
 ok(GOOD.length === 10, 'ten good pages'); ok(!look(read('machinery-freight.html'), 'machinery-freight.html').length, 'machinery page is clean before a fault goes in');
 for (const f of GOOD) { const got = look(read(f), f); ok(!got.length, f + ' should pass: ' + got.map(x => x.line + ' ' + x.kind + ' ' + x.msg).slice(0, 3).join(' / ')); }
@@ -61,18 +59,18 @@ fs.cpSync(root, tmp, { recursive: true, filter: s => !/[\\/]\.git(?:[\\/]|$)|[\\
 fs.writeFileSync(path.join(tmp, slow), Buffer.concat([fs.readFileSync(path.join(root, 'assets/img/c-lumber.jpg')), Buffer.alloc(210 * 1024)]));
 const swap = (f, a, b) => { const s = read(f); if (!s.includes(a)) throw new Error('fault can no longer be planted in ' + f + ': ' + a); return s.replace(a, () => b); };
 const into = (f, html) => swap(f, '</main>', html + '</main>'), sec = h => `<section class="band"><div class="in">${h}</div></section>`;
-const plain = 'shipper-checklists.html';                          // a good page with no sources table, so a bare rule has nothing to lean on
+const plain = 'who-we-are.html';                          // a good page with no sources table, so a bare rule has nothing to lean on
 const FAULTS = [
   ['source', plain, into(plain, sec("<p>Federal law limits a load to 8'6\" wide.</p>")), 'a rule with a number and no link'],
   ['source', 'securement-guide.html', into('securement-guide.html', sec('<p>Boats follow 49 CFR 393.999.</p>')), 'a rule named and never linked'],
   ['word', 'flatbed-freight.html', into('flatbed-freight.html', sec('<p>Work with a freight <b>brok</b>er you can reach.</p>')), 'a banned word split by a tag'],
   ['word', 'machinery-freight.html', swap('machinery-freight.html', 'alt="', 'alt="Your shipping partner. '), 'a banned word in a picture description'],
-  ['price', 'steel-weight-calculator.html', into('steel-weight-calculator.html', sec('<p>Most loads run &#36;1,250.</p>')), 'a price behind a character code'],
+  ['price', 'forwarders.html', into('forwarders.html', sec('<p>Most loads run &#36;1,250.</p>')), 'a price behind a character code'],
   ['price', M.ANSWERS, into(M.ANSWERS, sec('<p>Flatbeds run 2.75 a mile this month.</p>')), 'a price with no money sign'],
   ['photo', 'flatbed-freight.html', into('flatbed-freight.html', sec(`<img src="${slow}" width="720" height="450" alt="" loading="lazy">`)), 'a slow photo'],
   ['photo', 'machinery-freight.html', into('machinery-freight.html', sec('<img src="assets/img/c-lumber.jpg" alt="" loading="lazy">')), 'a photo with no size, so the page jumps'],
   ['label', 'resources.html', swap('resources.html', 'for="kn-q"', 'for="kn-x"'), 'a label that points at nothing'],
-  ['label', 'steel-weight-calculator.html', into('steel-weight-calculator.html', sec('<input type="text" name="zip" placeholder="ZIP code">')), 'a box with only grey words inside']
+  ['label', 'forwarders.html', into('forwarders.html', sec('<input type="text" name="zip" placeholder="ZIP code">')), 'a box with only grey words inside']
 ];
 ok(FAULTS.length === 10, 'ten faults');
 for (const [kind, f, src, what] of FAULTS) { const got = P.inspect(src, { root: tmp, file: f }); ok(got.length === 1 && got[0].kind === kind, 'planted ' + what + ': ' + (got.map(x => x.kind + ' ' + x.msg).join(' / ') || 'not caught')); }
@@ -91,7 +89,7 @@ const sample = fs.readFileSync(G.SAMPLE, 'utf8'), rows = G.read(sample), { list,
 ok(sample.startsWith('Top queries,Clicks,Impressions,CTR,Position\n'), 'the sample is not in the real column format'); ok(rows.length === 35, 'rows ' + rows.length);
 const two = rows.find(r => /^flatbed freight companies$/i.test(r.query)); ok(two.impressions === 1000 && two.clicks === 2 && Math.abs(two.position - 18.58) < 1e-9, 'the same search twice is added up'); ok(rows.some(r => r.query === 'oversize load, texas'), 'a comma inside a search');
 ok(list.length >= 20 && left.ours === 2 && left.other === 4, 'left out ' + JSON.stringify(left)); ok(list.every((r, i) => !i || list[i - 1].gap >= r.gap), 'order');
-{ const s = list.find(r => r.query === 'steel beam weight calculator'); ok(s.gap === 6477 && /title/.test(s.todo) && s.page === 'steel-weight-calculator.html', 'worked by hand: (2200 - 41) x 3 x 1'); const b = list.find(r => r.query === 'bill of lading template'); ok(b.gap === 1140 && !b.page && /port-of-baltimore-pickup.*write one/.test(b.todo), 'worked by hand: 1900 x 1 x 0.6'); }
+{ const s = list.find(r => r.query === 'steel beam weight calculator'); ok(s.gap === 6477 && !s.page && /steel-metals-freight.*write one/.test(s.todo), 'worked by hand: (2200 - 41) x 3 x 1'); const b = list.find(r => r.query === 'bill of lading template'); ok(b.gap === 1140 && !b.page && /open-deck-answers.*write one/.test(b.todo), 'worked by hand: 1900 x 1 x 0.6'); }
 ok(list.every(r => !r.page || byU[r.page]), 'names a page that is not there');
 for (const [t, re] of [['', /empty/], ['Page,Clicks\na,1', /No "query"/], ['Top queries,Clicks,Impressions,CTR,Position\na,1,x,1%,2', /Line 2/], ['Top queries,Clicks,Impressions,CTR,Position\na,1,2', /Line 2 has 3/], ['Top queries,Clicks,Impressions,CTR,Position\na,9,2,1%,2', /more clicks/], ['Top queries,Clicks,Impressions,CTR,Position\n"a,1,2,1%,2', /never closed/]]) throws(() => G.read(t), re, 'bad file');
 ok(G.read('\ufeffTop queries,Clicks,Impressions,CTR,Position\r\n"a ""b""","1,200","3,400",35.29%,2.1\r\n')[0].impressions === 3400, 'a file from Excel');

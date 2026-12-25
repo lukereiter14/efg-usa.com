@@ -54,7 +54,7 @@ ok(first('JD 850k lgp') === 'john-deere-850k-lgp' && first('8fgu25') === 'toyota
 ok(first('deere 644') === 'john-deere-644-p-tier' && first('deere644') === 'john-deere-644-p-tier' && first('jd644') === 'john-deere-644-p-tier' && first('john deere 6') && first('cat 3'), 'make run into the model');
 for (const q of ['T-650', 'T650', 't 650', 'Bobcat T-650']) ok(M.search(L, q).map(m => m.id).join() === 'bobcat-t650', 'an exact model shows only that machine: ' + q + ': ' + M.search(L, q).map(m => m.id));
 ok(M.search(L, '320').map(m => m.id).join() === 'cat-320,cat-320-gc', '320 still offers the GC build');
-ok(/11 ft 9\.5 in/.test(L.find(m => m.id === 'cat-336').measured_as) && /11 ft 9\.5 in on 33 in shoes/.test(read('machine-sizes.html').replace(/&nbsp;/g, ' ')), 'the Cat 336 wide shoes read the same in both places');
+ok(/11 ft 9\.5 in/.test(L.find(m => m.id === 'cat-336').measured_as), 'the Cat 336 wide shoes');
 ok(M.search(L, 'mini excavators').length === L.filter(m => m.type === 'excavator').length, 'by kind');
 for (const q of ['D6', 'Cat D6', 'catd6', 'Cat 999', 'Case 580', 'zz', '', '   ', '???']) ok(M.search(L, q).length === 0 && M.exact(L, q) === null, 'unknown stays empty: ' + q);
 ok(M.exact(L, 'cat') === null && M.exact(L, 'SJ4740').id === 'skyjack-sj4740', 'a make alone is not a machine');
@@ -69,11 +69,9 @@ for (const m of L) {
 // the note comes off again without touching what the person wrote
 const nt = M.note(L[0], Q); ok(M.strip('Hello\n\n' + nt) === 'Hello' && M.strip('A\n\n' + nt + '\n\nB') === 'A\n\nB' && M.strip('plain') === 'plain', 'note strips clean');
 // words and files
-const page = read('machine-sizes.html'), js = read('assets/machine-sizes.js'), main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
-for (const [f, t] of [['page', main], ['script', js], ['data', raw]]) { ok(!/[\u2014]|\$\d|\bbroker|\bpartner|\bdesk\b|founder|\bprice of\b|\bcheap/i.test(t), f + ': a banned word, dash or price'); }
-ok(!/<img/.test(main), 'no maker pictures or logos');
-for (const m of L) ok(main.includes('#m=' + m.id + '"'), m.id + ' is in the table');
+// The pages these ran on left the public site on December 24, 2026 (tools/make-forwards.js). Checks that read those pages are in git at 62514fb.
+const js = read('assets/machine-sizes.js');
+for (const [f, t] of [['script', js], ['data', raw]]) { ok(!/[\u2014]|\$\d|\bbroker|\bpartner|\bdesk\b|founder|\bprice of\b|\bcheap/i.test(t), f + ': a banned word, dash or price'); }
 ok(L.every(m => !fs.existsSync(path.join(root, m.id + '.html'))), 'no page per machine');
-ok(read('sitemap.xml').includes('/machine-sizes.html') && read('resources.html').includes('machine-sizes.html') && read('send-a-load.html').includes('assets/machine-sizes.js'), 'linked');
-try { execFileSync('node', [path.join(__dirname, 'make-machine-page.js'), '--check']); ok(true); } catch (e) { ok(false, 'machine-sizes.html is out of date'); }
+ok(read('send-a-load.html').includes('assets/machine-sizes.js'), 'the quote form still looks a machine up');
 console.log(L.length + ' machines, ' + (n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);

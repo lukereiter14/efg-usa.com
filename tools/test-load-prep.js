@@ -1,5 +1,5 @@
 // Checks for load-prep-guide.html.  node tools/test-load-prep.js [folder for pictures]
-// Every number on the page has to be on the list below with where it comes from. The list, the count, the memory, the widths and the printed sheet are checked in a browser. Nothing is sent.
+// Every number on the page has to be on the list below with where it comes from. The list and the widths are checked in a browser. Nothing is sent.
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -20,8 +20,7 @@ const NUMBERS = [
   [/about 8' by 8'/g, '01 Trailers and weights.md', '8 ft 0 in to 8 ft 2 in under the frame'],   // the height only; the width is checked below
   [/49 CFR 393\.100/g, '02 Securement and tarps.md', '393.100(b)'],
   [/49 CFR 393\.104(?:\(f\)\(4\))?/g, null, 'https://www.ecfr.gov/current/title-49/section-393.104'],
-  [/Dec(?:ember)? 23, 2026/g, null, 'datetime="2026-12-23"'], [/Dec 2, 2026/g, 'data/trailers.json', '2026-12-02'],
-  [/0 of 14 ready/, null, 'lp-n']
+  [/Dec(?:ember)? 23, 2026/g, null, 'datetime="2026-12-23"'], [/Dec 2, 2026/g, 'data/trailers.json', '2026-12-02']
 ];
 let left = text;
 for (const [re, file, says] of NUMBERS) {
@@ -77,8 +76,7 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
     const p = await open(w, w === 768 ? { reducedMotion: 'reduce' } : {});
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), w + ': scrolls sideways');
     ok(await p.$$eval('main svg text', a => a.every(t => t.getBoundingClientRect().height >= 11)), w + ': letters in a drawing are too small');
-    ok(await p.$$eval('.lp-tab td,.lp-fig dd,.lp-it label', a => a.every(e => e.scrollWidth <= e.clientWidth + 1)), w + ': words run out of their box');
-    ok(await p.$$eval('.lp-it label,.lp-bt button:not([hidden])', a => a.every(e => e.getBoundingClientRect().height >= 44)), w + ': too small to tap');
+    ok(await p.$$eval('.lp-tab td,.lp-fig dd,.lp-set li', a => a.every(e => e.scrollWidth <= e.clientWidth + 1)), w + ': words run out of their box');
     if (shots) { await p.addStyleTag({ content: '*{transition:none!important;animation:none!important}.hd{position:static!important}' }); await p.waitForTimeout(700); await p.screenshot({ path: path.join(shots, 'load-prep-' + w + '.png'), fullPage: true }); }
     await p.context().close();
   }
@@ -97,38 +95,9 @@ ok(over[0][0] < 15, 'too much shared with ' + over[0][1]);
     return Math.abs(L.x - cradle.x) < 1 && Math.abs(L.width - cradle.width) < 1;
   }), 'the coil length arrow spans the cradle');
   ok(await p.$$eval('main svg', a => a.length === 6 && a.every(s => s.getAttribute('role') === 'img' && (s.getAttribute('aria-label') || '').length > 40)), 'every drawing has words');
-  const boxes = await p.$$('.lp-it input'), total = boxes.length;
-  ok(total === 14 && await p.$$eval('.lp-it input', a => a.every(b => b.labels.length === 1 && b.labels[0].textContent.trim() && b.closest('fieldset').querySelector('legend').textContent)), 'every tick box has a label and a group');
-  const count = () => p.textContent('.lp-n b'), miss = () => p.textContent('.lp-n span');
-  ok(await count() === '0 of ' + total + ' ready', 'starts at none');
-  for (let i = 0; i < 9; i++) { await boxes[i].focus(); await p.keyboard.press('Space'); }
-  const rest = await p.$$eval('.lp-it input', a => a.slice(9).map(b => b.dataset.s));
-  ok(await count() === '9 of ' + total + ' ready', '9 ticked by keyboard: ' + await count());
-  ok(await miss() === 'Still to get: ' + rest.join(', ') + '.', 'names the rest: ' + await miss());
-  await p.reload(); ok(await count() === '9 of ' + total + ' ready', 'remembered after a reload');
-  const q = await p.context().newPage(); await q.goto(base + PAGE);
-  const tenth = (await q.$$('.lp-it input'))[9], says = (g, k) => g.waitForFunction(s => document.querySelector('.lp-n b').textContent === s, k + ' of ' + total + ' ready', { timeout: 3000 }).then(() => true, () => false);
-  await tenth.check(); ok(await says(p, 10), 'a tick in a second tab shows in the first');
-  await p.uncheck('.lp-it input'); ok(await says(q, 9), 'and the other way round');
-  await p.reload(); ok(await says(p, 9), 'two tabs keep each other\'s ticks');
-  await p.check('.lp-it input'); await says(q, 10); await tenth.uncheck(); await says(p, 9); await q.close();
-  await p.evaluate(() => { window.print = () => { window.__p = 1; }; }); await p.click('[data-lp=print]'); ok(await p.evaluate(() => window.__p === 1), 'the print button prints');
-  const sheet = async () => {
-    await p.emulateMedia({ media: 'print' }); const t = await p.evaluate(() => document.body.innerText); await p.emulateMedia({ media: null });
-    ok(/efg-usa\.com/.test(t) && /Ready list/.test(t), 'the sheet has its name and the address'); ok(!/\(?616|@|Call or text|Measure it/i.test(t), 'the sheet has no phone, email or guide text');
-    const pdf = await p.pdf({ preferCSSPageSize: true, path: shots ? path.join(shots, 'load-prep-sheet.pdf') : undefined }), s = pdf.toString('latin1');
-    ok((s.match(/\/Type\s*\/Page\b/g) || []).length === 1, 'the sheet is one page'); ok(/MediaBox\s*\[0 0 612 792\]/.test(s), 'the sheet is Letter');
-  };
-  await sheet();
-  for (const b of await p.$$('.lp-it input')) await b.check(); ok(await miss() === 'Nothing missing.', 'all ticked'); await sheet();
-  await p.click('[data-lp=clear]'); ok(await count() === '0 of ' + total + ' ready' && await p.evaluate(() => localStorage.getItem('efg-load-ready') === null), 'clear empties the list and the memory');
-  ok(await p.isVisible('[data-lp=undo]') && (await p.locator('[data-lp=undo]').boundingBox()).height >= 44, 'after Clear there is a way back, big enough to tap'); await p.click('[data-lp=undo]');
-  ok(await miss() === 'Nothing missing.' && !await p.isVisible('[data-lp=undo]') && await p.evaluate(() => document.activeElement.getAttribute('data-lp') === 'clear' && JSON.parse(localStorage.getItem('efg-load-ready')).length === document.querySelectorAll('.lp-it input').length), 'Undo puts every tick back, remembers them, and the focus is not lost');
-  await p.click('[data-lp=clear]'); await p.locator('.lp-it input').first().check(); ok(!await p.isVisible('[data-lp=undo]'), 'a new tick ends the way back');
-  await p.click('[data-lp=clear]'); await p.click('[data-lp=clear]'); ok(await p.isVisible('[data-lp=undo]'), 'Clear pressed twice keeps the way back'); await p.click('[data-lp=undo]'); ok((await count()).startsWith('1 of '), 'and it still works');
-  await p.evaluate(() => localStorage.setItem('efg-load-ready', '{"broken')); await p.reload(); ok(await count() === '0 of ' + total + ' ready', 'a broken memory is ignored');
+  ok(await p.$$eval('.lp-set', a => a.length === 5 && a.every(s => s.querySelector('h3').textContent.trim())) && await p.locator('.lp-set li').count() === 14, 'fourteen facts under five heads');
+  ok(await p.locator('main input, main button, main form, main select').count() === 0, 'nothing to fill in');
   await p.context().close();
-  p = await open(1366, { javaScriptEnabled: false }); ok(!await p.isVisible('.lp-bar') && await p.isVisible('.lp-it input'), 'without scripts the list still shows'); await p.context().close();
   ok(!errors.length, 'script errors: ' + errors.join('; '));
   await browser.close(); server.close();
   console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -16,10 +16,10 @@ const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).fl
 // The sample portal is made up and may reach nothing at all, so it holds no request and sends none. That is checked here and in tools/test-portal-load.js.
 const SAMPLE = 'portal-sample.html', closed = read(SAMPLE);
 ok(/connect-src 'none'/.test(closed) && /form-action 'none'/.test(closed) && !/send-request\.js|request-retry\.js|visit-log\.js/.test(closed), SAMPLE + ': reaches nothing');
-const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE), overview = pages.filter(f => f.startsWith('overview/'));
+const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE && !(f in require('./make-forwards.js').MOVED)), overview = pages.filter(f => f.startsWith('overview/'));
 ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
-ok(forms.length === 10, 'ten pages with a form, got ' + forms.length);
+ok(forms.length === 5, 'five pages with a form: the quote request, vendor setup, the two carrier forms and the log in page. Got ' + forms.length);
 for (const f of pages) {
   const s = read(f), a = s.split('assets/send-request.js?v=').length - 1, b = s.split('assets/request-retry.js?v=').length - 1, form = forms.includes(f);
   ok(form ? a === 1 && !b : b === 1 && !a, f + ': ' + (form ? 'send-request.js' : 'request-retry.js') + ' once');
@@ -29,7 +29,7 @@ for (const f of pages) {
 ok(js.includes(/url: '(https:[^']+)'/.exec(portal)[1]) && js.includes(/anonKey: '([^']+)'/.exec(portal)[1]), 'the address and key are the portal\'s');
 // a page that tells the browser where it may connect has to name our system too, or a waiting request never leaves from it
 const HQ = /url: '(https:[^']+)'/.exec(js)[1], strict = pages.filter(f => read(f).includes('http-equiv="Content-Security-Policy"'));
-ok(strict.length >= 3, 'the pages with a connection rule are found: ' + strict);
+ok(strict.includes('portal.html'), 'the page with a connection rule is found: ' + strict);
 // the log in page also talks to its own files, the office's load list and the mail form
 const more = { 'portal.html': "'self' " + HQ + ' https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com' };
 for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === (more[f] || 'https://docs.google.com ' + HQ), f + ': may reach the visit log and our system, and nothing else');
@@ -73,7 +73,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
   }
   const send = p => p.click('.msgf button[type=submit]'), sent = p => p.waitForSelector('.done:not([hidden])');
 
-  for (const file of ['carriers.html', 'truck-canceled.html', 'approved-vendor.html']) {
+  for (const file of ['carriers.html', 'approved-vendor.html']) {
     for (state of ['off', 'hang', 'down', 'on']) {
       mails = []; calls = []; const p = await open(file, 390); await fillIn(p); await p.waitForTimeout(200);
       const t = Date.now(); await send(p); await sent(p); const ms = Date.now() - t; await p.waitForTimeout(400);
@@ -99,7 +99,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     mailUp = true; await p.context().close();
   }
   { // left before we had it: the next page, any page, sends it; an old copy is removed
-    state = 'lost'; const p = await open('truck-canceled.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(300);
+    state = 'lost'; const p = await open('carriers.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(300);
     ok(await kept(p) === 2, 'kept: the copy and the short code'); state = 'on'; calls = [];
     await p.goto(base + 'steel-metals-freight.html'); await p.waitForTimeout(800);
     ok(saves().length === 1 && await kept(p) === 1, 'sent from a page with no form');
@@ -110,7 +110,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     await p.context().close();
   }
   { // the short code lasts a day and no longer, whether the visitor comes back or not: the browser holds the end time, no page of ours has to run
-    state = 'on'; const p = await open('truck-canceled.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(400);
+    state = 'on'; const p = await open('carriers.html'); await fillIn(p); await p.waitForTimeout(200); await send(p); await sent(p); await p.waitForTimeout(400);
     const [c, ...more] = await codes(p), left = c.expires - Date.now() / 1000;
     ok(!more.length && left > 86300 && left <= 86400, 'the code ends within a day: ' + left + ' s'); ok(!/Dana|555|Example/.test(c.name + c.value), 'no word of the visitor in it');
     ok(await p.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('efg-same-'))), 'the code is nowhere it would outlast the day');
@@ -120,21 +120,21 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     // at its end time it goes by itself, with every page of ours closed
     await p.context().addCookies([{ ...c, expires: Date.now() / 1000 + 1 }]); await p.goto('about:blank'); await p.waitForTimeout(1600); ok((await codes(p)).length === 0, 'gone at its end time with no page of ours open');
     // many different requests: a few codes at most, so the cookies never grow heavy
-    await p.goto(base + 'truck-canceled.html');
+    await p.goto(base + 'carriers.html');
     for (let i = 0; i < 11; i++) { await p.reload(); await fillIn(p); await p.fill('[name=name]', 'Dana ' + i); await p.waitForTimeout(150); await send(p); await sent(p); await p.waitForTimeout(150); }
     ok((await codes(p)).length === 8, 'eight short codes at most: ' + (await codes(p)).length); await p.context().close();
   }
   for (state of ['slow-off', 'slow-on']) { // HQ answers after the mail went: nothing is held meanwhile, and only "saved" brings the short code back
-    mails = []; calls = []; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await sent(p); await p.waitForTimeout(150);
+    mails = []; calls = []; const p = await open('carriers.html'); await fillIn(p); await send(p); await sent(p); await p.waitForTimeout(150);
     ok(await kept(p) === 0, state + ': the mail went, nothing held while HQ is silent'); await p.waitForTimeout(2600);
     ok(await kept(p) === (state === 'slow-on' ? 1 : 0) && (await receipt(p) !== '') === (state === 'slow-on'), state + ': after its answer: ' + await kept(p)); await p.context().close();
   }
   { // neither the mail nor HQ: the copy stays, it is all there is, and goes on the next visit
-    state = 'hang'; mailUp = false; const p = await open('truck-canceled.html'); await fillIn(p); await send(p); await p.waitForSelector('.fail:not([hidden])'); await p.waitForTimeout(300);
+    state = 'hang'; mailUp = false; const p = await open('carriers.html'); await fillIn(p); await send(p); await p.waitForSelector('.fail:not([hidden])'); await p.waitForTimeout(300);
     ok(await kept(p) === 2, 'mail down and HQ silent: kept'); state = 'on'; mailUp = true; calls = []; await p.goto(base + 'privacy.html'); await p.waitForTimeout(800); ok(saves().length === 1, 'and sent on the next visit'); await p.context().close();
   }
-  { // the overview pages, every page with a connection rule and the newest tools: each one sends what is waiting, and removes what is old
-    for (const o of new Set([...overview, ...strict, 'data-center-freight.html', 'how-many-per-truck.html', 'shutdown-freight-planner.html'])) {
+  { // the overview pages, every page with a connection rule and the pages that lost their form or tool: each one sends what is waiting, and removes what is old
+    for (const o of new Set([...overview, ...strict, 'data-center-freight.html', 'index.html', 'forwarders.html', 'equipment.html'])) {
       state = 'on'; calls = []; const p = await open('404.html'), at = d => new Date(Date.now() - d * 864e5).toISOString();
       await p.evaluate(([now, old]) => { localStorage.setItem('efg-request-NEWONE', JSON.stringify({ key: 'NEWONE', form: 'quote', at: now, fields: { name: 'Dana Example' } })); localStorage.setItem('efg-request-OLDONE', JSON.stringify({ key: 'OLDONE', form: 'quote', at: old, fields: { name: 'Dana Example' } })); }, [at(1), at(8)]);
       calls = []; await p.goto(base + o.replace('index.html', '')); for (let i = 0; i < 60 && await kept(p); i++) await p.waitForTimeout(50);

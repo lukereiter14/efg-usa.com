@@ -1,4 +1,4 @@
-// Browser checks for the machine lookup and its helper on the quote form.  node tools/test-machine-page.js [folder for pictures]
+// Browser checks for the machine helper on the quote form. The lookup page itself left the public site on December 24, 2026; its checks are in git at 62514fb.  node tools/test-machine-page.js [folder for pictures]
 // Serves this folder on a free port. Every other request is stopped and the form post is caught: nothing is ever sent.
 'use strict';
 const { chromium } = require('playwright');
@@ -31,39 +31,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
   // the size boxes: behind a tick for heavy haul, oversize or machinery on the short form, in the details on the older one
   const sizesUp = async page => { if (await page.locator('[data-heavy]').count()) { ok(!await page.isVisible('.mz-help'), 'the helper waits for machinery to be ticked'); await page.click('label[for="f-send-heavy"]'); } else await page.click('details.fx > summary'); };
 
-  /* the lookup at every width */
-  for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {
-    const page = await open('machine-sizes.html', w, w === 768 ? { reducedMotion: 'reduce' } : {});
-    ok(!await wide(page), w + ': sideways ' + await wide(page));
-    await page.focus('#mz-q'); await page.keyboard.type('cat 320'); await page.waitForSelector('.mz-hits button');
-    ok(!await wide(page), w + ': sideways with matches');
-    await page.keyboard.press('Enter'); await page.waitForSelector('.mz-card:not([hidden])');
-    const t = await page.textContent('.mz-card');
-    ok(/Cat 320 excavator/.test(t) && /49,800 lb/.test(t) && /RGN/.test(t) && /Over 8 ft 6 in/.test(t) && /Likely over 80,000 lb/.test(t), w + ': the answer');
-    ok(await page.evaluate(() => document.activeElement.classList.contains('mz-card')), w + ': focus goes to the answer');
-    ok(!await wide(page), w + ': sideways with an answer');
-    ok(await page.$$eval('.mz-card button,.mz-card .btn,.mz-hits button', a => a.every(b => b.getBoundingClientRect().height >= 44)), w + ': buttons are big enough');
-    await page.evaluate(() => { document.querySelector('.mz').scrollIntoView(); scrollBy(0, -110); }); await page.waitForTimeout(350); await shot(page, 'lookup-' + w);
-    await page.$$eval('.mz-all', a => a.forEach(d => { d.open = true; }));
-    ok(!await wide(page), w + ': sideways with every table open: ' + await wide(page));
-    ok(await page.$$eval('.mz-tab', a => a.every(t => t.getBoundingClientRect().right <= t.parentNode.getBoundingClientRect().right + 1)), w + ': a table is wider than its column');
-    if ([360, 768, 1366, 3440].includes(w)) { await page.evaluate(() => { document.querySelector('#excavators').scrollIntoView(); }); await page.waitForTimeout(700); await shot(page, 'exc-' + w); await page.evaluate(() => { document.querySelector('#all-machines .mz-all').scrollIntoView(); scrollBy(0, -110); }); await page.waitForTimeout(700); await shot(page, 'table-' + w); await page.evaluate(() => document.querySelector('#what-changes-it').scrollIntoView()); await page.waitForTimeout(700); await shot(page, 'changes-' + w); }
-    await page.context().close();
-  }
-  /* unknown, no, a table link, then carried to the quote form */
-  let page = await open('machine-sizes.html');
-  await page.focus('#mz-q'); await page.keyboard.type('Case 580'); await page.waitForFunction(() => /not on the list/.test(document.querySelector('.mz-s').textContent));
-  ok(!await page.isVisible('.mz-card') && await page.locator('.mz-hits button').count() === 0, 'unknown shows no numbers');
-  await page.click('#all-machines summary >> nth=0'); await page.click('a[href="#m=cat-336"]'); await page.waitForFunction(() => /Cat 336/.test(document.querySelector('.mz-card').textContent));
-  await page.click('.mz-card button:has-text("No, mine is different")'); ok(/measure yours/.test(await page.textContent('.mz-after')), 'no: told to measure');
-  await page.goto(base + 'machine-sizes.html#m=cat-320'); await page.reload(); await page.waitForSelector('.mz-card .mz-ask');
-  await Promise.all([page.waitForURL(/send-a-load/), page.click('.mz-card .btn')]);
-  await page.waitForFunction(() => /Machine picked/.test(document.querySelector('.msgf').elements.description.value));
-  ok(await sizes(page) === F, 'carried: ' + await sizes(page));
-  ok(await page.inputValue('#f-send-commodity') === 'Cat 320 excavator', 'carried: what it is');
-  await page.evaluate(() => document.querySelector('#message').scrollIntoView()); await page.waitForTimeout(400); await shot(page, 'carried-1366');
-  await page.context().close();
-
+  let page;
   /* the helper on the quote form */
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {
     page = await open('send-a-load.html', w);
@@ -109,13 +77,9 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     ok(await page.locator('.qt-prow').count() === 2 && await cells.nth(7).inputValue() === '49,800' && await page.inputValue('#f-send-weight_lb') === '54,800', 'added as a piece: ' + await sizes(page));
     await page.context().close();
   }
-  /* a fast click after the last key gets the machine that was typed, not an earlier match */
-  page = await open('machine-sizes.html'); await page.focus('#mz-q'); await page.keyboard.type('3'); await page.waitForSelector('.mz-hits button');
-  ok(await page.evaluate(() => { const i = document.querySelector('#mz-q'); i.value = '320'; i.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelector('.mz-hits b').textContent; }) === 'Cat 320', 'matches follow the last key'); await page.context().close();
   /* the list fails to load: the form still works */
   page = await open('send-a-load.html'); await page.route('**/machine-sizes.json*', r => r.abort()); await sizesUp(page); await page.click('.mz-help > summary'); await page.focus('#mzq-q'); await page.keyboard.type('320');
   await page.waitForFunction(() => /did not load/.test(document.querySelector('#mzq-s').textContent)); ok(true, 'says so'); await page.context().close();
-  page = await open('machine-sizes.html', 1366, { javaScriptEnabled: false }); ok(await page.locator('noscript').count() > 0 && await page.locator('.mz-all').count() === 12 && !await page.isVisible('#mz'), 'without script the tables are there'); await page.context().close();
   ok(!errors.length, 'script errors: ' + errors.join('; '));
   await browser.close(); server.close(); console.log((n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -45,7 +45,6 @@ const at = (g, a, b) => g[T.STATES.indexOf(a) * 51 + T.STATES.indexOf(b)];
   // the pieces the page leans on
   const US = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/us-states.json'))); ok(Object.keys(US).sort().join() === T.STATES.join() && Object.values(FIPS).every(f => US[f[0]][0] === f[1]), '51 outlines');
   for (const k of L.ORDER) ok(fs.existsSync(path.join(__dirname, '..', L.FREIGHT[k].page)), L.FREIGHT[k].page);
-  for (const c of L.LIMITS) ok(fs.existsSync(path.join(__dirname, '..', 'size-weight-limits-' + US[c][0].toLowerCase().replace(/ /g, '-') + '.html')), c);
   r = spawnSync(process.execPath, [path.join(__dirname, 'make-lane-map.js'), '--check'], { encoding: 'utf8' }); ok(r.status === 0, r.stderr);
 
   if (had) { // the real figures

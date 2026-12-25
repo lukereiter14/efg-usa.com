@@ -45,6 +45,7 @@
 .lp-n b{display:block;font:900 1.5rem/1.2 var(--disp);color:var(--graphite)}
 .lp-bt{display:flex;flex-wrap:wrap;gap:10px}
 .lp-gr{columns:2;column-gap:clamp(28px,5vw,72px);margin-top:12px}
+.lp-set{break-inside:avoid;padding-top:24px}.lp-set h3{padding-bottom:10px;border-bottom:2px solid var(--graphite);font:800 1.1875rem/1.25 var(--disp);color:var(--graphite)}.lp-set ul{margin-top:12px}
 .lp-gr fieldset{break-inside:avoid;min-width:0;margin:0;padding:20px 0 0;border:0}
 .lp-gr legend{float:left;width:100%;padding:0 0 8px;border-bottom:2px solid var(--graphite);font:800 1.1875rem/1.25 var(--disp);color:var(--graphite)}
 .lp-it{clear:both;position:relative;border-bottom:1px solid var(--line)}

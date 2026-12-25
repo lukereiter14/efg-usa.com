@@ -41,7 +41,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
 
     let p = await open('resources.html');
     ok(await p.isVisible('#kn-form') && await p.isHidden('#kn-list'), 'box shows, results wait'); ok(await p.evaluate(() => document.querySelector('label[for=kn-q]').textContent.length > 5), 'label');
-    await type(p, 'tie downs'); ok(/Tiedown check/.test((await names(p))[0]), 'tie downs: ' + await names(p)); ok(/\d+ pages/.test(await said(p)), 'count is said');
+    await type(p, 'tie downs'); ok(/Cargo securement/.test((await names(p))[0]), 'tie downs: ' + await names(p)); ok(/\d+ pages/.test(await said(p)), 'count is said');
     ok(p.url() === base + 'resources.html', 'the search is in the address: ' + p.url());
     await p.click('#kn-list a'); await p.waitForURL(/securement-guide/); await p.goBack(); await p.waitForSelector('#kn-list a'); ok(await p.inputValue('#kn-q') === 'tie downs', 'Back brings the results back'); await p.reload(); await p.waitForSelector('#kn-list a'); ok(await p.inputValue('#kn-q') === 'tie downs' && p.url() === base + 'resources.html', 'so does a reload');
     await p.press('#kn-q', 'Enter'); await p.waitForTimeout(200); ok(p.url() === base + 'resources.html', 'Enter put the search in the address');

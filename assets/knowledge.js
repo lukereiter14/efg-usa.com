@@ -8,7 +8,7 @@
     ['hot shot', 'hotshot'], ['rolling tarp', 'conestoga'], ['curtain side', 'conestoga'], ['tie down', 'tiedown'], ['tie downs', 'tiedown'], ['tie-down', 'tiedown'], ['tie-downs', 'tiedown'], ['strapping', 'tiedown'], ['straps', 'tiedown'], ['strap', 'tiedown'], ['chains', 'tiedown'],
     ['over size', 'oversize'], ['over weight', 'overweight'], ['wide load', 'oversize'], ['rebar', 'steel'], ['i-beam', 'beam'], ['i beam', 'beam'], ['h beam', 'beam'],
     ['skid steer', 'equipment'], ['forklift', 'equipment'], ['bulldozer', 'equipment'], ['dozer', 'equipment'], ['conex', 'container'], ['sea can', 'container'], ['silo', 'tank'],
-    ['generator', 'electrical'], ['genset', 'electrical'], ['cnc', 'machinery'], ['lathe', 'machinery'], ['truss', 'trusses'], ['tarping', 'tarp'], ['detention', 'wait time'], ['bol', 'checklist']
+    ['generator', 'electrical'], ['genset', 'electrical'], ['cnc', 'machinery'], ['lathe', 'machinery'], ['truss', 'trusses'], ['tarping', 'tarp'], ['detention', 'wait time'], ['bol', 'bill lading']
   ];
   'a an and are at be by can do does for from how i if in is it my of on or our the to we what when which who will with you your need much many load loads freight ship shipping shipped haul hauling transport transporting transportation trucking company companies vs versus near moving move cost lb lbs pound pounds ft feet foot inch inches'.split(' ').forEach(function (w) { STOP[w] = 1; });
   // numbers as people type them: 40,000 and 40k are 40000; 13'6", 13-6 and 13 ft 6 in are one height
@@ -70,7 +70,7 @@
           p._.forEach(function (f) { s = Math.max(s, f[0] * hit(w, f[1], loose)); });
           if (s) { got++; score += s; }
         });
-        if (got) out.push({ page: p, all: got === ws.length, got: got, score: score + (p.w || 0), low: below(p, ws), n: n });
+        if (got) out.push({ page: p, all: got === ws.length, got: got, score: score, low: below(p, ws), n: n });
       });
       return out.some(function (r) { return r.all; });
     });

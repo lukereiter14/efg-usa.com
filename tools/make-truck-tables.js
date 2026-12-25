@@ -1,3 +1,4 @@
+// That page left the public site on December 24, 2026 (tools/make-forwards.js), so this stops at the missing markers until the tables have a new home. Its rows are still checked by test-truck-full.js.
 // Writes the ready tables on how-many-per-truck.html, between the two markers, from the same code the tool on the page runs.
 // node tools/make-truck-tables.js           writes the page
 // node tools/make-truck-tables.js --check   exits 1 if the page no longer matches

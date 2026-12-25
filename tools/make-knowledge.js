@@ -1,5 +1,5 @@
-// Builds the knowledge center: the question list inside resources.html, the search index, and the three guides written here.
-// node tools/make-knowledge.js          writes resources.html (between the know: marks), assets/knowledge-index.json and the guides: tank-shipping-guide.html, port-of-baltimore-pickup.html, open-deck-answers.html
+// Builds the knowledge center: the question list inside resources.html, the search index, and the two guides written here.
+// node tools/make-knowledge.js          writes resources.html (between the know: marks), assets/knowledge-index.json and the guides: tank-shipping-guide.html, open-deck-answers.html
 // node tools/make-knowledge.js --check  exits 1 if a file on disk no longer matches
 // RUN IT AGAIN after any page is added, renamed or retitled, and after a merge. A page that is in neither GROUPS nor LEFT_OUT stops the build, so no guide gets lost.
 // The guides take their head, header and footer from resources.html, so a new version number or menu line there reaches them on the next run.
@@ -8,19 +8,18 @@ const fs = require('fs'), path = require('path');
 const H = require('./page-parse.js'), T = require('../assets/state-limits.json');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', PORT = 'port-of-baltimore-pickup.html', GUIDES = [TANK, PORT, ANSWERS];
+const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', GUIDES = [TANK, ANSWERS];
 
 // Pages the list leaves out on purpose. Everything else on the site has to be in a group.
 const LEFT_OUT = {
   'index.html': 'home', 'resources.html': 'this page', 'privacy.html': 'footer', '404.html': 'error page', 'approved-vendor.html': 'header and footer only (Luke, Dec 23)',
   'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in',
-  'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'for-your-freight.html': 'made for one reader', 'send-a-load.html': 'in the header'
+  'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'send-a-load.html': 'in the header'
 };
 // href, name, one line, extra words people search. A page another branch is still building is listed too; it shows up once its file is here.
 const GROUPS = [
   { id: 'know-trailer', q: 'Which trailer does it take?', note: 'Height decides first, then how it loads.', items: [
     ['equipment.html', 'Every open deck trailer', 'Deck heights, lengths and what each one is for', 'trailer types sizes compare lowboy double drop stretch deck height dimensions'],
-    ['equipment.html#will-it-fit', 'Will it fit?', 'Up to 10 pieces on one trailer', 'load planner fit calculator pieces tool', 'tool'],
     ['flatbed-freight.html', 'Flatbed', 'Loads from the side, the rear or overhead', '48 53 deck trailer'],
     ['step-deck-freight.html', 'Step deck', 'Taller freight', 'drop deck trailer tall ramps dimensions'],
     ['conestoga-freight.html', 'Conestoga', 'Covered, no tarps on the freight', 'rolling tarp covered dry trailer'],
@@ -30,45 +29,22 @@ const GROUPS = [
   ] },
   { id: 'know-legal', q: 'Is it legal, or does it need a permit?', note: 'Every state sets its own height. The lowest one on the route counts.', states: true, items: [
     ['size-weight-limits-by-state.html', 'Size and weight limits by state', 'Every state in one table, each limit linked to its source', 'legal width height length weight 80,000 13\'6 14 8\'6 ALLSTATES'],
-    ['size-weight-limits-by-state.html#route', 'Route size check', 'Your load against the limits of each state', 'route legal check tool', 'tool'],
-    ['oversize-permits-guide.html', 'Oversize and overweight permits', 'What triggers a permit, and what it takes', 'permit escort pilot car superload width wide michigan route survey frost state permits'],
-    ['oversize-permits-guide.html#op-calc', 'Bridge formula check', 'Axles and spacing to pounds', 'axle weight bridge calculator tool', 'tool']
+    ['oversize-permits-guide.html', 'Oversize and overweight permits', 'What triggers a permit, and what it takes', 'permit escort pilot car superload width wide michigan route survey frost state permits']
   ] },
   { id: 'know-secure', q: 'How does it get tied down?', note: 'Half the weight in tiedown strength, and a count by length.', items: [
     ['securement-guide.html', 'Cargo securement, rule by rule', 'Working load limits, edge protection, coils, lumber, pipe, machinery', 'tiedown chain strap wll 393 coil securement 392.9 393.110 393.118 393.120 393.124 393.130 393.136 rule cfr'],
-    ['securement-guide.html#sg-calc', 'Tiedown check', 'How many, and how strong', 'tiedown count calculator tool', 'tool'],
     [TANK, 'How to ship a tank', 'Diameter, saddles, permits and tiedowns', 'tank vessel silo saddle cradle diameter round'],
-    ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and a ready list to print', 'measure dimensions tarp cover forklift crane dock photo ready list prep tool', 'tool'],
-    ['shipper-checklists.html', 'Shipper checklists', 'Steel and precast, one printed page each', 'checklist print pdf dock tool', 'tool']
-  ] },
-  { id: 'know-plan', q: 'What does it weigh, and how many trucks?', note: 'Work it out before you call.', items: [
-    ['steel-weight-calculator.html', 'Steel weight calculator', 'Beams, plate, coil, pipe, tube and bar', 'steel beam plate coil pipe weight calculator tool', 'tool'],
-    ['project-freight.html', 'Truck count for a project', 'A piece list in, a likely number of trucks out', 'project truck count jobsite calculator tool', 'tool'],
-    ['how-many-per-truck.html', 'How many fit on a flatbed', 'Pipe, beams, plate and bundles, counted for one truck', 'pieces per truck how many bundles flatbed pipe beam plate lumber count full truckload tool', 'tool'],
-    ['load-plan.html', 'Open deck load plan', 'Compare four trailers and send one page', 'load plan trailer compare flatbed step deck rgn conestoga print share tool', 'tool'],
-    ['crane-day-planner.html', 'Crane day planner', 'A time for every truck and a sheet for the site', 'crane jobsite truck arrival schedule precast steel rooftop unit planner tool', 'tool'],
-    ['shutdown-freight-planner.html', 'Shutdown freight planner', 'Count back from the outage to each truck', 'shutdown outage turnaround plant maintenance delivery schedule calendar planner tool', 'tool'],
-    ['machine-sizes.html', 'Machine sizes and weights', 'Excavators, dozers, loaders, lifts and forklifts', 'excavator dozer loader forklift lift dimensions weight machine model cat caterpillar deere komatsu tool', 'tool'],
-    ['machine-moves.html', 'Moving a machine', 'What to have ready before the truck is booked', 'excavator dozer loader machine move'],
-    ['auction-pickup.html', 'Auction pickup', 'Getting a machine off the auction yard', 'auction machine pickup'],
-    ['seller-to-buyer.html', 'Seller to buyer', 'A sold machine, from one yard to the other', 'dealer sold machine'],
-    ['branch-transfers.html', 'Branch transfers', 'Machines between your own yards', 'dealer rental branch transfer']
-  ] },
-  { id: 'know-port', q: 'It lands at a port. How does it get inland?', note: 'The gate has its own rules, and they come before the load.', items: [
-    [PORT, 'Port of Baltimore pickup', 'Gate rules, permits and what to have ready', 'port baltimore dundalk import machinery roro ro ro breakbulk bill of lading twic escort pickup maryland'],
-    ['us-trailer-sizes-metric.html', 'US trailer sizes in metric', 'Meters and kilograms, and the trailer your machine needs', 'metric meters mm cm kg tonnes trailer dimensions converter overseas machine builder export crate ispm 15 2.59 m 36,287 kg tool', 'tool'],
-    ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland']
+    ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and what to have ready', 'measure dimensions tarp cover forklift crane dock photo ready list prep']
   ] },
   { id: 'know-freight', q: 'How does my kind of freight ship?', note: 'How it rides, what we ask, and the rule that covers it.', industries: true, items: [
     ['data-center-freight.html', 'Data center equipment', 'Generators, chillers, switchgear, transformers and UPS', 'data center datacenter generator genset chiller cooling tower switchgear ups battery power module'],
     ['industries.html', 'All industries', 'Find your freight', 'industry industries freight types']
   ] },
-  { id: 'know-work', q: 'Who hauls it, and what if something goes wrong?', note: 'How a load runs with us.', items: [
+  { id: 'know-work', q: 'Who hauls it, and how does it run?', note: 'How a load runs with us.', items: [
     [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press bill of lading NUMBERS'],
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
-    ['when-something-goes-wrong.html', 'When something goes wrong', 'Late truck, breakdown, damage, short count, and a damage note to print', 'damage claim late breakdown short count osd wrong trailer note tool', 'tool'],
-    ['truck-canceled.html', 'Your truck canceled', 'Same-day freight', 'canceled cancelled no show same day urgent'],
+    ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland'],
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
     ['open-deck-market.html', 'The open deck market', 'Up, down or flat this month', 'market capacity tight loose rates season'],
@@ -96,7 +72,7 @@ function collect(pages) {
   }
   const states = Object.keys(T.states).map(c => [ 'size-weight-limits-' + T.states[c].name.toLowerCase().replace(/ /g, '-') + '.html', T.states[c].name, 'Legal width, height, length and weight', c + ' legal size weight height width length permit limit overhang']).filter(s => has(s[0]));
   const allStates = Object.keys(T.states).map(c => c + ' ' + T.states[c].name).join(' ');
-  const groups = GROUPS.map(g => Object.assign({}, g, { items: g.items.filter(x => exists(x[0].split('#')[0])).map(x => [x[0], x[1], x[2], (x[3] || '').replace('ALLSTATES', allStates).replace('NUMBERS', faqNumbers()), x[4]]) }));
+  const groups = GROUPS.map(g => Object.assign({}, g, { items: g.items.filter(x => exists(x[0].split('#')[0])).map(x => [x[0], x[1], x[2], (x[3] || '').replace('ALLSTATES', allStates).replace('NUMBERS', faqNumbers())]) }));
   const f = groups.find(g => g.industries), l = groups.find(g => g.states);
   f.items = ind.concat(f.items); l.stateItems = states;
   return { groups, get };
@@ -106,22 +82,20 @@ function lost(groups, files) {
   for (const g of groups) for (const x of g.items.concat(g.stateItems || [])) seen.add(x[0].split('#')[0]);
   return files.filter(x => !seen.has(x) && !/^google[0-9a-f]+\.html$/.test(x));
 }
-const siteFiles = () => fs.readdirSync(root).filter(f => /\.html$/.test(f));
+const siteFiles = () => fs.readdirSync(root).filter(f => /\.html$/.test(f) && !(f in require('./make-forwards.js').MOVED));   // the forward pages hold nothing to find
 
 function block(groups) {
   const li = x => `<li><a href="${esc(x[0])}"><span>${esc(x[1])}</span><i>${esc(x[2])}</i></a></li>`;
-  const tools = groups.flatMap(g => g.items.filter(x => x[4] === 'tool'));
   let s = `<section class="band tight" id="know-search">
   <div class="pad"><div class="in">
     <form class="knf" id="kn-form" role="search" data-index="assets/knowledge-index.json?v=${stamp}" hidden>
-      <label for="kn-q">What do you need to know?</label>
+      <label for="kn-q">Search the guides</label>
       <div class="knb"><input id="kn-q" type="search" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn dark" type="submit">Search</button></div>
       <p class="kns" id="kn-say" role="status"></p>
       <ul class="glinks" id="kn-list" hidden></ul>
       <button class="knm" id="kn-more" type="button" hidden>Show all</button>
     </form>
-    <nav class="knj" aria-label="Questions on this page"><h2>Or start from the question</h2><div class="gjump">${groups.map(g => `<a href="#${g.id}">${esc(g.q)}</a>`).join('')}</div></nav>
-    <nav class="knj" id="free-tools" aria-label="Free tools"><h2>Or go straight to a tool</h2><div class="gjump">${tools.map(x => `<a href="${esc(x[0])}">${esc(x[1])}</a>`).join('')}</div></nav>
+    <nav class="knj" aria-label="Questions on this page"><h2>Start from the question</h2><div class="gjump">${groups.map(g => `<a href="#${g.id}">${esc(g.q)}</a>`).join('')}</div></nav>
   </div></div>
 </section>
 `;
@@ -155,7 +129,6 @@ function index(groups, get) {
     if (g.stateItems && file === 'size-weight-limits-by-state.html') heads = '';    // its rows are the states, already in the extra words
     const p = { u: x[0], t: g.stateItems && g.stateItems.includes(x) ? x[1] + ' size and weight limits' : x[1] + (g.industries && file !== 'industries.html' ? ' freight' : ''), d: x[2], g: g.id, k: x[3].toLowerCase(), h: heads };
     if (g.stateItems && g.stateItems.includes(x)) p.s = x[1];
-    if (x[4] === 'tool') p.w = 1;
     pages.push(p);
   }
   return { note: 'Built by tools/make-knowledge.js from the pages. Do not edit by hand.', pages };
@@ -243,7 +216,7 @@ function tank() {
           ${near}
       </tbody>
     </table>
-    <a class="more" href="size-weight-limits-by-state.html">Every state, with a route check</a>
+    <a class="more" href="size-weight-limits-by-state.html">Every state in one table</a>
   </div></div>
 </section>
 
@@ -278,7 +251,7 @@ function tank() {
           <li><b>Where.</b> At the saddles or the lift lugs. Never a nozzle.</li>
           <li><b>Coated or thin shells.</b> Say so. Straps with padding mark less than chain.</li>
         </ul>
-        <a class="more" href="securement-guide.html#sg-calc">Tiedown check</a>
+        <a class="more" href="securement-guide.html#sg-calc">One article, worked through</a>
       </div>
     </div>
   </div></div>
@@ -311,7 +284,7 @@ function tank() {
       <li>Who has the crane at each end, and the ground it stands on</li>
       <li>Whether the saddles stay with the tank or come back</li>
     </ul>
-    <div class="gnext"><a class="more" href="tanks-vessels-freight.html">Tank and vessel freight</a><a class="more" href="resources.html">All guides and tools</a></div>
+    <div class="gnext"><a class="more" href="tanks-vessels-freight.html">Tank and vessel freight</a><a class="more" href="resources.html">All guides</a></div>
   </div></div>
 </section>
 
@@ -344,9 +317,9 @@ const FAQ = [
   { id: 'how-wide', q: 'How wide can a load be without a permit?', a: "8'6\", which is 102 inches, on the federal truck routes.", more: ['Some local roads allow less. Measure the widest point, including anything that sticks out past the deck.'], src: [E('658.15', 23), ['size-weight-limits-by-state.html', 'Limits by state']] },
   { id: 'how-tall', q: 'How tall can a load be?', a: "It depends on the state. Many stop at 13'6\", measured from the road, and others at 14'.", more: ['There is no federal height limit. The lowest state on the route is the one that counts, not the one you deliver to.'], src: [['size-weight-limits-by-state.html', 'Limits by state, each linked to its source']] },
   { id: 'how-heavy', q: 'How much can one truck carry?', a: 'About 48,000 lb of freight is typical on a flatbed or a step deck.', more: ['The federal limit on the Interstate is 80,000 lb for the loaded truck, with axle limits under that. What is left for freight depends on what the truck and trailer weigh empty.'], src: [E('658.17', 23), ['flatbed-freight.html', 'Flatbed freight']] },
-  { id: 'how-many-tiedowns', q: 'How many tiedowns does a load need?', a: "Two for the first 10' of a piece, then one more for every 10' or part of it. A piece blocked in front can take fewer.", more: ['Together they also have to be rated for at least half the weight. Short light pieces, coils, pipe and machines on wheels or tracks have their own counts.'], src: [E('393.110'), E('393.106'), ['securement-guide.html#sg-calc', 'Tiedown check']] },
+  { id: 'how-many-tiedowns', q: 'How many tiedowns does a load need?', a: "Two for the first 10' of a piece, then one more for every 10' or part of it. A piece blocked in front can take fewer.", more: ['Together they also have to be rated for at least half the weight. Short light pieces, coils, pipe and machines on wheels or tracks have their own counts.'], src: [E('393.110'), E('393.106'), ['securement-guide.html', 'Securement guide']] },
   { id: 'must-tarp', q: 'Does my freight have to be tarped?', a: 'No federal rule says freight has to be tarped against the weather. You or your customer decide.', more: ['The rule that does apply: nothing may leak, spill, blow off or fall from the truck. Loose or light freight may need a cover for that reason.'], src: [E('393.100')] },
-  { id: 'overhang', q: 'How far can freight hang off the back?', a: "Past 4' it needs warning flags. How far it may hang at all is up to each state.", more: ["The flag rule also covers freight more than 4 inches past the side. Give us the length of the piece and we work from there."], src: [E('393.87'), ['size-weight-limits-by-state.html', 'Limits by state']] },
+  { id: 'overhang', q: 'How far can freight hang off the back?', a: "Past 4' it needs warning flags. How far it may hang at all is up to each state.", more: ["The flag rule also covers freight more than 4 inches past the side."], src: [E('393.87'), ['size-weight-limits-by-state.html', 'Limits by state']] },
   { id: 'container', q: 'Can a shipping container go on a flatbed?', a: 'Yes, but a tall one is too high for most states.', more: ["A 9'6\" container on a 5' deck stands 14'6\". A step deck, about 3'6\" off the road, brings the same container down to 13'0\". A loaded container has its own tiedown rule."], src: [E('393.126'), ['containers-storage-units-freight.html', 'Container freight']] },
   { id: 'step-deck-or-rgn', q: 'Step deck or RGN for a machine that drives on?', a: "Step deck if it stands under about 10' and can climb ramps. RGN if it is taller, or can't.", more: ['On an RGN the front of the trailer comes off and the machine drives on from the ground. A machine on wheels or tracks that weighs 10,000 lb or more takes at least four tiedowns on either one.'], src: [E('393.130'), ['rgn-freight.html', 'RGN freight'], ['step-deck-freight.html', 'Step deck freight']] }
 ];
@@ -359,105 +332,11 @@ function answers() {
       ${FAQ.map(f => `<article id="${f.id}"><h2>${esc(f.q)}</h2><div><p>${esc(f.a)}</p>${(f.more || []).map(m => `<p>${esc(m)}</p>`).join('')}<p class="src">${f.src.map(s => `<a href="${s[0]}"${/^https/.test(s[0]) ? ' rel="noopener"' : ''}>${esc(s[1])}</a>`).join(' ')}</p></div></article>`).join('\n      ')}
     </div>
     <p class="note">Trailer figures are typical ones. Trailers vary, so the truck is checked against your load before we quote. The carrier and its driver decide the final securement.</p>
-    <div class="gnext"><a class="more" href="resources.html">All guides and tools</a></div>
+    <div class="gnext"><a class="more" href="resources.html">All guides</a></div>
   </div></div>
 </section>
 `;
   return { file: ANSWERS, title: 'Open Deck Shipping Questions, Answered Plainly | EFG', desc: 'Conestoga or tarps, who pays wait time, how wide and how tall without a permit, how many tiedowns. Twelve short answers for shippers, each with its source.', label: 'Plain answers', crumb: 'Plain answers', h1: 'Twelve questions, answered plainly.', sub: 'The answer first, then the reason, then where it comes from.', body, faq: FAQ };
-}
-
-// Port of Baltimore. Every fact is from the port's own pages, opened December 23, 2026. Gate hours and phone numbers are left to the port: they change.
-const MPA = (f, t) => `<a href="https://mpa.maryland.gov/Pages/${f}.aspx" rel="noopener">${t}</a>`;
-function port() {
-  const md = T.states.MD.limits, src = T.sources[md.height.src]; if (md.height.federal) throw new Error('no Maryland height');
-  const office = `<a href="${esc(T.states.MD.office.url)}" rel="noopener">${esc(T.states.MD.office.name)}</a>`;
-  const body = `
-<section class="band tight" id="pb-top">
-  <div class="pad"><div class="in gtop">
-    <p class="fine caveat">Read from the port's own pages in December 2026. We don't speak for the port. Gate rules change, so check with the terminal before a truck is sent.</p>
-    <nav class="gjump" aria-label="On this page"><a href="#pb-where">Where it lands</a><a href="#pb-gate">Getting through the gate</a><a href="#pb-permit">Permits out of the port</a><a href="#pb-ready">What to have ready</a><a href="#pb-sources">Sources</a></nav>
-  </div></div>
-</section>
-
-<section class="band galv" id="pb-where">
-  <div class="pad"><div class="in">
-    <h2 class="big">Machinery comes in at Dundalk.</h2>
-    <p class="lead">Dundalk Marine Terminal takes roll-on machines, breakbulk and project cargo. The port calls itself the leading US port for combines, tractors and hay balers, and for importing excavators and backhoes.</p>
-    <table class="gtab">
-      <caption>Dundalk Marine Terminal, from the port's page</caption>
-      <thead><tr><th scope="col">What</th><th scope="col">Figure</th><th scope="col">Source</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">To I-695</th><td>1.5 miles</td><td>${MPA('dundalk-marine-terminal', 'Dundalk page')}</td></tr>
-        <tr><th scope="row">To I-95</th><td>2.5 miles</td><td>${MPA('dundalk-marine-terminal', 'Dundalk page')}</td></tr>
-        <tr><th scope="row">Outside storage, roll-on cargo</th><td>93 acres</td><td>${MPA('dundalk-marine-terminal', 'Dundalk page')}</td></tr>
-        <tr><th scope="row">Outside storage, breakbulk</th><td>20.1 acres</td><td>${MPA('dundalk-marine-terminal', 'Dundalk page')}</td></tr>
-      </tbody>
-    </table>
-    <p class="note">The port has other terminals. Get the terminal's name from your forwarder or the ship line before anything else.</p>
-  </div></div>
-</section>
-
-<section class="band" id="pb-gate">
-  <div class="pad"><div class="in">
-    <h2 class="big">The driver has to be cleared before the gate.</h2>
-    <div class="pts p3">
-      <div class="pt"><h3>Registered first.</h3><p>The trucking company and the driver both have to be registered with eModal and Trucker Check before they come in. A driver who isn't gets turned away.</p><p>${MPA('truckers', 'Port page for truckers')}</p></div>
-      <div class="pt"><h3>A TWIC card, or an escort.</h3><p>A driver with a TWIC card can go in alone. TWIC is the federal port worker ID. A driver without one needs an escort from a company the port has approved.</p><p>${MPA('port-twic-regulations', 'Port TWIC rules')}</p></div>
-      <div class="pt"><h3>The escort is set up ahead.</h3><p>It is arranged straight with the escort company, not at the gate. So the carrier has to know early whether its driver has a card.</p><p>${MPA('port-twic-regulations', 'Approved escort companies')}</p></div>
-    </div>
-  </div></div>
-</section>
-
-<section class="band galv" id="pb-permit">
-  <div class="pad"><div class="in">
-    <h2 class="big">The port doesn't issue road permits.</h2>
-    <p class="lead">An oversize machine needs its permits in hand before it leaves the terminal. The carrier gets them.</p>
-    <table class="gtab gsrc">
-      <thead><tr><th scope="col">Whose road</th><th scope="col">What to know</th><th scope="col">Link</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Maryland</th><td>Legal height is ${ft(md.height.max)} loaded. Taller takes a state permit.</td><td><a href="${esc(src.url)}" rel="noopener">State permit manual</a></td></tr>
-        <tr><th scope="row">Federal truck routes</th><td>Legal width is 8'6". Wider takes a permit in every state on the route.</td><td><a href="https://www.ecfr.gov/current/title-23/section-658.15" rel="noopener">23 CFR 658.15</a></td></tr>
-        <tr><th scope="row">Baltimore City</th><td>The city has its own hauling permit for its streets.</td><td>${MPA('permit-info', 'Port permit page')}</td></tr>
-        <tr><th scope="row">Every state after</th><td>Each one sets its own height, weight and escorts.</td><td><a href="size-weight-limits-by-state.html#route">Route size check</a></td></tr>
-      </tbody>
-    </table>
-    <p class="note">State permits come from ${office}.</p>
-  </div></div>
-</section>
-
-<section class="band" id="pb-ready">
-  <div class="pad"><div class="in">
-    <h2 class="big">What to have ready.</h2>
-    <ul class="hexl">
-      <li>The terminal's name, the ship's name and the bill of lading number</li>
-      <li>Whether customs and the ship line have both released it</li>
-      <li>The last day it can sit there free, in writing from the terminal or the forwarder</li>
-      <li>Length, width, height and weight as it stands, with buckets and blades on or off</li>
-      <li>Whether it drives, and who has the key. If not, who lifts it on</li>
-      <li>Loose parts and crates that travel with it</li>
-      <li>The delivery address, and how it comes off the truck there</li>
-    </ul>
-    <div class="gnext"><a class="more" href="forwarders.html">For freight forwarders</a><a class="more" href="us-trailer-sizes-metric.html">US trailer sizes in metric</a><a class="more" href="rgn-freight.html">RGN freight</a><a class="more" href="resources.html">All guides and tools</a></div>
-  </div></div>
-</section>
-
-<section class="band rule" id="pb-sources">
-  <div class="pad"><div class="in">
-    <h2 class="big">Where this comes from.</h2>
-    <table class="gtab gsrc">
-      <thead><tr><th scope="col">Source</th><th scope="col">What it covers</th><th scope="col">Link</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Port, Dundalk</th><td>What the terminal handles, storage and highway distance.</td><td>${MPA('dundalk-marine-terminal', 'Dundalk Marine Terminal')}</td></tr>
-        <tr><th scope="row">Port, roll-on cargo</th><td>Farm and construction machinery.</td><td>${MPA('roro', 'Roll-on cargo')}</td></tr>
-        <tr><th scope="row">Port, truckers</th><td>Registration and TWIC.</td><td>${MPA('truckers', 'Truckers')}</td></tr>
-        <tr><th scope="row">Port, TWIC rules</th><td>Escorts for drivers without a card.</td><td>${MPA('port-twic-regulations', 'TWIC regulations')}</td></tr>
-        <tr><th scope="row">Port, permits</th><td>Who issues road permits. The port doesn't.</td><td>${MPA('permit-info', 'Permit information')}</td></tr>
-      </tbody>
-    </table>
-  </div></div>
-</section>
-`;
-  return { file: PORT, title: 'Port of Baltimore Machinery Pickup: Gate and Permits | EFG', desc: 'Picking up a machine or breakbulk at the Port of Baltimore: driver registration, TWIC cards, who issues the oversize permits, and what to have ready.', label: 'Guide: port pickup', crumb: 'Port of Baltimore pickup', h1: 'Picking up a machine at the Port of Baltimore.', sub: 'What the gate asks of the truck, who issues the permits, and what you need in hand before one is sent.', body };
 }
 
 function build() {
@@ -465,7 +344,7 @@ function build() {
   let res = read('resources.html');
   const a = res.indexOf('<!-- know:start -->'), b = res.indexOf('<!-- know:end -->');
   if (a < 0 || b < a) throw new Error('resources.html has lost its know: marks');
-  pages[TANK] = shell(res, tank()); pages[PORT] = shell(res, port()); pages[ANSWERS] = shell(res, answers());
+  pages[TANK] = shell(res, tank()); pages[ANSWERS] = shell(res, answers());
   const { groups, get } = collect(pages), gone = lost(groups, siteFiles());
   if (gone.length) throw new Error('Not in the knowledge center: ' + gone.join(', ') + '. Add each to GROUPS or LEFT_OUT in tools/make-knowledge.js.');
   const json = JSON.stringify(index(groups, get)).replace('"pages":[', '"pages":[\n').replace(/\},\{/g, '},\n{') + '\n';
@@ -473,7 +352,7 @@ function build() {
   res = res.slice(0, a) + '<!-- know:start -->\n' + block(groups) + '\n' + res.slice(b);
   return Object.assign({ 'resources.html': res, 'assets/knowledge-index.json': json }, Object.fromEntries(GUIDES.map(f => [f, pages[f]])));
 }
-module.exports = { GROUPS, LEFT_OUT, FAQ, DECKS, SADDLE, TANK, PORT, ANSWERS, GUIDES, collect, lost, siteFiles, build, biggest, count, ft };
+module.exports = { GROUPS, LEFT_OUT, FAQ, DECKS, SADDLE, TANK, ANSWERS, GUIDES, collect, lost, siteFiles, build, biggest, count, ft };
 if (require.main === module) {
   let out; try { out = build(); } catch (e) { console.error(e.message); process.exit(1); }
   const check = process.argv.includes('--check'); let bad = 0;
