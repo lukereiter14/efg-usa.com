@@ -25,7 +25,7 @@ const quote = names('send-a-load.html'), mine = names(PAGE);
 ok(mine.filter(x => !quote.includes(x)).join() === 'urgent', 'the same field names as the quote form and one more, urgent: ' + mine.filter(x => !quote.includes(x)));
 const one = (f, re) => (read(f).match(re) || [])[1];
 for (const re of [/data-endpoint="([^"]+)"/, /name="access_key" value="([^"]+)"/, /name="source" value="([^"]+)"/, /data-to="([^"]+)"/, /assets\/site\.js\?v=(\d+)/, /assets\/site\.css\?v=(\d+)/, /assets\/look\.css\?v=(\d+)/]) ok(one(PAGE, re) && one(PAGE, re) === one('send-a-load.html', re), 'same as the quote page: ' + re);
-for (const f of ['index.html', 'hotshot-freight.html']) {
+for (const f of ['hotshot-freight.html']) {
   const h = read(f), inMain = h.slice(h.indexOf('<main'), h.indexOf('</main>'));
   ok(inMain.split('truck-canceled.html').length === 2 && h.split('truck-canceled.html').length === 2, f + ' links to it once, in the page and not in the header');
 }

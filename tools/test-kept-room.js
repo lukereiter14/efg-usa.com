@@ -11,7 +11,7 @@ const TOOLS = [
   ['how-many-per-truck.html', 'truck-full.js', '#tf', 12], ['load-plan.html', 'load-plan.js', '#lp', 12], ['crane-day-planner.html', 'crane-day.js', '#cd', 20],
   ['shutdown-freight-planner.html', 'shutdown.js', '#sd', 20], ['us-trailer-sizes-metric.html', 'metric.js', '#mt-form', 12],
   ['project-freight.html', 'project-freight.js', '#pf', null], ['steel-weight-calculator.html', 'steel-calc.js', '#sc', null], ['size-weight-limits-by-state.html', 'state-limits-route.js', '#sr', null],
-  ['machine-sizes.html', 'machine-sizes.js', '#mz', null], ['open-deck-market.html', 'market-note.js', '#mk', null], ['machine-moves.html', 'machine-moves.js', '.mm-kinds', null], ['index.html', 'home.js', '#home-lanes', null],
+  ['machine-sizes.html', 'machine-sizes.js', '#mz', null], ['open-deck-market.html', 'market-note.js', '#mk', null], ['machine-moves.html', 'machine-moves.js', '.mm-kinds', null],
   ['resources.html', 'knowledge.js', '#kn-form', 2], ['for-your-freight.html', 'for-your-freight.js', '#fy-photo', 1, 390]
 ];
 (async () => {

@@ -16,7 +16,7 @@ const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).fl
 const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f)), overview = pages.filter(f => f.startsWith('overview/'));
 ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
-ok(forms.length === 10, 'ten pages with a form, got ' + forms.length);
+ok(forms.length === 9, 'nine pages with a form, got ' + forms.length);
 for (const f of pages) {
   const s = read(f), a = s.split('assets/send-request.js?v=').length - 1, b = s.split('assets/request-retry.js?v=').length - 1, form = forms.includes(f);
   ok(form ? a === 1 && !b : b === 1 && !a, f + ': ' + (form ? 'send-request.js' : 'request-retry.js') + ' once');

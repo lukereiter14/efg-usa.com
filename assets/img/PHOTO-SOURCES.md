@@ -180,6 +180,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - home-flatbed-phone: the same photo, 40728481, cut taller for phones. Loaded by the picture tag in place of home-flatbed, never beside it. Its WebP copies are made by hand, not by make-photos.py
 - home-lowboy: https://www.pexels.com/photo/40840366/ (lowboy with an OVERSIZE LOAD sign. Same photo as the old home-heavy, which no page uses now)
 - home-containers: https://www.pexels.com/photo/9716376/ (container yard. The stacks to the right carry a leasing company's name: do not move the cut right)
-- home-building: https://www.pexels.com/photo/29817952/ (bagged cement on a pallet)
-- home-tanks: https://www.pexels.com/photo/31257317/ (steel pressure tanks. The machines to the right carry a maker's name: do not move the cut right)
+- home-building: https://www.pexels.com/photo/29817952/ (bagged cement on a pallet. Cut again Dec 25 to near square so the whole pallet and yard show)
+- home-tanks: https://www.pexels.com/photo/31257317/ (steel pressure tanks. Cut again Dec 25 to drop the blue cabinet at the right edge. The machines to the right carry a maker's name: do not move the cut right)
 - home-farm: https://www.pexels.com/photo/14242144/ (tracked tractor and spreader. The CASE IH badge is a maker badge)
