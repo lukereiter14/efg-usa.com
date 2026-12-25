@@ -6,7 +6,7 @@
 .hs2 .sub{max-width:36ch}
 
 /* find your freight: a picture, the name, and the question that freight starts with */
-.fft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);margin-top:var(--blk)}
+.fft{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);margin-top:var(--blk)}
 .fft a{display:flex;flex-direction:column;height:100%;background:var(--graphite);color:#fff;text-decoration:none;border-bottom:4px solid var(--graphite);transition:border-color .2s}
 .fft img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:opacity .2s}
 .fft span{display:block;padding:16px 18px 18px}
@@ -17,6 +17,8 @@
 .ffm a{display:flex;align-items:center;min-height:52px;height:100%;border-bottom:1px solid var(--line);font:700 1rem/1.25 var(--disp);color:var(--graphite);text-decoration:none}
 .ffm a:hover{color:var(--deep);border-color:var(--sig)}
 @media (max-width:1240px){.ffm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ten tiles, never a ragged row: 5 and 5, then 3, 3 and 4, then twos, then one list */
+@media (min-width:901px) and (max-width:1799px){.fft{grid-template-columns:repeat(12,minmax(0,1fr))}.fft li{grid-column:span 4}.fft li:nth-child(n+7){grid-column:span 3}}
 @media (max-width:900px){.fft{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
 .fft{grid-template-columns:minmax(0,1fr);gap:8px}

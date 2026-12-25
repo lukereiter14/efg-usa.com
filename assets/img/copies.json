@@ -150,24 +150,24 @@
 0.955
 ],
 "c-guardrail-highway-products-1000.webp": [
-"9308a8e6a841",
-50,
-0.945
+"56511c8a4587",
+62,
+0.943
 ],
 "c-guardrail-highway-products-320.webp": [
-"9308a8e6a841",
-44,
-0.942
+"56511c8a4587",
+50,
+0.935
 ],
 "c-guardrail-highway-products-480.webp": [
-"9308a8e6a841",
-50,
-0.941
+"56511c8a4587",
+62,
+0.943
 ],
 "c-guardrail-highway-products-640.webp": [
-"9308a8e6a841",
-50,
-0.938
+"56511c8a4587",
+62,
+0.941
 ],
 "c-hvac-rooftop-units-1000.webp": [
 "e1fcb07f8e81",
@@ -429,25 +429,45 @@
 62,
 0.942
 ],
-"f-electrical-1000.webp": [
-"524897cda8d8",
-44,
-0.975
+"f-building-materials-1000.webp": [
+"d1147097708a",
+74,
+0.944
 ],
-"f-electrical-320.webp": [
-"524897cda8d8",
-44,
-0.976
+"f-building-materials-320.webp": [
+"d1147097708a",
+62,
+0.938
 ],
-"f-electrical-480.webp": [
-"524897cda8d8",
-44,
-0.977
+"f-building-materials-480.webp": [
+"d1147097708a",
+74,
+0.944
 ],
-"f-electrical-640.webp": [
-"524897cda8d8",
-44,
-0.977
+"f-building-materials-640.webp": [
+"d1147097708a",
+74,
+0.942
+],
+"f-containers-1000.webp": [
+"bc2c4cf8bd85",
+62,
+0.943
+],
+"f-containers-320.webp": [
+"bc2c4cf8bd85",
+62,
+0.943
+],
+"f-containers-480.webp": [
+"bc2c4cf8bd85",
+62,
+0.938
+],
+"f-containers-640.webp": [
+"bc2c4cf8bd85",
+74,
+0.947
 ],
 "f-equipment-1000.webp": [
 "076666a19ca7",
@@ -470,24 +490,24 @@
 0.941
 ],
 "f-farm-1000.webp": [
-"a8e395545fd8",
-44,
-0.954
+"940e7c1c3b62",
+42,
+0.959
 ],
 "f-farm-320.webp": [
-"a8e395545fd8",
-44,
-0.953
+"940e7c1c3b62",
+62,
+0.94
 ],
 "f-farm-480.webp": [
-"a8e395545fd8",
-44,
-0.953
+"940e7c1c3b62",
+50,
+0.94
 ],
 "f-farm-640.webp": [
-"a8e395545fd8",
+"940e7c1c3b62",
 44,
-0.953
+0.942
 ],
 "f-lumber-1000.webp": [
 "803363cb44d9",
@@ -550,24 +570,24 @@
 0.944
 ],
 "f-precast-1000.webp": [
-"edf138688cd7",
+"8df4e0ce5226",
 44,
-0.963
+0.959
 ],
 "f-precast-320.webp": [
-"edf138688cd7",
+"8df4e0ce5226",
 44,
-0.956
+0.952
 ],
 "f-precast-480.webp": [
-"edf138688cd7",
+"8df4e0ce5226",
 44,
-0.96
+0.955
 ],
 "f-precast-640.webp": [
-"edf138688cd7",
+"8df4e0ce5226",
 44,
-0.961
+0.956
 ],
 "f-steel-1000.webp": [
 "65e9f35fa1af",
@@ -588,6 +608,26 @@
 "65e9f35fa1af",
 50,
 0.94
+],
+"f-tanks-1000.webp": [
+"80eee06efdd0",
+44,
+0.982
+],
+"f-tanks-320.webp": [
+"80eee06efdd0",
+44,
+0.97
+],
+"f-tanks-480.webp": [
+"80eee06efdd0",
+44,
+0.977
+],
+"f-tanks-640.webp": [
+"80eee06efdd0",
+44,
+0.978
 ],
 "h-aggregates-crushing-equipment-1100.webp": [
 "8812d3c2eb0a",
@@ -790,24 +830,24 @@
 0.945
 ],
 "h-conveyors-material-handling-1100.webp": [
-"f6b3918c9352",
-50,
-0.935
+"48bd22e3d93b",
+44,
+0.965
 ],
 "h-conveyors-material-handling-1500.webp": [
-"f6b3918c9352",
+"48bd22e3d93b",
 44,
-0.941
+0.962
 ],
 "h-conveyors-material-handling-480.webp": [
-"f6b3918c9352",
-62,
-0.941
+"48bd22e3d93b",
+44,
+0.969
 ],
 "h-conveyors-material-handling-800.webp": [
-"f6b3918c9352",
-62,
-0.942
+"48bd22e3d93b",
+44,
+0.967
 ],
 "h-crane-mats-timber-1100.webp": [
 "d0bf1c4a119d",

@@ -118,7 +118,7 @@
     conveyors: {
       rides: "A conveyor section on a flatbed", how: "Laid flat, chained at the frame, with the length measured to the end.",
       trailers: ["flatbed", "stepdeck", "conestoga"],
-      head: ["assets/img/h-conveyors-material-handling-1500.jpg?v=3", 1500, 1000, "", 900, "10% 70%"], photo: ["assets/img/s-conveyors-material-handling-1500.jpg", 1500, 1000, "Roller conveyor sections in a warehouse", 900],
+      head: ["assets/img/h-conveyors-material-handling-1500.jpg?v=4", 1500, 1000, "", 900, "0% 50%"], photo: ["assets/img/s-conveyors-material-handling-1500.jpg", 1500, 1000, "Roller conveyor sections in a warehouse", 900],
       facts: [["What moves", "Conveyors, hoppers, sorters, racking"], ["Trailers", "Flatbed, step deck, stretch"], ["Rule", "General tiedown rules, 49 CFR 393.106"], ["Cover", "Open, or tarped for controls"], ["Loads by", "Forklift or crane"]],
       ride: [["Frame", "The rigid part. Rollers and belts stay inside it."], ["Tiedowns", "Chains go at the frame, never on rollers or the belt."], ["End", "If it hangs past the deck, the overhang is measured and flagged when it should be."], ["Width and height", "Narrow, so width rarely sets the load. Length does."]],
       sec: "Conveyor frames: 49 CFR 393.106. Overhang flags: 393.87.",
