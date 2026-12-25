@@ -408,10 +408,9 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 @media (max-width:700px){.gd main caption{display:block}.gd main caption{border-bottom:1px solid var(--graphite)}.gd main .rl{columns:1}.gd main .sec>table{border-top:1px solid var(--graphite)}.gd main .sec>table:has(caption){border-top:0}
 .gd main tbody th{font-size:var(--big)}.gd main .mi>div{display:block}.gd main .mi dd{margin-top:3px}}
 @media (max-width:480px){.gd main .jump ul{columns:1}}
-/* RGN on a short laptop window: less tree and less road, and the whole rig is in the first screen */
-@media (min-width:1101px) and (max-width:1600px) and (max-height:800px){
-.trg .top{padding-block:20px 22px;align-items:center}.trg .top .say1{max-width:62ch;font-size:1.1875rem}
-}
+/* RGN on a laptop window: less tree and less road, never taller than the room left under the heading, so every wheel is in the first screen */
 @media (min-width:1101px) and (max-height:1080px){
-.trg .shot{padding-top:0}.trg .shot img{aspect-ratio:2.45;object-fit:cover;object-position:50% 74%}
+.trg .top{padding-block:16px 16px;align-items:center}.trg .top .say1{max-width:62ch;font-size:1.1875rem}
+.trg .shot{padding-top:0}.trg .shot img{aspect-ratio:2.45;object-fit:cover;object-position:50% 76%;width:min(100%,max(720px,(100svh - 206px)*2.45))}
 }
+@media (min-width:1601px) and (max-height:1080px){.trg .shot img{width:min(100%,(100svh/var(--z,1) - 222px)*2.45)}}

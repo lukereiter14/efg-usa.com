@@ -197,7 +197,7 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 ## Dec 25, How we work and Industries rebuilt. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals, each looked at before use
 - w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
 - w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
-- i-containers: https://www.pexels.com/photo/14890007/ (Industries; same photo as the old card)
+(no longer used, it was the same container as home-container) i-containers: https://www.pexels.com/photo/14890007/ (Industries)
 (no longer used under this name) i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
 - i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
 - i-brick: https://www.pexels.com/photo/41167516/ (Industries; same photo as the old card, now whole)
@@ -327,3 +327,12 @@ Rule on names (from here on): the name of a carrier, a shipper, a store or a per
 
 Not on any page now: home-container-yard, w-bridge and b-rgn. Their jpg files are still in the folder.
 Looked at and left: Pexels 26492743 (Mack with baled scrap on a flatbed: whole, but scrap and lettering across the bumper), Unsplash 1774655743760 (step deck with machinery: the nose touches the edge of the original), Unsplash 1783428673297 (mining truck on a heavy haul trailer: a lamp post stands across the rig), Unsplash 1785695924834 (steel on a flatbed from behind, cut off), Pexels 9754798 (container on a truck, the trailer cut off). No free photo of a whole flatbed loaded with steel was found that passes.
+
+## Dec 25, sixth pass (replaces the lines above for these three)
+
+- b-excavator-rgn: https://images.unsplash.com/photo-1709687854491-c6f8df59606f (Unsplash licence), RGN. Same photo of a real loaded RGN, retouched again from the 4444 wide original, 2400 wide here. It is still the most retouched photo on the site, so this is the full list. The truck, the excavator and the visible trailer are as photographed. Taken out: the yard sign that stood in front of the well. The stretch it hid was rebuilt from the same photo: the trailer's side rail by repeating the bay beside it, the bottom of the crawler track, the shadow and the road. How many bays the sign hid is worked out from the spacing of the ones in view. Also taken out: two restaurants' signs and a letter board (filled with the roof, trees, sky and branches beside them; the left half of a roof vent behind one is drawn to match its right half) and a shop's sign at the right edge. Painted out on the rig: the carrier's letters on the red board and the door, two unit numbers, the plate. The red board on the trailer is really there, it is plain red without the letters. Badges left: Kenworth, Trail King, John Deere
+- home-container: https://www.pexels.com/photo/13965891/ (Pexels licence), Home, Containers tile. Same photo; the container's number inside the door is now painted out. The scratches on the outside are what is left of old lettering, no name can be read
+- i-container-office: https://images.unsplash.com/photo-1780445392540-a0cd9b3c1d05 (Unsplash licence), Industries, Containers and portable storage. A white container fitted out as a site office, on a paved lot. It took the place of i-containers. Cut only, nothing painted out; the small maker's badge on the cooling unit stays
+
+Out, and gone from the folder: i-containers (Pexels 14890007). It showed the same container in the same field as home-container, so it must not come back while that one is on Home.
+Looked at and left for the RGN page: Pexels 5961982 (rental firm's name, European cab), Pexels 38095094 (trailer cut off at both ends), Unsplash 1709687854460-5302b969d599 (this same rig from the side, its rear axles outside the frame), Pexels 40906554 (load hidden behind the cab). For containers: Pexels 40987409 and 40987411 (look computer made, not photographs), Pexels 34232380 (a shipping line's mark on every door), Unsplash 1790364755326 (large old lettering on the side).

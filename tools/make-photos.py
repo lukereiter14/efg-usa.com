@@ -10,7 +10,7 @@ A copy is made again when its master changes (assets/img/copies.json holds what 
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024; WIDEST = 340 * 1024
-V = {'b-open-deck': 2, 'b-containers': 2, 'b-dump-trailer': 2, 'home-scraper': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
+V = {'b-excavator-rgn': 2, 'home-container': 2, 'b-open-deck': 2, 'b-containers': 2, 'b-dump-trailer': 2, 'home-scraper': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
 SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw'), ('b-carriers', '100vw'),
          ('b-open-deck', '100vw'), ('b-dump-trailer', '(max-width:900px) 100vw, 55vw'),
@@ -27,7 +27,7 @@ SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
          ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), 
          ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-tarped-load', '(max-width:900px) 100vw, 54vw'),
-         ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-rail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-containers', '(max-width:700px) 100vw, 47vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
+         ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-rail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
          ('i-steel', '(max-width:700px) 50vw, 40vw'), ('i-vessels', '(max-width:700px) 50vw, 29vw'), ('i-excavator', '(max-width:700px) 50vw, 40vw'), ('i-truck-body', '(max-width:700px) 50vw, 40vw'), ('i-joists', '(max-width:700px) 50vw, 46vw'), ('i-machinery', '(max-width:700px) 50vw, 36vw'), ('i-substation', '(max-width:700px) 100vw, 36vw'),
          ('i-conveyors', '(max-width:700px) 100vw, 26vw'), ('i-wind', '(max-width:700px) 50vw, 36vw'), ('i-hvac', '(max-width:700px) 50vw, 26vw'), ('i-timber', '(max-width:700px) 50vw, 26vw'), ('i-precast', '(max-width:700px) 50vw, 28vw'), ('i-pipe', '(max-width:700px) 50vw, 28vw'), ('i-', '(max-width:700px) 50vw, 22vw'), ('', '100vw')]
 LUKE = {'index.html': '(max-width:700px) 100vw, 38vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
