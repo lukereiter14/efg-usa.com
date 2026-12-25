@@ -312,3 +312,5 @@ body:is(.pl,.q) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.p
 @media (max-width:700px){.pl main .flip>div{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .pl .qt-ask{border-left:0}
 .q .mk-tab .now,.q .mk-tab .now :is(th,td){background:var(--fog);box-shadow:none!important}
+.ths .line .big1{margin-top:6px}
+@media (max-width:900px){.mch .big2>div,.tfb .top>h1{margin-top:22px}.tfb .top>div{margin-top:10px}}
