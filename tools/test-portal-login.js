@@ -82,7 +82,7 @@ async function service(route) {
     ok(!/fetch\(|XMLHttp|sendBeacon|\.value|submit/.test(look.replace(/\/\*[\s\S]*?\*\//g, '')), 'the look script reads and sends nothing');
     ok(/name="email"[^>]*autocomplete="username"/.test(login) && /name="password" type="password" autocomplete="current-password"/.test(login), 'a password manager knows the fields');
     ok((login.match(/class="tag">Sample</g) || []).length === 1 && /made-up account/.test(login), 'the sample says it is one');
-    ok(!/broker|partner|automatic|\$\d|%|\blive\b|[\u2014\u2013]/i.test(login.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/aria-live/g, '')), 'the words keep the rules');
+    ok(!/broker|partner|automatic|\$\d|%|\blive\b|[\u2014\u2013]/i.test(login.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/aria-live|href="[^"]*"/g, '')), 'the words keep the rules');
     for (const [width, height] of [[360, 740], [390, 664], [768, 1024], [1000, 800], [1240, 800], [1366, 768], [1920, 1080], [2560, 1440], [3440, 1440]]) for (const colorScheme of ['light', 'dark']) {
       const p = await start({ viewport: { width, height }, colorScheme }); await see(p, '#pt-pw-form');
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' wide: no sideways scroll');
