@@ -35,12 +35,17 @@ html:not(.vgjs) .tk .js{display:none}
 .tk .mch.no>i{background:var(--sig)}.tk .mch.no>i::before{content:none}
 .tk .mch h4{font:700 14px/1.3 var(--disp);letter-spacing:0}
 
+/* head */
+.vg-top .in{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px clamp(32px,5vw,80px);align-items:end;padding-block:clamp(24px,2vw,44px) clamp(22px,1.8vw,36px)}
+.vg-top h1{font-weight:900;font-size:clamp(2.625rem,1.4rem + 3.35vw,5.25rem);line-height:.98;letter-spacing:-.035em;max-width:15ch}
+.vg-top p{font-size:clamp(1.0625rem,1rem + .2vw,1.1875rem);line-height:1.5;padding-bottom:.4em;max-width:44ch}
+
 /* Carrier vetting. One post stands at --gx from the top of the page to the last system. A white line that reaches it goes through; an orange mark on it is a carrier stopped */
 .vg{--gx:66%;--pw:8px}
 .vg h2{text-wrap:balance}
-.vg-top .in{display:grid;grid-template-columns:var(--gx) minmax(0,1fr);align-items:end;padding-block:clamp(28px,2.7vw,60px) clamp(28px,2.5vw,52px)}
-.vg-top h1{font-weight:900;font-size:clamp(2.75rem,1.2rem + 4.15vw,6rem);line-height:.95;letter-spacing:-.04em;max-width:14ch}
-.vg-top p{padding:0 0 .5em 40px;font-size:clamp(1.0625rem,1rem + .25vw,1.25rem);line-height:1.5;max-width:46ch}
+.vg .vg-top .in{display:grid;gap:0;grid-template-columns:var(--gx) minmax(0,1fr);align-items:end;padding-block:clamp(28px,2.7vw,60px) clamp(28px,2.5vw,52px)}
+.vg .vg-top h1{font-weight:900;font-size:clamp(2.75rem,1.2rem + 4.15vw,6rem);line-height:.95;letter-spacing:-.04em;max-width:14ch}
+.vg .vg-top p{padding:0 0 .5em 40px;font-size:clamp(1.0625rem,1rem + .25vw,1.25rem);line-height:1.5;max-width:46ch}
 
 /* the gate: six checks across, the systems that answer them down, and one decision. Plain radio buttons, so it works without scripts */
 .vgt{border-top:1px solid var(--md);overflow-x:clip}
@@ -122,7 +127,7 @@ html:not(.vgjs) .tk .js{display:none}
 .sr2 .l1,.sr2 .l2{flex:1;height:2px;background:#fff;transform-origin:left}.sr2 .l2{background:var(--gt)}
 .sr2 .nxt .m{flex:none;margin-right:14px}
 .vg .sh{padding:12px 14px;background:#fff;color:var(--ink)}
-.sh b{display:block;padding-bottom:7px;border-bottom:3px solid var(--ink);font:900 17px/1.15 var(--disp);letter-spacing:-.015em}
+.vg .sh b{display:block;padding-bottom:7px;border-bottom:3px solid var(--ink);font:900 17px/1.15 var(--disp);letter-spacing:-.015em}
 .f2 .sh span{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 5px;font-size:15px;line-height:1.3;color:var(--text)}.f2 .sh span+span{border-top:1px solid var(--line)}
 .f2 .sh em{font:400 16px/1.3 var(--mono);letter-spacing:-.04em;color:var(--ink)}
 .f3{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:18px;align-items:center}
@@ -212,7 +217,7 @@ html:not(.vgjs) .tk .js{display:none}
 .vq summary:hover::before,.vq summary:hover::after{background:#fff}
 .vq details p{padding:0 48px 24px 0;font-size:17px;line-height:1.55;max-width:62ch}.vq a{color:#fff}
 
-@media (max-width:860px){.vg .vq .in,.tk .vq .in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.vg-top .in,.vq .in{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:761px) and (max-width:1239px){
   .chk{grid-template-columns:42% minmax(0,1fr)}.chk .wha{grid-row:1/3}.chk .fg{margin:0}.chk .aw{border:0;position:relative;padding:20px 0 34px}
   .chk .aw h4{padding-left:0}.aw ul{position:relative}.aw ul::before{content:"";position:absolute;left:44px;top:0;bottom:0;width:var(--pw);background:var(--gt)}
@@ -224,8 +229,8 @@ html:not(.vgjs) .tk .js{display:none}
 }
 @media (max-width:760px){
   .vg{--gx:100%}
-  .vg-top .in,.vl .hh,.vd .hh,.vs .hh,.vs ol>li,.vs .end,.tk .hh{grid-template-columns:minmax(0,1fr)}
-  .vg-top p,.vl .hh p,.vd .hh p{padding:16px 0 0}
+  .vg .vg-top .in,.vl .hh,.vd .hh,.vs .hh,.vs ol>li,.vs .end{grid-template-columns:minmax(0,1fr)}
+  .vg .vg-top p,.vl .hh p,.vd .hh p{padding:16px 0 0}
   /* the gate stands at the right end, the decision lies under it */
   .gt-f{--hh:50px;--rh:58px;--ah:52px;--nm:0px;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:var(--hh) repeat(6,var(--rh)) var(--ah) auto}
   .gt-c{grid-template-columns:repeat(5,minmax(0,1fr));position:relative}.gt-c .pk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -275,6 +280,8 @@ html:not(.vgjs) .tk .js{display:none}
 @keyframes vjoinb{from{transform:translateX(46px);opacity:.2}}
 @keyframes vgl{from{transform:translateX(12px)}}
 @keyframes vgr{from{transform:translateX(-12px)}}
+@keyframes vland{from{transform:scale(1.5)}}
+@keyframes vstop{from{transform:scale(2.6)}}
 @keyframes vslip{from{opacity:.12;transform:translateX(-110px)}}
 @keyframes vslipr{from{opacity:.12;transform:translateX(90px)}}
 @keyframes vslam{0%{opacity:0;transform:scale(3.4)}60%{opacity:1;transform:scale(.86)}}
@@ -309,7 +316,7 @@ html:not(.vgjs) .tk .js{display:none}
   .vgjs .tk .tm{--k:vrise;--a:.08;--b:.28}
   .vgjs .tk .tr{--k:vx;--a:.02;--b:.24}
   .vgjs .tk .vl .hh h2,.vgjs .tk .vd .hh h2{--k:vname;--a:.06;--b:.36}
-  .vgjs .tk .hh>p{--k:vslipr;--a:.1;--b:.38}
+  .vgjs .vg .hh>p{--k:vslipr;--a:.1;--b:.38}
   /* six checks: the name comes from the far left, the figure does its own work, each reason runs into the post */
   .vgjs .tk .chk h3{--k:vslip;--a:.03;--b:.27}
   .vgjs .tk .chk .in-s{--k:vtype;--a:.24;--b:.36}
