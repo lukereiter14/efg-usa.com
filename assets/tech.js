@@ -6,17 +6,20 @@
   R.classList.add('vgjs');
   if(dm)dm.addEventListener('change',function(){dm.classList.add('used')});
   if(!('IntersectionObserver' in window)||still.matches)return;
-  var sv=[].slice.call(D.querySelectorAll('.sv'));
+  /* lying down, the four carrier columns move with their record, standing up each has its own place */
+  var sv=[].slice.call(D.querySelectorAll(innerWidth>760?'.sv:not(.cx li)':'.sv'));
   if(window.CSS&&CSS.supports&&CSS.supports('view-timeline: --s block')&&CSS.supports('animation-range: cover 1% cover 2%')){R.classList.add('vgnt');return}
   var live=[],q=0;
   /* browsers count the screen as starting below the header, so this does too */
   function draw(){q=0;var h=innerHeight,top=parseFloat(getComputedStyle(R).scrollPaddingTop)||0,m=live.map(function(e){return e.getBoundingClientRect()});
-    live.forEach(function(e,i){e.style.setProperty('--p',Math.max(0,Math.min(1,(h-m[i].top)/(h-top+m[i].height))).toFixed(4))})}
+    live.forEach(function(e,i){
+      /* every part has landed by .7, so past that there is nothing left to redraw */
+      var p=Math.max(0,Math.min(.7,(h-m[i].top)/(h-top+m[i].height))).toFixed(3);if(e.vp!==p){e.vp=p;e.style.setProperty('--p',p)}})}
   function ask(){if(!q)q=requestAnimationFrame(draw)}
   sv.forEach(function(e){e.style.setProperty('--p',e.getBoundingClientRect().top<innerHeight?1:0)});
   R.classList.add('vgfb');
   var o=new IntersectionObserver(function(es){es.forEach(function(e){var i=live.indexOf(e.target);
-    if(e.isIntersecting){if(i<0)live.push(e.target)}else{if(i>-1)live.splice(i,1);e.target.style.setProperty('--p',e.boundingClientRect.top<0?1:0)}});ask()},{rootMargin:'5% 0px'});
+    if(e.isIntersecting){if(i<0)live.push(e.target)}else{if(i>-1)live.splice(i,1);e.target.vp='';e.target.style.setProperty('--p',e.boundingClientRect.top<0?1:0)}});ask()},{rootMargin:'5% 0px'});
   sv.forEach(function(e){o.observe(e)});
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
 })();

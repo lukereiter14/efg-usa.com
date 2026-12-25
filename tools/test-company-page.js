@@ -212,7 +212,7 @@ function tool() {
     await done(p);
   }
   // a browser that reads srcset but not WebP ends on the jpg
-  let p = await open(hashOf(COMPANIES[6]), 1366, {}, ctx => ctx.route('**/*.webp', r => r.fulfill({ contentType: 'image/webp', body: 'not a picture' })));
+  let p = await open(hashOf(COMPANIES[6]), 1366, {}, ctx => ctx.route(/\.webp(\?|$)/, r => r.fulfill({ contentType: 'image/webp', body: 'not a picture' })));
   await p.$$eval('#fy-photo img, .ps img', a => a.forEach(i => { i.loading = 'eager'; }));
   ok(await p.waitForFunction(() => { const a = [...document.querySelectorAll('#fy-photo img, .ps img')]; return a.length && a.every(i => i.naturalWidth && /\.jpg/.test(i.currentSrc)); }, null, { timeout: 15000 }).then(() => true, () => false), 'photos show without WebP');
   await done(p);
