@@ -1,0 +1,153 @@
+/* Carrier vetting and Technology only. Loads last. The dark ground of the customer log in, white lines, and orange for one thing: a stop.
+   Everything is readable and finished without script. assets/sys.js adds .mo to main when motion is welcome, then .go to each [data-in] as it comes into view and --p (0 to 1) to each [data-rail] as the page scrolls.
+   Only lines, marks and name colour move. No text is ever hidden, nothing is pinned and scrolling is the browser's own. */
+.sy{--g0:#121518;--g1:#1A1F24;--ln:#333B43;--dim:#98A3AC;--e:cubic-bezier(.2,.7,.2,1)}
+.pl main.sy{background:var(--g0);color:var(--fog);overflow-x:clip}
+.sy>section:nth-child(even){background:var(--g1)}
+.sy>section{border-top:1px solid var(--ln)}.sy>section:first-of-type{border-top:0}
+.pl main.sy :is(h1,h2,h3,dt,summary,b){color:#fff}
+.pl main.sy :is(p,dd,li){color:var(--fog)}
+.pl main.sy .say1{color:var(--fog)}
+.pl main.sy .sm{color:var(--dim)}
+.pl main.sy .stp{color:var(--graphite)}
+.pl main.sy .sec{padding-block:var(--gap)}
+.pl main.sy .open{padding-block:clamp(36px,4vw,72px) clamp(28px,3vw,52px)}
+.pl main.sy .open h1{max-width:19ch;font-weight:900;font-size:clamp(2.5rem,1rem + 4.3vw,6rem);line-height:.98;letter-spacing:-.04em}
+.pl main.sy .open .say1{margin-top:clamp(16px,1.6vw,28px)}
+.pl main.sy .fold,.pl main.sy details.f{border-color:var(--ln)}
+.pl main.sy details.f>summary{color:#fff}
+.pl main.sy details.f>summary::after{color:var(--dim)}
+.sy a:focus-visible,.sy summary:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
+.sy .zl{font:400 15px/1.35 var(--mn);color:var(--dim)}
+.sy{--mn:"Overpass Mono",ui-monospace,Consolas,monospace}
+.sy ol,.sy ul{margin:0;padding:0;list-style:none}
+
+/* Carrier vetting, first screen: two carriers' worth of line through the same six checks. One comes out the other end, one stops */
+.zg{display:grid;gap:clamp(18px,2vw,34px);padding-bottom:var(--gap)}
+.zg>div{display:grid;grid-template-columns:minmax(0,1.55fr) repeat(6,minmax(0,1fr)) minmax(0,1.7fr);align-items:center}
+.zg span{position:relative}
+.zg .hd6 span{font:700 clamp(15px,.7rem + .42vw,20px)/1.2 var(--disp);color:#fff;padding-right:8px}
+.zg .lane{padding-block:clamp(18px,2vw,34px);border-top:1px solid var(--ln)}
+.zg .lane>b:first-child{font:400 clamp(15px,.75rem + .3vw,18px)/1.3 var(--mn);color:var(--fog)}
+.zg .lane>b:last-child{padding-left:18px;font-weight:900;font-size:clamp(1.5rem,.8rem + 1.7vw,2.75rem);line-height:1;letter-spacing:-.03em}
+.zg .n{height:26px}
+.zg .n::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:#fff;transform-origin:0 50%}
+.zg .n::after{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;background:#fff}
+.zg .n:nth-child(n+3)::after{left:0}
+.zg .x::before{content:none}.zg .x::after{left:0;top:-10px;width:10px;height:46px;background:var(--sig)}
+.zg .o::before{background:var(--ln)}.zg .o::after{background:var(--g0);border:2px solid #59646E}
+.zg .lane.no>b:last-child{justify-self:start;margin-left:18px;padding:.1em .28em .06em;background:var(--sig);color:var(--graphite)}
+
+/* the six checks: one line down the page that fills as you read, a branch to the right where a carrier is stopped */
+.zc{position:relative;margin-top:clamp(28px,3.4vw,60px)!important;padding-left:clamp(34px,4vw,72px)!important}
+.zc::before,.zc::after{content:"";position:absolute;left:7px;top:clamp(12px,1.2vw,24px);bottom:18px;width:2px;background:var(--ln)}
+.zc::after{background:#fff;transform:scaleY(var(--p,1));transform-origin:50% 0}
+.zc>li{position:relative;display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,4.9fr) minmax(0,4.6fr);column-gap:var(--gutc);padding-bottom:clamp(44px,5vw,92px)}
+.zc>li::before{content:"";position:absolute;z-index:1;left:calc(-1*clamp(34px,4vw,72px));top:clamp(8px,.9vw,18px);width:16px;height:16px;background:#fff}
+.pl main.sy .zc h3{font-weight:900;font-size:clamp(2rem,1.1rem + 2.6vw,4rem);line-height:1;letter-spacing:-.035em}
+.pl main.sy .zc .in-s{margin:clamp(12px,1.1vw,20px) 0 0}.pl main.sy .zc .in-s b{display:block;margin-top:2px;font:700 var(--small)/1.35 var(--disp)}
+.zc p.zl,.zc .aw h4{margin:0 0 8px;font:400 15px/1.35 var(--mn);color:var(--dim)}
+.zc .aw{position:relative;padding-left:clamp(20px,2vw,36px)}
+.zc .aw li{position:relative;padding:clamp(9px,.8vw,14px) 0 clamp(9px,.8vw,14px) 40px;font-size:var(--small);line-height:1.4;color:#fff}
+.zc .aw li::before{content:"";position:absolute;left:0;top:calc(clamp(9px,.8vw,14px) + .66em);width:22px;height:2px;background:#fff;transform-origin:0 50%}
+.zc .aw li::after{content:"";position:absolute;left:22px;top:calc(clamp(9px,.8vw,14px) + .1em);width:5px;height:1.2em;background:var(--sig)}
+.zc>li.all{display:block;padding-bottom:0}
+.pl main.sy .zc .all h3{max-width:none}
+.zc .all p{margin-top:12px}
+
+/* named systems: the name, a line, what it answers */
+.zw{margin-top:clamp(24px,2.8vw,48px)!important}
+.zw>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,6fr);column-gap:clamp(16px,1.8vw,32px);align-items:center;padding-block:clamp(14px,1.5vw,28px)}
+.zw dt{font-weight:900;font-size:clamp(2.25rem,.9rem + 3.9vw,5.25rem);line-height:1;letter-spacing:-.045em}
+.zw dt::after{content:none}
+.zw dd{margin:0;font-size:var(--big);line-height:1.42;max-width:46ch}
+.zw .w{position:relative;height:16px}
+.zw .w::before{content:"";position:absolute;inset:7px 0 auto;height:2px;background:#fff;transform-origin:0 50%}
+.zw .w::after{content:"";position:absolute;right:0;top:0;width:16px;height:16px;background:#fff}
+
+/* Technology, first screen: six systems wired to one load, the load wired to its portal stages */
+.zm{display:grid;grid-template-columns:minmax(max-content,3fr) minmax(0,4fr) auto minmax(0,4fr) minmax(max-content,2.4fr);align-items:stretch;padding-bottom:var(--gap)}
+.zm ul,.zm ol{display:grid;grid-template-rows:repeat(6,minmax(clamp(44px,4.2vw,76px),1fr));align-items:center}
+.pl main.sy .zm li{font-weight:800;font-size:clamp(1.25rem,.6rem + 1.55vw,2.5rem);line-height:1;letter-spacing:-.025em;color:#fff}
+.zm ul li{padding-right:clamp(8px,1vw,18px)}.zm ol li{padding-left:clamp(8px,1vw,18px)}
+.zm svg{display:block;width:100%;height:0;min-height:100%}
+.zm path{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.pl main.sy .zm .hub{margin:0;align-self:center;padding:clamp(14px,1.6vw,30px) clamp(12px,1.5vw,28px);background:#fff;font-weight:900;font-size:clamp(1.125rem,.6rem + 1.7vw,2.5rem);line-height:1;letter-spacing:-.03em;color:var(--graphite);text-align:center}
+.zm .hub span{display:block}
+.zm .cap{align-self:end;padding-bottom:14px}.zm .cap.r{padding-left:clamp(8px,1vw,18px)}
+
+/* the portal's six stages on one line */
+.zs{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:clamp(28px,3vw,52px)!important}
+.zs::before,.zs::after{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--ln)}
+.zs::after{background:#fff;transform:scaleX(var(--p,1));transform-origin:0 50%}
+.zs>div{position:relative;padding:36px 18px 0 0}
+.zs>div::before{content:"";position:absolute;z-index:1;left:0;top:0;width:16px;height:16px;background:#fff}
+.zs dt{font-weight:900;font-size:clamp(1.375rem,.7rem + 1.15vw,2.125rem);line-height:1.1;letter-spacing:-.025em}
+.zs dd{margin:8px 0 0;font-size:var(--small);line-height:1.4}
+.pl main.sy .zs+p{margin-top:clamp(28px,3vw,48px)}
+
+/* ---- motion, only while .mo is on ---- */
+.mo .zg .n::before,.mo .zw .w::before,.mo .zc .aw li::before{transform:scaleX(0)}
+.mo .zg .n::after,.mo .zw .w::after{transform:scale(0)}
+.mo .zg .x::after{transform:scaleY(0)}
+.mo .zg .lane>b:last-child{opacity:.001}
+.mo .zg.go .n::before{animation:sy-x .3s linear calc(.3s + var(--i)*.3s) both}
+.mo .zg.go .n::after{animation:sy-pop .26s var(--e) calc(.3s + var(--i)*.3s) both}
+.mo .zg.go .x::after{animation:sy-y .3s var(--e) calc(.35s + var(--i)*.3s) both}
+.mo .zg.go .lane>b:last-child{animation:sy-on .3s linear 2.2s both}
+.mo .zg.go .lane.no>b:last-child{animation-delay:1.35s}
+.mo .zc>li::before,.mo .zs>div::before{background:var(--g0);box-shadow:inset 0 0 0 2px #59646E;transition:background-color .25s,box-shadow .25s,transform .5s var(--e)}
+.mo .zc>li.go::before,.mo .zs>div.on::before{background:#fff;box-shadow:inset 0 0 0 2px #fff;animation:sy-hit .6s var(--e)}
+.mo .zc h3,.mo .zw dt,.mo .zs dt{color:var(--dim)!important;transition:color .6s}
+.mo .zc .go h3,.mo .zw .go dt,.mo .zs .on dt{color:#fff!important}
+.mo .zc .aw li::after{transform:scaleY(0)}
+.mo .zc .go .aw li::before{animation:sy-x .35s linear calc(.35s + var(--i,0)*.22s) both}
+.mo .zc .go .aw li::after{animation:sy-y .3s var(--e) calc(.68s + var(--i,0)*.22s) both}
+.mo .zc .aw li:nth-child(2){--i:1}.mo .zc .aw li:nth-child(3){--i:2}
+.mo .zw .go .w::before{animation:sy-x .7s var(--e) .15s both}
+.mo .zw .go .w::after{animation:sy-pop .3s var(--e) .75s both}
+.mo .zm svg{clip-path:inset(0 100% 0 0)}
+.mo .zm .hub{transform:scale(.94);background:var(--dim)}
+.mo .zm.go svg:first-of-type{animation:sy-dr 1.2s cubic-bezier(.5,0,.4,1) .15s both}
+.mo .zm.go .hub{animation:sy-hub .5s var(--e) 1.35s both}
+.mo .zm.go svg:last-of-type{animation:sy-dr 1.1s cubic-bezier(.5,0,.4,1) 1.7s both}
+.pl main.sy.mo .zm ol li{color:var(--dim)}
+.pl main.sy.mo .zm.go ol li{animation:sy-wh .3s linear calc(2.3s + var(--i)*.22s) both}
+@keyframes sy-x{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sy-y{from{transform:scaleY(0)}to{transform:none}}
+@keyframes sy-pop{from{transform:scale(0)}to{transform:none}}
+@keyframes sy-on{from{opacity:.001}to{opacity:1}}
+@keyframes sy-dr{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes sy-wh{to{color:#fff}}
+@keyframes sy-hub{from{transform:scale(.94);background:var(--dim)}60%{transform:scale(1.04)}to{transform:none;background:#fff}}
+@keyframes sy-hit{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:none}}
+
+@media (max-width:1100px){
+.zc>li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.zc>li>:first-child{grid-column:1/-1;margin-bottom:20px}.zc .aw{padding-left:0}
+}
+@media (max-width:900px){
+/* the same picture turned upright: names at the left, the two lines run down */
+.zg{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.zg>div{grid-template-columns:none;grid-template-rows:58px repeat(6,46px) auto;align-items:start}
+.zg .lane{padding:0;border:0}.zg .hd6 span{font-size:17px;line-height:26px}
+.zg .lane>b:first-child{font-size:15px;line-height:1.3}
+.zg .n{height:46px}.zg .n::before{left:7px;right:auto;top:0;bottom:0;height:auto;width:2px;transform-origin:50% 0}
+.zg .x::after{left:-14px;top:8px;width:44px;height:10px}
+.zg .lane>b:last-child,.zg .lane.no>b:last-child{padding-left:0;margin-top:10px;font-size:1.375rem;line-height:1.05}
+.zg .lane.no>b:last-child{margin-left:0;margin-top:7px;padding:.12em .28em .06em}
+.mo .zg .n::before{transform:scaleY(0)}.mo .zg.go .n::before{animation-name:sy-y}
+.mo .zg .x::after{transform:scaleX(0)}.mo .zg.go .x::after{animation-name:sy-x}
+.zw>div{grid-template-columns:minmax(0,1fr) minmax(48px,24%);row-gap:10px}.zw dd{grid-column:1/-1}.zw dd{order:3}
+.zs{display:block}.zs::before,.zs::after{left:7px;right:auto;top:8px;bottom:22px;width:2px;height:auto}
+.zs::after{transform:scaleY(var(--p,1));transform-origin:50% 0}
+.zs>div{padding:0 0 28px 40px}.zs>div::before{top:4px}
+}
+@media (max-width:700px){
+.zc>li{display:block}.zc .aw{margin-top:22px}
+.zm{margin-inline:-6px}.zm li{font-size:clamp(.875rem,3.9vw,1.25rem)!important;letter-spacing:-.01em!important}
+.zm .hub{padding:14px 8px;font-size:1rem}.zm ul li{padding-right:6px}.zm ol li{padding-left:6px}
+.zm{grid-template-columns:max-content minmax(0,1fr) auto minmax(0,1fr) max-content}
+.zm .cap{font-size:14px}
+}
+@media print{.sy *,.sy *::before,.sy *::after{animation:none!important;transform:none!important;opacity:1!important;clip-path:none!important}}
+.pl main.sy .zsh{margin-top:clamp(36px,3.6vw,64px)}

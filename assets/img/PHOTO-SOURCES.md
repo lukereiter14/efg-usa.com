@@ -247,7 +247,8 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-equipment: https://www.pexels.com/photo/38095094/ (Pexels licence), Equipment
 - b-heavy: https://www.pexels.com/photo/40906554/ (Pexels licence), Heavy haul; the haulier's name and numbers painted out
 - b-grand-rapids: https://www.pexels.com/photo/34081686/ (Pexels licence), Who we are, new, downtown Grand Rapids and the river
-- b-flatbed: https://www.pexels.com/photo/37124297/ (Pexels licence), Flatbed; plate blanked
+(no longer used, the trailer and its load ran out of the picture) b-flatbed: https://www.pexels.com/photo/37124297/
+- b-flatbed-poles: https://images.unsplash.com/photo-1766600760288-d4ccba0e4321 (Unsplash licence, by Preston A Larimer, unsplash.com/@palarimer), Flatbed. Whole rig from the side, long wood poles strapped on the deck. The original is 6000 wide, so 1600 is a true size. Painted out: trailer maker's badge and model name, unit number, plate
 - b-step-deck: https://images.unsplash.com/photo-1591768793355-74d04bb6608f (Unsplash licence), Step deck. It is a step deck; it used to sit on the flatbed page; plate cleaned. Never wider than 1600: the bags carry print
 - b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
 - b-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers; three plates blanked
@@ -303,12 +304,12 @@ Out, and gone from the folder: b-port, b-solar, b-pipe, b-chillers and h-formwor
 
 ## Dec 25, fourth pass (all from the full size originals, each looked at zoomed in; Unsplash or Pexels licence, cut, resized, nothing generated)
 
-- home-scraper: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (Unsplash licence), Home, opening photo. The original is 6000 wide, so 2560 is a true size. The whole rig is in the cut. Painted out: plate, unit number, small lettering on the sleeper. The CAT and model badges on the scraper are maker badges
-- home-scraper-phone: the same photo, 1697847726197, cut closer for phones, whole rig still in it. Loaded by the picture tag in place of home-scraper, never beside it. Its WebP copies are made by hand, not by make-photos.py
+- home-scraper: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (Unsplash licence), Home, opening photo. The original is 6000 wide, so 2560 is a true size. The whole rig is in the cut. Painted out: plate, unit number, small lettering on the sleeper. Also painted out: the maker badge and the model number on the scraper
+- home-scraper-phone: the same photo, 1697847726197, cut closer for phones, whole rig still in it. Loaded by the picture tag in place of home-scraper, never beside it. Its WebP copies are made by hand, not by make-photos.py. The same marks are painted out
 - home-tank-truck: https://images.unsplash.com/photo-1714261975520-72717b242584 (Unsplash licence), Home, Oversize and overweight. Whole step deck rig with a large steel tank, cut wide
 - home-lumber-truck: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber tile. It was the opening photo. Whole trailer in the cut
-- b-open-deck: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Equipment. It was on Truck bodies as b-campers. Whole rig from the side. Painted out: USDOT and vehicle numbers, unit number, plate. The marks on the campers are maker badges
-- b-dump-trailer: https://www.pexels.com/photo/35685477/ (Pexels licence), Truck bodies and trailers. Painted out: company name on the door, unit number, both plates
+- b-open-deck: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Equipment. It was on Truck bodies as b-campers. Whole rig from the side. Painted out: USDOT and vehicle numbers, unit number, plate. Also painted out: the maker name and letter marks on both campers. No name is readable
+- b-dump-trailer: https://www.pexels.com/photo/35685477/ (Pexels licence), Truck bodies and trailers. Painted out: company name on the door, unit number, both plates, the trailer maker's name on the frame, the lettering behind the drive wheels and the round sticker on the hood
 - i-joists: https://www.pexels.com/photo/17613801/ (Pexels licence), Industries, Building materials. Nothing painted out
 - i-vessels: https://www.pexels.com/photo/32399133/ (Pexels licence), Industries, Tanks and vessels. Whole vessels, top to ground. Brightened a little
 - i-crusher: https://www.pexels.com/photo/40799127/ (Pexels licence), Industries. Same photo; the INTERMOP sticker on the conveyor is now painted out in every size
