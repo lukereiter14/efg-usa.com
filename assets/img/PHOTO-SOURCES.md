@@ -177,7 +177,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 
 ## Dec 24, photo swap 1 (free licences, cropped and recompressed only, except where a line says more). These lines replace the earlier ones for the same names
 - f-machinery: https://www.pexels.com/photo/18569745/ (Pexels License; a large press in a fabrication shop)
-- f-precast: https://www.pexels.com/photo/close-up-of-circular-pipes-17375718/ (Pexels License; concrete pipe in a yard. A stencil sits just right of the cut: do not move it right. The blue cast in the shade was turned down in an ordinary photo editor step, nothing else)
 - f-pipe: https://www.pexels.com/photo/36878027/ (Pexels License; steel pipe under an overhead crane, cut above a barcode tag)
 - h-send-a-load: https://images.pexels.com/photos/8940222/pexels-photo-8940222.jpeg (Pexels License; wrapped coils and crated sheet on pallets)
 - h-forwarders: https://www.pexels.com/photo/14020705/ (Pexels License; the port cranes picture is back, same cut as before. The transformer picture tried on Dec 24 is not used: a ship's name could be read behind the slings)
