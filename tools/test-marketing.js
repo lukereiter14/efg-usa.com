@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), H = require('./page-parse.js'), { MOVED, page } = require('./make-forwards.js');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
-const all = fs.readdirSync(root).filter(f => /\.html$/.test(f) && !/^google/.test(f)), live = all.filter(f => !(f in MOVED));
+const all = fs.readdirSync(root).filter(f => /\.html$/.test(f) && !/^google/.test(f)), live = all.filter(f => !(f in MOVED) && !/^portal-tool-/.test(f)), INSIDE = all.filter(f => /^portal-tool-/.test(f));   // portal-tool-*.html open inside the customer portal only: tools/test-portal-tools.js looks after them
 const over = fs.readdirSync(path.join(root, 'overview'), { recursive: true }).filter(f => /\.html$/.test(f)).map(f => 'overview/' + f);
 const FORM = ['send-a-load.html', 'approved-vendor.html', 'carriers.html', 'carrier-list.html', 'portal.html', 'portal-sample.html'];   // the only pages that may ask for anything
 const left = h => { const f = String(h || '').replace('https://efg-usa.com', '').replace(/^\.?\//, '').split(/[?#]/)[0]; return f in MOVED || f + '.html' in MOVED; };
@@ -22,6 +22,8 @@ for (const f of live) {
   ok(!/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
   ok(!/Tell us what you ship/i.test(main), f + ': a push');
 }
+for (const f of INSIDE) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
+for (const f of live) if (!/^portal/.test(f)) for (const a of H.all(H.parse(read(f)), 'a')) ok(!/^portal-(?:tool|sample)|^portal\.html#\/tools/.test(a.attrs.href || ''), f + ': sends a visitor to a tool behind the log in: ' + a.attrs.href);
 for (const f of over) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
 
 // the old addresses

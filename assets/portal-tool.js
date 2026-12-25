@@ -109,6 +109,7 @@
     } else if (page === 'send-a-load.html') {
       e.preventDefault(); var m = /#load=([0-9.,;]+)$/.exec(h), left = taken(); hand(m ? m[1] : left || ''); return;
     } else if (page === 'truck-canceled.html') { e.preventDefault(); tell('rush'); return; }
+    else if (/^portal\.html#\/tools\/[\w-]+$/.test(h)) { e.preventDefault(); tell('open', { key: h.split('/').pop() }); return; }
     else if (HERE[page]) { e.preventDefault(); tell('open', { key: HERE[page] }); return; }
     if (/^(blob|mailto|tel):/.test(h)) return;
     if (a) { a.target = '_blank'; a.rel = 'noopener'; } else { e.preventDefault(); window.open(h, '_blank', 'noopener'); }
