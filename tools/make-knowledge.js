@@ -67,8 +67,8 @@ function collect(pages) {
   const get = f => pages[f] || (pages[f] = read(f)), exists = f => f in pages || has(f);
   const ind = [];
   for (const a of H.all(H.parse(get('industries.html')), n => n.tag === 'a' && /-freight\.html$/.test(n.attrs.href || ''))) {
-    const h = H.all(a, 'h3')[0], p = H.all(a, 'p')[0];
-    if (h && p && !ind.some(x => x[0] === a.attrs.href)) ind.push([a.attrs.href, H.text(h), H.text(p), ALSO[a.attrs.href] || '']);
+    const h = H.all(a, 'h3')[0] || H.all(a, 'h2')[0], p = H.all(a, 'p')[0];
+    if (h && p && !ind.some(x => x[0] === a.attrs.href) && !GROUPS.some(g => g.items.some(x => x[0] === a.attrs.href))) ind.push([a.attrs.href, H.text(h), H.text(p).split(/\.(?:\s|$)/)[0], ALSO[a.attrs.href] || '']);
   }
   const states = Object.keys(T.states).map(c => [ 'size-weight-limits-' + T.states[c].name.toLowerCase().replace(/ /g, '-') + '.html', T.states[c].name, 'Legal width, height, length and weight', c + ' legal size weight height width length permit limit overhang']).filter(s => has(s[0]));
   const allStates = Object.keys(T.states).map(c => c + ' ' + T.states[c].name).join(' ');

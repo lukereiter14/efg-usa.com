@@ -17,7 +17,9 @@ SIZES = [('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-wid
          ('c-', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
-         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('walk-', '(max-width:760px) 100vw, 720px'), ('', '100vw')]
+         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('walk-', '(max-width:760px) 100vw, 720px'),
+         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-road', '(max-width:900px) 100vw, 64vw'),
+         ('i-containers', '(max-width:900px) 100vw, 72vw'), ('i-farm', '(max-width:900px) 100vw, 72vw'), ('i-building', '(max-width:700px) 100vw, 56vw'), ('i-tanks', '(max-width:700px) 72vw, 40vw'), ('i-', '(max-width:900px) 92vw, 32vw'), ('', '100vw')]
 LUKE = {'index.html': '(max-width:900px) 30vw, 24vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
 WIDE = {'c-steel-metals', 'c-building-materials', 'c-containers-storage-units', 'c-agricultural-equipment', 'c-tanks-vessels', 'c-machinery', 'c-lumber', 'c-precast', 'c-pipe-tube', 'c-equipment-rental', 'c-truck-bodies-trailers', 'c-aggregates-crushing-equipment', 'c-modular-buildings', 'c-utility-poles-towers', 'c-boats-marine', 'c-wind-energy', 'c-solar-racking', 'c-transformers-electrical'}   # three across on industries.html
 
