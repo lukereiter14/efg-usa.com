@@ -68,6 +68,10 @@
 .lmt .st tbody th{font-size:1.125rem}
 .lmt .st td::before{content:attr(data-k);display:block;font:600 14px/1.4 var(--disp);color:var(--steel)}
 .lmt .ln :is(td,thead th:last-child){padding-right:0;text-align:right}
+.lmt .ln td{white-space:nowrap}.lmt .ln tbody th{padding-right:10px}
+.lm-list li{flex-wrap:nowrap}
+.lmt summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none}.lmt summary::-webkit-details-marker{display:none}
+.lmt summary::after{content:"+";flex:none;font-weight:400;font-size:1.5em;line-height:1;color:var(--steel)}.lmt details[open]>summary::after{content:"\2212"}
 }
 /* the full page keeps the map's place while its figures load, so nothing jumps */
 @media (scripting:enabled){html:not(.lm-none) #map{min-height:1070px}

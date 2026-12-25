@@ -140,7 +140,7 @@
 }
 @media (max-width:700px){
 .zc>li{display:block}.zc .aw{margin-top:22px}
-.zm{margin-inline:-6px}.zm li{font-size:clamp(.875rem,3.9vw,1.25rem)!important;letter-spacing:-.01em!important}
+.zm{margin-inline:0}.zm li{font-size:clamp(.875rem,3.9vw,1.25rem)!important;letter-spacing:-.01em!important}
 .zm .hub{padding:14px 8px;font-size:1rem}.zm ul li{padding-right:6px}.zm ol li{padding-left:6px}
 .zm{grid-template-columns:max-content minmax(0,1fr) auto minmax(0,1fr) max-content}
 .zm .cap{font-size:14px}
@@ -157,3 +157,4 @@
 .pl main.sy .zm li{font-size:clamp(1.25rem,.6rem + 1.1vw,1.75rem)}
 .pl main.sy .zm .hub{font-size:clamp(1.25rem,.6rem + 1.3vw,2rem)}
 }
+@media (max-width:380px){.zg .lane>b:first-child{font-size:13px;letter-spacing:-.03em}}

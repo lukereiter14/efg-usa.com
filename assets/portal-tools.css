@@ -29,6 +29,7 @@
 .pt-view .tc-day{min-height:44px;margin:0 8px 8px 0;padding:0 16px;background:#fff;border:1px solid var(--field);color:var(--graphite);font:700 1rem/1 var(--disp);cursor:pointer}
 .pt-view .tc-day[aria-pressed=true]{background:var(--graphite);color:#fff}
 .pt-sample{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:14px 0 0;padding:16px;background:var(--galv);border:1px solid var(--line)}
+@media (max-width:700px){.pt-tool:not(.pt-late){padding-left:0}#portal .pt-nav+.pt-view{margin-top:-18px}#portal .sp-mark{width:fit-content}}
 @media (prefers-color-scheme:dark){
  #portal .pt-nav a:hover{background:#22272C!important}
  #portal .tc-day[aria-pressed=true]{background:#E9ECEE!important;color:#1F2328!important}

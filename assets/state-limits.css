@@ -78,15 +78,26 @@
 .srt-t{grid-column:auto;grid-row:auto;min-height:48px}
 .srtab,.srtab tbody,.srtab tr,.srtab th,.srtab td{display:block}
 .srtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.srtab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.srtab tr{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:14px 0;border-bottom:1px solid var(--line)}
 .srtab tbody th{grid-column:1/-1;width:auto;font-size:1.125rem}
 .srtab th,.srtab td{padding:0;border:0}
-.srtab td::before{content:attr(data-k);display:block;font:600 13px/1.4 var(--disp);color:var(--steel)}
+.srtab td::before{content:attr(data-k) ": ";color:var(--steel)}
+.srtab :is(td,th) a{padding-block:12px}
+/* find a state without scrolling past fifty of them */
+.srjump{display:block;margin-top:20px;border-block:1px solid var(--line)}
+/* the states next door: a label, then links in a row */
+.srnear{display:flex;flex-wrap:wrap;gap:0 24px}.srnear .nxd{flex:0 0 100%}.srnear .sep{display:none}.srnear a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+/* a second source starts its own line and keeps its number beside it */
+.itb.srs td>.rf+a{display:inline}.srs td>.rf:has(+a)::after{content:"\A";white-space:pre}
 }
 @media print{.srr,.srnav{display:none}}
 .rf{display:inline;margin-left:6px;white-space:nowrap}.srs td>.rf+a{display:block;width:fit-content}
 /* look.css keeps eCFR links on one line; the ones here are full titles */
 .srsl a[href*="ecfr.gov"],.srpart a[href*="ecfr.gov"]{white-space:normal}
+.srjump summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-weight:700;color:var(--graphite);cursor:pointer;list-style:none}
+.srjump summary::-webkit-details-marker{display:none}.srjump summary::after{content:"+";font-size:1.5em;font-weight:400;line-height:1;color:var(--steel)}.srjump[open] summary::after{content:"\2212"}
+.srjump ul{columns:2;column-gap:16px;margin:0 0 14px;padding:0;list-style:none}.srjump a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
+@media (min-width:761px){.srjump{display:none}}
 .srtwo .lead+h2.big{margin-top:36px}
 .ln{display:block}.ln+.ln{margin-top:6px}.ln>a{font-weight:800;color:var(--graphite)}
 .srpart .esc{border:0;border-left:4px solid var(--sig)}

@@ -10,7 +10,7 @@ const T = require('../assets/state-limits.json'), R = require('../assets/state-l
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
 const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), look: ver('look.css'), own: 3, siteJs: ver('site.js'), plain: ver('plain.css') };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 4, siteJs: ver('site.js'), plain: ver('plain.css') };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -178,7 +178,7 @@ function statePage(c) {
     <div><h2 class="big">${n} fine print</h2><ul class="srf">${notes}</ul></div>
     <div><h2 class="big">A made-up ${n} load</h2><p class="lead">${txt(TRUCK[c])}</p>
     <h2 class="big" id="sources">Sources</h2><ol class="srsl">${sources}</ol>
-    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">All states</a></p>${near.length ? `<p class="srnear">Next door: ${near.map(x => `<a href="${slug(x)}">${T.states[x].name}</a>`).join(', ')}.</p>` : ''}
+    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">All states</a></p>${near.length ? `<p class="srnear"><span class="nxd">Next door:</span> ${near.map((x, i) => `<a href="${slug(x)}">${T.states[x].name}</a><span class="sep">${i < near.length - 1 ? ', ' : '.'}</span>`).join('')}</p>` : ''}
     <p class="fine">Rules change. Each state's permit office has the last word.</p></div>
   </div></div>
 </section>`
@@ -198,7 +198,7 @@ function chooser() {
     return out.length ? out.join('') : nv(c);
   };
   const name = c => FULL.includes(c) ? `<a href="${slug(c)}">${T.states[c].name}</a>` : `<a href="#s-${c}">${T.states[c].name}</a>`;
-  const table = (cap, heads, cells) => `<table class="srtab" role="table"><caption class="vh">${cap}</caption><thead role="rowgroup"><tr role="row">${['State'].concat(heads).map(h => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${codes.map(c => `<tr role="row"><th scope="row" role="rowheader">${name(c)}</th>${cells(c).map((v, i) => `<td role="cell" data-k="${heads[i]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const table = (cap, heads, cells) => `<table class="srtab" role="table"><caption class="vh">${cap}</caption><thead role="rowgroup"><tr role="row">${['State'].concat(heads).map(h => `<th scope="col" role="columnheader">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${codes.map(c => `<tr role="row"><th id="t-${c}" scope="row" role="rowheader">${name(c)}</th>${cells(c).map((v, i) => `<td role="cell" data-k="${heads[i]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const part = codes.filter(c => !FULL.includes(c)).map(c => {
     const s = T.states[c], miss = missing(s), f = [];
     for (const k of R.LIMITS) if (s.limits[k]) f.push(`<li><p><b>${KIND[k]}</b></p>${value(k, s.limits[k])}<p class="from">${both(s.limits[k])}</p></li>`);
@@ -215,6 +215,7 @@ function chooser() {
     <span id="route"></span>
     <h2 class="big">Legal size without a permit</h2>
     <p class="lead">Each number opens the official page it came from. The words under it are its condition: if they don't fit the road or the truck, the number doesn't hold. A total weight also depends on what each axle carries.</p>
+    <details class="srjump"><summary>Find a state</summary><ul>${codes.map(c => `<li><a href="#t-${c}">${T.states[c].name}</a></li>`).join('')}</ul></details>
     ${table('Legal width, height, length and weight by state', ['Width', 'Height', 'Length', 'Weight', 'Permits'], c => [num(c, 'width'), num(c, 'height'), len(c), num(c, 'gross'), link(T.states[c].office.url, 'Permit office')])}
     <p class="srcav">Rules change. Every number here was checked ${date(T.checked)}. Each state's permit office has the last word, on size and on anything an oversize load needs.</p>
   </div></div>

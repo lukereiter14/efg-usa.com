@@ -25,3 +25,11 @@ main .in{max-width:none!important}
  .srr{display:block!important}
  html{overflow:visible}
 }
+/* on a phone the tool is the page: no box inside the frame, one left edge */
+@media (max-width:640px){
+.mm-card,.lp-sheet,.gcalc{padding:0;border:0;border-radius:0}
+.pg-mm .msg.msg{padding:0;border:0;border-radius:0;box-shadow:none}
+.pg-mm .mm-extra,.pg-mm .fx{padding:0;border:0;background:none}.pg-mm .fx{border-block:1px solid var(--line)}.pg-mm .fx :is(summary,.fxb){padding-inline:0}
+.chk article{padding-inline:0}
+.gout .row{grid-template-columns:minmax(0,1fr);gap:0}
+}

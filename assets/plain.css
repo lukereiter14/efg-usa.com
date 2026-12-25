@@ -268,7 +268,6 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 @media (max-width:700px){
 .pl .top>img,.pl .shot>.in>img,.mch .big2>img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
 .frt .pw>img,.frt .pr>img,.frt .pt2>img,.stl .top>img,.tfb .top>img,.who .top>img{margin-top:calc(-1*clamp(24px,2.4vw,44px))}.who .top>img,.tfb .top>img{margin-top:-28px}
-.pl main .dl>div{grid-template-columns:minmax(5.75rem,2fr) minmax(0,5fr);column-gap:16px}
 .pl main table,.pl main tbody,.pl main tr,.pl main th,.pl main td{display:block;width:auto!important}
 .pl main thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pl main tr{padding:14px 0;border-bottom:1px solid var(--line)}
@@ -276,7 +275,6 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .pl main td[data-h]::before{content:attr(data-h) ": ";color:var(--steel)}
 .hh .six{grid-template-columns:minmax(0,1fr)}
 .pl main .va>div{grid-template-columns:minmax(0,1fr) auto}.pl main .va dd:not(.cp){grid-column:1/-1;grid-row:2}.pl main .va .cp{grid-column:2;grid-row:1}
-.sal .back .dl>div{display:block}
 }
 .pl main :is(table,ul,dl,ol)+p{margin-top:18px}
 .pl main p:not(.lnk) a{display:inline}
@@ -289,7 +287,7 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .pl .tpl{display:block}.pl .tpl b,.pl .cpy b{color:var(--graphite)}.pl .req{color:var(--steel)}
 .pl main .va dd span+a{display:block;width:max-content;max-width:100%;margin-top:4px;padding-block:4px;font-size:16px}
 .sal .mhead{padding:0;margin:0}
-@media (max-width:700px){.pl main .va>div{row-gap:2px}.pl main .va dd{margin:0}.pl main .va .cp{margin-block:-8px}.pl main .dl>div{grid-template-columns:minmax(7rem,2fr) minmax(0,5fr)}}
+@media (max-width:700px){.pl main .va>div{row-gap:2px}.pl main .va dd{margin:0}.pl main .va .cp{margin-block:-8px}}
 .pl main .cite{color:var(--steel)}.pl main .cite::before{content:"("}.pl main .cite::after{content:")"}
 .pl main .blk>div{display:block}
 .pl main .stack p{font-size:var(--small)}
@@ -313,8 +311,7 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .q main .lp-ol>li::before{background:var(--graphite)!important;color:#fff;width:28px;border-radius:50%}
 .q main .step{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.q main .step :is(h2,h3){grid-column:1}.q main .step p{grid-column:2}
 @media (max-width:900px){.q main .step{grid-template-columns:minmax(0,1fr)}.q main .step p{grid-column:1}}
-@media (max-width:900px){.pl :is(.ca+.cb,.c1+.c2):has(>h2:first-child),.pl .pday>div+div{margin-top:44px!important}}
-@media (max-width:700px){.pl main .flip>div{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+@media (max-width:900px){.pl :is(.ca+.cb,.c1+.c2):has(>h2:first-child,>div:first-child>h2:first-child),.pl .pday>div+div{margin-top:44px!important}}
 .pl .qt-ask{border-left:0}
 .q .mk-tab .now,.q .mk-tab .now :is(th,td){background:var(--fog);box-shadow:none!important}
 .ths .line .big1{margin-top:6px}
@@ -419,3 +416,44 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .trg .shot{padding-top:0}.trg .shot img{aspect-ratio:2.45;object-fit:cover;object-position:50% 76%;width:min(100%,max(720px,(100svh - 206px)*2.45))}
 }
 @media (min-width:1601px) and (max-height:1080px){.trg .shot img{width:min(100%,(100svh/var(--z,1) - 222px)*2.45)}}
+
+/* ---- Phones, last word. One left edge: a photo runs edge to edge, everything else starts at the gutter. A label sits over its text, never beside it. ---- */
+@media (max-width:700px){
+.pl main .dl:not(.va)>div,.how .p-two dl>div{display:block;padding-block:9px}
+.pl main .dl:not(.va) dd,.how .p-two dd{margin-top:2px}
+.pl main .va dt,.pl main .va .cp{align-self:center}
+/* every content photo, wherever it sits in the markup */
+.pl main :is(.ca,.cb,.shot)>img,.hm .luke img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
+.trg .shot img,.stl .two2 .cb>img{width:calc(100% + 2*var(--gut))!important}
+.hm .pix .pic img{aspect-ratio:3/2;object-fit:cover}
+/* the space under a photo that closes its block is the space under any photo */
+.frt .top:is(.wide1,.dd):has(>img:last-child),.how .p-one:has(>img:last-child),.hh .top,.trg .shot,.mch .sec:has(>.cb>img:last-child){padding-bottom:26px}
+/* a short opening, then the first heading */
+.tcg .top,.mch .top,.car .top,.how .open{padding-bottom:44px}
+/* small print under a list or a table keeps its distance */
+.hh .top>div>div+p.sm,.hh .sec>div+p.sm,.pl .trio+p{margin-top:20px}
+/* the last row of links belongs to the row before it */
+.frt section:has(+section .fin) .sec{padding-bottom:22px}
+.frt section:has(+section .fin):has(.sec>.lnk:last-child,.sec>*>.lnk:last-child) .sec{padding-bottom:2px}
+/* words on white, then the page: one gap, not two */
+.q main .phd .in{padding-bottom:4px}
+.q main .phd:is(:has(.whole),:has(+.band [data-lane-map])) .in{padding-bottom:26px}
+.gd main table:has(+:is(.rows,.rl,ul,ol)) tr:last-child{border-bottom:0}
+.q .mk-tab.stk .now{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}
+.q main .srmiss{padding-inline:14px;border-left:2px dashed var(--steel)}.q main .srmiss.esc{padding-inline:0;border-left:0}
+.hd .menu .sheet .mr a{font-family:var(--disp)}
+/* thumbs: 44 px, without moving a line */
+.pl main .lnk a{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
+.pl main p:not(.lnk) a{padding-block:11px}
+.pl main :is(td,th,dd,dt) a,.q main :is(.srs td,.from) a,.q main .phd .up a{padding-block:12px}
+.pl main :is(th,dt) a[href^="rgn-freight"]{padding-inline:6px;margin-inline:-6px}
+.q main .phd .up a{margin-block:-12px}
+.gd.dcf main td[data-h^="Length"] b{display:block}
+.q main .pgc dd a{display:inline-block;padding-block:9px}
+.pl main .va dd span+a{padding-block:11px}
+.gd main .rows .src{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
+.gd main .rows .src a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0}
+body:is(.pl,.q,.ftp) .ft .fl li a{min-height:44px;padding-block:10px;line-height:24px}
+body:is(.pl,.q,.ftp) .fc a{padding-block:11px}
+.ft .legal{align-items:center}.ft .pvl{display:inline-flex;align-items:center;min-height:44px}
+}

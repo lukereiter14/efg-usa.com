@@ -292,7 +292,7 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 @media (max-width:760px){.ut .loc{display:none}.utin{justify-content:space-between}}
 .sht{display:none}.hd .btn{gap:0}
 /* phones: the number, vendor setup and log in in the slim bar, then the logo, the quote button and the menu. Nothing is pinned to the bottom. */
-@media (max-width:640px){:root{--hd:104px;--ut:40px}.lgt{display:none}.sht{display:inline}.utin{gap:12px}.ut a,.hd .ut .tel{font-size:15px}.hd .ut .tel{order:-1}.hd .ut .tel span{display:none}
+@media (max-width:640px){:root{--hd:108px;--ut:44px}.ut a{min-width:44px;justify-content:center}.hd a.home{min-height:44px;display:flex;align-items:center}.lgt{display:none}.sht{display:inline}.utin{gap:12px}.ut a,.hd .ut .tel{font-size:15px}.hd .ut .tel{order:-1}.hd .ut .tel span{display:none}
 .hd .pad>.in{gap:8px}.hd .lg{height:28px;width:auto}.hd .btn{display:inline-flex;margin-left:auto;min-height:44px;padding:0 12px;font-size:14.5px;white-space:nowrap}.hd .menu{margin-left:0}.hd .menu summary{min-height:44px;padding-inline:10px;font-size:14.5px}}
 @media (max-width:380px){.hd .lg{height:26px}.hd .btn{padding:0 9px}.hd .menu summary{padding-inline:9px}}
 @media (max-width:340px){.utin{gap:8px}}

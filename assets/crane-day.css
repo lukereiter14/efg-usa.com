@@ -84,6 +84,7 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-end .btn[disabled]{cursor:default}
 .cd-quote{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px;padding-top:28px;border-top:2px solid var(--graphite)}
 .cd-quote p{flex:1 1 18rem;max-width:60ch}
+@media (max-width:700px){.cd-g3{align-items:end}}
 @media (max-width:1000px){.cd-tr .cd-h.odd{display:none}.cd-two{grid-template-columns:minmax(0,1fr);gap:32px}.cd-pace{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cd-row{grid-template-columns:44px minmax(0,1fr) 84px;gap:12px}.cd-load{grid-column:1/-1;grid-row:2}.cd-b{grid-column:1/-1}.cd-row>.cd-err{grid-column:1/-1}}
 @media (max-width:640px){

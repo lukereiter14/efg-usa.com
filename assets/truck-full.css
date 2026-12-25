@@ -17,7 +17,7 @@
 @media (scripting:enabled) and (min-width:901px){html:not(.late) #tf[hidden]{min-height:463px}}
 @media (scripting:enabled) and (min-width:1101px){html:not(.late) #tf[hidden]{min-height:417px}}
 @media (scripting:enabled) and (min-width:1300px){html:not(.late) #tf[hidden]{min-height:370px}}
-/* the ready tables stay tables on a phone: five short columns */
+/* the ready tables: on a phone each size is a heading with its figures under it */
 .tf-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 56px;align-items:start;margin-top:32px}
 .tf-tab{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 .tf-tab caption{padding-bottom:12px;text-align:left;font:800 1.25rem/1.25 var(--disp);color:var(--graphite)}
@@ -30,4 +30,12 @@
 .tf-tab td.k{font-weight:800;color:var(--graphite)}
 .tf-tab th:last-child,.tf-tab td:last-child{padding-right:0}
 @media (min-width:1180px){.tf-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.tf-tab{font-size:14px}.tf-tab thead th{font-size:13px}.tf-tab tbody th span{font-size:13px}.tf-tab th,.tf-tab td{padding-right:8px}}
+@media (max-width:640px){
+.tf-tab,.tf-tab caption,.tf-tab tbody,.tf-tab tr,.tf-tab th,.tf-tab td{display:block}
+.tf-tab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tf-tab tbody{border-top:1px solid var(--graphite)}
+.tf-tab tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tf-tab tbody :is(th,td),.tf-tab tbody td.n{padding:0;border:0;text-align:left}.tf-tab tbody th{grid-column:1/-1}.tf-tab tbody th span{display:inline;margin-left:8px;font-size:1em}
+.tf-tab td::before{color:var(--steel);font-weight:400}
+.tf-tab td:nth-child(2)::before{content:"Each: "}.tf-tab td:nth-child(3)::before{content:"Per truck: "}.tf-tab td:nth-child(4)::before{content:"Total: "}.tf-tab td:nth-child(5)::before{content:"Out first: "}
+}

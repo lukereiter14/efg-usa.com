@@ -336,3 +336,16 @@ Looked at and left: Pexels 26492743 (Mack with baled scrap on a flatbed: whole, 
 
 Out, and gone from the folder: i-containers (Pexels 14890007). It showed the same container in the same field as home-container, so it must not come back while that one is on Home.
 Looked at and left for the RGN page: Pexels 5961982 (rental firm's name, European cab), Pexels 38095094 (trailer cut off at both ends), Unsplash 1709687854460-5302b969d599 (this same rig from the side, its rear axles outside the frame), Pexels 40906554 (load hidden behind the cab). For containers: Pexels 40987409 and 40987411 (look computer made, not photographs), Pexels 34232380 (a shipping line's mark on every door), Unsplash 1790364755326 (large old lettering on the side).
+
+## Dec 25, Home "Freight by industry": looked for whole trucks with the freight on them. No picture was swapped
+Wanted: farm machine on a lowboy or step deck, container on a flatbed or chassis, building materials on a flatbed. Whole North American truck, no names, sharp at 1800 wide. About 100 pictures were looked at on Pexels, Unsplash and Pixabay. Wikimedia Commons refused the searches (too many requests), so it was not searched.
+Good, but only 1280 wide without a Pixabay account, so NOT on the site:
+- Building materials: https://pixabay.com/photos/truck-load-transport-1565478/ (Pixabay Content License, original 3872 x 2592). White Freightliner and flatbed, whole, bundled plastic pipe strapped down, no carrier name seen. With the full-size file it should replace home-building-site.
+- Containers: https://pixabay.com/photos/truck-semi-tractor-container-3604100/ (Pixabay Content License). Orange Peterbilt with a red container, seen from the front, so the trailer is mostly hidden. A car with a plate sits beside it and the box number shows. Second choice.
+Turned down:
+- Pexels 9754798: container on a US truck, both ends cut off. Pexels 31723807: shipping line name across the box, cab cut off, Australia. Pexels 34365732, 40123479, 40123480 and Unsplash 1605705658744: cab-over trucks from outside North America.
+- Unsplash 1635434473843, 1700616270841, 1700718008794, 1716880288871, 1766561994067: shipping line names, and European or Asian trucks.
+- Unsplash 1697347070579: two farm tractors, sharp and whole, but on a rail car. Pexels 28654246: farm tractors on a Chinese truck, cut off. Unsplash 1774655743760: machinery on a step deck, far away and touching the edge. Unsplash 1698951052509: farm implement seen from behind, no truck.
+- Unsplash 1785695924834: timber frames from behind, through a car window. Unsplash 1792202141286: truck cabs on a flatbed from behind, not our three groups. Pexels 26492746: baled scrap, lettering on the bumper. Pexels 11808227: small truck bed, close-up. Pexels 15919484: Chinese truck, black and white, cut off.
+- Pexels 40906559, 40953328, 41158056, 41158058, 40840369, 40115475, 33081220, 33262905, 27099096: good trucks, but dry vans or closed trailers.
+- Pixabay 5291997: truck mostly in front of the trailer, plate and name readable, trailer cut off. Pixabay 2920533: wheels only.
