@@ -288,7 +288,7 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .pl main .cite{color:var(--steel)}.pl main .cite::before{content:"("}.pl main .cite::after{content:")"}
 .pl main .blk>div{display:block}
 .pl main .stack p{font-size:var(--small)}
-.stl .two2>img{grid-column:1/-1;margin-bottom:var(--row)}
+.stl .two2 .cb>img{width:100%;height:auto;margin-bottom:clamp(20px,2vw,34px)}
 .pl main details.f>dl.dl{margin:0 0 18px}.pl main details.f .dl dt,.pl main details.f .dl dd{font-size:var(--small)}
 
 /* ---- The other public pages (guides, state pages, bids, map, market note): same page as before with the ornaments off (body class "q"). ---- */
@@ -408,3 +408,10 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 @media (max-width:700px){.gd main caption{display:block}.gd main caption{border-bottom:1px solid var(--graphite)}.gd main .rl{columns:1}.gd main .sec>table{border-top:1px solid var(--graphite)}.gd main .sec>table:has(caption){border-top:0}
 .gd main tbody th{font-size:var(--big)}.gd main .mi>div{display:block}.gd main .mi dd{margin-top:3px}}
 @media (max-width:480px){.gd main .jump ul{columns:1}}
+/* RGN on a short laptop window: less tree and less road, and the whole rig is in the first screen */
+@media (min-width:1101px) and (max-width:1600px) and (max-height:800px){
+.trg .top{padding-block:20px 22px;align-items:center}.trg .top .say1{max-width:62ch;font-size:1.1875rem}
+}
+@media (min-width:1101px) and (max-height:1080px){
+.trg .shot{padding-top:0}.trg .shot img{aspect-ratio:2.45;object-fit:cover;object-position:50% 74%}
+}

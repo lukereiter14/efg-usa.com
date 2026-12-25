@@ -216,9 +216,9 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 Not on any page now: the c-* cards, home-top, home-heavy, home-steel, the f-* tiles, walk-*, h-how-we-work, h-industries, w-road, home-lowboy (empty), home-building (cement). Their files are gone; git has them.
 (no longer used under this name) home-flatbed: https://www.pexels.com/photo/40728481/ (same photo as before, now the full width of the original, so the whole truck fits a laptop window)
 (no longer used under this name) home-lowboy-load: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (blue US conventional, a scraper on a multi axle lowboy. The CAT badge on the machine is a maker badge)
-- home-container-yard: https://www.pexels.com/photo/9716376/ (the whole front stack. The stacks to the right carry a leasing company's name: do not move the cut right)
+(no longer used) home-container-yard: https://www.pexels.com/photo/9716376/ (the whole front stack. The stacks to the right carry a leasing company's name: do not move the cut right)
 - home-building-site: https://www.pexels.com/photo/32478430/ (moved here from Industries. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
-- w-bridge: https://images.unsplash.com/photo-1590079105886-f0f884bf4437 (How we work; green US conventional, strapped lumber on flatbeds, on the Mackinac Bridge. Cut above the dashboard it was taken over. No plate or name to read)
+(no longer used, the back of the trailer runs out of the original on the right, so no wider cut exists) w-bridge: https://images.unsplash.com/photo-1590079105886-f0f884bf4437 (How we work; green US conventional, strapped lumber on flatbeds, on the Mackinac Bridge. Cut above the dashboard it was taken over. No plate or name to read)
 (no longer used under this name) i-roof-tile: https://www.pexels.com/photo/31763542/ (Industries, Building materials; banded roof tile on a pallet)
 - i-lumber: https://www.pexels.com/photo/12278585/ (Industries; same photo as the old card)
 - i-machinery: https://www.pexels.com/photo/31352672/ (Industries; same photo as the old card)
@@ -249,12 +249,12 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-grand-rapids: https://www.pexels.com/photo/34081686/ (Pexels licence), Who we are, new, downtown Grand Rapids and the river
 (no longer used, the trailer and its load ran out of the picture) b-flatbed: https://www.pexels.com/photo/37124297/
 - b-flatbed-poles: https://images.unsplash.com/photo-1766600760288-d4ccba0e4321 (Unsplash licence, by Preston A Larimer, unsplash.com/@palarimer), Flatbed. Whole rig from the side, long wood poles strapped on the deck. The original is 6000 wide, so 1600 is a true size. Painted out: trailer maker's badge and model name, unit number, plate
-- b-step-deck: https://images.unsplash.com/photo-1591768793355-74d04bb6608f (Unsplash licence), Step deck. It is a step deck; it used to sit on the flatbed page; plate cleaned. Never wider than 1600: the bags carry print
-- b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
+- b-step-deck: https://images.unsplash.com/photo-1591768793355-74d04bb6608f (Unsplash licence), Step deck. It is a step deck; it used to sit on the flatbed page; plate cleaned. The truck maker's own mark, KW, is large on the grille cover and stays. Never wider than 1600: the bags carry print
+(no longer used, the trailer is empty) b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
 - b-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers; three plates blanked
 (b-port, pexels 14020705, stood here for Forwarders. The line said it was cut above the readable container names. It was not: carrier names could be read. The photo is out and gone from the folder; see the third pass.)
-- b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), Steel; cut left of the cab
-- b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, second photo
+- b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), Steel, second photo, small; cut left of the cab
+- b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, opening photo. The crane maker's own name (Konecranes) is on the crane at the back and stays
 - b-lumber: https://www.pexels.com/photo/12278570/ (Pexels licence), Lumber
 - b-press: https://www.pexels.com/photo/18569745/ (Pexels licence), Machinery
 - b-lowboy: https://images.unsplash.com/photo-1773415314118-0dfdfb36ce36 (Unsplash licence), Machinery, second photo; plate cleaned, the maker name and model on the excavator painted out
@@ -306,12 +306,24 @@ Out, and gone from the folder: b-port, b-solar, b-pipe, b-chillers and h-formwor
 
 - home-scraper: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (Unsplash licence), Home, opening photo. The original is 6000 wide, so 2560 is a true size. The whole rig is in the cut. Painted out: plate, unit number, small lettering on the sleeper. Also painted out: the maker badge and the model number on the scraper
 - home-scraper-phone: the same photo, 1697847726197, cut closer for phones, whole rig still in it. Loaded by the picture tag in place of home-scraper, never beside it. Its WebP copies are made by hand, not by make-photos.py. The same marks are painted out
-- home-tank-truck: https://images.unsplash.com/photo-1714261975520-72717b242584 (Unsplash licence), Home, Oversize and overweight. Whole step deck rig with a large steel tank, cut wide
+- home-tank-truck: https://images.unsplash.com/photo-1714261975520-72717b242584 (Unsplash licence), Home, Oversize and overweight. Whole step deck rig with a large steel tank, cut wide. The truck maker's own badge, Kenworth, stays
 - home-lumber-truck: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber tile. It was the opening photo. Whole trailer in the cut
-- b-open-deck: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Equipment. It was on Truck bodies as b-campers. Whole rig from the side. Painted out: USDOT and vehicle numbers, unit number, plate. Also painted out: the maker name and letter marks on both campers. No name is readable
+- b-open-deck: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Equipment. It was on Truck bodies as b-campers. Whole rig from the side. Painted out: USDOT and vehicle numbers, unit number, plate. Also painted out: the camper maker's name and letter marks on both campers. The truck maker's own badge, KENWORTH, is still there, low on the hood, and can be read in the 2400 file. No carrier, shipper or person's name and no plate can be read
 - b-dump-trailer: https://www.pexels.com/photo/35685477/ (Pexels licence), Truck bodies and trailers. Painted out: company name on the door, unit number, both plates, the trailer maker's name on the frame, the lettering behind the drive wheels and the round sticker on the hood
 - i-joists: https://www.pexels.com/photo/17613801/ (Pexels licence), Industries, Building materials. Nothing painted out
 - i-vessels: https://www.pexels.com/photo/32399133/ (Pexels licence), Industries, Tanks and vessels. Whole vessels, top to ground. Brightened a little
 - i-crusher: https://www.pexels.com/photo/40799127/ (Pexels licence), Industries. Same photo; the INTERMOP sticker on the conveyor is now painted out in every size
 
 Out, and gone from the folder: home-flatbed, home-lowboy-load, i-roof-tile, i-tanks, b-campers (their photos moved as noted above, except the roof tile and the cut off tanks).
+
+## Dec 25, fifth pass
+
+Rule on names (from here on): the name of a carrier, a shipper, a store or a person must not be readable, and no plate. The maker's own badge on a truck, trailer or machine (Kenworth, KW, Peterbilt, Freightliner, CAT, John Deere, Trail King) may stay and is not painted out any more. Where an earlier line says a maker's mark was painted out, that was done before this rule and is still true of the file. "No name" in an earlier line means no carrier, shipper or person's name; it does not promise there is no maker's badge.
+
+- b-excavator-rgn: https://images.unsplash.com/photo-1709687854491-c6f8df59606f (Unsplash licence), RGN. A real loaded RGN: an excavator on the well, the whole rig from the last axle to the bumper, 2400 wide from an original 4444 wide. This one is retouched more than any other photo here. Taken out: a restaurant's sign behind the cab (filled with the sky, branches and tree beside it) and its small sign on a building. Painted blank: the yard sign in front of the trailer, a second restaurant's sign and its letter board at the left, a shop sign at the right edge, a street sign's edge at the left. Painted out on the rig: the carrier's letters on the trailer and the door, two unit numbers, the plate. The truck, the trailer and the load are otherwise as they were. Badges left: Kenworth, Trail King, John Deere
+- w-tarped-load: https://www.pexels.com/photo/37124290/ (Pexels licence), How we work. Whole truck and flatbed with a tarped load, taken in El Salvador. Painted out: plate, unit number, small lettering on the door. Badge left: Freightliner
+- home-container: https://www.pexels.com/photo/13965891/ (Pexels licence), Home, Containers tile. One whole container, level, empty, doors open. It stands in a field, not on a trailer: the free photos of a container on a truck either cut the rig off or carry a shipping line's name. Nothing painted out; the container's own number can be read inside the door
+- b-containers: https://www.pexels.com/photo/16244327/ (Pexels licence), Containers. Same photo; the faint start of a shipping line's old name on the right hand box is now painted out in every size
+
+Not on any page now: home-container-yard, w-bridge and b-rgn. Their jpg files are still in the folder.
+Looked at and left: Pexels 26492743 (Mack with baled scrap on a flatbed: whole, but scrap and lettering across the bumper), Unsplash 1774655743760 (step deck with machinery: the nose touches the edge of the original), Unsplash 1783428673297 (mining truck on a heavy haul trailer: a lamp post stands across the rig), Unsplash 1785695924834 (steel on a flatbed from behind, cut off), Pexels 9754798 (container on a truck, the trailer cut off). No free photo of a whole flatbed loaded with steel was found that passes.

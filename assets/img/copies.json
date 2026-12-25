@@ -140,29 +140,29 @@
 0.949
 ],
 "b-containers-1100.webp": [
-"d6ccd220f4ce",
+"3e6be37934b3",
 44,
 0.948
 ],
 "b-containers-1500.webp": [
-"d6ccd220f4ce",
+"3e6be37934b3",
 28,
-0.924
+0.925
 ],
 "b-containers-1800.webp": [
-"d6ccd220f4ce",
-40,
-0.955
+"3e6be37934b3",
+44,
+0.96
 ],
 "b-containers-480.webp": [
-"d6ccd220f4ce",
+"3e6be37934b3",
 44,
-0.943
+0.942
 ],
 "b-containers-800.webp": [
-"d6ccd220f4ce",
+"3e6be37934b3",
 44,
-0.944
+0.945
 ],
 "b-conveyor-1100.webp": [
 "46a061eea9c1",
@@ -258,6 +258,31 @@
 "3c44ac44db9d",
 44,
 0.941
+],
+"b-excavator-rgn-1100.webp": [
+"06545c9a6255",
+44,
+0.949
+],
+"b-excavator-rgn-1500.webp": [
+"06545c9a6255",
+44,
+0.95
+],
+"b-excavator-rgn-2400.webp": [
+"06545c9a6255",
+44,
+0.955
+],
+"b-excavator-rgn-480.webp": [
+"06545c9a6255",
+44,
+0.957
+],
+"b-excavator-rgn-800.webp": [
+"06545c9a6255",
+44,
+0.95
 ],
 "b-excavators-1100.webp": [
 "1a3b14e23ec0",
@@ -624,31 +649,6 @@
 50,
 0.937
 ],
-"b-rgn-1100.webp": [
-"26f6e4bec2d6",
-50,
-0.938
-],
-"b-rgn-1500.webp": [
-"26f6e4bec2d6",
-26,
-0.891
-],
-"b-rgn-2000.webp": [
-"26f6e4bec2d6",
-28,
-0.917
-],
-"b-rgn-480.webp": [
-"26f6e4bec2d6",
-62,
-0.942
-],
-"b-rgn-800.webp": [
-"26f6e4bec2d6",
-50,
-0.933
-],
 "b-road-1100.webp": [
 "c809a00d9d59",
 50,
@@ -889,20 +889,20 @@
 50,
 0.935
 ],
-"home-container-yard-1200.webp": [
-"eaf45ba8ea1e",
-56,
-0.921
+"home-container-1200.webp": [
+"dab363f3eb6c",
+44,
+0.95
 ],
-"home-container-yard-480.webp": [
-"eaf45ba8ea1e",
-62,
-0.937
+"home-container-480.webp": [
+"dab363f3eb6c",
+44,
+0.942
 ],
-"home-container-yard-800.webp": [
-"eaf45ba8ea1e",
-74,
-0.943
+"home-container-800.webp": [
+"dab363f3eb6c",
+44,
+0.946
 ],
 "home-farm-1100.webp": [
 "14025463e862",
@@ -1519,26 +1519,6 @@
 74,
 0.919
 ],
-"w-bridge-1100.webp": [
-"b7dbe200270d",
-74,
-0.931
-],
-"w-bridge-1500.webp": [
-"b7dbe200270d",
-62,
-0.915
-],
-"w-bridge-480.webp": [
-"b7dbe200270d",
-44,
-0.944
-],
-"w-bridge-800.webp": [
-"b7dbe200270d",
-74,
-0.945
-],
 "w-freight-1100.webp": [
 "e60a7bc5e04c",
 50,
@@ -1588,5 +1568,30 @@
 "0ca70dfaee6a",
 44,
 0.952
+],
+"w-tarped-load-1100.webp": [
+"372e7244d2bf",
+50,
+0.941
+],
+"w-tarped-load-1500.webp": [
+"372e7244d2bf",
+50,
+0.94
+],
+"w-tarped-load-2000.webp": [
+"372e7244d2bf",
+50,
+0.942
+],
+"w-tarped-load-480.webp": [
+"372e7244d2bf",
+50,
+0.94
+],
+"w-tarped-load-800.webp": [
+"372e7244d2bf",
+50,
+0.94
 ]
 }

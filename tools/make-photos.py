@@ -10,23 +10,23 @@ A copy is made again when its master changes (assets/img/copies.json holds what 
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024; WIDEST = 340 * 1024
-V = {'b-open-deck': 2, 'b-dump-trailer': 2, 'home-scraper': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
+V = {'b-open-deck': 2, 'b-containers': 2, 'b-dump-trailer': 2, 'home-scraper': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
 SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw'), ('b-carriers', '100vw'),
          ('b-open-deck', '100vw'), ('b-dump-trailer', '(max-width:900px) 100vw, 55vw'),
-         ('b-coils', '(max-width:900px) 100vw, 55vw'), ('b-step-deck', '(max-width:900px) 100vw, 55vw'), ('b-lowboy', '(max-width:900px) 100vw, 63vw'),
+         ('b-coils', '(max-width:900px) 100vw, 47vw'), ('b-coil-plant', '(max-width:900px) 100vw, 55vw'), ('b-step-deck', '(max-width:900px) 100vw, 55vw'), ('b-lowboy', '(max-width:900px) 100vw, 63vw'),
          ('b-heavy', '(max-width:900px) 100vw, 47vw'), ('b-grand-rapids', '(max-width:900px) 100vw, 47vw'), ('b-press', '(max-width:900px) 100vw, 47vw'), ('b-precast-pipe', '(max-width:900px) 100vw, 47vw'),
          ('b-crusher', '(max-width:900px) 100vw, 47vw'), ('b-boats', '(max-width:900px) 100vw, 47vw'), ('b-block', '(max-width:900px) 100vw, 47vw'), ('b-containers', '(max-width:900px) 100vw, 47vw'), ('b-conveyor', '(max-width:900px) 100vw, 78vw'), ('b-timber', '(max-width:900px) 100vw, 47vw'), ('b-cooling', '(max-width:900px) 100vw, 47vw'), ('b-modular', '(max-width:900px) 100vw, 78vw'), ('b-nursery', '(max-width:900px) 100vw, 47vw'), ('b-playground', '(max-width:900px) 100vw, 47vw'), ('b-solar', '(max-width:900px) 100vw, 78vw'), ('b-tank', '(max-width:900px) 100vw, 47vw'), ('b-pole', '(max-width:900px) 100vw, 47vw'), ('b-tower', '(max-width:900px) 100vw, 78vw'),
          ('b-transformers', '(max-width:900px) 100vw, 78vw'), ('b-excavators', '(max-width:900px) 100vw, 78vw'), ('b-framing', '(max-width:900px) 100vw, 78vw'),
          ('h-bids', '(max-width:900px) 100vw, 55vw'), ('h-data-center', '(max-width:900px) 100vw, 55vw'), ('h-oversize', '(max-width:900px) 100vw, 55vw'),
          ('b-scaffold', '(max-width:900px) 100vw, 47vw'),
          ('b-', '(max-width:900px) 100vw, 93vw'),
-         ('home-scraper', '100vw'), ('home-tank-truck', '100vw'), ('home-lumber-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 77vw, 38vw'), ('home-container-yard', '(max-width:700px) 77vw, 30vw'),
+         ('home-scraper', '100vw'), ('home-tank-truck', '100vw'), ('home-lumber-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 77vw, 38vw'), ('home-container', '(max-width:700px) 77vw, 30vw'),
          ('luke-reiter', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
          ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), 
-         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-bridge', '(max-width:900px) 100vw, 54vw'),
+         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-tarped-load', '(max-width:900px) 100vw, 54vw'),
          ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-rail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-containers', '(max-width:700px) 100vw, 47vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
          ('i-steel', '(max-width:700px) 50vw, 40vw'), ('i-vessels', '(max-width:700px) 50vw, 29vw'), ('i-excavator', '(max-width:700px) 50vw, 40vw'), ('i-truck-body', '(max-width:700px) 50vw, 40vw'), ('i-joists', '(max-width:700px) 50vw, 46vw'), ('i-machinery', '(max-width:700px) 50vw, 36vw'), ('i-substation', '(max-width:700px) 100vw, 36vw'),
          ('i-conveyors', '(max-width:700px) 100vw, 26vw'), ('i-wind', '(max-width:700px) 50vw, 36vw'), ('i-hvac', '(max-width:700px) 50vw, 26vw'), ('i-timber', '(max-width:700px) 50vw, 26vw'), ('i-precast', '(max-width:700px) 50vw, 28vw'), ('i-pipe', '(max-width:700px) 50vw, 28vw'), ('i-', '(max-width:700px) 50vw, 22vw'), ('', '100vw')]

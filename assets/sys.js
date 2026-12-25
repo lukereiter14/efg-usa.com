@@ -1,4 +1,4 @@
-/* Carrier vetting and Technology: starts each drawing as it comes into view and fills the long lines with the page's own scroll. Reads the scroll, never changes it.
+/* Carrier vetting and Technology: draws the first chart at page load, starts each other drawing as it comes into view and fills the long lines with the page's own scroll. Reads the scroll, never changes it.
    Without this file, or when the reader asks for less motion, assets/sys.css shows everything finished. */
 (function () {
   var m = document.querySelector('main.sy'), still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -7,7 +7,8 @@
   var see = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.add('go'); see.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -22% 0px', threshold: .12 });
-  m.querySelectorAll('[data-in]').forEach(function (x) { see.observe(x); });
+  // the first chart (.zg, .zm) is in the first screen: it draws at once and never waits for a scroll
+  m.querySelectorAll('[data-in]').forEach(function (x) { if (x.matches('.zg,.zm')) x.classList.add('go'); else see.observe(x); });
   var rails = [].slice.call(m.querySelectorAll('[data-rail]')), due = 0;
   function fill() {
     due = 0; var h = innerHeight;
