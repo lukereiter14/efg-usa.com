@@ -10,6 +10,8 @@ const FORM = ['send-a-load.html', 'approved-vendor.html', 'carriers.html', 'carr
 const left = h => { const f = String(h || '').replace('https://efg-usa.com', '').replace(/^\.?\//, '').split(/[?#]/)[0]; return f in MOVED || f + '.html' in MOVED; };
 const TOOLS = /live-deck|load-plan\.js|steel-calc\.js|guides\.js|load-prep\.js|project-freight\.js|crane-day\.js|shutdown\.js|metric\.js|state-limits-route/;
 
+const PUSH = /Tell us (?:what you ship|about the)|Send us a load|What to send us<\/a>|Send the load list|Send it anyway\.<\/b>/i;
+
 for (const f of live) {
   const src = read(f), main = src.includes('<main') ? src.slice(src.indexOf('<main'), src.indexOf('<footer')) : src, doc = H.parse(src);
   for (const a of H.all(doc, 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
@@ -18,12 +20,22 @@ for (const f of live) {
   const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag)).map(x => x.tag + '#' + (x.attrs.id || ''));
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
-  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= 1, f + ': ' + asks + ' quote links in the page');
+  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
   ok(!/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
-  ok(!/Tell us what you ship/i.test(main), f + ': a push');
+  ok(!PUSH.test(main), f + ': a push');
 }
 for (const f of INSIDE) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
 for (const f of live) if (!/^portal/.test(f)) for (const a of H.all(H.parse(read(f)), 'a')) ok(!/^portal-(?:tool|sample)|^portal\.html#\/tools/.test(a.attrs.href || ''), f + ': sends a visitor to a tool behind the log in: ' + a.attrs.href);
+// overview/ pages and the PDF beside each: plain statements, no button, nothing to fill in. After a change to one: node tools/print-overview.js
+const OVER = /Tell us|Send us|Send (?:the|it|dimensions)|Load%20to%20quote|call(?:ed)? back|callback/i; ok(over.length === 20, 'the 20 overview pages are read, got ' + over.length);
+for (const f of over) {
+  const src = read(f), words = src.slice(src.lastIndexOf('</style>')), doc = H.parse(src), dir = path.dirname(f), m = OVER.exec(words); ok(!m, f + ': a push: ' + m);
+  ok(!H.all(doc, x => ['form', 'input', 'select', 'textarea', 'button'].includes(x.tag)).length && !H.all(doc, 'a').some(a => /\bbtn\b/.test(a.attrs.class || '') || /^mailto:|send-a-load/.test(a.attrs.href || '')), f + ': a button, a form or a quote link');
+  for (const p of fs.readdirSync(path.join(root, dir)).filter(x => /\.pdf$/.test(x))) {
+    let t; try { t = require('child_process').execFileSync('pdftotext', [path.join(root, dir, p), '-'], { encoding: 'utf8' }).replace(/\s+/g, ' '); } catch (e) { console.log('pdftotext is missing, ' + p + ' not read'); continue; }
+    const h1 = H.text(H.all(doc, 'h1')[0]).replace(/\s+/g, ' ').trim(); ok(!OVER.test(t), dir + '/' + p + ': a push: ' + OVER.exec(t)); ok(t.replace(/[ -]/g, '').includes(h1.replace(/[ -]/g, '')), dir + '/' + p + ' is older than its page, run node tools/print-overview.js');
+  }
+}
 for (const f of over) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
 
 // the old addresses
