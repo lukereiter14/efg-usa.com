@@ -1,0 +1,88 @@
+/* Home (Dec 24 rebuild). Loads after site.css and look.css, and only on index.html. One typeface, no motion, orange on the logo and the quote buttons only. */
+.rl-home{--mono:var(--disp);--gutc:clamp(24px,2.6vw,44px);font-size:18px;font-variant-numeric:lining-nums tabular-nums}
+.rl-home .hd::after{content:none}
+.rl-home main{background:#fff}
+.rl-home main img{display:block;width:100%;height:auto}
+.rl-home main h2{margin:0;font-weight:800;font-size:clamp(1.75rem,1.3rem + 1.7vw,3rem);line-height:1.08;letter-spacing:-.022em}
+.rl-home main p a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;display:inline-block;padding-block:9px;margin-block:-9px}
+.rl-home main p a:hover{text-decoration-thickness:3px}
+.rl-home :is(.top,.luke,.vet,.over) p{font-size:clamp(1.125rem,1.04rem + .32vw,1.375rem);line-height:1.5}
+
+/* opening: the photo whole, the words under it */
+.top .in{padding-block:clamp(20px,1.9vw,40px) clamp(52px,5vw,88px)}
+.top h1{margin:0;font-weight:800;font-size:clamp(2.125rem,.95rem + 3.05vw,4.5rem);line-height:1.04;letter-spacing:-.03em}
+.top .in p{max-width:62ch;margin-top:clamp(12px,1vw,20px)}
+
+/* what we haul: two uneven pairs, large then small, small then large */
+.haul .in{padding-bottom:clamp(64px,6.4vw,128px)}
+.pix{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc);row-gap:clamp(28px,2.6vw,52px)}
+/* the heading sits in the open corner above the small photo */
+.pix h2{grid-column:9/13;grid-row:1}
+.pix a{display:block;color:var(--graphite);text-decoration:none}
+.pix img{object-fit:cover}
+.pix span{display:block;margin-top:12px;font-weight:700;font-size:clamp(1.125rem,1rem + .4vw,1.375rem);line-height:1.25}
+.pix a:hover span{text-decoration:underline;text-underline-offset:5px}
+.p1{grid-column:1/9;grid-row:1}.p1 img{aspect-ratio:7/5}
+.p2{grid-column:9/13;grid-row:1;align-self:end}
+.p3{grid-column:1/5;display:flex!important;flex-direction:column}.p3 img{flex:1 1 0;min-height:0;object-position:50% 78%}
+.p4{grid-column:5/13}
+.also{columns:4;column-gap:var(--gutc);margin:clamp(36px,4vw,68px) 0 0;padding:0;list-style:none}
+.also li{break-inside:avoid}
+.also a{display:block;padding:7px 0;line-height:1.3;color:var(--text);text-decoration:none}
+.also a:hover{text-decoration:underline;text-underline-offset:4px}
+.all{margin-top:20px}
+
+/* Luke */
+.luke .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:var(--gutc);padding-bottom:clamp(64px,5.4vw,112px)}
+.luke .say{grid-column:1/7;padding-top:clamp(8px,5vw,96px)}
+.luke .say p{max-width:32ch;margin-top:22px;font-size:clamp(1.25rem,1.05rem + .8vw,1.875rem);line-height:1.42;color:var(--graphite)}
+.luke .say p+p{font-size:clamp(1.125rem,1.04rem + .32vw,1.375rem)}
+.luke img{grid-column:7/12;grid-row:1/3;aspect-ratio:10/9;object-fit:cover;object-position:50% 20%}
+.luke .fine{grid-column:1/6;align-self:end;padding-top:28px}
+.luke .fine p{max-width:46ch;font-size:16px;line-height:1.55}
+.luke .fine p+p{margin-top:8px}
+
+/* carrier vetting: the one dark band */
+.vet{background:var(--graphite);color:var(--fog)}
+.vet .in{padding-block:clamp(52px,5vw,104px)}
+.vet h2{color:#fff}
+.vet dl{margin:clamp(28px,3.2vw,56px) 0 clamp(28px,3vw,52px)}
+.vet dl>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--gutc);align-items:baseline;padding-block:clamp(7px,.6vw,12px)}
+.vet dt{font-weight:800;font-size:clamp(2rem,1.1rem + 2.7vw,4.25rem);line-height:1.08;letter-spacing:-.03em;color:#fff}
+.vet dd{font-size:clamp(1.125rem,.95rem + .65vw,1.625rem);line-height:1.35}
+.vet p{color:#fff}
+
+/* oversize, then the ask */
+.over .in{padding-top:clamp(48px,5vw,88px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc)}
+.over .in>img{grid-column:1/-1;aspect-ratio:5/2;object-fit:cover;object-position:50% 62%}
+.over .in>h2{grid-column:1/6;margin-top:clamp(20px,2.2vw,38px)}
+.over .in>div{grid-column:6/13;margin-top:clamp(20px,2.2vw,38px)}
+.over .in>div p{max-width:56ch}.over .in>div p+p{margin-top:16px}
+.over .in.ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px;padding-block:clamp(56px,6vw,108px)}
+.over .ask p{font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.35vw,2.375rem);line-height:1.2;letter-spacing:-.018em;color:var(--graphite)}
+.over .ask .btn{flex:none}
+.rl-home .btn::before{content:none}
+
+/* the footer, cut to contact and two lists */
+.rl-home .ft .in{grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);row-gap:36px;padding-top:clamp(44px,4.4vw,72px)}
+.fc p{margin-top:16px}.fc .lg{margin-bottom:8px}
+.fc a{display:inline-block;padding-block:8px;font-weight:700}
+.fc .fph{padding-block:4px;font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.2vw,2rem);letter-spacing:-.01em}
+.rl-home .ft .fl li a{min-height:0;padding-block:7px}
+
+@media (min-width:701px) and (max-width:1100px){.also{columns:3}.over .in>h2{grid-column:1/-1}.over .in>div{grid-column:1/-1;margin-top:14px}}
+@media (max-width:700px){
+.pix{row-gap:28px}
+.pix h2,.p1,.p2,.p3,.p4{grid-row:auto}.pix h2{grid-column:1/-1;margin-bottom:-8px!important}
+.p1,.p4{grid-column:1/-1;margin-inline:calc(-1*var(--gut))}.p1 span,.p4 span{margin-inline:var(--gut)}
+.p2{grid-column:1/11}.p3{grid-column:4/-1;display:block!important}
+.also{columns:2}.pix .p3 img{aspect-ratio:4/5}.also a{padding:9px 0;font-size:16px}
+.luke .in{display:block}
+.luke .say{padding-top:0}
+.luke .fine{padding-top:0}.luke img{aspect-ratio:1;margin:28px 0 24px}
+.vet dl>div{display:block;padding-block:11px}.vet dd{margin-top:3px}
+.over .in>img{margin-inline:calc(-1*var(--gut));width:calc(100% + 2*var(--gut));max-width:none;aspect-ratio:3/2;object-fit:cover;object-position:32% 50%}
+.over .in{display:block;padding-top:0}
+.over .in.ask{display:block}.over .ask .btn{display:flex;margin-top:22px}
+.rl-home .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}.fc{grid-column:1/-1}
+}

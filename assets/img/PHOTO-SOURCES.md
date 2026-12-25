@@ -174,3 +174,12 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
 - f-farm: https://www.pexels.com/photo/37386690/ (tractor with a hay rake, cropped around both; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
 - f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.
+
+## Dec 24: Home rebuild. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals so they stay sharp on a wide screen
+- home-flatbed: https://www.pexels.com/photo/40728481/ (maroon truck, lumber on a flatbed; cab, load and every wheel in frame. Same photo as the old home-top, which no page uses now)
+- home-flatbed-phone: the same photo, 40728481, cut taller for phones. Loaded by the picture tag in place of home-flatbed, never beside it. Its WebP copies are made by hand, not by make-photos.py
+- home-lowboy: https://www.pexels.com/photo/40840366/ (lowboy with an OVERSIZE LOAD sign. Same photo as the old home-heavy, which no page uses now)
+- home-containers: https://www.pexels.com/photo/9716376/ (container yard. The stacks to the right carry a leasing company's name: do not move the cut right)
+- home-building: https://www.pexels.com/photo/29817952/ (bagged cement on a pallet)
+- home-tanks: https://www.pexels.com/photo/31257317/ (steel pressure tanks. The machines to the right carry a maker's name: do not move the cut right)
+- home-farm: https://www.pexels.com/photo/14242144/ (tracked tractor and spreader. The CASE IH badge is a maker badge)
