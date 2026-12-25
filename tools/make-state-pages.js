@@ -180,7 +180,7 @@ function statePage(c) {
     <div><h2 class="big">${n} fine print</h2><ul class="srf">${notes}</ul></div>
     <div><h2 class="big">A made-up ${n} load</h2><p class="lead">${txt(TRUCK[c])}</p>
     <h2 class="big" id="sources">Sources</h2><ol class="srsl">${sources}</ol>
-    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">Every state in one table</a></p>${near.length ? `<p class="srnear">Next door: ${near.map(x => `<a href="${slug(x)}">${T.states[x].name}</a>`).join(', ')}.</p>` : ''}
+    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">All states</a></p>${near.length ? `<p class="srnear">Next door: ${near.map(x => `<a href="${slug(x)}">${T.states[x].name}</a>`).join(', ')}.</p>` : ''}
     <p class="fine">Rules change. Each state's permit office has the last word.</p></div>
   </div></div>
 </section>`

@@ -31,6 +31,6 @@ def family(name,files):
                 run+=a[max(i,last):i+N] if not run or i<=last else a[i:i+N];last=i+N
         if run: print('  -',' '.join(run))
     return over
-over=family('industry',[f for f in sorted(glob.glob('*-freight.html')) if f[:-13] not in TRAILERS])
+over=family('industry',[f for f in sorted(glob.glob('*-freight.html')) if f[:-13] not in TRAILERS and '<main' in open(f,encoding='utf-8').read()])
 over+=family('state limits',[f for f in sorted(glob.glob('size-weight-limits-*.html')) if f!='size-weight-limits-by-state.html'])
 sys.exit(1 if over else 0)

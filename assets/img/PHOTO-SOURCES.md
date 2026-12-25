@@ -38,7 +38,7 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - Home hero (hero-1920) is the ORIGINAL dusk flatbed-with-steel image from the first site build, put back at Luke's request Dec 23. It is an illustration, not a stock photograph.
 
 ## Dec 23, redesign: in use now. All Pexels License (free commercial use, no attribution required) unless a u- file above
-- home-top: 40728481; home-steel: 29274538; home-heavy: 15229827
+- home-top: 40728481; home-steel: 29274538; home-heavy: 40840366
 - h-precast (page head): 12387207
 - h-brick-block-pavers (page head): 37528607
 - h-building-materials (page head): 37627682
@@ -145,15 +145,15 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - h-forwarders (Pexels 14020705): cut above the near container rows, where a shipping line's name could be read. The few containers left are too small and turned away to read.
 - p-lumber (Pexels 17133452): now 1200x800, cut to the bundles and the deck edge. Toolbox plate, stencils and paper labels are out of frame.
 - s-transformers-electrical (Unsplash photo-1509390144018-eeaf65052242): cut to the top of the transformer. The labelled cabinets are out of frame.
-- home-heavy (Pexels 15229827): cut above the paper labels on the tarp.
+- home-heavy (Pexels 40840366): lowboy with an OVERSIZE LOAD sign, replaced the green tarp Dec 23. Pexels License.
 - h-boats-marine (Pexels 13059995): now the stern half of the boat with the blue cover. No registration letters and no trailer. The boat maker's script (Glasply) and part of the outboard maker's name remain, like other maker badges.
 - h-agricultural-equipment (Pexels 17680166): same picture, saved smaller (under 200 KB).
 - h-formwork-scaffold (Pexels 35155685): cut to the frames below the guard boards, because the boards carry a contractor's name.
 
 ## Dec 23, Home rework: freight pictures (f-<freight>.jpg, 1000x667). All Pexels License. Cropped only, each looked at before use
-- f-*-480.jpg: the same eight pictures at 480 wide, for phones and smaller screens
-- f-steel: 36003978; f-lumber: 12278566; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above); f-electrical: 36358684
-- f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: 6680155 (tractor, cropped so the cart maker's name is out of frame)
+- f-*-480.jpg: the same pictures at 480 wide, for phones and smaller screens
+- f-steel: 36003978; f-lumber: 12278566; f-pipe: 9914005; f-precast: 19784084 (concrete pipe yard from above)
+- f-machinery: 38867215 (panel machine, cropped so nobody is in frame); f-equipment: 18643035 (wheel loader); f-farm: replaced, see Dec 24
 - how-answer-1200.jpg is no longer used on How we work. home-steel now stands beside the form on Home, and h-approved-vendor beside the form on Vendor setup.
 
 ## Dec 23, finish pass: three wide strips repeated a photo from the Industries page (Pexels License)
@@ -175,3 +175,10 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - walk-road: 32126810 (loaded flatbed from behind, no name or plate readable; was u-steel, off the site before this)
 - walk-site: 41195807 (Delivered: scaffold tubes and braces standing on a building site, cut below the workers; no name or sign in it)
 - Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
+
+## Dec 24: Home "Find your freight" now features building materials, containers, tanks and farm equipment (Luke). All Pexels License. Cropped and resized only, each looked at before use
+- f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
+- f-containers: https://www.pexels.com/photo/9716376/ (container yard from above, cropped to the plain 53 foot stacks so no shipping line can be read) (A small leasing mark on two far containers can be made out only when enlarged.)
+- f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
+- f-farm: https://www.pexels.com/photo/37386690/ (tractor with a hay rake, cropped around both; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
+- f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.

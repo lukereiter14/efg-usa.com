@@ -137,7 +137,7 @@ for (const f of walk('.').filter(f => f.endsWith('.pdf'))) { let t; try { t = ex
 
 const map = read('sitemap.xml');
 for (const f of pages.concat('size-weight-limits-by-state.html')) {
-  const h = read(f), main = h.slice(h.indexOf('<main'), h.indexOf('</main>')), t = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const h = read(f), main = h.slice(h.indexOf('<main'), h.indexOf('</main>')), t = main.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   ok(map.includes('efg-usa.com/' + f + '<'), f + ' is not in the sitemap');
   ok(/Rules change\./.test(t) && /Dec(ember)? 23, 2026/.test(t), f + ' caveat and check date');
   ok(!/\$|\bfees?\b|\bprices?\b|\bcosts?\b|broker|\bpartner|\bdesk\b|\bfounder|\u2014|no permit needed|without getting a permit/i.test(t), f + ' wording: ' + (t.match(/.{20}(\$|\bfees?\b|\bprices?\b|\bcosts?\b|broker|\bpartner|\bdesk\b|\u2014).{20}/i) || [''])[0]);

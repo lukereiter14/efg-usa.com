@@ -414,25 +414,45 @@
 62,
 0.942
 ],
-"f-electrical-1000.webp": [
-"524897cda8d8",
-44,
-0.975
+"f-building-materials-1000.webp": [
+"d1147097708a",
+74,
+0.944
 ],
-"f-electrical-320.webp": [
-"524897cda8d8",
-44,
-0.976
+"f-building-materials-320.webp": [
+"d1147097708a",
+62,
+0.938
 ],
-"f-electrical-480.webp": [
-"524897cda8d8",
-44,
-0.977
+"f-building-materials-480.webp": [
+"d1147097708a",
+74,
+0.944
 ],
-"f-electrical-640.webp": [
-"524897cda8d8",
-44,
-0.977
+"f-building-materials-640.webp": [
+"d1147097708a",
+74,
+0.942
+],
+"f-containers-1000.webp": [
+"bc2c4cf8bd85",
+62,
+0.943
+],
+"f-containers-320.webp": [
+"bc2c4cf8bd85",
+62,
+0.943
+],
+"f-containers-480.webp": [
+"bc2c4cf8bd85",
+62,
+0.938
+],
+"f-containers-640.webp": [
+"bc2c4cf8bd85",
+74,
+0.947
 ],
 "f-equipment-1000.webp": [
 "076666a19ca7",
@@ -455,24 +475,24 @@
 0.941
 ],
 "f-farm-1000.webp": [
-"427b9faf52b9",
-44,
-0.947
+"940e7c1c3b62",
+42,
+0.959
 ],
 "f-farm-320.webp": [
-"427b9faf52b9",
-50,
-0.942
+"940e7c1c3b62",
+62,
+0.94
 ],
 "f-farm-480.webp": [
-"427b9faf52b9",
-44,
-0.941
+"940e7c1c3b62",
+50,
+0.94
 ],
 "f-farm-640.webp": [
-"427b9faf52b9",
+"940e7c1c3b62",
 44,
-0.944
+0.942
 ],
 "f-lumber-1000.webp": [
 "803363cb44d9",
@@ -573,6 +593,26 @@
 "65e9f35fa1af",
 50,
 0.94
+],
+"f-tanks-1000.webp": [
+"80eee06efdd0",
+44,
+0.982
+],
+"f-tanks-320.webp": [
+"80eee06efdd0",
+44,
+0.97
+],
+"f-tanks-480.webp": [
+"80eee06efdd0",
+44,
+0.977
+],
+"f-tanks-640.webp": [
+"80eee06efdd0",
+44,
+0.978
 ],
 "h-aggregates-crushing-equipment-1100.webp": [
 "8812d3c2eb0a",
@@ -1335,23 +1375,23 @@
 0.965
 ],
 "home-heavy-1100.webp": [
-"c775116a70f6",
-62,
-0.937
+"ec1ff79d4e5c",
+44,
+0.945
 ],
 "home-heavy-1500.webp": [
-"c775116a70f6",
-62,
-0.944
+"ec1ff79d4e5c",
+20,
+0.908
 ],
 "home-heavy-480.webp": [
-"c775116a70f6",
-74,
-0.944
+"ec1ff79d4e5c",
+50,
+0.937
 ],
 "home-heavy-800.webp": [
-"c775116a70f6",
-74,
+"ec1ff79d4e5c",
+50,
 0.946
 ],
 "home-steel-1200.webp": [
