@@ -17,7 +17,9 @@ for (const f of live) {
   for (const a of H.all(doc, 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
   ok(!TOOLS.test(src), f + ': loads a tool');
   if (FORM.includes(f)) continue;
-  const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag)).map(x => x.tag + '#' + (x.attrs.id || ''));
+  // Carrier vetting and Technology each have a row of choices that only changes which sample is shown. Radio buttons with these ids, in no form: nothing is typed, kept or sent
+  const VIEW = { 'carrier-vetting.html': /^(gt[0-6]|dm[1-3])$/, 'technology.html': /^tp[1-6]$/ }[f], shows = x => VIEW && x.tag === 'input' && x.attrs.type === 'radio' && VIEW.test(x.attrs.id || '');
+  const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag) && !shows(x)).map(x => x.tag + '#' + (x.attrs.id || ''));
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
   const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');

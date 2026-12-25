@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-tool="bridge">
+<head>
+<meta charset="utf-8">
+<!-- One tool of the signed-in portal (portal.html, Tools). It opens in a frame there; opened by itself it goes to the portal. The sums are in the script files, not here.
+     The rule below lets it reach nothing and send no form: a tool cannot send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bridge formula check | EFG portal</title>
+<link rel="stylesheet" href="assets/site.css?v=100">
+<link rel="stylesheet" href="assets/look.css?v=44">
+<link rel="stylesheet" href="assets/portal-tool.css?v=1">
+</head>
+<body>
+<main id="main">
+<section class="band tight">
+  <div class="pad"><div class="in">
+    <form class="gcalc" data-gcalc="bridge" hidden novalidate aria-labelledby="op-calc-h">
+      <h3 id="op-calc-h">Bridge formula check</h3>
+      <div class="gfr">
+        <div class="gfld"><label for="op-n">Axles in the group</label><select id="op-n" name="n"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+        <div class="gfld"><label for="op-l">First to last axle, whole feet</label><input id="op-l" name="l" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="20"></div>
+      </div>
+      <div class="gout">
+        <div class="row"><b>FORMULA</b><span><output data-o="formula">51,000 lb</output> &middot; 658.17(e)</span></div>
+        <div class="row"><b>AXLE CAP</b><span><output data-o="axle">60,000 lb</output>, at 20,000 lb an axle</span></div>
+        <div class="row"><b>INTERSTATE</b><span>at most <output data-o="limit">51,000 lb</output> on this group</span></div>
+      </div>
+      <p class="gres" role="status" aria-live="polite" data-o="say">At most 51,000 lb on this group of 3 axles.</p>
+      <p class="fine" data-o="note" hidden></p>
+    </form>
+    <p class="fine gnote">Federal limits for the Interstate. Off the Interstate, and on a permit, state rules apply. How the formula works is in the <a href="oversize-permits-guide.html">permits guide</a>.</p>
+  </div></div>
+</section>
+</main>
+<script src="assets/guides.js" defer></script>
+<script src="assets/portal-tool.js?v=2" defer></script>
+</body>
+</html>

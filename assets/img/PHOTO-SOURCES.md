@@ -168,6 +168,24 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 ## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
 - h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
 
+## Dec 24: Home "Find your freight" now features building materials, containers, tanks and farm equipment (Luke). All Pexels License. Cropped and resized only, each looked at before use
+- f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
+- f-containers: https://www.pexels.com/photo/9716376/ (container yard from above, cropped to the plain 53 foot stacks so no shipping line can be read) (A small leasing mark on two far containers can be made out only when enlarged.)
+- f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
+- f-farm: https://www.pexels.com/photo/37386690/ (tractor with a hay rake, cropped around both; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
+- f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.
+
+## Dec 24, photo swap 1 (free licences, cropped and recompressed only, except where a line says more). These lines replace the earlier ones for the same names
+- f-machinery: https://www.pexels.com/photo/18569745/ (Pexels License; a large press in a fabrication shop)
+- f-pipe: https://www.pexels.com/photo/36878027/ (Pexels License; steel pipe under an overhead crane, cut above a barcode tag)
+- h-send-a-load: https://images.pexels.com/photos/8940222/pexels-photo-8940222.jpeg (Pexels License; wrapped coils and crated sheet on pallets)
+- h-forwarders: https://www.pexels.com/photo/14020705/ (Pexels License; the port cranes picture is back, same cut as before. The transformer picture tried on Dec 24 is not used: a ship's name could be read behind the slings)
+- h-truck-bodies-trailers: https://www.pexels.com/photo/16466054/ (Pexels License; yellow tractors, lowboys and chassis from above. Never publish wider than 1500: a small message board in it carries a phone number, unreadable at this size)
+- h-conveyors-material-handling: https://www.pexels.com/photo/interior-of-a-warehouse-12706241/ (Pexels License; empty pallet racking in a warehouse, cut to leave out a blurred post in front. Grain lightly reduced. The labels are rack positions, not names. The gravel plant picture 31096912 tried first is not used)
+- c-solar-racking: https://images.unsplash.com/photo-1508514177221-188b1cf16e9d (Unsplash License; rows of ground-mount panels)
+- c-hvac-rooftop-units: https://www.pexels.com/photo/aerial-photography-of-brown-concrete-building-2539462/ (Pexels License; rooftop cooling units, not packaged units)
+- c-guardrail-highway-products: https://www.pexels.com/photo/snowy-mountain-path-with-guardrails-and-red-barrier-35637305/ (Pexels License; galvanized W-beam rail in snow, cut below the red gate: do not move it up. The yellow rail 1088672 tried first is not used)
+
 ## Dec 23, the 60-second walkthrough on How we work (walk-*-1200/700.jpg). Pexels License. Cropped only, except walk-yard. Each looked at zoomed in
 - walk-yard: 33667908 (pipe yard, from the checked photo library; the white tank behind the crane hook had a food company's name and yellow logo on it, both painted out in the tank's own white in both sizes, nothing else changed; it loads before Play, so it has WebP copies from tools/make-photos.py like the other photos)
 - walk-hook: 29224570 (crane hook, from the checked photo library)
@@ -175,10 +193,3 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - walk-road: 32126810 (loaded flatbed from behind, no name or plate readable; was u-steel, off the site before this)
 - walk-site: 41195807 (Delivered: scaffold tubes and braces standing on a building site, cut below the workers; no name or sign in it)
 - Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
-
-## Dec 24: Home "Find your freight" now features building materials, containers, tanks and farm equipment (Luke). All Pexels License. Cropped and resized only, each looked at before use
-- f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
-- f-containers: https://www.pexels.com/photo/9716376/ (container yard from above, cropped to the plain 53 foot stacks so no shipping line can be read) (A small leasing mark on two far containers can be made out only when enlarged.)
-- f-tanks: https://www.pexels.com/photo/31403876/ (steel storage tanks). These stand on a tank farm. No free photo of a tank riding an open deck was found that is not already on the site, or that is sharp and shows no name. 39184288 (round tank on a farm trailer) was turned down: a company name is on the band.
-- f-farm: https://www.pexels.com/photo/37386690/ (tractor with a hay rake, cropped around both; the tractor maker's badge stays, like other maker badges). Replaces 6680155, which was dark and cut off at the cart.
-- f-electrical is gone: Transformers and electrical is no longer a featured picture. Its own page and its card on Industries keep their photos.

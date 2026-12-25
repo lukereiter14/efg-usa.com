@@ -149,35 +149,45 @@
 44,
 0.955
 ],
-"c-guardrail-highway-products-280.webp": [
-"5d51dfc8a4ca",
-44,
-0.963
+"c-guardrail-highway-products-1000.webp": [
+"56511c8a4587",
+62,
+0.943
+],
+"c-guardrail-highway-products-320.webp": [
+"56511c8a4587",
+50,
+0.935
 ],
 "c-guardrail-highway-products-480.webp": [
-"5d51dfc8a4ca",
-44,
-0.968
+"56511c8a4587",
+62,
+0.943
 ],
-"c-guardrail-highway-products-720.webp": [
-"5d51dfc8a4ca",
-44,
-0.969
+"c-guardrail-highway-products-640.webp": [
+"56511c8a4587",
+62,
+0.941
 ],
-"c-hvac-rooftop-units-280.webp": [
-"e0c50cb60f0e",
+"c-hvac-rooftop-units-1000.webp": [
+"e1fcb07f8e81",
+50,
+0.946
+],
+"c-hvac-rooftop-units-320.webp": [
+"e1fcb07f8e81",
 44,
-0.952
+0.955
 ],
 "c-hvac-rooftop-units-480.webp": [
-"e0c50cb60f0e",
-44,
-0.951
-],
-"c-hvac-rooftop-units-720.webp": [
-"e0c50cb60f0e",
+"e1fcb07f8e81",
 44,
 0.949
+],
+"c-hvac-rooftop-units-640.webp": [
+"e1fcb07f8e81",
+44,
+0.945
 ],
 "c-lumber-280.webp": [
 "f977f92d06a8",
@@ -284,18 +294,23 @@
 50,
 0.944
 ],
-"c-solar-racking-280.webp": [
-"b542ef76566f",
+"c-solar-racking-1000.webp": [
+"c6651bf27a8d",
 44,
-0.948
+0.955
+],
+"c-solar-racking-320.webp": [
+"c6651bf27a8d",
+50,
+0.942
 ],
 "c-solar-racking-480.webp": [
-"b542ef76566f",
-50,
-0.945
+"c6651bf27a8d",
+44,
+0.94
 ],
-"c-solar-racking-720.webp": [
-"b542ef76566f",
+"c-solar-racking-640.webp": [
+"c6651bf27a8d",
 44,
 0.945
 ],
@@ -515,44 +530,44 @@
 0.954
 ],
 "f-machinery-1000.webp": [
-"01ea0f303623",
-44,
-0.944
+"d369725b9c8b",
+50,
+0.937
 ],
 "f-machinery-320.webp": [
-"01ea0f303623",
-50,
-0.944
+"d369725b9c8b",
+44,
+0.942
 ],
 "f-machinery-480.webp": [
-"01ea0f303623",
+"d369725b9c8b",
 50,
-0.939
+0.942
 ],
 "f-machinery-640.webp": [
-"01ea0f303623",
+"d369725b9c8b",
 50,
 0.938
 ],
 "f-pipe-1000.webp": [
-"5aafe6e2a202",
+"1e3ff2e00d54",
 50,
-0.936
+0.941
 ],
 "f-pipe-320.webp": [
-"5aafe6e2a202",
-62,
-0.943
+"1e3ff2e00d54",
+44,
+0.95
 ],
 "f-pipe-480.webp": [
-"5aafe6e2a202",
-62,
-0.941
+"1e3ff2e00d54",
+44,
+0.949
 ],
 "f-pipe-640.webp": [
-"5aafe6e2a202",
-62,
-0.941
+"1e3ff2e00d54",
+44,
+0.944
 ],
 "f-precast-1000.webp": [
 "c6305a1f0a7d",
@@ -815,24 +830,24 @@
 0.945
 ],
 "h-conveyors-material-handling-1100.webp": [
-"9a6c9f5a426a",
-74,
-0.941
+"48bd22e3d93b",
+44,
+0.965
 ],
 "h-conveyors-material-handling-1500.webp": [
-"9a6c9f5a426a",
-74,
-0.943
+"48bd22e3d93b",
+44,
+0.962
 ],
 "h-conveyors-material-handling-480.webp": [
-"9a6c9f5a426a",
+"48bd22e3d93b",
 44,
-0.953
+0.969
 ],
 "h-conveyors-material-handling-800.webp": [
-"9a6c9f5a426a",
-50,
-0.941
+"48bd22e3d93b",
+44,
+0.967
 ],
 "h-crane-mats-timber-1100.webp": [
 "d0bf1c4a119d",
@@ -1175,24 +1190,24 @@
 0.952
 ],
 "h-send-a-load-1100.webp": [
-"28e0cd6457e5",
+"dd62f1640988",
 44,
-0.947
+0.941
 ],
 "h-send-a-load-1500.webp": [
-"28e0cd6457e5",
+"dd62f1640988",
 44,
-0.95
+0.945
 ],
 "h-send-a-load-480.webp": [
-"28e0cd6457e5",
-50,
+"dd62f1640988",
+44,
 0.944
 ],
 "h-send-a-load-800.webp": [
-"28e0cd6457e5",
+"dd62f1640988",
 44,
-0.942
+0.941
 ],
 "h-solar-racking-1100.webp": [
 "7e53fd55781c",
@@ -1275,24 +1290,24 @@
 0.962
 ],
 "h-truck-bodies-trailers-1100.webp": [
-"957a5768ad89",
-50,
-0.943
+"74799ec4492e",
+74,
+0.916
 ],
 "h-truck-bodies-trailers-1500.webp": [
-"957a5768ad89",
-32,
-0.924
+"74799ec4492e",
+62,
+0.915
 ],
 "h-truck-bodies-trailers-480.webp": [
-"957a5768ad89",
-50,
-0.943
+"74799ec4492e",
+74,
+0.923
 ],
 "h-truck-bodies-trailers-800.webp": [
-"957a5768ad89",
-50,
-0.939
+"74799ec4492e",
+74,
+0.911
 ],
 "h-utility-poles-towers-1100.webp": [
 "76fe9da7675a",

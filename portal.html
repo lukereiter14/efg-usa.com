@@ -31,10 +31,10 @@
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=100">
-<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=43"><link rel="stylesheet" href="assets/load-page.css?v=2">
+<link rel="stylesheet" href="assets/motion.css?v=10"><link rel="stylesheet" href="assets/look.css?v=44"><link rel="stylesheet" href="assets/load-page.css?v=2"><link rel="stylesheet" href="assets/tech.css?v=8"><link rel="stylesheet" href="assets/tech-login.css?v=2">
 <link rel="stylesheet" href="assets/portal-tools.css?v=1">
-<link rel="preload" href="assets/portal.js?v=20261224e" as="script">
-<noscript><style>#pt-signin{display:none!important}.msgf .fact .send{display:none}</style></noscript>
+<link rel="preload" href="assets/portal.js?v=20261224f" as="script">
+<noscript><style>#pt-signin .pt-tabs,#pt-signin .pt-lede,#pt-signin form{display:none!important}.msgf .fact .send{display:none}</style></noscript>
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Customer log in", "item": "https://efg-usa.com/portal.html"}]}</script>
 </head>
 <body>
@@ -74,26 +74,13 @@
 </header>
 
 <main id="main" tabindex="-1">
-<section class="phd pg-portal bare">
-  <div class="pad"><div class="in">
-    <div class="label">Customer portal</div>
-    <h1>Your loads, in one place.</h1>
-    <p class="sub">Where each load is, and a freight quote request. Sign in with the email we have on file for you.</p>
-  </div></div>
-</section>
-
-<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Customer log in</li></ol></div></div></nav>
-
-<section class="band galv tight pt-band" id="portal" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
-    <div class="pad"><div class="in pt-in">
-    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
-
-    <!-- sign in: email and password, with an emailed link as the backup -->
-    <div class="pt-sign" id="pt-signin"><script>/* already signed in, or here from an emailed link: keep the sign-in card out of sight until portal.js decides. A sign-in sent before portal.js is ready goes nowhere */
+<!-- signed out: the log in, and a sample of what is behind it. It stands outside #portal, so the signed-in screens keep their own look. While it shows, the signed-in head below it is hidden (tech-login.css) -->
+<section class="lgn tk" id="pt-signin" aria-label="Customer log in"><script>/* already signed in, or here from an emailed link: keep the sign-in card out of sight until portal.js decides. A sign-in sent before portal.js is ready goes nowhere */
 (function(){try{document.addEventListener('submit',function(e){e.preventDefault()});var on=location.hash.length>1||/[?&](code|token)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
-      <div class="pt-card">
-        <div class="label">Welcome</div>
-        <h2>Welcome to your EFG account.</h2>
+  <div class="lg-f">
+    <div class="lg-w">
+        <h1>Your loads, in one place.</h1>
+    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. To reach us, call or text <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or email <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
         <div class="pt-tabs" id="pt-tabs">
           <button type="button" id="pt-tab-in" aria-pressed="true">Sign in</button>
           <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
@@ -101,8 +88,8 @@
         <p class="pt-lede" id="pt-lede">Use your email and password.</p>
         <form class="msgf" id="pt-pw-form" method="post" novalidate>
           <div class="fld" data-f="email">
-            <label for="pt-pw-email">Email</label>
-            <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required>
+            <div class="lg-l"><label for="pt-pw-email">Email</label><span id="pt-pw-hint">The one we have on file for you</span></div>
+            <input id="pt-pw-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="160" required aria-describedby="pt-pw-hint">
           </div>
           <div class="fld" data-f="password">
             <label for="pt-pw" id="pt-pw-l">Password</label>
@@ -114,7 +101,7 @@
           <p class="fine" id="pt-pw-more"><button class="pt-linkbtn" id="pt-pw-forgot" type="button">Forgot your password?</button><button class="pt-linkbtn" id="pt-pw-link" type="button">Email me a sign-in link instead</button></p>
         </form>
         <form class="msgf" id="pt-newpw-form" novalidate hidden>
-          <h3>Choose a new password</h3>
+          <h2>Choose a new password</h2>
           <div class="fld" data-f="password">
             <label for="pt-newpw">New password (8 or more characters)</label>
             <div class="pt-pwbox"><input id="pt-newpw" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="pt-show" type="button" data-for="pt-newpw" aria-pressed="false">Show</button></div>
@@ -132,15 +119,14 @@
           <p class="fine"><button class="pt-linkbtn" id="pt-link-back" type="button">Use my password instead</button></p>
         </form>
         <div class="pt-sent" id="pt-enter" hidden>
-          <h3 id="pt-enter-h">You are almost in</h3>
+          <h2 id="pt-enter-h">You are almost in</h2>
           <p id="pt-enter-t">Press the button to finish signing in.</p>
           <p class="err" id="pt-enter-e" role="alert" hidden></p>
           <div class="fact"><button class="btn send" id="pt-enter-go" type="button">Finish signing in</button></div>
           <p class="fine"><button class="pt-linkbtn" id="pt-enter-back" type="button">Go to sign in</button></p>
         </div>
         <div class="pt-sent" id="pt-sent" tabindex="-1" hidden>
-          <span class="pin" aria-hidden="true"></span>
-          <h3>Check your email</h3>
+          <h2>Check your email</h2>
           <p>We sent an email to <b class="pt-to" id="pt-sent-to"></b>. <span id="pt-sent-do">Type the code from it here, or open the link in it.</span></p>
           <form class="msgf" id="pt-code-form" novalidate>
             <div class="fld" data-f="code">
@@ -152,12 +138,51 @@
           </form>
           <p class="fine"><span id="pt-sent-had" hidden>Already had an account? Then no email comes. Go back and sign in. </span>No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or call or text us and we will get you in.</p>
         </div>
-      </div>
-      <div class="pt-side">
-        <p class="fine">Not a customer yet? <a href="send-a-load.html">Request a quote</a>.</p>
-      </div>
+        <p class="lg-new">Not a customer yet? <a href="send-a-load.html">Request a quote</a>.</p>
     </div>
+  </div>
+  <div class="lg-s" id="lg-s" role="region" aria-labelledby="lg-st">
+    <div class="lg-bar"><h2 id="lg-st">Inside the portal</h2><span class="tag">Sample</span><p>A made-up account. Yours opens when you sign in.</p></div>
+    <div class="lg-h" aria-hidden="true"><span>Load</span><span>Route</span><span>Equipment</span><span>Pickup</span><span>Status</span></div>
+    <div class="lg-rs">
+        <details class="lg-r" name="sample-load">
+          <summary><span class="id"><span class="sr">Sample load </span>EFG-10236</span><b class="rt">Gary, IN <i>to</i> Louisville, KY</b><span class="eq">Step deck</span><span class="pu"><span class="lb">Pickup </span>Mar 6</span><span class="st"><b>Dispatched</b><span class="sg" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></span></span></summary>
+          <div class="lg-d">
+            <div class="ver af"><b>Dispatched</b><p>Stage 3 of 6. Next, pickup.</p><p class="de"><span>Delivery</span>Mar 7</p></div>
+            <ol class="lg-t"><li data-s="done"><i class="m" aria-hidden="true"></i><b>Open</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Covered</b><span>Done</span></li><li data-s="now"><i class="m" aria-hidden="true"></i><b>Dispatched</b><span>Now</span></li><li data-s="later"><i class="m" aria-hidden="true"></i><b>Pickup</b><span>Not yet</span></li><li data-s="later"><i class="m" aria-hidden="true"></i><b>Loaded</b><span>Not yet</span></li><li data-s="later"><i class="m" aria-hidden="true"></i><b>Delivered</b><span>Not yet</span></li></ol>
+          </div>
+        </details>
+        <details class="lg-r" name="sample-load" open>
+          <summary><span class="id"><span class="sr">Sample load </span>EFG-10231</span><b class="rt">Grand Rapids, MI <i>to</i> Columbus, OH</b><span class="eq">Flatbed</span><span class="pu"><span class="lb">Pickup </span>Mar 4</span><span class="st"><b>Loaded</b><span class="sg" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></span></summary>
+          <div class="lg-d">
+            <div class="ver af"><b>Loaded</b><p>Stage 5 of 6. Next, delivered.</p><p class="de"><span>Delivery</span>Mar 5</p></div>
+            <ol class="lg-t"><li data-s="done"><i class="m" aria-hidden="true"></i><b>Open</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Covered</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Dispatched</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Pickup</b><span>Done</span></li><li data-s="now"><i class="m" aria-hidden="true"></i><b>Loaded</b><span>Now</span></li><li data-s="later"><i class="m" aria-hidden="true"></i><b>Delivered</b><span>Not yet</span></li></ol>
+          </div>
+        </details>
+        <details class="lg-r" name="sample-load">
+          <summary><span class="id"><span class="sr">Sample load </span>EFG-10227</span><b class="rt">Toledo, OH <i>to</i> Pittsburgh, PA</b><span class="eq">Conestoga</span><span class="pu"><span class="lb">Pickup </span>Mar 2</span><span class="st"><b>Delivered</b><span class="sg" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></span></summary>
+          <div class="lg-d">
+            <div class="ver"><b>Delivered</b><p>All six stages are done.</p><p class="de"><span>Delivery</span>Mar 3</p></div>
+            <ol class="lg-t"><li data-s="done"><i class="m" aria-hidden="true"></i><b>Open</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Covered</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Dispatched</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Pickup</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Loaded</b><span>Done</span></li><li data-s="done"><i class="m" aria-hidden="true"></i><b>Delivered</b><span>Done</span></li></ol>
+          </div>
+        </details>
+    </div>
+    <p class="lg-n">Once you are in: where each load is, and a freight quote request.</p>
+  </div>
+</section>
 
+<section class="phd pg-portal bare">
+  <div class="pad"><div class="in">
+    <div class="label">Customer portal</div>
+    <h1>Your loads, in one place.</h1>
+    <p class="sub">Where each load is, and a freight quote request.</p>
+  </div></div>
+</section>
+
+<nav class="bc" aria-label="Breadcrumb" data-pb><div class="pad"><div class="in"><ol><li><a href="index.html">Home</a></li><li aria-current="page">Customer log in</li></ol></div></div></nav>
+
+<section class="band galv tight pt-band" id="portal" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" aria-label="Customer portal">
+    <div class="pad"><div class="in pt-in">
     <!-- the signed-in portal -->
     <div id="pt-dash" hidden>
       <div class="pt-top">
@@ -179,9 +204,9 @@
         <div class="pt-view" id="pt-view" tabindex="-1"></div>
       </div>
     </div>
-    <p class="pt-sr" id="pt-say" role="status" aria-live="polite"></p>
   </div></div>
 </section>
+<p class="pt-sr" id="pt-say" role="status" aria-live="polite"></p>
 
 <!-- Views that hold fixed words or the site's own lists are written here, so the build fills the phone, email and trailer list once, the same way it does for every other page. portal.js clones them. -->
 <template id="tpl-quote">
@@ -392,9 +417,10 @@
 
 <script src="assets/site.js?v=12" defer></script>
 <script src="assets/load-page.js?v=4" defer></script>
-<script src="assets/portal-tools.js?v=1" defer></script>
+<script src="assets/portal-tools.js?v=2" defer></script>
 <script src="assets/truck-canceled.js?v=2" defer></script>
-<script src="assets/portal.js?v=20261224e" defer></script>
+<script src="assets/portal.js?v=20261224f" defer></script>
+<script src="assets/tech-login.js?v=2" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=1" defer></script>
 </body>
