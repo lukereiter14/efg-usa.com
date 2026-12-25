@@ -29,7 +29,7 @@
 
 /* the lane map */
 .piece[hidden]{display:none}
-/* the map's place is kept while its files load, so the page below never jumps. home.js takes the section out if they do not come, and without home.js its room goes too. */
+/* the map's place is kept while its files load, so the page below never jumps. */
 @media (scripting:enabled){html:not(.late) .piece[hidden],.piece[data-on][hidden]{display:block!important;visibility:hidden}.piece .slot:empty{min-height:920px}}
 @media (scripting:enabled) and (min-width:640px){.piece .slot:empty{min-height:890px}}
 @media (scripting:enabled) and (min-width:850px){.piece .slot:empty{min-height:970px}}

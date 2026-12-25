@@ -1,0 +1,133 @@
+/* Home, How we work and Industries: one set of type and spacing rules. Loads last, only on those three pages, body class "pl" plus the page's own: hm, how, ind.
+   One typeface, no motion, orange on the logo and the quote button only. Photos run whole, with nothing on top. */
+.pl{--mono:var(--disp);--gutc:clamp(24px,2.6vw,44px);--big:clamp(1.125rem,1.04rem + .32vw,1.375rem);--small:clamp(1.0625rem,1rem + .2vw,1.25rem);--gap:clamp(64px,6.4vw,120px);--row:clamp(36px,3.6vw,64px);font-size:18px;font-variant-numeric:lining-nums tabular-nums}
+.pl .hd::after,.pl .btn::before{content:none}
+.pl main{background:#fff}
+.pl main img{display:block;width:100%;height:auto}
+.pl h1{margin:0;font-weight:800;font-size:clamp(2.125rem,.95rem + 3.05vw,4.5rem);line-height:1.04;letter-spacing:-.03em}
+.pl main h2{margin:0;font-weight:800;font-size:clamp(1.75rem,1.3rem + 1.7vw,3rem);line-height:1.08;letter-spacing:-.022em}
+.pl main h3{margin:0;font-weight:700;font-size:var(--big);line-height:1.25}
+.pl main p{max-width:58ch;font-size:var(--big);line-height:1.5}
+.pl main p+p{margin-top:16px}
+.pl main h2+p{margin-top:18px}
+.pl main p a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;display:inline-block;padding-block:9px;margin-block:-9px}
+.pl main p a:hover{text-decoration-thickness:3px}
+.pl .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc)}
+.pl .sec{padding-bottom:var(--gap)}
+.pl .open{grid-template-columns:none;display:block;padding-block:clamp(32px,3.4vw,60px)}
+.pl .open p{max-width:62ch;margin-top:clamp(12px,1vw,20px)}
+
+/* a photo that is a link: name under it, and on Industries one plain line */
+.pl .pic{display:block;color:var(--text);text-decoration:none}
+.pl .pic h3{margin-top:12px;color:var(--graphite)}
+.pl .pic p{margin-top:3px;font-size:var(--small);line-height:1.4}
+.pl .pic:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+
+/* Home: the truck, edge to edge at every size, then the words */
+.hm .top .in{padding-block:clamp(20px,1.9vw,40px) var(--gap)}
+.hm .top p{max-width:62ch;margin-top:clamp(12px,1vw,20px)}
+.hm .pix{row-gap:var(--row);padding-bottom:clamp(36px,4vw,68px)}
+.hm .pix h2{grid-column:1/5;grid-row:1}
+.hm .p1{grid-column:1/5;grid-row:1;align-self:end}.hm .p2{grid-column:5/13;grid-row:1}
+.hm .p3{grid-column:1/8}.hm .p4{grid-column:8/13;align-self:end}
+.hm .also{columns:3;column-gap:var(--gutc);margin:0;padding:0 0 var(--gap);list-style:none}
+.hm .also li{break-inside:avoid}
+.hm .also a{display:block;padding:7px 0;line-height:1.3;color:var(--text);text-decoration:none}
+.hm .also a:hover{text-decoration:underline;text-underline-offset:4px}
+.hm .also .all a{color:var(--graphite);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.hm .luke .in{grid-template-rows:auto 1fr;padding-bottom:var(--gap)}
+.hm .say{grid-column:1/8;padding-top:clamp(8px,5vw,96px)}
+.hm .say p{max-width:32ch}.hm .say h2+p{font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.42;color:var(--graphite)}
+.hm .luke img{grid-column:8/13;grid-row:1/3;aspect-ratio:10/9;object-fit:cover;object-position:50% 20%}
+.hm .fine{grid-column:1/7;align-self:end;padding-top:28px}
+.hm .fine p{max-width:46ch;font-size:16px;line-height:1.55}.hm .fine p+p{margin-top:8px}
+/* carrier vetting: the one dark band */
+.hm .vet{background:var(--graphite);color:var(--fog)}
+.hm .vet .in{padding-block:clamp(52px,5vw,104px)}
+.hm .vet :is(h2,h3,p,dt){color:#fff}
+.hm .vet dl{margin:clamp(28px,3.2vw,56px) 0 clamp(28px,3vw,52px)}
+.hm .vet dl>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--gutc);align-items:baseline;padding-block:clamp(7px,.6vw,12px)}
+.hm .vet dt{font-weight:800;font-size:clamp(2rem,1.1rem + 2.7vw,4.25rem);line-height:1.08;letter-spacing:-.03em}
+.hm .vet dd{font-size:var(--big);line-height:1.35}
+.hm .vet ul{margin:12px 0 0;padding:0;list-style:none}
+.hm .vet .no li{padding-block:clamp(6px,.45vw,10px);font-size:var(--small);line-height:1.4}
+.hm .over .in{padding-block:clamp(24px,2.6vw,48px) var(--gap)}
+.hm .luke{padding-top:0}
+.hm .over h2{grid-column:1/6}.hm .over .in>div{grid-column:6/13}
+
+/* How we work: words first, then four parts, each laid out for what it has to show */
+.how h1{max-width:17ch}
+.how .open p{max-width:46ch;font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.42;color:var(--graphite)}
+.how .p-one>div{grid-column:1/6;align-self:center}.how .p-one>img{grid-column:6/13;grid-row:1}
+.how .p-two>div{grid-column:1/6}
+.how .p-two dl{grid-column:6/13;margin:0;padding-top:4px}
+.how .p-two dl>div{display:grid;grid-template-columns:minmax(6.5rem,2fr) minmax(0,7fr);column-gap:24px;padding-block:clamp(8px,.75vw,14px)}
+.how dt{font-weight:800;font-size:var(--big);line-height:1.4;color:var(--graphite)}
+.how dd{font-size:var(--big);line-height:1.4}
+.how .p-three>img{grid-column:1/-1;margin-bottom:var(--row)}
+.how .p-three>h2{grid-column:1/6}.how .p-three>div{grid-column:6/13}
+.how .p-four>img{grid-column:1/8}.how .p-four>div{grid-column:8/13;align-self:end}
+
+/* Industries: rows of whole photos. In a row every photo has the same height and keeps its own shape (--r, width over height), so the widths differ and nothing is cut */
+.ind .grp{padding-bottom:var(--gap)}
+.ind .grp>.g{margin-bottom:clamp(24px,2.4vw,40px);align-items:end}
+.ind .grp h2{grid-column:1/7}.ind .grp .g p{grid-column:7/13;margin:0}
+.ind .rw{display:flex;gap:var(--gutc)}
+.ind .rw+.rw{margin-top:var(--row)}
+.ind .rw>*{flex:var(--r) 1 0;min-width:0}
+.ind .rw img{aspect-ratio:var(--r)}
+.ind .col{display:flex;flex-direction:column;gap:var(--row);justify-content:space-between}
+.ind .end h2{grid-column:1/6}.ind .end>div{grid-column:6/13}
+
+/* the short footer */
+.pl .ft .in{grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);row-gap:36px;padding-top:clamp(44px,4.4vw,72px)}
+.pl .fc p{margin-top:16px}.pl .fc .lg{margin-bottom:8px}
+.pl .fc a{display:inline-block;padding-block:8px;font-weight:700}
+.pl .fc .fph{padding-block:4px;font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.2vw,2rem);letter-spacing:-.01em}
+.pl .ft .fl li a{min-height:0;padding-block:7px}
+.pl .pbar .pnote{font-family:var(--disp)}
+
+@media (min-width:1101px){
+/* headline left, its line right, tight under the photo, so both show in a laptop window with the photo still edge to edge */
+.hm .top .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc);padding-top:clamp(10px,.8vw,28px)}
+.hm h1{grid-column:1/8;font-size:clamp(2rem,.5rem + 1.72vw,3.4rem)}
+.hm .top p{grid-column:8/13;margin:0;font-size:clamp(1rem,.8rem + .3vw,1.375rem);line-height:1.4}
+.hm .vet .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc)}
+.hm .vet h2,.hm .vet .in>p{grid-column:1/-1}.hm .vet .who{grid-column:1/9}.hm .vet .no{grid-column:9/13;margin-block:clamp(28px,3.2vw,56px) clamp(28px,3vw,52px);padding-top:clamp(12px,1.3vw,24px)}
+.hm .vet dl>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1100px){.hm .vet .no{margin-bottom:32px}}
+@media (max-width:900px){
+.how .part>*{grid-column:1/-1!important;grid-row:auto!important}
+.how .p-one>img,.how .p-two dl,.how .p-three>div,.how .p-four>div{margin-top:22px}.how .p-three>img{margin-bottom:22px}
+.ind .grp h2,.ind .grp .g p,.ind .end h2,.ind .end>div,.hm .over h2,.hm .over .in>div{grid-column:1/-1}
+.ind .grp .g p,.ind .end>div,.hm .over .in>div{margin-top:12px}
+}
+@media (min-width:701px) and (max-width:1000px){
+.hm .pix h2{grid-column:1/-1}.hm .p1,.hm .p2{grid-row:2}
+.ind .rw:has(.col){flex-wrap:wrap}.ind .rw:has(.col)>*{flex-basis:100%}.ind .col{flex-direction:row;gap:var(--gutc)}.ind .col>*{flex:var(--r) 1 0}
+.ind .four{flex-wrap:wrap;row-gap:var(--row)}.ind .four>*{flex-basis:calc(var(--r)*20vw)}
+}
+@media (max-width:700px){
+/* phones: the photo marked w runs edge to edge, the others go two by two */
+.how .part>img,.hm .wide,.ind .w img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
+.ind .grp{display:flex;flex-wrap:wrap;gap:30px 16px}
+.ind .rw,.ind .col{display:contents}
+.ind .grp>.g{flex:0 0 100%;margin-bottom:-6px}
+.ind .rw .pic{flex:0 0 calc(50% - 8px)}.ind .rw .pic.w{flex-basis:100%}
+.pl .pic:not(.w) h3{font-size:1.0625rem;hyphens:manual}.pl .pic:not(.w) p{font-size:1rem}
+.hm .pix{row-gap:30px}.hm .pix>*{grid-row:auto!important}
+.hm .pix h2{grid-column:1/-1;margin-bottom:-6px}
+.hm .p1{grid-column:1/11}.hm .p2,.hm .p3{grid-column:1/-1}.hm .p4{grid-column:3/-1}
+.hm .also{columns:2}.hm .also a{padding:9px 0;font-size:16px}
+.hm .luke .in{display:block}.hm .say,.hm .fine{padding-top:0}.hm .luke img{aspect-ratio:1;margin:28px 0 24px}
+.hm .vet dl>div{display:block;padding-block:11px}.hm .vet dd{margin-top:3px}
+.pl .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}.pl .fc{grid-column:1/-1}
+}
+/* a laptop window (wide and short): one line of headline beside two lines of text, and a sliver less sky and road, so the whole truck and the words fit in the first screen */
+@media (min-width:1280px) and (max-width:1600px) and (max-height:860px){
+.hm .top picture img{aspect-ratio:2.83;object-fit:cover;object-position:50% 39%}
+.hm .top .in{grid-template-columns:max-content minmax(0,1fr);padding-top:10px}
+.hm h1,.hm .top p{grid-column:auto}
+.hm h1{font-size:2rem;line-height:1.35}.hm .top p{max-width:none;font-size:1rem}
+}

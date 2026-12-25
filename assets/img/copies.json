@@ -24,206 +24,6 @@
 62,
 0.942
 ],
-"f-building-materials-1000.webp": [
-"d1147097708a",
-74,
-0.944
-],
-"f-building-materials-320.webp": [
-"d1147097708a",
-62,
-0.938
-],
-"f-building-materials-480.webp": [
-"d1147097708a",
-74,
-0.944
-],
-"f-building-materials-640.webp": [
-"d1147097708a",
-74,
-0.942
-],
-"f-containers-1000.webp": [
-"bc2c4cf8bd85",
-62,
-0.943
-],
-"f-containers-320.webp": [
-"bc2c4cf8bd85",
-62,
-0.943
-],
-"f-containers-480.webp": [
-"bc2c4cf8bd85",
-62,
-0.938
-],
-"f-containers-640.webp": [
-"bc2c4cf8bd85",
-74,
-0.947
-],
-"f-equipment-1000.webp": [
-"076666a19ca7",
-50,
-0.932
-],
-"f-equipment-320.webp": [
-"076666a19ca7",
-62,
-0.948
-],
-"f-equipment-480.webp": [
-"076666a19ca7",
-62,
-0.942
-],
-"f-equipment-640.webp": [
-"076666a19ca7",
-62,
-0.941
-],
-"f-farm-1000.webp": [
-"940e7c1c3b62",
-42,
-0.959
-],
-"f-farm-320.webp": [
-"940e7c1c3b62",
-62,
-0.94
-],
-"f-farm-480.webp": [
-"940e7c1c3b62",
-50,
-0.94
-],
-"f-farm-640.webp": [
-"940e7c1c3b62",
-44,
-0.942
-],
-"f-lumber-1000.webp": [
-"803363cb44d9",
-44,
-0.959
-],
-"f-lumber-320.webp": [
-"803363cb44d9",
-50,
-0.939
-],
-"f-lumber-480.webp": [
-"803363cb44d9",
-44,
-0.952
-],
-"f-lumber-640.webp": [
-"803363cb44d9",
-44,
-0.954
-],
-"f-machinery-1000.webp": [
-"d369725b9c8b",
-50,
-0.937
-],
-"f-machinery-320.webp": [
-"d369725b9c8b",
-44,
-0.942
-],
-"f-machinery-480.webp": [
-"d369725b9c8b",
-50,
-0.942
-],
-"f-machinery-640.webp": [
-"d369725b9c8b",
-50,
-0.938
-],
-"f-pipe-1000.webp": [
-"1e3ff2e00d54",
-50,
-0.941
-],
-"f-pipe-320.webp": [
-"1e3ff2e00d54",
-44,
-0.95
-],
-"f-pipe-480.webp": [
-"1e3ff2e00d54",
-44,
-0.949
-],
-"f-pipe-640.webp": [
-"1e3ff2e00d54",
-44,
-0.944
-],
-"f-precast-1000.webp": [
-"c6305a1f0a7d",
-62,
-0.946
-],
-"f-precast-320.webp": [
-"c6305a1f0a7d",
-50,
-0.938
-],
-"f-precast-480.webp": [
-"c6305a1f0a7d",
-62,
-0.945
-],
-"f-precast-640.webp": [
-"c6305a1f0a7d",
-62,
-0.942
-],
-"f-steel-1000.webp": [
-"65e9f35fa1af",
-50,
-0.944
-],
-"f-steel-320.webp": [
-"65e9f35fa1af",
-50,
-0.941
-],
-"f-steel-480.webp": [
-"65e9f35fa1af",
-50,
-0.942
-],
-"f-steel-640.webp": [
-"65e9f35fa1af",
-50,
-0.94
-],
-"f-tanks-1000.webp": [
-"80eee06efdd0",
-44,
-0.982
-],
-"f-tanks-320.webp": [
-"80eee06efdd0",
-44,
-0.97
-],
-"f-tanks-480.webp": [
-"80eee06efdd0",
-44,
-0.977
-],
-"f-tanks-640.webp": [
-"80eee06efdd0",
-44,
-0.978
-],
 "h-aggregates-crushing-equipment-1100.webp": [
 "8812d3c2eb0a",
 50,
@@ -904,65 +704,160 @@
 44,
 0.965
 ],
-"home-heavy-1100.webp": [
-"ec1ff79d4e5c",
+"home-building-site-1100.webp": [
+"e9eb2c9f7f88",
+50,
+0.936
+],
+"home-building-site-1500.webp": [
+"e9eb2c9f7f88",
+50,
+0.939
+],
+"home-building-site-480.webp": [
+"e9eb2c9f7f88",
+50,
+0.945
+],
+"home-building-site-800.webp": [
+"e9eb2c9f7f88",
+50,
+0.935
+],
+"home-container-yard-1200.webp": [
+"eaf45ba8ea1e",
+56,
+0.921
+],
+"home-container-yard-480.webp": [
+"eaf45ba8ea1e",
+62,
+0.937
+],
+"home-container-yard-800.webp": [
+"eaf45ba8ea1e",
+74,
+0.943
+],
+"home-farm-1100.webp": [
+"14025463e862",
+44,
+0.96
+],
+"home-farm-1500.webp": [
+"14025463e862",
+44,
+0.961
+],
+"home-farm-1800.webp": [
+"14025463e862",
+44,
+0.962
+],
+"home-farm-480.webp": [
+"14025463e862",
+44,
+0.956
+],
+"home-farm-800.webp": [
+"14025463e862",
+44,
+0.959
+],
+"home-flatbed-1100.webp": [
+"5ba3d8298adc",
+50,
+0.934
+],
+"home-flatbed-1500.webp": [
+"5ba3d8298adc",
+62,
+0.942
+],
+"home-flatbed-2560.webp": [
+"5ba3d8298adc",
+50,
+0.922
+],
+"home-flatbed-480.webp": [
+"5ba3d8298adc",
+44,
+0.947
+],
+"home-flatbed-800.webp": [
+"5ba3d8298adc",
+50,
+0.941
+],
+"home-lowboy-load-1100.webp": [
+"629439550b89",
+74,
+0.917
+],
+"home-lowboy-load-1500.webp": [
+"629439550b89",
+74,
+0.92
+],
+"home-lowboy-load-2400.webp": [
+"629439550b89",
+74,
+0.932
+],
+"home-lowboy-load-480.webp": [
+"629439550b89",
+74,
+0.922
+],
+"home-lowboy-load-800.webp": [
+"629439550b89",
+74,
+0.918
+],
+"home-tank-truck-1100.webp": [
+"527376723219",
+44,
+0.941
+],
+"home-tank-truck-1500.webp": [
+"527376723219",
 44,
 0.945
 ],
-"home-heavy-1500.webp": [
-"ec1ff79d4e5c",
-20,
-0.908
+"home-tank-truck-1800.webp": [
+"527376723219",
+44,
+0.948
 ],
-"home-heavy-480.webp": [
-"ec1ff79d4e5c",
-50,
-0.937
-],
-"home-heavy-800.webp": [
-"ec1ff79d4e5c",
+"home-tank-truck-480.webp": [
+"527376723219",
 50,
 0.946
 ],
-"home-steel-1200.webp": [
-"25740e5750f6",
+"home-tank-truck-800.webp": [
+"527376723219",
 44,
-0.969
+0.941
 ],
-"home-steel-480.webp": [
-"25740e5750f6",
+"i-boats-1100.webp": [
+"7c9c214df4de",
 44,
-0.974
+0.965
 ],
-"home-steel-800.webp": [
-"25740e5750f6",
+"i-boats-1500.webp": [
+"7c9c214df4de",
 44,
-0.972
+0.965
 ],
-"home-top-1100.webp": [
-"2a9eed2adceb",
-62,
-0.939
+"i-boats-480.webp": [
+"7c9c214df4de",
+44,
+0.967
 ],
-"home-top-1500.webp": [
-"2a9eed2adceb",
-50,
-0.929
-],
-"home-top-2000.webp": [
-"2a9eed2adceb",
-26,
-0.894
-],
-"home-top-480.webp": [
-"2a9eed2adceb",
-62,
-0.943
-],
-"home-top-800.webp": [
-"2a9eed2adceb",
-62,
-0.939
+"i-boats-800.webp": [
+"7c9c214df4de",
+44,
+0.965
 ],
 "i-brick-1100.webp": [
 "15a1865a467d",
@@ -983,26 +878,6 @@
 "15a1865a467d",
 44,
 0.948
-],
-"i-building-1100.webp": [
-"e9eb2c9f7f88",
-50,
-0.936
-],
-"i-building-1500.webp": [
-"e9eb2c9f7f88",
-50,
-0.939
-],
-"i-building-480.webp": [
-"e9eb2c9f7f88",
-50,
-0.945
-],
-"i-building-800.webp": [
-"e9eb2c9f7f88",
-50,
-0.935
 ],
 "i-containers-1100.webp": [
 "f76d5e9424c3",
@@ -1028,6 +903,41 @@
 "f76d5e9424c3",
 44,
 0.946
+],
+"i-conveyors-1200.webp": [
+"e74b6fa1c8cd",
+44,
+0.961
+],
+"i-conveyors-480.webp": [
+"e74b6fa1c8cd",
+44,
+0.963
+],
+"i-conveyors-800.webp": [
+"e74b6fa1c8cd",
+44,
+0.962
+],
+"i-crusher-1100.webp": [
+"edcde27c99e8",
+44,
+0.944
+],
+"i-crusher-1500.webp": [
+"edcde27c99e8",
+44,
+0.945
+],
+"i-crusher-480.webp": [
+"edcde27c99e8",
+44,
+0.949
+],
+"i-crusher-800.webp": [
+"edcde27c99e8",
+44,
+0.945
 ],
 "i-excavator-1100.webp": [
 "a810b6dea7cb",
@@ -1069,25 +979,245 @@
 50,
 0.947
 ],
-"i-poles-1100.webp": [
-"af78b2c05195",
-44,
-0.965
+"i-guardrail-1100.webp": [
+"57b86d9586f1",
+62,
+0.937
 ],
-"i-poles-1500.webp": [
-"af78b2c05195",
-44,
-0.968
+"i-guardrail-1600.webp": [
+"57b86d9586f1",
+62,
+0.94
 ],
-"i-poles-480.webp": [
-"af78b2c05195",
-44,
-0.957
+"i-guardrail-480.webp": [
+"57b86d9586f1",
+62,
+0.94
 ],
-"i-poles-800.webp": [
-"af78b2c05195",
+"i-guardrail-800.webp": [
+"57b86d9586f1",
+62,
+0.934
+],
+"i-hvac-1200.webp": [
+"48f7ee755a83",
+50,
+0.947
+],
+"i-hvac-480.webp": [
+"48f7ee755a83",
 44,
-0.963
+0.954
+],
+"i-hvac-800.webp": [
+"48f7ee755a83",
+44,
+0.945
+],
+"i-lumber-1100.webp": [
+"c86dfb18ee85",
+50,
+0.946
+],
+"i-lumber-1500.webp": [
+"c86dfb18ee85",
+44,
+0.949
+],
+"i-lumber-480.webp": [
+"c86dfb18ee85",
+50,
+0.931
+],
+"i-lumber-800.webp": [
+"c86dfb18ee85",
+50,
+0.937
+],
+"i-machinery-1100.webp": [
+"6b7788d1adb1",
+44,
+0.946
+],
+"i-machinery-1500.webp": [
+"6b7788d1adb1",
+44,
+0.947
+],
+"i-machinery-480.webp": [
+"6b7788d1adb1",
+44,
+0.947
+],
+"i-machinery-800.webp": [
+"6b7788d1adb1",
+44,
+0.944
+],
+"i-modular-1100.webp": [
+"85dda51cc605",
+50,
+0.945
+],
+"i-modular-1500.webp": [
+"85dda51cc605",
+44,
+0.944
+],
+"i-modular-480.webp": [
+"85dda51cc605",
+50,
+0.94
+],
+"i-modular-800.webp": [
+"85dda51cc605",
+50,
+0.941
+],
+"i-nursery-320.webp": [
+"7cb3c0e83d34",
+50,
+0.943
+],
+"i-nursery-480.webp": [
+"7cb3c0e83d34",
+50,
+0.944
+],
+"i-nursery-640.webp": [
+"7cb3c0e83d34",
+50,
+0.945
+],
+"i-nursery-900.webp": [
+"7cb3c0e83d34",
+44,
+0.943
+],
+"i-pipe-1100.webp": [
+"b8a57d40698c",
+44,
+0.945
+],
+"i-pipe-1500.webp": [
+"b8a57d40698c",
+44,
+0.949
+],
+"i-pipe-480.webp": [
+"b8a57d40698c",
+44,
+0.945
+],
+"i-pipe-800.webp": [
+"b8a57d40698c",
+44,
+0.944
+],
+"i-playground-1200.webp": [
+"368f19338259",
+28,
+0.928
+],
+"i-playground-480.webp": [
+"368f19338259",
+44,
+0.955
+],
+"i-playground-800.webp": [
+"368f19338259",
+44,
+0.955
+],
+"i-pole-line-1200.webp": [
+"1d7df6ae76bc",
+44,
+0.969
+],
+"i-pole-line-480.webp": [
+"1d7df6ae76bc",
+44,
+0.962
+],
+"i-pole-line-800.webp": [
+"1d7df6ae76bc",
+44,
+0.966
+],
+"i-precast-1100.webp": [
+"0d951145df11",
+62,
+0.936
+],
+"i-precast-1500.webp": [
+"0d951145df11",
+62,
+0.937
+],
+"i-precast-480.webp": [
+"0d951145df11",
+50,
+0.938
+],
+"i-precast-800.webp": [
+"0d951145df11",
+62,
+0.94
+],
+"i-roof-tile-1200.webp": [
+"b65ff692f211",
+50,
+0.933
+],
+"i-roof-tile-480.webp": [
+"b65ff692f211",
+50,
+0.94
+],
+"i-roof-tile-800.webp": [
+"b65ff692f211",
+50,
+0.935
+],
+"i-scaffold-1200.webp": [
+"fe4d27fe9fd4",
+44,
+0.958
+],
+"i-scaffold-480.webp": [
+"fe4d27fe9fd4",
+44,
+0.961
+],
+"i-scaffold-800.webp": [
+"fe4d27fe9fd4",
+44,
+0.961
+],
+"i-solar-1100.webp": [
+"c7de99cba93a",
+44,
+0.951
+],
+"i-solar-1500.webp": [
+"c7de99cba93a",
+44,
+0.953
+],
+"i-solar-2400.webp": [
+"c7de99cba93a",
+44,
+0.956
+],
+"i-solar-480.webp": [
+"c7de99cba93a",
+44,
+0.942
+],
+"i-solar-800.webp": [
+"c7de99cba93a",
+44,
+0.946
 ],
 "i-steel-1100.webp": [
 "9e770e6e70fe",
@@ -1109,6 +1239,26 @@
 44,
 0.944
 ],
+"i-substation-1100.webp": [
+"09def4bde649",
+44,
+0.967
+],
+"i-substation-1500.webp": [
+"09def4bde649",
+32,
+0.951
+],
+"i-substation-480.webp": [
+"09def4bde649",
+44,
+0.965
+],
+"i-substation-800.webp": [
+"09def4bde649",
+44,
+0.967
+],
 "i-tanks-1100.webp": [
 "beef36c50e55",
 44,
@@ -1128,6 +1278,56 @@
 "beef36c50e55",
 44,
 0.978
+],
+"i-timber-1200.webp": [
+"46b0348d6670",
+62,
+0.942
+],
+"i-timber-480.webp": [
+"46b0348d6670",
+50,
+0.937
+],
+"i-timber-800.webp": [
+"46b0348d6670",
+62,
+0.939
+],
+"i-truck-body-1200.webp": [
+"c56b973bf1c3",
+50,
+0.94
+],
+"i-truck-body-480.webp": [
+"c56b973bf1c3",
+62,
+0.943
+],
+"i-truck-body-800.webp": [
+"c56b973bf1c3",
+62,
+0.943
+],
+"i-wind-1100.webp": [
+"418656b11ffd",
+44,
+0.949
+],
+"i-wind-1500.webp": [
+"418656b11ffd",
+44,
+0.954
+],
+"i-wind-480.webp": [
+"418656b11ffd",
+44,
+0.941
+],
+"i-wind-800.webp": [
+"418656b11ffd",
+44,
+0.945
 ],
 "luke-reiter-280.webp": [
 "06598ad6d4f3",
@@ -1664,25 +1864,25 @@
 44,
 0.945
 ],
-"u-rgn2-1100.webp": [
-"a384206c9784",
-74,
-0.919
+"u-rgn3-1100.webp": [
+"482f8c978a0f",
+50,
+0.947
 ],
-"u-rgn2-1600.webp": [
-"a384206c9784",
-74,
-0.93
+"u-rgn3-1600.webp": [
+"482f8c978a0f",
+44,
+0.95
 ],
-"u-rgn2-480.webp": [
-"a384206c9784",
-74,
-0.921
+"u-rgn3-480.webp": [
+"482f8c978a0f",
+50,
+0.938
 ],
-"u-rgn2-800.webp": [
-"a384206c9784",
-74,
-0.917
+"u-rgn3-800.webp": [
+"482f8c978a0f",
+50,
+0.943
 ],
 "u-steel2-1100.webp": [
 "a4b152188c24",
@@ -1704,6 +1904,26 @@
 50,
 0.937
 ],
+"w-bridge-1100.webp": [
+"b7dbe200270d",
+74,
+0.931
+],
+"w-bridge-1500.webp": [
+"b7dbe200270d",
+62,
+0.915
+],
+"w-bridge-480.webp": [
+"b7dbe200270d",
+44,
+0.944
+],
+"w-bridge-800.webp": [
+"b7dbe200270d",
+74,
+0.945
+],
 "w-freight-1100.webp": [
 "e60a7bc5e04c",
 50,
@@ -1716,8 +1936,8 @@
 ],
 "w-freight-2000.webp": [
 "e60a7bc5e04c",
-30,
-0.92
+44,
+0.94
 ],
 "w-freight-480.webp": [
 "e60a7bc5e04c",
@@ -1753,30 +1973,5 @@
 "0ca70dfaee6a",
 44,
 0.952
-],
-"w-road-1100.webp": [
-"1cda3a64f9b9",
-74,
-0.946
-],
-"w-road-1500.webp": [
-"1cda3a64f9b9",
-62,
-0.937
-],
-"w-road-2000.webp": [
-"1cda3a64f9b9",
-50,
-0.937
-],
-"w-road-480.webp": [
-"1cda3a64f9b9",
-62,
-0.94
-],
-"w-road-800.webp": [
-"1cda3a64f9b9",
-74,
-0.946
 ]
 }

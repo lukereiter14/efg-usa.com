@@ -8,7 +8,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
 // page, the script that fills the tool, what it fills, how far the kept height may be from the real one (null: the first answer from the data decides it), the one width to check when the room is only for that one (from 641 up the freight page's head photo box has a height of its own)
 const TOOLS = [
-  ['open-deck-market.html', 'market-note.js', '#mk', null], ['index.html', 'home.js', '#home-lanes', null], ['resources.html', 'knowledge.js', '#kn-form', 2]
+  ['open-deck-market.html', 'market-note.js', '#mk', null], ['resources.html', 'knowledge.js', '#kn-form', 2]
 ];
 (async () => {
   const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream'); r.end(b); }));

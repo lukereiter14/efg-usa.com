@@ -8,8 +8,8 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
-const HOME = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('Home does not load ' + f); return m[1]; };
+const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files; Home itself does without motion
+const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
 const V = { site: ver('site.css'), motion: ver('motion.css'), look: ver('look.css'), own: 3, siteJs: ver('site.js'), motionJs: ver('motion.js') };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

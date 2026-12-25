@@ -12,7 +12,7 @@
   'use strict';
   // The source sorts goods by two-digit SCTG code. These are the codes behind each choice.
   var FREIGHT = {
-    all: { name: 'All these goods', say: 'all these goods', codes: ['10', '26', '31', '32', '33', '34'], page: 'industries.html', link: 'What we haul' },
+    all: { name: 'All these goods', say: 'all these goods', codes: ['10', '26', '31', '32', '33', '34'], page: 'industries.html', link: 'Freight by industry' },
     steel: { name: 'Steel and metals', say: 'steel and metals', codes: ['32', '33'], page: 'steel-metals-freight.html', link: 'How steel and metals ride' },
     lumber: { name: 'Lumber and wood', say: 'lumber and wood', codes: ['26'], page: 'lumber-freight.html', link: 'How lumber rides', note: 'The source counts lumber together with wood chips, pallets, doors, windows and other wood products, so this shows that whole group.' },
     machinery: { name: 'Machinery', say: 'machinery', codes: ['34'], page: 'machinery-freight.html', link: 'How machinery rides', note: 'The source counts machinery together with engines, pumps, valves, dishwashing machines and household refrigerators, so this shows that whole group.' },

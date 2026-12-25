@@ -19,11 +19,10 @@ const PAGES = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(r
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await ctx.route(u => !u.href.startsWith(base), r => r.abort());
     const p = await ctx.newPage(); await p.goto(base + file, { waitUntil: 'load' });
-    if (await p.$('.wk-play')) { await p.click('.wk-play'); await p.click('.wk-play'); }      // the walkthrough's pictures come when Play is pressed
     await p.evaluate(() => document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
     const settled = () => [...document.images].every(i => i.complete && (i.naturalWidth || !/webp/.test(i.getAttribute('srcset') || '')));
     await p.waitForFunction(settled, null, { timeout: 20000 }).catch(() => {});
-    const r = await p.evaluate(() => [...document.images].filter(i => !i.hasAttribute('data-src')).map(i => ({ src: i.currentSrc || i.src, w: i.naturalWidth, set: i.hasAttribute('srcset') }))); await ctx.close(); return r;
+    const r = await p.evaluate(() => [...document.images].map(i => ({ src: i.currentSrc || i.src, w: i.naturalWidth, set: i.hasAttribute('srcset') }))); await ctx.close(); return r;
   }
   for (const f of PAGES) for (const width of f === 'index.html' ? [390, 1366] : [1366]) {
     const a = await look(f, width), bad = a.filter(i => !i.w); seen += a.length;

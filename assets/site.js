@@ -1,6 +1,10 @@
 // The photo copies named in srcset are WebP, and a browser that knows srcset but not WebP (Safari before 14) takes one and stops there. A copy that won't show is dropped, so the jpg in src loads.
 (function () {
-  function drop(i) { if (i && i.tagName === 'IMG' && /\.webp/.test(i.getAttribute('srcset') || '')) i.removeAttribute('srcset'); }
+  function drop(i) {
+    if (!i || i.tagName !== 'IMG' || !/\.webp/.test(i.getAttribute('srcset') || '')) return;
+    [].slice.call(i.parentNode.querySelectorAll('source')).forEach(function (s) { s.parentNode.removeChild(s); });   // a picture tag offers its own copies first
+    i.removeAttribute('srcset');
+  }
   document.addEventListener('error', function (e) { drop(e.target); }, true);
   [].slice.call(document.images).forEach(function (i) { if (i.complete && !i.naturalWidth) drop(i); });   // those that failed before this ran
 })();

@@ -34,7 +34,7 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - u-pipe2 (Pipe and tube): photo-1690176287055-6673ef2c20cc, strapped pipe on a flatbed.
 - u-flatbed2 (Flatbed): photo-1591768793355-74d04bb6608f, loaded flatbed on a wet road.
 - u-machinery2 (Machinery): photo-1773415314118-0dfdfb36ce36, excavator on a lowboy.
-- u-rgn2 (RGN): photo-1697847726197-bc8bd6cc6e4d, lowboy hauling a scraper.
+- u-rgn3 (RGN): Pexels 40840366, red US conventional with a lowboy and an OVERSIZE LOAD sign, deck empty. It took the place of u-rgn2 (Unsplash 1697847726197) on Dec 25, because Home now shows that scraper photo. Pexels License.
 - Home hero (hero-1920) is the ORIGINAL dusk flatbed-with-steel image from the first site build, put back at Luke's request Dec 23. It is an illustration, not a stock photograph.
 
 ## Dec 23, redesign: in use now. All Pexels License (free commercial use, no attribution required) unless a u- file above
@@ -195,15 +195,48 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
 
 ## Dec 25, How we work and Industries rebuilt. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals, each looked at before use
-The c-* cards, h-how-we-work, h-industries and the walk-* pictures are no longer on any page.
 - w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
 - w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
-- w-road: https://www.pexels.com/photo/32126810/ (How we work; loaded flatbed on an open road, from behind. Same photo as the old walk-road, now whole. The cab is a European one)
 - i-containers: https://www.pexels.com/photo/14890007/ (Industries; same photo as the old card)
-- i-building: https://www.pexels.com/photo/32478430/ (Industries; same photo as the old card. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
 - i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
 - i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
 - i-brick: https://www.pexels.com/photo/41167516/ (Industries; same photo as the old card, now whole)
 - i-steel: https://www.pexels.com/photo/36003989/ (Industries; same photo as the old card)
 - i-excavator: https://www.pexels.com/photo/18812420/ (Industries; same photo as the old card)
-- i-poles: https://www.pexels.com/photo/11483126/ (Industries; same photo as the old card)
+
+## Dec 24: Home rebuild. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals so they stay sharp on a wide screen
+- home-flatbed: https://www.pexels.com/photo/40728481/ (maroon truck, lumber on a flatbed; cab, load and every wheel in frame. Same photo as the old home-top, which no page uses now)
+- home-flatbed-phone: the same photo, 40728481, cut taller for phones. Loaded by the picture tag in place of home-flatbed, never beside it. Its WebP copies are made by hand, not by make-photos.py
+- home-farm: https://www.pexels.com/photo/14242144/ (tracked tractor and spreader. The CASE IH badge is a maker badge)
+
+## Dec 25, Home: freight on a truck
+- home-tank-truck: unsplash photo-1714261975520-72717b242584, https://unsplash.com/s/photos/truck-transporting-tank (Unsplash License: free commercial use, no attribution required. White Kenworth, large steel tank strapped on a step deck. Cropped and resized only. Badges left: Kenworth, and DOONAN, the trailer maker, too small to read at the size shown.) Replaces home-tanks (Pexels 31257317), an installed plant room, which no page uses now
+
+## Dec 25, one look for Home, How we work and Industries. Pexels License or Unsplash License (both free for commercial use, no attribution required). Cut from the full size originals, cropped and resized only except where a line says more. Each looked at before use
+Not on any page now: the c-* cards, home-top, home-heavy, home-steel, the f-* tiles, walk-*, h-how-we-work, h-industries, w-road, home-lowboy (empty), home-building (cement). Their files are gone; git has them.
+- home-flatbed: https://www.pexels.com/photo/40728481/ (same photo as before, now the full width of the original, so the whole truck fits a laptop window)
+- home-lowboy-load: https://images.unsplash.com/photo-1697847726197-bc8bd6cc6e4d (blue US conventional, a scraper on a multi axle lowboy. The CAT badge on the machine is a maker badge)
+- home-container-yard: https://www.pexels.com/photo/9716376/ (the whole front stack. The stacks to the right carry a leasing company's name: do not move the cut right)
+- home-building-site: https://www.pexels.com/photo/32478430/ (moved here from Industries. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
+- w-bridge: https://images.unsplash.com/photo-1590079105886-f0f884bf4437 (How we work; green US conventional, strapped lumber on flatbeds, on the Mackinac Bridge. Cut above the dashboard it was taken over. No plate or name to read)
+- i-roof-tile: https://www.pexels.com/photo/31763542/ (Industries, Building materials; banded roof tile on a pallet)
+- i-lumber: https://www.pexels.com/photo/12278585/ (Industries; same photo as the old card)
+- i-machinery: https://www.pexels.com/photo/31352672/ (Industries; same photo as the old card)
+- i-precast: https://www.pexels.com/photo/29417483/ (Industries; same photo as the old card. The words on the crane are a safety slogan, not a company)
+- i-pipe: https://www.pexels.com/photo/33996166/ (Industries; same photo as the old card)
+- i-scaffold: https://www.pexels.com/photo/31745718/ (Industries; same photo as the old card)
+- i-timber: https://www.pexels.com/photo/5484741/ (Industries; same photo as the old card)
+- i-hvac: https://www.pexels.com/photo/2539462/ (Industries; same photo as the old card)
+- i-guardrail: https://www.pexels.com/photo/35637305/ (Industries; same photo as the old card, cut below the red gate)
+- i-nursery: https://www.pexels.com/photo/3963211/ (Industries; same photo as the old card, cut beside the man with a camera)
+- i-playground: https://www.pexels.com/photo/19336565/ (Industries; same photo as the old card)
+- i-truck-body: https://www.pexels.com/photo/35177799/ (Industries; same photo as the old card. A company name on the mud flap is painted out in the flap's own grey, nothing else changed)
+- i-crusher: https://www.pexels.com/photo/40799127/ (Industries; same photo as the old card. Maker badge stays)
+- i-modular: https://www.pexels.com/photo/36491205/ (Industries; same photo as the old card)
+- i-wind: https://www.pexels.com/photo/33708758/ (Industries; same photo as the old card)
+- i-solar: https://images.unsplash.com/photo-1508514177221-188b1cf16e9d (Industries; same photo as the old card)
+- i-substation: https://www.pexels.com/photo/236089/ (Industries; same photo as the old card)
+- i-pole-line: https://www.pexels.com/photo/11483126/ (Industries; same photo as the old card)
+- i-conveyors: https://images.unsplash.com/photo-1701328778019-e95dedbf5346 (Industries; new. The old card, 34718926, showed mostly an aisle)
+- i-boats: https://images.unsplash.com/photo-1711130361680-a3beb1369ef5 (Industries; new. The old card, 13049633, had a registration number that could be read)
+- Looked at and left: Unsplash 1591768793355 for building materials (bulk bags with a mineral company's print, so it stays on Flatbed as open deck freight); Unsplash 1543510425 (steel yard's name on the building); Unsplash 1712251903284 (tilt deck truck, not a lowboy).

@@ -3,25 +3,25 @@
 Run from the repo root after a photo is added or cut again:   python3 tools/make-photos.py          (needs Pillow, opencv and numpy)
                                                               python3 tools/make-photos.py --check  (exits 1 if a page or a copy is behind)
 The largest jpg of a photo is the master and is never touched. Each copy is a WebP cut from it at the lowest quality that still measures like
-the master at that size (SSIM), so a busy photo gets more bytes than a plain one. Never over 190 KB,
+the master at that size (SSIM), so a busy photo gets more bytes than a plain one. Never over 190 KB up to 1500 wide (340 KB for the few wider ones, which only large screens load),
 and never bigger than the master. The jpg in src is for a browser too old for WebP: one that knows srcset picks a
 WebP all the same, so assets/site.js takes srcset off a photo that failed. Every page with a photo needs site.js.
 A copy is made again when its master changes (assets/img/copies.json holds what each was cut from). A master cut again under the same name: raise its V here."""
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
-GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024
-V = {'home-heavy': 4, 'f-farm': 2, 'f-machinery': 2, 'f-precast': 4, 'f-pipe': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4, 'c-solar-racking': 2, 'c-hvac-rooftop-units': 3, 'c-guardrail-highway-products': 3}   # stem -> number, for a copy whose picture changed under the same address
+GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024; WIDEST = 340 * 1024
+V = {'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
-SIZES = [('home-top', '(max-width:900px) 100vw, 76vw'), ('home-heavy', '(max-width:900px) 100vw, 53vw'), ('home-steel', '(max-width:900px) 100vw, 46vw'),
-         ('f-', '(max-width:640px) 150px, (max-width:900px) 50vw, (max-width:1799px) 32vw, 19vw'), ('luke-reiter', None),
-         ('c-', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
+SIZES = [('home-flatbed', '100vw'), ('home-lowboy-load', '100vw'), ('home-tank-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 77vw, 38vw'), ('home-container-yard', '(max-width:700px) 77vw, 30vw'),
+         ('luke-reiter', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
-         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), ('walk-', '(max-width:760px) 100vw, 720px'),
-         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-road', '(max-width:900px) 100vw, 64vw'),
-         ('i-containers', '(max-width:900px) 100vw, 72vw'), ('i-farm', '(max-width:900px) 100vw, 72vw'), ('i-building', '(max-width:700px) 100vw, 56vw'), ('i-tanks', '(max-width:700px) 72vw, 40vw'), ('i-', '(max-width:900px) 92vw, 32vw'), ('', '100vw')]
-LUKE = {'index.html': '(max-width:900px) 30vw, 24vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
-WIDE = {'c-steel-metals', 'c-building-materials', 'c-containers-storage-units', 'c-agricultural-equipment', 'c-tanks-vessels', 'c-machinery', 'c-lumber', 'c-precast', 'c-pipe-tube', 'c-equipment-rental', 'c-truck-bodies-trailers', 'c-aggregates-crushing-equipment', 'c-modular-buildings', 'c-utility-poles-towers', 'c-boats-marine', 'c-wind-energy', 'c-solar-racking', 'c-transformers-electrical'}   # three across on industries.html
+         ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), 
+         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-bridge', '(max-width:900px) 100vw, 54vw'),
+         ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-guardrail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-containers', '(max-width:700px) 100vw, 56vw'), ('i-farm', '(max-width:700px) 100vw, 52vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
+         ('i-steel', '(max-width:700px) 50vw, 40vw'), ('i-tanks', '(max-width:700px) 50vw, 40vw'), ('i-excavator', '(max-width:700px) 50vw, 40vw'), ('i-truck-body', '(max-width:700px) 50vw, 40vw'), ('i-roof-tile', '(max-width:700px) 50vw, 36vw'), ('i-machinery', '(max-width:700px) 50vw, 36vw'), ('i-substation', '(max-width:700px) 100vw, 36vw'),
+         ('i-conveyors', '(max-width:700px) 100vw, 26vw'), ('i-wind', '(max-width:700px) 50vw, 36vw'), ('i-hvac', '(max-width:700px) 50vw, 26vw'), ('i-timber', '(max-width:700px) 50vw, 26vw'), ('i-precast', '(max-width:700px) 50vw, 28vw'), ('i-pipe', '(max-width:700px) 50vw, 28vw'), ('i-', '(max-width:700px) 50vw, 22vw'), ('', '100vw')]
+LUKE = {'index.html': '(max-width:700px) 100vw, 38vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]
 def widths(full):
@@ -51,7 +51,7 @@ def main():
         g = grey(im)
         def enc(q):
             b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=4, use_sharp_yuv=True); b = b.getvalue(); return b, q, ssim(g, grey(Image.open(io.BytesIO(b)).convert('RGB')))
-        most = min(MOST, os.path.getsize(m) * .9)
+        most = min(MOST if w <= 1500 else WIDEST, os.path.getsize(m) * .9)
         lo, hi, best = 0, len(STEPS) - 1, None
         while lo <= hi:
             n = (lo + hi) // 2; e = enc(STEPS[n])
@@ -70,13 +70,12 @@ def main():
         old = open(page, encoding='utf-8').read()
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
-            if not src: return tag                     # also the walkthrough's later photos (data-src): their own two small jpgs, loaded when Play is pressed
+            if not src: return tag                     # not one of ours
             s = stem(src[1].split('?')[0])
             full = masters[s][1][0]
             for w in widths(full): copy(s, w)
             if any('%s-%d.webp' % (s, w) not in book for w in widths(full)): return tag
             size = LUKE.get(page) if s == 'luke-reiter' else next(z for n, z in SIZES if s.startswith(n))
-            if s.startswith('c-'): size = '(max-width:900px) 92vw, ' + ('31vw' if s in WIDE else '23vw')
             tag = re.sub(r' (srcset|sizes)="[^"]*"', '', tag)
             return tag.replace(src[0], ' src="%s" srcset="%s" sizes="%s"' % (fallback(s, src[1]), ', '.join('%s %dw' % (address(s, w), w) for w in widths(full)), size))
         new = re.sub(r'<img [^>]*>', fix, old)
