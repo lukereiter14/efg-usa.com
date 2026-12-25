@@ -28,8 +28,11 @@ main .in{max-width:none!important}
 /* on a phone the tool is the page: no box inside the frame, one left edge */
 @media (max-width:640px){
 .mm-card,.lp-sheet,.gcalc{padding:0;border:0;border-radius:0}
-.pg-mm .msg.msg{padding:0;border:0;border-radius:0;box-shadow:none}
-.pg-mm .mm-extra,.pg-mm .fx{padding:0;border:0;background:none}.pg-mm .fx{border-block:1px solid var(--line)}.pg-mm .fx :is(summary,.fxb){padding-inline:0}
+main .band .msg{padding:0;border:0;border-radius:0;box-shadow:none}
+main>.band.galv:has(.msg){background:#fff;border-top:1px solid var(--line)}
+.pg-mm .mm-extra,.pg-mm .fx{padding:0;border:0;background:none}.pg-mm .fx{border-block:1px solid var(--line)}.pg-mm .fx .fxb{padding-inline:0}.pg-mm .fx>summary{padding-inline:0 44px}.pg-mm .fx>summary::after{right:-13px}
 .chk article{padding-inline:0}
 .gout .row{grid-template-columns:minmax(0,1fr);gap:0}
 }
+/* the same side margin as the card with the tool's name above it */
+@media (max-width:660px){main>.band>.pad{padding-left:18px!important;padding-right:18px!important}}

@@ -10,7 +10,7 @@ const T = require('../assets/state-limits.json'), R = require('../assets/state-l
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
 const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), look: ver('look.css'), own: 4, siteJs: ver('site.js'), plain: ver('plain.css') };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css') };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };

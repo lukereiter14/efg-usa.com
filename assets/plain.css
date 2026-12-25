@@ -72,10 +72,10 @@
 .ind .grp{padding-bottom:var(--gap)}
 .ind .grp>.g{margin-bottom:clamp(24px,2.4vw,40px);align-items:end}
 .ind .grp h2{grid-column:1/7}.ind .grp .g p{grid-column:7/13;margin:0}
-.ind .rw{display:flex;gap:var(--gutc)}
-.ind .rw+.rw{margin-top:var(--row)}
-.ind .rw>*{flex:var(--r) 1 0;min-width:0}
-.ind .rw img{aspect-ratio:var(--r)}
+.ind :where(main) .rw{display:flex;gap:var(--gutc)}
+.ind :where(main) .rw+.rw{margin-top:var(--row)}
+.ind :where(main) .rw>*{flex:var(--r) 1 0;min-width:0}
+.ind :where(main) .rw img{aspect-ratio:var(--r)}
 .ind .col{display:flex;flex-direction:column;gap:var(--row);justify-content:space-between}
 .ind .end h2{grid-column:1/6}.ind .end>div{grid-column:6/13}
 
@@ -105,16 +105,16 @@ body:is(.pl,.q,.ftp) .pbar .pnote{font-family:var(--disp)}
 }
 @media (min-width:701px) and (max-width:1000px){
 .hm .pix h2{grid-column:1/-1}.hm .p1,.hm .p2{grid-row:2}
-.ind .rw:has(.col){flex-wrap:wrap}.ind .rw:has(.col)>*{flex-basis:100%}.ind .col{flex-direction:row;gap:var(--gutc)}.ind .col>*{flex:var(--r) 1 0}
+.ind :where(main) .rw:has(.col){flex-wrap:wrap}.ind :where(main) .rw:has(.col)>*{flex-basis:100%}.ind .col{flex-direction:row;gap:var(--gutc)}.ind .col>*{flex:var(--r) 1 0}
 .ind .four{flex-wrap:wrap;row-gap:var(--row)}.ind .four>*{flex-basis:calc(var(--r)*20vw)}
 }
 @media (max-width:700px){
 /* phones: every freight photo is the same width, edge to edge, uncropped, one under the other */
 .how .part>img,.hm .pix .pic img,.ind .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
 .ind .grp{display:flex;flex-wrap:wrap;gap:30px 16px}
-.ind .rw,.ind .col{display:contents}
+.ind :where(main) .rw,.ind .col{display:contents}
 .ind .grp>.g{flex:0 0 100%;margin-bottom:-6px}
-.ind .rw .pic{flex:0 0 100%}
+.ind :where(main) .rw .pic{flex:0 0 100%}
 /* Industries: the first four stay large, every other one is a row with its photo on the left */
 .ind section:not(#industries-list) .grp{row-gap:22px}
 .ind section:not(#industries-list) .pic{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
@@ -427,7 +427,8 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .trg .shot img,.stl .two2 .cb>img{width:calc(100% + 2*var(--gut))!important}
 .hm .pix .pic img{aspect-ratio:3/2;object-fit:cover}
 /* the space under a photo that closes its block is the space under any photo */
-.frt .top:is(.wide1,.dd):has(>img:last-child),.how .p-one:has(>img:last-child),.hh .top,.trg .shot,.mch .sec:has(>.cb>img:last-child){padding-bottom:26px}
+.frt .top:is(.wide1,.dd):has(>img:last-child),.how .p-one:has(>img:last-child),.hh .top,.trg .shot,.mch .sec:has(>.cb>img:last-child),.mch section:has(+section .big2) .sec{padding-bottom:26px}
+.mch .big2>img{margin-top:0}
 /* a short opening, then the first heading */
 .tcg .top,.mch .top,.car .top,.how .open{padding-bottom:44px}
 /* small print under a list or a table keeps its distance */
@@ -444,15 +445,19 @@ body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:
 .hd .menu .sheet .mr a{font-family:var(--disp)}
 /* thumbs: 44 px, without moving a line */
 .pl main .lnk a{display:inline-flex;align-items:center;min-height:44px;padding-block:0}
-.pl main p:not(.lnk) a{padding-block:11px}
-.pl main :is(td,th,dd,dt) a,.q main :is(.srs td,.from) a,.q main .phd .up a{padding-block:12px}
+.pl main p:not(.lnk) a{padding-block:12px}
+.pl main :is(td,th,dd,dt) a{padding-block:12px}
+.q main .phd .up a{padding-block:13px}
+.q main :is(.srs td,.from) a{padding:14px 4px;margin-inline:-4px}
 .pl main :is(th,dt) a[href^="rgn-freight"]{padding-inline:6px;margin-inline:-6px}
-.q main .phd .up a{margin-block:-12px}
+.q main .phd .up a{margin-block:-13px}
 .gd.dcf main td[data-h^="Length"] b{display:block}
-.q main .pgc dd a{display:inline-block;padding-block:9px}
+.q main .pgc dd a{display:inline;padding-block:12px}
 .pl main .va dd span+a{padding-block:11px}
 .gd main .rows .src{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}
 .gd main .rows .src a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0}
+/* two rules in one sentence stay a sentence */
+.gd main .rows .src.one{display:block;margin-top:8px}.gd main .rows .src.one a{display:inline;padding-block:12px}
 body:is(.pl,.q,.ftp) .ft .fl li a{min-height:44px;padding-block:10px;line-height:24px}
 body:is(.pl,.q,.ftp) .fc a{padding-block:11px}
 .ft .legal{align-items:center}.ft .pvl{display:inline-flex;align-items:center;min-height:44px}
