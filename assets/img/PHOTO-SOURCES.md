@@ -185,3 +185,11 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - c-solar-racking: https://images.unsplash.com/photo-1508514177221-188b1cf16e9d (Unsplash License; rows of ground-mount panels)
 - c-hvac-rooftop-units: https://www.pexels.com/photo/aerial-photography-of-brown-concrete-building-2539462/ (Pexels License; rooftop cooling units, not packaged units)
 - c-guardrail-highway-products: https://www.pexels.com/photo/snowy-mountain-path-with-guardrails-and-red-barrier-35637305/ (Pexels License; galvanized W-beam rail in snow, cut below the red gate: do not move it up. The yellow rail 1088672 tried first is not used)
+
+## Dec 23, the 60-second walkthrough on How we work (walk-*-1200/700.jpg). Pexels License. Cropped only, except walk-yard. Each looked at zoomed in
+- walk-yard: 33667908 (pipe yard, from the checked photo library; the white tank behind the crane hook had a food company's name and yellow logo on it, both painted out in the tank's own white in both sizes, nothing else changed; it loads before Play, so it has WebP copies from tools/make-photos.py like the other photos)
+- walk-hook: 29224570 (crane hook, from the checked photo library)
+- walk-lift: 29224600 (Pickup: a strapped bundle of pipe on an overhead crane, cut so the worker, the crane sign and the machine names are out of frame; the faint red mark on the cabinet behind does not read as a word)
+- walk-road: 32126810 (loaded flatbed from behind, no name or plate readable; was u-steel, off the site before this)
+- walk-site: 41195807 (Delivered: scaffold tubes and braces standing on a building site, cut below the workers; no name or sign in it)
+- Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
