@@ -9,7 +9,7 @@
       k = window.localStorage.key(i);
       if (k && k.indexOf('efg-request-') === 0) {
         s = document.createElement('script');
-        s.src = '/assets/send-request.js?v=1';
+        s.src = '/assets/send-request.js?v=2';
         document.head.appendChild(s);
         return;
       }

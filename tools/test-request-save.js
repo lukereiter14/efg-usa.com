@@ -9,7 +9,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 let fail = 0, n = 0;
 function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
 
-// 1. every page: the right file, once; the same address and key as the portal
+// 1. every page: the right file, once; HQ's own address and key
 const js = read('assets/send-request.js'), portal = read('assets/portal.js');
 // every page of the site, in whatever folder: only the two Google proof files and the folder of tools are not pages
 const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.name[0] === '.' || e.name === 'tools' || /^portal-tool-/.test(e.name) || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(d + e.name + '/') : [d + e.name]);
@@ -29,12 +29,15 @@ for (const f of pages) {
   if (f.includes('/')) ok(s.includes('src="/assets/request-retry.js?v='), f + ': the address works from a folder');
   if (form) for (const m of s.matchAll(/name="source" value="([^"]+)"/g)) ok(js.includes("'" + m[1] + "': '"), f + ': its form is known: ' + m[1]);
 }
-ok(js.includes(/url: '(https:[^']+)'/.exec(portal)[1]) && js.includes(/anonKey: '([^']+)'/.exec(portal)[1]), 'the address and key are the portal\'s');
+// HQ is the project of the portal's load feed. The portal's own url and anonKey are the customer sign-in, another project, which has no door for requests
+const HQ = /url: '(https:[^']+)'/.exec(js)[1], signIn = /url: '(https:[^']+)'/.exec(portal)[1], signInKey = /anonKey: '([^']+)'/.exec(portal)[1];
+ok(HQ === new URL(/feed: '([^']+)'/.exec(portal)[1]).origin && HQ !== signIn, 'the built-in address is HQ, the project of the load feed: ' + HQ);
+ok(/key: 'sb_publishable_[\w-]+'/.test(js) && !js.includes(signInKey), 'with a publishable key that is not the sign-in project\'s');
 // a page that tells the browser where it may connect has to name our system too, or a waiting request never leaves from it
-const HQ = /url: '(https:[^']+)'/.exec(js)[1], strict = pages.filter(f => read(f).includes('http-equiv="Content-Security-Policy"'));
+const strict = pages.filter(f => read(f).includes('http-equiv="Content-Security-Policy"'));
 ok(strict.includes('portal.html'), 'the page with a connection rule is found: ' + strict);
 // the log in page also talks to its own files, the office's load list and the mail form
-const more = { 'portal.html': "'self' " + HQ + ' https://axyntpuyafmslzarlgds.supabase.co https://api.web3forms.com https://docs.google.com' };
+const more = { 'portal.html': "'self' " + signIn + ' ' + HQ + ' https://api.web3forms.com https://docs.google.com' };
 for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === (more[f] || 'https://docs.google.com ' + HQ), f + ': may reach the visit log and our system, and nothing else');
 const v = [...new Set(pages.map(f => (/assets\/send-request\.js\?v=(\d+)/.exec(read(f)) || [])[1]).filter(Boolean))];
 ok(v.length === 1 && read('assets/request-retry.js').includes('send-request.js?v=' + v[0]), 'one version everywhere');
@@ -52,7 +55,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     await c.route(u => !u.href.startsWith(base), async route => {
       const q = route.request(), u = q.url();
       if (u.includes('api.web3forms.com')) { mails.push(q.postData() || ''); return mailUp ? route.fulfill({ json: { success: true }, headers: cors }) : route.abort(); }
-      if (!u.endsWith('/rest/v1/rpc/site_request')) return route.abort();
+      if (u !== HQ + '/rest/v1/rpc/site_request') { if (u.includes('/rest/v1/rpc/')) errors.push('asked the wrong project: ' + u); return route.abort(); }
       if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
       const p = JSON.parse(q.postData()).p; calls.push(p);
       if (state === 'hang') return;

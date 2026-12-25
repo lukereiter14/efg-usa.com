@@ -7,9 +7,9 @@
 // Anything here that goes wrong is swallowed, and the form behaves as it did before this file existed.
 (function () {
   'use strict';
-  // The same public address and publishable key assets/portal.js carries; change them there and here together. window.EFG_HQ, set before this file,
-  // wins (the tests use it). Empty: this file does nothing.
-  var HQ = window.EFG_HQ || { url: 'https://nqavmzupxmjkdayovsbx.supabase.co', key: 'sb_publishable_JTPf2_0_QnIdQ6_eyvkgdw_3elcRO5J' };
+  // HQ's own public address and publishable key. HQ is the project of `feed` in assets/portal.js, NOT its `url` and `anonKey`: those are the customer
+  // sign-in, another project, which has no door for requests. window.EFG_HQ, set before this file, wins (the tests use it). Empty: this file does nothing.
+  var HQ = window.EFG_HQ || { url: 'https://axyntpuyafmslzarlgds.supabase.co', key: 'sb_publishable_pCRfA8AKEmbepWYvSeIMCg_1BOHL-At' };
   if (!HQ.url || !HQ.key || !window.fetch || !window.FormData) return;
 
   var WHO = 'Luke Reiter at EFG';
