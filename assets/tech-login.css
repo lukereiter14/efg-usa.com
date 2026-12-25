@@ -76,6 +76,8 @@
 .lg-r .sg{display:flex;gap:3px;margin-top:6px}.lg-r .sg i{flex:1;height:4px;background:var(--md)}.lg-r .sg .f{background:#fff}
 .lg-r .st::before,.lg-r .st::after{content:"";position:absolute;right:2px;top:50%;width:14px;height:2px;margin-top:-1px;background:var(--mist);transition:transform .2s}
 .lg-r .st::after{transform:rotate(90deg)}.lg-r[open] .st::after{transform:none}
+/* wide screens: one load is always open, so the open one has nothing to press */
+.lg-s.one .lg-r[open] .st::before,.lg-s.one .lg-r[open] .st::after{content:none}.lg-s.one .lg-r[open] summary{cursor:default}
 .lg-r summary:hover .st::before,.lg-r summary:hover .st::after{background:#fff}
 .lg-r summary:focus-visible{outline:3px solid var(--sig);outline-offset:0}
 /* the open load and its record: one surface, with the form's */
@@ -161,7 +163,7 @@
   .lg-t .m{left:5px;top:5px}.lg-t [data-s=now] .m{left:0;top:0}
   .lg-t b{font-size:17px;line-height:22px}.lg-t span{margin:0}
 }
-/* one run when it is first seen, and one each time a load is opened: the line draws, the marks land, the answer comes last */
+/* one run when it is first seen, and one each time a load is opened: the answer is there by half a second while the line draws and the marks land */
 @keyframes lgx{from{transform:scaleX(0)}}
 @keyframes lgy{from{transform:scaleY(0)}}
 @keyframes lgm{from{opacity:0;transform:scale(1.8)}}
@@ -175,8 +177,8 @@
   .lg-r[open] .lg-t li::before{animation:lgx .17s linear var(--t) both}
   .lg-r[open] .lg-t .m{animation:lgm .24s var(--e) var(--t) both}
   .lg-r[open] .lg-t span{animation:lgo .2s linear var(--t) both}
-  .lg-r[open] .ver>*{animation:lgv .4s var(--e) 1.15s both}
-  .lg-r[open] .ver:not(.af){animation:lgv .4s var(--e) 1.1s both}
+  .lg-r[open] .ver>*{animation:lgv .4s var(--e) .45s both}
+  .lg-r[open] .ver:not(.af){animation:lgv .4s var(--e) .4s both}
   .lg-r.ran *,.lg-r.ran *::before{animation:none!important}
   .lg-s.wait *,.lg-s.wait *::before{animation-play-state:paused!important}
 }

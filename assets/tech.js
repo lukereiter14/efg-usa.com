@@ -50,7 +50,7 @@ function run(asked){
     io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){var k=L.indexOf(e.target);if(e.isIntersecting||e.boundingClientRect.bottom<0){io.unobserve(e.target);if(k<=END)point(k,60+240*n++,240)}});},{threshold:.6});
     L.slice(0,END+1).forEach(function(l){io.observe(l)});return}
   /* the first record is already open: hold on it, then the line moves on */
-  var t=850;[420,400,400].forEach(function(d,k){point(k+1,t,d,true);t+=d+[760,620,0][k]});
+  var t=850;[420,400,400].forEach(function(d,k){point(k+1,t,d,true);t+=d+[620,760,0][k]});
   at(t+900,function(){wipe();if(asked)say.textContent=words(END)});
 }
 function arm(){C.classList.remove('mv');C.classList.add('play');if(!tall.matches){I[0].checked=true;L[0].classList.add('go','hit')}else if(!I.some(function(i){return i.checked}))I[END].checked=true}
@@ -71,10 +71,10 @@ var seen=new IntersectionObserver(function(es){var e=es[es.length-1];if(tall.mat
 seen.observe(C.querySelector(tall.matches?'.tc-g':'.tc-r'));
 })();
 
-/* Technology, the portal record: the scroll carries the load from Booked to In transit, once. The page as written is where it ends */
+/* Technology, the portal record: the scroll carries the load from Open to Loaded, once. The page as written is where it ends */
 (function(){
 var Q=document.getElementById('tech-rec');if(!Q||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var S=[].slice.call(Q.querySelectorAll('ol li')),W=Q.querySelector('.big b'),P=Q.querySelector('.big p'),END=3,cur=END,q=0,AT=[.6,.44,.28];
+var S=[].slice.call(Q.querySelectorAll('ol li')),W=Q.querySelector('.big b'),P=Q.querySelector('.big p'),END=4,cur=END,q=0,AT=[.64,.52,.4,.28];
 function set(k){if(k===cur)return;cur=k;
   S.forEach(function(li,i){li.className=i<k?'d':i===k?'n':'x';li.querySelector('em').textContent=i<k?'Done':i===k?'Now':'Not yet'});
   W.textContent=S[k].querySelector('b').textContent;P.textContent=S[k].querySelector('span').textContent;
@@ -82,7 +82,7 @@ function set(k){if(k===cur)return;cur=k;
 function look(){q=0;var y=Q.getBoundingClientRect().top/innerHeight,k=AT.filter(function(a){return y<a}).length;if(k>cur)set(k);if(cur===END)off()}
 function ask(){if(!q)q=requestAnimationFrame(look)}
 function off(){removeEventListener('scroll',ask);io.disconnect()}
-if(Q.getBoundingClientRect().top<innerHeight*AT[2])return;
+if(Q.getBoundingClientRect().top<innerHeight*AT[3])return;
 set(0);
 var io=new IntersectionObserver(function(es){var e=es[es.length-1];if(e.isIntersecting||e.boundingClientRect.top<0){addEventListener('scroll',ask,{passive:true});ask()}else removeEventListener('scroll',ask)});
 io.observe(Q);

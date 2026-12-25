@@ -210,7 +210,7 @@ html:not(.vgjs) .tk .js{display:none}
 .vq{border-top:1px solid var(--ln);padding-block:clamp(52px,5.4vw,88px)}
 .vq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px clamp(40px,6vw,96px)}
 .vq h2{font-size:clamp(2rem,1.1rem + 2.2vw,3.25rem)}
-.vq details{position:relative}.vq details::before{background:var(--md)}.vq details:first-child::before{background:var(--tr)}
+.vq details{position:relative}.vq details::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--md);transform-origin:left}.vq details:first-child::before{background:var(--tr)}
 .vq summary{position:relative;display:block;list-style:none;padding:20px 48px 20px 0;font:800 19px/1.3 var(--disp);letter-spacing:-.01em;color:#fff;cursor:pointer}
 .vq summary::-webkit-details-marker{display:none}
 .vq summary::before,.vq summary::after{content:"";position:absolute;right:6px;top:31px;width:16px;height:2px;background:var(--mist);transition:transform .2s}
@@ -234,8 +234,8 @@ html:not(.vgjs) .tk .js{display:none}
   .vg .vg-top .in{padding-block:22px 20px}.vg .vg-top h1{font-size:clamp(2.5rem,10.8vw,4rem)}.vg .vg-top p.gld{padding-top:12px;line-height:1.4}
   .vg .vg-top p,.vl .hh p,.vd .hh p{padding:16px 0 0}
   /* the gate stands at the right end, the decision lies under it */
-  .gt-f{--hh:46px;--rh:46px;--ah:46px;--nm:0px;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:var(--hh) repeat(6,var(--rh)) var(--ah) auto}
-  .gt-c{grid-template-columns:repeat(5,minmax(0,1fr));position:relative}.gt-c .pk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gt-f{--hh:84px;--rh:46px;--ah:46px;--nm:0px;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:var(--hh) repeat(6,var(--rh)) var(--ah) auto}
+  .gt-c{grid-template-columns:repeat(5,minmax(0,1fr));align-content:end;row-gap:12px;padding-bottom:8px}.gt-c .pk{grid-column:1/-1;padding:0;font:700 17px/1.2 var(--disp);color:#fff}
   .gt-c b{padding-right:9px;font-size:14px;line-height:15px;letter-spacing:-.035em}.gt-c em{display:none}
   .gt-f .cr1:not(.all){display:block}.gt-f .cr1::before{left:calc(var(--gut)*-1)}
   .gt-f .cr1>b{display:block;padding:6px 0 0;font-size:18px;line-height:20px}
@@ -299,7 +299,7 @@ html:not(.vgjs) .tk .js{display:none}
 @keyframes gln{from{clip-path:inset(0 100% 0 0)}}
 @keyframes gnd{0%{opacity:0;transform:scale(.2)}}
 @keyframes gpo{from{transform:scaleY(0)}}
-@keyframes gst{0%,86%{clip-path:inset(0)}}
+@keyframes gst{0%{clip-path:inset(0 100% 0 0)}40%,99%{clip-path:inset(0)}}
 @keyframes gvt{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @media screen and (prefers-reduced-motion:no-preference){
   /* the gate runs once when it is first seen, then answers every pick */
@@ -311,7 +311,8 @@ html:not(.vgjs) .tk .js{display:none}
   .run :checked+.cr1 .n4 :is(.m,em){animation-delay:.95s}
   .run :checked+.cr1 .gsh{animation-delay:.9s}
   .run .gpost .po{animation:gpo .26s cubic-bezier(.6,0,.2,1) .84s backwards}
-  .run .gpost .stb{animation:gst .96s backwards}
+  /* each piece past the post waits for its own row's line, and goes when the gate drops. The third row stops short, so it has none */
+  .run .gpost .stb{animation:gst calc(.45s - var(--r)*.05s) calc(.47s + var(--r)*.05s) backwards}.run .gpost .stb:nth-child(4){animation:none}
   .run .vt{animation:gvt .4s cubic-bezier(.3,.7,.2,1) .98s backwards}
   .run:not(.go) *{animation-play-state:paused!important}
   .used .vt .op1{animation:none}.used :checked~.vt .op1{animation:gvt .3s cubic-bezier(.3,.7,.2,1)}
@@ -388,7 +389,7 @@ html:not(.vgjs) .tk .js{display:none}
 @media (prefers-reduced-motion:reduce){.tk *,.tk *::before,.tk *::after{transition:none!important}.vg .again{display:none}}
 @media (forced-colors:active){.vg .post,.ps *,.vt .o,.tk-l i,.vg .ln,.vg .tr,.cmp>i,.dm .vv,.vs .z{forced-color-adjust:none}}
 @media (forced-colors:active){.tk .m,.tk .ver,.tk .mch>i,.vb td.g::before,.vb td.g::after,.vb td.c::before,.dm .cmp>i,.vs .z,.vs .z::before,.vl .ta::before,.vl .ta::after,.vl .post{forced-color-adjust:none}}
-
+@media print{.vg,.vg *,.vg *::before,.vg *::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vg .hd{position:static!important}.chk,.chk>div,.vgt,.vs ol>li,.vs .end,.dm,.st3 li,.vq details{break-inside:avoid}.vg h2,.vg .hh{break-after:avoid}}
 
 /* Technology (.tp): one sample load, six points on one line, and the record each point opens */
 .tp .hd2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:3px solid var(--ink)}
@@ -478,7 +479,7 @@ html:not(.vgjs) .tk .js{display:none}
 /* paper */
 .pp{padding:18px 22px 0;background:#fff;color:var(--ink)}
 .pp dl{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-.tc-r :is(.v3,.v4) .pp{border-left:1px solid var(--line)}
+.tc-r :is(.v2,.v4) .pp{border-left:1px solid var(--line)}
 .pp dl>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 8px;border-bottom:1px solid var(--line)}
 .pp dt{font-size:15px;line-height:1.35;color:var(--steel)}.pp dd{white-space:nowrap;font:400 15.5px/1.35 var(--mono);letter-spacing:-.03em;color:var(--ink);text-align:right}
 .pp dl>.w{grid-column:1/-1}.tc-r .pp .lk{margin:0;color:var(--ink);font-size:17px}
@@ -498,10 +499,10 @@ html:not(.vgjs) .tk .js{display:none}
 .tc.mv #tp1:checked~.tc-r .r1 li:nth-child(2)::before,.tc.mv #tp1:checked~.tc-r .r1 li:nth-child(2)>*{animation-delay:.16s}
 .tc.mv #tp1:checked~.tc-r .r1 li:nth-child(3)::before,.tc.mv #tp1:checked~.tc-r .r1 li:nth-child(3)>*{animation-delay:.32s}
 .tc.mv #tp1:checked~.tc-r .r1 .out{animation:twipe .26s cubic-bezier(.2,.8,.2,1) .46s both}
-.tc.mv #tp2:checked~.tc-r .r2 li .m{animation:vpop .2s ease-out both}.tc.mv #tp2:checked~.tc-r .r2 li em{animation:twipe .24s ease-out both}
-.tc.mv #tp2:checked~.tc-r .r2 li:nth-child(1) *{animation-delay:.1s}.tc.mv #tp2:checked~.tc-r .r2 li:nth-child(2) *{animation-delay:.22s}.tc.mv #tp2:checked~.tc-r .r2 li:nth-child(3) *{animation-delay:.34s}.tc.mv #tp2:checked~.tc-r .r2 li:nth-child(4) *{animation-delay:.46s}
-.tc.mv #tp3:checked~.tc-r .r3 .pp,.tc.mv #tp5:checked~.tc-r .r5 .pp,.tc.mv #tp6:checked~.tc-r .r6 .pp{animation:tsheet .34s cubic-bezier(.2,.8,.2,1) both}
-.tc.mv #tp3:checked~.tc-r .r3 .tot b{animation:twipe .26s ease-out .32s both}
+.tc.mv #tp3:checked~.tc-r .r2 li .m{animation:vpop .2s ease-out both}.tc.mv #tp3:checked~.tc-r .r2 li em{animation:twipe .24s ease-out both}
+.tc.mv #tp3:checked~.tc-r .r2 li:nth-child(1) *{animation-delay:.1s}.tc.mv #tp3:checked~.tc-r .r2 li:nth-child(2) *{animation-delay:.22s}.tc.mv #tp3:checked~.tc-r .r2 li:nth-child(3) *{animation-delay:.34s}.tc.mv #tp3:checked~.tc-r .r2 li:nth-child(4) *{animation-delay:.46s}
+.tc.mv #tp2:checked~.tc-r .r3 .pp,.tc.mv #tp5:checked~.tc-r .r5 .pp,.tc.mv #tp6:checked~.tc-r .r6 .pp{animation:tsheet .34s cubic-bezier(.2,.8,.2,1) both}
+.tc.mv #tp2:checked~.tc-r .r3 .tot b{animation:twipe .26s ease-out .32s both}
 .tc.mv #tp4:checked~.tc-r .r4 .pp{animation:tsheet .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes twipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
@@ -574,7 +575,7 @@ html:not(.vgjs) .tk .js{display:none}
 .tq .big h4{margin-bottom:auto;color:var(--steel);font-size:15px}
 .tq .big b{display:block;margin-left:-.04em;font:900 5rem/.95 var(--disp);font-size:clamp(3rem,13.4cqi,8.5rem);letter-spacing:-.055em;white-space:nowrap}
 .tq .big p{margin-top:12px;font-weight:700;font-size:clamp(1.125rem,1rem + .6vw,1.5rem);line-height:1.3}
-.tp .tq ol{grid-column:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tp .tq ol{grid-column:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .tq ol li{position:relative;display:flex;flex-direction:column;min-width:0;padding:16px 12px 14px 16px;background:var(--g1);border-left:1px solid var(--g0);transition:background-color .22s,color .22s;color:var(--fog)}
 .tq ol li:first-child{border-left:0;padding-left:28px}
 .tq ol li b{font:800 17px/1.2 var(--disp);letter-spacing:-.015em;color:#fff}
@@ -583,6 +584,7 @@ html:not(.vgjs) .tk .js{display:none}
 .tq ol .n{background:var(--sig);color:var(--ink)}.tq ol .n b{color:var(--ink)}.tq ol .n em{font-weight:700}
 .tq ol .x{background:none;box-shadow:inset 0 0 0 1px var(--md);color:var(--mist)}.tq ol .x b{color:var(--fog)}
 .tq.st .big b{animation:tin .22s ease-out}
+@media (min-width:761px) and (max-width:1239px){.tq ol li{padding-inline:9px 5px}.tq ol li:first-child{padding-left:14px}.tq ol li b{font-size:15px;letter-spacing:-.03em}.tq ol li span{font-size:14px}}
 .tq .sd{grid-column:2;grid-row:1/3;display:flex;flex-direction:column}
 .tq .hd2{border-color:#fff}.tq .hd2 :is(b,span){color:#fff}
 .tq dl>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--lp)}
