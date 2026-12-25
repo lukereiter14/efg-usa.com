@@ -1,0 +1,82 @@
+/* How we work and Industries (Dec 25). Loads after site.css and look.css, only on those two pages, body class "tn".
+   Same type and spacing as Home (real.css): one typeface, no motion, orange on the logo and the quote button only. */
+.tn{--mono:var(--disp);--gutc:clamp(24px,2.6vw,44px);--big:clamp(1.125rem,1.04rem + .32vw,1.375rem);font-size:18px;font-variant-numeric:lining-nums tabular-nums}
+.tn .hd::after,.tn .btn::before{content:none}
+.tn main{background:#fff}
+.tn main img{display:block;width:100%;height:auto}
+.tn h1{margin:0;font-weight:800;font-size:clamp(2.125rem,.95rem + 3.05vw,4.5rem);line-height:1.04;letter-spacing:-.03em}
+.tn main h2{margin:0;font-weight:800;font-size:clamp(1.75rem,1.3rem + 1.7vw,3rem);line-height:1.08;letter-spacing:-.022em}
+.tn main p{max-width:58ch;font-size:var(--big);line-height:1.5}
+.tn main p+p{margin-top:16px}
+.tn main p a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;display:inline-block;padding-block:9px;margin-block:-9px}
+.tn main p a:hover{text-decoration-thickness:3px}
+.tn .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutc)}
+
+/* How we work: words first, then four parts, each laid out for what it has to show */
+.how .open{grid-template-columns:none;display:block;padding-block:clamp(36px,4.2vw,76px) clamp(36px,3.6vw,64px)}
+.how h1{max-width:17ch}
+.how .open p{max-width:46ch;margin-top:clamp(16px,1.4vw,26px);font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.42;color:var(--graphite)}
+.how .part{padding-bottom:clamp(64px,7vw,128px)}
+.how .part h2+p{margin-top:18px}
+.how .p-one>div{grid-column:1/6;align-self:center}.how .p-one>img{grid-column:6/13;grid-row:1}
+.how .p-two>div{grid-column:1/6}
+.how .p-two dl{grid-column:6/13;margin:0;padding-top:4px}
+.how .p-two dl>div{display:grid;grid-template-columns:minmax(6.5rem,2fr) minmax(0,7fr);column-gap:24px;padding-block:clamp(8px,.75vw,14px)}
+.how dt{font-weight:800;font-size:var(--big);line-height:1.4;color:var(--graphite)}
+.how dd{font-size:var(--big);line-height:1.4}
+.how .p-three>img{grid-column:1/-1;margin-bottom:clamp(24px,2.6vw,44px)}
+.how .p-three>h2{grid-column:1/6}.how .p-three>div{grid-column:6/13}
+.how .p-four>img{grid-column:1/9;align-self:start}.how .p-four>div{grid-column:9/13}
+.how .p-four h2{font-size:clamp(1.75rem,1.2rem + 1.3vw,2.5rem)}
+
+/* Industries: the title, four photos at their own shapes, then the list */
+.ind .open{display:block;padding-block:clamp(28px,2.8vw,52px) clamp(24px,2.2vw,40px)}
+.ind .open p{max-width:62ch;margin-top:clamp(12px,1vw,18px);text-wrap:pretty}
+.ind .pix{row-gap:clamp(36px,4.4vw,80px)}
+.ind .pix a{color:var(--text);text-decoration:none}
+.ind .pix h2{font-size:clamp(1.375rem,1.1rem + 1vw,2rem);line-height:1.15}
+.ind .pix p{margin-top:8px;font-size:clamp(1.0625rem,1rem + .2vw,1.25rem);line-height:1.45}
+.ind .pix a:hover h2,.ind .kind a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.ind .cap{margin-top:16px}
+.ind .side{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:end}
+.ind .side .cap{margin:0}
+.ind .q1 img{grid-column:1/10}.ind .q1 .cap{grid-column:10/13}
+.ind .q2{grid-column:1/8}.ind .q3{grid-column:8/13}
+.ind .q4 img{grid-column:4/13;grid-row:1}.ind .q4 .cap{grid-column:1/4;grid-row:1}
+.ind .rest{padding-top:clamp(64px,7vw,128px)}
+.ind .kind{padding-bottom:clamp(48px,5vw,88px)}
+.ind .kind .about{grid-column:1/5}
+.ind .kind .about h2{font-size:clamp(1.5rem,1.2rem + 1.1vw,2.25rem);line-height:1.12}
+.ind .kind .about p{margin-top:12px;font-size:clamp(1.0625rem,1rem + .2vw,1.25rem);line-height:1.45}
+.ind .kind .about img{margin-top:24px}
+.ind .kind ul{grid-column:5/13;margin:0;padding:0;list-style:none}
+.ind .kind li+li{border-top:1px solid var(--line)}
+.ind .kind li a{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);column-gap:var(--gutc);align-items:baseline;padding-block:clamp(13px,1.1vw,20px);color:var(--text);text-decoration:none}
+.ind .kind li:first-child a{padding-top:4px}
+.ind .kind h3{margin:0;font-weight:700;font-size:var(--big);line-height:1.3}
+.ind .kind li a>div{font-size:clamp(1rem,.95rem + .2vw,1.1875rem);line-height:1.45}
+.ind .kind li p{display:inline;font:inherit}
+.ind .end{padding-block:0 clamp(64px,6vw,112px)}
+.ind .end h2{grid-column:1/5;font-size:clamp(1.5rem,1.2rem + 1.1vw,2.25rem);line-height:1.12}.ind .end>div{grid-column:5/13}
+
+/* the short footer from Home */
+.tn .ft .in{grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);row-gap:36px;padding-top:clamp(44px,4.4vw,72px)}
+.tn .fc p{margin-top:16px}.tn .fc .lg{margin-bottom:8px}
+.tn .fc a{display:inline-block;padding-block:8px;font-weight:700}
+.tn .fc .fph{padding-block:4px;font-weight:800;font-size:clamp(1.5rem,1.1rem + 1.2vw,2rem);letter-spacing:-.01em}
+.tn .ft .fl li a{min-height:0;padding-block:7px}
+.tn .pbar .pnote{font-family:var(--disp)}
+
+@media (max-width:900px){
+.how .p-one>div,.how .p-two>div,.how .p-two dl,.how .p-three>h2,.how .p-three>div,.how .p-four>div,.how .p-one>img,.how .p-four>img{grid-column:1/-1;grid-row:auto}
+.how .p-one>img{margin-top:26px}.how .p-two dl{margin-top:20px}.how .p-three>div{margin-top:16px}.how .p-four>div{margin-top:22px}
+.ind .q1 img,.ind .q4 img{grid-column:1/-1;grid-row:auto}.ind .side .cap,.ind .q4 .cap{grid-column:1/-1;grid-row:auto;margin-top:14px}
+.ind .kind .about,.ind .kind ul,.ind .end h2,.ind .end>div{grid-column:1/-1}.ind .kind ul{margin-top:18px}.ind .end>div{margin-top:12px}
+.ind .kind .about img{max-width:460px}
+}
+@media (max-width:700px){
+.how .part>img,.ind .q1 img,.ind .q4 img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
+.ind .q2{grid-column:1/-1}.ind .q3{grid-column:1/-1}.ind .q3 img{width:76%}
+.ind .kind li a{display:block}.ind .kind li a>div{margin-top:3px}
+.tn .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}.tn .fc{grid-column:1/-1}
+}

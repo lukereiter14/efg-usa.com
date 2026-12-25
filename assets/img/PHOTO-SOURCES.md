@@ -193,3 +193,17 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - walk-road: 32126810 (loaded flatbed from behind, no name or plate readable; was u-steel, off the site before this)
 - walk-site: 41195807 (Delivered: scaffold tubes and braces standing on a building site, cut below the workers; no name or sign in it)
 - Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
+
+## Dec 25, How we work and Industries rebuilt. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals, each looked at before use
+The c-* cards, h-how-we-work, h-industries and the walk-* pictures are no longer on any page.
+- w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
+- w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
+- w-road: https://www.pexels.com/photo/32126810/ (How we work; loaded flatbed on an open road, from behind. Same photo as the old walk-road, now whole. The cab is a European one)
+- i-containers: https://www.pexels.com/photo/14890007/ (Industries; same photo as the old card)
+- i-building: https://www.pexels.com/photo/32478430/ (Industries; same photo as the old card. Never publish wider than 1500: the delivery tags carry a builder's name that can be read in the original)
+- i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
+- i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
+- i-brick: https://www.pexels.com/photo/41167516/ (Industries; same photo as the old card, now whole)
+- i-steel: https://www.pexels.com/photo/36003989/ (Industries; same photo as the old card)
+- i-excavator: https://www.pexels.com/photo/18812420/ (Industries; same photo as the old card)
+- i-poles: https://www.pexels.com/photo/11483126/ (Industries; same photo as the old card)
