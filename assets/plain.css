@@ -109,17 +109,22 @@ body:is(.pl,.q,.ftp) .pbar .pnote{font-family:var(--disp)}
 .ind .four{flex-wrap:wrap;row-gap:var(--row)}.ind .four>*{flex-basis:calc(var(--r)*20vw)}
 }
 @media (max-width:700px){
-/* phones: the photo marked w runs edge to edge, the others go two by two */
-.how .part>img,.hm .wide,.ind .w img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
+/* phones: every freight photo is the same width, edge to edge, uncropped, one under the other */
+.how .part>img,.hm .pix .pic img,.ind .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
 .ind .grp{display:flex;flex-wrap:wrap;gap:30px 16px}
 .ind .rw,.ind .col{display:contents}
 .ind .grp>.g{flex:0 0 100%;margin-bottom:-6px}
-.ind .rw .pic{flex:0 0 calc(50% - 8px)}.ind .rw .pic.w{flex-basis:100%}
-.pl .pic:not(.w) h3{font-size:1.0625rem;hyphens:manual}.pl .pic:not(.w) p{font-size:1rem}
+.ind .rw .pic{flex:0 0 100%}
+/* Industries: the first four stay large, every other one is a row with its photo on the left */
+.ind section:not(#industries-list) .grp{row-gap:22px}
+.ind section:not(#industries-list) .pic{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
+.ind section:not(#industries-list) .pic img{grid-row:1/3;width:100%!important;margin-inline:0!important;aspect-ratio:4/3;height:auto;object-fit:cover}
+.ind section:not(#industries-list) .pic h3{margin-top:0;font-size:1.125rem}
+.ind section:not(#industries-list) .pic p{font-size:1rem}
 .hm .pix{row-gap:30px}.hm .pix>*{grid-row:auto!important}
 .hm .pix h2{grid-column:1/-1;margin-bottom:-6px}
-.hm .p1{grid-column:1/11}.hm .p2,.hm .p3{grid-column:1/-1}.hm .p4{grid-column:3/-1}
-.hm .also{columns:2}.hm .also a{padding:9px 0;font-size:16px}
+.hm .pix .pic{grid-column:1/-1}
+.hm .also{columns:1;margin-top:14px;padding-top:0}.hm .also li:not(.all){display:none}.hm .also .all a{display:inline-flex;align-items:center;min-height:44px}
 .hm .luke .in{display:block}.hm .say,.hm .fine{padding-top:0}.hm .luke img{aspect-ratio:1;margin:28px 0 24px}
 .hm .vet dl>div{display:block;padding-block:11px}.hm .vet dd{margin-top:3px}
 body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr))}body:is(.pl,.q,.ftp) .fc{grid-column:1/-1}
