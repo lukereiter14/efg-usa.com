@@ -22,8 +22,9 @@ for (const f of live) {
   const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag) && !shows(x)).map(x => x.tag + '#' + (x.attrs.id || ''));
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
-  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
-  ok(!/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
+  // Home alone repeats the header's button, once, beside its headline (asked for Dec 25)
+  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['index.html', 'bids.html', 'luke.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
+  ok(f === 'index.html' ? (main.match(/class="btn[^"]*" href="send-a-load/g) || []).length === 1 && /class="btn" href="send-a-load/.test(main.split('</h1>')[1].split('</section>')[0]) : !/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');
 }
 for (const f of INSIDE) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
