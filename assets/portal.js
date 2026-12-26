@@ -174,15 +174,16 @@
         if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false });
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quotes' }, 6000); }).then(function (r) { return r.json(); });
       },
+      /* {load, answered}. The load is null when nobody knows it; with no answer from the office that is not proven. */
       getLoad: function (id) {
         return live().then(function (got) {
-          var feed = got.loads;
-          if (/^live:/.test(id)) return merge([], feed).filter(function (l) { return l.uid === id; })[0] || null;
+          var feed = got.loads; function out(l) { return { load: l || null, answered: got.answered }; }
+          if (/^live:/.test(id)) return out(merge([], feed).filter(function (l) { return l.uid === id; })[0]);
           return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); })
             .then(function (r) {
               if (r.error) throw r.error;
               var own = mineOnly(r.data), mine = own[0] ? rowToLoad(own[0]) : null, all = merge(mine ? [mine] : [], feed);
-              return mine ? all.filter(function (l) { return l.uid === mine.uid; })[0] : all.filter(function (l) { return l.id === id; })[0] || null;
+              return out(all.filter(function (l) { return mine ? l.uid === mine.uid : l.id === id; })[0]);
             });
         });
       },
@@ -219,7 +220,8 @@
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
-    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [],
+    return { id: r.ref || r.id, uid: r.id, told: false,      // told: the office sent this load too, so it is not only our own list that speaks
+      status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [],
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
   }
   /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
@@ -232,7 +234,7 @@
     o.number = f.number || ''; o.ref = f.ref || '';
     if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [], origin: { city: '', state: '' }, dest: { city: '', state: '' },
       pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
-    o.status = status; o.vague = vague; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
+    o.told = true; o.status = status; o.vague = vague; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
@@ -276,7 +278,7 @@
     contact: 'at ' + SITE.phone,
     ready: function () { return !!state.session; },
     source: {
-      loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
+      loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
       quotes: function () { return Data.getQuotes(); },
       again: function () { Data.fresh(); }
     },
@@ -295,12 +297,12 @@
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
-  function mailAbout(l) {
+  function mailAbout(l, please) {
     var subj = 'Question' + ' about load ' + l.id;
-    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + '\nQuestion:\n');
+    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\nContact me at: now\n' : '\nQuestion:\n'));
   }
   function loadFail() {
-    mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We could not open this load</h2><p class="pt-lede">Check your connection and try again, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
+    mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this load right now</h2><p class="pt-lede">Try again in a minute, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
     $('#pt-retry').addEventListener('click', route);
   }
 
@@ -309,12 +311,14 @@
     if (l.status === 'cancelled') return '<p class="pt-none">This load was cancelled.</p>';
     var last = -1, lost = /^is:/.test(l.status), load = 0, WORD = { done: ['done', 'Done'], now: ['current stage', 'Now'], unsure: ['not known here yet', 'Not known here yet'], later: lost ? ['not known', 'Not known'] : ['not yet', 'Not yet'] };
     STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; if (s.key === 'loaded') load = i; });
+    // the office did not answer, or did not send this load: our own list says what was reached at some time, so no stage is the current one and none after it is "not yet"
+    var blind = l.told === false && last >= 0;
     // the office said only that the truck has not left the pickup: Open is behind it, and of the stages up to Pickup nothing is known here but what our own list says. Never "not yet"
-    var unsure = l.vague || l.status === 'unpicked';
+    var unsure = l.vague || l.status === 'unpicked' || blind; if (l.told === false) load = STAGES.length;
     return '<ol class="pt-steps">' + STAGES.map(function (s, i) {
-      var st = i < last || (i === last && l.status === 'delivered') ? 'done' : i === last ? 'now' : l.status === 'unpicked' && s.key === 'open' ? 'done' : unsure && i < load ? 'unsure' : 'later';
+      var st = i < last || (i === last && (blind || l.status === 'delivered')) ? 'done' : i === last ? 'now' : l.status === 'unpicked' && s.key === 'open' ? 'done' : unsure && i < load ? 'unsure' : 'later';
       var detail = '';
-      if (s.key === 'open' && l.status === 'quote') detail = '<span class="pt-det">Starts when you say yes to the quote.</span>';
+      if (s.key === 'open' && l.status === 'quote') detail = '<span class="pt-det">This starts when you say yes to the quote.</span>';
       return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + WORD[st][0] + ')</span></span>' +
         '<span class="pt-when">' + WORD[st][1] + '</span>' + detail + '</li>';
     }).join('') + '</ol>';
@@ -332,12 +336,15 @@
     });
   }
 
-  function foot(l) { return '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or contact us at <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div>'; }
   /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
   function whenPapers(papers, load, put) {
     var live = app.now();
-    papers.then(function (docs) { if (!live()) return; put(docs.length ? docRows(docs, load) : ''); bindDocs(view, docs, function () { return load; }); });
+    papers.then(function (docs) { if (!live()) return; docs = podFirst(docs); put(docs.length ? docRows(docs, load) : '', hasPod(docs)); bindDocs(view, docs, function () { return load; }); });
   }
+  function podFirst(docs) { return docs.slice().sort(window.EFGLoad.podFirst(function (d) { return d.type; })); }
+  function hasPod(docs) { return docs.some(function (d) { return d.type === 'pod'; }); }
+  /* "Book the next one": the quote request, filled from this load. A request, like every other. */
+  function nextFrom(l) { return function () { state.carry = { fields: window.EFGLoad.again(l), load: l }; location.hash = '#/quotes'; }; }
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function loadPage(l, papers, message) {
     var live = app.now();
@@ -345,29 +352,36 @@
       if (!live()) return;
       var one = {}, k; for (k in l) one[k] = l[k];
       if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; }
-      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', foot: foot(one) }), 'load', 'Load ' + one.id, !!message);
-      whenPapers(papers, one, function (rows) { $('#pt-papers').outerHTML = rows || '<p class="pt-none">No paperwork yet.</p>'; });
-      window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
+      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: window.EFGApp.who(window.EFGLoad.canAsk(one) ? 'form' : mailAbout(one, true)) }), 'load', 'Load ' + one.id, !!message);
+      whenPapers(papers, one, function (rows, pod) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod); });
+      window.EFGLoad.bind(view, one, { next: nextFrom(one), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }
 
   function viewLoad(id, message) {
     var live = app.now();
-    Data.getLoad(id).then(function (l) {
-      if (!live()) return;
+    Data.getLoad(id).then(function (got) {
+      if (!live()) return; var l = got.load;
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
-      if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
+      if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
+      if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
-        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' +
+        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
+        (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
+        (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
         row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
-        row('Rate', 'Rate in writing from EFG') + '</div></section>' +
+        row('Rate', 'We send it to you in writing') + '</div></section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
-        app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div>' +
-        foot(l) + '</div>';
+        app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
       mount(h, 'load', 'Load ' + l.id);
-      whenPapers(Data.getDocuments(l), l, function (rows) { if (rows) $('.pt-foot', view).insertAdjacentHTML('beforebegin', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>'); });
+      if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
+      if ($('#lp-next')) $('#lp-next').addEventListener('click', nextFrom(l));
+      whenPapers(Data.getDocuments(l), l, function (rows, pod) {
+        if ($('#pt-papers')) $('#pt-papers').outerHTML = l.told || rows ? window.EFGLoad.paperwork(l, rows, pod) : '<p class="pt-none">We could not get the paperwork just now.</p>';
+        else if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>');
+      });
     }).catch(function () { if (live()) loadFail(); });
   }
 
@@ -389,16 +403,16 @@
     $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
     ['pickup_city', 'delivery_city'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
     var u = document.createElement('input'); u.type = 'hidden'; u.name = 'urgent'; u.value = 'Truck canceled'; f.appendChild(u);
-    $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. A person reads it, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
+    $('.pt-promise', done).remove(); $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
     $('.again', done).textContent = 'Send another load';
     if (window.EFGDays) window.EFGDays(f.elements.pickup_date);
   }
-  // numbers from a tool go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
+  // numbers from a tool, or from a load that delivered, go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
   function fillCarried(card, f) {
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
     var box = document.createElement('div'); box.className = 'pt-carried';
-    box.innerHTML = '<p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a><button class="pt-linkbtn" type="button">Start with an empty form</button>';
+    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
     $('button', box).addEventListener('click', function () { state.carry = null; viewQuote(); });
     f.addEventListener('input', function (e) { if (state.carry === c && e.target.name && e.target.name !== 'botcheck') c.fields[e.target.name] = e.target.value; });
@@ -406,6 +420,7 @@
   function viewQuote(rush) {
     mount(tpl('tpl-quote'), 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
+    $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
@@ -436,14 +451,13 @@
       if (!first && pe) first = 'phone'; if (!first && ee) first = 'email';
       return first;
     }
-    function compose() {
-      var L = []; Q_FIELDS.forEach(function (p) { var x = val(p[0]); if (x) L.push(p[1] + ': ' + x); });
+    function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
+      var L = []; Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source') ? '' : val(p[0]); if (x && screen && p[0] === 'pickup_date') x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
       var m = val('description'); return L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
-      $('#pt-sum').textContent = compose(); if (!rush) state.carry = null;
-      done.setAttribute('data-dm', mode); f.hidden = true; $('.label', card).hidden = true; $('.pt-lede', card).hidden = true; $('h2', card).hidden = true; done.hidden = false;
-      var h = $('h2:not([hidden])', done); done.focus({ preventScroll: true }); try { done.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { /* old browser */ } say(h ? h.textContent : 'Done');
+      $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null;
+      say(window.EFGApp.received(card, mode));
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
     f.addEventListener('submit', function (e) {
@@ -583,12 +597,12 @@
          });
       } else {
         Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
-          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or tap Forgot your password.' : pwDown(er)); });
+          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or press Forgot your password.' : pwDown(er)); });
       }
     });
     $('#pt-pw-forgot').addEventListener('click', function () {
       var v = trim(pwe.value), msg = emailError(v);
-      if (msg) { pwMsg('Enter your email above, then tap Forgot your password.'); pwe.focus(); return; }
+      if (msg) { pwMsg('Enter your email above, then press Forgot your password.'); pwe.focus(); return; }
       Auth.resetPw(v).then(function () { askCode(v, 'recovery', false); }).catch(function (er) { pwMsg(pwDown(er)); });
     });
     $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; $('#pt-lede').textContent = 'We email you a link and a code. No password needed.'; semail.value = pwe.value; semail.focus(); });

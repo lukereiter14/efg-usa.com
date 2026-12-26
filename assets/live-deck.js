@@ -1,5 +1,5 @@
 /* Live deck: pick a freight, see the open deck trailer it rides, to scale.
-	Use: <div data-live-deck></div> with live-deck.css, or EFGDeck.mount(box, {pick: 'coils', base: ''}).
+	Use: <div data-live-deck></div> with live-deck.css, or EFGDeck.mount(box, {pick: 'coils', base: ''}). data-fine="off" leaves out the fine print, for a page that says it elsewhere.
 	Trailer figures and fit rules are those of quote-tools.js; tie-down counts are those of securement-guide.html
 	(49 CFR 393.106, 393.108, 393.110, 393.120, 393.130). Nothing is sent from here.
 	Tests: node tools/test-live-deck.js, node tools/test-live-deck-page.js */
@@ -83,7 +83,8 @@
 	/* ---------- 3. small helpers ---------- */
 	var doc=root.document,uid=0;
 	function r1(n){ return Math.round(n*10)/10;}
-	function ft(i){ i=Math.round(i);return Math.floor(i/12)+"'"+(i % 12)+'"';}
+	function ft(i){ i=Math.round(i);return Math.floor(i/12)+'\u2032'+(i % 12)+'\u2033';}
+	function marks(t){ return t.replace(/(\d)(['"])/g,function(m,d,q){ return d+(q==="'"?'\u2032':'\u2033');});}   // foot and inch marks for the words on the page
 	function lb(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' lb';}
 	function P(d,c){ return '<path class="'+c+'" d="'+d+'"/>';}
 	function R(x,y,w,h,c,rx){ return '<rect class="'+c+'" x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(w)+'" height="'+r1(h)+'"'+(rx?' rx="'+rx+'"':'')+'/>';}
@@ -264,10 +265,10 @@
 			'<div class="ldk-fig"><svg role="img" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="'+id+'x" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="k-hatch" d="M0 0V7"/></pattern></defs>'+
 			'<g transform="translate(0 '+ROAD+')"><path class="k-road" d="M-400 0H1200"/>'+TRACTOR+'<g data-g="ts"></g><g data-g="ls"><g data-g="fs"></g><g data-g="xs"></g></g><g data-g="cs"></g><path class="k-limit" d="M-400 '+-TALL+'H1200"/><g data-g="os"></g></g>'+
 			'<g transform="translate(0 '+MID+')">'+TRACTORP+'<g data-g="tp"></g><path class="k-limit" d="M-400 -51H1200M-400 51H1200"/><g data-g="lp"><g data-g="fp"></g><g data-g="xp"></g></g><g data-g="cp"></g><g data-g="op"></g></g><g data-g="dim"></g></svg></div></div>'+
-			'<div class="ldk-size">'+SL.map(function(s){ return '<div class="ldk-s"><label for="'+id+s[0]+'">'+s[1]+'</label><output for="'+id+s[0]+'"></output><input type="range" id="'+id+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'"></div>';}).join('')+'</div>'+
-			'<div class="ldk-out"><dl class="ldk-nums">'+['Loaded height','Width','Freight weight','Tie-downs'].map(function(t){ return '<div><dt>'+t+'</dt><dd><b></b><i></i></dd></div>';}).join('')+'</dl>'+
+			'<div class="ldk-size">'+SL.map(function(s){ return '<div class="ldk-s"><label for="'+id+s[0]+'">'+s[1]+'</label><output for="'+id+s[0]+'"></output><i class="ldk-t"></i><input type="range" id="'+id+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'"></div>';}).join('')+'</div>'+
+			'<div class="ldk-out"><dl class="ldk-nums">'+['Loaded height','Tie-downs'].map(function(t){ return '<div><dt>'+t+'</dt><dd><b></b><i></i></dd></div>';}).join('')+'</dl>'+
 			'<div class="ldk-say"><div><p class="ldk-why" role="status"></p><p class="ldk-eg"></p></div><div><p class="ldk-ask"></p><a class="ldk-go"></a></div></div>'+
-			'<p class="ldk-fine">Typical trailer figures, drawn to scale against a 13\'6" height limit, the common one. Some states differ. The carrier and its driver decide the final securement.</p></div></div>';
+			(opt.fine===false?'':'<p class="ldk-fine">'+marks('Typical trailer figures, drawn to scale against a 13\'6" height limit, the common one. Some states differ. The carrier and its driver decide the final securement.')+'</p>')+'</div></div>';
 		function $(q){ return box.querySelector(q);}
 		var g={};[].forEach.call(box.querySelectorAll('[data-g]'),function(e){ g[e.getAttribute('data-g')]=e;});
 		var svg=$('svg'),stage=$('.ldk-stage'),fig=$('.ldk-fig'),out=$('.ldk-out'),cells=[].slice.call(box.querySelectorAll('.ldk-nums>div'));
@@ -276,10 +277,12 @@
 
 		function words(f,r,n,want){
 			$('.ldk-name').textContent=r.name;
-			var vals=[[ft(r.loaded),TAG[r.height],r.height],[ft(f.w),TAG[r.width],r.width],[lb(f.wt),r.weight==='legal'?'Fits':TAG[r.weight],r.weight],[n+' '+f.gear+(n>1?'s':''),'At least','legal']];
+			var vals=[[ft(r.loaded),TAG[r.height],r.height],[n+' '+f.gear+(n>1?'s':''),f.id==='own'?'At least, as one piece':'At least','legal']];
+			// the width and the weight are judged beside their own sliders
+			[[1,TAG[r.width],r.width],[3,r.weight==='legal'?'Fits':TAG[r.weight],r.weight]].forEach(function(a){ var t=sliders[a[0]].parentNode.querySelector('.ldk-t');t.textContent=a[1];t.className='ldk-t is-'+a[2];});
 			cells.forEach(function(c,i){ c.querySelector('b').textContent=vals[i][0];var t=c.querySelector('i');t.textContent=vals[i][1];t.className='is-'+vals[i][2];});
-			$('.ldk-eg').textContent=f.eg?'Example: '+f.eg+'.':'Your own size, drawn as one piece.';
-			$('.ldk-why').textContent=why(f,r,want);
+			$('.ldk-eg').textContent=f.eg?'Example: '+marks(f.eg)+'.':'Your own size, drawn as one piece.';
+			$('.ldk-why').textContent=marks(why(f,r,want));
 			$('.ldk-ask').innerHTML='<b>Before we quote, we ask</b> '+f.ask+'.';
 			var a=$('.ldk-go');a.textContent=f.more;a.setAttribute('href',base+f.page);
 			box.setAttribute('data-trailer',r.key||'none');
@@ -294,7 +297,7 @@
 			s+=P('M'+(x1+4)+' '+top+'H'+(dx+tk),'d-proj')+P('M'+dx+' '+top+'V'+ROAD+'M'+(dx-tk)+' '+top+'h'+2*tk+'M'+(dx-tk)+' '+ROAD+'h'+2*tk,'d-l'+hc)+t(dx+4.4*u,(top+ROAD)/2,'middle',ft(res.loaded),'d-t'+hc,true);
 			s+=P('M'+(x1+4)+' '+(MID-w)+'H'+(dx+tk)+'M'+(x1+4)+' '+(MID+w)+'H'+(dx+tk),'d-proj')+P('M'+dx+' '+(MID-w)+'V'+(MID+w)+'M'+(dx-tk)+' '+(MID-w)+'h'+2*tk+'M'+(dx-tk)+' '+(MID+w)+'h'+2*tk,'d-l'+wc)+t(dx+4.4*u,MID,'middle',ft(f.w),'d-t'+wc,true);
 			var l0=(wide?LEFT:NEAR)+gx;
-			s+=t(l0,ROAD-TALL-5*u,'start','Legal 13\'6"','d-c')+t(l0,MID+51+13*u,'start','Legal 8\'6"','d-c');
+			s+=t(l0,ROAD-TALL-5*u,'start','Legal 13\u20326\u2033','d-c')+t(l0,MID+51+13*u,'start','Legal 8\u20326\u2033','d-c');
 			g.dim.innerHTML=s;
 		}
 		function hot(){
@@ -370,7 +373,7 @@
 		function show(how){
 			var r=fit(now,covered),next=scene(now,r),first=!sc;
 			res=r;words(now,r,next.n,covered);sync();
-			svg.setAttribute('aria-label',r.name+' from the side and from above, to scale, carrying '+(now.eg||'your piece, '+ft(now.l)+' long')+'. '+ft(r.loaded)+' tall loaded, '+ft(now.w)+' wide, '+next.n+' '+now.gear+(next.n>1?'s':'')+' at least.');
+			svg.setAttribute('aria-label',r.name+' from the side and from above, to scale, carrying '+(marks(now.eg)||'your piece, '+ft(now.l)+' long')+'. '+ft(r.loaded)+' tall loaded, '+ft(now.w)+' wide, '+next.n+' '+now.gear+(next.n>1?'s':'')+' at least.');
 			if(first||!how||(still&&still.matches)){ sc=next;view();load();g.dim.style.opacity='';settle();return;}
 			if(how==='drop') return play(sc,next);
 			// a slider: the piece follows the hand, the trailer changes under it
@@ -394,7 +397,7 @@
 		}
 		radios.forEach(function(e){ e.addEventListener('change',function(){
 			if(!e.checked) return;
-			if(e.value==='own') now=mine||(mine=own(now));else { now=byId[e.value];covered=!!now.cover;}
+			if(e.value==='own'){ now=mine||(mine=own(now));covered=false;}else { now=byId[e.value];covered=!!now.cover;}
 			show('drop');
 		});});
 		cov.addEventListener('change',function(){ covered=cov.checked;show('drop');});
@@ -413,6 +416,6 @@
 		}
 	}
 	api.mount=mount;
-	function start(){ [].forEach.call(doc.querySelectorAll('[data-live-deck]'),function(b){ mount(b,{ pick: b.getAttribute('data-live-deck'),base: b.getAttribute('data-base')||'' });});}
+	function start(){ [].forEach.call(doc.querySelectorAll('[data-live-deck]'),function(b){ mount(b,{ pick: b.getAttribute('data-live-deck'),base: b.getAttribute('data-base')||'',fine: b.getAttribute('data-fine')!=='off' });});}
 	if(doc.readyState==='loading') doc.addEventListener('DOMContentLoaded',start);else start();
 })(typeof window!=='undefined'?window:this);

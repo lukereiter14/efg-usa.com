@@ -41,8 +41,11 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     for (const [name, v] of Object.entries(values)) { await page.fill('[name="' + name + '"]', v); await page.locator('[name="' + name + '"]').dispatchEvent('change'); }
   }
   const openDetails = page => page.evaluate(() => { document.querySelector('details.fx').open = true; });
-  const needed = async page => { for (const [k, v] of Object.entries({ commodity: 'Freight', pickup_city: 'Ada, MI', delivery_city: 'Troy, OH', pickup_date: '2027-01-05', name: 'Test Person', phone: '555 010 0199' })) if (!await page.inputValue('[name=' + k + ']')) await page.fill('[name=' + k + ']', v); };
-  const heavy = page => page.click('label[for=f-send-heavy]');   // size and weight are behind this box now
+  const needed = async page => {
+    for (const [k, v] of Object.entries({ pickup_city: 'Ada, MI', delivery_city: 'Troy, OH', name: 'Test Person', phone: '555 010 0199' })) if (!await page.inputValue('[name=' + k + ']')) await page.fill('[name=' + k + ']', v);
+    if (!await page.inputValue('[name=trailer]')) await page.selectOption('[name=trailer]', 'Not sure');
+  };
+  const heavy = async page => { await openDetails(page); await page.click('label[for=f-send-heavy]'); };   // size and weight are behind this box now
   async function send(page) {
     await needed(page);
     const before = posts.length;
@@ -102,9 +105,9 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     ok(!seen.some(u => /load=|240|126|52000/.test(u)), 'numbers not in any address');
     ok(!/load=/.test(page.url()), 'clean address');
     await page.click('.qt-sum button');
-    ok(await page.evaluate(() => document.activeElement.name === 'length_ft' && !document.querySelector('details.fx').open), 'Change focuses Length');
+    ok(await page.evaluate(() => document.activeElement.name === 'length_ft' && document.querySelector('details.fx').open), 'Change opens the details at Length');
     await page.reload();
-    ok(await page.isVisible('.qt-sum') && await page.isVisible('[name=weight_lb]'), 'summary and boxes survive a reload');
+    ok(await page.isVisible('.qt-sum') && await page.inputValue('[name=weight_lb]') === '52,000', 'summary and sizes survive a reload');
     const body = await send(page);
     ok(field(body, 'length_ft') === '30' && field(body, 'width_ft') === "10' 6\"" && field(body, 'height_ft') === '11' && field(body, 'weight_lb') === '52,000', 'carried numbers are sent');
     await page.context().close();
@@ -145,11 +148,11 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   {
     const page = await open('send-a-load.html'), before = posts.length;
     const shown = await page.$$eval('.msgf input:not([type=hidden]),.msgf select,.msgf textarea', a => a.filter(e => !e.closest('.hp') && e.checkVisibility()).map(e => e.name || e.id));
-    ok(shown.join() === 'commodity,pickup_city,delivery_city,pickup_date,f-send-heavy,name,phone,email', 'on the short screen: ' + shown);
+    ok(shown.join() === 'pickup_city,delivery_city,trailer,name,phone,email', 'on the short screen: ' + shown);
     await page.click('button[type=submit]');
-    ok(await page.locator('.qt-errs li').count() === 6 && posts.length === before, 'six things needed, nothing sent');
-    await page.fill('[name=commodity]', 'Lumber'); await page.fill('[name=email]', 'test@example.com');
-    ok(await page.locator('.qt-errs li').count() === 4, 'the list shrinks as boxes are filled');
+    ok(await page.locator('.qt-errs li').count() === 5 && posts.length === before, 'five things needed, nothing sent');
+    await page.selectOption('[name=trailer]', 'Not sure'); await page.fill('[name=email]', 'test@example.com');
+    ok(await page.locator('.qt-errs li').count() === 3, 'the list shrinks as boxes are filled');
     await page.fill('[name=email]', '');
     await heavy(page); await type(page, { length_ft: '40', width_ft: '10', height_ft: '9', weight_lb: '60,000' });
     ok(/taken apart/.test(await question(page)), 'heavy: the wide question');
@@ -164,11 +167,24 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
     await page.context().close();
     const plain = await open('send-a-load.html'), b2 = await send(plain);
     const names = [...b2.matchAll(/; name="([^"]+)"/g)].map(m => m[1]).filter(x => x !== 'came_from');
-    ok(names.join() === 'source,access_key,from_name,commodity,pickup_city,delivery_city,pickup_date,name,phone,subject' && field(b2, 'subject') === 'Website RFQ: Test Person', 'plain load sends only what was typed: ' + names);
+    ok(names.join() === 'source,access_key,from_name,pickup_city,delivery_city,trailer,name,phone,subject' && field(b2, 'trailer') === 'Not sure' && field(b2, 'subject') === 'Website RFQ: Test Person', 'plain load sends only what was typed: ' + names);
     await plain.context().close();
     const pick = await open('send-a-load.html');
     await openDetails(pick); await pick.selectOption('[name=trailer]', 'Heavy haul');
     ok(await pick.isVisible('[name=weight_lb]'), 'Heavy haul as the trailer shows size and weight');
+    // the tick it made is under Add details, so another trailer takes it back; one the visitor made, or typed sizes, stay
+    await pick.selectOption('[name=trailer]', 'Flatbed'); ok(!(await pick.isChecked('#f-send-heavy')), 'another trailer: the heavy tick goes');
+    await pick.selectOption('[name=trailer]', 'Heavy haul'); await pick.fill('[name=weight_lb]', '90,000'); await pick.selectOption('[name=trailer]', 'RGN');
+    ok(await pick.isChecked('#f-send-heavy') && await pick.inputValue('[name=weight_lb]') === '90,000', 'typed sizes are kept');
+    // a whole email goes in the first box under Add details, and arrives whole; a longer one is never cut quietly
+    const first = await pick.evaluate(() => document.querySelector('.fxb input,.fxb select,.fxb textarea').name), mail = 'Need this moved.\n' + 'Two crates, 12 x 8 x 7, 9000 lb each.\n'.repeat(200) + 'THE END';
+    ok(first === 'description', 'the paste box is first: ' + first);
+    await pick.fill('#f-send-description', mail); ok(!(await pick.isVisible('[data-f=description] [role=status]')), 'a long email fits');
+    const b3 = await send(pick); ok(field(b3, 'description').replace(/\r/g, '').startsWith(mail.trim()), 'the email arrives whole');
+    const over = await open('send-a-load.html?from=lumber'); await openDetails(over);
+    ok(await over.evaluate(() => document.querySelector('.fxb input,.fxb select,.fxb textarea').name) === 'description', 'also with industry questions');
+    await over.fill('#f-send-description', 'x'.repeat(12000)); ok(/box is full/.test(await over.textContent('[data-f=description] [role=status]')), 'a full box says so');
+    await over.context().close();
     await pick.context().close();
   }
   ok(!errors.length, 'page errors: ' + errors.join(' | '));

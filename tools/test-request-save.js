@@ -159,6 +159,16 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     { const p = await idle('off', 'on'); ok(/\[W-/.test(mails[0]) && saves().length === 1, 'idle, switched on meanwhile: saved'); await p.context().close(); }
     { const p = await idle('off', 'off'); ok(!/\[W-/.test(mails[0]) && await kept(p) === 0 && !saves().length, 'idle, still off: today\'s form'); await p.context().close(); }
   }
+  // the shortest quote request: no commodity and no date. Saved, mailed and given its reference like any other
+  {
+    state = 'on'; mailUp = true; mails = []; calls = [];
+    const p = await open('send-a-load.html');
+    await p.fill('[name=pickup_city]', 'Gary, IN'); await p.waitForTimeout(300); await p.fill('[name=delivery_city]', 'Tulsa, OK'); await p.selectOption('[name=trailer]', 'Not sure'); await p.fill('[name=name]', 'Dana Example'); await p.fill('[name=email]', 'dana@example.com');
+    await send(p); await sent(p); await p.waitForTimeout(300);
+    const f = (saves()[0] || {}).fields || {}; delete f.came_from;
+    ok(saves().length === 1 && JSON.stringify(f) === JSON.stringify({ pickup_city: 'Gary, IN', delivery_city: 'Tulsa, OK', trailer: 'Not sure', name: 'Dana Example', email: 'dana@example.com' }), 'the shortest request is saved: ' + JSON.stringify(f));
+    ok(mails.length === 1 && /Website RFQ: Dana Example \[W-[A-Z2-9]{6}\]/.test(mails[0]), 'and mailed with its subject'); await p.context().close();
+  }
   ok(!errors.length, 'no script errors: ' + errors.join(' | '));
   await browser.close(); server.close();
   console.log(n - fail + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);

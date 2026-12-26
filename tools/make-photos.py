@@ -80,7 +80,7 @@ def main():
         old = open(page, encoding='utf-8').read()
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
-            if not src: return tag                     # not one of ours
+            if not src or '/fp-' in src[1]: return tag                     # not one of ours, or one of the four on Home (fp-), whose copies are cut by hand: PHOTO-SOURCES.md
             s = stem(src[1].split('?')[0])
             full = masters[s][1][0]
             for w in widths(full): copy(s, w)

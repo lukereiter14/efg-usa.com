@@ -75,8 +75,8 @@ async function answer(route) {
   ok(await p.inputValue('#pt-q') === '', 'the search Ann typed is gone');
   // guessed addresses
   for (const h of ['#/load/WEB-A', '#/load/live:EFG-LIVE-A', '#/load/' + 'a'.repeat(8) + '-1111-4000-8000-000000000000', '#/load/NOT-THERE']) {
-    await p.evaluate(x => { location.hash = x; }, h); await p.waitForFunction(() => /cannot find that load|WEB-|RV-/.test(document.querySelector('#pt-view').innerText) && document.querySelector('#pt-view').getAttribute('data-view') === 'load');
-    ok(/We cannot find that load/.test(await p.innerText('#pt-view')) || /WEB-B/.test(await p.innerText('#pt-view')), 'a guessed address: ' + h);
+    await p.evaluate(x => { location.hash = x; }, h); await p.waitForFunction(() => /can\u2019t find that load|WEB-|RV-/.test(document.querySelector('#pt-view').innerText) && document.querySelector('#pt-view').getAttribute('data-view') === 'load');
+    ok(/We can\u2019t find that load/.test(await p.innerText('#pt-view')) || /WEB-B/.test(await p.innerText('#pt-view')), 'a guessed address: ' + h);
     ok(!/WEB-A|RV-A|LIVE-A/.test(await p.innerText('#pt-view')), 'a guessed address shows nothing of Ann: ' + h);
     await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list');
   }

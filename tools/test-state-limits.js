@@ -104,7 +104,7 @@ const strip = t => t.split(M.ESCORT).join(' ').replace(/https?:[^"'\s)]+/g, ' ')
 const bad = t => { const m = strip(t).match(RULE); return m && strip(t).slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' '); };
 const flat = JSON.stringify(T.states) + JSON.stringify(T.sources);
 ok(!bad(flat), 'the public table states a rule it must not: ' + bad(flat));
-for (const f of ['assets/state-limits-check.js', 'assets/state-limits-route.js']) { const t = fs.readFileSync(path.join(root, f), 'utf8').replace(/ESCORT/g, ''); ok(!bad(t), f + ': ' + bad(t)); }
+for (const f of ['assets/state-limits-check.js']) { const t = fs.readFileSync(path.join(root, f), 'utf8').replace(/ESCORT/g, ''); ok(!bad(t), f + ': ' + bad(t)); }
 for (const f of pages.concat('size-weight-limits-by-state.html')) {
   const h = fs.readFileSync(path.join(root, f), 'utf8'), head = h.slice(0, h.indexOf('</head>')), main = h.slice(h.indexOf('<main'), h.indexOf('</main>'));
   const ld = (head.match(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g) || []).join(' '), meta = (head.match(/<title>.*?<\/title>|<meta [^>]*>/g) || []).join(' ');

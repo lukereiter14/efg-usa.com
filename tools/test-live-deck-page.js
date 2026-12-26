@@ -18,7 +18,7 @@ const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
   const read = p => p.evaluate(() => {
     const q = s => document.querySelector(s), box = q('.ldk');
     return { t: box.dataset.trailer, name: q('.ldk-name').textContent, ties: q('.ldk-nums>div:last-child b').textContent, drawn: document.querySelectorAll('[data-g=xp] .tie').length, seen: [...document.querySelectorAll('[data-g=xp] .tie')].filter(e => getComputedStyle(e).opacity === '1').length,
-      after: Math.round(q('#after').getBoundingClientRect().top + scrollY), side: document.documentElement.scrollWidth - innerWidth, ready: box.dataset.ready, href: q('.ldk-go').getAttribute('href'), permit: document.querySelectorAll('.ldk-nums .is-permit').length };
+      after: Math.round(q('#after').getBoundingClientRect().top + scrollY), side: document.documentElement.scrollWidth - innerWidth, ready: box.dataset.ready, href: q('.ldk-go').getAttribute('href'), permit: document.querySelectorAll('.ldk .is-permit').length };
   });
   const WANT = { coils: 'flatbed', beams: 'flatbed', lumber: 'flatbed', precast: 'step_deck', pipe: 'flatbed', machine: 'conestoga', tall: 'rgn', oversize: 'rgn' };
   for (const w of [360, 390, 768, 1024, 1366, 1920, 2560, 3440]) {

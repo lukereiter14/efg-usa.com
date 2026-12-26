@@ -68,9 +68,9 @@
       return add(box({ l: a[0], w: a[1], h: a[2] }, 1, a[3]), { trailer: trailer(text('.mt-name')), description: 'Metric: ' + text('.mt-same dd') });
     },
     states: function () {
-      var c = $$('.src-c'); if (!c.length) return {};
-      var size = $$('#sr input[type=text]').filter(function (i) { return i.value.trim(); }).map(function (i) { return text($('label[for="' + i.id + '"]')) + ': ' + i.value.trim(); });
-      return { description: ['State limit check'].concat(size, c.map(function (x) { return text($('h3', x)) + ': ' + text($('.v', x)).replace(/:$/, ''); })).join('\n') };
+      var r = window.EFGPermitCenter.carry(); if (!r) return wait('');
+      function in_(i) { return i == null ? '' : feet(i); }
+      return { pickup_city: r.from, delivery_city: r.to, length_ft: in_(r.load.l), width_ft: in_(r.load.w), height_ft: in_(r.load.h), weight_lb: r.load.wt == null ? '' : Q.commas(r.load.wt), description: r.lines.join('\n') };
     },
     'crane-day': function () {
       if (!$('.cd-ex').hidden) return wait('This is still the example. Type your own trucks over it, then press Use this plan.');
@@ -105,16 +105,14 @@
   function onLink(e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || (e.type === 'auxclick' && e.button !== 1)) return;
     var h = a.getAttribute('href'), page = h.split(/[?#]/)[0];
-    if (!page) {
-      if (!/^#s-[A-Z]{2}$/.test(h)) return;      // a place inside this tool
-      a = null; h = page = 'size-weight-limits-by-state.html' + h;
-    } else if (page === 'send-a-load.html') {
+    if (!page) return;      // a place inside this tool
+    if (page === 'send-a-load.html') {
       e.preventDefault(); var m = /#load=([0-9.,;]+)$/.exec(h), left = taken(); hand(m ? m[1] : left || ''); return;
     } else if (page === 'truck-canceled.html') { e.preventDefault(); tell('rush'); return; }
     else if (/^portal\.html#\/tools\/[\w-]+$/.test(h)) { e.preventDefault(); tell('open', { key: h.split('/').pop() }); return; }
     else if (HERE[page]) { e.preventDefault(); tell('open', { key: HERE[page] }); return; }
     if (/^(blob|mailto|tel):/.test(h)) return;
-    if (a) { a.target = '_blank'; a.rel = 'noopener'; } else { e.preventDefault(); window.open(h, '_blank', 'noopener'); }
+    a.target = '_blank'; a.rel = 'noopener';
   }
   document.addEventListener('click', onLink); document.addEventListener('auxclick', onLink);
 
@@ -167,7 +165,6 @@
       });
     }).catch(function () { /* the box above still finds a machine, or says the list did not load */ });
   }
-  if (KEY === 'states') new MutationObserver(function () { var a = $('.srgo a'); if (a && a.textContent !== 'Put this in a quote request') a.textContent = 'Put this in a quote request'; }).observe($('#sr-out'), { childList: true });
   if (KEY === 'load-plan') {
     $('#lp-go').textContent = 'Put this in a quote request';
     // once a shared plan is changed or left, the portal's address lets go of it too

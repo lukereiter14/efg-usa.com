@@ -14,7 +14,7 @@
       { key: 'shutdown', name: 'Get freight in before a shutdown', line: 'Count back from the outage to the day each piece has to ship.' }
     ] },
     { name: 'Check', items: [
-      { key: 'states', name: 'Check size and weight limits by state', line: 'Pick the states on the route and type the size.' },
+      { key: 'states', name: 'Permit and oversize center', line: 'See which states are likely to need a permit or an escort.' },
       { key: 'bridge', name: 'Check axle weight with the bridge formula', line: 'Axles and the distance between them in, pounds out.' },
       { key: 'tiedowns', name: 'Check how many tiedowns it takes', line: 'By length and by weight, for one piece.' },
       { key: 'metric', name: 'Turn metric sizes into US trailers', line: 'Millimeters and kilograms in, trailer out.' }
