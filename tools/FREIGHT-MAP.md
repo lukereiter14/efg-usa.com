@@ -61,6 +61,10 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 `assets/freight-data.js` draws nothing. `EFGFreight.first()`, `.group(id)`, `.place(id)`, `.border()`, `.shapes()` return promises. `.lanes(first, 'steel', 'long')`, `.all(groupFile, 'states')`, `.of(placeFile, 'to', 'steel', first)`, `.what()`, `.name()`, `.tons()`, `.band()`, `.miles()` read and word them. Raise its `?v=` whenever the data changes; the data carries it.
 
+## The land Home draws it on
+
+`assets/front-land.json` (49 KB gzipped) holds the states, state lines, coast, neighbours and lakes at ten times the picture's scale. States are Census Bureau shapes, the rest is Natural Earth, both public domain. `tools/make-front-land.js` makes it and says how. `assets/us-states.json` is still what the lane map page uses. While the map lies still, the land and the settled pale lanes are drawn once and reused. A name is written only where it is plainly nearest its own dot; if there is no such place the dot stays without a name.
+
 ## Making it again
 
     node tools/make-freight-map.js <folder> --get     downloads, checks checksums, writes everything (about 15 seconds after the download)
