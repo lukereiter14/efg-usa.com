@@ -74,7 +74,7 @@ async function office(route) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [], shots = process.env.SHOTS;
   const start = async (page, opt = {}) => { const c = await browser.newContext({ viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), office); const p = await c.newPage(); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/' + page); return p; };
-  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list li'); };
+  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); };
   const rows = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#pt-list a')].map(a => [a.querySelector('.pt-lid').textContent, a.querySelector('.pt-chip').textContent])));
   const words = p => p.evaluate(() => document.querySelector('#pt-view').textContent);
   // the stages of the page: name and state, in order
@@ -102,7 +102,7 @@ async function office(route) {
   await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.innerText('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
   await p.context().close();
 
-  p = await start('portal-sample.html'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');
+  p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');
   for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
   await p.context().close();
 

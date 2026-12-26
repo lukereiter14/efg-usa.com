@@ -11,7 +11,7 @@ for (const f of pages) {
 }
 (async () => {
   const b = await chromium.launch();
-  for (const f of ['who-we-are.html', 'index.html', 'portal.html']) for (const w of [360, 393, 768, 1100, 1101, 1180, 1280, 1366, 1440, 1600, 1920, 2560, 3440]) {
+  for (const f of ['who-we-are.html', 'index.html', 'technology.html']) for (const w of [360, 393, 768, 1100, 1101, 1180, 1280, 1366, 1440, 1600, 1920, 2560, 3440]) {
     const p = await b.newPage({ viewport: { width: w, height: 900 } }); await p.route(/^http/, r => r.abort()); await p.goto('file://' + path.join(root, f));
     const r = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), a = [...document.querySelectorAll('.hd nav a')].map(x => x.getBoundingClientRect()), all = a.concat(q('.hd .in>.btn')); return { menu: q('.menu').width > 0, nav: a[0].width > 0, gaps: all.slice(1).map((x, i) => x.left - all[i].right), tops: new Set(a.map(x => Math.round(x.top))).size, logo: a[0].left - q('.hd a.home').right, over: document.documentElement.scrollWidth - innerWidth, room: q('.utin').right - q('.hd .in>.btn').right }; });
     ok(r.over <= 0, f + ' ' + w + ': sideways scroll'); ok(r.menu === w <= 1100 && r.nav === w > 1100, f + ' ' + w + ': links or Menu, one of the two');

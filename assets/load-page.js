@@ -31,7 +31,7 @@
   function refsOf(v) {
     return (Array.isArray(v) ? v : []).filter(function (r) { return r && Object.prototype.hasOwnProperty.call(REFS, r.kind) && typeof r.value === 'string' && trim(r.value); }).map(function (r) { return { kind: r.kind, value: trim(r.value) }; });
   }
-  function refs(l) { return refsOf(l.refs).map(function (r) { return '<span class="pt-ref">' + REFS[r.kind] + ' ' + esc(r.value) + '</span>'; }).join(' '); }
+  function refs(l) { return refsOf(l.refs).map(function (r) { return '<span class="pt-ref">' + (new RegExp('^' + REFS[r.kind] + '(?![a-z])', 'i').test(r.value) ? '' : REFS[r.kind] + ' ') + esc(r.value) + '</span>'; }).join(' '); }      // a number that already says PO is not told so twice
 
   /* ---------------------------------------------------------------- the words */
   var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };

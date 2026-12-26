@@ -10,7 +10,7 @@
 
 /* what is confirmed */
 .lp-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
-.lp-list>li:first-child{padding-top:4px}
+.lp-list>li:first-child{padding-top:12px}
 .lp-list b,.lp-asked b,.lp-hist b{font:800 1rem/1.3 var(--disp);color:var(--head)}
 .lp-list .lp-val,.lp-list .lp-src,.lp-list .lp-pend{grid-column:1/-1}
 .lp-val{font-size:1rem;line-height:1.45;color:var(--ink)}
@@ -46,7 +46,7 @@
 
 /* map */
 .lp-mapbox{margin-top:20px}
-.lp-map{position:relative;max-width:880px;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#DCE3E6}
+.lp-map{position:relative;max-width:46rem;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#DCE3E6}
 .lp-map svg{width:100%;height:auto;aspect-ratio:1.6}
 .lp-land{fill:#F7F8F8;stroke:#AEB6BC;stroke-width:1;vector-effect:non-scaling-stroke}
 .lp-lines{fill:none;stroke:#BCC5CA;stroke-width:1;vector-effect:non-scaling-stroke}

@@ -57,13 +57,12 @@ body:not(.in) .ab-tel{grid-column:4/-1}
 }
 @media (min-width:700px){
   .ab-in{gap:0 20px;min-height:64px}
-  .ab-logo{width:172px}
   .ab-name{padding-left:20px;border-left:1px solid #4A5D75;line-height:32px}
   .ab-co{padding-left:20px;border-left:1px solid #4A5D75}
   .ab-b:last-child{padding:2px 14px 0;border:1px solid #8FA0B3;border-radius:3px}
   .ab-b:last-child:hover{background:#fff;color:#14263D;text-decoration:none}
 }
-@media (min-width:900px){.ab-tel span{display:inline;white-space:pre}}
+@media (min-width:900px){.ab-logo{width:172px}.ab-tel span{display:inline;white-space:pre}}
 
 /* ---------------------------------------------------------------- the menu and the work area */
 .ap{flex:1 0 auto;width:100%;max-width:var(--wide);margin:0 auto}

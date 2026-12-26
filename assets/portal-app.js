@@ -157,9 +157,9 @@
           h = behind(r) +
             block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; }).join('') + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
               none(sure ? 'Nothing needs you right now.' : 'Nothing flagged on the dates we have.')) +
-            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l)); }).join(''), 'Today') : none('No load is moving today.')) +
+            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l)); }).join(''), 'Today') : none(sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
             block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas([x.t])); }).join(''), 'Arrives') : none('No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
-          $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + '. Read ' + esc(L.at(new Date().toISOString())) + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
+          $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. Read ' + esc(L.at(new Date().toISOString())) : ' on our short list') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         } else h = empty(r);
         box.innerHTML = h + block('ap-quotes', 'Quotes waiting', '<div id="ap-q"><p class="pt-none">Looking for quotes.</p></div>');
         again(); say(loads.length ? many(open.length, 'open load', 'open loads') + '.' : $('h3', box).textContent);

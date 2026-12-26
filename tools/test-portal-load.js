@@ -18,7 +18,8 @@ ok(/name="robots" content="noindex"/.test(sample) && !/portal-sample/.test(read(
 // Luke, December 26, 2026: a prospect can see the sample before signing up. Always the same words, in the footer of every page, and where the portal is told.
 const html = fs.readdirSync(root).filter(f => /\.html$/.test(f)), links = f => [...read(f).matchAll(/<a[^>]*href="\/?portal-sample\.html"[^>]*>([^<]*)<\/a>/g)].map(m => m[1]);
 for (const f of html) { const s = read(f), w = links(f); if (s.includes('<footer class="ft"')) ok(/<h3>Company<\/h3>(?:(?!<\/ul>)[\s\S])*portal-sample\.html">See a sample portal</.test(s), f + ': the footer leads to the sample'); ok(w.every(x => x === 'See a sample portal'), f + ': other words for the sample: ' + w); }
-for (const f of ['portal.html', 'technology.html', 'approved-vendor.html', 'how-we-work.html']) ok(links(f).length === 2, f + ': leads to the sample beside the portal and in the footer');
+ok(links('portal.html').length === 1, 'portal.html: leads to the sample beside the sign-in (it has no website footer)');
+for (const f of ['technology.html', 'approved-vendor.html', 'how-we-work.html']) ok(links(f).length === 2, f + ': leads to the sample beside the portal and in the footer');
 ok(/class="btn line" href="portal-sample\.html"/.test(portal), 'a real button beside the log in');
 // the quote request in the sample is the one in the portal, box for box, and has nowhere to go
 const boxes = (s, skip) => { const t = s.slice(s.indexOf('<template id="tpl-quote">')), u = t.slice(0, t.indexOf('</template>')); return [...u.matchAll(/<(?:input|select|textarea)[^>]* name="(\w+)"/g)].map(m => m[1]).filter(n => !skip.includes(n)).concat([...u.matchAll(/<label for[^>]*>[\s\S]*?<\/label>|<option[^>]*>[^<]*/g)].map(m => m[0])); };
@@ -76,7 +77,7 @@ async function office(route) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [], shots = process.env.SHOTS;
   const start = async (page, opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), office); const p = await c.newPage(); p.on('console', m => { if (m.type() === 'error' && !/status of 403|ERR_FAILED/.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/' + page); return p; };
-  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list li'); };
+  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); };
   const go = async (p, ref) => { await p.evaluate(h => { location.hash = h; }, '#/loads'); await p.waitForSelector('#pt-list li'); await p.evaluate(h => { location.hash = h; }, '#/load/live:' + ref); await p.waitForSelector('.lp, .pt-steps'); return p.innerText('#pt-view'); };
 
   // switched off, or an office without it: the page as it was
@@ -140,7 +141,7 @@ async function office(route) {
   ok(!/\$|rate con|margin/i.test(await p.innerText('#pt-view')), 'no price on the page'); await p.context().close();
 
   // the sample: marked on every screen, sends nothing, holds nothing real
-  const before = outside.length + asks.length; p = await start('portal-sample.html'); await p.waitForSelector('#pt-list li');
+  const before = outside.length + asks.length; p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li');
   const local = []; p.on('request', q => local.push(q.url()));
   ok(/^Sample loads\. No load below is real/.test(await p.innerText('.sp-strip')) && /SAMPLE/.test(await p.innerText('#pt-view')) && /^Sample/.test(await p.title()), 'the sample list is marked');
   t = await p.innerText('#pt-list'); ok(/No word from the truck since/.test(t) && /Running late/.test(t), 'the sample has a late and a quiet truck');
@@ -148,7 +149,7 @@ async function office(route) {
   await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.fill('#lp-word-n', 'x'); await p.click('#lp-word [type=submit]'); await p.waitForFunction(() => /Nothing was sent/.test(document.querySelector('#lp-said').innerText)); ok(true);
   await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForSelector('.lp-asked'); ok(await p.locator('.lp-asked li').count() === 2 && /Sent to us[\s\S]*x/.test(await p.innerText('.lp-asked li:first-child')), 'a bare second tap leaves the comment standing');
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('.pt-dl')]); ok(/sample\.pdf$/.test(d.suggestedFilename()) && /SAMPLE/.test(fs.readFileSync(await d.path(), 'latin1')), 'a sample paper says SAMPLE');
-  await p.click('#pt-nav [data-v=quote]'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Grand Rapids, MI' && await p.inputValue('[name=trailer]') === 'Flatbed' && await p.isDisabled('#pt-qf [type=submit]') && /Sending is off/.test(await p.innerText('#pt-view')), 'the quote request is filled for a sample load and cannot be sent'); await p.focus('[name=name]'); await p.keyboard.press('Enter'); ok(await p.isVisible('#pt-qf'), 'Enter sends nothing either');
+  await p.click('#pt-nav [data-v=quotes]'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Grand Rapids, MI' && await p.inputValue('[name=trailer]') === 'Flatbed' && await p.isDisabled('#pt-qf [type=submit]') && /Sending is off/.test(await p.innerText('#pt-view')), 'the quote request is filled for a sample load and cannot be sent'); await p.focus('[name=name]'); await p.keyboard.press('Enter'); ok(await p.isVisible('#pt-qf'), 'Enter sends nothing either');
   await p.evaluate(() => { location.hash = '#/load/SAMPLE-1'; }); await p.waitForFunction(() => document.title.includes('SAMPLE-1')); await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', 'pickup_date'); await p.fill('#lp-c-on', day(9)); await p.click('#lp-change [type=submit]'); await p.waitForSelector('.lp-asked'); ok(/Nothing was sent/.test(await p.innerText('#lp-said')) && /Asked, not confirmed/.test(await p.innerText('.lp-asked')), 'a sample request says nothing was sent');
   // the same rules as the office: a newer day takes the place of the older one, two stop requests are two, and a second comment stands beside the first
   const change = async (what, fill) => { const c = await p.locator('.lp-asked li').count(); await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', what); await fill(); await p.click('#lp-change [type=submit]'); await p.waitForFunction(k => document.querySelectorAll('.lp-asked li').length === k + 1, c); };
@@ -166,7 +167,7 @@ async function office(route) {
 
   // looks: every width, labels, still when asked to be still
   world = fresh();
-  for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) for (const [name, page] of [['real', 'portal.html'], ['sample', 'portal-sample.html']]) {
+  for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) for (const [name, page] of [['real', 'portal.html'], ['sample', 'portal-sample.html#/loads']]) {
     p = await start(page, { viewport: { width: w, height: 900 }, reducedMotion: w === 390 ? 'reduce' : 'no-preference', colorScheme: w === 768 ? 'dark' : 'light' }); if (name === 'real') await signIn(p); else await p.waitForSelector('#pt-list li');
     const fits = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     ok(await fits(), name + ' ' + w + ': no sideways scroll on the list'); if (shots) await p.screenshot({ path: path.join(shots, name + '-list-' + w + '.png'), fullPage: true });

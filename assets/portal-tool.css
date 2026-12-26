@@ -1,4 +1,5 @@
 /* One tool inside the portal's frame. The tool keeps its own style sheet; this only takes the page around it away. */
+:root{--mono:var(--disp)}      /* no typewriter lettering in the portal */
 html,html body{height:auto!important;min-height:0!important;background:#fff}
 html{zoom:1!important;overflow:hidden}
 body{display:flow-root;padding:0!important;margin:0!important}

@@ -71,7 +71,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the menu and the list */
   let p = await fresh(); p.setDefaultTimeout(8000); await signIn(p);
-  same(await p.locator('#pt-nav a').allTextContents(), ['Loads', 'Freight quote', 'Tools', 'Contact', 'Password'], 'one new entry in the menu');
+  same(await p.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account'], 'Tools has its place in the menu');
   ok(!p.loaded.some(u => /portal-tool-|load-plan|crane-day|machine-sizes/.test(u)), 'nothing of a tool is loaded before one is opened');
   await p.click('#pt-nav a[data-v=tools]'); await p.waitForSelector('.pt-tools');
   same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Tools'], 'Tools is marked in the menu');
@@ -152,7 +152,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   same(sent.length, 2, 'the rush request goes once'); same([(field(sent[1], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[1], 'urgent'), field(sent[1], 'source')], ['URGENT truck canceled, Website RFQ: Ann Example at Alpha Steel (made up)', 'Truck canceled', 'portal quote request'], 'marked as tools/URGENT-MARKS.md says');
   if (saved.length) { const x = saved.filter(b => b.fields.urgent); ok(x.length > 0 && x.every(b => b.form === 'portal_quote' && b.fields.urgent === 'Truck canceled'), 'the saved copy carries the same mark'); }
   ok(/^\d{4}-\d\d-\d\d$/.test(field(sent[1], 'pickup_date') || ''), 'Today fills the date'); const said = await p.locator('.pt-done').innerText(); ok(/No truck is booked yet/.test(said) && !/within the hour|7:30/.test(said), 'it promises no truck and no time'); await shot(p, 'rush-done-1366');
-  await p.click('#pt-nav a[data-v=quote]'); await p.waitForSelector('#pt-qf'); same([await p.locator('#pt-qf .req').count(), await p.locator('[name=urgent]').count()], [3, 0], 'the plain request is as it was');
+  await p.click('#pt-nav a[data-v=quotes]'); await p.waitForSelector('#pt-qf'); same([await p.locator('#pt-qf .req').count(), await p.locator('[name=urgent]').count()], [3, 0], 'the plain request is as it was');
 
   /* ---- whose numbers */
   const stored = () => p.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter(k => /^efg-/.test(k) && !/tools-owner|industry|visit|efg-from|efg-req/.test(k)).sort());
@@ -181,7 +181,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the demo */
   g = await fresh(); await g.goto(base + '/robots.txt'); await g.evaluate(() => localStorage.setItem('efg-load-plan', '{"t":' + Date.now() + ',"name":"Mine","rows":[]}')); g.loaded.length = 0;
-  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Loads', 'Freight quote', 'Tools'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
+  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
   for (const k of KEYS) { t = await openTool(g, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); ok(await g.locator('.sp-strip').isVisible(), 'the demo opens ' + k + ', under the sample notice'); }
   t = await openTool(g, 'load-plan'); same(await t.locator('#lp-name').inputValue(), '', 'the demo shows nothing real that is on the device');
   t = await openTool(g, 'how-many'); await t.locator('#tf-go').click(); await g.waitForSelector('.pt-carried'); ok(/^\d+$/.test(await g.locator('#pt-qf [name=pieces]').inputValue()) && await g.locator('#pt-qf [name=pickup_city]').inputValue() === '' && await g.locator('#pt-qf [type=submit]').isDisabled(), 'the demo puts the numbers in the request, and Send is off'); await shot(g, 'sample-carried');

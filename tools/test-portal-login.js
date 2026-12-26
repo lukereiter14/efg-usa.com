@@ -49,10 +49,10 @@ async function service(route) {
     down = true; await p.click('#pt-pw-go'); await p.waitForFunction(() => /not working right now/.test(document.querySelector('#pt-pw-e').textContent)).then(() => ok(true), () => ok(false, 'our own fault is said')); down = false; await snap(p, 'down');
     await p.click('#pt-pw-form .pt-show'); ok(await p.getAttribute('#pt-pw', 'type') === 'text' && await text(p, '#pt-pw-form .pt-show') === 'Hide', 'show password'); await p.click('#pt-pw-form .pt-show');
     await p.fill('#pt-pw', 'made-up-word'); await p.press('#pt-pw', 'Enter'); await see(p, '#pt-dash'); ok(await p.isHidden('#pt-signin'), 'the log in is gone once in');
-    await see(p, '.phd.pg-portal h1'); ok(await p.locator('h1:visible').count() === 1, 'one heading at the top, signed in'); await p.waitForSelector('#pt-view h2'); await snap(p, 'dash');
+    await see(p, '.ab h1'); await see(p, '#pt-nav'); ok(await p.locator('h1:visible').count() === 1, 'one heading at the top, signed in'); await p.waitForSelector('#pt-view h2'); await snap(p, 'dash');
     await p.reload(); await see(p, '#pt-dash'); ok(await p.isHidden('#pt-signin'), 'already signed in: straight to the loads');
     await p.click('#pt-out'); await see(p, '#pt-pw-form'); await p.waitForFunction(() => document.querySelector('#pt-say').textContent === 'You are signed out.').then(() => ok(true), () => ok(false, 'signing out is said'));
-    ok(await p.locator('h1:visible').count() === 1 && (OLD || await p.isHidden('.phd')), 'one heading at the top, signed out');
+    ok(await p.locator('h1:visible').count() === 1 && (OLD || await p.isHidden('#pt-nav')), 'one heading at the top, signed out');
     if (!OLD) ok(await p.evaluate(() => getComputedStyle(document.querySelector('#pt-say').parentNode).display !== 'none'), 'the spoken line can be heard on the log in');
     await end(p);
     // a new account, then the code
@@ -77,23 +77,22 @@ async function service(route) {
     p = await start(view, '#/enter/email/' + 'k'.repeat(20)); down = true; await p.click('#pt-enter-go'); await see(p, '#pt-enter-e'); down = false; await p.click('#pt-enter-back'); await see(p, '#pt-pw-form'); await end(p);
   }
   if (!OLD) {
-    const html = fs.readFileSync(path.join(root, 'portal.html'), 'utf8'), login = html.slice(html.indexOf('<section class="lgn'), html.indexOf('<section class="phd')), js = fs.readFileSync(path.join(root, 'assets/portal.js'), 'utf8'), look = fs.readFileSync(path.join(root, 'assets/tech-login.js'), 'utf8');
+    const html = fs.readFileSync(path.join(root, 'portal.html'), 'utf8'), login = html.slice(html.indexOf('<main class="si"'), html.indexOf('<div class="ap"')), js = fs.readFileSync(path.join(root, 'assets/portal.js'), 'utf8'), look = fs.readFileSync(path.join(root, 'assets/tech-login.js'), 'utf8');
     for (const id of new Set([...js.matchAll(/\$\('#(pt-[\w-]+)'/g)].map(m => m[1]))) if (!new RegExp('id="' + id + '"').test(js)) ok(html.split('id="' + id + '"').length === 2, 'once in the page: ' + id);
     ok(!/fetch\(|XMLHttp|sendBeacon|\.value|submit/.test(look.replace(/\/\*[\s\S]*?\*\//g, '')), 'the look script reads and sends nothing');
     ok(/name="email"[^>]*autocomplete="username"/.test(login) && /name="password" type="password" autocomplete="current-password"/.test(login), 'a password manager knows the fields');
-    ok((login.match(/class="tag">Sample</g) || []).length === 1 && /A sample account/.test(login), 'the sample says it is one');
+    ok(login.length > 2000 && login.indexOf('pt-pw-form') < login.indexOf('href="portal-sample.html"') && /href="portal-sample\.html">See a sample portal</.test(login), 'the form first, then the way to the sample');
     ok(!/broker|partner|automatic|\$\d|%|\blive\b|[\u2014\u2013]/i.test(login.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/aria-live|href="[^"]*"/g, '')), 'the words keep the rules');
     for (const [width, height] of [[360, 740], [390, 664], [768, 1024], [1000, 800], [1240, 800], [1366, 768], [1920, 1080], [2560, 1440], [3440, 1440]]) for (const colorScheme of ['light', 'dark']) {
       const p = await start({ viewport: { width, height }, colorScheme }); await see(p, '#pt-pw-form');
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' wide: no sideways scroll');
       ok(await p.evaluate(() => document.querySelector('#pt-pw-go').getBoundingClientRect().bottom <= innerHeight), width + ' by ' + height + ': the form is on the first screen');
       ok(await p.evaluate(() => [...document.querySelectorAll('#pt-signin input,#pt-signin button,#pt-signin summary,#pt-signin a')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 43.5)), width + ' wide: everything to press is 44 high');
-      if (colorScheme === 'dark') { ok(await p.evaluate(() => getComputedStyle(document.querySelector('#pt-signin')).backgroundColor === 'rgb(18, 21, 24)' && getComputedStyle(document.querySelector('#pt-pw-go')).backgroundColor === 'rgb(242, 100, 27)'), 'the same in a dark browser'); }
+      if (colorScheme === 'dark') { ok(await p.evaluate(() => { const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05), under = e => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/, 0\)$/.test(c)) return c; } return 'rgb(255,255,255)'; }; return lum(getComputedStyle(document.body).backgroundColor) < .05 && [...document.querySelectorAll('#pt-signin h2,#pt-signin p,#pt-signin li,#pt-signin label,#pt-signin button,#pt-signin a,.ab a,.af a,.af p')].filter(e => e.offsetParent).every(e => ratio(lum(getComputedStyle(e).color), lum(under(e))) >= 4.5); }), width + ' wide, a dark browser: dark, and every word can be read'); }
       else await snap(p, 'size');
-      const third = p.locator('.lg-r summary').nth(2); await third.focus(); await p.keyboard.press('Enter'); ok(await p.locator('.lg-r[open]').count() === 1 && /All six/.test(await p.innerText('.lg-r[open]')), width + ' wide: a sample load opens by keyboard, one at a time');
-      if (colorScheme === 'light') { await p.waitForTimeout(250); await snap(p, 'third'); } await end(p);
+      await end(p);
     }
-    let p = await start({ javaScriptEnabled: false }); ok(await p.isVisible('#pt-signin .fail') && await p.isHidden('#pt-pw-form') && await p.isVisible('.lg-r[open] .lg-t'), 'scripts off: how to reach us, and the sample'); await snap(p, 'nojs'); await end(p);
+    let p = await start({ javaScriptEnabled: false }); ok(await p.isVisible('#pt-signin .fail') && await p.isHidden('#pt-pw-form') && await p.isVisible('#pt-signin a[href="portal-sample.html"]'), 'scripts off: how to reach us, and the way to the sample'); await snap(p, 'nojs'); await end(p);
     p = await start({ reducedMotion: 'no-preference' }); await p.waitForTimeout(2600); ok(await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.target.closest('#pt-signin')).length) === 0, 'nothing moves after the one run'); await end(p);
   }
   ok(!outside.length, 'nothing else was asked for: ' + outside); ok(!noise.length, 'no error, nothing blocked: ' + noise.join(' | ').slice(0, 400));

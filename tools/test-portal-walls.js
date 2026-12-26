@@ -57,7 +57,8 @@ async function answer(route) {
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
   const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), answer); return c; };
   const open = async (c, hash = '') => { const p = await c.newPage(); p.on('console', m => { if (/Content Security Policy/i.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/portal.html' + hash); return p; };
-  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-list'); };
+  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-next, #pt-list'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // Home comes first, then the list
+  let home = '';
   const seen = p => p.evaluate(() => document.body.innerText + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 
   // one after the other on the same computer: nothing of the first is left for the second
@@ -68,7 +69,7 @@ async function answer(route) {
   await p.click('#pt-out'); await p.waitForSelector('#pt-pw-form', { state: 'visible' });
   ok(!/WEB-A|RV-A|Alpha Steel|ann@/.test((await seen(p)).replace(/value="[^"]*"/g, '')), 'signed out: nothing of Ann in the page');
   ok(await p.evaluate(() => !JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes('ann@')), 'signed out: nothing of Ann in the browser');
-  await signIn(p, 'bob');
+  await signIn(p, 'bob'); ok(/RV-B/.test(home) && !/WEB-A|RV-A|Alpha Steel \(|ann@/.test(home), 'Home shows Bob his own and nothing of Ann');
   let t = await seen(p);
   ok(/WEB-B/.test(t) && /RV-B/.test(t) && !/WEB-A|RV-A/.test(t), 'Bob sees his own loads and none of Ann\'s');
   ok(await p.inputValue('#pt-q') === '', 'the search Ann typed is gone');
@@ -80,7 +81,7 @@ async function answer(route) {
     await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list');
   }
   // two tabs: signing out in one closes the other; someone else signing in replaces it
-  const p2 = await open(c); await p2.waitForSelector('#pt-list');
+  const p2 = await open(c, '#/loads'); await p2.waitForSelector('#pt-list');
   await p2.click('#pt-out'); await p2.waitForSelector('#pt-pw-form', { state: 'visible' });
   await p.waitForSelector('#pt-pw-form', { state: 'visible', timeout: 5000 }).then(() => ok(true), () => ok(false, 'the other tab still shows loads after sign out'));
   ok(!/WEB-B|RV-B/.test(await seen(p)), 'the other tab let go of the loads');
@@ -103,7 +104,7 @@ async function answer(route) {
   await c.close();
 
   // one person, two companies: one at a time
-  c = await world(); p = await open(c); await signIn(p, 'cat'); t = await seen(p);
+  c = await world(); p = await open(c); await signIn(p, 'cat'); ok(/RV-A/.test(home) && !/WEB-C|RV-C/.test(home), 'two companies: Home shows the first only'); t = await seen(p);
   ok(/WEB-A/.test(t) && /RV-A/.test(t) && !/WEB-C|RV-C/.test(t), 'two companies: the first only');
   await p.selectOption('#pt-co', CO.c[0]); await p.waitForFunction(() => /RV-C/.test(document.querySelector('#pt-view').innerText));
   t = await p.innerText('#pt-view'); ok(/WEB-C/.test(t) && !/WEB-A|RV-A/.test(t), 'two companies: the other only');
