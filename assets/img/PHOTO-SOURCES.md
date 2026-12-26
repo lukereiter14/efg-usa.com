@@ -374,7 +374,7 @@ Looked at for a container or steel on a whole truck, and turned down: Unsplash 1
 assets/vet-map.svg, the map in the carrier vetting record: state outlines from the US Census Bureau (assets/us-states.json) and interstates from Natural Earth, ne_10m_roads_north_america. Both are public domain. The orange road follows Interstates 65, 24 and 75; the sightings are invented and labelled a sample
 
 ## Dec 26: the sample portal
-- efg-portal-sample, efg-portal-sample-phone: our own screen pictures of portal-sample.html, sample loads only. Made for the Home link to the sample. Take them again when the load list changes.
+- efg-portal-sample, efg-portal-sample-phone: our own screen pictures of one sample load in portal-sample.html, made by tools/make-home-picture.js for the Home link to the sample. The dated lines and the contact card are left out. Take them again when the frame changes.
 
 ## Dec 26: the log in page and the portal
 - efg-portal-login, -dark, -phone, -phone-dark: our own screen pictures of portal-sample.html, one sample load. Made by tools/make-portal-picture.js, shown beside the log in on portal.html. They end above the first line with a date, so no date in them grows old. Take them again when the list of loads or the bar changes. No portrait is in them.
