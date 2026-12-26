@@ -10,6 +10,8 @@
   var ROAD = { flatbed: 60, step_deck: 42, rgn: 24 };      // how far the deck is off the road, as the trailer pages say it: about 5', 3'6" and 2'
   // An ordinary legal truck. A lower figure some small roads have is told with the source; it is not a reason to doubt a truck of this size.
   var PLAIN = { width: 102, height: 162, trailer: 636, gross: 80000 };
+  // Two states let a longer trailer through up to a figure of its own (the words are in state-limits.json, measured). Freight longer than that figure has no way around the limit.
+  var CEILING = { AR: { max: 720, text: 'or 60\' for the whole rig' }, GA: { max: 900, text: 'or 75\' for one that extends' } };
   function span(kind, a, b) { return a === b ? R.say(kind, a) : (kind === 'gross' ? Math.round(a).toLocaleString('en-US') : R.say(kind, a)) + ' to ' + R.say(kind, b); }
   function list(a, or) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (or ? ' or ' : ' and ') + a[a.length - 1]; }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -34,7 +36,7 @@
     return o;
   }
 
-  function one(state, kind, t) {      // one limit: over, ok or ask, with the words for it
+  function one(state, kind, t, code) {      // one limit: over, ok or ask, with the words for it
     var v = t[kind], rule = state.limits[kind], out = { kind: kind, rule: rule, src: rule && rule.src };
     if (!v) { out.r = 'blank'; return out; }
     if (!rule) { out.r = 'unknown'; return out; }
@@ -42,8 +44,11 @@
     var lo = read(v.lo), hi = v.hi === null ? '' : read(v.hi), max = R.say(kind, rule.max), it = kind === 'width' ? R.feet(v.lo) + ' wide' : kind === 'height' ? 'About ' + (v.about == null ? R.feet(v.lo) + ' or more' : R.feet(Math.round(v.about))) + ' high on the trailer' : kind === 'trailer' ? R.feet(v.lo) + ' long' : span('gross', v.lo, v.hi) + ' with the truck';
     if (lo === 'over') { out.r = 'over'; out.text = it + '. The limit is ' + max + (kind === 'trailer' ? ' for the trailer' : '') + '.'; return out; }
     if (hi && v.hi <= PLAIN[kind] && v.hi <= rule.max || (lo === 'ok' || lo === 'if') && (hi === 'ok' || hi === 'if')) { out.r = 'ok'; return out; }
+    var top = kind === 'trailer' && CEILING[code];
+    if (top && v.lo > top.max) { out.r = 'over'; out.text = it + '. The limit is ' + max + ' for the trailer, ' + top.text + '.'; return out; }
     out.r = 'ask';
-    if (rule.apart) out.text = state.name + ' measures the trailer from the kingpin back, so it has to be measured.';
+    if (rule.apart && v.lo > PLAIN.trailer) out.text = it + '. ' + state.name + ' gives ' + max + ', from the kingpin to the rear of the trailer, so it has to be measured.';
+    else if (rule.apart) out.text = state.name + ' measures the trailer from the kingpin back, so it has to be measured.';
     else if (v.lo > rule.max) out.text = it + '. The limit is ' + max + '. ' + rule.measured;
     else if (hi === '') out.text = (t.key === 'rgn' ? 'RGN trailers differ in length' : v.lo > 636 ? R.feet(v.lo) + ' of freight takes a longer trailer' : 'The trailer is not settled') + ', and the limit is ' + max + '.';
     else if (v.hi > rule.max) out.text = cap(WORD[kind]) + ' comes to ' + span(kind, v.lo, v.hi) + ' with the truck, and the limit is ' + max + '.';
@@ -56,19 +61,23 @@
   function told(kind, line, whole) { var n = line.from != null ? line.from : line.over; return (line.from != null ? 'at ' : 'over ') + (kind === 'gross' ? R.say('gross', n) : R.feet(n)) + HOW[kind] + (line.from != null ? ' or more' : '') + (whole ? ', truck included' : '') + (line.where ? ' ' + line.where : ''); }
   // Escorts. likely only when the freight itself is past a figure that holds on every road the source covers
   function escort(lines, t) {
-    var L = t.load, v = { width: [L.w, L.w], height: t.height ? [t.height.lo, t.height.hi] : [null, null], length: [L.l, L.l], gross: t.gross ? [t.gross.lo, t.gross.hi] : [null, null] }, sure = [], road = [], near = [], whole = '';
+    var L = t.load, v = { width: [L.w, L.w], height: t.height ? [t.height.lo, t.height.hi] : [null, null], length: [L.l, L.l], gross: t.gross ? [t.gross.lo, t.gross.hi] : [null, null] }, sure = [], road = [], near = [], under = [], blank = [], open = false, whole = '';
     if (!lines) return { r: 'confirm', text: 'We have no sourced escort figure for this state.' };
     ['width', 'height', 'length', 'gross'].forEach(function (k) {
-      var ls = lines[k] || []; if (v[k][0] == null) return;
+      var ls = lines[k] || []; if (!ls.length) return;
+      if (k === 'length') open = true;      // the figure is for the whole truck, which we never add up, so the freight can be past it and never under it
+      if (v[k][0] == null) { if (k !== 'length') blank.push(WORD[k]); return; }
       var hit = ls.filter(function (x) { return !x.where && past(x, v[k][0]); })[0], some = ls.filter(function (x) { return x.where && past(x, v[k][0]); })[0], close = ls.filter(function (x) { return past(x, v[k][1]); })[0];
-      if (hit) sure.push(told(k, hit)); else if (some) road.push(told(k, some)); else if (close) near.push(told(k, close)); else if (k === 'length' && ls.length && L.l > 636) whole = told(k, ls[ls.length - 1], true);
+      if (hit) sure.push(told(k, hit)); else if (some) road.push(told(k, some)); else if (close) near.push(told(k, close)); else if (k !== 'length') under.push(WORD[k]); else if (L.l > 636) whole = told(k, ls[ls.length - 1], true);
     });
     var src = lines.source;
     if (sure.length) return { r: 'likely', text: 'The state asks for one ' + list(sure, true) + '.', src: src };
     if (road.length) return { r: 'confirm', text: 'The state asks for one ' + list(road, true) + '.', src: src, road: true };
     if (near.length) return { r: 'confirm', text: 'The state asks for one ' + list(near, true) + ', and this load is close.', src: src, road: true };
     if (whole) return { r: 'confirm', text: 'The state asks for one ' + whole + '. That length is still open.', src: src, road: true };
-    return { r: 'confirm', text: 'Under the escort figures we have for this state, which can still ask for one.', src: src };
+    // only what was compared is called under
+    var left = [blank.length ? list(blank) + (blank.length > 1 ? ' are' : ' is') + ' missing' : '', open ? 'the whole truck\u2019s length is not checked' : ''].filter(Boolean).join(', and ');
+    return { r: 'confirm', text: (under.length ? 'Under the ' + list(under) + (under.length > 1 ? ' figures' : ' figure') + ' we have for this state. ' : '') + (left ? cap(left) + ', so we\u2019ll confirm.' : 'The state can still ask for one.'), src: src };
   }
 
   // a limit in words, with everything it hangs on
@@ -78,11 +87,15 @@
   }
   // permit: past a limit. within: every one of the four is read and inside. confirm: anything else
   function state(table, lines, code, t) {
-    var s = table.states[code], ls = KINDS.map(function (k) { return one(s, k, t); }), of = function (r) { return ls.filter(function (l) { return l.r === r; }); };
+    var s = table.states[code], ls = KINDS.map(function (k) { return one(s, k, t, code); }), of = function (r) { return ls.filter(function (l) { return l.r === r; }); };
     var over = of('over'), ask = of('ask'), none = of('unknown'), blank = of('blank'), o = { code: code, name: s.name, office: s.office, why: [], sources: [], escort: null };
     o.verdict = over.length ? 'permit' : ask.length || none.length || blank.length ? 'confirm' : 'within';
     function src(k) { if (k && o.sources.indexOf(k) < 0) o.sources.push(k); }
-    if (over.length) over.forEach(function (l) { o.why.push(l.text); src(l.src); });
+    if (over.length) {
+      over.forEach(function (l) { o.why.push(l.text); src(l.src); });
+      var open = ls.filter(function (l) { return l.r === 'ask' || l.r === 'unknown' || l.r === 'blank'; }).map(function (l) { return WORD[l.kind]; });
+      if (open.length) o.why.push(cap(list(open)) + (open.length > 1 ? ' are' : ' is') + ' still to confirm.');
+    }
     else if (o.verdict === 'confirm') {
       ask.forEach(function (l) { o.why.push(l.text); src(l.src); });
       if (none.length) o.why.push('We have no verified ' + list(none.map(function (l) { return WORD[l.kind]; }), true) + ' limit for this state.');
@@ -98,12 +111,13 @@
   function check(table, lines, codes, load) { var t = truck(load); return { truck: t, states: codes.map(function (c) { return state(table, lines, c, t); }) }; }
   var BADGE = { permit: 'Permit likely', confirm: 'We\u2019ll confirm', within: 'Within the limits we verified' };
   function names(rs) { return list(rs.map(function (r) { return r.name; })); }
+  // the answer in a line or two. A state we could not settle is always named or counted, and so is a likely escort
   function sum(rs) {
     var p = rs.filter(function (r) { return r.verdict === 'permit'; }), c = rs.filter(function (r) { return r.verdict === 'confirm'; }), e = rs.filter(function (r) { return r.escort && r.escort.r === 'likely'; }), n = rs.length;
     function where(a) { return a.length === n && n > 2 ? 'all ' + n + ' states' : a.length > 4 ? a.length + ' of ' + n + ' states' : names(a); }
-    if (p.length) return 'Permit likely in ' + where(p) + '.' + (e.length ? ' Escort likely in ' + where(e) + '.' : '');
-    if (c.length === n) return 'We\u2019ll confirm this for ' + where(c) + '.';
-    if (c.length) return 'We\u2019ll confirm this for ' + where(c) + '. The rest are within the limits we verified.';
+    var escorts = e.length ? ' Escort likely in ' + where(e) + '.' : '';
+    if (p.length) return 'Permit likely in ' + where(p) + '.' + escorts + (c.length ? ' We\u2019ll confirm ' + (c.length > 4 && p.length + c.length === n ? 'the other ' + c.length : where(c)) + '.' : '');
+    if (c.length) return 'We\u2019ll confirm this for ' + where(c) + '.' + escorts + (c.length < n ? ' The rest are within the limits we verified.' : '');
     return 'Within the limits we verified in ' + where(rs) + '.';
   }
   return { truck: truck, state: state, check: check, escort: escort, sum: sum, BADGE: BADGE, ROAD: ROAD, list: list };

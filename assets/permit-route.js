@@ -143,7 +143,8 @@
     function step(to, d) { if (dist[to] == null || dist[best] + d < dist[to]) { dist[to] = dist[best] + d; from[to] = best; } }
     if (dist.B == null) return { list: ends, sure: false };
     var way = [b.state]; for (k = from.B; k && k !== 'A'; k = from[k]) way.unshift(g[k].state); way.unshift(a.state);
-    return { list: way.filter(function (c, i) { return way.indexOf(c) === i; }), sure: true };
+    // a road can clip the delivery state and leave it again (I-15 in Arizona), so that state is kept where the trip ends
+    return { list: way.filter(function (c, i) { return c === b.state ? i === way.length - 1 : way.indexOf(c) === i; }), sure: true };
   }
   // where a state somebody adds belongs: beside the ones it touches
   function put(list, code) {
