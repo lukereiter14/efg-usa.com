@@ -42,7 +42,7 @@ async function flows(zip) {
     // across the land border on a truck on both legs: the zone of entry or exit is the side it crosses on
     if (trade === '2' && im === TRUCK && land[fo]) land[fo].push(['in', a, b, e, g, t]);
     if (trade === '3' && om === TRUCK && land[fd]) land[fd].push(['out', b, a, s, g, t]);
-    // by ship on the ocean leg and by truck on ours: the zone of entry or exit is the port side
+    // by ship on the foreign leg, over the sea or the Great Lakes, and by truck on ours: the zone of entry or exit is the port side
     if (trade === '2' && im === WATER) sea.push(['in', a, g, t]);
     if (trade === '3' && om === WATER) sea.push(['out', b, g, t]);
   });
@@ -78,7 +78,7 @@ function sums(M, n) {
   return { leaves: L, arrives: I, stays: H };
 }
 const pack = s => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Object.fromEntries(G.map((g, i) => [g, v[i].map(t1)]))]));
-const words = () => ({ groups: W.GROUPS.map(g => ({ id: g.id, name: g.name, label: g.label, codes: g.codes, official: g.official, core: g.core, holds: g.holds })), industries: W.INDUSTRIES });
+const words = () => ({ groups: W.GROUPS.map(g => ({ id: g.id, name: g.name, label: g.label, codes: g.codes, official: g.official, core: g.core, holds: g.holds })), all: W.ALL, industries: W.INDUSTRIES });
 
 function make(f, mi, made) {
   const files = {}, na = AREAS.length, ns = STATES.length, SL = lanes(f.S, ns, mi.states), AL = lanes(f.A, na, mi.areas), metro = i => AREAS[i].kind === 'metro';
@@ -88,11 +88,12 @@ function make(f, mi, made) {
   // ---- first.json: the first view, every group's busiest lanes, every place's totals
   const top = (list, k, n, share) => sorted(list.filter(l => k(l.r) >= MIN), l => k(l.r)).slice(0, n).map(l => [l.o, l.d, t1(k(l.r)), l.mi].concat(share ? [CORE.map(i => t1(l.r[i]))] : []));
   const first = {}; V.forEach(([id, k]) => { const n = id === 'all' ? 80 : 30, s = id === 'all'; first[id] = { states: top(SL, k, n, s), areas: top(AL, k, n, s), metros: top(AL.filter(l => metro(l.o) && metro(l.d)), k, n, s), long: top(AL.filter(l => metro(l.o) && metro(l.d) && l.far >= 250), k, n, s) }; });
-  // lanes of these lists where the 2022 survey shows more than four times what the older edition gave for the same year
-  const jumps = {}; V.forEach(([id, k]) => { const f1 = (rows, was) => rows.filter(r => { const w = was(r[0], r[1]); return w && r[2] > 4 * k(w); }).map(r => [r[0], r[1]]), L = first[id], seen = new Set(); jumps[id] = { states: f1(L.states, mi.was.states), areas: f1(L.areas.concat(L.metros, L.long), mi.was.areas).filter(r => !seen.has(r.join()) && seen.add(r.join())) }; });
+  // lanes where the 2022 survey shows more than four times what the older edition gave for the same year, or where the older edition had none. null: the areas cannot be compared, see notCompared
+  const jump = (was, o, d, k, v) => { const w = was(o, d); return !!w && v > 4 * k(w); };
+  const jumps = {}; V.forEach(([id, k]) => { const f1 = (rows, was) => rows.filter(r => jump(was, r[0], r[1], k, r[2])).map(r => [r[0], r[1]]), L = first[id], seen = new Set(); jumps[id] = { states: f1(L.states, mi.was.states), areas: f1(L.areas.concat(L.metros, L.long), mi.was.areas).filter(r => !seen.has(r.join()) && seen.add(r.join())) }; });
   files['first.json'] = Object.assign({ about }, words(), {
     totals, states: STATES.map(s => [s, US[s][0], US[s][1], US[s][2]]), areas: AREAS.map(a => [a.id, a.name, a.st, a.kind, a.x, a.y]),
-    sums: { states: pack(sums(f.S, ns)), areas: pack(sums(f.A, na)) }, lanes: first, jumps
+    sums: { states: pack(sums(f.S, ns)), areas: pack(sums(f.A, na)) }, lanes: first, jumps, notCompared: AREAS.map((a, i) => a.zones.some(z => W.NO_MILES.includes(z)) ? i : -1).filter(i => i >= 0)
   });
   // ---- group-<id>.json: every lane of one group
   V.forEach(([id, k]) => {
@@ -105,9 +106,12 @@ function make(f, mi, made) {
     const pick = (mine, other) => { const keep = new Set(), add = (k, c) => sorted(mine.filter(l => k(l.r) >= MIN), l => k(l.r)).slice(0, c).forEach(l => keep.add(l)); add(core, 12); G.forEach((_, g) => add(r => r[g], 5)); return sorted([...keep], l => core(l.r)).map(l => [l[other], l.mi].concat(Array.from(l.r, t1))); };
     const out = list.filter(l => l.o === i), into = list.filter(l => l.d === i), tot = x => G.map((_, g) => t1(x.reduce((s, l) => s + l.r[g], 0)));
     files['place-' + id + '.json'] = { id, layer, year: YEAR, groups: G, leaves: tot(out), arrives: tot(into), stays: Array.from(M[i * n + i], t1), to: pick(out, 'd'), from: pick(into, 'o') };
+    // the marked lanes of this place, by group: rows of the other place
+    const p = files['place-' + id + '.json'], mark = (mine, other, rows) => { const has = new Set(rows.map(r => r[0])), by = {}; V.forEach(([g, k]) => { const m = mine.filter(l => has.has(l[other]) && k(l.r) >= MIN && jump(mi.was[layer], l.o, l.d, k, t1(k(l.r)))).map(l => l[other]); if (m.length) by[g] = m; }); return by; };
+    p.jumps = { to: mark(out, 'd', p.to), from: mark(into, 'o', p.from) };
   };
   STATES.forEach((s, i) => place(SL, f.S, ns, i, s.toLowerCase(), 'states')); AREAS.forEach((a, i) => place(AL, f.A, na, i, a.id, 'areas'));
-  // ---- border.json: Canada and Mexico by truck, and ocean ports
+  // ---- border.json: Canada and Mexico by truck, and freight that arrives or leaves by ship
   const add = (m, k, g, v) => { (m[k] = m[k] || new Float64Array(NG))[g] += v; }, table = m => Object.entries(m).filter(([, r]) => r.some(v => v >= .05)).sort((a, b) => core(b[1]) - core(a[1]) || (a[0] < b[0] ? -1 : 1)).map(([k, r]) => [k].concat(Array.from(r, t1)));
   const country = rs => { const o = {}; ['in', 'out'].forEach(w => { const sides = {}, states = {}, areas = {}, ln = {}, total = new Float64Array(NG); rs.filter(r => r[0] === w).forEach(([, side, other, st, g, t]) => { total[g] += t; add(sides, AREAS[side].id, g, t); add(states, STATES[st], g, t); add(areas, AREAS[other].id, g, t); add(ln, AREAS[side].id + ' ' + STATES[st], g, t); }); o[w] = { total: Array.from(total, t1), sides: table(sides), states: table(states), areas: table(areas).slice(0, 40), lanes: table(ln).slice(0, 80).map(r => r[0].split(' ').concat(r.slice(1))) }; }); return o; };
   const ports = {}; ['in', 'out'].forEach(w => { const m = {}, total = new Float64Array(NG); f.sea.filter(r => r[0] === w).forEach(([, a, g, t]) => { add(m, AREAS[a].id, g, t); total[g] += t; }); ports[w] = { total: Array.from(total, t1), sides: table(m) }; });
