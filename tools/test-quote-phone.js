@@ -143,7 +143,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     }).map(e => (e.name || e.id || e.textContent) + ' ' + Math.round(e.getBoundingClientRect().height)));
     ok(!bad.length, width + ': small targets ' + bad.join(', '));
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ': sideways scroll');
-    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.hd')).position) === 'static', width + ': header not stuck');
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.hd')).position) === 'relative', width + ': header not stuck');
     const kb = await page.evaluate(() => Object.fromEntries(['length_ft', 'width_ft', 'height_ft', 'weight_lb', 'pieces', 'phone', 'email', 'name'].map(n => { const e = document.querySelector('[name=' + n + ']'); return [n, (e.inputMode || e.type) + ' ' + e.autocomplete]; })));
     ok(/^decimal/.test(kb.length_ft) && /^decimal/.test(kb.weight_lb) && /^numeric/.test(kb.pieces) && kb.phone === 'tel tel' && kb.email === 'email email' && / name$/.test(kb.name), 'keyboards ' + JSON.stringify(kb));
     ok(/480 in inches/.test(await page.textContent('#qt-e-length_ft')) && /type 40/.test(await page.textContent('#qt-e-length_ft')), width + ': the slip says how to fix it');
