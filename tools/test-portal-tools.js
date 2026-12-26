@@ -151,7 +151,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   same(sent.length, 2, 'the rush request goes once'); same([(field(sent[1], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[1], 'urgent'), field(sent[1], 'source')], ['URGENT truck canceled, Website RFQ: Ann Example at Alpha Steel (made up)', 'Truck canceled', 'portal quote request'], 'marked as tools/URGENT-MARKS.md says');
   if (saved.length) { const x = saved.filter(b => b.fields.urgent); ok(x.length > 0 && x.every(b => b.form === 'portal_quote' && b.fields.urgent === 'Truck canceled'), 'the saved copy carries the same mark'); }
   ok(/^\d{4}-\d\d-\d\d$/.test(field(sent[1], 'pickup_date') || ''), 'Today fills the date'); const said = await p.locator('.pt-done').innerText(); ok(/No truck is booked yet/.test(said) && !/within the hour|7:30/.test(said), 'it promises no truck and no time'); await shot(p, 'rush-done-1366');
-  await p.click('#pt-nav a[data-v=quotes]'); await p.waitForSelector('#pt-qf'); same([await p.locator('#pt-qf .req').count(), await p.locator('[name=urgent]').count()], [3, 0], 'the plain request is as it was');
+  await p.click('#pt-nav a[data-v=quotes]'); await p.waitForSelector('#pt-qf'); same([await p.locator('#pt-qf .req').count(), await p.locator('[name=urgent]').count()], [4, 0], 'the plain request is as it was');
 
   /* ---- whose numbers */
   const stored = () => p.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)).filter(k => /^efg-/.test(k) && !/tools-owner|industry|visit|efg-from|efg-req/.test(k)).sort());

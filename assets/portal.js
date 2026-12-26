@@ -404,7 +404,7 @@
   function rushLook(card, f, done) {
     $('.label', card).textContent = 'Canceled truck'; $('h2', card).textContent = 'The truck didn\u2019t show';
     $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
-    ['pickup_city', 'delivery_city'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
+    ['pickup_city', 'delivery_city', 'trailer'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
     var u = document.createElement('input'); u.type = 'hidden'; u.name = 'urgent'; u.value = 'Truck canceled'; f.appendChild(u);
     $('.pt-promise', done).remove(); $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
     $('.again', done).textContent = 'Send another load';
@@ -414,6 +414,7 @@
   function fillCarried(card, f) {
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
+    if (c.load && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
     var box = document.createElement('div'); box.className = 'pt-carried';
     box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
@@ -446,6 +447,8 @@
       });
       var d = val('pickup_date'), de = d && d < today ? 'Pick today or a later date.' : '';
       mark('pickup_date', de); if (de && (!first || first === 'name')) first = 'pickup_date';
+      var te = !rush && !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
+      mark('trailer', te); if (te && (!first || first === 'name')) first = 'trailer';
       var pe = phone && phone.replace(/\D/g, '').length < 7 ? 'Check that phone number. Include the area code.' : '';
       var ee = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check that email. It should look like name@company.com.' : '';
       mark('phone', pe); mark('email', ee);

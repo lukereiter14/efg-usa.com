@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="assets/portal-tools.css?v=5">
 <link rel="manifest" href="portal.webmanifest">
 <meta name="apple-mobile-web-app-title" content="EFG Portal">
-<link rel="preload" href="assets/portal.js?v=20261226e" as="script">
+<link rel="preload" href="assets/portal.js?v=20261226f" as="script">
 <noscript><style>#pt-signin form,#pt-signin .pt-tabs,#pt-signin .pt-lede{display:none!important}</style></noscript>
 </head>
 <body class="pa">
@@ -175,8 +175,9 @@
           <p class="err" id="q-pickup_date-e" hidden></p>
         </div>
         <div class="fld" data-f="trailer">
-          <label for="q-trailer">Trailer</label>
-          <select id="q-trailer" name="trailer"><option value="">Choose one</option><optgroup label="Open deck"><option>Flatbed</option><option>Step deck</option><option>RGN</option><option>Conestoga</option><option>Hotshot</option><option>Double drop</option><option>Stretch</option></optgroup><optgroup label="Over legal size or weight"><option>Heavy haul</option></optgroup><option>Not sure, tell us what fits</option><option>Other, tell us below</option></select>
+          <label for="q-trailer">Trailer <span class="req">Required</span></label>
+          <select id="q-trailer" name="trailer" required aria-describedby="q-trailer-e"><option value="">Choose one</option><option>Not sure</option><optgroup label="Open deck"><option>Flatbed</option><option>Step deck</option><option>RGN</option><option>Conestoga</option><option>Hotshot</option><option>Double drop</option><option>Stretch</option></optgroup><optgroup label="Over legal size or weight"><option>Heavy haul</option></optgroup><option>Other, tell us below</option></select>
+          <p class="err" id="q-trailer-e" hidden></p>
         </div>
       </div>
       <div class="fld" data-f="commodity">
@@ -257,7 +258,7 @@
 <script src="assets/portal-app.js?v=4" defer></script>
 <script src="assets/portal-tools.js?v=6" defer></script>
 <script src="assets/truck-canceled.js?v=2" defer></script>
-<script src="assets/portal.js?v=20261226e" defer></script>
+<script src="assets/portal.js?v=20261226f" defer></script>
 <script src="assets/tech-login.js?v=3" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=3" defer></script>
