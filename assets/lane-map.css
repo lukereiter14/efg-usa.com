@@ -89,5 +89,5 @@
 .hm #map~#home-industries{padding-top:clamp(44px,5vw,84px)}
 html:not(.lm-none) .hm #map{min-height:0}
 @media (scripting:enabled){html:not(.lm-none) .hm #map:has([data-lane-map][hidden]){min-height:900px}}
-.lm-none .hm #map{display:none}
+.lm-none .hm #map{display:none}@media (scripting:none){.hm #map{display:none}}
 @media (min-width:1001px){.hm #map .lm-links{align-self:end}}
