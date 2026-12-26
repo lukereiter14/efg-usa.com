@@ -85,7 +85,7 @@
 .fg-d>div{padding-block:10px;border-bottom:1px solid #363F47}
 .fp main .fg-d :is(dt,dd){font-size:1rem;line-height:1.4}.fp main .fg-d dt{font-weight:700;color:#fff}
 .fp main .fg-d dd a{font-weight:400;text-decoration-thickness:1px;text-decoration-color:#8A959D;white-space:nowrap}
-.fp main .fg-n{margin:10px 0 22px;max-width:none;font-size:1rem}
+.fp main .fg-n{margin:10px 0 22px;max-width:none;font-size:1rem}.fp main .fg-l .fg-n{margin:0;padding-block:10px;border-bottom:1px solid #363F47}
 .fp main .fm-why{margin:2px 0 6px;font-size:1rem;line-height:1.4;grid-column:1/-1}
 .fp .fm-say{color:#fff}
 .fp .fm-tell p+p{margin-top:6px}

@@ -63,17 +63,19 @@
   function join(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   // the section as it stands on the page; tools/make-front-guide.js writes the first one with this too
   var PARTS = ['When the trailer changes', 'Loading', 'Securing', 'Cover', 'Permits', 'Send us', 'Busiest states'];
+  // the line that calls the sizes typical stands only under a section that gives one: in the table, or in what to send us (boats)
+  function sized(e) { return e.rows.map(function (r) { return r[2]; }).concat(e.parts[5]).some(function (x) { return /\d (ft|in|lb|tons|gallons)\b/.test(x); }); }
   function guide(e) {
     function t(x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\d) (ft|in|lb|tons|kW|kVA)\b/g, '$1\u00a0$2').replace(/\{(\d+) CFR ([\d.]+)\}/g, function (m, a, b) { return '<a href="https://www.ecfr.gov/current/title-' + a + '/section-' + b + '">' + a + ' CFR ' + b + '</a>'; }); }
     function told(a, b) { return '<dl class="fg-d">' + e.parts.slice(a, b).map(function (p, i) { return '<div><dt>' + PARTS[a + i] + '</dt><dd>' + t(p) + '</dd></div>'; }).join('') + '</dl>'; }
     // on a computer: the table and when the trailer changes on the left, the rest on the right, so both sides end close together
-    return '<div class="fg-l"><table class="fg-t"><thead><tr><th scope="col">Freight</th><th scope="col">Usual trailer</th><th scope="col">What decides it</th></tr></thead><tbody>' + e.rows.map(function (r) { return '<tr><th scope="row">' + t(r[0]) + '</th><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>' + told(0, 1) + '</div>' + told(1);
+    return '<div class="fg-l"><table class="fg-t"><thead><tr><th scope="col">Freight</th><th scope="col">Usual trailer</th><th scope="col">What decides it</th></tr></thead><tbody>' + e.rows.map(function (r) { return '<tr><th scope="row">' + t(r[0]) + '</th><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>' + told(0, 1) + (sized(e) ? '<p class="fg-n">Sizes and weights are typical, for planning. The piece you ship decides.</p>' : '') + '</div>' + told(1);
   }
   // why these lanes: the places, who says so, and how the list is made
   function why(first, name, e, list) { var i = e.into, city = list !== 'states' && i.whoCities; return ['Lanes for ' + low(name) + (i.out ? ' out of ' : ' into ') + (city ? i.whoCities : i.who) + (city ? '' : ': ' + join(i.st.map(function (c) { return first.states.find(function (s) { return s[0] === c; })[1]; }))) + ' (', i.by, '). The busiest for each ' + (city ? 'area' : 'state') + ', then the next busiest.']; }
   function low(w) { return w.charAt(0).toLowerCase() + w.slice(1); }
   function counted(k, group, from) { var x = SAY[k][2][from.indexOf(group)]; return x ? 'The federal figures count ' + x + ' with ' + WITH[group] + '.' : 'The federal figures do not name playground equipment. This is one of the two nearest groups.'; }
-  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers, cut: cut, guide: guide, why: why };
+  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers, cut: cut, guide: guide, sized: sized, why: why };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var box = document.querySelector('[data-front-map]'), F = window.EFGFreight; if (!box) return;
@@ -132,7 +134,7 @@
     function show(told) {
       var k = ORDER[at], I = info[k], G = F.what(first, group), own = entry(), mineToo = cut(F, first, own, group, list), into = mineToo && own.into, link = $('.fm-link'), many = I.from.length > 1;
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
-      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); $('.fm-the').hidden = !!into; $('.fm-most').textContent = into ? 'busy' : 'busiest'; goal = into && !(list !== 'states' && into.cities) ? into.st : [];
+      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); $('.fm-the').hidden = !!into; $('.fm-most').textContent = into ? 'busy' : 'busiest'; $('.fm-lead').textContent = into ? 'Busy' : 'Busiest'; goal = into && !(list !== 'states' && into.cities) ? into.st : [];
       var because = $('.fm-why'); because.hidden = !into; if (into) { var bits = why(first, G.name, own, list), src = el('a', '', bits[1]); src.href = into.url; because.textContent = bits[0]; because.appendChild(src); because.appendChild(document.createTextNode(bits[2])); }
       if (own && $('.fm-gd').dataset.of !== k) { $('.fm-gd').innerHTML = guide(own); $('.fm-gd').dataset.of = k; } book.hidden = !own && at !== 0; $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
       $('.fm-label').textContent = G.label + '.'; $('.fm-holds').textContent = G.holds; $('.fm-counted').textContent = counted(k, group, I.from);
@@ -260,7 +262,7 @@
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
     // a name does not stand on the thin line of another
     function onLine(q) { return names.some(function (o) { return o[7] && STEPS.some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
-    function tag(words, p, px, color, weight, must, away, clear, dry) {
+    function tag(words, p, px, color, weight, must, away, clear, dry, full) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
       function cut(r) { var e = must ? 1 : 4; return clear && clear.some(function (q) { return q[0] > r[0] - e && q[0] < r[2] + e && q[1] > r[1] - 3 && q[1] < r[3] + 3; }); }
@@ -271,9 +273,11 @@
       var least = 1e9; S.forEach(function (q) { if (!free(q) || onLine(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
       // a listed end with no room beside it is named from a little way off too, over a pale stretch of a lane if there is no other place (Cleveland, between Chicago, Buffalo and New York)
       var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
+      // on the narrowest phones a crowded state goes by its letters beside its dot, before a line is drawn to its name
+      var brief = hint && !full && W < 380 && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full) return false;
       var led = !r && leader(p, w, px, hint ? paths : clear) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
-      taken.push(r); names.push([words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
+      taken.push(r); names.push([full || words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
     function dot(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); }
     var SEA = '#1F2328';

@@ -67,7 +67,7 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 ## The 27 sections under the map, and places of their own
 
-`assets/front-guide.json` (16 KB gzipped) holds one section per industry: the freight, the trailer, what decides it, loading, securing, cover, permits, what to send, busiest states. Home fetches it when a finger or a pointer reaches the picker, never before. The first industry's section is written in `index.html`, closed. The words are in `tools/front-guide-words.js`. Sizes and weights there come from the freight library or from the rule linked beside them.
+`assets/front-guide.json` (16 KB gzipped) holds one section per industry: the freight, the trailer, what decides it, loading, securing, cover, permits, what to send, busiest states. Home fetches it when a finger or a pointer reaches the picker, never before. The first industry's section is written in `index.html`, closed. The words are in `tools/front-guide-words.js`. The line "Sizes and weights are typical" stands only where the section gives one (`sized` in `assets/front-map.js`). Sizes and weights there come from the freight library or from the rule linked beside them.
 
 Several industries share one federal group, so they used to draw one map. Where an official page says where that freight is used, the industry now lists **the group's own lanes into those states**: the busiest into each, then the next busiest, six in all. The page says so over the list and links the source. The lanes and tons are still the federal group's, so the printed name is the group's. They never mean that the industry alone moved those tons, and they are not our loads. Lanes that `jumps` marks, and lanes under 1,000 tons, stay out here too.
 
