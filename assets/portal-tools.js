@@ -14,7 +14,7 @@
       { key: 'shutdown', name: 'Get freight in before a shutdown', line: 'Count back from the outage to the day each piece has to ship.' }
     ] },
     { name: 'Check', items: [
-      { key: 'states', name: 'Check size and weight limits by state', line: 'Pick the states on the route and type the size.' },
+      { key: 'states', name: 'Permit and oversize center', line: 'See which states are likely to need a permit or an escort.' },
       { key: 'bridge', name: 'Check axle weight with the bridge formula', line: 'Axles and the distance between them in, pounds out.' },
       { key: 'tiedowns', name: 'Check how many tiedowns it takes', line: 'By length and by weight, for one piece.' },
       { key: 'metric', name: 'Turn metric sizes into US trailers', line: 'Millimeters and kilograms in, trailer out.' }
@@ -83,7 +83,7 @@
     return any ? out : null;
   }
 
-  function make(o) {      // o.view: where the portal draws. o.mount(node or html, name). o.carry(fields, tool). o.title(name)
+  function make(o) {      // o.sample: the sample portal, where nobody signs in. o.view: where the portal draws. o.mount(node or html, name). o.carry(fields, tool). o.title(name)
     var view = o.view, host = document.createElement('div'), frame = null, now = '', timer = 0;
     host.className = 'pt-toolhost'; host.hidden = true; view.parentNode.insertBefore(host, view.nextSibling);
 
@@ -111,7 +111,7 @@
       drop(); now = key;
       host.innerHTML = '<p class="pt-toolwait" role="status">Opening\u2026</p>';
       var f = frame = document.createElement('iframe');
-      f.className = 'pt-toolframe'; f.title = name; f.setAttribute('data-wait', '');
+      f.className = 'pt-toolframe'; if (o.sample) f.name = 'efg-sample'; f.title = name; f.setAttribute('data-wait', '');
       f.src = 'portal-tool-' + key + '.html' + (plan ? '#' + plan : '');
       host.appendChild(f);
       timer = setTimeout(function () {

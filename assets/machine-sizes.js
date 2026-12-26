@@ -251,7 +251,7 @@
           words(m); mine = { box: b, name: full(m) }; last = m; done = true;
         }
         ask.remove(); less.remove(); tell();
-        after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the message.';
+        after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the first box under Add details.';
         after.focus();
       }), button('No, it is different', function () {
         unfill(); tell(); ask.remove(); less.remove();

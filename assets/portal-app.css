@@ -328,7 +328,6 @@ p .pt-linkbtn{margin-block:-10px}
 
 /* ---- the sample: its notice stays in view at the top */
 .sp-strip{position:sticky;top:0;z-index:20;padding:9px max(var(--gut),env(safe-area-inset-right,0px)) 7px max(var(--gut),env(safe-area-inset-left,0px));background:#F7E3A8;color:#2B2410;font-size:.9375rem;line-height:1.4;text-align:center}
-.sp-end{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;color:var(--text)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.ab,.ap-nav,.af,.sp-strip,.skip,.pw .btn,.pw img,.pt-back{display:none!important}.ap{display:block}.ap-main{padding:0}body{background:#fff}}
 @media (forced-colors:active){.pt-hex,.ap-n{forced-color-adjust:none}}

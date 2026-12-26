@@ -1,0 +1,305 @@
+{
+ "version": 1,
+ "note": "When a state asks for an escort, for the permit and oversize center in the customer portal. Inches and pounds. Only figures our freight library has from the named source with the label Rule; practice, unverified and unclear readings are left out, and so is the whole state when nothing else is left (AZ, CA, CO, CT, DC, DE, HI, ID, KS, MA, ME, MI, NH, NJ, NM, NY, RI, VT, WI, WV, WY). over: past this number. from: at this number or past it. No where: it holds on every road the source covers, so the tool says Escort likely. With where: it holds on those roads only, so the tool says We'll confirm. When two readings differ the stricter one is used. length is the whole truck. checked is the day the source was read. Change a number only after opening the source again, then run tools/test-permit-center.js.",
+ "states": {
+  "AK": {
+   "source": {
+    "name": "Alaska DOT&PF, general permit information",
+    "url": "https://dot.alaska.gov/mscve/permits/forms/General-Permit-Information.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 126}],
+   "height": [{"over": 204}, {"over": 198, "where": "on part of the Glenn Highway"}],
+   "length": [{"over": 1020}]
+  },
+  "AL": {
+   "source": {
+    "name": "Alabama DOT, permit rules and regulations",
+    "url": "https://www.dot.state.al.us/business/permits/pdf/RulesAndRegulations.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 186}],
+   "length": [{"over": 1080}]
+  },
+  "AR": {
+   "source": {
+    "name": "Arkansas DOT, oversize and overweight permit rule",
+    "url": "https://media.ark.org/ardot/27CARpt.111-Oversize-Overweight-Permits.3.18.26.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 168}, {"over": 144, "where": "off the Interstate"}],
+   "height": [{"over": 180}],
+   "length": [{"from": 1200}]
+  },
+  "FL": {
+   "source": {
+    "name": "Florida Rule 14-26.012",
+    "url": "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-14-26-012",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1140}]
+  },
+  "GA": {
+   "source": {
+    "name": "Georgia DOT, oversize permits",
+    "url": "https://www.dot.ga.gov/partnersmart/permits/pages/oversize-tab.html",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 176}, {"over": 144, "where": "off the Interstate"}],
+   "height": [{"from": 186}],
+   "length": [{"over": 1200}, {"over": 900, "where": "unless an amber light can stand in for it"}]
+  },
+  "IA": {
+   "source": {
+    "name": "Iowa rule 761-511",
+    "url": "https://www.legis.iowa.gov/docs/iac/rule/08-20-2025.761.511.20.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 174}, {"over": 144, "where": "on two-lane roads"}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1440}]
+  },
+  "IL": {
+   "source": {
+    "name": "Illinois rule 92 IAC 554.407",
+    "url": "https://ilga.gov/ftp/JCAR/AdminCode/092/092005540D04070R.html",
+    "checked": "2026-12-22"
+   },
+   "width": [{"over": 174}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1320}]
+  },
+  "IN": {
+   "source": {
+    "name": "Indiana form M-204",
+    "url": "https://www.in.gov/dor/motor-carrier-services/files/M-204.pdf",
+    "checked": "2026-12-22"
+   },
+   "width": [{"over": 148}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1320}]
+  },
+  "KY": {
+   "source": {
+    "name": "Kentucky Transportation Cabinet, permit questions",
+    "url": "https://drive.ky.gov/Motor-Carriers/Overweight-Over-Dimensional/Pages/Frequently-Asked-Questions.aspx",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 179, "where": "on two-lane roads"}],
+   "length": [{"over": 1320}, {"over": 900, "where": "on two-lane roads"}]
+  },
+  "LA": {
+   "source": {
+    "name": "Louisiana DOTD, permit regulations 2026",
+    "url": "https://dotd.la.gov/media/chxdsfee/rules-and-reg-book-2026-7.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 190}],
+   "length": [{"over": 1080}]
+  },
+  "MD": {
+   "source": {
+    "name": "Maryland State Highway Administration",
+    "url": "https://roads.maryland.gov/mdotsha/pages/Index.aspx?PageId=58",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 156}],
+   "length": [{"over": 1020}],
+   "gross": [{"over": 120000}]
+  },
+  "MN": {
+   "source": {
+    "name": "Minnesota DOT, escorts",
+    "url": "https://dot.state.mn.us/cvo/oversize/escorts.html",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 180}],
+   "length": [{"over": 1320}]
+  },
+  "MO": {
+   "source": {
+    "name": "Missouri DOT, escort table",
+    "url": "https://www.modot.org/sites/default/files/documents/Escort%20Table12.31.25.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 150}],
+   "height": [{"over": 186}],
+   "length": [{"over": 1500}, {"over": 1320, "where": "off divided highways"}],
+   "gross": [{"over": 350000}, {"over": 160000, "where": "on two-lane roads"}]
+  },
+  "MS": {
+   "source": {
+    "name": "Mississippi DOT, 2026 permit manual",
+    "url": "https://mdot.ms.gov/documents/Enforcement/Permits//2026%20Permit%20Manual.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"from": 156}, {"from": 120, "where": "at night"}],
+   "height": [{"over": 189}],
+   "length": [{"over": 1188}],
+   "gross": [{"from": 300000}]
+  },
+  "MT": {
+   "source": {
+    "name": "Montana DOT, permit restrictions",
+    "url": "https://mdt.mt.gov/other/webdata/external/mcs/MT-PERMIT-RESTRICTIONS-New.PDF",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 198}, {"over": 150, "where": "off the Interstate"}],
+   "height": [{"over": 204, "where": "on the Interstate"}],
+   "length": [{"over": 1800}]
+  },
+  "NC": {
+   "source": {
+    "name": "North Carolina DOT, permit handbook",
+    "url": "https://connect.ncdot.gov/business/trucking/Documents/Oversize%20Overweight%20Permit%20Handbook.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 173}],
+   "length": [{"over": 1320}],
+   "gross": [{"over": 149999}]
+  },
+  "ND": {
+   "source": {
+    "name": "North Dakota Highway Patrol, permit policy",
+    "url": "https://www.statepatrol.nd.gov/sites/default/files/documents/MC/2026MCPolicies/9-6%20Permits%20for%20Oversize%20and%20Overweight%20Vehicles%20and-or%20Loads%20Excluding%20Workover%20Rigs%20Handout3.26-UA.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 192}, {"over": 174, "where": "unless an amber light can stand in for it"}],
+   "height": [{"over": 216}],
+   "length": [{"over": 1440}]
+  },
+  "NE": {
+   "source": {
+    "name": "Nebraska rule 408 NAC 3",
+    "url": "https://dot.nebraska.gov/media/td5ns30l/408-nac-3-04-30-2023.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}, {"over": 102, "where": "in some cases"}],
+   "height": [{"over": 192}, {"over": 174, "where": "in some cases"}],
+   "length": [{"over": 1500}, {"over": 1080, "where": "in some cases"}]
+  },
+  "NV": {
+   "source": {
+    "name": "Nevada rule NAC 484D.670",
+    "url": "https://www.law.cornell.edu/regulations/nevada/NAC-484D-670",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 168}, {"over": 144, "where": "on two and three lane highways"}],
+   "height": [{"over": 186}],
+   "length": [{"over": 1320}]
+  },
+  "OH": {
+   "source": {
+    "name": "Ohio DOT form OS-1A",
+    "url": "https://haulingpermits.transportation.ohio.gov/OS1A.pdf",
+    "checked": "2026-12-22"
+   },
+   "width": [{"over": 156}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1080}]
+  },
+  "OK": {
+   "source": {
+    "name": "Oklahoma rule 730:50-5-18",
+    "url": "https://law.cornell.edu/regulations/oklahoma/OAC-730-50-5-18",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"from": 189}],
+   "length": [{"over": 960, "where": "on two-lane roads"}]
+  },
+  "OR": {
+   "source": {
+    "name": "Oregon DOT, permit dimension tables",
+    "url": "https://www.oregon.gov/odot/MCT/Pages/Permittable-Vehicle-Dimensions-Weight-Tables.aspx",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 192}, {"over": 144, "where": "on some routes"}],
+   "height": [{"over": 174, "where": "unless a declaration is on file"}]
+  },
+  "PA": {
+   "source": {
+    "name": "67 Pa. Code 179.10",
+    "url": "https://law.cornell.edu/regulations/pennsylvania/67-Pa-Code-SS-179-10",
+    "checked": "2026-12-22"
+   },
+   "width": [{"over": 156}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1080}]
+  },
+  "SC": {
+   "source": {
+    "name": "South Carolina DOT, guidelines for movement",
+    "url": "https://www.scdot.org/content/dam/scdot-legacy/business/pdf/osow/GUIDELINES%20FOR%20MOVEMENT%20Updated%203.2026%20(PDF).pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 168}, {"over": 144, "where": "on two-lane roads"}],
+   "height": [{"from": 192}],
+   "length": [{"over": 1500}]
+  },
+  "SD": {
+   "source": {
+    "name": "South Dakota motor carrier handbook",
+    "url": "https://sdtruckinfo.sd.gov/rules-regulations/motor-carrier-handbook/chapter-6/permits/",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 240}, {"over": 192, "where": "on the Interstate"}]
+  },
+  "TN": {
+   "source": {
+    "name": "Tennessee DOT, permit questions",
+    "url": "https://www.tn.gov/tdot/traffic-operations-division/oversize---overweight-permits/frequently-asked-questions.html",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 150}, {"over": 120, "where": "on narrow two-lane roads"}],
+   "height": [{"over": 180}],
+   "length": [{"over": 1080}]
+  },
+  "TX": {
+   "source": {
+    "name": "Texas DMV, escort requirements",
+    "url": "https://www.txdmv.gov/motor-carriers/oversize-weight-permits/escort-and-equipment-requirements",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 168}],
+   "height": [{"over": 204}],
+   "length": [{"over": 1320}]
+  },
+  "UT": {
+   "source": {
+    "name": "Utah Code 72-7-406",
+    "url": "https://codes.findlaw.com/ut/title-72-transportation-code/ut-code-sect-72-7-406/",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 204, "where": "in some cases"}],
+   "height": [{"over": 210, "where": "in some cases"}],
+   "length": [{"over": 2100, "where": "in some cases"}]
+  },
+  "VA": {
+   "source": {
+    "name": "Virginia rule 24VAC20-82",
+    "url": "https://law.lis.virginia.gov/admincodefull/title24/agency20/chapter82/",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 144}],
+   "height": [{"over": 173}],
+   "length": [{"over": 1440}, {"over": 1080, "where": "off the Interstate"}]
+  },
+  "WA": {
+   "source": {
+    "name": "Washington rule WAC 468-38",
+    "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/pdf/WAC%20468%20-%2038%20%20CHAPTER/WAC%20468%20-%2038%20%20COMBINEDCHAPTER.pdf",
+    "checked": "2026-12-02"
+   },
+   "width": [{"over": 168}, {"over": 132, "where": "on two-lane roads"}],
+   "height": [{"over": 174}],
+   "length": [{"over": 1500}, {"over": 1260, "where": "on two-lane roads"}]
+  }
+ }
+}
