@@ -5,6 +5,7 @@
 .lp-alert b{font:800 1.0625rem/1.3 var(--disp)}
 .lp-alert[data-k=quiet]{border-left-color:var(--head);background:var(--quiet)}
 .lp-now{margin-top:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pw+.lp-now{margin-top:0;border-top:0}
 .lp-now p+p{margin-top:6px}
 .lp-now p:first-child{max-width:62ch;font-size:1.125rem;line-height:1.5;color:var(--ink)}
 

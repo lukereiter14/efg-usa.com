@@ -29,12 +29,12 @@
 <link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/portal-app.css?v=1">
-<link rel="stylesheet" href="assets/load-page.css?v=4">
+<link rel="stylesheet" href="assets/portal-app.css?v=2">
+<link rel="stylesheet" href="assets/load-page.css?v=5">
 <link rel="stylesheet" href="assets/portal-tools.css?v=5">
 <link rel="manifest" href="portal.webmanifest">
 <meta name="apple-mobile-web-app-title" content="EFG Portal">
-<link rel="preload" href="assets/portal.js?v=20261226b" as="script">
+<link rel="preload" href="assets/portal.js?v=20261226c" as="script">
 <noscript><style>#pt-signin form,#pt-signin .pt-tabs,#pt-signin .pt-lede{display:none!important}</style></noscript>
 </head>
 <body class="pa">
@@ -110,18 +110,19 @@
           <p class="fine"><span id="pt-sent-had" hidden>Already had an account? Then no email comes. Go back and sign in. </span>No email after a minute? Check your spam folder, then <button class="pt-linkbtn" id="pt-sent-back" type="button">use a different email</button>, or contact us and we will get you in.</p>
         </div>
   </div>
-  <div class="si-s">
-    <h2>What is inside</h2>
-    <ul>
-      <li>Each load and its stage, from Open to Delivered</li>
-      <li>BOL and proof of delivery (POD), to download</li>
-      <li>Quote requests, sent to us from the portal</li>
-      <li>Planning tools: trailer fit, state size limits, tiedowns</li>
-    </ul>
-    <p>Included with every load, no charge.</p>
-    <p><a class="btn line" href="portal-sample.html">See a sample portal</a></p>
+  <section class="si-s" aria-labelledby="si-p">
+    <h2 id="si-p">One person on your freight, from quote to delivery</h2>
+    <p class="si-l">One person at EFG quotes your load, books the carrier and stays on it until it delivers. You contact the same person every time.</p>
+    <p>EFG Portal comes with it. See each load and its stage, download the BOL and proof of delivery (POD), and send us your next quote request.</p>
+    <p class="si-go"><a class="btn si-try" href="portal-sample.html">Try the sample portal</a> <span class="fine">No sign-in needed. Every load in it is a sample.</span></p>
+    <picture>
+      <source media="(max-width:699px) and (prefers-color-scheme:dark)" srcset="assets/img/efg-portal-login-phone-dark.webp" width="786" height="1464">
+      <source media="(max-width:699px)" srcset="assets/img/efg-portal-login-phone.webp" width="786" height="1464">
+      <source media="(prefers-color-scheme:dark)" srcset="assets/img/efg-portal-login-dark.webp" width="1600" height="1174">
+      <img class="si-pic" src="assets/img/efg-portal-login.webp" width="1600" height="1174" alt="The sample portal: a search for Tulsa finds one sample load, Gary, IN to Tulsa, OK, with its stage, pickup day and delivery day.">
+    </picture>
     <p>Not a customer yet? <a href="send-a-load.html">Request a quote</a>.</p>
-  </div>
+  </section>
 </main>
 <div class="ap" id="pt-dash" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" hidden>
   <nav class="ap-nav" id="pt-nav" aria-label="Portal"></nav>
@@ -237,10 +238,10 @@
       <div class="fact"><button class="btn send" type="submit">Send the request</button></div>
     </form>
     <div class="done pt-done" tabindex="-1" hidden>
-      <span class="pin" aria-hidden="true"></span>
-      <h2 class="pt-d-real">Request sent.</h2>
+      <h2 class="pt-d-real">Luke has your request.</h2>
       <h2 class="pt-d-mail">Your email is ready.</h2>
-      <p class="pt-d-real">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
+      <p class="pt-d-real">He answers every request himself, and he stays on your load until it delivers.</p>
+      <p class="pt-d-real pt-promise">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
       <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">quote@efg-usa.com</span></b>.</p>
       <div class="pt-sum" aria-label="What this request says"><p class="pt-tag">What the request says</p><pre class="cpy" id="pt-sum"></pre></div>
       <button class="btn line again" type="button">Request another quote</button>
@@ -252,11 +253,11 @@
   <p>EFG is an independent agency. Our back office runs on Resolve Logistics.</p>
 </div></footer>
 
-<script src="assets/load-page.js?v=7" defer></script>
-<script src="assets/portal-app.js?v=1" defer></script>
+<script src="assets/load-page.js?v=8" defer></script>
+<script src="assets/portal-app.js?v=2" defer></script>
 <script src="assets/portal-tools.js?v=5" defer></script>
 <script src="assets/truck-canceled.js?v=2" defer></script>
-<script src="assets/portal.js?v=20261226b" defer></script>
+<script src="assets/portal.js?v=20261226c" defer></script>
 <script src="assets/tech-login.js?v=3" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=3" defer></script>

@@ -361,3 +361,7 @@ Looked at and left: Pexels 26492743 again (scrap, roadside cactus, foreign plate
 
 ## Dec 26: the sample portal
 - efg-portal-sample, efg-portal-sample-phone: our own screen pictures of portal-sample.html, sample loads only. Made for the Home link to the sample. Take them again when the load list changes.
+
+## Dec 26: the log in page and the portal
+- efg-portal-login, -dark, -phone, -phone-dark: our own screen pictures of portal-sample.html, one sample load. Made by tools/make-portal-picture.js, shown beside the log in on portal.html. No portrait is in them.
+- luke-reiter (480 wide) is also drawn inside the signed-in portal and in the sample, by assets/portal-app.js. On the public pages it stays on Who we are only, so it is not on the log in page.

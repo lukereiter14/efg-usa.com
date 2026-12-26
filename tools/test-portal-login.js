@@ -81,7 +81,7 @@ async function service(route) {
     for (const id of new Set([...js.matchAll(/\$\('#(pt-[\w-]+)'/g)].map(m => m[1]))) if (!new RegExp('id="' + id + '"').test(js)) ok(html.split('id="' + id + '"').length === 2, 'once in the page: ' + id);
     ok(!/fetch\(|XMLHttp|sendBeacon|\.value|submit/.test(look.replace(/\/\*[\s\S]*?\*\//g, '')), 'the look script reads and sends nothing');
     ok(/name="email"[^>]*autocomplete="username"/.test(login) && /name="password" type="password" autocomplete="current-password"/.test(login), 'a password manager knows the fields');
-    ok(login.length > 2000 && login.indexOf('pt-pw-form') < login.indexOf('href="portal-sample.html"') && /href="portal-sample\.html">See a sample portal</.test(login), 'the form first, then the way to the sample');
+    ok(login.length > 2000 && login.indexOf('pt-pw-form') < login.indexOf('href="portal-sample.html"') && /href="portal-sample\.html">Try the sample portal</.test(login), 'the form first, then the way to the sample');
     ok(!/broker|partner|automatic|\$\d|%|\blive\b|[\u2014\u2013]/i.test(login.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/aria-live|href="[^"]*"/g, '')), 'the words keep the rules');
     for (const [width, height] of [[360, 740], [390, 664], [768, 1024], [1000, 800], [1240, 800], [1366, 768], [1920, 1080], [2560, 1440], [3440, 1440]]) for (const colorScheme of ['light', 'dark']) {
       const p = await start({ viewport: { width, height }, colorScheme }); await see(p, '#pt-pw-form');

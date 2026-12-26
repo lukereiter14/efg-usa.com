@@ -57,7 +57,11 @@
   function eventName(k) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].fact === k) return STAGES[i].label; return ALSO[k] || k; }
   var ASK = { pickup_date: 'Pickup date', delivery_date: 'Delivery date', pickup_place: 'Pickup place', delivery_place: 'Delivery place', stops: 'Add or drop a stop' };
   var BAD = { late: 'It is late', no_contact: 'Nobody can be reached', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
-  var WHY = { off: 'Requests are not open here right now.', shape: 'That did not go through. Check what you typed and try again.', too_late: 'It is too late to ask for that here: that step already happened.', date: 'Pick a date from today up to a year out.',
+  /* "Please contact me" goes the way a problem goes: the office knows it as something else, with these words in front of the note. No new kind of request, and no new door. */
+  var CONTACT = 'Please contact me about this load.';
+  function canAsk(l) { return !!l.facts && (l.facts.may_ask || []).indexOf('problem') >= 0; }
+  function isContact(a) { return a.kind === 'problem' && a.what === 'other' && String(a.note || '').indexOf(CONTACT) === 0; }
+  var WHY = { off: 'This can\u2019t be sent from here right now. Contact us and we will take care of it.', shape: 'That did not go through. Check what you typed and try once more.', too_late: 'That step already happened, so it can\u2019t be changed here. Contact us and we will see what can be done.', date: 'Pick a date from today up to a year out.',
     same: 'That is what the load already says.', place: 'Type the city and pick the state.', note: 'Tell us what you need in the box.', long: 'That is too long. Keep it under 1,000 letters.', busy: 'That is a lot of requests at once. Wait an hour and try again.' };
   var STATES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NS ON PE QC SK'.split(' ');
 
@@ -85,7 +89,7 @@
     if (f.late === 'eta_passed') out.push(['late', 'The expected time has passed', 'No new time has come from the truck.']);
     if (f.late === 'feed_late') out.push(['late', 'Running late', 'Truck tracking says the truck is behind.']);
     if (f.quiet_since) out.push(['quiet', 'No word from the truck since ' + at(f.quiet_since), 'We do not know where it is right now.']);
-    if (f.problem) out.push(['late', 'A problem was written down at delivery', 'Ask us about it, or report what you found below.']);
+    if (f.problem) out.push(['late', 'A problem was noted at delivery', 'Ask us about it, or tell us below what you found.']);
     return out;
   }
   /* The truck is at the delivery and not unloaded yet: the step with its time, else nothing. */
@@ -150,8 +154,8 @@
     }).join('') + '</ol>';
   }
   function history(l) {
-    if (!l.history) return '<p class="pt-none">The history did not load. Tap Check again.</p>';
-    if (!l.history.length) return '<p class="pt-none">Nothing is on record yet.</p>';
+    if (!l.history) return '<p class="pt-none">We could not get the history just now. Press Check again.</p>';
+    if (!l.history.length) return '<p class="pt-none">Nothing to show yet. It fills in as the load moves.</p>';
     var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' };
     return '<ol class="lp-hist">' + l.history.slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }).map(function (h) {
       var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : eventName(h.key);
@@ -161,11 +165,11 @@
   function asked(l) {
     if (!l.asks || !l.asks.length) return '';
     return '<h4>What you asked</h4><ul class="lp-asked">' + l.asks.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).map(function (a) {
-      var t, s, c = a.kind === 'change', ans = a.answered_at ? at(a.answered_at) : '';
+      var t, s, said_ = isContact(a) ? trim(a.note.slice(CONTACT.length)) : a.note, c = a.kind === 'change', ans = a.answered_at ? at(a.answered_at) : '';
       if (c) t = ASK[a.what] + (a.wanted_on ? ': ' + (a.was ? fdate(a.was) + ' to ' : '') + fdate(a.wanted_on) : a.city ? ': ' + (a.was ? a.was + ' to ' : '') + city(a) : '');
-      else t = a.kind === 'rating' ? 'Delivery was ' + (a.what === 'good' ? 'good' : 'not good') : 'Problem: ' + BAD[a.what];
+      else t = isContact(a) ? 'You asked us to contact you' : a.kind === 'rating' ? 'Delivery was ' + (a.what === 'good' ? 'good' : 'not good') : 'Problem: ' + BAD[a.what];
       s = { open: c ? ['wait', 'Asked, not confirmed'] : ['wait', 'Sent to us'], replaced: ['off', 'Replaced by a newer one'], noted: ['yes', 'Saved'], confirmed: ['yes', 'Confirmed ' + ans], declined: ['off', 'Not changed, ' + ans], handled: ['yes', 'Answered ' + ans] }[a.stands];
-      return '<li><b>' + esc(t) + '</b><span class="lp-sure" data-k="' + s[0] + '">' + esc(s[1]) + '</span>' + (a.note ? '<q>' + esc(a.note) + '</q>' : '') + (a.answer ? '<span class="lp-val">EFG: ' + esc(a.answer) + '</span>' : '') + '<span class="lp-src">You asked ' + esc(at(a.at)) + '</span></li>';
+      return '<li><b>' + esc(t) + '</b><span class="lp-sure" data-k="' + s[0] + '">' + esc(s[1]) + '</span>' + (said_ ? '<q>' + esc(said_) + '</q>' : '') + (a.answer ? '<span class="lp-val">EFG: ' + esc(a.answer) + '</span>' : '') + '<span class="lp-src">You asked ' + esc(at(a.at)) + '</span></li>';
     }).join('') + '</ul>';
   }
   function forms(l) {
@@ -184,8 +188,8 @@
       '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
       '<div class="fld"><label for="lp-c-state">State or province</label><select id="lp-c-state" name="state"><option value="">Choose one</option>' + STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>' +
       note('lp-c-note', 'Anything we should know?') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send the request</button></div></form>';
-    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4>Report a problem</h4><div class="fld"><label for="lp-p-what">What is wrong?</label><select id="lp-p-what" name="what">' + opts(BAD, Object.keys(BAD)) + '</select></div>' +
-      note('lp-p-note', 'Tell us more') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send it to us</button></div></form>';
+    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div>' +
+      note('lp-p-note', 'Tell us more', 900) + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send it to us</button></div></form>';
     return h + '<p class="lp-say" id="lp-said" role="status" tabindex="-1"></p>';
   }
 
@@ -221,20 +225,20 @@
   }
 
   /* ---------------------------------------------------------------- the page itself
-   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.docs: the paperwork rows, ready made.  o.foot: what stands under everything.  */
+   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  */
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
-      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' +
+      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
-      '<p class="lp-src">This page was read ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
+      '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
       '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
       '<section aria-labelledby="lp-h-sure"><h3 id="lp-h-sure">What is confirmed</h3>' + sure(l) + '</section></div>' +
       (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') +
       '<section class="pt-sec" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + (o.docs || '<p class="pt-none">No paperwork yet.</p>') + '</section>' +
-      '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section>' + (o.foot || '') + '</div>';
+      '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section></div>';
   }
   function key() {      // one per request: the same request sent twice is one request
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -253,6 +257,15 @@
         if (on) $('select', $('#' + b.getAttribute('data-open'), box)).focus();
       });
     });
+    /* "Contact me about this": the same form as a problem, with that choice made and the cursor in the note. One more press sends it. */
+    var pw = $('#pw-go', box), ps = $('#lp-p-what', box);
+    function named() { $('#lp-p-h', box).textContent = ps.value === 'contact' ? 'Ask us to contact you' : 'Report a problem'; }
+    if (ps) ps.addEventListener('change', named);
+    $$('[data-open=lp-problem]', box).forEach(function (b) { b.addEventListener('click', function () { if (ps.value === 'contact') { ps.value = ''; named(); } }); });
+    if (pw && ps && pw.localName === 'button') pw.addEventListener('click', function () {
+      $$('[data-open]', box).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); $('#' + x.getAttribute('data-open'), box).hidden = true; });
+      ps.value = 'contact'; named(); $('#lp-problem', box).hidden = false; $('#lp-p-note', box).focus({ preventScroll: true }); $('#lp-problem', box).scrollIntoView({ block: 'center', behavior: 'auto' });
+    });
     var last = {};      // what was sent and its key: pressing Send again after a fault is the same request
     function send(words) {
       var t = JSON.stringify(words); if (last.t !== t) last = { t: t, k: key() };
@@ -266,8 +279,8 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); err.hidden = true; var q = build(f.elements);
         if (q.bad) { err.textContent = q.say; err.hidden = false; q.bad.setAttribute('aria-invalid', 'true'); q.bad.focus(); return; }
-        btn.disabled = true;
-        send(q).then(function (bad) { btn.disabled = false; if (!box.contains(f)) return; if (bad) { err.textContent = bad; err.hidden = false; } else o.again(thanks); });
+        btn.disabled = true; var after = q.thanks; delete q.thanks;
+        send(q).then(function (bad) { btn.disabled = false; if (!box.contains(f)) return; if (bad) { err.textContent = bad; err.hidden = false; } else o.again(after || thanks); });
       });
     }
     if (cf) $('#lp-c-what', cf).addEventListener('change', function () { var v = this.value; $('[data-for=date]', cf).hidden = !/_date$/.test(v); $('[data-for=place]', cf).hidden = !/_place$/.test(v); });
@@ -281,9 +294,10 @@
     }, 'Asked, not confirmed. The load stays as it is until we confirm the change and the price.');
     form(pf, function (x) {
       var w = x.what.value, n = trim(x.note.value), q = { kind: 'problem', what: w };
-      if (!w) return { bad: x.what, say: 'Choose what is wrong.' }; if (w === 'other' && !n) return { bad: x.note, say: 'Tell us what is wrong.' };
+      if (w === 'contact') return { kind: 'problem', what: 'other', note: CONTACT + (n ? ' ' + n : ''), thanks: 'Luke has your note on this load, and contacts you himself.' };
+      if (!w) return { bad: x.what, say: 'Choose what it is about.' }; if (w === 'other' && !n) return { bad: x.note, say: 'Tell us what is wrong.' };
       if (n) q.note = n; return q;
-    }, 'Sent to us. It is on this load now.');
+    }, 'Thank you. Luke has it, and it is on this load.');
     // the rating: one tap is the answer. The comment is a second, own step
     var rate = '', rs = $('#lp-rate-s', box);
     $$('[data-rate]', box).forEach(function (b) {
@@ -291,7 +305,7 @@
         rate = b.getAttribute('data-rate'); $$('[data-rate]', box).forEach(function (x) { x.disabled = true; });
         send({ kind: 'rating', what: rate }).then(function (bad) {
           $$('[data-rate]', box).forEach(function (x) { x.disabled = false; x.setAttribute('aria-pressed', !bad && x === b ? 'true' : 'false'); });
-          rs.textContent = bad || (rate === 'good' ? 'Saved. Glad it went well.' : 'Saved. We have it now.'); if (!bad) wf.hidden = false;
+          rs.textContent = bad || (rate === 'good' ? 'Thank you. Glad it went well.' : 'Thank you for telling us.'); if (!bad) wf.hidden = false;
         });
       });
     });
@@ -302,5 +316,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
 
-  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
+  window.EFGLoad = { page: page, canAsk: canAsk, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();

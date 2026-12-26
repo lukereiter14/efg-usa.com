@@ -29,8 +29,8 @@
 <link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/portal-app.css?v=1">
-<link rel="stylesheet" href="assets/load-page.css?v=4">
+<link rel="stylesheet" href="assets/portal-app.css?v=2">
+<link rel="stylesheet" href="assets/load-page.css?v=5">
 <link rel="stylesheet" href="assets/portal-tools.css?v=5">
 </head>
 <body class="pa sample in">
@@ -139,9 +139,17 @@
         </div>
       </div>
       <p class="help pair" id="q-pair">Add a phone or an email so we can reach you.</p>
-      <div class="fact"><button class="btn send" type="submit" disabled aria-describedby="q-off">Send the request</button></div>
-      <p class="fine" id="q-off">Sending is off in the sample.</p>
+      <div class="fact"><button class="btn send" type="submit" aria-describedby="q-off">Send the request</button></div>
+      <p class="fine" id="q-off">In the sample, nothing is sent. You see what comes next.</p>
     </form>
+    <div class="done pt-done" tabindex="-1" hidden>
+      <p class="lp-warn"><b>This is the sample. Nothing was sent.</b> After a real request, you see this:</p>
+      <h2 class="pt-d-real">Luke has your request.</h2>
+      <p class="pt-d-real">He answers every request himself, and he stays on your load until it delivers.</p>
+      <p class="pt-d-real pt-promise">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
+      <div class="pt-sum" aria-label="What this request says"><p class="pt-tag">What the request says</p><pre class="cpy" id="pt-sum"></pre></div>
+      <button class="btn line again" type="button">Request another quote</button>
+    </div>
   </div>
 </template>
 <footer class="af"><div class="af-in">
@@ -150,9 +158,9 @@
   <p>EFG is an independent agency. Our back office runs on Resolve Logistics.</p>
 </div></footer>
 
-<script src="assets/load-page.js?v=7" defer></script>
-<script src="assets/portal-app.js?v=1" defer></script>
+<script src="assets/load-page.js?v=8" defer></script>
+<script src="assets/portal-app.js?v=2" defer></script>
 <script src="assets/portal-tools.js?v=5" defer></script>
-<script src="assets/portal-sample.js?v=7" defer></script>
+<script src="assets/portal-sample.js?v=8" defer></script>
 </body>
 </html>

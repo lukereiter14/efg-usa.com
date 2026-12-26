@@ -64,7 +64,7 @@
   /* ---- screens */
   function one(l, message) {
     l.facts.as_of = new Date().toISOString();
-    app.mount(L.page(l, { docs: papers(l) }), 'load', 'Load ' + l.id, !!message);
+    app.mount(L.page(l, { docs: papers(l), who: window.EFGApp.who('form') }), 'load', 'Load ' + l.id, !!message);
     [].forEach.call(view.querySelectorAll('.pt-dl'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-doc'), url = URL.createObjectURL(pdf(['SAMPLE', 'SAMPLE ' + PAPER[k], 'Made in your browser. Not a real paper.', 'Load: ' + l.id, 'From ' + city(l.origin) + ' to ' + city(l.dest)])), a = document.createElement('a');
@@ -99,9 +99,19 @@
     app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
-    f.addEventListener('submit', function (e) { e.preventDefault(); });      // sending is off: the button is too
+    var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
+    view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
+    f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
+      e.preventDefault(); if (!f.reportValidity()) return;
+      document.getElementById('pt-sum').textContent = [].filter.call(f.elements, function (x) { return x.name && x.value.trim(); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
+      if (!rush) carried = null;
+      app.say(window.EFGApp.received(card, 'real'));
+    });
+    done.querySelector('.again').addEventListener('click', function () { quote(rush); });
     if (rush) {
       view.querySelector('.label').textContent = 'Canceled truck'; view.querySelector('h2').textContent = 'The truck didn\u2019t show';
+      ['pickup_city', 'delivery_city'].forEach(function (n) { f.elements[n].required = false; });
+      done.querySelector('.pt-promise').remove(); done.querySelector('p.pt-d-real').textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
       view.querySelector('.pt-lede').textContent = 'The same request, marked as a canceled truck. A name and a phone or email are enough to send it.';
     }
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b></p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a></div>');
