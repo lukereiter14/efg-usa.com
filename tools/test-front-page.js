@@ -1,5 +1,5 @@
 // The front page: node tools/test-front-page.js   (SHOTS=/folder saves pictures). Nothing leaves this machine.
-// The words in index.html against the figures, then the page in Chromium: 27 industries by hand, the lanes, the zoom, the deck and its table, the carrier record, no script, reduced motion, eight widths, and the cover as one screen at seven sizes.
+// The words in index.html against the figures, then the page in Chromium: 27 industries by hand, the lanes, the zoom, the deck and its table, the carrier record, no script, reduced motion, eight widths, the cover as one screen at twelve sizes, every name beside its own dot, and one spot tapped 27 times.
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -63,12 +63,20 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
   const first = async (width, height) => {
     const p = await open(width, { viewport: { width, height } }); await up(p); await p.waitForFunction(() => !EFGFrontMap.at().moving); const wh = width + 'x' + height;
     const c = await p.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { h1: b('.fm h1').top - b('.hd').bottom, pick: b('.fm-pick').bottom, map: b('.fm-map canvas').bottom, wide: b('.fm-map canvas').width, cover: b('.fm-cover').bottom, near: EFGFrontMap.at().near, hit: b('.fm h1').right > innerWidth }; });
-    ok(!c.near && c.h1 >= 0 && c.pick < height && c.map <= height + 1 && c.wide >= width - 1 && !c.hit, wh + ': headline, picker and the whole map in the first screen ' + JSON.stringify(c)); if (width >= 1000) ok(Math.abs(c.cover - height) <= 2, wh + ': the cover ends with the screen ' + c.cover);
+    ok(!c.near && c.h1 >= 0 && c.pick < height && c.map <= height + 1 && c.wide >= width - 1 && !c.hit, wh + ': headline, picker and the whole map in the first screen ' + JSON.stringify(c)); if (width >= 1000 && height >= 590) ok(Math.abs(c.cover - height) <= 2, wh + ': the cover ends with the screen ' + c.cover);
     let close = 0; for (let k = 0; k < 27; k++) { await p.selectOption('.fm-sel select', String(k)); await p.waitForFunction(() => !EFGFrontMap.at().moving);
-      const s = await p.evaluate(() => { const a = EFGFrontMap.at(), N = a.names, v = a.view; return { near: a.near, n: N.length, bad: N.flatMap((x, i) => N.slice(i + 1).filter(y => x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]).map(y => x[0] + '/' + y[0])), out: N.filter(x => x[1] < v.l || x[3] > v.r || x[2] < v.t || x[4] > v.b).map(x => x[0]) }; });
-      close += s.near; ok(s.n >= 10 && !s.bad.length && !s.out.length, wh + ' ' + M.ORDER[k] + ': names clear of each other and of the edge ' + JSON.stringify(s)); }
+      const s = await p.evaluate(() => { const a = EFGFrontMap.at(), N = a.names, v = a.view, gap = (r, x, y) => Math.hypot(Math.max(r[1] - x, 0, x - r[3]), Math.max(r[2] - y, 0, y - r[4])); return { near: a.near, n: N.length, off: N.flatMap(x => a.dots.filter(d => x[7] ? d[2] !== x[0] && gap(x, d[0], d[1]) < 9.9 : x.length > 5 ? d[2] !== x[0] && gap(x, d[0], d[1]) < gap(x, x[5], x[6]) + 4.9 : gap(x, d[0], d[1]) < 8.9).map(d => x[0] + ' by ' + d[2])), bad: N.flatMap((x, i) => N.slice(i + 1).filter(y => x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]).map(y => x[0] + '/' + y[0])), out: N.filter(x => x[1] < v.l || x[3] > v.r || x[2] < v.t || x[4] > v.b).map(x => x[0]) }; });
+      close += s.near; ok(s.n >= 10 && !s.bad.length && !s.out.length && !s.off.length, wh + ' ' + M.ORDER[k] + ': names clear of each other and of the edge, each nearest its own dot ' + JSON.stringify(s)); }
     ok(close > 0 && close < 27, wh + ': some freights come closer, the rest show the country: ' + close); await p.context().close();
   };
+  // the thumb stays where it is: one spot tapped 27 times goes through all 27, with motion on, and the page never moves
+  const thumb = async (width, height) => {
+    const p = await open(width, { viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: 'no-preference' }); await up(p); const r = await p.locator('.fm-next').boundingBox(), seen = new Set(), ys = new Set();
+    for (let i = 0; i < 27; i++) { await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(i % 3 ? 60 : 500); seen.add((await at(p)).industry); ys.add(await p.evaluate(() => scrollY)); }
+    ok(seen.size === 27 && (await at(p)).industry === M.ORDER[0] && [...ys].join() === '0', width + 'x' + height + ': one spot tapped 27 times ' + seen.size + ' scroll ' + [...ys]); await p.context().close();
+  };
+  // on a computer the picker stands still too
+  const calm = async (width, height) => { const p = await open(width, { viewport: { width, height } }); await up(p); const ys = new Set(); for (let i = 0; i < 27; i++) { ys.add(Math.round((await p.locator('.fm-next').boundingBox()).y)); await p.click('.fm-next'); } ok(ys.size === 1, width + 'x' + height + ': the picker does not move ' + [...ys]); await p.context().close(); };
   // a computer: the grid by click and by keyboard, pointing at a row, and with motion everything comes to rest by itself
   const desk = async () => {
     const p = await open(1440, { reducedMotion: 'no-preference' }); await up(p); ok(await p.locator('.fm-all button').count() === 27, '27 in the grid');
@@ -85,6 +93,8 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
     let p = await open(393, { javaScriptEnabled: false }); ok(await p.locator('.fm-rows li').count() === 6 && await p.isVisible('.fm-nos') && await p.isVisible('.tv') && await p.isVisible('#home-equipment') && !await p.isVisible('.fm-map') && !await p.isVisible('.fd-lead'), 'no script: lanes, 27 links and the trailers in words, no empty boxes'); ok(await p.isVisible('.vt-end b'), 'no script: the record is complete'); await p.context().close();
     p = await open(393, {}, /freight\/first\.json/); await p.waitForSelector('.fm-off'); ok(!await p.isVisible('.fm-map') && await p.isVisible('.fm-name') && await p.isVisible('.fm-rows'), 'no data: words and no hole'); await p.context().close();
   };
-  await Promise.all([widths([360, 768, 1920]), widths([393, 1024, 3440]), widths([1440, 2560]), phone(), desk(), bare(), sight(393, 852), sight(393, 740), sight(1440, 900), first(393, 740), first(430, 932), first(768, 1024), first(1024, 768), first(1366, 640), first(1440, 900), first(2560, 1440)].map(j => j.catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0]))));
+  // four at a time, so a busy machine does not make a page look slow
+  const jobs = [() => widths([360, 768, 1920]), () => widths([393, 1024, 3440]), () => widths([1440, 2560]), () => phone(), () => desk(), () => bare(), () => sight(393, 852), () => sight(393, 740), () => sight(1440, 900), () => thumb(390, 664), () => thumb(375, 553), () => thumb(844, 390), () => calm(1024, 800), () => calm(1366, 800), () => first(390, 664), () => first(360, 640), () => first(390, 844), () => first(844, 390), () => first(1366, 768), () => first(393, 740), () => first(430, 932), () => first(768, 1024), () => first(1024, 768), () => first(1366, 640), () => first(1440, 900), () => first(2560, 1440)];
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); await j().catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0] + ' ' + j)); } }));
   ok(!errs.length, 'no errors: ' + errs); await b.close(); server.close(); console.log((n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);
 })();

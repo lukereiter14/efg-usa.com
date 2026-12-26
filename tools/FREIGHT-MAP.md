@@ -63,7 +63,7 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 ## The land Home draws it on
 
-`assets/front-land.json` (49 KB gzipped) holds the states, state lines, coast, neighbours and lakes at ten times the picture's scale. States are Census Bureau shapes, the rest is Natural Earth, both public domain. `tools/make-front-land.js` makes it and says how. `assets/us-states.json` is still what the lane map page uses.
+`assets/front-land.json` (49 KB gzipped) holds the states, state lines, coast, neighbours and lakes at ten times the picture's scale. States are Census Bureau shapes, the rest is Natural Earth, both public domain. `tools/make-front-land.js` makes it and says how. `assets/us-states.json` is still what the lane map page uses. While the map lies still, the land and the settled pale lanes are drawn once and reused. A name is written only where it is plainly nearest its own dot; if there is no such place the dot stays without a name.
 
 ## Making it again
 

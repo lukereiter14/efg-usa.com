@@ -70,6 +70,7 @@
   function out(x) { return 1 - Math.pow(1 - clamp(x), 3); }
   function fail() { box.classList.add('fm-off'); }
   if (!F) return fail();
+  F.group('steel').catch(function () {}); // the first industry's lanes, asked for while the land is still on its way
   Promise.all([F.first(), fetch(new URL('front-land.json', me)).then(function (r) { if (!r.ok) throw 0; return r.json(); })]).then(function (r) { start(r[0], r[1]); }).catch(function (e) { fail(); if (e && e.stack) setTimeout(function () { throw e; }); });
 
   function start(first, LAND) {
@@ -86,7 +87,7 @@
     var all = $('.fm-all'), grid = el('div', 'fm-cols'), press = []; all.textContent = ''; all.appendChild(el('h3', '', 'All ' + ORDER.length + ' industries')); all.appendChild(grid); all.hidden = false;
     LIST.forEach(function (g) {
       var o = el('optgroup'), d = el('div'), ul = el('ul'); o.label = g[0]; d.appendChild(el('h4', '', g[0])); d.appendChild(ul); grid.appendChild(d); sel.appendChild(o);
-      g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); }); li.appendChild(b); ul.appendChild(li); });
+      g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); look(true); }); li.appendChild(b); ul.appendChild(li); });
     });
     lab.appendChild(sel); pick.appendChild(prev); pick.appendChild(lab); pick.appendChild(next); $('.fm-name').after(pick); $('.fm-name').hidden = true;
     var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; if (!byTab) list = opens(group); show(); look(); });
@@ -94,7 +95,8 @@
     sel.addEventListener('change', function () { choose(+sel.value); });
     var tabs = [].slice.call(box.querySelectorAll('.fm-tabs button')); tabs.forEach(function (b) { b.addEventListener('click', function () { byTab = true; if (list === b.value) return; list = b.value; show(); look(); }); }); $('.fm-tabs').hidden = false;
 
-    function choose(i) { opening = false; at = i; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group); show(true); look(true); }
+    // the arrows and the list above the map never move the page: the arrow stays under the thumb. Only the 27 names further down bring the map back into view
+    function choose(i) { opening = false; at = i; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group); show(true); }
     function show(told) {
       var k = ORDER[at], I = info[k], G = F.what(first, group), link = $('.fm-link'), many = I.from.length > 1;
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
@@ -157,7 +159,7 @@
     }
     zoomB.addEventListener('click', function () { near = !near; aim(true); });
     function size() {
-      W = cv.clientWidth; H = cv.clientHeight; Z = cv.getBoundingClientRect().width / W || 1; dpr = Math.min(2.5, (devicePixelRatio || 1) * Z, Math.sqrt(1.1e7 / (W * H || 1))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); small = W < 560; wide = getComputedStyle(mapBox).position === 'absolute';
+      W = cv.clientWidth; H = cv.clientHeight; Z = cv.getBoundingClientRect().width / W || 1; dpr = Math.min(2.5, (devicePixelRatio || 1) * Z, Math.sqrt(9e6 / (W * H || 1))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); [under, over, web1].forEach(function (c) { c.canvas.width = cv.width; c.canvas.height = cv.height; }); landKey = webKey = ''; small = W < 560; wide = getComputedStyle(mapBox).position === 'absolute';
       var r = cv.getBoundingClientRect(), a = askBox.getBoundingClientRect(), k = capBox.getBoundingClientRect(); V = wide ? { l: (a.right - r.left) / Z + W * .012, t: 6, r: W - W * .006, b: (k.top - r.top) / Z - 2 } : { l: 0, t: 0, r: W, b: H };
       var n = near; cam = to = null; aim(); if (n !== near) { near = n; aim(true); } camAt = -1e5;
     }
@@ -173,58 +175,98 @@
     function xy(p) { return [mx() + (p[0] - cam.x) * cam.s, my() + (p[1] - cam.y) * cam.s]; }
     function onMap(k) { var s = dpr * cam.s; cx.setTransform(s / k, 0, 0, s / k, dpr * mx() - cam.x * s, dpr * my() - cam.y * s); }
     function onGlass() { cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    var taken = [], names = [], spots = [];
+    // while the map lies still the land and the settled pale lanes are drawn once, on sheets of their own, and laid down again each frame
+    function sheet() { return document.createElement('canvas').getContext('2d'); }
+    var under = sheet(), over = sheet(), web1 = sheet(), landKey = '', webKey = '', webNet = null, webN = 0;
+    function on(c, draw) { var was = cx; cx = c; draw(); cx = was; }
+    function wipe() { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, cv.width, cv.height); cx.lineJoin = cx.lineCap = 'round'; }
+    function lay(c) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(c.canvas, 0, 0); }
+    // back to front: neighbours, lakes, the country; then, over the two states of the lit lane, state lines and coast
+    function ground() { var k = 10 / cam.s; onGlass(); cx.globalAlpha = 1; cx.fillStyle = SEA; cx.fillRect(0, 0, W, H); onMap(10); cx.lineJoin = cx.lineCap = 'round'; cx.fillStyle = '#292F35'; cx.fill(P.land); cx.strokeStyle = SEA; cx.lineWidth = k; cx.stroke(P.prov); cx.fillStyle = SEA; cx.fill(P.lakes); cx.fillStyle = '#3A444D'; cx.fill(P.country); }
+    function edges() { var k = 10 / cam.s; onMap(10); cx.fillStyle = cx.strokeStyle = SEA; cx.fill(P.inland); cx.lineWidth = (small ? 1 : 1.3) * k; cx.stroke(P.lines); cx.strokeStyle = '#82909B'; cx.lineWidth = (small ? .7 : 1) * k; cx.stroke(P.coast); }
+    function thread(l, p) { cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .7 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
+    // names: [words, left, top, right, bottom, x and y of its own dot]. dots: every dot on the map, [x, y, name]
+    var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '';
+    function gap(r, q) { return Math.hypot(Math.max(r[0] - q[0], 0, q[0] - r[2]), Math.max(r[1] - q[1], 0, q[1] - r[3])); }
+    // how much nearer the words are to their own dot than to any other. Under CLEAR they could be read as the other one's name
+    var CLEAR = 5;
+    function lead(r, p) { var own = gap(r, p), d = 1e3; dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) > .5) d = Math.min(d, gap(r, q) - own); }); return d; }
     function free(r) { return r[0] >= V.l + 2 && r[2] <= V.r - 2 && r[1] >= V.t + 2 && r[3] <= V.b - 2 && !taken.some(function (t) { return r[0] < t[2] + 4 && t[0] < r[2] + 4 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
-    // a name beside its dot: right, left, above or below, the first place that is free. must: it is written even where it is tight
-    function tag(words, p, px, color, weight, must, away, clear) {
-      cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, -g - px], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35]], r = null, i, x, y;
+    // where dots stand too close for that, an end of the lit lane is named a little way off, with a thin line from the name to its dot, as an atlas names New Jersey
+    function leader(p, w, px, clear) {
+      var best = 1e9, hit = null, x, y; function far(q, a, b) { var u = b[0] - a[0], v = b[1] - a[1], t = clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v || 1)); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); }
+      for (y = p[1] - 76; y < p[1] + 76; y += 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
+        var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q)) continue;
+        if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < 8); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
+        best = d; hit = [q, e];
+      }
+      return hit;
+    }
+    // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
+    function tag(words, p, px, color, weight, must, away, clear, dry) {
+      cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
-      function cut(r, P, e) { return P && P.some(function (q) { return q[0] > r[0] - e && q[0] < r[2] + e && q[1] > r[1] - 3 && q[1] < r[3] + 3; }); }
-      // the names of the lit lane keep off the dots too where they can, and off their own lane before that
-      for (var pass = must ? 0 : 1; pass < 2 && !r; pass++) for (i = 0; i < S.length && !r; i++) { x = p[0] + S[i][0]; y = p[1] + S[i][1]; r = [x, y, x + w, y + px * 1.1]; if (!free(r) || cut(r, clear, must ? 1 : 4) || !pass && cut(r, spots.map(function (q) { return [q[0] + 2, q[1] + 2]; }), 3)) r = null; }
-      if (!r) { if (!must) return false; x = Math.max(V.l + 4, Math.min(V.r - w - 4, p[0] + S[0][0])); y = Math.max(V.t + 4, Math.min(V.b - px - 4, p[1] + S[0][1])); r = [x, y, x + w, y + px * 1.1]; }
-      taken.push(r); names.push([words].concat(r)); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
+      function cut(r) { var e = must ? 1 : 4; return clear && clear.some(function (q) { return q[0] > r[0] - e && q[0] < r[2] + e && q[1] > r[1] - 3 && q[1] < r[3] + 3; }); }
+      S = S.map(function (s) { return [p[0] + s[0], p[1] + s[1], p[0] + s[0] + w, p[1] + s[1] + px * 1.1]; });
+      // at the edge of the map a name above or below its dot slides in until it fits
+      [up, g].forEach(function (y) { [V.l + 3, V.r - w - 3].forEach(function (x) { if (p[0] > x - 4 && p[0] < x + w + 4) S.push([x, p[1] + y, x + w, p[1] + y + px * 1.1]); }); });
+      S.some(function (q) { return free(q) && lead(q, p) >= CLEAR && !cut(q) && (r = q); });
+      if (!r && !must) return false;
+      var led = !r && leader(p, w, px, clear); if (led) r = led[0];
+      if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
+      taken.push(r); names.push([words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[4, '#16191C'], [1.4, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, 4.5, '#fff'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
     function dot(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); }
     var SEA = '#1F2328';
     function paint(T) {
-      var g = ease((T - camAt) / 1000), i, l, p, tip = 0, k; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
-      var on = clamp((T - litAt) / 260), L = lanes[lit]; k = 10 / cam.s;
-      // the land, back to front: neighbours, lakes, the country, the two states of the lit lane, state lines, coast
-      onGlass(); cx.globalAlpha = 1; cx.fillStyle = SEA; cx.fillRect(0, 0, W, H); onMap(10); cx.lineJoin = cx.lineCap = 'round';
-      cx.fillStyle = '#292F35'; cx.fill(P.land); cx.strokeStyle = SEA; cx.lineWidth = k; cx.stroke(P.prov); cx.fillStyle = SEA; cx.fill(P.lakes);
-      cx.fillStyle = '#3A444D'; cx.fill(P.country); if (L.ca && on) { cx.globalAlpha = on; cx.fillStyle = '#505D68'; cx.fill(land[L.ca]); cx.fill(land[L.cb]); cx.globalAlpha = 1; }
-      cx.fillStyle = SEA; cx.fill(P.inland); cx.lineWidth = (small ? 1 : 1.3) * k; cx.stroke(P.lines); cx.strokeStyle = '#82909B'; cx.lineWidth = (small ? .7 : 1) * k; cx.stroke(P.coast);
-      // the pale network, drawn out from the busiest lane down
-      onMap(1); cx.strokeStyle = '#CBD3D8'; var since = (T - netAt) / 1100; for (i = net.length - 1; i >= 0; i--) { l = net[i]; p = clamp((since - i / net.length * .8) / .35); if (!p) continue; cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .7 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
+      var g = ease((T - camAt) / 1000), i, l, p, tip = 0; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
+      var lights = clamp((T - litAt) / 260), L = lanes[lit];
+      var calmed = g === 1, key = '', n = net.length, since = (T - netAt) / 1100; if (calmed) { cam = { s: to.s, x: to.x, y: to.y }; key = [cam.s, cam.x, cam.y].join(); }
+      if (calmed && landKey !== key) { on(under, ground); on(over, function () { wipe(); edges(); }); landKey = key; }
+      if (calmed) lay(under); else ground();
+      if (L.ca && lights) { onMap(10); cx.globalAlpha = lights; cx.fillStyle = '#505D68'; cx.fill(land[L.ca]); cx.fill(land[L.cb]); cx.globalAlpha = 1; }
+      if (calmed) lay(over); else edges();
+      // the pale network, drawn out from the busiest lane down. A lane that has fully come up stays on its sheet
+      function shows(i) { return clamp((since - i / n * .8) / .2); }
+      if (calmed) {
+        if (webKey !== key || webNet !== net) { on(web1, wipe); webKey = key; webNet = net; webN = 0; }
+        if (webN < n && shows(webN) === 1) on(web1, function () { onMap(1); cx.strokeStyle = '#CBD3D8'; while (webN < n && shows(webN) === 1) thread(net[webN++], 1); });
+        lay(web1);
+      }
+      onMap(1); cx.lineJoin = cx.lineCap = 'round'; cx.strokeStyle = '#CBD3D8'; for (i = calmed ? webN : 0; i < n && (p = shows(i)); i++) thread(net[i], p);
       cx.globalAlpha = 1;
-      cx.fillStyle = '#F2641B'; for (i = lanes.length - 1; i >= 0; i--) { l = lanes[i]; l.on = false; p = ease((T - t0 - 350 - i * 110) / 720); if (!p || i === lit && on === 1) continue; cx.globalAlpha = 1 - .2 * on; ribbon(l, p, l.w); }
+      cx.fillStyle = '#F2641B'; for (i = lanes.length - 1; i >= 0; i--) { l = lanes[i]; l.on = false; p = ease((T - t0 - 350 - i * 110) / 720); if (!p || i === lit && lights === 1) continue; cx.globalAlpha = 1 - .2 * lights; ribbon(l, p, l.w); }
       // the map gives way to the words
       if (wide) { onGlass(); var f = cx.createLinearGradient(V.l - W * .1, 0, V.l + W * .012, 0); f.addColorStop(0, SEA); f.addColorStop(1, 'rgba(31,35,40,0)'); cx.fillStyle = f; cx.fillRect(0, 0, V.l + W * .012, H); onMap(1); }
-      if (on) { L.on = true; cx.globalAlpha = on; cx.fillStyle = '#FF7A35'; tip = ribbon(L, 1, 5); }
+      if (lights) { L.on = true; cx.globalAlpha = lights; cx.fillStyle = '#FF7A35'; tip = ribbon(L, 1, 5); }
       cx.globalAlpha = 1; onGlass();
       var a = xy(L.a), b = xy(L.b), v = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(v[0], v[1]) || 1, VW = V.r - V.l, big = small ? 15 : Math.round(Math.min(26, 13 + VW / 110)), mid = small ? 0 : Math.round(Math.min(19, 10 + VW / 150));
-      taken = []; names = []; spots = [];
+      taken = []; names = []; dots = [];
       // dots, then names: the lit lane first, then the other listed ends where there is room, then cities, then states
       var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 350 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
       var lane = []; for (i = 0; i <= 1; i += .05) lane.push(xy(pt(L, i)));
-      ends.forEach(function (e) { var mine = on && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; spots.push([q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
-      if (on > .3) { cx.globalAlpha = on; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
+      ends.forEach(function (e) { var mine = lights && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; dots.push([q[0], q[1], e[1]]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
+      if (lights > .3) { cx.globalAlpha = lights; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
       // no other name so close to the two lit dots that it could be read as theirs
-      taken = taken.concat(spots); if (on > .3) [a, b].forEach(function (q) { taken.push([q[0] - 11, q[1] - 9, q[0] + 11, q[1] + 9]); });
-      // a name that would crowd one already written is left off; its dot stays
-      var gap = small ? 40 : 26, named = on > .3 ? [a, b] : [];
-      var told = clamp((T - namesAt) / 260); cx.globalAlpha = told;
-      if (told) ends.forEach(function (e) { var q = xy(e[0]); if (e[1] !== L.na && e[1] !== L.nb && !named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < gap; }) && tag(e[1], q, mid || 12, '#E6EAEC', 700, false)) named.push(q); });
+      taken = taken.concat(dots.map(function (q) { return [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2]; })); if (lights > .3) [a, b].forEach(function (q) { taken.push([q[0] - 11, q[1] - 9, q[0] + 11, q[1] + 9]); });
+      // a name with no place that is plainly its own is left off; its dot stays. Who is written first decides who finds room, so the ones left over are tried first until no more fit
+      var named = lights > .3 ? [a, b] : [], told = clamp((T - namesAt) / 260); cx.globalAlpha = told;
+      if (told) {
+        var ask4 = ends.filter(function (e) { return e[1] !== L.na && e[1] !== L.nb; }), kept = taken.slice(), wrote = names.slice(), turnKey = [key, lit, lights > .3, ask4.length, !!(document.fonts && document.fonts.check('800 16px Overpass'))].join();
+        var write = function (list, dry) { taken = kept.slice(); names = wrote.slice(); return list.filter(function (e) { return !tag(e[1], xy(e[0]), mid || 12, '#E6EAEC', 700, false, null, null, dry); }); };
+        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 99; for (i = 0; i < 6 && least; i++) { var lost = write(go, true); if (lost.length < least) { least = lost.length; turn = go.map(function (e) { return e[1]; }); } go = lost.concat(go.filter(function (e) { return lost.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
+        if (turnOf === lanes) ask4.sort(function (x, y) { return turn.indexOf(x[1]) - turn.indexOf(y[1]); });
+        write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
+      }
       cx.globalAlpha = 1;
       // the quiet names wait until the map has come to rest, and stay clear of every listed lane
       var calm = Math.min(clamp((T - camAt - 950) / 300), clamp((T - netAt - 700) / 400), told); if (calm) {
         cx.globalAlpha = calm; var line = []; lanes.forEach(function (l) { for (var t = 0; t <= 1; t += .04) line.push(xy(pt(l, t))); });
-        if (!small && net.hubs) net.hubs.forEach(function (h) { var q = xy(h.p); if (q[0] < V.l || named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < Math.max(56, VW * .06); }) || list !== 'states' && ends.some(function (e) { return e[1] === h.n; }) || !free([q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3])) return; if (tag(h.n, q, Math.max(12, mid - 2), '#C6CED3', 400, false, null, line)) { named.push(q); dot(q, 2.4, '#C6CED3'); } });
+        if (!small && net.hubs) net.hubs.forEach(function (h) { var q = xy(h.p); if (q[0] < V.l || named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < Math.max(56, VW * .06); }) || list !== 'states' && ends.some(function (e) { return e[1] === h.n; }) || !free([q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3]) || names.some(function (m) { return gap(m.slice(1, 5), q) - gap(m.slice(1, 5), [m[5], m[6]]) < CLEAR; })) return; if (tag(h.n, q, Math.max(12, mid - 2), '#C6CED3', 400, false, null, line)) { named.push(q); dots.push([q[0], q[1], h.n]); dot(q, 2.4, '#C6CED3'); } });
         cx.textAlign = 'center'; cx.textBaseline = 'middle'; var px = small ? 10.5 : Math.round(Math.min(17, 8 + VW / 190)); cx.font = '700 ' + px + 'px Overpass,sans-serif'; cx.lineWidth = 3;
         // a state by its whole name where that fits inside it, else by its letters, else not at all
         codes.forEach(function (c) { var u = US[c], w = u[3] * cam.s, h = u[4] * cam.s, q = xy([u[1], u[2]]); if (list === 'states' && lanes.some(function (l) { return l.ca === c || l.cb === c; }) || h < px * 1.9) return;
-          (small ? [c] : [u[0], c]).some(function (words) { var m = cx.measureText(words).width / 2, r = [q[0] - m, q[1] - px * .6, q[0] + m, q[1] + px * .6]; if (m * 2 > w * (words === c ? .8 : .74) || !free([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]) || line.some(function (p) { return p[0] > r[0] - 7 && p[0] < r[2] + 7 && p[1] > r[1] - 7 && p[1] < r[3] + 7; })) return false; taken.push(r); names.push([words].concat(r)); cx.strokeStyle = 'rgba(50,59,67,.85)'; cx.strokeText(words, q[0], q[1]); cx.fillStyle = '#93A0AA'; cx.fillText(words, q[0], q[1]); return true; }); });
+          (small ? [c] : [u[0], c]).some(function (words) { var m = cx.measureText(words).width / 2, r = [q[0] - m, q[1] - px * .6, q[0] + m, q[1] + px * .6]; if (m * 2 > w * (words === c ? .8 : .74) || !free([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]) || dots.some(function (d) { return gap(r, d) < 9; }) || line.some(function (p) { return p[0] > r[0] - 7 && p[0] < r[2] + 7 && p[1] > r[1] - 7 && p[1] < r[3] + 7; })) return false; taken.push(r); names.push([words].concat(r)); cx.strokeStyle = 'rgba(50,59,67,.85)'; cx.strokeText(words, q[0], q[1]); cx.fillStyle = '#93A0AA'; cx.fillText(words, q[0], q[1]); return true; }); });
         if (!small) { cx.font = '400 ' + Math.round(px * 1.35) + 'px Overpass,sans-serif'; cx.fillStyle = '#7D8993'; [['Canada', [610, -42], [470, -30], [770, 70]], ['Mexico', [330, 575], [300, 520], [360, 640]]].forEach(function (n) { n.slice(1).some(function (p) { var q = xy(p), m = cx.measureText(n[0]).width / 2, r = [q[0] - m, q[1] - px, q[0] + m, q[1] + px]; if (!free(r)) return false; cx.fillText(n[0], q[0], q[1]); return true; }); }); }
         cx.globalAlpha = 1;
       }
@@ -249,7 +291,7 @@
     box.classList.add('fm-up'); group = info[ORDER[0]].from[0]; list = opens(group); size(); show();
     new ResizeObserver(function () { if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); kick(); } }).observe(cv);
     if (document.fonts) document.fonts.load('800 16px Overpass').then(kick);
-    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return (my() + (p[1] - to.y) * to.s) * Z; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, view: V }; };
+    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return (my() + (p[1] - to.y) * to.s) * Z; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, dots: dots, view: V }; };
   }
   window.EFGFrontMap = api;
 })();
