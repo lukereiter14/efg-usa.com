@@ -58,9 +58,10 @@
 
   var HOW = { width: ' wide', height: ' high', length: ' long', gross: '' };
   function past(line, n) { return line.from != null ? n >= line.from : n > line.over; }
-  function told(kind, line, whole) { var n = line.from != null ? line.from : line.over; return (line.from != null ? 'at ' : 'over ') + (kind === 'gross' ? R.say('gross', n) : R.feet(n)) + HOW[kind] + (line.from != null ? ' or more' : '') + (whole ? ', truck included' : '') + (line.where ? ' ' + line.where : ''); }
+  function told(kind, line, whole) { var n = line.from != null ? line.from : line.over; return (line.from != null ? 'at ' : 'over ') + (kind === 'gross' ? R.say('gross', n) : R.feet(n)) + HOW[kind] + (line.from != null ? ' or more' : '') + (whole ? ', truck included' + (line.where ? ',' : '') : '') + (line.where ? ' ' + line.where : ''); }
   // Escorts. likely only when the freight itself is past a figure that holds on every road the source covers
-  function escort(lines, t) {
+  // over: the limits this load is past here. Where one of them has no escort figure, the line says so
+  function escort(lines, t, over) {
     var L = t.load, v = { width: [L.w, L.w], height: t.height ? [t.height.lo, t.height.hi] : [null, null], length: [L.l, L.l], gross: t.gross ? [t.gross.lo, t.gross.hi] : [null, null] }, sure = [], road = [], near = [], under = [], blank = [], open = false, whole = '';
     if (!lines) return { r: 'confirm', text: 'We have no sourced escort figure for this state.' };
     ['width', 'height', 'length', 'gross'].forEach(function (k) {
@@ -70,14 +71,14 @@
       var hit = ls.filter(function (x) { return !x.where && past(x, v[k][0]); })[0], some = ls.filter(function (x) { return x.where && past(x, v[k][0]); })[0], close = ls.filter(function (x) { return past(x, v[k][1]); })[0];
       if (hit) sure.push(told(k, hit)); else if (some) road.push(told(k, some)); else if (close) near.push(told(k, close)); else if (k !== 'length') under.push(WORD[k]); else if (L.l > 636) whole = told(k, ls[ls.length - 1], true);
     });
-    var src = lines.source;
+    var src = lines.source, gap = (over || []).filter(function (k) { return !(lines[k === 'trailer' ? 'length' : k] || []).length; }).map(function (k) { return k === 'trailer' ? 'length' : WORD[k]; }), none = gap.length ? ' We have no sourced ' + list(gap, true) + ' figure.' : '';
     if (sure.length) return { r: 'likely', text: 'The state asks for one ' + list(sure, true) + '.', src: src };
-    if (road.length) return { r: 'confirm', text: 'The state asks for one ' + list(road, true) + '.', src: src, road: true };
-    if (near.length) return { r: 'confirm', text: 'The state asks for one ' + list(near, true) + ', and this load is close.', src: src, road: true };
-    if (whole) return { r: 'confirm', text: 'The state asks for one ' + whole + '. That length is still open.', src: src, road: true };
+    if (road.length) return { r: 'confirm', text: 'The state asks for one ' + list(road, true) + '.' + none, src: src, road: true };
+    if (near.length) return { r: 'confirm', text: 'The state asks for one ' + list(near, true) + ', and this load is close.' + none, src: src, road: true };
+    if (whole) return { r: 'confirm', text: 'The state asks for one ' + whole + '. That length is still open.' + none, src: src, road: true };
     // only what was compared is called under
     var left = [blank.length ? list(blank) + (blank.length > 1 ? ' are' : ' is') + ' missing' : '', open ? 'the whole truck\u2019s length is not checked' : ''].filter(Boolean).join(', and ');
-    return { r: 'confirm', text: (under.length ? 'Under the ' + list(under) + (under.length > 1 ? ' figures' : ' figure') + ' we have for this state. ' : '') + (left ? cap(left) + ', so we\u2019ll confirm.' : 'The state can still ask for one.'), src: src };
+    return { r: 'confirm', text: ((under.length ? 'Under the ' + list(under) + (under.length > 1 ? ' figures' : ' figure') + ' we have for this state.' : '') + none + (under.length || none ? ' ' : '') + (left ? cap(left) + ', so we\u2019ll confirm.' : 'The state can still ask for one.')).trim(), src: src };
   }
 
   // a limit in words, with everything it hangs on
@@ -103,7 +104,7 @@
     } else { o.why.push('All four are inside the legal limits, on the conditions listed below.'); ls.forEach(function (l) { src(l.src); }); }
     o.limits = ls.filter(function (l) { return l.rule; }).map(function (l) { return { text: limitText(l.kind, l.rule), src: l.rule.src }; });
     o.missing = KINDS.filter(function (k) { return !s.limits[k]; }).map(function (k) { return WORD[k]; });
-    var e = escort(lines.states[code], t);
+    var e = escort(lines.states[code], t, over.map(function (l) { return l.kind; }));
     if (over.length || o.verdict === 'confirm' && (e.r === 'likely' || e.road && e.src && ask.length)) o.escort = e;
     o.heavy = over.concat(ask).some(function (l) { return l.kind === 'gross'; });
     return o;

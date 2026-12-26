@@ -287,7 +287,7 @@
    },
    "width": [{"over": 144}],
    "height": [{"over": 173}],
-   "length": [{"over": 1800}]
+   "length": [{"over": 1440}, {"over": 1080, "where": "off the Interstate"}]
   },
   "WA": {
    "source": {
