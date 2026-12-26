@@ -20,7 +20,7 @@ SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw
          ('b-transformers', '(max-width:900px) 100vw, 78vw'), ('b-excavators', '(max-width:900px) 100vw, 78vw'), ('b-framing', '(max-width:900px) 100vw, 78vw'),
          ('h-bids', '(max-width:900px) 100vw, 55vw'), ('h-data-center', '(max-width:900px) 100vw, 55vw'), ('h-oversize', '(max-width:900px) 100vw, 55vw'),
          ('b-scaffold', '(max-width:900px) 100vw, 47vw'),
-         ('b-loader-lowboy', '(max-width:900px) 100vw, 54vw'), ('b-pickup-tractor', '(max-width:900px) 100vw, 38vw'), ('b-mackinac-lumber', '(max-width:900px) 100vw, 38vw'),
+         ('b-loader-lowboy', '(max-width:900px) 100vw, 54vw'), ('b-grader-lowboy', '(max-width:900px) 100vw, 38vw'), ('b-red-flatbed', '(max-width:900px) 100vw, 38vw'),
          ('b-', '(max-width:900px) 100vw, 93vw'),
          ('home-scraper', '100vw'), ('home-tank-truck', '100vw'), ('home-lumber-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 100vw, 38vw'), ('home-container', '(max-width:700px) 100vw, 30vw'),
          ('luke-reiter', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),

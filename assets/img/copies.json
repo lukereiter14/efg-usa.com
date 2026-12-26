@@ -349,6 +349,31 @@
 50,
 0.942
 ],
+"b-grader-lowboy-1100.webp": [
+"c996ec5abad9",
+44,
+0.943
+],
+"b-grader-lowboy-1500.webp": [
+"c996ec5abad9",
+44,
+0.944
+],
+"b-grader-lowboy-1800.webp": [
+"c996ec5abad9",
+44,
+0.942
+],
+"b-grader-lowboy-480.webp": [
+"c996ec5abad9",
+44,
+0.946
+],
+"b-grader-lowboy-800.webp": [
+"c996ec5abad9",
+44,
+0.944
+],
 "b-grand-rapids-1100.webp": [
 "ce3db226b4f8",
 44,
@@ -484,21 +509,6 @@
 62,
 0.935
 ],
-"b-mackinac-lumber-1200.webp": [
-"1742d976d302",
-62,
-0.943
-],
-"b-mackinac-lumber-480.webp": [
-"1742d976d302",
-44,
-0.942
-],
-"b-mackinac-lumber-800.webp": [
-"1742d976d302",
-50,
-0.939
-],
 "b-modular-1100.webp": [
 "352fa924746b",
 50,
@@ -558,21 +568,6 @@
 "d901d2eef23b",
 50,
 0.943
-],
-"b-pickup-tractor-1200.webp": [
-"5898db75d982",
-44,
-0.961
-],
-"b-pickup-tractor-480.webp": [
-"5898db75d982",
-50,
-0.946
-],
-"b-pickup-tractor-800.webp": [
-"5898db75d982",
-44,
-0.949
 ],
 "b-pipe-yard-1100.webp": [
 "b62aabe94b9a",
@@ -698,6 +693,31 @@
 "047e7921c507",
 50,
 0.937
+],
+"b-red-flatbed-1100.webp": [
+"604efefca92c",
+74,
+0.943
+],
+"b-red-flatbed-1500.webp": [
+"604efefca92c",
+74,
+0.945
+],
+"b-red-flatbed-1800.webp": [
+"604efefca92c",
+62,
+0.933
+],
+"b-red-flatbed-480.webp": [
+"604efefca92c",
+74,
+0.946
+],
+"b-red-flatbed-800.webp": [
+"604efefca92c",
+74,
+0.944
 ],
 "b-road-1100.webp": [
 "c809a00d9d59",
@@ -1554,20 +1574,20 @@
 44,
 0.945
 ],
-"luke-reiter-280.webp": [
-"06598ad6d4f3",
-62,
-0.94
+"luke-reiter-1024.webp": [
+"75475a5ea2bb",
+74,
+0.896
 ],
 "luke-reiter-480.webp": [
-"06598ad6d4f3",
+"75475a5ea2bb",
 74,
-0.917
+0.913
 ],
-"luke-reiter-640.webp": [
-"06598ad6d4f3",
+"luke-reiter-800.webp": [
+"75475a5ea2bb",
 74,
-0.919
+0.893
 ],
 "w-freight-1100.webp": [
 "e60a7bc5e04c",
