@@ -24,7 +24,14 @@
     return dayOf(a) === dayOf(b) ? dayOf(a) + ', ' + clock(a) + ' to ' + clock(b) + ' CT' : at(from) + ' to ' + at(to);
   }
   function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toLocaleDateString('en-CA', { timeZone: ZONE }); }
+  function dayIso(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
+  /* The customer's own numbers on a load: [{kind: 'po' or 'bol', value}]. An office that does not send them, or sends something else, gives an empty list. */
+  var REFS = { po: 'PO', bol: 'BOL' };
+  function refsOf(v) {
+    return (Array.isArray(v) ? v : []).filter(function (r) { return r && Object.prototype.hasOwnProperty.call(REFS, r.kind) && typeof r.value === 'string' && trim(r.value); }).map(function (r) { return { kind: r.kind, value: trim(r.value) }; });
+  }
+  function refs(l) { return refsOf(l.refs).map(function (r) { return '<span class="pt-ref">' + REFS[r.kind] + ' ' + esc(r.value) + '</span>'; }).join(' '); }
 
   /* ---------------------------------------------------------------- the words */
   var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };
@@ -81,15 +88,27 @@
     if (f.problem) out.push(['late', 'A problem was written down at delivery', 'Ask us about it, or report what you found below.']);
     return out;
   }
+  /* The truck is at the delivery and not unloaded yet: the step with its time, else nothing. */
+  function there(l) {
+    var f = l.facts; if (!f || f.milestone === 'cancelled' || done(f, 'delivered')) return null;
+    return f.steps.filter(function (s) { return s.key === 'at_delivery' && s.done; })[0] || null;
+  }
+  function thereSay(s) { return 'At the delivery' + (s.at ? ', ' + (s.noted ? 'marked ' : '') + at(s.at) : ''); }
+  /* What needs a look on this load: late, quiet, a problem, or a change that waits. Home and the list both ask here, so they agree. */
+  function needs(l) {
+    var f = l.facts; if (!f || f.milestone === 'cancelled') return [];
+    var n = l.asks ? waiting(l).length : f.waiting || 0, out = alerts(l);
+    if (n) out.push(['ask', n === 1 ? 'A change you asked for is not confirmed' : n + ' changes you asked for are not confirmed', 'The load stays as it is until we confirm.']);
+    return out;
+  }
   function waiting(l) { return (l.asks || []).filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }); }
 
   /* The short version for the list of loads. */
   function chip(l) { return tag(stage(l.facts.milestone)); }
   function card(l) {
-    var f = l.facts, bad = alerts(l), out = bad.map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
+    var f = l.facts, out = needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
     if (f.place && !f.quiet_since) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
-    if (f.eta && f.late !== 'eta_late') out.push('<span class="pt-meta pt-live">Expected ' + esc(at(f.eta.at)) + '</span>');
-    if (f.waiting) out.push('<span class="pt-meta lp-flag" data-k="ask">' + (f.waiting === 1 ? 'A change you asked for is not confirmed' : f.waiting + ' changes you asked for are not confirmed') + '</span>');
+    if (f.eta && f.late !== 'eta_late' && Date.parse(f.eta.at) > Date.now()) out.push('<span class="pt-meta pt-live">Expected ' + esc(at(f.eta.at)) + '</span>');
     out.push('<span class="pt-meta lp-next">' + esc(status(l)[1]) + '</span>');
     return out.join('');
   }
@@ -206,7 +225,7 @@
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
-      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l) + '</div>' +
+      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
       '<p class="lp-src">This page was read ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
@@ -283,5 +302,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
 
-  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, at: at, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
+  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();

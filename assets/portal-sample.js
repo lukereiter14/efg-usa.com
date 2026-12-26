@@ -1,10 +1,10 @@
 /* The sample portal: made-up loads to look around in, or to show on a call. Everything in this file is made up. No name of a person or a company is in it.
  * It cannot reach anything: the page forbids every connection (Content-Security-Policy, connect-src 'none'), there is no sign-in here and no address of ours in this file.
- * What somebody asks for stays in this tab and is gone when the tab closes. The load page is drawn by load-page.js, the same file the real portal uses. */
+ * What somebody asks for stays in this tab and is gone when the tab closes. The bar, the menu, Home and the list are drawn by portal-app.js and a load by load-page.js, the same files the real portal uses. */
 (function () {
   'use strict';
   var view = document.getElementById('pt-view'), L = window.EFGLoad; if (!view || !L) return;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = L.esc, city = L.city;
   var T0 = Date.now(), H = 36e5, D = 24 * H;
   function ago(h) { return new Date(T0 - h * H).toISOString(); }
   function local(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
@@ -23,21 +23,22 @@
     if (n < 5) f.may_ask.push('pickup_date', 'pickup_place'); if (n < 6) f.may_ask.push('delivery_date', 'delivery_place', 'stops'); if (n >= 7) f.may_ask.push('rating');
     var hist = steps.filter(function (s) { return s.done && s.at; }).map(function (s) { return { at: s.at, key: s.key, source: s.source, noted: s.noted }; }).concat(places);
     ['pickup', 'delivery'].forEach(function (k) { var s = o[k]; if (s.how === 'appointment') hist.push({ at: s.said_at, key: 'appointment', source: s.source, stop: k, from: s.from, to: s.to }); });
-    return { id: o.id, origin: o.origin, dest: o.dest, equipment: o.equipment, facts: f, history: hist, asks: [], papers: o.papers || [] };
+    return { id: o.id, status: L.stage(f.milestone), refs: L.refsOf(o.refs), origin: o.origin, dest: o.dest, equipment: o.equipment, facts: f, history: hist, asks: [], papers: o.papers || [] };
   }
   function set(from, to, said, who) { return { date: local(Date.parse(from)), from: from, to: to, how: 'appointment', said_at: ago(said), source: who }; }
   function plan(days, said) { return { date: local(T0 + days * D), from: null, to: null, how: 'planned', said_at: ago(said), source: 'efg' }; }
   function place(c, s) { return { city: c, state: s }; }
+  function po(n, b) { return [{ kind: 'po', value: n }].concat(b ? [{ kind: 'bol', value: b }] : []); }
   var loads = [
-    made({ id: 'SAMPLE-1', origin: place('Grand Rapids', 'MI'), dest: place('Pittsburgh', 'PA'), equipment: 'Flatbed', times: [[3, 'efg']], pickup: plan(3, 3), delivery: plan(4, 3) }),
-    made({ id: 'SAMPLE-2', origin: place('Cleveland', 'OH'), dest: place('Nashville', 'TN'), equipment: 'Step deck', times: [[50, 'efg'], [27, 'efg'], [20, 'carrier']], pickup: set(near(1, 8), near(1, 11), 26, 'efg'), delivery: set(near(2, 7), near(2, 14), 26, 'efg') }),
-    made({ id: 'SAMPLE-3', origin: place('Gary', 'IN'), dest: place('Tulsa', 'OK'), equipment: 'Flatbed', times: [[70, 'efg'], [52, 'efg'], [30, 'carrier'], [15, 'tracking'], [13.5, 'tracking']], pickup: set(ago(16), ago(12), 50, 'efg'), delivery: set(near(1, 8), near(1, 15), 50, 'efg'),
+    made({ id: 'SAMPLE-1', refs: po('PO-10418'), origin: place('Grand Rapids', 'MI'), dest: place('Pittsburgh', 'PA'), equipment: 'Flatbed', times: [[3, 'efg']], pickup: plan(3, 3), delivery: plan(4, 3) }),
+    made({ id: 'SAMPLE-2', refs: po('PO-10397', '7730-52'), origin: place('Cleveland', 'OH'), dest: place('Nashville', 'TN'), equipment: 'Step deck', times: [[50, 'efg'], [27, 'efg'], [20, 'carrier']], pickup: set(near(1, 8), near(1, 11), 26, 'efg'), delivery: set(near(2, 7), near(2, 14), 26, 'efg') }),
+    made({ id: 'SAMPLE-3', refs: po('PO-10382', '7730-48'), origin: place('Gary', 'IN'), dest: place('Tulsa', 'OK'), equipment: 'Flatbed', times: [[70, 'efg'], [52, 'efg'], [30, 'carrier'], [15, 'tracking'], [13.5, 'tracking']], pickup: set(ago(16), ago(12), 50, 'efg'), delivery: set(near(1, 8), near(1, 15), 50, 'efg'),
       places: [['Champaign', 'IL', 10], ['Effingham', 'IL', 7.5], ['Saint Louis', 'MO', 4.2], ['Rolla', 'MO', 0.6]], eta: { at: near(1, 9), said_at: ago(0.6), source: 'tracking' }, word: [0.6, 'tracking'], papers: ['bol'] }),
-    made({ id: 'SAMPLE-4', origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', times: [[96, 'efg'], [74, 'efg'], [40, 'carrier'], [27, 'tracking'], [25, 'tracking']], pickup: set(ago(28), ago(24), 72, 'efg'), delivery: set(new Date(T0 + 1 * H).toISOString(), new Date(T0 + 3 * H).toISOString(), 72, 'efg'),
+    made({ id: 'SAMPLE-4', refs: po('45-0871', '7730-45'), origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', times: [[96, 'efg'], [74, 'efg'], [40, 'carrier'], [27, 'tracking'], [25, 'tracking']], pickup: set(ago(28), ago(24), 72, 'efg'), delivery: set(new Date(T0 + 1 * H).toISOString(), new Date(T0 + 3 * H).toISOString(), 72, 'efg'),
       places: [['Dayton', 'OH', 21], ['Lexington', 'KY', 9], ['Knoxville', 'TN', 1.1]], late: 'eta_late', eta: { at: new Date(T0 + 7 * H).toISOString(), said_at: ago(1.1), source: 'tracking' }, word: [1.1, 'tracking'], papers: ['bol'] }),
     made({ id: 'SAMPLE-5', origin: place('Indianapolis', 'IN'), dest: place('Charlotte', 'NC'), equipment: 'Conestoga', times: [[80, 'efg'], [60, 'efg'], [33, 'carrier'], [22, 'tracking'], [20, 'tracking']], pickup: set(ago(23), ago(19), 58, 'efg'), delivery: set(near(1, 8), near(1, 12), 58, 'efg'),
       places: [['Cincinnati', 'OH', 15], ['Corbin', 'KY', 8.5]], quiet: 8.5, word: [8.5, 'tracking'], papers: ['bol'] }),
-    made({ id: 'SAMPLE-6', origin: place('Detroit', 'MI'), dest: place('Louisville', 'KY'), equipment: 'Hotshot', times: [[150, 'efg'], [120, 'efg'], [98, 'carrier'], [76, 'tracking'], [75, 'tracking'], [54, 'tracking'], [53, 'carrier'], [50, 'efg']], pickup: set(ago(77), ago(73), 118, 'efg'), delivery: set(ago(56), ago(52), 118, 'efg'), papers: ['bol', 'pod'] })
+    made({ id: 'SAMPLE-6', refs: po('PO-10341', '7730-31'), origin: place('Detroit', 'MI'), dest: place('Louisville', 'KY'), equipment: 'Hotshot', times: [[150, 'efg'], [120, 'efg'], [98, 'carrier'], [76, 'tracking'], [75, 'tracking'], [54, 'tracking'], [53, 'carrier'], [50, 'efg']], pickup: set(ago(77), ago(73), 118, 'efg'), delivery: set(ago(56), ago(52), 118, 'efg'), papers: ['bol', 'pod'] })
   ];
   var SHOWN = [2, 1, 5, 0, 3, 4];      // the order in the list: a load on the road first, so the page that opens first has a map with a truck on it
   /* two asks already on file, so an open one and an answered one can be seen */
@@ -61,22 +62,9 @@
   }
 
   /* ---- screens */
-  function mount(h, name, title, quiet) {
-    view.innerHTML = h; view.setAttribute('data-view', name); document.title = 'Sample: ' + title + ' | Engineered Freight Group';
-    var top = document.getElementById('portal').getBoundingClientRect().top; if (!quiet && (top < 0 || top > window.innerHeight * .6)) document.getElementById('portal').scrollIntoView({ block: 'start' });
-    var f = view.querySelector('[data-focus]'); if (f && !quiet) f.focus({ preventScroll: true });
-  }
-  function city(p) { return p.city + ', ' + p.state; }
-  function list(first) {
-    mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2><p class="pt-count">' + loads.length + ' sample loads</p><ul class="pt-loads" id="pt-list">' + SHOWN.map(function (i) {
-      var l = loads[i];
-      l.facts.waiting = l.asks.filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }).length;
-      return '<li><a class="pt-load" href="#/load/' + l.id + '"><span class="pt-lid">' + l.id + '</span>' + L.chip(l) + '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span><span class="pt-meta">' + esc(l.equipment) + '</span>' + L.card(l) + '</a></li>';
-    }).join('') + '</ul></div>', 'loads', 'your loads', first);
-  }
   function one(l, message) {
     l.facts.as_of = new Date().toISOString();
-    mount(L.page(l, { docs: papers(l) }), 'load', 'load ' + l.id, !!message);
+    app.mount(L.page(l, { docs: papers(l) }), 'load', 'Load ' + l.id, !!message);
     [].forEach.call(view.querySelectorAll('.pt-dl'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-doc'), url = URL.createObjectURL(pdf(['SAMPLE', 'SAMPLE ' + PAPER[k], 'Made in your browser. Not a real paper.', 'Load: ' + l.id, 'From ' + city(l.origin) + ' to ' + city(l.dest)])), a = document.createElement('a');
@@ -99,16 +87,16 @@
     return { ok: true };
   }
   /* ---- tools: the same tools as in the real portal. What a tool hands over is shown here and goes nowhere. */
-  var T = window.EFGTools, nav = document.getElementById('pt-nav'), carried = null;
+  var T = window.EFGTools, carried = null;
   /* What the quote request holds when it is opened by itself: a sample load and a sample sender. A tool puts its own numbers in instead. */
-  var WHO = { name: 'Sample name', company: 'Sample company', email: 'name@example.com' };
+  var WHO = { name: 'Sample name', company: 'Sample Steel Supply', email: 'name@example.com' };
   var REQUEST = { pickup_city: 'Grand Rapids, MI', pickup_zip: '49503', delivery_city: 'Pittsburgh, PA', delivery_zip: '15201', pickup_date: local(T0 + 3 * D), trailer: 'Flatbed', commodity: 'Steel beams', pieces: '6', weight_lb: '38,200',
     length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
-  if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); route(); } }); }
-  var tools = T && T.make({ view: view, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
+  if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
+  var tools = T && T.make({ view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
   function quote(rush) {
     var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
-    mount(box.innerHTML, 'quote', 'quote request');
+    app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
     f.addEventListener('submit', function (e) { e.preventDefault(); });      // sending is off: the button is too
@@ -119,14 +107,26 @@
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b></p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a></div>');
   }
 
-  function route(first) {
-    var v = /^#\/(tools|quote)(?=\/|$)/.exec(location.hash); v = tools && v ? v[1] : '';
-    [].forEach.call(nav.children, function (a) { if (a.getAttribute('data-v') === (v || 'loads')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (tools && v !== 'tools') tools.hide();
-    if (v === 'tools') { tools.route(location.hash); return; }
-    if (v === 'quote') { quote(location.hash === '#/quote/rush'); return; }
-    var m = /^#\/load\/(SAMPLE-\d)$/.exec(location.hash), l = m && loads.filter(function (x) { return x.id === m[1]; })[0];
-    if (l) one(l); else list(first === true);
+  function account(at) {
+    app.sections('Account', [
+      ['who', 'Your sign-in', '<div class="pt-spec"><div class="row"><b>Company</b><span>' + WHO.company + '</span></div><div class="row"><b>Email</b><span>' + WHO.email + '</span></div></div>'],
+      ['password', 'Change your password', '<p>You change your password here. In the sample there is none.</p>'],
+      ['contact', 'Contact us', '<p>Our phone number is at the top of this page, and our email is at the bottom.</p>']
+    ], at === 'contact' || at === 'password' ? at : '');
   }
-  window.addEventListener('hashchange', function () { route(); }); route(true);
+
+  /* ---- the frame: the same bar, menu, Home and list as the real portal, with the loads above */
+  var app = window.EFGApp.make({
+    title: 'Sample: ', contact: 'at the number at the top',
+    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return Promise.resolve({ on: false }); }, again: function () {} },
+    leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
+    screens: {
+      load: function (id) { var l = loads.filter(function (x) { return x.id === id; })[0]; if (l) one(l); else location.replace('#/loads'); },
+      quotes: function (parts) { quote(parts[1] === 'rush'); },
+      tools: T && function () { tools.route(location.hash); },
+      account: function (parts) { account(parts[0]); }
+    }
+  });
+  app.person({ companies: [{ id: 'sample', name: WHO.company }], email: WHO.email });
+  app.quietFirst(); app.route();      // the first screen leaves the focus where the page starts
 })();

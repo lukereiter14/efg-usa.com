@@ -1,12 +1,11 @@
 /* EFG customer portal. Plain JavaScript, no libraries of its own.
  *
  * WHAT THIS IS
- *   The signed-in pages: loads, one load, a freight quote request, contact, password. Every load comes from our own list and our office after sign-in; there is no made-up load in this file.
- *   The sample to show around is its own page (portal-sample.html, portal-sample.js) and cannot reach anything.
- *   One load is drawn by load-page.js, the same file the sample uses.
+ *   What stands behind EFG Portal: who is signed in, where the loads come from, one load, the quote request and the account. Every load comes from our own list and our office after sign-in; there is no made-up load in this file.
+ *   The bar, the menu, Home and the list of loads are drawn by portal-app.js, and one load by load-page.js. The sample (portal-sample.html, portal-sample.js) uses the same two files and cannot reach anything.
  *
  * SEAMS
- *   PORTAL_CONFIG  the addresses.   Auth  who is signed in.   Data  getLoads(), getLoad(id), getFull(load), ask(load, words), getDocuments(load), openDocument(doc).
+ *   PORTAL_CONFIG  the addresses.   Auth  who is signed in.   Data  getList(), getLoads(), getLoad(id), getQuotes(), getFull(load), ask(load, words), getDocuments(load), openDocument(doc).
  *
  * SECURITY, said plainly
  *   This page is static. Anything in this file or in the page can be read by anyone who opens it, so a static page can NEVER be the security boundary.
@@ -17,7 +16,7 @@
  */
 (function () {
   'use strict';
-  var root = document.getElementById('portal');
+  var root = document.getElementById('pt-dash');
   if (!root) return;
 
   /* ------------------------------------------------------------------ 1. CONFIG */
@@ -39,15 +38,12 @@
   function $$(sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function trim(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
-  function say(t) { var n = $('#pt-say'); if (n) { n.textContent = ''; setTimeout(function () { n.textContent = t; }, 30); } }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fdate(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : ''; }
   function ftime(t) { var m = /(\d\d):(\d\d)/.exec(t || ''); if (!m) return ''; var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM'); }
-  function fnum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function key(l) { return l.uid || l.id; }      // the load's own id where there is one: two loads can share a number
   function city(p) { return p.city + (p.state ? ', ' + p.state : ''); }
   function callUs() { return 'contact us at ' + SITE.phone + '.'; }
-  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------ 2. WHO IS SIGNED IN
    * Email and password first; an emailed link or code is the backup. The sign-in library is our own copy, loaded on demand. */
@@ -132,7 +128,7 @@
   var Auth = supabaseAuth(PORTAL_CONFIG.supabase);
 
   /* ------------------------------------------------------------------ 3. DATA */
-  var STAGES = window.EFGLoad.stages, stage = window.EFGLoad.stage, statusLabel = window.EFGLoad.stageName;      // the six stages, and what each older word means (load-page.js)
+  var STAGES = window.EFGLoad.stages, stage = window.EFGLoad.stage;      // the six stages, and what each older word means (load-page.js)
   var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
 
   /* Two sources. The portal's own list of loads (row-level security: only the customer's own), and the office's function, which knows the latest and checks the company again. */
@@ -153,22 +149,34 @@
       return send(token, null, 4000).then(function (r) { return r.json(); })
         .then(function (j) { clearTimeout(timer); if (!j || !Array.isArray(j.loads)) throw new Error('no answer'); return j.loads.filter(function (x) { return x && (x.ref || x.number); }); });
     }
-    function live() {      // never fails: with no answer the page shows its own list, as before
-      if (!PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+    var OFF = { answered: false, loads: [] };
+    function live() {      // never fails: with no answer the page shows its own list, and it knows that nobody answered
+      if (!PORTAL_CONFIG.feed || !window.fetch) return settle(OFF);
       return token_().then(function (token) {
-        if (!token) return [];
+        if (!token) return OFF;
         var co = several() ? state.co : '';
-        if (kept.token !== token || kept.co !== co || Date.now() - kept.at > 60000) kept = { token: token, co: co, at: Date.now(), got: ask(token).catch(function () { kept.at = 0; return []; }) };
+        if (kept.token !== token || kept.co !== co || Date.now() - kept.at > 60000) {
+          var mine = kept = { token: token, co: co, at: Date.now(), got: null };
+          mine.got = ask(token).then(function (loads) { return { answered: true, loads: loads }; }, function () { mine.at = 0; return OFF; });
+        }
         return kept.got;
-      }).catch(function () { return []; });
+      }).catch(function () { return OFF; });
     }
     return {
-      getLoads: function () {
+      /* The list, and whether the office answered. Our own list that cannot be read is a fault; an office that does not answer is said on the page. */
+      getList: function () {
         return Promise.all([auth.client().then(function (c) { return c.from('loads').select('*').order('pickup_date', { ascending: false }); }), live()])
-          .then(function (a) { var r = a[0]; if (r.error) throw r.error; return merge(mineOnly(r.data).map(rowToLoad), a[1]); });
+          .then(function (a) { var r = a[0]; if (r.error) throw r.error; return { loads: merge(mineOnly(r.data).map(rowToLoad), a[1].loads), answered: a[1].answered }; });
+      },
+      getLoads: function () { return this.getList().then(function (r) { return r.loads; }); },
+      /* The quotes that were shown to this company. Switched off in the office: {on: false}. */
+      getQuotes: function () {
+        if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false });
+        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quotes' }, 6000); }).then(function (r) { return r.json(); });
       },
       getLoad: function (id) {
-        return live().then(function (feed) {
+        return live().then(function (got) {
+          var feed = got.loads;
           if (/^live:/.test(id)) return merge([], feed).filter(function (l) { return l.uid === id; })[0] || null;
           return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); })
             .then(function (r) {
@@ -211,7 +219,7 @@
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
-    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '',
+    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [],
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
   }
   /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
@@ -222,13 +230,15 @@
     var status = was && (!f.stage || f.stage === 'planned' && /^(open|covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : stage(f.stage);
     var o = {}, k; for (k in was) o[k] = was[k];
     o.number = f.number || ''; o.ref = f.ref || '';
-    if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', origin: { city: '', state: '' }, dest: { city: '', state: '' },
+    if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [], origin: { city: '', state: '' }, dest: { city: '', state: '' },
       pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
     o.status = status; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
     o.expectedAt = f.expected_at || '';
+    o.refs = window.EFGLoad.refsOf(f.refs);      // the customer's PO and BOL number. An office that does not send them yet: none
+    o.po = o.refs.filter(function (x) { return x.kind === 'po'; }).map(function (x) { return x.value; })[0] || '';
     if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = f.facts; o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
   }
@@ -242,24 +252,6 @@
     });
     feed.forEach(function (f, i) { if (!used[i]) out.push(fromLive(f, null)); });
     return out.sort(function (a, b) { return a.pickup.date < b.pickup.date ? 1 : a.pickup.date > b.pickup.date ? -1 : 0; });
-  }
-  /* Times are said in Central time, with the day when it is not today. */
-  function central(iso, withDay) {
-    var d = new Date(iso); if (!iso || isNaN(d.getTime()) || !window.Intl) return '';
-    try {
-      var z = { timeZone: 'America/Chicago' }, day = function (x) { return x.toLocaleDateString('en-US', { timeZone: z.timeZone, month: 'short', day: 'numeric' }); };
-      var t = d.toLocaleTimeString('en-US', { timeZone: z.timeZone, hour: 'numeric', minute: '2-digit' });
-      return (withDay || day(d) !== day(new Date()) ? day(d) + ', ' : '') + t + ' CT';
-    } catch (e) { return ''; }
-  }
-  function today_() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); } catch (e) { return ''; } }
-  function liveLines(l) {      // only for a load that is on its way
-    if (l.status === 'delivered' || l.status === 'cancelled') return [];
-    var out = [], at = l.last ? central(l.last.at) : '';
-    if (l.last && at) out.push('Last update: near ' + city(l.last) + ', ' + at);
-    if (l.expectedAt && new Date(l.expectedAt).getTime() > Date.now()) out.push('Expected delivery ' + central(l.expectedAt, true));
-    else if (l.status === 'loaded' && l.delivery && l.delivery.date && l.delivery.date >= today_()) out.push('Expected delivery ' + fdate(l.delivery.date));
-    return out;
   }
   var Data = supabaseData(Auth);
 
@@ -275,23 +267,32 @@
   }
 
   /* ------------------------------------------------------------------ views */
-  var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin'), nav = $('#pt-nav');
-  var state = { filter: 'all', q: '', session: null, loads: null, co: '' };
-  function forget() { if (tools) tools.close(); state.carry = null; state.filter = 'all'; state.q = ''; state.loads = null; state.co = ''; view.innerHTML = ''; if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
+  var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin');
+  var state = { session: null, co: '' };
+  function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
+  /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
+  var app = window.EFGApp.make({
+    contact: 'at ' + SITE.phone,
+    ready: function () { return !!state.session; },
+    source: {
+      loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
+      quotes: function () { return Data.getQuotes(); },
+      again: function () { Data.fresh(); }
+    },
+    leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
+    screens: {
+      load: function (id) { viewLoad(id); },
+      quotes: function (parts) { viewQuote(parts[1] === 'rush'); },
+      tools: window.EFGTools && function () { tools.route(location.hash); },
+      account: function (parts) { viewAccount(parts[0]); }
+    }
+  });
+  var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
-  var tools = window.EFGTools && nav && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
+  var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes') route(); else location.hash = '#/quotes'; } });
   var chip = window.EFGLoad.tag;
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
-  function mount(node, name) {
-    view.innerHTML = '';
-    if (typeof node === 'string') view.innerHTML = node; else view.appendChild(node);
-    view.setAttribute('data-view', name);
-    var h = $('[data-focus]', view);
-    var top = dash.getBoundingClientRect().top;
-    if (top < 0 || top > window.innerHeight * .6) { try { dash.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { /* old browser */ } }
-    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } say(h.textContent); }
-  }
   function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
   function mailAbout(l) {
@@ -299,48 +300,8 @@
     return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + '\nQuestion:\n');
   }
   function loadFail() {
-    mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We could not open your loads</h2><p class="pt-lede">Check your connection and try again, or ' + esc(callUs()) + '</p><button class="btn" id="pt-retry" type="button">Try again</button></div>', 'fail');
+    mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We could not open this load</h2><p class="pt-lede">Check your connection and try again, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
     $('#pt-retry').addEventListener('click', route);
-  }
-
-  var turn = 0;      // counts screens: an answer that comes back after the customer has moved on draws nothing
-  function viewLoads() {
-    var my = turn;
-    Data.getLoads().then(function (loads) {
-      if (my !== turn) return;
-      state.loads = loads;
-      if (!loads.length) {
-        mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2>' + (state.session && state.session.linked === false ?
-          '<p class="pt-lede">Your sign-in is not linked to a company yet. To fix it, ' + esc(callUs()) + '</p>' :
-          '<p class="pt-lede">No loads yet. Each load you have with us shows here.</p><a class="btn" href="#/quote">Request a freight quote</a>') + '</div>', 'loads');
-        return;
-      }
-      var h = '<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2>' +
-        '<div class="pt-tools msgf"><div class="fld"><label for="pt-q">Search loads</label><input id="pt-q" type="search" inputmode="search" autocomplete="off" placeholder="Load, city, PO or freight" maxlength="60" value="' + esc(state.q) + '"></div>' +
-        '<div class="pt-filter" role="group" aria-label="Show loads by status"><button type="button" data-f="all" aria-pressed="false">All</button>' +
-        STAGES.map(function (s) { return s.key; }).concat(loads.map(function (l) { return l.status; })).filter(function (k, i, all) { return all.indexOf(k) === i; }).map(function (k) { return '<button type="button" data-f="' + esc(k) + '" aria-pressed="false">' + esc(statusLabel(k)) + '</button>'; }).join('') + '</div></div>' +
-        '<p class="pt-count" id="pt-count" role="status" aria-live="polite"></p><ul class="pt-loads" id="pt-list"></ul></div>';
-      mount(h, 'loads');
-      $('#pt-q').addEventListener('input', function (e) { state.q = e.target.value; paint(); });
-      $$('.pt-filter button').forEach(function (b) { b.addEventListener('click', function () { state.filter = b.getAttribute('data-f'); paint(); }); });
-      paint();
-    }).catch(function () { if (my === turn) loadFail(); });
-    function paint() {
-      var q = trim(state.q).toLowerCase();
-      var list = state.loads.filter(function (l) {
-        if (state.filter !== 'all' && l.status !== state.filter) return false;
-        if (!q) return true;
-        return [l.id, statusLabel(l.status), l.po, l.commodity, l.equipment, city(l.origin), city(l.dest)].join(' ').toLowerCase().indexOf(q) >= 0;
-      });
-      $$('.pt-filter button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
-      $('#pt-count').textContent = list.length + (list.length === 1 ? ' load' : ' loads') + (state.filter !== 'all' ? ' with status ' + statusLabel(state.filter) : '');
-      $('#pt-list').innerHTML = list.length ? list.map(function (l) {
-        return '<li><a class="pt-load" href="#/load/' + encodeURIComponent(key(l)) + '"><span class="pt-lid">' + esc(l.id) + '</span>' + (l.facts ? window.EFGLoad.chip(l) : chip(l.status)) +
-          '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span>' +
-          '<span class="pt-meta">' + esc(l.equipment) + (l.weightLb ? ' &middot; ' + fnum(l.weightLb) + ' lb' : '') + (l.pickup.date ? ' &middot; Pickup ' + esc(fdate(l.pickup.date)) : '') + '</span>' +
-          (l.facts ? window.EFGLoad.card(l) : liveLines(l).map(function (t) { return '<span class="pt-meta pt-live">' + esc(t) + '</span>'; }).join('')) + '</a></li>';
-      }).join('') : '<li class="pt-empty">No loads match. Clear the search or pick All.</li>';
-    }
   }
 
   function timeline(l) {
@@ -372,41 +333,40 @@
   function foot(l) { return '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or contact us at <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div>'; }
   /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
   function whenPapers(papers, load, put) {
-    var my = turn;
-    papers.then(function (docs) { if (my !== turn) return; put(docs.length ? docRows(docs, load) : ''); bindDocs(view, docs, function () { return load; }); });
+    var live = app.now();
+    papers.then(function (docs) { if (!live()) return; put(docs.length ? docRows(docs, load) : ''); bindDocs(view, docs, function () { return load; }); });
   }
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function loadPage(l, papers, message) {
-    var my = turn;
+    var live = app.now();
     Data.getFull(l).then(function (full) {
-      if (my !== turn) return;
+      if (!live()) return;
       var one = {}, k; for (k in l) one[k] = l[k];
       if (full) { one.facts = full; one.history = full.history || []; one.asks = full.asks || []; }
-      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', foot: foot(one) }), 'load');
+      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', foot: foot(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(papers, one, function (rows) { $('#pt-papers').outerHTML = rows || '<p class="pt-none">No paperwork yet.</p>'; });
-      window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (my !== turn) return; Data.fresh(); turn++; viewLoad(key(l), t); } });
+      window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
       if (message) window.EFGLoad.tell(view, message);
-    }).catch(function () { if (my === turn) loadFail(); });
+    }).catch(function () { if (live()) loadFail(); });
   }
 
   function viewLoad(id, message) {
-    var my = turn;
+    var live = app.now();
     Data.getLoad(id).then(function (l) {
-      if (my !== turn) return;
+      if (!live()) return;
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
-      if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn" href="#/loads">Back to your loads</a></div>', 'load'); return; }
+      if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We cannot find that load</h2><p class="pt-lede">It may be a typo in the address.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
-        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l.status) + '</div>' +
+        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' +
         '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
-        row('EQUIP', esc(l.equipment)) + row('FROM', esc(city(l.origin))) + row('TO', esc(city(l.dest))) + row('PICKUP', esc(window_(l.pickup))) + row('DELIVERY', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
-        row('PO', esc(l.po)) + row('FREIGHT', l.commodity ? esc(l.commodity) + ', ' + l.pieces + (l.pieces === 1 ? ' piece' : ' pieces') : '') + row('WEIGHT', l.weightLb ? fnum(l.weightLb) + ' lb' : '') + row('SIZE', esc(l.dims)) +
-        row('RATE', 'Rate in writing from EFG') + '</div></section>' +
+        row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
+        row('Rate', 'Rate in writing from EFG') + '</div></section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
-        liveLines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div>' +
+        app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div>' +
         foot(l) + '</div>';
-      mount(h, 'load');
+      mount(h, 'load', 'Load ' + l.id);
       whenPapers(Data.getDocuments(l), l, function (rows) { if (rows) $('.pt-foot', view).insertAdjacentHTML('beforebegin', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>'); });
-    }).catch(function () { if (my === turn) loadFail(); });
+    }).catch(function () { if (live()) loadFail(); });
   }
 
   /* ---- the quote form. It mirrors the site's own message form (src/site.js): same field names, same checks, and the same Web3Forms post (only the filled fields, plus a subject).
@@ -442,7 +402,7 @@
     f.addEventListener('input', function (e) { if (state.carry === c && e.target.name && e.target.name !== 'botcheck') c.fields[e.target.name] = e.target.value; });
   }
   function viewQuote(rush) {
-    mount(tpl('tpl-quote'), 'quote');
+    mount(tpl('tpl-quote'), 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
@@ -517,64 +477,54 @@
     $('.again', done).addEventListener('click', function () { viewQuote(rush); });
   }
 
-  function viewContact() {
-    mount(tpl('tpl-contact'), 'contact');
-    var sel = $('#pt-about'), go = $('#pt-about-go'), box = $('.pt-msg', view); box.hidden = true;      // the load picker shows only when there is a load to pick
-    Data.getLoads().then(function (loads) {
-      if (!loads.length) return; box.hidden = false;
-      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + ', ' + city(l.origin) + ' to ' + city(l.dest)) + '</option>'; }).join('');
-      function set() { var l = loads.filter(function (x) { return key(x) === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
-      sel.addEventListener('change', set); set();
-    }).catch(function () { /* the phone and email above still work */ });
-  }
-
-  function viewPassword() {
-    view.innerHTML = '<div class="pt-card"><h2>' + (state.session.hasPw ? 'Change your password' : 'Set a password') + '</h2><p class="pt-lede">Sign in with ' + esc(state.session.email) + ' and this password from now on.</p>' +
-      '<form class="msgf" id="pt-chg" novalidate><input type="email" autocomplete="username" value="' + esc(state.session.email) + '" hidden readonly><div class="fld"><label for="pt-chg-pw">New password (8 or more characters)</label>' +
-      '<div class="pt-pwbox"><input id="pt-chg-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><button class="pt-show" type="button" data-for="pt-chg-pw" aria-pressed="false">Show</button></div></div>' +
-      '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn send" type="submit">Save password</button></div></form></div>';
+  /* ---- the account: who is signed in, the password, how to reach us, and the icon for a phone. #/contact and #/password still open it, at their own part. */
+  function viewAccount(at) {
+    var s = state.session, many = s.companies.length > 1, live = app.now();
+    app.sections('Account', [
+      ['who', 'Your sign-in', '<div class="pt-spec">' + row('Company', s.companies.length ? esc(s.account) + (many ? ' <span class="pt-soft">Pick the other one at the top.</span>' : '') : s.linked === false ? 'Not linked yet. Contact us and we link it.' : '') + row('Email', esc(s.email)) + '</div>'],
+      ['password', s.hasPw ? 'Change your password' : 'Set a password', '<form class="msgf" id="pt-chg" novalidate><input type="email" autocomplete="username" value="' + esc(s.email) + '" hidden readonly><div class="fld"><label for="pt-chg-pw">New password (8 or more characters)</label>' +
+        '<div class="pt-pwbox"><input id="pt-chg-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="pt-chg-e"><button class="pt-show" type="button" data-for="pt-chg-pw" aria-pressed="false">Show</button></div></div>' +
+        '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn line" type="submit">Save password</button></div></form>'],
+      ['contact', 'Contact us', '<div class="pt-spec">' + row('Phone', '<a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a>') + row('Email', '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>') + '</div>' +
+        '<div class="msgf" id="pt-msg" hidden><div class="fld"><label for="pt-about">Email us about a load</label><select id="pt-about"></select></div><div class="fact"><a class="btn line" id="pt-about-go" href="#">Write the email</a></div><p class="fine">This opens your email app with the load number filled in.</p></div>'],
+      ['phone', 'On your phone', '<p>Put EFG Portal on your home screen. iPhone: Share, then Add to Home Screen. Android: the browser menu, then Install or Add to Home screen.</p>']
+    ], at === 'contact' || at === 'password' ? at : '');
     var f = $('#pt-chg'), i = $('#pt-chg-pw'), e1 = $('#pt-chg-e'), ok = $('#pt-chg-ok');
     $('.pt-show', f).addEventListener('click', function () { flip(this); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); e1.hidden = true; ok.hidden = true;
       if (i.value.length < 8) { e1.textContent = 'Use 8 or more characters.'; e1.hidden = false; i.focus(); return; }
       var b = $('button[type=submit]', f); b.disabled = true;
-      Auth.setPw(i.value).then(function () { b.disabled = false; i.value = ''; state.session.hasPw = true; $('#pt-setpw').hidden = true; ok.textContent = 'Saved. Use it next time you sign in.'; ok.hidden = false; })
+      Auth.setPw(i.value).then(function () { s.hasPw = true; $('#pt-setpw').hidden = true; if (!live()) return; b.disabled = false; i.value = ''; ok.textContent = 'Saved. Use it next time you sign in.'; ok.hidden = false; })
         .catch(function (er) { b.disabled = false; e1.textContent = er && er.code === 'same_password' ? 'That is your current password. Pick a different one.' : pwDown(er); e1.hidden = false; });
     });
+    Data.getLoads().then(function (loads) {      // the load picker shows only when there is a load to pick
+      if (!live() || !loads.length) return;
+      var sel = $('#pt-about'), go = $('#pt-about-go');
+      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + (l.po ? ', PO ' + l.po : '') + ', ' + city(l.origin) + ' to ' + city(l.dest)) + '</option>'; }).join('');
+      function set() { var l = loads.filter(function (x) { return key(x) === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
+      sel.addEventListener('change', set); set(); $('#pt-msg').hidden = false;
+    }).catch(function () { /* the phone and email above still work */ });
   }
 
   /* ------------------------------------------------------------------ routing and sign-in */
-  function route() {
-    turn++;
-    if (!state.session) return;
-    var parts = location.hash.replace(/^#\/?/, '').split('/'), v = parts[0] || 'loads';
-    var cur = v === 'load' ? 'loads' : v;
-    var pages = ['loads', 'quote', 'tools', 'contact', 'password'];
-    if (pages.indexOf(cur) < 0) { cur = 'loads'; v = 'loads'; }
-    $$('a', nav).forEach(function (a) { if (a.getAttribute('data-v') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (tools && v !== 'tools') tools.hide();
-    if (v === 'load' && parts[1]) { var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ } viewLoad(id); } else if (v === 'quote') viewQuote(parts[1] === 'rush'); else if (v === 'tools' && tools) tools.route(location.hash); else if (v === 'contact') viewContact(); else if (v === 'password') viewPassword(); else viewLoads();
-  }
   var recovering = false;      // the customer came in by a reset link: the new-password form stays up until it is saved
   function showDash(sess) {
     if (recovering) return;
-    forget(); state.session = sess; sign.hidden = true; dash.hidden = false;
-    $('#pt-acct').textContent = sess.account || ''; $('#pt-user').textContent = sess.email;
+    forget(); state.session = sess; sign.hidden = true; dash.hidden = false; app.person(sess);
     var many = sess.companies && sess.companies.length > 1, pick = $('#pt-co');
-    state.co = many ? sess.companies[0].id : ''; $('#pt-co-box').hidden = !many; $('#pt-acct').hidden = many;
-    pick.innerHTML = many ? sess.companies.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') : '';
+    state.co = many ? sess.companies[0].id : '';
     if (many && !pick.onchange) pick.onchange = function () {      // the other company: nothing of the first one stays
       var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
       if (/^#\/load\//.test(location.hash)) location.hash = '#/loads'; else route();
     };
     if (tools) window.EFGTools.owner(sess.uid, state.co);      // what is typed in a tool belongs to one person and one company
     $('#pt-setpw').hidden = sess.hasPw !== false || pwLater();
-    if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
+    if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/home'); } catch (e) { location.hash = '#/home'; } }
     route();
   }
   function showSign() {
-    var out = state.session; turn++; forget(); if (tools && out) window.EFGTools.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; $('#pt-acct').textContent = ''; $('#pt-user').textContent = ''; $('#pt-co').innerHTML = '';
+    var out = state.session; forget(); if (tools && out) window.EFGTools.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; app.person(null); app.title('Sign in');
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
     $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
   }
