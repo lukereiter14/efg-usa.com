@@ -68,7 +68,7 @@
   }
   function city(p) { return p.city + ', ' + p.state; }
   function list(first) {
-    mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2><p class="pt-count">' + loads.length + ' sample loads</p><ul class="pt-loads" id="pt-list">' + SHOWN.map(function (i) {
+    mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2><p class="pt-count">' + loads.length + ' sample loads</p><ul class="pt-loads sp-loads" id="pt-list">' + SHOWN.map(function (i) {
       var l = loads[i];
       l.facts.waiting = l.asks.filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }).length;
       return '<li><a class="pt-load" href="#/load/' + l.id + '"><span class="pt-lid">' + l.id + '</span>' + L.chip(l) + '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span><span class="pt-meta">' + esc(l.equipment) + '</span>' + L.card(l) + '</a></li>';
@@ -105,16 +105,18 @@
   var REQUEST = { pickup_city: 'Grand Rapids, MI', pickup_zip: '49503', delivery_city: 'Pittsburgh, PA', delivery_zip: '15201', pickup_date: local(T0 + 3 * D), trailer: 'Flatbed', commodity: 'Steel beams', pieces: '6', weight_lb: '38,200',
     length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); route(); } }); }
-  var tools = T && T.make({ view: view, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
+  var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
   function quote(rush) {
     var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
     mount(box.innerHTML, 'quote', 'quote request');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
     f.addEventListener('submit', function (e) { e.preventDefault(); });      // sending is off: the button is too
-    if (rush) {
+    if (rush) {      // the same changes rushLook makes in portal.js
       view.querySelector('.label').textContent = 'Canceled truck'; view.querySelector('h2').textContent = 'The truck didn\u2019t show';
-      view.querySelector('.pt-lede').textContent = 'The same request, marked as a canceled truck. A name and a phone or email are enough to send it.';
+      view.querySelector('.pt-lede').textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
+      ['pickup_city', 'delivery_city'].forEach(function (n) { var el = f.elements[n]; el.required = false; el.parentNode.querySelector('.req').remove(); });
+      window.EFGDays(f.elements.pickup_date); view.querySelector('.tc-day').click();      // the truck was due today
     }
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b></p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a></div>');
   }
