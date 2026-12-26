@@ -14,7 +14,7 @@ const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', GUI
 const LEFT_OUT = {
   'index.html': 'home', 'resources.html': 'this page', 'privacy.html': 'footer', '404.html': 'error page', 'approved-vendor.html': 'header and footer only (Luke, Dec 23)',
   'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in',
-  'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'for-your-freight.html': 'made for one reader', 'send-a-load.html': 'in the header'
+  'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'send-a-load.html': 'in the header'
 };
 // href, name, one line, extra words people search. A page another branch is still building is listed too; it shows up once its file is here.
 const GROUPS = [
