@@ -225,7 +225,7 @@
       if (lost.length) p.parentNode.insertBefore(line('files', 'Not received: ' + lost.join(', ') + '. Please email it to quote@efg-usa.com with your reference.'), p.nextSibling);
     } else if (!kept) {
       var box = form.querySelector('.fail') || card.querySelector('.fail');
-      var q = line('nocopy', 'This device could not keep a copy. Please call or text (616) 272-5369 or email quote@efg-usa.com.');
+      var q = line('nocopy', 'This device could not keep a copy. Please contact us at (616) 272-5369 or quote@efg-usa.com.');
       if (box && box.parentNode) box.parentNode.insertBefore(q, box.nextSibling); else form.appendChild(q);
     }
   }

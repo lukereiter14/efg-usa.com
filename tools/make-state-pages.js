@@ -54,7 +54,7 @@ const TRUCK = {
   MO: "A switchgear section stands 13'11\" on a lowboy. Near the Interstate it is legal by an inch. More than 10 air miles out it is 5\" too tall, and inside a commercial zone it would have had over a foot to spare.",
   NY: "Structural tube loads on a 53' flatbed for a fabricator upstate. The highway part of the trip can be fine while the village street at the end allows 48'. Give the full street address, not only the city.",
   OH: "A die set weighs enough to put the truck at 83,500 lb. Adding an axle would help in some states. In Ohio the total still stops at 80,000 lb, so it is 3,500 lb over either way.",
-  OK: "A separator package comes off the line at 13'8\". By the rule book it passes on a US highway and fails on the county road to the lease. By the permit page it fails on both. That is a phone call, not a guess.",
+  OK: "A separator package comes off the line at 13'8\". By the rule book it passes on a US highway and fails on the county road to the lease. By the permit page it fails on both. Ask the permit office which one applies before the truck is booked.",
   OR: "Glulam beams ride a 53' trailer behind a sleeper tractor, 70' in all. On a designated route nobody measures the 70'. On a Group 1 highway it is 10' over with the very same trailer.",
   TN: "Bar joists sit on a 53' trailer. The kingpin is about 3' back from the nose, so kingpin to tail comes to roughly 50'. That is right at the line. Measure the real trailer, to the tail and to the rear axles, before you call it legal.",
   TX: "Drill pipe racked in 58' joints needs a trailer to match. A 59' semitrailer behind a tractor is legal here. In this table only Oklahoma and Louisiana allow more, so check the next state before the truck leaves.",
@@ -124,7 +124,7 @@ ${o.body}
 </main>
 ${FOOT}<script src="assets/site.js?v=${V.siteJs}" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/request-retry.js?v=2" defer></script>
+<script src="assets/request-retry.js?v=3" defer></script>
 ${BEACON}</body>
 </html>
 `;

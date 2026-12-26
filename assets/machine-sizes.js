@@ -185,7 +185,7 @@
       card.appendChild(el('p', { 'class': 'mz-fine' }, ['General limits, on paper. ', el('a', { href: 'size-weight-limits-by-state.html', text: 'States differ' }), '. We confirm the trailer before we price it.']));
       var after = el('p', { 'class': 'mz-after', role: 'status' });
       var yes = Q.handLink(function () { var p = piece(m); return [p.l, p.w, p.h, p.wt].join(','); }, 'Yes, use these numbers in a quote', function () { try { root.sessionStorage.setItem(MKEY, m.id); } catch (e) {} });
-      var no = button('No, mine is different', function () {
+      var no = button('No, it is different', function () {
         after.textContent = ''; after.appendChild(doc.createTextNode('Then measure yours as it will ship: longest, widest and tallest points, and the weight. '));
         after.appendChild(el('a', { href: 'send-a-load.html#message', text: 'Type your own numbers' }));
       });
@@ -239,7 +239,7 @@
       var after = el('p', { 'class': 'mz-after', tabindex: '-1' }), many = listed(), typed = !many && BOX.some(val) && !(mine && same(mine.box));
       var less = el('p', { 'class': 'mz-less', text: measureIt(m) });
       if (measureIt(m)) card.appendChild(less);
-      var ask = confirmBox(m, button(many ? 'Yes, add it to my pieces' : typed ? 'Yes, replace the sizes I typed' : 'Yes, fill in the boxes', function () {
+      var ask = confirmBox(m, button(many ? 'Yes, add it to the pieces' : typed ? 'Yes, replace the typed sizes' : 'Yes, fill in the boxes', function () {
         var done;
         if (listed()) {
           done = intoRow(m);
@@ -253,7 +253,7 @@
         ask.remove(); less.remove(); tell();
         after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the message.';
         after.focus();
-      }), button('No, mine is different', function () {
+      }), button('No, it is different', function () {
         unfill(); tell(); ask.remove(); less.remove();
         after.textContent = 'Then these are not your numbers, and nothing is filled in. Type yours below, as it will ship.';
         after.focus();

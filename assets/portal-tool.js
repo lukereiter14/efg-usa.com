@@ -71,13 +71,13 @@
       return { description: ['State limit check'].concat(size, c.map(function (x) { return text($('h3', x)) + ': ' + text($('.v', x)).replace(/:$/, ''); })).join('\n') };
     },
     'crane-day': function () {
-      if (!$('.cd-ex').hidden) return wait('This is still the example. Type your own trucks over it, then press Use this as my plan.');
+      if (!$('.cd-ex').hidden) return wait('This is still the example. Type your own trucks over it, then press Use this plan.');
       if ($('#cd-res').hidden) return wait('The truck times are not ready yet. ' + text('#cd-wait'));
       var s = sheet(), t = $$('#cd-tb tr').length, day = text('#cd-pd');
       return { commodity: 'Crane day, ' + t + (t === 1 ? ' truck' : ' trucks'), description: ['Crane day plan' + (/_/.test(day) ? '' : ', ' + day), text('#cd-lead')].concat(rows('#cd-tb'), s.length ? ['', 'Site sheet'].concat(s) : []).join('\n') };
     },
     shutdown: function () {
-      if (!$('.sd-ex').hidden) return wait('This is still the example. Type your own pieces over it, then press Use this as my plan.');
+      if (!$('.sd-ex').hidden) return wait('This is still the example. Type your own pieces over it, then press Use this plan.');
       if ($('#sd-res').hidden) return wait('The dates are not ready yet. ' + text('#sd-wait'));
       var n = $$('#sd-tb tr').length;
       return { commodity: 'Shutdown freight, ' + n + (n === 1 ? ' piece' : ' pieces'), description: ['Shutdown freight plan', text('#sd-lead')].concat(rows('#sd-tb')).join('\n') };
@@ -137,7 +137,7 @@
   }
   function button(host, before, make) {
     var b = document.createElement('button'), say = document.createElement('p');
-    b.type = 'button'; b.className = 'qt-mini tool-plan'; b.textContent = 'Add to my load plan'; say.className = 'tool-say'; say.setAttribute('role', 'status');
+    b.type = 'button'; b.className = 'qt-mini tool-plan'; b.textContent = 'Add to the load plan'; say.className = 'tool-say'; say.setAttribute('role', 'status');
     b.addEventListener('click', function () { toPlan(make(), say); });
     host.insertBefore(b, before); host.insertBefore(say, before);
   }

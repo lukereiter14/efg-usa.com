@@ -51,7 +51,7 @@
       if (loud) { sure = key; err.textContent = odd.join(' ') + ' To use it as typed, press Check the route again.'; (d.load.width > 360 ? document.getElementById('sr-width') : d.load.height > 360 ? document.getElementById('sr-height') : document.getElementById('sr-gross')).focus(); }
       return;
     }
-    var say = d.bad.length ? 'I could not read the ' + list(d.bad) + '. Try 12\' 6" for a size and 80,000 for a weight.' : !picked.length ? 'Pick at least one state.' : !d.any ? 'Type at least one size or the weight.' : '';
+    var say = d.bad.length ? 'We could not read the ' + list(d.bad) + '. Try 12\' 6" for a size and 80,000 for a weight.' : !picked.length ? 'Pick at least one state.' : !d.any ? 'Type at least one size or the weight.' : '';
     if (say) { if (loud) { err.textContent = say; var f = d.bad.length || picked.length ? form.querySelector('[aria-invalid="true"]') || document.getElementById('sr-width') : boxes()[0]; f.focus(); } return; }
     var rs = R.check(table, picked, d.load), order = { over: 0, depends: 1, unknown: 2, none: 3, 'if': 4, ok: 5 }, over = rs.filter(function (r) { return r.verdict === 'over'; });
     rs.sort(function (a, b) { return order[a.verdict] - order[b.verdict]; });

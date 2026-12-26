@@ -31,7 +31,7 @@ SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw
          ('i-solar', '(max-width:700px) 40vw, 92vw'), ('i-rail', '(max-width:700px) 40vw, 72vw'), ('i-brick', '(max-width:700px) 40vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 40vw, 52vw'), ('i-boats', '(max-width:700px) 40vw, 52vw'), ('i-crusher', '(max-width:700px) 40vw, 52vw'),
          ('i-steel', '(max-width:700px) 40vw, 40vw'), ('i-vessels', '(max-width:700px) 100vw, 29vw'), ('i-excavator', '(max-width:700px) 40vw, 40vw'), ('i-truck-body', '(max-width:700px) 40vw, 40vw'), ('i-joists', '(max-width:700px) 100vw, 46vw'), ('i-machinery', '(max-width:700px) 40vw, 36vw'), ('i-substation', '(max-width:700px) 40vw, 36vw'),
          ('i-conveyors', '(max-width:700px) 40vw, 26vw'), ('i-wind', '(max-width:700px) 40vw, 36vw'), ('i-hvac', '(max-width:700px) 40vw, 26vw'), ('i-timber', '(max-width:700px) 40vw, 26vw'), ('i-precast', '(max-width:700px) 40vw, 28vw'), ('i-pipe', '(max-width:700px) 40vw, 28vw'), ('i-', '(max-width:700px) 40vw, 22vw'), ('', '100vw')]
-LUKE = {'index.html': '(max-width:700px) 100vw, 38vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 100vw, 38vw'}
+LUKE = {'who-we-are.html': '(max-width:900px) 100vw, 38vw'}
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]
 def widths(full):

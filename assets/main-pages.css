@@ -1,8 +1,8 @@
-/* The five main inner pages: Industries, How we work, Equipment, Who we are, Vendor setup. Loads after plain.css. */
+/* The five main inner pages: Industries, How we work, Equipment, Who we are, Vendor setup. Home uses it for one block. Loads after plain.css. */
 
 /* Industries: the first section, words beside a whole rig */
 .ind .ind-top{padding-block:clamp(28px,3vw,56px) var(--gap);align-items:center}
-.ind .ind-top>div{grid-column:1/6}.ind .ind-top>img{grid-column:6/13}
+.ind .ind-top>div{grid-column:1/6}.ind .ind-top>img{grid-column:6/13;aspect-ratio:1.92;object-fit:cover;object-position:50% 0}
 .ind .ind-top h1{font-size:clamp(2.125rem,.95rem + 3.05vw,3.75rem)}
 .ind .ind-top p{margin-top:clamp(14px,1.4vw,24px)}
 
@@ -22,6 +22,9 @@
 .who .top>div{grid-column:6/13;grid-row:1/3;align-self:start}
 .who .top p{max-width:46ch}
 
+/* Home: one point of contact, the words on the left and the company's record on the right */
+.hm .one .fine{grid-column:8/13;align-self:start;padding-top:clamp(8px,5vw,96px)}
+
 /* Vendor setup: the picture stands under the form */
 .ven .top{grid-template-rows:auto 1fr}
 .ven .words{grid-row:1/3}
@@ -36,6 +39,7 @@
 .ven .vpic{order:-1;margin:8px 0 20px}
 }
 @media (max-width:700px){
+.hm .one .fine{padding-top:24px}
 .ind .ind-top{padding-bottom:36px}.eq .cmp svg.tr{margin-bottom:10px}
 .ind .ind-top>img,.eq #which-trailer .c1 img,.who .top>.city,.ven .vpic{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
 }

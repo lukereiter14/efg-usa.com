@@ -130,7 +130,7 @@
     });
     TABLES.forEach(function (t) { if (t.kind === k) t.rows.forEach(function (r) { sizes.push([r[0] + (k === 'plate' ? ' x 8 ft x 20 ft' : ', ' + r[1].l + ' ft'), r[1]]); }); });
     $('tf-sizebox').hidden = !sizes.length; $('tf-lumber').hidden = k !== 'lumber';
-    size.appendChild(el('option', { value: '', text: 'My own size' }));
+    size.appendChild(el('option', { value: '', text: 'Another size' }));
     sizes.forEach(function (s, i) { size.appendChild(el('option', { value: String(i), text: s[0] })); });
     // steel opens on a common size, so the answer shows what the tool does. Lumber waits for the mill's own numbers.
     if (sizes.length) { var i = k === 'pipe' ? 6 : 2; size.value = String(i); fill(sizes[i][1]); }

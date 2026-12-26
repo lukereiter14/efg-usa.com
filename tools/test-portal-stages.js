@@ -99,7 +99,7 @@ async function office(route) {
     if (i < 0) ok(!/\bbooked\b|is loaded|is covered/i.test(await words(p)), k + ': nothing is claimed for a word nobody knows');
   }
   await go('#/load/live:FACT-6'); ok(/At the delivery/i.test(await p.innerText('.pt-steps li[data-key=picked_up]')) && (await p.innerText('.pt-steps li[data-key=picked_up]')).match(/From EFG/g).length === 2, 'arriving at the delivery is told under Loaded, with its time');
-  await go('#/load/live:FACT-8'); ok(/Signed delivery paper/i.test(await p.innerText('.pt-steps li[data-key=delivered]')), 'the signed paper is told under Delivered');
+  await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.innerText('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
   await p.context().close();
 
   p = await start('portal-sample.html'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');

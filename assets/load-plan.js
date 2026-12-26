@@ -518,12 +518,12 @@
       // whoever gets the link came for the plan, so it stands above the boxes
       order(true);
       fillFrom({ name: got.name, from: got.from, to: got.to, show: got.show, made: got.made, rows: got.rows.map(function (p) { return { name: p.name, n: String(p.n), l: q.say(p.l), w: q.say(p.w), h: q.say(p.h), wt: q.commas(p.wt) + ' lb' }; }) });
-      if (mine) tell('This plan came with the link. You also have a plan of your own in this browser. Changing this one replaces it.', 'Open mine instead', own);
+      if (mine) tell('This plan came with the link. You also have a plan of your own in this browser. Changing this one replaces it.', 'Open the saved plan', own);
       else tell('This plan came with the link. To change it, use the boxes under it.');
     } else if (/^#plan/.test(hash)) {
       root.history.replaceState(null, '', root.location.pathname + root.location.search);
       order(false); fillFrom({});
-      if (mine) tell('That link is cut short or changed, so the plan in it can’t be read. Ask for it again, or start here.', 'Open my own plan', own);
+      if (mine) tell('That link is cut short or changed, so the plan in it can’t be read. Ask for it again, or start here.', 'Open the saved plan', own);
       else tell('That link is cut short or changed, so the plan in it can’t be read. Ask for it again, or start here.');
     } else fillFrom(mine || {});
   }
