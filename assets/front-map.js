@@ -223,6 +223,9 @@
       }
       return hit;
     }
+    // how badly a name sits on a phone, where the lanes run close together: every few pixels of a listed lane under it, and standing within 8 of the edge of the screen
+    var paths = [];
+    function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
     function tag(words, p, px, color, weight, must, away, clear, dry) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
@@ -231,7 +234,8 @@
       S = S.map(function (s) { return [p[0] + s[0], p[1] + s[1], p[0] + s[0] + w, p[1] + s[1] + px * 1.1]; });
       // at the edge of the map a name above or below its dot slides in until it fits
       [up, g].forEach(function (y) { [V.l + 3, V.r - w - 3].forEach(function (x) { if (p[0] > x - 4 && p[0] < x + w + 4) S.push([x, p[1] + y, x + w, p[1] + y + px * 1.1]); }); });
-      S.some(function (q) { return free(q) && lead(q, p) >= CLEAR && !cut(q) && (r = q); });
+      // of those places, the one that covers least of the listed lanes and does not crowd the edge of the screen; the first one where they are even
+      var least = 1e9; S.forEach(function (q) { if (!free(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
       if (!r && !must) return false;
       var led = !r && leader(p, w, px, clear); if (led) r = led[0];
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
@@ -268,6 +272,7 @@
       // dots, then names: the lit lane first, then the other listed ends where there is room, then cities, then states
       var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 350 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
       var lane = []; for (i = 0; i <= 1; i += .05) lane.push(xy(pt(L, i)));
+      paths = []; if (small) lanes.forEach(function (l) { var A = xy(l.a), B = xy(l.b), k = Math.max(8, Math.min(120, Math.hypot(A[0] - B[0], A[1] - B[1]) / 4)); for (var t = 0; t <= k; t++) paths.push(xy(pt(l, t / k))); });
       ends.forEach(function (e) { var mine = lights && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; dots.push([q[0], q[1], e[1]]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
       if (lights > .3) { cx.globalAlpha = lights; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
       // no other name so close to the two lit dots that it could be read as theirs
