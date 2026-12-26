@@ -174,15 +174,16 @@
         if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false });
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quotes' }, 6000); }).then(function (r) { return r.json(); });
       },
+      /* {load, answered}. The load is null when nobody knows it; with no answer from the office that is not proven. */
       getLoad: function (id) {
         return live().then(function (got) {
-          var feed = got.loads;
-          if (/^live:/.test(id)) return merge([], feed).filter(function (l) { return l.uid === id; })[0] || null;
+          var feed = got.loads; function out(l) { return { load: l || null, answered: got.answered }; }
+          if (/^live:/.test(id)) return out(merge([], feed).filter(function (l) { return l.uid === id; })[0]);
           return auth.client().then(function (c) { return c.from('loads').select('*').eq(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? 'id' : 'ref', id).order('created_at', { ascending: false }).limit(1); })
             .then(function (r) {
               if (r.error) throw r.error;
               var own = mineOnly(r.data), mine = own[0] ? rowToLoad(own[0]) : null, all = merge(mine ? [mine] : [], feed);
-              return mine ? all.filter(function (l) { return l.uid === mine.uid; })[0] : all.filter(function (l) { return l.id === id; })[0] || null;
+              return out(all.filter(function (l) { return mine ? l.uid === mine.uid : l.id === id; })[0]);
             });
         });
       },
@@ -197,14 +198,17 @@
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
       },
       fresh: function () { kept.at = 0; },
-      /* The papers we show for a load. No answer, or none shown: an empty list, never an error on the load page. The office's list gives a load its ref or number: without either, the office did not answer or does not know the load, so it is not asked. */
-      getDocuments: function (l) {
-        if (!l || !(l.ref || l.number) || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+      /* The papers we show for a load. None shown: an empty list. No answer: an empty list marked lost, and the page says so. silent: the office just did not answer for this load, so it is not asked again. */
+      getDocuments: function (l, silent) {
+        function lost() { var none = []; none.lost = true; return none; }
+        if (!l || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+        if (silent) return settle(lost());
         return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
           var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-          return ((j && Array.isArray(j.papers) && j.papers) || []).filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
+          if (!j || !Array.isArray(j.papers)) return lost();
+          return j.papers.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
             .map(function (p) { return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind], date: p.date || '', file: '' }; });
-        }).catch(function () { return []; });
+        }).catch(lost);
       },
       /* One paper: ask for a link (it works once, for this person, for a few minutes), use it at once, hand the file to the browser. No address of a file is ever in the page. */
       openDocument: function (d) {
@@ -219,27 +223,28 @@
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
     // The table holds the current step only, not when each step happened, so no step times are shown (created_at is when the row was typed in).
-    return { id: r.ref || r.id, uid: r.id, status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [],
+    return { id: r.ref || r.id, uid: r.id, told: false,      // told: the office sent this load too, so it is not only our own list that speaks
+      status: stage(r.status), equipment: r.trailer || '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [],
       origin: placeOf(r.origin), dest: placeOf(r.destination), pickup: { date: r.pickup_date || '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
   }
   /* ---- the latest details for each load. Where both lists have the same load number, the newer details win. */
   function ref_(v) { return trim(v).toUpperCase(); }
   function spot(p, was) { return p && p.city ? { city: p.city, state: p.state || '' } : was; }
   function fromLive(f, was) {
-    // "planned" says only that the truck has not left the pickup, so our own list stands for every stage up to Loaded, whichever older word it was stored by. A list that says delivered or cancelled gives way to it. No word from the office: our own list
-    var status = was && (!f.stage || f.stage === 'planned' && /^(open|covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : stage(f.stage);
+    // "planned" says only that the truck has not left the pickup. Our own list stands beside it when it says more than Open (Covered to Loaded). One that says open, delivered or cancelled gives way to it. No word from the office: our own list
+    var said = stage(f.stage), vague = said === 'unpicked', status = was && (!f.stage || vague && /^(covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : said;
     var o = {}, k; for (k in was) o[k] = was[k];
     o.number = f.number || ''; o.ref = f.ref || '';
     if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [], origin: { city: '', state: '' }, dest: { city: '', state: '' },
       pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
-    o.status = status; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
+    o.told = true; o.status = status; o.vague = vague; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
-    o.expectedAt = f.expected_at || '';
+    o.expectedAt = f.expected_at && !window.EFGLoad.after(f.expected_at, o.delivery) ? f.expected_at : '';      // a time after the delivery day says the load is late: EFG tells that, not this list
     o.refs = window.EFGLoad.refsOf(f.refs);      // the customer's PO and BOL number. An office that does not send them yet: none
     o.po = o.refs.filter(function (x) { return x.kind === 'po'; }).map(function (x) { return x.value; })[0] || '';
-    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = f.facts; o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
+    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = window.EFGLoad.shown(f.facts); o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
   }
   function merge(own, feed) {
@@ -297,7 +302,7 @@
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
   function mailAbout(l, please) {
     var subj = 'Question' + ' about load ' + l.id;
-    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\n' : '\nQuestion:\n'));
+    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\nContact me at: now\n' : '\nQuestion:\n'));
   }
   function loadFail() {
     mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this load right now</h2><p class="pt-lede">Try again in a minute, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
@@ -307,14 +312,18 @@
   function timeline(l) {
     // the load's status is the current stage, and every stage before it is done. A quote, or a word we do not know, lights none
     if (l.status === 'cancelled') return '<p class="pt-none">This load was cancelled.</p>';
-    var last = -1, lost = /^is:/.test(l.status);
-    STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; });
+    var last = -1, lost = /^is:/.test(l.status), load = 0, WORD = { done: ['done', 'Done'], now: ['current stage', 'Now'], unsure: ['not known here yet', 'Not known here yet'], later: lost ? ['not known', 'Not known'] : ['not yet', 'Not yet'] };
+    STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; if (s.key === 'loaded') load = i; });
+    // the office did not answer, or did not send this load: our own list says what was reached at some time, so no stage is the current one and none after it is "not yet"
+    var blind = l.told === false && last >= 0;
+    // the office said only that the truck has not left the pickup: Open is behind it, and of the stages up to Pickup nothing is known here but what our own list says. Never "not yet"
+    var unsure = l.vague || l.status === 'unpicked' || blind; if (l.told === false) load = STAGES.length;
     return '<ol class="pt-steps">' + STAGES.map(function (s, i) {
-      var st = i < last || (i === last && l.status === 'delivered') ? 'done' : i === last ? 'now' : 'later';
+      var st = i < last || (i === last && (blind || l.status === 'delivered')) ? 'done' : i === last ? 'now' : l.status === 'unpicked' && s.key === 'open' ? 'done' : unsure && i < load ? 'unsure' : 'later';
       var detail = '';
       if (s.key === 'open' && l.status === 'quote') detail = '<span class="pt-det">This starts when you say yes to the quote.</span>';
-      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + (st === 'done' ? 'done' : st === 'now' ? 'current stage' : lost ? 'not known' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + (st === 'done' ? 'Done' : st === 'now' ? 'Now' : lost ? 'Not known' : 'Not yet') + '</span>' + detail + '</li>';
+      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + WORD[st][0] + ')</span></span>' +
+        '<span class="pt-when">' + WORD[st][1] + '</span>' + detail + '</li>';
     }).join('') + '</ol>';
   }
   function docRows(docs, load) {
@@ -333,37 +342,49 @@
   /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
   function whenPapers(papers, load, put) {
     var live = app.now();
-    papers.then(function (docs) { if (!live()) return; put(docs.length ? docRows(docs, load) : ''); bindDocs(view, docs, function () { return load; }); });
+    papers.then(function (docs) { if (!live()) return; var lost = docs.lost; docs = podFirst(docs); put(docs.length ? docRows(docs, load) : '', hasPod(docs), lost); bindDocs(view, docs, function () { return load; }); });
   }
+  function podFirst(docs) { return docs.slice().sort(window.EFGLoad.podFirst(function (d) { return d.type; })); }
+  function hasPod(docs) { return docs.some(function (d) { return d.type === 'pod'; }); }
+  /* "Book the next one": the quote request, filled from this load. A request, like every other. */
+  function nextFrom(l) { return function () { state.carry = { fields: window.EFGLoad.again(l), load: l }; location.hash = '#/quotes'; }; }
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function loadPage(l, papers, message) {
     var live = app.now();
     Data.getFull(l).then(function (full) {
       if (!live()) return;
       var one = {}, k; for (k in l) one[k] = l[k];
-      if (full) { one.facts = full; one.history = full.history || []; one.asks = full.asks || []; }
+      if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; }
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: window.EFGApp.who(window.EFGLoad.canAsk(one) ? 'form' : mailAbout(one, true)) }), 'load', 'Load ' + one.id, !!message);
-      whenPapers(papers, one, function (rows) { $('#pt-papers').outerHTML = rows || '<p class="pt-none">No paperwork yet.</p>'; });
-      window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
+      whenPapers(papers, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
+      window.EFGLoad.bind(view, one, { next: nextFrom(one), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }
 
   function viewLoad(id, message) {
     var live = app.now();
-    Data.getLoad(id).then(function (l) {
-      if (!live()) return;
+    Data.getLoad(id).then(function (got) {
+      if (!live()) return; var l = got.load;
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
+      if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
         '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
+        (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
+        (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
         row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('Rate', 'We send it to you in writing') + '</div></section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
         app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
       mount(h, 'load', 'Load ' + l.id);
-      whenPapers(Data.getDocuments(l), l, function (rows) { if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>'); });
+      if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
+      if ($('#lp-next')) $('#lp-next').addEventListener('click', nextFrom(l));
+      whenPapers(Data.getDocuments(l, !got.answered), l, function (rows, pod, lost) {
+        if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
+        else if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>');
+      });
     }).catch(function () { if (live()) loadFail(); });
   }
 
@@ -389,12 +410,12 @@
     $('.again', done).textContent = 'Send another load';
     if (window.EFGDays) window.EFGDays(f.elements.pickup_date);
   }
-  // numbers from a tool go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
+  // numbers from a tool, or from a load that delivered, go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
   function fillCarried(card, f) {
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
     var box = document.createElement('div'); box.className = 'pt-carried';
-    box.innerHTML = '<p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a><button class="pt-linkbtn" type="button">Start with an empty form</button>';
+    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
     $('button', box).addEventListener('click', function () { state.carry = null; viewQuote(); });
     f.addEventListener('input', function (e) { if (state.carry === c && e.target.name && e.target.name !== 'botcheck') c.fields[e.target.name] = e.target.value; });

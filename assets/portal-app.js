@@ -7,7 +7,7 @@
  *
  * RULES IT KEEPS
  *   A menu entry shows only when its screen is there. An answer that comes back after the person has moved on, or picked another company, draws nothing.
- *   "Nothing needs you" is said only when every open load came with its dated facts. "No loads" is never said when the office did not answer.
+ *   Home never works out by itself that a load is late, and never says that all is well: EFG decides what is shown (EFGLoad.shown), and this file cannot know what is held. "No loads" is never said when the office did not answer.
  *   No price is ever in a list. Nothing is stored on the device by this file.
  */
 (function () {
@@ -44,37 +44,37 @@
     var out = [], at = l.last ? L.at(l.last.at) : '', e = comes(l);
     if (l.last && at) out.push('Last update: near ' + city(l.last) + ', ' + at);
     if (e) out.push('Expected delivery ' + L.at(e));
-    else if (l.status === 'loaded' && day(l, 'delivery') >= L.today()) out.push('Expected delivery ' + L.fdate(day(l, 'delivery')));
+    else if (l.status === 'loaded' && day(l, 'delivery') >= L.today()) out.push('Delivery day ' + L.fdate(day(l, 'delivery')));
     return out;
   }
   function metas(list, flag) { return list.map(function (t) { return '<span class="pt-meta ' + (flag ? 'lp-flag' : 'pt-live') + '">' + esc(t) + '</span>'; }).join(''); }
-  function latest(l) { return l.facts ? L.card(l) : metas(lines(l)); }
-
-  /* 1. what needs attention. With facts: load-page.js says it. Without: only what the short list proves. */
-  function needs(l) {
-    if (l.facts) return L.needs(l).map(function (a) { return [a[0], a[1]]; });
-    if (over(l) || !known(l)) return [];
-    var d = day(l, 'delivery'), out = []; if (!d) return out;
-    if (d < L.today()) out.push(['late', 'The delivery day, ' + L.fdate(d) + ', has passed. We have not heard that it was delivered.']);
-    if (good(l.expectedAt) && L.dayIso(l.expectedAt) > d && Date.parse(l.expectedAt) > Date.now()) out.push(['late', 'Expected ' + L.at(l.expectedAt) + ', after the delivery day, ' + L.fdate(d)]);
-    return out;
+  var OLDER = 'We do not have the latest on this one';
+  function older(l, heard) { return heard && l.told === false && !over(l) ? [OLDER] : []; }      // heard: the office answered. A load of our own list that it did not send says so, on Home and in the list
+  function latest(l, heard) {
+    if (older(l, heard).length) return metas([OLDER].concat(lines(l)));
+    return l.facts ? L.card(l) : metas(lines(l));
   }
+
+  /* 1. what needs attention: what EFG has shown, and changes that wait for an answer. A load without dated facts has neither. */
+  function needs(l) { return l.facts ? L.needs(l) : []; }
   function rank(l) { var i = ['late', 'quiet', 'problem', 'ask'].indexOf(needs(l)[0][0]); return i < 0 ? 2 : i; }      // the late ones first
   /* 2. moving today */
-  function moving(l) { var t = L.today(); return !over(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t); }
-  function todaySays(l) {
-    var t = L.today(), out = [], there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
+  /* The pickup day has passed and the load is not known as loaded: it may be late, and that is told by EFG, not by a load that "arrives today". Once it is shown as late, it is back in both lists. */
+  function waits_(l) { var d = day(l, 'pickup'); return !!d && d < L.today() && !(l.facts && l.facts.late) && (l.status === 'unpicked' || l.vague && l.status === 'pickup' || /^(open|covered|dispatched)$/.test(l.status)); }
+  function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t); }
+  function todaySays(l, heard) {
+    var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
     function when(k) { var s = l.facts && l.facts[k]; return s && s.how === 'appointment' && good(s.from) ? ', ' + L.win(s.from, s.to) : ''; }
     if (there) out.push(L.thereSay(there));
     if (day(l, 'pickup') === t && l.status !== 'loaded') out.push('Pickup is today' + when('pickup'));
     if (day(l, 'delivery') === t && !there) out.push('Delivery is today' + when('delivery'));
     if (seen && seen.city && L.at(seen.at) && !there) out.push((quiet ? 'Last seen near ' : 'Near ') + city(seen) + ', ' + L.at(seen.at));
     if (e) out.push('Expected ' + L.at(e));
-    return metas(out.length ? out : [l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
+    return metas(out.length ? out : [l.told === false ? OLDER : l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
   }
   /* 3. arriving next: by the expected time, else by the delivery day */
   function arriving(loads) {
-    return loads.filter(function (l) { return !over(l); }).map(function (l) {
+    return loads.filter(function (l) { return !over(l) && !waits_(l); }).map(function (l) {
       var e = comes(l), d = day(l, 'delivery'), s = l.facts && l.facts.delivery;
       if (e) return { l: l, k: L.dayIso(e) + new Date(e).toISOString(), t: 'Expected ' + L.at(e) };
       if (!d || d < L.today()) return null;      // no day, or a day that has passed: that is not "next"
@@ -113,8 +113,9 @@
    * The photo is for the signed-in portal and the sample only, never for the log in page (Luke, Dec 23 2026).  act: 'form' opens the "please contact me" choice on the load (load-page.js), a mailto address opens an email, nothing leaves the button out. */
   function who(act) {
     var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
-    return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><p><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') + '</p>' +
-      (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + '</div>';
+    return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
+      '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
+      (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
   }
   /* A request went in: the form gives way to who has it. The row with Luke's name moves into the words, so it stands there once. mode: 'real' it was sent, 'mail' an email is waiting to be sent. */
   function received(card, mode) {
@@ -174,12 +175,12 @@
         function none(t) { return '<p class="pt-none">' + t + '</p>'; }
         var h = '';
         if (loads.length) {
-          var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads);
+          var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads), held = open.some(waits_);      // held: a load is left out of the next two boxes. They point to the list and say no more
           h = behind(r) +
-            block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; }).join('') + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
-              none(sure ? 'Nothing needs you right now.' : 'Nothing stands out on the dates we have.')) +
-            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l)); }).join(''), 'Today') : none(sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
-            block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas([x.t])); }).join(''), 'Arrives') : none('No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
+            block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, L.flags(l) + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
+              none('Nothing is posted here right now. Changes you ask for and updates we share about a load show here.')) +
+            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l, r.answered)); }).join(''), 'Today') : none(held ? 'Each open load is under <a href="#/loads">All loads</a>.' : sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
+            block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas(older(x.l, r.answered).concat(x.t))); }).join(''), 'Arrives') : none(held ? 'The delivery days we have are in the full list.' : 'No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
           $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         }
         var fresh = !loads.length && r.answered && r.linked !== false, Q = block('ap-quotes', 'Quotes waiting', '<div id="ap-q"><p class="pt-none">Looking for quotes.</p></div>');
@@ -212,13 +213,16 @@
         if (state.filter !== 'all' && keys.indexOf(state.filter) < 0) state.filter = 'all';
         box.innerHTML = behind(r) + '<section class="ap-p"><div class="ap-find"><div class="msgf"><div class="fld"><label for="pt-q">Search by PO, BOL, load number or town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div></div>' +
           '<div class="pt-filter" role="group" aria-label="Show loads by stage"><button type="button" data-f="all">All</button>' + keys.map(function (k) { return '<button type="button" data-f="' + esc(k) + '">' + esc(L.stageName(k)) + '</button>'; }).join('') + '</div></div>' +
-          '<p class="pt-count" id="pt-count" role="status"></p><div id="ap-list"></div></section>';
+          '<p class="pt-count" id="pt-count" role="status"></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div></section>';
         again();
         function paint() {
           var q = trim(state.q), list = all.filter(function (l) { return (state.filter === 'all' || l.status === state.filter) && finds(l, q); }), f = state.filter === 'all' ? '' : ' with status ' + L.stageName(state.filter);
           $$('.pt-filter button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
           $('#pt-count').textContent = many(list.length, 'load', 'loads') + (q ? ' found' : '') + f;
-          $('#ap-list').innerHTML = list.length ? table(list.map(function (l) { return row(l, latest(l)); }).join(''), 'Latest', 'pt-list') :
+          // a load that is only known as not picked up yet may be in any of the first four stages: a filter on one of them must not read as "none"
+          var hid = ['open', 'covered', 'dispatched', 'pickup'].indexOf(state.filter) >= 0 ? all.filter(function (l) { return l.status === 'unpicked' && finds(l, q); }).length : 0;
+          $('#ap-hid').hidden = !hid; $('#ap-hid').textContent = hid ? many(hid, 'load is', 'loads are') + ' not picked up yet. We do not have the exact stage here, so look under \u201c' + L.stageName('unpicked') + '\u201d too.' : '';
+          $('#ap-list').innerHTML = list.length ? table(list.map(function (l) { return row(l, latest(l, r.answered)); }).join(''), 'Latest', 'pt-list') :
             '<div class="ap-miss" id="pt-list"><p>' + (q ? 'No load matches \u201c' + esc(q) + '\u201d' + esc(f) + '. Check the number, or show all loads.' : 'No loads' + esc(f) + '.') + '</p><button class="btn line" id="ap-clear" type="button">Show all loads</button></div>';
           if ($('#ap-clear')) $('#ap-clear').addEventListener('click', function () { state.q = ''; state.filter = 'all'; $('#pt-q').value = ''; paint(); $('#pt-q').focus(); });
         }
@@ -249,6 +253,7 @@
         o.screens.load(id);
       } else if (cur === 'home') home(); else if (cur === 'loads') loads(); else o.screens[cur](parts);
     }
+    view.addEventListener('change', function (e) { if (e.target.id === 'pw-day' || e.target.id === 'pw-hour') L.whenSet(view, e.target); });
     window.addEventListener('hashchange', route);
     var skip = $('.skip'); if (skip) skip.addEventListener('click', function (e) {      // an address of its own would open another screen
       e.preventDefault(); var to = document.body.classList.contains('in') ? $('[data-focus]', view) || view : $('#pt-signin'); if (to) to.focus();

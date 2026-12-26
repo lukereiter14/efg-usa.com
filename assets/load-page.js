@@ -4,8 +4,8 @@
  * a load, returns the words and calls back when somebody presses a button.
  *
  * RULES IT KEEPS
- *   Every fact has its time and its source, or it says that we don't have the time. A truck nobody has heard from is called quiet, with the time of its last word. An expected time that has passed is
- *   never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
+ *   Late, quiet and a problem are told only when EFG marked them as shown to the shipper (shown() below; both pages pass every load through it). Until then: the last confirmed facts, each with its time.
+ *   Every fact has its time and its source, or it says that we don't have the time. An expected time that has passed is never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
  */
 (function () {
   'use strict';
@@ -39,8 +39,9 @@
   var STAGES = [{ key: 'open', label: 'Open', fact: 'booked' }, { key: 'covered', label: 'Covered', fact: 'truck' }, { key: 'dispatched', label: 'Dispatched', fact: 'dispatched' }, { key: 'pickup', label: 'Pickup', fact: 'at_pickup' },
     { key: 'loaded', label: 'Loaded', fact: 'picked_up', also: 'at_delivery' }, { key: 'delivered', label: 'Delivered', fact: 'delivered', also: 'pod' }];
   var ALSO = { at_delivery: 'At the delivery', pod: 'Signed POD on file' };
-  /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" and "planned" say no more than Open: no truck is promised by them. */
-  var OLDER = { booked: 'open', planned: 'open', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
+  /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" says no more than Open: no truck is promised by it.
+   * "planned" is none of the six. The office sends it for every load whose truck has not left the pickup: open, covered, dispatched or at the pickup. So it is a state of its own, "Not picked up yet", and never Open. */
+  var OLDER = { booked: 'open', planned: 'unpicked', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
     pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled', canceled: 'cancelled' };
   /* Any stored word -> the key of its stage. A word that is not known keeps itself behind "is:", so it is shown as it is and lights nothing. */
   function stage(v) {
@@ -50,7 +51,7 @@
   }
   function stageName(k) {
     for (var i = 0; i < STAGES.length; i++) if (STAGES[i].key === k) return STAGES[i].label;
-    return k === 'cancelled' ? 'Cancelled' : k === 'quote' ? 'Quote sent' : k.slice(3) || 'Stage not known';
+    return k === 'unpicked' ? 'Not picked up yet' : k === 'cancelled' ? 'Cancelled' : k === 'quote' ? 'Quote sent' : k.slice(3) || 'Stage not known';
   }
   function tag(k) { return '<span class="pt-chip" data-s="' + esc(k) + '">' + esc(stageName(k)) + '</span>'; }
   function known(k) { return STAGES.some(function (s) { return s.key === k; }); }
@@ -59,6 +60,29 @@
   var BAD = { late: 'It is late', no_contact: 'Nobody can be reached', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
   /* "Please contact me" goes the way a problem goes: the office knows it as something else, with these words in front of the note. No new kind of request, and no new door. */
   var CONTACT = 'Please contact me about this load.';
+  /* "Contact me at": now, or a day and an hour of a working day, Central time. It goes along as words, with the request. No calendar holds it and nothing is sent back by itself. */
+  var HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16],
+    OFF = /^\d-(01-01|07-04|12-25)$|^1-05-(2[5-9]|3[01])$|^1-09-0[1-7]$|^4-11-2[2-8]$/;      // weekday, month, day: the fixed days, then Memorial Day, Labor Day and Thanksgiving
+  function hourName(h) { return (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM') + ' CT'; }
+  function hoursOn(d) { var h = +new Date().toLocaleString('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }); return HOURS.filter(function (x) { return d !== today() || x > h; }); }      // today: only what is still ahead
+  function workdays() {
+    var out = [], first = Date.parse(today() + 'T12:00:00Z'), i, d, w;
+    for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(w + d.slice(4)) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
+    return out;
+  }
+  function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option>' + hourName(h) + '</option>'; }).join(''); }
+  function when() {
+    return '<div class="pw-when" data-say="now"><label for="pw-day">Contact me at</label><select id="pw-day"><option value="">Now</option>' + workdays().map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="pt-sr" for="pw-hour">Time, Central</label><select id="pw-hour" hidden></select></div>';
+  }
+  /* A choice was made: the words follow it, in the email and in the form below. */
+  function whenSet(box, el) {
+    var w = $('.pw-when', box), d = $('#pw-day', w), h = $('#pw-hour', w), a = $('a#pw-go', box), p = $('#lp-p-when', box), t;
+    if (el === d) { h.hidden = !d.value; h.innerHTML = d.value ? hourOpts(d.value) : ''; }
+    t = d.value ? d.options[d.selectedIndex].text + ', ' + h.value : 'now'; w.setAttribute('data-say', t);
+    if (p) p.textContent = 'Contact me at: ' + t;
+    if (a) a.setAttribute('href', a.getAttribute('href').replace(/(Contact%20me%20at%3A%20).*?(%0A)/, function (m, x, y) { return x + encodeURIComponent(t) + y; }));
+  }
   function canAsk(l) { return !!l.facts && (l.facts.may_ask || []).indexOf('problem') >= 0; }
   function isContact(a) { return a.kind === 'problem' && a.what === 'other' && String(a.note || '').indexOf(CONTACT) === 0; }
   var WHY = { off: 'This can\u2019t be sent from here right now. Contact us and we will take care of it.', shape: 'That did not go through. Check what you typed and try once more.', too_late: 'That step already happened, so it can\u2019t be changed here. Contact us and we will see what can be done.', date: 'Pick a date from today up to a year out.',
@@ -70,6 +94,25 @@
     if (!when) return 'We don\u2019t have a time for this';
     return (noted ? 'Marked ' : '') + at(when) + (who && WHO[who] ? '. From ' + WHO[who] : '');
   }
+  /* What EFG has decided to show. facts.shown = {late, quiet, problem}: the time he pressed "Show the shipper" for that one. No mark, or a mark that is no time: it is held back here, and with it
+   * everything that would give it away: a later arrival time and the words that wait for the truck. The page does not say that something is held. */
+  function shown(f) {
+    var m = f.shown && typeof f.shown === 'object' ? f.shown : {}, o = {}, k;
+    function yes(w) { return typeof m[w] === 'string' && !isNaN(Date.parse(m[w])); }
+    for (k in f) o[k] = f[k];
+    if (!yes('late')) { o.late = null; if (f.late || f.eta && after(f.eta.at, f.delivery)) o.eta = null; }
+    if (!yes('problem')) o.problem = false;
+    if (!yes('quiet')) {
+      o.quiet_since = null;
+      if (f.next === 'check_truck') { o.next = 'none'; for (k = f.steps.length - 1; k >= 0 && !f.steps[k].done; k--) o.next = f.steps[k].key; }      // the step after the last one done
+    }
+    return o;
+  }
+  /* Is this time after the delivery? s: {date, to, from}, what is known of the delivery. */
+  function after(iso, s) {
+    var t = Date.parse(iso), end = s && Date.parse(s.to || s.from); if (isNaN(t) || !s) return false;
+    return end ? t > end : !!s.date && dayIso(iso) > s.date;
+  }
   /* What is going on now, and what happens next. */
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
@@ -80,7 +123,7 @@
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
-  /* What is wrong, said first. */
+  /* What EFG has shown about a load that is not going to plan, said first, each with the time it was shared: [kind, heading, words, shared]. */
   function alerts(l) {
     var f = l.facts, out = [];
     if (f.late === 'pickup_passed') out.push(['late', 'Late: the pickup time has passed', 'We have not heard that it was picked up.']);
@@ -89,7 +132,8 @@
     if (f.late === 'eta_passed') out.push(['late', 'The expected time has passed', 'No new time has come from the truck.']);
     if (f.late === 'feed_late') out.push(['late', 'Running late', 'Truck tracking says the truck is behind.']);
     if (f.quiet_since) out.push(['quiet', 'No word from the truck since ' + at(f.quiet_since), 'We do not know where it is right now.']);
-    if (f.problem) out.push(['late', 'A problem was noted at delivery', 'Ask us about it, or tell us below what you found.']);
+    if (f.problem) out.push(['problem', 'A problem was noted at delivery', 'Ask us about it, or tell us below what you found.']);
+    out.forEach(function (a) { a.push('Shared by EFG ' + at(f.shown[a[0]])); });
     return out;
   }
   /* The truck is at the delivery and not unloaded yet: the step with its time, else nothing. */
@@ -98,7 +142,7 @@
     return f.steps.filter(function (s) { return s.key === 'at_delivery' && s.done; })[0] || null;
   }
   function thereSay(s) { return 'At the delivery' + (s.at ? ', ' + (s.noted ? 'marked ' : '') + at(s.at) : ''); }
-  /* What needs a look on this load: late, quiet, a problem, or a change that waits. Home and the list both ask here, so they agree. */
+  /* What needs a look on this load: what EFG has shown, or a change that waits. Home and the list both ask here, so they agree. */
   function needs(l) {
     var f = l.facts; if (!f || f.milestone === 'cancelled') return [];
     var n = l.asks ? waiting(l).length : f.waiting || 0, out = alerts(l);
@@ -109,8 +153,9 @@
 
   /* The short version for the list of loads. */
   function chip(l) { return tag(stage(l.facts.milestone)); }
+  function flags(l) { return needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>' + (a[3] ? '<span class="pt-meta">' + esc(a[3]) + '</span>' : ''); }).join(''); }
   function card(l) {
-    var f = l.facts, out = needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
+    var f = l.facts, out = [flags(l)];
     if (f.place && !f.quiet_since) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
     if (f.eta && f.late !== 'eta_late' && Date.parse(f.eta.at) > Date.now()) out.push('<span class="pt-meta pt-live">Expected ' + esc(at(f.eta.at)) + '</span>');
     out.push('<span class="pt-meta lp-next">' + esc(status(l)[1]) + '</span>');
@@ -188,7 +233,7 @@
       '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
       '<div class="fld"><label for="lp-c-state">State or province</label><select id="lp-c-state" name="state"><option value="">Choose one</option>' + STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>' +
       note('lp-c-note', 'Anything we should know?') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send the request</button></div></form>';
-    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label id="lp-p-ask" for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div>' +
+    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label id="lp-p-ask" for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div><p class="lp-src" id="lp-p-when" hidden>Contact me at: now</p>' +
       note('lp-p-note', 'Tell us more', 900) + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send it to us</button></div></form>';
     return h + '<p class="lp-say" id="lp-said" role="status" tabindex="-1"></p>';
   }
@@ -224,20 +269,33 @@
     return true;
   }
 
+  /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
+  function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
+  function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<button class="btn" id="lp-next" type="button">Book the next one</button></section>'; }
+  /* The paperwork, or what stands in its place. pod: the signed POD is among the rows. lost: nobody answered when we asked for the papers. */
+  function paperwork(l, rows, pod, lost) { return lost ? '<p class="pt-none">We could not get the paperwork just now.</p>' : (stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !pod ? '<p class="pt-none">We will add the POD as soon as we have it.</p>' : '') + rows || '<p class="pt-none">No paperwork yet.</p>'; }
+  function podFirst(kinds) { return function (a, b) { return (kinds(b) === 'pod') - (kinds(a) === 'pod'); }; }
+  /* What a quote request takes over from a load. The dates stay empty: they are the next load's own. */
+  function again(l) {
+    var e = trim(l.equipment), n = { pickup_city: city(l.origin), delivery_city: city(l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity, pieces: l.pieces, weight_lb: l.weightLb || '', description: 'Like load ' + l.id + '.' }, o = {}, k;
+    for (k in n) if (n[k]) o[k] = String(n[k]); return o;
+  }
+
   /* ---------------------------------------------------------------- the page itself
    * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  */
   function page(l, o) {
-    var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
+    var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l);
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
       '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
-      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
+      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
+      (thank ? thanks(o.docs) : '') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
       '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
       '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
       '<section aria-labelledby="lp-h-sure"><h3 id="lp-h-sure">What is confirmed</h3>' + sure(l) + '</section></div>' +
       (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') +
-      '<section class="pt-sec" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + (o.docs || '<p class="pt-none">No paperwork yet.</p>') + '</section>' +
+      (thank ? '' : '<section class="pt-sec" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + o.docs + '</section>') +
       '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section></div>';
   }
   function key() {      // one per request: the same request sent twice is one request
@@ -245,9 +303,10 @@
     var b = crypto.getRandomValues(new Uint8Array(16)), h; b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
     h = [].map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   }
-  /* bind(box, l, o): the buttons.  o.ask(words) -> Promise<{ok, why}>.  o.again(message) draws the load anew and says the message.  o.map: address of the map file. */
+  /* bind(box, l, o): the buttons.  o.ask(words) -> Promise<{ok, why}>.  o.again(message) draws the load anew and says the message.  o.map: address of the map file.  o.next(): the customer wants the next load like this one. */
   function bind(box, l, o) {
     $('#lp-again', box).addEventListener('click', function () { this.disabled = true; o.again(''); });
+    if ($('#lp-next', box)) $('#lp-next', box).addEventListener('click', function () { o.next(); });
     var mb = $('.lp-mapbox', box);
     if (o.map && l.facts.milestone !== 'cancelled') mapData(o.map).then(function (m) { if (box.contains(mb)) mb.hidden = !drawMap(mb, l, m); }).catch(function () { /* the page says it all without a picture */ });
     $$('[data-open]', box).forEach(function (b) {
@@ -260,7 +319,7 @@
     /* "Contact me about this": the same form as a problem, with that choice made and the cursor in the note. One more press sends it. */
     var pw = $('#pw-go', box), ps = $('#lp-p-what', box);
     function named() {
-      var c = ps.value === 'contact'; $('#lp-p-h', box).textContent = c ? 'Ask us to contact you' : 'Report a problem';
+      var c = ps.value === 'contact'; $('#lp-p-h', box).textContent = c ? 'Ask us to contact you' : 'Report a problem'; $('#lp-p-when', box).hidden = !c;
       $('#lp-p-ask', box).textContent = c ? 'What do you need?' : 'What is it about?'; $('label[for=lp-p-note]', box).textContent = c ? 'Anything Luke should know? (optional)' : 'Tell us more';
     }
     if (ps) ps.addEventListener('change', named);
@@ -297,7 +356,7 @@
     }, 'Asked, not confirmed. The load stays as it is until we confirm the change and the price.');
     form(pf, function (x) {
       var w = x.what.value, n = trim(x.note.value), q = { kind: 'problem', what: w };
-      if (w === 'contact') return { kind: 'problem', what: 'other', note: CONTACT + (n ? ' ' + n : ''), thanks: 'Luke has your note on this load, and contacts you himself.' };
+      if (w === 'contact') return { kind: 'problem', what: 'other', note: CONTACT + ' Contact me at: ' + ($('.pw-when', box) ? $('.pw-when', box).getAttribute('data-say') : 'now') + '.' + (n ? ' ' + n : ''), thanks: 'Luke has your note on this load, and contacts you himself.' };
       if (!w) return { bad: x.what, say: 'Choose what it is about.' }; if (w === 'other' && !n) return { bad: x.note, say: 'Tell us what is wrong.' };
       if (n) q.note = n; return q;
     }, 'Thank you. Luke has it, and it is on this load.');
@@ -319,5 +378,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();
