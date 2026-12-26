@@ -7,7 +7,7 @@ Signed in (portal.html) and in the sample (portal-sample.html): **Tools** in the
 | `assets/portal-tools.js`, `portal-tools.css` | The list, the frame, the hand-over, and whose typed numbers stay on a device. Talks to no server |
 | `portal-tool-<key>.html` | One tool. Loads the site's own calculation file, the same one the public page uses or used. Its content policy lets it send nothing |
 | `assets/portal-tool.js`, `portal-tool.css` | Inside each tool: its height, "Put this in a quote request", links kept in the portal |
-| `assets/portal.js` | `viewQuote`: the one request form. `fillCarried` fills it from a tool, `rushLook` turns it into "My truck didn't show" |
+| `assets/portal.js` | `viewQuote`: the one request form. `fillCarried` fills it from a tool, `rushLook` turns it into "The truck didn't show" |
 | `tools/route-form.js` | The state route form, written into `portal-tool-states.html` by `make-state-pages.js` |
 | `tools/test-portal-tools.js` | The tests |
 

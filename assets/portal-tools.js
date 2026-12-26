@@ -91,7 +91,7 @@
     function list() {
       host.hidden = true;
       o.mount('<div class="pt-card pt-wide pt-tools">' + mark + '<div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
-        '<a class="pt-tool pt-late" href="' + RUSH + '"><b>My truck didn\u2019t show</b><span>Ask for another truck now. It goes in marked as a canceled truck.</span></a>' +
+        '<a class="pt-tool pt-late" href="' + RUSH + '"><b>The truck didn\u2019t show</b><span>Ask for another truck now. It goes in marked as a canceled truck.</span></a>' +
         GROUPS.map(function (g) { return '<h3>' + g.name + '</h3><ul class="pt-tl">' + g.items.map(function (t) { return '<li><a class="pt-tool" href="#/tools/' + t.key + '"><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span></a></li>'; }).join('') + '</ul>'; }).join('') + '</div>', 'tools', 'tools');
     }
     function drop() { clearTimeout(timer); if (frame) { frame.remove(); frame = null; } now = ''; host.textContent = ''; }

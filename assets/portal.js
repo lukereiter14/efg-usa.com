@@ -46,7 +46,7 @@
   function fnum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function key(l) { return l.uid || l.id; }      // the load's own id where there is one: two loads can share a number
   function city(p) { return p.city + (p.state ? ', ' + p.state : ''); }
-  function callUs() { return 'call or text us at ' + SITE.phone + '.'; }
+  function callUs() { return 'contact us at ' + SITE.phone + '.'; }
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ------------------------------------------------------------------ 2. WHO IS SIGNED IN
@@ -296,7 +296,7 @@
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
   function mailAbout(l) {
     var subj = 'Question' + ' about load ' + l.id;
-    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + '\nMy question:\n');
+    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + '\nQuestion:\n');
   }
   function loadFail() {
     mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We could not open your loads</h2><p class="pt-lede">Check your connection and try again, or ' + esc(callUs()) + '</p><button class="btn" id="pt-retry" type="button">Try again</button></div>', 'fail');
@@ -369,7 +369,7 @@
     });
   }
 
-  function foot(l) { return '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or call or text <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div>'; }
+  function foot(l) { return '<div class="pt-foot"><a class="btn" href="' + mailAbout(l) + '">Message us about this load</a><p class="fine">Or contact us at <span class="nb"><a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a></span>.</p></div>'; }
   /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
   function whenPapers(papers, load, put) {
     var my = turn;
@@ -421,13 +421,13 @@
     t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
     return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
   }
-  /* "My truck didn't show" is this same request with two marks on it (tools/URGENT-MARKS.md): the start of the subject and the field urgent. Same form, same address, same check of who asks. */
+  /* "The truck didn't show" is this same request with two marks on it (tools/URGENT-MARKS.md): the start of the subject and the field urgent. Same form, same address, same check of who asks. */
   function rushLook(card, f, done) {
-    $('.label', card).textContent = 'Canceled truck'; $('h2', card).textContent = 'My truck didn\u2019t show';
-    $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other calls going until someone gives you a yes in writing.';
+    $('.label', card).textContent = 'Canceled truck'; $('h2', card).textContent = 'The truck didn\u2019t show';
+    $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
     ['pickup_city', 'delivery_city'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
     var u = document.createElement('input'); u.type = 'hidden'; u.name = 'urgent'; u.value = 'Truck canceled'; f.appendChild(u);
-    $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. A person reads it, then calls or writes to tell you whether we can cover it. No truck is booked yet, so keep your other calls going.';
+    $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. A person reads it, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
     $('.again', done).textContent = 'Send another load';
     if (window.EFGDays) window.EFGDays(f.elements.pickup_date);
   }
@@ -596,7 +596,7 @@
     return 'Sign-in is not working right now. Check your connection and try again, or ' + callUs();
   }
   function setCreating(on) {
-    creating = on; pwgo.textContent = on ? 'Create my account' : 'Sign in';
+    creating = on; pwgo.textContent = on ? 'Create the account' : 'Sign in';
     $('#pt-tab-in').setAttribute('aria-pressed', on ? 'false' : 'true'); $('#pt-tab-new').setAttribute('aria-pressed', on ? 'true' : 'false');
     $('#pt-lede').textContent = on ? 'Enter your work email and pick a password. We email you a code to confirm it is you.' : 'Use your email and password.';
     $('#pt-pw-l').textContent = on ? 'Pick a password (8 or more characters)' : 'Password'; $('#pt-pw-more').hidden = on;
@@ -660,7 +660,7 @@
     var b = $('button[type=submit]', sf); b.disabled = true;
     Auth.signIn(v).then(function (r) {
       b.disabled = false; askCode(v, 'email', false);
-    }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or call us.'; serr.hidden = false; });
+    }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or contact us.'; serr.hidden = false; });
   });
   semail.addEventListener('input', function () { serr.hidden = true; semail.removeAttribute('aria-invalid'); semail.parentNode.classList.remove('bad'); });
   var cf = $('#pt-code-form'), ccode = $('#pt-code'), cerr = $('#pt-code-e'), lastEmail = '';

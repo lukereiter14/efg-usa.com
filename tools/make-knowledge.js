@@ -36,11 +36,11 @@ const GROUPS = [
     [TANK, 'How to ship a tank', 'Diameter, saddles, permits and tiedowns', 'tank vessel silo saddle cradle diameter round'],
     ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and what to have ready', 'measure dimensions tarp cover forklift crane dock photo ready list prep']
   ] },
-  { id: 'know-freight', q: 'How does my kind of freight ship?', note: 'How it rides, what I ask, and the rule that covers it.', industries: true, items: [
+  { id: 'know-freight', q: 'How does each kind of freight ship?', note: 'How it rides, what we ask, and the rule that covers it.', industries: true, items: [
     ['data-center-freight.html', 'Data center equipment', 'Generators, chillers, switchgear, transformers and UPS', 'data center datacenter generator genset chiller cooling tower switchgear ups battery power module'],
     ['industries.html', 'All industries', 'Find your freight', 'industry industries freight types']
   ] },
-  { id: 'know-work', q: 'Who hauls it, and how does it run?', note: 'How a load runs with me.', items: [
+  { id: 'know-work', q: 'Who hauls it, and how does it run?', note: 'How a load runs, from the quote to delivery.', items: [
     [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press bill of lading NUMBERS'],
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
@@ -323,7 +323,7 @@ const FAQ = [
   { id: 'how-tall', q: 'How tall can a load be?', a: "It depends on the state. Many stop at 13'6\", measured from the road, and others at 14'.", more: ['There is no federal height limit. The lowest state on the route is the one that counts, not the one you deliver to.'], src: [['size-weight-limits-by-state.html', 'Limits by state, each linked to its source']] },
   { id: 'how-heavy', q: 'How much can one truck carry?', a: 'About 48,000 lb of freight is typical on a flatbed or a step deck.', more: ['The federal limit on the Interstate is 80,000 lb for the loaded truck, with axle limits under that. What is left for freight depends on what the truck and trailer weigh empty.'], src: [E('658.17', 23), ['flatbed-freight.html', 'Flatbed freight']] },
   { id: 'how-many-tiedowns', q: 'How many tiedowns does a load need?', a: "Two for the first 10' of a piece, then one more for every 10' or part of it. A piece blocked in front can take fewer.", more: ['Together they also have to be rated for at least half the weight. Short light pieces, coils, pipe and machines on wheels or tracks have their own counts.'], src: [E('393.110'), E('393.106'), ['securement-guide.html', 'Securement guide']] },
-  { id: 'must-tarp', q: 'Does my freight have to be tarped?', a: 'No federal rule says freight has to be tarped against the weather. You or your customer decide.', more: ['The rule that does apply: nothing may leak, spill, blow off or fall from the truck. Loose or light freight may need a cover for that reason.'], src: [E('393.100')] },
+  { id: 'must-tarp', q: 'Does freight have to be tarped?', a: 'No federal rule says freight has to be tarped against the weather. You or your customer decide.', more: ['The rule that does apply: nothing may leak, spill, blow off or fall from the truck. Loose or light freight may need a cover for that reason.'], src: [E('393.100')] },
   { id: 'overhang', q: 'How far can freight hang off the back?', a: "Past 4' it needs warning flags. How far it may hang at all is up to each state.", more: ["The flag rule also covers freight more than 4 inches past the side."], src: [E('393.87'), ['size-weight-limits-by-state.html', 'Limits by state']] },
   { id: 'container', q: 'Can a shipping container go on a flatbed?', a: 'Yes, but a tall one is too high for most states.', more: ["A 9'6\" container on a 5' deck stands 14'6\". A step deck, about 3'6\" off the road, brings the same container down to 13'0\". A loaded container has its own tiedown rule."], src: [E('393.126'), ['containers-storage-units-freight.html', 'Container freight']] },
   { id: 'step-deck-or-rgn', q: 'Step deck or RGN for a machine that drives on?', a: "Step deck if it stands under about 10' and can climb ramps. RGN if it is taller, or can't.", more: ['On an RGN the front of the trailer comes off and the machine drives on from the ground. A machine on wheels or tracks that weighs 10,000 lb or more takes at least four tiedowns on either one.'], src: [E('393.130'), ['rgn-freight.html', 'RGN freight'], ['step-deck-freight.html', 'Step deck freight']] }
@@ -336,7 +336,7 @@ function answers() {
     <div class="rows">
       ${FAQ.map(f => `<article id="${f.id}"><h2 class="q3">${esc(f.q)}</h2><div><p>${esc(f.a)}</p>${(f.more || []).map(m => `<p>${esc(m)}</p>`).join('')}<p class="src">${f.src.map(s => `<a href="${s[0]}"${/^https/.test(s[0]) ? ' rel="noopener"' : ''}>${esc(s[1])}</a>`).join(' ')}</p></div></article>`).join('\n      ')}
     </div>
-    <p class="sm">Trailer figures are typical ones. Trailers vary, so the truck is checked against your load before I quote. The carrier and its driver decide the final securement.</p>
+    <p class="sm">Trailer figures are typical ones. Trailers vary, so the truck is checked against your load before we quote. The carrier and its driver decide the final securement.</p>
     <p class="lnk"><a href="resources.html">All guides</a></p>
   </div></div>
 </section>

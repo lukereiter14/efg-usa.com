@@ -459,7 +459,7 @@
           else i.value = o[1]; i.focus(); });
       }))));
     }
-    if (r.state === 'example') n.push(el('p', { 'class': 'pf-ask pf-ex' }, [el('span', { text: 'This line is an example. Change what is different, then say it is yours.' }), button('These are my numbers', function () { row.ex = false; get(row, 'n').focus(); }, ' pf-ok')]));
+    if (r.state === 'example') n.push(el('p', { 'class': 'pf-ask pf-ex' }, [el('span', { text: 'This line is an example. Change what is different, then say it is yours.' }), button('Use these numbers', function () { row.ex = false; get(row, 'n').focus(); }, ' pf-ok')]));
     if (r.state === 'bad') n.push(el('p', { 'class': 'pf-read', text: check(r.bad) }));
     else if (r.state === 'missing') n.push(el('p', { 'class': 'pf-read', text: 'Still needed: ' + said(r.missing) + '.' }));
     else if (r.state === 'ok' || r.state === 'example') n.push(el('p', { 'class': 'pf-read', text: 'Reads as: ' + sizeOf(r.p) + '.' }));
@@ -489,7 +489,7 @@
     function say(tag, cls, text) { var e = el(tag, { 'class': cls, text: text }); out.appendChild(e); return e; }
     var ex = left.filter(function (r) { return r.state === 'example'; });
     if (!ok.length || big) {
-      say('p', 'qt-wait', big ? 'That is more pieces than this page counts (' + q.commas(MAXPIECES) + '). List bundles as one piece each.' : ex.length ? 'The example lines are not counted yet. Change them to your job, or press “These are my numbers”.' : left.length ? 'Finish line ' + left[0].i + ' and the count shows here.' : 'Type a line and the likely truck count shows here.');
+      say('p', 'qt-wait', big ? 'That is more pieces than this page counts (' + q.commas(MAXPIECES) + '). List bundles as one piece each.' : ex.length ? 'The example lines are not counted yet. Change them to your job, or press “Use these numbers”.' : left.length ? 'Finish line ' + left[0].i + ' and the count shows here.' : 'Type a line and the likely truck count shows here.');
       return tell();
     }
     var r = now = plan(ok.map(function (x) { return x.p; }));

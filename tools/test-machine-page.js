@@ -48,8 +48,8 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     await page.click('#f-send-length_ft', { clickCount: 3 }); await page.keyboard.type('33'); ok(!/Machine picked/.test(await page.inputValue('#f-send-description')), 'note goes once a size is changed');
     // no: nothing filled, what was typed stays
     await page.fill('#mzq-q', ''); await page.focus('#mzq-q'); await page.keyboard.type('Cat 336'); await page.keyboard.press('Enter'); await page.waitForSelector('.mz-help .mz-ask');
-    ok(await page.locator('.mz-help button:has-text("Yes, replace the sizes I typed")').count() === 1, 'says it replaces typed sizes');
-    await page.click('.mz-help button:has-text("No, mine is different")'); ok(/^33\|/.test(await sizes(page)), 'no: typed sizes stay');
+    ok(await page.locator('.mz-help button:has-text("Yes, replace the typed sizes")').count() === 1, 'says it replaces typed sizes');
+    await page.click('.mz-help button:has-text("No, it is different")'); ok(/^33\|/.test(await sizes(page)), 'no: typed sizes stay');
     ok(!posts.length, 'Enter never sends the form');
     // start over clears it, an unknown model leaves the boxes blank
     await page.click('button:has-text("Start over")'); ok(await sizes(page) === '|||' && await page.inputValue('#mzq-q') === '', 'start over');
@@ -73,7 +73,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     // several pieces: the machine goes in its own row
     page = await open('send-a-load.html', 390); await sizesUp(page); await page.click('.qt-pieces > summary');
     const cells = page.locator('.qt-prow input'); for (const [i, x] of ['10', '8', '6', '5000'].entries()) { await cells.nth(i).click(); await page.keyboard.type(x); }
-    await page.click('.mz-help > summary'); await choose('Cat 320', 'Yes, add it to my pieces');
+    await page.click('.mz-help > summary'); await choose('Cat 320', 'Yes, add it to the pieces');
     ok(await page.locator('.qt-prow').count() === 2 && await cells.nth(7).inputValue() === '49,800' && await page.inputValue('#f-send-weight_lb') === '54,800', 'added as a piece: ' + await sizes(page));
     await page.context().close();
   }

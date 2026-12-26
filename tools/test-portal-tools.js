@@ -75,7 +75,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   ok(!p.loaded.some(u => /portal-tool-|load-plan|crane-day|machine-sizes/.test(u)), 'nothing of a tool is loaded before one is opened');
   await p.click('#pt-nav a[data-v=tools]'); await p.waitForSelector('.pt-tools');
   same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Tools'], 'Tools is marked in the menu');
-  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 11, 'a short list'); ok(names[0] === 'My truck didn\u2019t show', 'the urgent one is first');
+  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 11, 'a short list'); ok(names[0] === 'The truck didn\u2019t show', 'the urgent one is first');
   ok(!p.loaded.some(u => /portal-tool-/.test(u)), 'the list loads no tool'); ok(await p.evaluate(() => document.activeElement.textContent) === 'What do you need to do?', 'the heading has the focus');
   await shot(p, 'list-1366');
 
@@ -146,7 +146,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- my truck didn't show */
   await p.evaluate(() => { location.hash = '#/tools'; }); await p.click('.pt-late'); await p.waitForSelector('#pt-qf .tc-day'); await shot(p, 'rush-1366');
-  ok(await p.locator('.pt-view h2').first().textContent() === 'My truck didn\u2019t show' && !(await p.locator('.pt-carried').count()), 'it opens the request by its own name, empty'); same(await p.locator('#pt-qf .req').count(), 1, 'only the name is marked required');
+  ok(await p.locator('.pt-view h2').first().textContent() === 'The truck didn\u2019t show' && !(await p.locator('.pt-carried').count()), 'it opens the request by its own name, empty'); same(await p.locator('#pt-qf .req').count(), 1, 'only the name is marked required');
   await p.click('#pt-qf button[type=submit]'); ok(await p.locator('#q-name-e').isVisible() && !(await p.locator('#q-pickup_city-e').isVisible()), 'it asks for a name, not for cities');
   await p.fill('#q-name', 'Ann Example'); await p.click('.tc-day >> nth=0'); await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])');
   same(sent.length, 2, 'the rush request goes once'); same([(field(sent[1], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[1], 'urgent'), field(sent[1], 'source')], ['URGENT truck canceled, Website RFQ: Ann Example at Alpha Steel (made up)', 'Truck canceled', 'portal quote request'], 'marked as tools/URGENT-MARKS.md says');

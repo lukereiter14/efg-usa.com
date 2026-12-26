@@ -48,8 +48,8 @@
       if (!(okLen && okWt && okWll)) {
         out('count').textContent = '-'; out('need').textContent = '-'; out('bywll').textContent = '-';
         var msg = 'Enter a length, a weight and a working load limit above zero.';
-        if (len > MAXLEN) msg = 'This check stops at ' + MAXLEN + ' ft. Call us about a longer piece.';
-        else if (wt > MAXWT) msg = 'This check stops at ' + fmt(MAXWT) + ' lb. Call us about a heavier piece.';
+        if (len > MAXLEN) msg = 'This check stops at ' + MAXLEN + ' ft. Contact us about a longer piece.';
+        else if (wt > MAXWT) msg = 'This check stops at ' + fmt(MAXWT) + ' lb. Contact us about a heavier piece.';
         else if (wll > MAXWLL || (wll > 0 && wll < MINWLL)) msg = 'Enter the working load limit marked on one tiedown, from ' + fmt(MINWLL) + ' to ' + fmt(MAXWLL) + ' lb.';
         announce(msg, true);
         return;

@@ -31,7 +31,7 @@
   /* The six stages, the same names as in the office. fact: the step of the dated facts that says the stage was reached. also: a fact told under that stage. */
   var STAGES = [{ key: 'open', label: 'Open', fact: 'booked' }, { key: 'covered', label: 'Covered', fact: 'truck' }, { key: 'dispatched', label: 'Dispatched', fact: 'dispatched' }, { key: 'pickup', label: 'Pickup', fact: 'at_pickup' },
     { key: 'loaded', label: 'Loaded', fact: 'picked_up', also: 'at_delivery' }, { key: 'delivered', label: 'Delivered', fact: 'delivered', also: 'pod' }];
-  var ALSO = { at_delivery: 'At the delivery', pod: 'Signed delivery paper on file' };
+  var ALSO = { at_delivery: 'At the delivery', pod: 'Signed POD on file' };
   /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" and "planned" say no more than Open: no truck is promised by them. */
   var OLDER = { booked: 'open', planned: 'open', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
     pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled', canceled: 'cancelled' };
@@ -49,7 +49,7 @@
   function known(k) { return STAGES.some(function (s) { return s.key === k; }); }
   function eventName(k) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].fact === k) return STAGES[i].label; return ALSO[k] || k; }
   var ASK = { pickup_date: 'Pickup date', delivery_date: 'Delivery date', pickup_place: 'Pickup place', delivery_place: 'Delivery place', stops: 'Add or drop a stop' };
-  var BAD = { late: 'It is late', no_contact: 'I cannot reach anyone', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
+  var BAD = { late: 'It is late', no_contact: 'Nobody can be reached', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
   var WHY = { off: 'Requests are not open here right now.', shape: 'That did not go through. Check what you typed and try again.', too_late: 'It is too late to ask for that here: that step already happened.', date: 'Pick a date from today up to a year out.',
     same: 'That is what the load already says.', place: 'Type the city and pick the state.', note: 'Tell us what you need in the box.', long: 'That is too long. Keep it under 1,000 letters.', busy: 'That is a lot of requests at once. Wait an hour and try again.' };
   var STATES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NS ON PE QC SK'.split(' ');
@@ -64,9 +64,9 @@
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
     if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
     var now = { booked: 'Your load is open. No truck is confirmed yet.', truck: 'Your load is covered. The truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at the pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'Your freight is loaded and the truck is at the delivery.',
-      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed paper is on file.' }[f.milestone] || 'The stage of this load is not known right now.';
+      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed POD is on file.' }[f.milestone] || 'The stage of this load is not known right now.';
     var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
-      picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed delivery paper.' }[f.next];
+      picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
   /* What is wrong, said first. */

@@ -23,7 +23,7 @@ Two cautions for whoever builds the HQ side:
 | `page` | `/truck-canceled.html` |
 | `form` | `quote` (the page keeps the source `Request a quote page`, so the request lands on the Quote desk with no change to the door) |
 
-The signed-in portal sends the same two marks from Tools, "My truck didn't show". There the saved row differs in two columns:
+The signed-in portal sends the same two marks from Tools, "The truck didn't show". There the saved row differs in two columns:
 
 | Column in `core.site_requests` | Exact value |
 |---|---|
