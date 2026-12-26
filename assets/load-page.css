@@ -73,9 +73,8 @@
 /* the sample portal: one notice above the tabs, on every screen */
 .sp-strip{margin-bottom:16px;padding:12px 16px;border-left:4px solid var(--graphite);background:#fff;font-size:1rem;line-height:1.45;color:var(--ink)}
 .sp-strip b{font-weight:800}
-.sp-end{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:28px;color:var(--ink)}
-.sp-end a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--graphite);text-underline-offset:4px}
-#portal .sp-end{max-width:none}
+/* the six sample loads: three to a row at most, so no row on a wide screen is left with one */
+.sp-loads{grid-template-columns:repeat(auto-fill,minmax(max(min(100%,320px),(100% - 25px)/3),1fr))}
 .pg-sample h1{max-width:none}.pg-sample .sub{max-width:none}
 #q-off{margin-top:-8px}
 @media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} }
@@ -87,6 +86,6 @@
  #portal .lp-flag{color:#FF8F52!important}#portal .lp-flag[data-k=quiet],#portal .lp-flag[data-k=ask],#portal .lp-next{color:#E9ECEE!important}
  #portal .lp-sure{background:#22272C!important;border-color:#7A838C;color:#E9ECEE!important}#portal .lp-sure[data-k=yes]{background:#E9ECEE!important;color:#1F2328!important}
  #portal .lp-map{background:#C6CFD3!important}#portal .lp-pin b{color:#1F2328!important}
- #portal .sp-strip{background:#1B1F23!important;border-left-color:#E9ECEE;color:#E9ECEE!important}#portal .sp-strip *,#portal .sp-end,#portal .sp-end a{color:#E9ECEE!important}
+ #portal .sp-strip{background:#1B1F23!important;border-left-color:#E9ECEE;color:#E9ECEE!important}#portal .sp-strip *{color:#E9ECEE!important}
 }
 #portal .pt-load{align-content:start}
