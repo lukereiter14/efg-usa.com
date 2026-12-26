@@ -60,19 +60,21 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   let slowest = 0, asked = {};
   for (const width of [360, 390]) for (const [i, load] of LOADS.entries()) {
     const id = width + ' load ' + (i + 1), page = await open(width);
-    const typed = { commodity: load.commodity.trim(), pickup_city: load.originCity + ', ' + load.originState, delivery_city: load.destinationCity + ', ' + load.destinationState, pickup_date: '2027-01-05', name: 'Test Person', phone: '555 010 0199' };
+    const typed = { pickup_city: load.originCity + ', ' + load.originState, delivery_city: load.destinationCity + ', ' + load.destinationState, trailer: 'Flatbed', name: 'Test Person', phone: '555 010 0199' };
     let keys = 0, stops = 0;
-    ok(await tabTo(page, 'commodity'), id + ': the first box is reached by Tab');
+    ok(await tabTo(page, 'pickup_city'), id + ': the first box is reached by Tab');
     for (const [name, v] of Object.entries(typed)) {
       ok(await active(page) === name, id + ': focus order, expected ' + name + ' got ' + await active(page));
-      await page.keyboard.type(name === 'pickup_date' ? '01052027' : v); keys += v.length + 1; stops++;
-      for (let k = 0; k < 5 && await active(page) === name; k++) await page.keyboard.press('Tab');   // a date has parts, and its picker button
-      if (name === 'pickup_date') { ok(await active(page) === 'f-send-heavy', id + ': the heavy haul box is next'); await page.keyboard.press('Tab'); }
+      await page.keyboard.type(v); keys += v.length + 1; stops++;
+      await page.keyboard.press('Tab');
     }
     const secs = keys * PER_KEY + (stops + 1) * PER_FIELD;
     slowest = Math.max(slowest, secs);
     ok(secs < 60, id + ': required parts take ' + secs.toFixed(0) + ' s');
-    // optional: the weight, behind the heavy haul box
+    // optional, under Add details: what it is, and the weight behind the heavy haul box
+    await page.focus('details.fx > summary'); await page.keyboard.press('Enter');
+    ok(await tabTo(page, 'description') && await tabTo(page, 'commodity'), id + ': the paste box, then what it is');
+    typed.commodity = load.commodity.trim(); await page.keyboard.type(typed.commodity); await page.keyboard.press('Tab');
     if (load.weight) {
       await page.focus('#f-send-heavy'); await page.keyboard.press('Space');
       ok(await tabTo(page, 'weight_lb'), id + ': weight reached by Tab');
@@ -94,7 +96,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const tree = await page.locator('.msgf').ariaSnapshot();
     const bare = tree.split('\n').filter(l => /^\s*- (textbox|combobox|checkbox|button|group|region)(:| \[|$)/.test(l) && !/group:|group$/.test(l));
     ok(!bare.length, id + ': unnamed in the accessibility tree: ' + bare.join(' / '));
-    ok(/textbox "What are you shipping\?"/.test(tree), id + ': first box named');
+    ok(/textbox "From"/.test(tree) && /combobox "Trailer"/.test(tree) && /textbox "Paste your email, or tell us about the load"/.test(tree), id + ': boxes named');
     // only questions that fit the load
     const seen = await questions(page);
     asked[load.commodity.trim()] = seen;
@@ -109,7 +111,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     await page.waitForSelector('.done:not([hidden])');
     ok(posts.length === before + 1, id + ': one post caught');
     const names = [...posts[posts.length - 1].matchAll(/; name="([^"]+)"/g)].map(m => m[1]);
-    ok(names.every(x => NAMES.includes(x) && x !== 'botcheck') && ['commodity', 'pickup_city', 'delivery_city', 'pickup_date', 'name', 'phone', 'subject'].every(x => names.includes(x)), id + ': field names ' + names);
+    ok(names.every(x => NAMES.includes(x) && x !== 'botcheck') && ['commodity', 'pickup_city', 'delivery_city', 'trailer', 'name', 'phone', 'subject'].every(x => names.includes(x)), id + ': field names ' + names);
     ok(await page.evaluate(() => localStorage.getItem('efg-quote-draft') === null), id + ': the saved copy is gone once sent');
     await page.context().close();
   }
@@ -119,8 +121,8 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // one typed for real at that pace, so the model is checked against the clock
   {
     const page = await open(390), t0 = Date.now();
-    await tabTo(page, 'commodity');
-    for (const v of ['Bagged stone', 'South Haven, MI', 'Grand Haven, MI', '01052027', 'Test Person', '555 010 0199']) { if (v === 'Test Person') await tabTo(page, 'name'); await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); }
+    await tabTo(page, 'pickup_city');
+    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); }
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     const secs = (Date.now() - t0) / 1000;
@@ -155,6 +157,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   // a machine: does it drive on, then nothing about cranes
   {
     const page = await open(390);
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
     await page.fill('[name=commodity]', 'Skid steer'); await page.click('label[for=f-send-heavy]');
     for (let i = 0; i < 6 && !/drive on and off/.test(await question(page)); i++) await page.click('.qt-ask .qt-skip');
     ok(/drive on and off/.test(await question(page)), 'machine: drive question, got ' + await question(page));
@@ -167,6 +170,8 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   const field = (body, name) => { const m = new RegExp('; name="' + name + '"\\r\\n\\r\\n([\\s\\S]*?)\\r\\n-').exec(body || ''); return m ? m[1] : ''; };
   async function filled(commodity, width, tick) {
     const page = await open(width || 390);
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; });
+    await page.selectOption('[name=trailer]', 'Not sure');
     for (const [name, v] of [['commodity', commodity], ['pickup_city', 'Ada, MI'], ['delivery_city', 'Troy, OH'], ['pickup_date', '2027-01-05'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
     if (tick) await page.click('label[for=f-send-heavy]');
     await page.press('[name=phone]', 'Tab');
@@ -249,12 +254,12 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     if (process.env.SHOTS) await page.locator('.dims').screenshot({ path: path.join(process.env.SHOTS, width + '-slip.png') });
     await page.context().close();
   }
-  // Start over and Hide these go back to the first box; the saved line says device
+  // Start over goes back to the first box, Hide these to what it is; the saved line says device
   {
     const page = await filled('Lumber');
     ok(/saved on this device only/.test(await page.textContent('.qt-saved')), 'saved on this device');
     await page.click('.qt-saved button');
-    ok(await active(page) === 'commodity', 'Start over focus: ' + await active(page));
+    ok(await active(page) === 'pickup_city', 'Start over focus: ' + await active(page));
     await page.goto(base + 'send-a-load.html?from=lumber');
     await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.click('.qt-ind .qt-mini');
@@ -266,6 +271,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const html = fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8'), text = html.replace(/<[^>]+>/g, ''), P = 'A reply within the hour during business hours. Overnight, a reply by 7:30 AM.';
     ok(!/business day|call back|callback|Eastern/i.test(html), 'no older reply promise');
     ok(text.split('7:30').length === text.split(P).length && text.split(P).length === 4 && [...html.matchAll(/content="([^"]*7:30[^"]*)"/g)].every(m => m[1].includes(P)), 'the reply promise is worded one way');
+    ok(!/before we quote|When we email you back/.test(html) && html.split('Leave your email and you can reply to ours').length === 3, 'no condition before a quote, and the file note asks for an email');
     const body = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<p class="fail"[\s\S]*?<\/p>/, '');
     ok(!/tel:|mailto:|approved-vendor/.test(body), 'no phone, email or vendor link in the body');
   }
@@ -274,12 +280,16 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390, { javaScriptEnabled: false });
     ok(await page.isVisible('button[type=submit]'), 'no script: a Submit button');
-    for (const [name, v] of [['commodity', 'Lumber'], ['pickup_city', 'Ada, MI'], ['delivery_city', 'Troy, OH'], ['pickup_date', '2027-01-05'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
+    ok(await page.isVisible('form noscript .help'), 'no script: the page asks for a phone or an email');
+    ok(!(await page.isVisible('[name=commodity]')), 'no script: the details start closed');
+    await page.click('details.fx > summary'); ok(await page.isVisible('#f-send-description') && await page.isVisible('.ckg'), 'no script: they open');
+    await page.selectOption('[name=trailer]', 'Not sure');
+    for (const [name, v] of [['pickup_city', 'Ada, MI'], ['delivery_city', 'Troy, OH'], ['name', 'Test Person'], ['phone', '555 010 0199']]) await page.fill('[name=' + name + ']', v);
     const before = posts.length;
     await page.press('[name=phone]', 'Enter'); await page.waitForTimeout(800);
     ok(posts.length === before + 1, 'no script: the form posts');
     const names = [...new URLSearchParams(posts[posts.length - 1] || '').keys()];
-    ok(names.includes('commodity') && names.includes('access_key') && names.includes('subject') && names.every(x => NAMES.includes(x) && x !== 'botcheck'), 'no script: field names ' + names);
+    ok(names.includes('trailer') && names.includes('access_key') && names.includes('subject') && names.every(x => NAMES.includes(x) && x !== 'botcheck'), 'no script: field names ' + names);
     await page.context().close();
   }
 
@@ -287,7 +297,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const page = await open(width);
     await page.screenshot({ path: path.join(process.env.SHOTS, width + '-top.png') });
     await page.locator('#message').screenshot({ path: path.join(process.env.SHOTS, width + '-form.png') });
-    await page.fill('[name=commodity]', 'Excavator'); await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
+    await page.evaluate(() => { document.querySelector('details.fx').open = true; const h = document.querySelector('[data-heavy]'); if (!h.checked) h.click(); });
     await page.fill('[name=length_ft]', '480'); await page.press('[name=length_ft]', 'Tab'); await page.click('button[type=submit]');
     await page.locator('#message').screenshot({ path: path.join(process.env.SHOTS, width + '-errors.png') });
     await page.context().close();

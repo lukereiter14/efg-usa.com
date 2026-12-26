@@ -29,7 +29,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
   const F = '31\' 3.25"|9\' 9.5"|9\' 8.5"|49,800';
 
   // the size boxes: behind a tick for heavy haul, oversize or machinery on the short form, in the details on the older one
-  const sizesUp = async page => { if (await page.locator('[data-heavy]').count()) { ok(!await page.isVisible('.mz-help'), 'the helper waits for machinery to be ticked'); await page.click('label[for="f-send-heavy"]'); } else await page.click('details.fx > summary'); };
+  const sizesUp = async page => { if (await page.locator('[data-heavy]').count()) { ok(!await page.isVisible('.mz-help'), 'the helper waits for machinery to be ticked'); await page.evaluate(() => { document.querySelector('details.fx').open = true; }); await page.click('label[for="f-send-heavy"]'); } else await page.click('details.fx > summary'); };
 
   let page;
   /* the helper on the quote form */
@@ -64,7 +64,7 @@ let fail = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     await page.click('.mz-help .mz-ask button:has-text("Yes")'); ok(/bucket on/.test(await page.textContent('.mz-help .mz-after')), 'and says so again after yes');
     ok(await page.$$eval('#f-send-length_ft,#f-send-width_ft,#f-send-height_ft', a => a.every(i => i.scrollWidth <= i.clientWidth)), 'the sizes fit their boxes'); await page.locator('#f-send-width_ft').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await shot(page, 'form-filled-390');
     // send it: the note goes with it and no new field does
-    await choose('S650', 'Yes'); await page.fill('#f-send-name', 'Test Person'); await page.fill('#f-send-phone', '616 555 0100');
+    await choose('S650', 'Yes'); await page.fill('#f-send-name', 'Test Person'); await page.fill('#f-send-phone', '616 555 0100'); await page.selectOption('#f-send-trailer', 'Not sure');
     for (const [k, x] of [['pickup_city', 'Gary, IN'], ['delivery_city', 'Tulsa, OK'], ['pickup_date', '2027-03-01']]) if (await page.isVisible('#f-send-' + k)) await page.fill('#f-send-' + k, x);   // the short form needs these
     await page.click('button[type=submit]'); await page.waitForSelector('.done:not([hidden])'); const b = posts[0] || '', keys = [...b.matchAll(/name="([^"]+)"/g)].map(x => x[1]);
     ok(field(b, 'weight_lb') === '7,901' && field(b, 'commodity') === 'Bobcat S650 skid steer', 'sent: size and name');

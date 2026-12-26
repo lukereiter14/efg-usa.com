@@ -683,7 +683,8 @@
         slug = ''; try { root.sessionStorage.removeItem(IKEY); } catch (e) {}
         industry(); save(); f.elements.commodity.focus();
       });
-      $('.fxb', fx).insertBefore(indBox, $('.fxb', fx).firstChild);   // optional, so under Add details with the rest
+      var paste = $('[data-f="description"]', fx);   // the box a whole email goes in stays first
+      paste.parentNode.insertBefore(indBox, paste.nextSibling);
     }
 
     // a question that belongs to one answer of the first one (coils) is put away for the others
@@ -859,7 +860,7 @@
     sumBox.hidden = true; f.insertBefore(sumBox, f.firstChild);
     change.addEventListener('click', function () {
       var rowInput = pieces().some.length ? (table.open = true, $('input', tbody)) : null;
-      (rowInput || f.elements.length_ft).focus();
+      fx.open = true; (rowInput || f.elements.length_ft).focus();
     });
     function summary(k) {
       sumBox.hidden = !(state.carried && k.length);
@@ -1022,7 +1023,7 @@
     f.insertBefore(bar, fact.nextSibling);
     function save() {
       if (!store) return;
-      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, nocoil: state.nocoil, heavy: heavy.checked, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
+      var d = { t: Date.now(), f: {}, rows: rowValues(), auto: auto, ans: state.ans, skip: state.skip, carried: state.carried, nocoil: state.nocoil, heavy: heavy.checked, byTrailer: state.byTrailer, pu: $('#qt-pu').value, de: $('#qt-de').value }, any = false;
       fields().forEach(function (e) {
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
@@ -1038,14 +1039,14 @@
         if (!(e.id in d.f)) return;
         if (e.type === 'checkbox') e.checked = true; else if (!e.value) e.value = d.f[e.id];
       });
-      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; state.nocoil = !!d.nocoil; heavy.checked = !!d.heavy; auto = d.auto || {};
+      state.ans = d.ans || {}; state.skip = d.skip || {}; state.carried = !!d.carried; state.nocoil = !!d.nocoil; heavy.checked = !!d.heavy; state.byTrailer = !!d.byTrailer; auto = d.auto || {};
       $('#qt-pu').value = d.pu || ''; $('#qt-de').value = d.de || ''; method();
       (d.rows || []).slice(0, 10).forEach(function (r) { addRow(r); });
       if (pieces().some.length) table.open = true;
       return true;
     }
     function clearAll() {
-      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = state.shown = false; state.nocoil = false; auto = {}; put_away = null; showSizes();
+      f.reset(); forget(); state.ans = {}; state.skip = {}; state.carried = state.shown = state.byTrailer = false; state.nocoil = false; auto = {}; put_away = null; showSizes();
       tbody.textContent = ''; addRow(); table.open = false;
       $('#qt-pu').value = ''; $('#qt-de').value = '';
       industry(); shown = null; live.textContent = ''; warned = {}; blocked = false;
@@ -1056,7 +1057,12 @@
       errs.remove();
       refresh();
     }
-    over.addEventListener('click', function () { clearAll(); f.elements.commodity.focus(); });
+    over.addEventListener('click', function () { clearAll(); f.elements.pickup_city.focus(); });
+    // a very long email can be longer than the box: say so, never cut it quietly
+    var full = el('p', { 'class': 'help', role: 'status' });
+    desc.parentNode.insertBefore(full, desc.nextSibling);
+    function room() { var t = desc.maxLength > 0 && desc.value.length >= desc.maxLength ? 'This box is full. Check that the end of your email made it in.' : ''; if (full.textContent !== t) full.textContent = t; full.hidden = !t; }
+    desc.addEventListener('input', room); room();
     f.addEventListener('input', function (e) {
       var k = e.target.getAttribute('data-ik'); if (k) { state.ans[k] = e.target.value; only(); }
       clearTimeout(saveT); saveT = setTimeout(save, 400);
@@ -1065,7 +1071,13 @@
     f.addEventListener('change', function (e) {
       if (ask.contains(e.target)) return;
       var k = e.target.getAttribute('data-ik'); if (k) { state.ans[k] = e.target.value; only(); }
-      if (e.target.name === 'trailer' && e.target.value === 'Heavy haul' && !heavy.checked) { heavy.checked = true; heavy.dispatchEvent(new Event('change')); }
+      // Heavy haul ticks the box under Add details. Another trailer takes that tick back, unless sizes were typed or the visitor ticked it.
+      if (e.target === heavy) state.byTrailer = false;
+      if (e.target.name === 'trailer') {
+        var hh = e.target.value === 'Heavy haul';
+        if (hh && !heavy.checked) { heavy.checked = state.byTrailer = true; heavy.dispatchEvent(new Event('change')); }
+        else if (!hh && state.byTrailer) { state.byTrailer = false; if (!hasSizes()) { heavy.checked = false; heavy.dispatchEvent(new Event('change')); } }
+      }
       if (e.target.id === 'qt-pu' || e.target.id === 'qt-de') method();
       // "12 6" and fractions read here but not in the deck drawing: write them the usual way
       if (SIZES[e.target.name] && e.target.name !== 'weight_lb' && /^\s*\d+(\s+|-)\d{1,2}\s*$|[\/\u00bc-\u00be\u215b-\u215e]/.test(e.target.value)) {
