@@ -1,0 +1,58 @@
+/* The stops of a load with more than two (assets/stops.js): on the quote request of the portal, its sample and the public page, and in "Add or drop a stop" on a load.
+   One column on a phone. The colors come from the page it stands on: the portal has its own names for them, light and dark, the public pages have theirs. */
+.st,.st-host{--st-head:var(--head,var(--graphite));--st-soft:var(--sub,var(--galv));--st-face:var(--panel,#fff);display:block;min-width:0}
+.st-box:not([hidden]){margin-bottom:4px}
+.st-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.st-c{position:relative;min-width:0;padding:4px 14px 6px;background:var(--st-soft);border:1px solid var(--line);border-radius:4px}
+.st-c.bad{border-color:var(--deep)}
+.st-top{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 10px}
+.st-lock .st-top{grid-template-columns:auto minmax(0,1fr)}
+.st-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--st-head);color:var(--st-face);font:700 15px/1 var(--disp);font-variant-numeric:tabular-nums}
+.st-c[data-open="0"] .st-n,.st-lock .st-n{display:none}
+.st-c[data-open="0"] .st-top{grid-template-columns:auto minmax(0,1fr)}
+.st-lock .st-top{grid-template-columns:minmax(0,1fr)}
+.st-h{min-width:0;min-height:44px;margin:0;padding:8px 26px 8px 0;border:0;background:none;color:var(--st-head);font:700 1rem/1.35 var(--disp);text-align:left;overflow-wrap:anywhere;position:relative}
+button.st-h{width:100%;cursor:pointer}
+button.st-h::after{content:"";position:absolute;right:4px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.st-c[data-open="1"] button.st-h::after{margin-top:-2px;transform:rotate(225deg)}
+/* the lines to drag by: only here does a finger not scroll the page */
+.st-grip{width:28px;height:44px;margin-left:-8px;cursor:grab;touch-action:none;background:linear-gradient(var(--field),var(--field)) center calc(50% - 5px)/16px 2px no-repeat,linear-gradient(var(--field),var(--field)) center/16px 2px no-repeat,linear-gradient(var(--field),var(--field)) center calc(50% + 5px)/16px 2px no-repeat}
+.st-drag{z-index:2;box-shadow:0 6px 18px rgba(20,38,61,.22)}
+.st-drag .st-grip{cursor:grabbing}
+.st-over{box-shadow:0 -4px 0 -1px var(--st-head)}
+.st-under{box-shadow:0 4px 0 -1px var(--st-head)}
+.st-body:not([hidden]){display:grid;gap:14px;padding:6px 0 8px}
+.st-ks{display:grid;grid-template-columns:1fr 1fr;max-width:20rem;border:1px solid var(--field);border-radius:4px;overflow:hidden}
+.st-k{min-height:44px;margin:0;padding:8px 10px;border:0;background:var(--st-face);color:var(--st-head);font:700 1rem/1.2 var(--disp);cursor:pointer}
+.st-k+.st-k{border-left:1px solid var(--field)}
+.st-k[aria-pressed=true]{background:var(--st-head);color:var(--st-face)}
+.st-row,.st-in,.st-2{display:grid;gap:14px;min-width:0}
+@media (min-width:600px){.st-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}}
+.st-first:empty{display:none}
+.st .fld>label,.st-host .fld>label{margin-bottom:6px}
+.st-c .fld input,.st-c .fld select{min-height:48px;padding-block:9px;font-size:16px}
+.st-c .fld textarea{min-height:76px;font-size:16px}
+.st-more>summary{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none;color:var(--st-head);font:700 1rem/1.3 var(--disp);cursor:pointer}
+.st-more>summary::-webkit-details-marker{display:none}
+.st-more>summary::before{content:"+";width:14px;font-size:1.25rem;line-height:1;text-align:center}
+.st-more[open]>summary::before{content:"\2212"}
+.st-more>summary::after{content:none}
+.st-in{padding:6px 0 2px}
+.msgf .st-hint,.st-hint{margin:-6px 0 0;font-size:16px;line-height:1.4;color:var(--steel)}
+.st-c .err{margin:-4px 0 0;font-size:16px}
+.st-bs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 -10px}
+.st-b,.st-add{min-width:44px;min-height:44px;margin:0;padding:8px 10px;border:0;background:none;color:var(--st-head);font:700 1rem/1.2 var(--disp);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.st-b:hover,.st-add:hover{text-decoration-thickness:2px}
+.st-b:disabled{color:var(--steel);text-decoration:none;opacity:.65;cursor:default}
+.st-rm{margin-left:auto}
+.st-add{padding-inline:0}
+.st-lock{background:none}
+.st .st-full,.st-host .st-full{margin:0;padding:10px 0;font-size:16px;color:var(--text)}
+.st-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st .st-word{margin:0;font-size:16px;line-height:1.4;color:var(--text)}
+.st .st-word:empty{display:none}
+.st :is(button,summary):focus-visible,.st-host :is(button,summary):focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:3px}
+/* a quiet line under "From" and "To": it must not push the form apart */
+.msgf>.st[data-off]{margin-block:-10px}
+@media (min-width:900px){.st-row{grid-template-columns:minmax(0,1fr) 11rem 7rem;align-items:end}}
+@media (prefers-reduced-motion:no-preference){.st-c:not(.st-drag){transition:box-shadow .12s}}

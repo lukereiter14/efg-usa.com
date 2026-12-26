@@ -108,7 +108,8 @@ window.addEventListener('load', function () { document.documentElement.classList
     var L = [];
     FIELDS.forEach(function (p) { var x = val(f, p[0]); if (x) L.push(p[1] + ': ' + x); });
     var m = val(f, 'description');
-    return L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
+    var st = window.EFGStops ? window.EFGStops.words(f) : '';      // a load with more than two stops: they come first
+    return (st ? st + '\n\n' : '') + L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
   }
   function subjectOf(f) { var c = val(f, 'company'), k = f.closest('.msg') && f.closest('.msg').getAttribute('data-subject'); return (k || 'Website RFQ') + ': ' + val(f, 'name') + (c ? ' at ' + c : ''); }
   function mailUrl(to, subject, body) {
@@ -196,6 +197,7 @@ window.addEventListener('load', function () { document.documentElement.classList
           var cf = cameFrom(); if (cf) fd.append('came_from', cf);
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
+        if (window.EFGStops) window.EFGStops.put(fd, f);
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
         fetch(card.getAttribute('data-endpoint'), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) {

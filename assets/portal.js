@@ -198,6 +198,14 @@
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
       },
       fresh: function () { kept.at = 0; },
+      /* The places this company saved with us, for "Use a saved address" at a stop. Switched off, not known or no answer: none, and the form does not speak of it. */
+      saved: function () {
+        if (!PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+        return token_().then(function (t) { return t ? send(t, { do: 'requests' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
+          return (j && j.on === true && Array.isArray(j.profile) ? j.profile : []).filter(function (p) { return p && p.kind === 'plant' && p.item && p.fields && p.fields.city; }).slice(0, 50)
+            .map(function (p) { var o = { item: String(p.item) }; ['name', 'city', 'state', 'zip', 'hours', 'note', 'contact', 'phone'].forEach(function (k) { o[k] = typeof p.fields[k] === 'string' ? p.fields[k] : ''; }); o.name = o.name || o.city; return o; });
+        }).catch(function () { return []; });
+      },
       /* The papers we show for a load. None shown: an empty list. No answer: an empty list marked lost, and the page says so. silent: the office just did not answer for this load, so it is not asked again. */
       getDocuments: function (l, silent) {
         function lost() { var none = []; none.lost = true; return none; }
@@ -415,11 +423,16 @@
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
     if (c.load && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
+    if (c.fields.stops && window.EFGStops) window.EFGStops.fill(f, c.fields.stops, true);
     var box = document.createElement('div'); box.className = 'pt-carried';
     box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
     $('button', box).addEventListener('click', function () { state.carry = null; viewQuote(); });
-    f.addEventListener('input', function (e) { if (state.carry === c && e.target.name && e.target.name !== 'botcheck') c.fields[e.target.name] = e.target.value; });
+    f.addEventListener('input', function (e) {
+      if (state.carry !== c) return; var n = e.target === f ? '' : e.target.name, d = window.EFGStops && window.EFGStops.draft(f); if (n && n !== 'botcheck') c.fields[n] = e.target.value;
+      if (d) c.fields.stops = d; else delete c.fields.stops;
+      if (e.target === f) ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'description'].forEach(function (k) { c.fields[k] = f.elements[k].value; });      // the stops wrote these
+    });
   }
   function viewQuote(rush) {
     mount(tpl('tpl-quote'), 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
@@ -429,6 +442,7 @@
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
     f.elements.pickup_date.min = today;
+    if (!rush && window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
     if (rush) rushLook(card, f, done); else fillCarried(card, f);
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function mark(n, msg) {
@@ -458,8 +472,9 @@
       return first;
     }
     function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
-      var L = []; Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source') ? '' : val(p[0]); if (x && screen && p[0] === 'pickup_date') x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
-      var m = val('description'); return L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
+      var L = [], st = window.EFGStops ? window.EFGStops.words(f) : '';
+      Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source' || (st && /^(pickup|delivery)_/.test(p[0]))) ? '' : val(p[0]); if (x && screen && p[0] === 'pickup_date') x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
+      var m = val('description'); return (st ? st + '\n\n' : '') + L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
       $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null;
@@ -468,7 +483,7 @@
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); fail.hidden = true;
-      var bad = check(); if (bad) { f.elements[bad].focus(); return; }
+      var bad = check(); if (bad) { if (/^(pickup|delivery)_/.test(bad) && window.EFGStops && window.EFGStops.on(f)) window.EFGStops.open(f, bad); else f.elements[bad].focus(); return; }
       if (val('botcheck')) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
       var subject = (rush ? 'URGENT truck canceled, Website RFQ: ' : 'Portal quote request: ') + val('name') + (val('company') ? ' at ' + val('company') : '');
       var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
@@ -480,6 +495,7 @@
           [].forEach.call(f.elements, function (el) { var n = el.name; if (!n || n === 'botcheck' || el.type === 'submit' || seen[n]) return; seen[n] = 1; var v = val(n); if (v) fd.append(n, v); });
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
+        if (window.EFGStops) window.EFGStops.put(fd, f);
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
         fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) { clearTimeout(timer); if (!w3f) return r.ok; return r.json().then(function (j) { return r.ok && !!j && j.success === true; }, function () { return false; }); })

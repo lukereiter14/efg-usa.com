@@ -649,6 +649,7 @@
     // size and weight stay out of sight until "Heavy haul, oversize or machinery" is ticked, or numbers arrive from a tool or a saved copy
     var heavy = $('[data-heavy]', f), sizes = $('.qs-size', f), SIZED = ['pieces', 'length_ft', 'width_ft', 'height_ft', 'weight_lb'], put_away = null;
     function showSizes() { sizes.classList.toggle('on', heavy.checked || state.shown); }
+    function stopsOn() { return !!root.EFGStops && root.EFGStops.on(f); }
     function hasSizes() { return SIZED.some(function (n) { return v(n); }) || pieces().some.length > 0; }
     var store = null; try { store = root.localStorage; store.getItem(KEY); } catch (e) { store = null; }
     function v(n) { var e = f.elements[n]; return e && e.value ? e.value.trim() : ''; }
@@ -910,7 +911,7 @@
         }]; }) };
       }
       var d1 = v('pickup_date'), d2 = v('delivery_date');
-      if (d1 && d2 && d2 < d1 && !state.skip['dates:' + d1 + d2]) return { id: 'dates:' + d1 + d2, q: 'The delivery date is before the ready date. Fix the delivery date?', opts: [['Yes, show the date', function () { fx.open = true; f.elements.delivery_date.focus(); }], ['No, keep it', null]] };
+      if (d1 && d2 && d2 < d1 && !stopsOn() && !state.skip['dates:' + d1 + d2]) return { id: 'dates:' + d1 + d2, q: 'The delivery date is before the ready date. Fix the delivery date?', opts: [['Yes, show the date', function () { fx.open = true; f.elements.delivery_date.focus(); }], ['No, keep it', null]] };
       // a plain load is asked nothing more here: the rest is asked in the reply
       if (!heavy.checked && !state.carried) return null;
       if (widest() > WIDE && slug !== 'boats-marine' && !state.ans.wide && !state.skip.wide) return choose('wide', 'It is wider than 8 ft 6 in. Is it one piece, or can it be taken apart?', ['One piece', 'Can be taken apart', 'Not sure']);
@@ -1028,6 +1029,7 @@
         if (e.type === 'checkbox') { if (e.checked) { d.f[e.id] = true; any = true; } }
         else if (e.value) { d.f[e.id] = e.value; any = true; }
       });
+      if (stopsOn()) { d.stops = root.EFGStops.draft(f); any = true; }
       any = any || d.heavy || !!d.pu || !!d.de || Object.keys(d.ans).length > 0 || pieces().some.length > 0;
       try { if (any) store.setItem(KEY, JSON.stringify(d)); else store.removeItem(KEY); } catch (e) {}
     }
@@ -1043,6 +1045,7 @@
       $('#qt-pu').value = d.pu || ''; $('#qt-de').value = d.de || ''; method();
       (d.rows || []).slice(0, 10).forEach(function (r) { addRow(r); });
       if (pieces().some.length) table.open = true;
+      if (d.stops && root.EFGStops) root.EFGStops.fill(f, d.stops, true);
       return true;
     }
     function clearAll() {

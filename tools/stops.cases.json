@@ -1,0 +1,48 @@
+{
+  "about": "The shared cases for a list of stops. The website (assets/stops.js, tools/test-stops.js) and our office (its own test) both run them, from the same copy of this file. clean: what is kept of the list, null when the list is not used at all. text: the words at the top of the notes. problems: [stop, key] in the order they are found; once: it is asked one time and may be right. A case with no text or problems says nothing about them. as_text: the list arrives as this text instead of `in`.",
+  "good": [
+    { "name": "two stops", "in": [{ "seq": 1, "kind": "pickup", "city": "Gary", "state": "IN" }, { "seq": 2, "kind": "delivery", "city": "Toledo", "state": "OH" }], "text": "Stops, in this order (2):\n1. Pickup: Gary, IN.\n2. Delivery: Toledo, OH.", "problems": [] },
+    { "name": "three stops, everything filled in", "in": [
+      { "seq": 1, "kind": "pickup", "city": "Gary", "state": "IN", "zip": "46402", "site": "North yard", "contact": "Pat", "phone": "219-555-0100", "day": "2027-01-06", "from": "08:00", "to": "12:00", "pieces": 10, "what": "coils", "note": "call first", "saved": "1b4e28ba-2fa1-11d2-883f-0016d3cca427" },
+      { "seq": 2, "kind": "delivery", "city": "Toledo", "state": "OH", "pieces": 4 },
+      { "seq": 3, "kind": "delivery", "city": "Columbus", "state": "OH", "day": "2027-01-07", "from": "13:30", "pieces": 6 }],
+      "text": "Stops, in this order (3):\n1. Pickup: Gary, IN 46402. Site: North yard. Contact: Pat, 219-555-0100. Jan 6, 2027, 8:00 AM to 12:00 PM. On: 10 pieces, coils. Note: call first.\n2. Delivery: Toledo, OH. Off: 4 pieces.\n3. Delivery: Columbus, OH. Jan 7, 2027, from 1:30 PM. Off: 6 pieces.", "problems": [] },
+    { "name": "four stops, two pickups", "in": [{ "seq": 1, "kind": "pickup", "city": "Gary", "state": "IN", "pieces": 1 }, { "seq": 2, "kind": "pickup", "city": "Champaign", "state": "IL", "pieces": 2 }, { "seq": 3, "kind": "delivery", "city": "Joplin", "state": "MO", "pieces": 1 }, { "seq": 4, "kind": "delivery", "city": "Tulsa", "state": "OK", "to": "00:30", "pieces": 2 }],
+      "text": "Stops, in this order (4):\n1. Pickup: Gary, IN. On: 1 piece.\n2. Pickup: Champaign, IL. On: 2 pieces.\n3. Delivery: Joplin, MO. Off: 1 piece.\n4. Delivery: Tulsa, OK. By 12:30 AM. Off: 2 pieces.", "problems": [] },
+    { "name": "five stops, a pickup after a delivery", "in": [{ "seq": 1, "kind": "pickup", "city": "Gary", "state": "IN" }, { "seq": 2, "kind": "delivery", "city": "Toledo", "state": "OH" }, { "seq": 3, "kind": "pickup", "city": "Toledo", "state": "OH" }, { "seq": 4, "kind": "delivery", "city": "Akron", "state": "OH" }, { "seq": 5, "kind": "delivery", "city": "Erie", "state": "PA" }], "problems": [] },
+    { "name": "six stops", "in": [{ "seq": 1, "kind": "pickup", "city": "A" }, { "seq": 2, "kind": "delivery", "city": "B" }, { "seq": 3, "kind": "delivery", "city": "C" }, { "seq": 4, "kind": "delivery", "city": "D" }, { "seq": 5, "kind": "delivery", "city": "E" }, { "seq": 6, "kind": "delivery", "city": "F" }], "problems": [] },
+    { "name": "accents, a town with a point, a Canadian province", "in": [{ "seq": 1, "kind": "pickup", "city": "Trois-Rivières", "state": "QC", "zip": "G9A 5H7" }, { "seq": 2, "kind": "delivery", "city": "St. Louis", "state": "MO" }, { "seq": 3, "kind": "delivery", "city": "Cañon City", "state": "CO", "site": "Dock No. 4", "note": "Ring the bell!" }],
+      "text": "Stops, in this order (3):\n1. Pickup: Trois-Rivières, QC G9A 5H7.\n2. Delivery: St. Louis, MO.\n3. Delivery: Cañon City, CO. Site: Dock No. 4. Note: Ring the bell!", "problems": [] },
+    { "name": "a town with no state, and freight with no count", "in": [{ "seq": 1, "kind": "pickup", "city": "Gary", "state": "IN", "what": "coils" }, { "seq": 2, "kind": "delivery", "city": "Springfield" }, { "seq": 3, "kind": "delivery", "city": "Tulsa", "state": "OK", "phone": "918-555-0100", "from": "07:00", "to": "15:00" }],
+      "text": "Stops, in this order (3):\n1. Pickup: Gary, IN. On: coils.\n2. Delivery: Springfield.\n3. Delivery: Tulsa, OK. Contact: 918-555-0100. 7:00 AM to 3:00 PM.", "problems": [] }
+  ],
+  "mended": [
+    { "name": "seq is written again from the order of the list", "in": [{ "seq": 9, "kind": "pickup", "city": "Gary" }, { "kind": "delivery", "city": "Tulsa" }], "clean": [{ "seq": 1, "kind": "pickup", "city": "Gary" }, { "seq": 2, "kind": "delivery", "city": "Tulsa" }] },
+    { "name": "keys nobody knows are left out", "in": [{ "kind": "pickup", "city": "Gary", "price": 900, "__proto__x": 1 }, { "kind": "delivery", "city": "Tulsa", "carrier": "x" }], "clean": [{ "seq": 1, "kind": "pickup", "city": "Gary" }, { "seq": 2, "kind": "delivery", "city": "Tulsa" }] },
+    { "name": "a value in the wrong shape is left out, the stop stays", "in": [{ "kind": "pickup", "city": " Gary\n ", "state": "Indiana", "day": "2027-02-30", "from": "8 AM", "to": "25:00", "pieces": 0 }, { "kind": "delivery", "city": "Tulsa", "state": "ok", "pieces": "4", "day": "01/06/2027", "note": "one\ntwo" }, { "kind": "delivery", "city": "Enid", "pieces": 10000 }],
+      "clean": [{ "seq": 1, "kind": "pickup", "city": "Gary" }, { "seq": 2, "kind": "delivery", "city": "Tulsa", "state": "OK", "pieces": 4, "note": "one two" }, { "seq": 3, "kind": "delivery", "city": "Enid" }] },
+    { "name": "the list as text", "as_text": "[{\"kind\":\"pickup\",\"city\":\"Gary\"},{\"kind\":\"delivery\",\"city\":\"Tulsa\"}]", "clean": [{ "seq": 1, "kind": "pickup", "city": "Gary" }, { "seq": 2, "kind": "delivery", "city": "Tulsa" }] }
+  ],
+  "refused": [
+    { "name": "seven stops", "in": [{ "kind": "pickup", "city": "A" }, { "kind": "delivery", "city": "B" }, { "kind": "delivery", "city": "C" }, { "kind": "delivery", "city": "D" }, { "kind": "delivery", "city": "E" }, { "kind": "delivery", "city": "F" }, { "kind": "delivery", "city": "G" }] },
+    { "name": "an empty list", "in": [] },
+    { "name": "one stop", "in": [{ "kind": "pickup", "city": "Gary" }] },
+    { "name": "a stop with no city", "in": [{ "kind": "pickup", "city": "Gary" }, { "kind": "delivery" }] },
+    { "name": "a stop with no kind", "in": [{ "kind": "pickup", "city": "Gary" }, { "kind": "crossdock", "city": "Tulsa" }] },
+    { "name": "broken text", "as_text": "[{\"kind\":\"pickup\",\"city\":\"Ga" },
+    { "name": "not a list", "as_text": "{\"kind\":\"pickup\"}" },
+    { "name": "nothing", "as_text": "" }
+  ],
+  "wrong": [
+    { "name": "the first is a delivery", "in": [{ "kind": "delivery", "city": "Gary" }, { "kind": "pickup", "city": "Toledo" }, { "kind": "delivery", "city": "Tulsa" }], "problems": [[1, "kind"]], "say": "The first stop has to be a pickup. Move a pickup to the top." },
+    { "name": "the last is a pickup", "in": [{ "kind": "pickup", "city": "Gary" }, { "kind": "delivery", "city": "Toledo" }, { "kind": "pickup", "city": "Tulsa" }], "problems": [[3, "kind"]], "say": "The last stop has to be a delivery." },
+    { "name": "drops more than is on the truck", "in": [{ "kind": "pickup", "city": "Gary", "pieces": 10 }, { "kind": "delivery", "city": "Toledo", "pieces": 6 }, { "kind": "delivery", "city": "Tulsa", "pieces": 6 }], "problems": [[3, "pieces"]], "say": "Stop 3 drops 6 pieces, but only 4 are on the truck by then." },
+    { "name": "pieces never dropped", "in": [{ "kind": "pickup", "city": "Gary", "pieces": 10 }, { "kind": "delivery", "city": "Toledo", "pieces": 4 }, { "kind": "delivery", "city": "Tulsa", "pieces": 4 }], "problems": [[3, "left"]], "once": true, "say": "2 pieces are never dropped. Is that right?" },
+    { "name": "a stop with no number turns the count off from there on", "in": [{ "kind": "pickup", "city": "Gary", "pieces": 4 }, { "kind": "delivery", "city": "Toledo" }, { "kind": "delivery", "city": "Tulsa", "pieces": 40 }], "problems": [] },
+    { "name": "but what is wrong before it is still said", "in": [{ "kind": "pickup", "city": "Gary", "pieces": 4 }, { "kind": "delivery", "city": "Toledo", "pieces": 5 }, { "kind": "delivery", "city": "Tulsa" }], "problems": [[2, "pieces"]], "say": "Stop 2 drops 5 pieces, but only 4 are on the truck by then." },
+    { "name": "days backwards", "in": [{ "kind": "pickup", "city": "Gary", "day": "2027-01-06" }, { "kind": "delivery", "city": "Toledo", "day": "2027-01-08" }, { "kind": "delivery", "city": "Tulsa", "day": "2027-01-07" }], "problems": [[3, "day"]], "say": "Stop 3 is a day before stop 2. Check the dates or the order." },
+    { "name": "the end before the start", "in": [{ "kind": "pickup", "city": "Gary", "from": "14:00", "to": "09:00" }, { "kind": "delivery", "city": "Tulsa" }], "problems": [[1, "to"]], "say": "The end time is before the start." },
+    { "name": "the same town twice in a row, the same way", "in": [{ "kind": "pickup", "city": "Gary" }, { "kind": "delivery", "city": "Toledo", "state": "OH" }, { "kind": "delivery", "city": "toledo", "state": "OH" }], "problems": [[3, "same"]], "once": true, "say": "Stops 2 and 3 are the same. Send both?" },
+    { "name": "the same town with two site names is two places", "in": [{ "kind": "pickup", "city": "Gary" }, { "kind": "delivery", "city": "Toledo", "site": "North yard" }, { "kind": "delivery", "city": "Toledo", "site": "South yard" }], "problems": [] }
+  ]
+}

@@ -64,6 +64,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     let keys = 0, stops = 0;
     ok(await tabTo(page, 'pickup_city'), id + ': the first box is reached by Tab');
     for (const [name, v] of Object.entries(typed)) {
+      if (name === 'trailer') { ok(await active(page) === 'Add a stop', id + ': one quiet button stands between To and Trailer, got ' + await active(page)); await page.keyboard.press('Tab'); }
       ok(await active(page) === name, id + ': focus order, expected ' + name + ' got ' + await active(page));
       await page.keyboard.type(v); keys += v.length + 1; stops++;
       await page.keyboard.press('Tab');
@@ -122,7 +123,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390), t0 = Date.now();
     await tabTo(page, 'pickup_city');
-    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); }
+    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); if (v === 'Grand Haven, MI') await page.keyboard.press('Tab'); }      // past "Add a stop"
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     const secs = (Date.now() - t0) / 1000;

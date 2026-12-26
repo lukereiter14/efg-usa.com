@@ -251,7 +251,9 @@
       if (!opts || !(opts.body instanceof FormData) || !opts.body.has('access_key') || !opts.body.has('source') || String(url).indexOf(HQ.url) === 0) return;
       var on = isOn();
       if (on === false) return;                                              // switched off: today's form, untouched
-      var got = read(opts.body), item = itemFor(got.source, got.fields), ref = refOf(item.key);
+      var got = read(opts.body);
+      if (lastForm && lastForm.efgStops) got.fields.stops = lastForm.efgStops;      // the list of stops (stops.js) goes to HQ only, never in the mail
+      var item = itemFor(got.source, got.fields), ref = refOf(item.key);
       if (on === null) blind[item.key] = true; else { delete blind[item.key]; delete off[item.key]; }
       var kept = keep(item);
       if (on && opts.body.set) {                                             // the mail carries the same reference, so HQ shows the two as one

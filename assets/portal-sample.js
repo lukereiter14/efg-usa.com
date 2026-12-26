@@ -100,12 +100,15 @@
     var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
     app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
+    if (!rush && window.EFGStops) window.EFGStops.mount(f);
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
+    if (!rush && all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
     var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
     view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
     f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
       e.preventDefault(); if (!f.reportValidity()) return;
-      document.getElementById('pt-sum').textContent = [].filter.call(f.elements, function (x) { return x.name && x.value.trim(); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
+      var st = window.EFGStops ? window.EFGStops.words(f) : '';
+      document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
       if (!rush) carried = null;
       app.say(window.EFGApp.received(card, 'real'));
     });

@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -21,7 +21,7 @@ for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
 }
 ok(!/<nav[^>]*>\s*<a/.test(real + sample) && !/pt-filter|class="pt-load"/.test(portalJs + sampleJs), 'the menu, Home and the list are written once, in portal-app.js');
 ok((css.match(/--efg-navy:/g) || []).length === 1 && /--efg-navy:#14263D/.test(css), 'the navy is set once');
-ok(!/mono[^;]*(IBM|Courier|monospace)/i.test(css) && !/position:fixed/.test(css + read('assets/load-page.css') + read('assets/portal-tools.css')), 'no typewriter lettering, and nothing pinned over the page');
+ok(!/mono[^;]*(IBM|Courier|monospace)/i.test(css) && !/position:fixed/.test(css + read('assets/load-page.css') + read('assets/portal-tools.css') + read('assets/stops.css')), 'no typewriter lettering, and nothing pinned over the page');
 const bare_ = s => s.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''), code = bare_([app, portalJs, sampleJs, read('assets/load-page.js'), read('assets/portal-tools.js'), real, sample].join('\n'));
 ok(!/serviceWorker|indexedDB|\bcaches\b|document\.cookie\s*=/.test(code), 'no service worker, no offline copy');
 // two things only are kept on the device: that the "set a password" note was put off, and what a person types in a tool (portal-tools.js, wiped at sign out)

@@ -25,7 +25,7 @@
     ] }
   ];
   var OWNPRINT = ['load-plan', 'crane-day', 'shutdown', 'load-ready', 'checklists'];
-  var CARRY = { commodity: 160, pieces: 12, length_ft: 24, width_ft: 24, height_ft: 24, weight_lb: 24, pickup_city: 120, delivery_city: 120, pickup_date: 10, trailer: 40, description: 4000 };
+  var CARRY = { commodity: 160, pieces: 12, length_ft: 24, width_ft: 24, height_ft: 24, weight_lb: 24, pickup_city: 120, delivery_city: 120, pickup_date: 10, trailer: 40, description: 4000, stops: 6000 };
   var WAIT = 12000;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -78,6 +78,7 @@
       var v = d && typeof d[k] === 'string' ? d[k].replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '';
       if (k !== 'description') v = v.replace(/\s+/g, ' ');
       if (k === 'pickup_date' && !/^\d{4}-\d\d-\d\d$/.test(v)) v = '';
+      if (k === 'stops' && v.length > CARRY.stops) v = '';      // a list that is cut is no list. The form checks what is in it
       if (v) { out[k] = v.slice(0, CARRY[k]); any = true; }
     });
     return any ? out : null;
