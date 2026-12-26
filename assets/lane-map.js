@@ -110,7 +110,7 @@
     function light(i) {
       [].forEach.call(words.querySelectorAll('li'), function (li, k) { li.classList.toggle('on', k === i); });
       lines.forEach(function (g, k) { g.classList.toggle('on', k === i); });
-      svg.classList.toggle('one', i > -1); if (i > -1) arcs.appendChild(lines[i]); lit = i;
+      svg.classList.toggle('one', i > -1); if (i > -1) svg.classList.remove('run'); if (i > -1) arcs.appendChild(lines[i]); lit = i;
     }
     function line(l, kind, most, i) {
       var a = US[l.from], b = US[l.to], x = b[1] - a[1], y = b[2] - a[2], len = Math.hypot(x, y) || 1, bend = Math.min(90, 10 + len * .2), rest = / rest/.test(kind);
