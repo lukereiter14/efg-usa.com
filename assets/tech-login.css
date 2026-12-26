@@ -44,7 +44,9 @@
 .lgn .pt-linkbtn{font-size:15px;text-align:left}
 .lgn #pt-pw-more:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:-6px}
 .lg-new{margin-top:14px;padding-top:10px;border-top:1px solid var(--lp);font-size:15px;line-height:24px;color:var(--fog)}
-.lgn .lg-new a{display:inline-block;padding-block:10px}
+.lgn .lg-new p{margin:0}.lgn .lg-new p a{display:inline-block;padding-block:10px}
+.lgn .lg-new .btn{display:flex;width:100%;min-height:52px;margin:2px 0 14px;padding:0 20px;justify-content:center;background:none;border:1px solid #fff;border-radius:0;box-shadow:none;color:#fff;font:800 17px/1 var(--disp);text-decoration:none}
+.lgn .lg-new .btn:hover{background:#fff;color:var(--ink)}
 .lgn .msgf h2,.lgn .pt-sent h2{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.02em}
 .lgn .pt-sent{margin-top:28px;padding:0}.lgn .pt-sent:focus{outline:0}
 .lgn .pt-sent p{margin-top:10px;font-size:16px;line-height:1.5;color:var(--fog)}.lgn .pt-sent b{color:#fff}

@@ -181,10 +181,10 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the demo */
   g = await fresh(); await g.goto(base + '/robots.txt'); await g.evaluate(() => localStorage.setItem('efg-load-plan', '{"t":' + Date.now() + ',"name":"Mine","rows":[]}')); g.loaded.length = 0;
-  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Loads', 'Tools'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools .sp-mark'); await shot(g, 'sample-list');
-  for (const k of KEYS) { t = await openTool(g, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); ok(await g.locator('#pt-view .sp-mark').count() === 1, 'the demo opens ' + k + ', marked as a sample'); }
+  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Loads', 'Freight quote', 'Tools'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
+  for (const k of KEYS) { t = await openTool(g, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); ok(await g.locator('.sp-strip').isVisible(), 'the demo opens ' + k + ', under the sample notice'); }
   t = await openTool(g, 'load-plan'); same(await t.locator('#lp-name').inputValue(), '', 'the demo shows nothing real that is on the device');
-  t = await openTool(g, 'how-many'); await t.locator('#tf-go').click(); await g.waitForSelector('.pt-sample'); ok(/Pieces: \d+/.test(await g.locator('.pt-sample').textContent()) && await g.locator('#pt-view form').count() === 0, 'the demo shows what the request would say, with no form to send'); await shot(g, 'sample-carried');
+  t = await openTool(g, 'how-many'); await t.locator('#tf-go').click(); await g.waitForSelector('.pt-carried'); ok(/^\d+$/.test(await g.locator('#pt-qf [name=pieces]').inputValue()) && await g.locator('#pt-qf [name=pickup_city]').inputValue() === '' && await g.locator('#pt-qf [type=submit]').isDisabled(), 'the demo puts the numbers in the request, and Send is off'); await shot(g, 'sample-carried');
   await g.evaluate(() => { location.hash = '#/quote/rush'; }); await g.waitForFunction(() => /didn.t show/.test(document.querySelector('#pt-view h2').textContent)); await g.click('#pt-nav a[data-v=loads]'); await g.waitForSelector('#pt-list'); await g.goto(base + '/robots.txt'); ok(/"Mine"/.test(await g.evaluate(() => localStorage.getItem('efg-load-plan'))), 'what was on the device is back after the demo');
   ok(!g.loaded.some(u => /^http/.test(u) && /supabase|web3forms/.test(u)), 'the demo reaches no server of ours'); await g.context().close();
 
