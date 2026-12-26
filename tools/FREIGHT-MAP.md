@@ -65,11 +65,46 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 `assets/front-land.json` (49 KB gzipped) holds the states, state lines, coast, neighbours and lakes at ten times the picture's scale. States are Census Bureau shapes, the rest is Natural Earth, both public domain. `tools/make-front-land.js` makes it and says how. `assets/us-states.json` is still what the lane map page uses. While the map lies still, the land and the settled pale lanes are drawn once and reused. A name is written only where it is plainly nearest its own dot; if there is no such place the dot stays without a name.
 
+## The 27 sections under the map, and places of their own
+
+`assets/front-guide.json` (16 KB gzipped) holds one section per industry: the freight, the trailer, what decides it, loading, securing, cover, permits, what to send, busiest states. Home fetches it when a finger or a pointer reaches the picker, never before. The first industry's section is written in `index.html`, closed. The words are in `tools/front-guide-words.js`. Sizes and weights there come from the freight library or from the rule linked beside them.
+
+Several industries share one federal group, so they used to draw one map. Where an official page says where that freight is used, the industry now lists **the group's own lanes into those states**: the busiest into each, then the next busiest, six in all. The page says so over the list and links the source. The lanes and tons are still the federal group's, so the printed name is the group's. They never mean that the industry alone moved those tons, and they are not our loads. Lanes that `jumps` marks, and lanes under 1,000 tons, stay out here too.
+
+| Industry | Places | Official page, read 26 December 2026 |
+|---|---|---|
+| Agricultural equipment | CA TX IA KS MN | BLS, May 2023, farm equipment mechanics (4,010, 2,150, 2,100, 1,700, 1,630) |
+| Construction equipment | TX CA FL PA NC | BLS, May 2023, construction equipment operators (49,120, 32,690, 27,540, 21,210, 15,510) |
+| HVAC | FL CA TX NY PA; six metro areas for the city list | BLS, May 2023, HVAC mechanics (37,370, 35,630, 31,910, 22,700, 18,980) |
+| Conveyors | CA TX KY MI KS | BLS, May 2023, conveyor operators (3,500, 2,030, 1,190, 950, 910) |
+| Crushing equipment | TX PA FL MO OH | USGS Mineral Commodity Summaries 2026, crushed stone in 2025 |
+| Pipe and tube | TX FL NC GA CA | BLS, May 2023, pipelayers (6,340, 3,750, 3,000, 2,180, 1,750) |
+| Tanks and vessels | TX LA CA IL WA | EIA, refining capacity on January 1, 2026 |
+| Utility poles and towers | TX CA FL NC IL | BLS, May 2023, power line workers (13,710, 9,000, 6,360, 5,420, 4,550) |
+| Solar racking | TX AZ CA MI | EIA, utility solar planned for 2026 (40, 6, 6 and 5 percent) |
+| Wind and energy | TX IA OK KS IL | EIA, electricity from wind in 2025 |
+| Formwork and scaffold | CA TX FL NY AZ | BLS, May 2023, concrete finishers (28,890, 20,900, 15,680, 9,460, 7,270) |
+| Guardrail | TX CA FL NY PA | FHWA notice N4510.905, highway money for fiscal year 2026 |
+| Building materials | TX FL CA NC | Census Bureau, homes approved in 2025 (15, 12, 7 and 6 percent) |
+| Brick, block and pavers | TX FL NY PA IL | BLS, May 2023, bricklayers (4,960, 4,820, 4,160, 3,310, 3,160) |
+| Crane mats and timber | TX CA FL IN LA | BLS, May 2023, crane operators (7,610, 2,720, 2,270, 1,840, 1,740) |
+| Data center equipment | VA TX PA | Lawrence Berkeley National Laboratory, October 2026, built and proposed |
+| Boats and marine | FL TX CA NY MI | BLS, May 2023, motorboat mechanics (4,290, 1,560, 1,380, 1,240, 1,080) |
+| Containers | out of CA NY NJ GA TX | BTS Port Performance 2026, loaded containers in 2023 |
+| Modular buildings | TX WA PA CA NC | BLS, May 2023, manufactured building installers (880, 250, 160, 150, 140) |
+
+Workers stand for where the machines and the materials are used. They are a sign, not a count of freight, and the page names them as what they are. Steel, lumber, machinery, precast, transformers, truck bodies, nursery and playground keep the whole group: each is the plain case of its group, or no official page separates it. The pages were read through a page reader. Read them again before a new year's edition goes in.
+
+`tools/make-front-outline.js` writes the plain outline of the country in `index.html` that stands until the map is drawn.
+
 ## Making it again
 
     node tools/make-freight-map.js <folder> --get     downloads, checks checksums, writes everything (about 15 seconds after the download)
     node tools/make-freight-map.js <folder> --check   the files on the site are what the source gives
     node tools/make-freight-map.js --words            after a change of words in tools/freight-map-groups.js
+    node tools/make-front-guide.js <folder>           after either of the two above, or a change of places (--check compares)
+    node tools/make-front-guide.js --words            after a change of words in tools/front-guide-words.js
+    node tools/make-front-outline.js                  after a change of assets/front-land.json
     node tools/test-freight-map.js [<folder>]         re-adds all totals; with the folder, from the source again
 
 The build also adds up the source's separate state file and stops if our state tons differ. For the outlines and dots see `tools/make-freight-areas.js`.

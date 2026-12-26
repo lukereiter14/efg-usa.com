@@ -3,6 +3,8 @@
 //   pale lines   the 650 busiest lanes between areas for that freight
 //   orange       the lanes in the list, one of them lit with its arrow and its two ends named
 //   the land     assets/front-land.json (tools/make-front-land.js): the country in full, its neighbours and the lakes darker behind it
+//   lighter     the states an official source names for that freight, where one does (assets/front-guide.json, tools/front-guide-words.js)
+// Each industry's section under the map (.fm-guide) and its own lanes come from assets/front-guide.json, fetched when somebody reaches for the picker. The first one is written in index.html.
 // The canvas is the whole first screen on a computer. The country sits in the part the words leave free, and the sea runs on under them.
 // Tests: node tools/test-front-page.js
 (function () {
@@ -46,7 +48,7 @@
   var ROWS = 6, NET = 650;
   // a freight opens on states, or on cities where its states are six short hops in one corner. A tab picked by hand stays picked
   var CITIES = { steel: 1 };
-  function opens(group) { return CITIES[group] ? 'long' : 'states'; }
+  function opens(group, entry) { return CITIES[group] || entry && entry.into && entry.into.cities ? 'long' : 'states'; }
   // the lanes to list: both ends in the lower 48, a pair of places once, in its busier direction, and none the source marks as doubtful. A pair whose busier direction is doubtful is left out whole. The page says so under the list (.fm-src)
   function off(first, layer, i) { return /^(AK|HI)$/.test(layer === 'states' ? first.states[i][0] : first.areas[i][2]); }
   function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { if (off(first, y, l.from) || off(first, y, l.to) || had[l.to + ' ' + l.from]) return false; had[l.from + ' ' + l.to] = true; return l.jump === false; }).slice(0, ROWS); }
@@ -56,9 +58,20 @@
   function trailers(a) { a = a.map(function (t, i) { return i && t !== 'RGN' ? t.toLowerCase() : t; }); return a[0] + (a.length > 1 ? ', also ' + (a.length > 2 ? a.slice(1, -1).join(', ') + ' or ' : '') + a[a.length - 1] : ''); }
   // on the row and on the map a metro area goes by its name alone; the state letters are in the label read aloud
   function ends(first, list, l) { return [l.from, l.to].map(function (i) { return list === 'states' ? first.states[i][1] : first.areas[i][1]; }); }
+  // an industry with places of its own: the lanes made for it by tools/make-front-guide.js, in the shape rows() gives. Null: the whole federal group
+  function cut(F, first, entry, group, list) { var y = list === 'states' ? 'states' : 'areas', c = entry && entry.lanes && entry.lanes[group]; return c && c[list].length ? c[list].map(function (r) { return { from: r[0], to: r[1], tons: r[2], miles: r[3], jump: false, name: F.name(first, y, r[0]) + ' to ' + F.name(first, y, r[1]) }; }) : null; }
+  function join(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  // the section as it stands on the page; tools/make-front-guide.js writes the first one with this too
+  var PARTS = ['When the trailer changes', 'Loading', 'Securing', 'Cover', 'Permits', 'Send us', 'Busiest states'];
+  function guide(e) {
+    function t(x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\d) (ft|in|lb|tons|kW|kVA)\b/g, '$1\u00a0$2').replace(/\{(\d+) CFR ([\d.]+)\}/g, function (m, a, b) { return '<a href="https://www.ecfr.gov/current/title-' + a + '/section-' + b + '">' + a + ' CFR ' + b + '</a>'; }); }
+    return '<table class="fg-t"><thead><tr><th scope="col">Freight</th><th scope="col">Usual trailer</th><th scope="col">What decides it</th></tr></thead><tbody>' + e.rows.map(function (r) { return '<tr><th scope="row">' + t(r[0]) + '</th><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table><dl class="fg-d">' + e.parts.map(function (p, i) { return '<div><dt>' + PARTS[i] + '</dt><dd>' + t(p) + '</dd></div>'; }).join('') + '</dl>';
+  }
+  // why these lanes: the places, who says so, and how the list is made
+  function why(first, name, e, list) { var i = e.into, city = list !== 'states' && i.whoCities; return ['Lanes for ' + low(name) + (i.out ? ' out of ' : ' into ') + (city ? i.whoCities : i.who) + (city ? '' : ': ' + join(i.st.map(function (c) { return first.states.find(function (s) { return s[0] === c; })[1]; }))) + ' (', i.by, '). The busiest for each ' + (city ? 'area' : 'state') + ', then the next busiest.']; }
   function low(w) { return w.charAt(0).toLowerCase() + w.slice(1); }
   function counted(k, group, from) { var x = SAY[k][2][from.indexOf(group)]; return x ? 'The federal figures count ' + x + ' with ' + WITH[group] + '.' : 'The federal figures do not name playground equipment. This is one of the two nearest groups.'; }
-  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers };
+  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers, cut: cut, guide: guide, why: why };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var box = document.querySelector('[data-front-map]'), F = window.EFGFreight; if (!box) return;
@@ -78,7 +91,7 @@
   function start(first, LAND) {
     if (off27) return; clearTimeout(late);
     var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; });
-    var at = 0, group, list, byTab = false, US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
+    var at = 0, group, list, byTab = false, BOOK = null, goal = [], US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
     var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-cap'), zoomB = $('.fm-zoom'), status = $('.fm-status');
 
     // after a click the page may move under a mouse that lies still: what comes to lie under it was not pointed at
@@ -93,26 +106,37 @@
       g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); look(true); }); li.appendChild(b); ul.appendChild(li); });
     });
     lab.appendChild(sel); pick.appendChild(prev); pick.appendChild(lab); pick.appendChild(next); $('.fm-name').after(pick); $('.fm-name').hidden = true;
-    var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; if (!byTab) list = opens(group); show(); look(); });
+    var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; if (!byTab) list = opens(group, entry()); show(); look(); });
     prev.addEventListener('click', function () { choose((at + ORDER.length - 1) % ORDER.length); }); next.addEventListener('click', function () { choose((at + 1) % ORDER.length); });
     sel.addEventListener('change', function () { choose(+sel.value); });
     var tabs = [].slice.call(box.querySelectorAll('.fm-tabs button')); tabs.forEach(function (b) { b.addEventListener('click', function () { byTab = true; if (list === b.value) return; list = b.value; show(); look(); }); }); $('.fm-tabs').hidden = false;
 
     // the arrows and the list above the map never move the page: the arrow stays under the thumb. Only the 27 names further down bring the map back into view
-    function choose(i) { opening = false; at = i; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group); show(true); seen(); }
+    // the other 26 sections and their lanes come with the first touch of the picker. If they take over four seconds the map moves on without them, and they join it when they are here
+    var asked = null, book = $('.fm-guide'), flipped = false, turnTo = 0;
+    function entry() { return BOOK && BOOK[ORDER[at]]; }
+    function fetchBook() { return asked || (asked = fetch(new URL('front-guide.json' + new URL(me).search, me)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { BOOK = j; }).catch(function () { asked = null; })); }
+    [pick, all].forEach(function (b) { ['pointerenter', 'touchstart', 'focusin'].forEach(function (n) { b.addEventListener(n, function () { fetchBook(); }, { passive: true }); }); });
+    function choose(i) {
+      at = i; sel.value = i; shown.textContent = SAY[ORDER[i]][0]; var mine = ++turnTo, drawn = false;
+      function go() { if (mine !== turnTo || drawn && !BOOK) return; var again = drawn; drawn = true; opening = false; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group, entry()); if (!flipped) { flipped = true; book.open = true; } show(!again); if (!again) seen(); }
+      if (BOOK) return go(); setTimeout(function () { if (!drawn) go(); }, 4000); fetchBook().then(function () { if (!drawn || BOOK) go(); });
+    }
     // the one exception: a phone held sideways and scrolled a little, with the lit lane gone up under the header. The whole cover fits that screen, so it comes back once and then stands still
     function seen() {
       if (!wide || W > 999 || !to) return; var hd = document.querySelector('.hd'), h = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, r = cv.getBoundingClientRect(), l = lanes[lit], p = pick.getBoundingClientRect();
       if (p.top < h || p.bottom > innerHeight || [l.a, l.b].some(function (e) { var y = r.top + (my() + (e[1] - to.y) * to.s) * Z; return y < h + 8 || y > innerHeight - 8; })) scrollTo(0, scrollY + cover.getBoundingClientRect().top - h);
     }
     function show(told) {
-      var k = ORDER[at], I = info[k], G = F.what(first, group), link = $('.fm-link'), many = I.from.length > 1;
+      var k = ORDER[at], I = info[k], G = F.what(first, group), own = entry(), mineToo = cut(F, first, own, group, list), into = mineToo && own.into, link = $('.fm-link'), many = I.from.length > 1;
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
-      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name); $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
+      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); goal = into && !(list !== 'states' && into.cities) ? into.st : [];
+      var because = $('.fm-why'); because.hidden = !into; if (into) { var bits = why(first, G.name, own, list), src = el('a', '', bits[1]); src.href = into.url; because.textContent = bits[0]; because.appendChild(src); because.appendChild(document.createTextNode(bits[2])); }
+      if (own && $('.fm-gd').dataset.of !== k) { $('.fm-gd').innerHTML = guide(own); $('.fm-gd').dataset.of = k; } book.hidden = !own && at !== 0; $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
       $('.fm-label').textContent = G.label + '.'; $('.fm-holds').textContent = G.holds; $('.fm-counted').textContent = counted(k, group, I.from);
       gb.textContent = low(G.name); gs.hidden = !many; $('.fm-group').classList.toggle('many', many); gs.textContent = ''; if (many) { I.from.forEach(function (g) { var o = el('option', '', F.what(first, g).name); o.value = g; gs.appendChild(o); }); gs.value = group; }
       tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.value === list); });
-      lanes = rows(F, first, group, list); var most = lanes[0].tons, layer = list === 'states' ? 'states' : 'areas';
+      lanes = mineToo || rows(F, first, group, list); var most = lanes[0].tons, layer = list === 'states' ? 'states' : 'areas';
       ol.textContent = '';
       lanes.forEach(function (l, i) {
         var li = el('li'), b = el('button'), e = ends(first, list, l), bar = el('i'); b.type = 'button'; b.appendChild(el('span', 'n', e[0] + ' to ' + e[1])); b.appendChild(el('span', 't', tons(l.tons) + ' tons')); bar.style.setProperty('--w', (l.tons / most).toFixed(3)); b.appendChild(bar);
@@ -125,19 +149,20 @@
       if (W) textEdge(); lit = 0; mark(); aim(); t0 = performance.now(); litAt = t0 + 550 + lanes.length * 110; namesAt = litAt; if (still.matches) t0 = litAt = namesAt = -1e5;
       if (told) status.textContent = SAY[k][0] + '. First lane listed: ' + lanes[0].name + ', ' + tons(lanes[0].tons) + ' tons.';
       var mine = ++ask, g = group;
-      F.group(g).then(function (f) { if (mine !== ask) return; net = web(f); netAt = still.matches ? -1e5 : performance.now(); kick(); }).catch(function () { if (mine === ask) { net = []; kick(); } });
+      F.group(g).then(function (f) { if (mine !== ask) return; net = web(f, into); netAt = still.matches ? -1e5 : performance.now(); kick(); }).catch(function () { if (mine === ask) { net = []; kick(); } });
       kick();
     }
     var nets = {};
-    function web(f) {
-      if (nets[f.id]) return nets[f.id];
-      var L = F.all(f, 'areas').filter(function (l) { return !off(first, 'areas', l.from) && !off(first, 'areas', l.to); }).slice(0, NET);
+    function web(f, into) {
+      // with places of its own, only the lanes that go there (or leave there), so the pale lines tell the same story as the orange ones
+      var id = f.id + (into ? (into.out ? '>' : '<') + into.st : ''); if (nets[id]) return nets[id];
+      var L = F.all(f, 'areas').filter(function (l) { return !off(first, 'areas', l.from) && !off(first, 'areas', l.to) && (!into || first.areas[into.out ? l.from : l.to][2].split('-').some(function (c) { return into.st.indexOf(c) >= 0; })); }).slice(0, NET);
       // three weights, by tons: the busiest 45 lanes, the next 135, the rest
       L.forEach(function (l, i) { var A = first.areas[l.from], B = first.areas[l.to]; l.a = [A[4], A[5]]; l.b = [B[4], B[5]]; curve(l); l.o = i < 45 ? .46 : i < 180 ? .28 : .14; l.t = i < 45 ? 1.75 : i < 180 ? 1 : .5; });
       // the cities most of that freight passes through, to name on the map
       var sum = {}; L.forEach(function (l) { [l.from, l.to].forEach(function (i) { if (first.areas[i][3] === 'metro') sum[i] = (sum[i] || 0) + l.tons; }); });
       L.hubs = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).slice(0, 40).map(function (i) { var A = first.areas[i]; return { n: A[1], p: [A[4], A[5]] }; });
-      return nets[f.id] = L;
+      return nets[id] = L;
     }
 
     /* ---- the map ---- */
@@ -203,7 +228,7 @@
     function wipe() { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, cv.width, cv.height); cx.lineJoin = cx.lineCap = 'round'; }
     function lay(c) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(c.canvas, 0, 0); }
     // back to front: neighbours, lakes, the country; then, over the two states of the lit lane, state lines and coast
-    function ground() { var k = 10 / cam.s; onGlass(); cx.globalAlpha = 1; cx.fillStyle = SEA; cx.fillRect(0, 0, W, H); onMap(10); cx.lineJoin = cx.lineCap = 'round'; cx.fillStyle = '#292F35'; cx.fill(P.land); cx.strokeStyle = SEA; cx.lineWidth = k; cx.stroke(P.prov); cx.fillStyle = SEA; cx.fill(P.lakes); cx.fillStyle = '#3A444D'; cx.fill(P.country); }
+    function ground() { var k = 10 / cam.s; onGlass(); cx.globalAlpha = 1; cx.fillStyle = SEA; cx.fillRect(0, 0, W, H); onMap(10); cx.lineJoin = cx.lineCap = 'round'; cx.fillStyle = '#292F35'; cx.fill(P.land); cx.strokeStyle = SEA; cx.lineWidth = k; cx.stroke(P.prov); cx.fillStyle = SEA; cx.fill(P.lakes); cx.fillStyle = '#3A444D'; cx.fill(P.country); cx.fillStyle = '#4A5762'; goal.forEach(function (c) { cx.fill(land[c]); }); }
     function edges() { var k = 10 / cam.s; onMap(10); cx.fillStyle = cx.strokeStyle = SEA; cx.fill(P.inland); cx.lineWidth = (small ? 1 : 1.3) * k; cx.stroke(P.lines); cx.strokeStyle = '#82909B'; cx.lineWidth = (small ? .7 : 1) * k; cx.stroke(P.coast); }
     function thread(l, p) { cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .7 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
     // names: [words, left, top, right, bottom, x and y of its own dot]. dots: every dot on the map, [x, y, name]
@@ -217,7 +242,9 @@
     function leader(p, w, px, clear) {
       var best = 1e9, hit = null, x, y; function far(q, a, b) { var u = b[0] - a[0], v = b[1] - a[1], t = clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v || 1)); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); }
       for (y = p[1] - 76; y < p[1] + 76; y += 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
-        var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q)) continue;
+        var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q) || onLine(q)) continue;
+        // its line runs over no other name
+        if ([.15, .3, .45, .6, .75, .9].some(function (k) { var u = p[0] + (e[0] - p[0]) * k, v = p[1] + (e[1] - p[1]) * k; return names.some(function (o) { return u > o[1] && u < o[3] && v > o[2] && v < o[4]; }); })) continue;
         if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < 8); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
         best = d; hit = [q, e];
       }
@@ -227,6 +254,8 @@
     var paths = [];
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
+    // a name does not stand on the thin line of another
+    function onLine(q) { return names.some(function (o) { return o[7] && [.2, .4, .6, .8].some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
     function tag(words, p, px, color, weight, must, away, clear, dry) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
@@ -235,11 +264,12 @@
       // at the edge of the map a name above or below its dot slides in until it fits
       [up, g].forEach(function (y) { [V.l + 3, V.r - w - 3].forEach(function (x) { if (p[0] > x - 4 && p[0] < x + w + 4) S.push([x, p[1] + y, x + w, p[1] + y + px * 1.1]); }); });
       // of those places, the one that covers least of the listed lanes and does not crowd the edge of the screen; the first one where they are even
-      var least = 1e9; S.forEach(function (q) { if (!free(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
-      if (!r && !must) return false;
-      var led = !r && leader(p, w, px, clear); if (led) r = led[0];
+      var least = 1e9; S.forEach(function (q) { if (!free(q) || onLine(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
+      // on a phone a listed end with no room beside it is named from a little way off too (Cleveland, between Chicago, Buffalo and New York)
+      var hint = !r && !must && small && weight === 700; if (!r && !must && !hint) return false;
+      var led = !r && leader(p, w, px, hint ? paths : clear); if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
-      taken.push(r); names.push([words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[4, '#16191C'], [1.4, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, 4.5, '#fff'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
+      taken.push(r); names.push([words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
     function dot(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); }
     var SEA = '#1F2328';
@@ -247,10 +277,10 @@
       pixels(T - camAt >= 1000 && T - netAt >= 1100 && T - t0 >= 1700);
       var g = ease((T - camAt) / 1000), i, l, p, tip = 0; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
       var lights = clamp((T - litAt) / 260), L = lanes[lit];
-      var calmed = g === 1, key = '', n = net.length, since = (T - netAt) / 1100; if (calmed) { cam = { s: to.s, x: to.x, y: to.y }; key = [cam.s, cam.x, cam.y].join(); }
+      var calmed = g === 1, key = '', n = net.length, since = (T - netAt) / 1100; if (calmed) { cam = { s: to.s, x: to.x, y: to.y }; key = [cam.s, cam.x, cam.y, goal].join(); }
       if (calmed && landKey !== key) { on(under, ground); on(over, function () { wipe(); edges(); }); landKey = key; }
       if (calmed) lay(under); else ground();
-      if (L.ca && lights) { onMap(10); cx.globalAlpha = lights; cx.fillStyle = '#505D68'; cx.fill(land[L.ca]); cx.fill(land[L.cb]); cx.globalAlpha = 1; }
+      if (L.ca && lights) { onMap(10); cx.globalAlpha = lights; cx.fillStyle = goal.length ? '#5E6E7B' : '#505D68'; cx.fill(land[L.ca]); cx.fill(land[L.cb]); cx.globalAlpha = 1; }
       if (calmed) lay(over); else edges();
       // the pale network, drawn out from the busiest lane down. A lane that has fully come up stays on its sheet
       function shows(i) { return clamp((since - i / n * .8) / .2); }
@@ -319,7 +349,7 @@
     box.classList.add('fm-up'); group = info[ORDER[0]].from[0]; list = opens(group); size(); show();
     new ResizeObserver(function () { if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); kick(); } }).observe(cv);
     if (document.fonts) document.fonts.load('800 16px Overpass').then(kick);
-    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return (my() + (p[1] - to.y) * to.s) * Z; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, dots: dots, view: V, pixels: cv.width * cv.height }; };
+    api.at = function () { return { industry: ORDER[at], ready: SAY[ORDER[at]][0] === $('.fm-of').textContent, own: goal.join(), book: !!BOOK, group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return (my() + (p[1] - to.y) * to.s) * Z; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, dots: dots, view: V, pixels: cv.width * cv.height }; };
   }
   window.EFGFrontMap = api;
 })();

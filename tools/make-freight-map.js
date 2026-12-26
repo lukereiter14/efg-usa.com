@@ -126,7 +126,7 @@ async function source(dir, k, get) {
   const h = await hash(f); if (h !== s.sha256) throw new Error(s.file + ' is not the file this map was made from (' + h + '). If the source has a new edition, read what changed and put the new checksum in tools/freight-sources.json.');
   return f;
 }
-module.exports = { rows, flows, STATES, AREAS, G, CORE, OUT, YEAR, groupOf, areaOf, stateOf, SOURCES, source, straight, core };
+module.exports = { rows, flows, miles, STATES, AREAS, G, CORE, OUT, YEAR, groupOf, areaOf, stateOf, SOURCES, source, straight, core };
 
 async function main(args) {
   if (args[0] === '--words') { const p = path.join(OUT, 'first.json'), d = JSON.parse(fs.readFileSync(p)); if (JSON.stringify(d.groups.map(g => [g.id, g.codes, g.core])) !== JSON.stringify(words().groups.map(g => [g.id, g.codes, g.core]))) throw new Error('groups or codes changed, the numbers have to be made again'); fs.writeFileSync(p, text(Object.assign(d, words()))); return console.log('words written'); }
