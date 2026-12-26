@@ -202,10 +202,10 @@
   }
 
   /* ---------------------------------------------------------------- the page itself
-   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.docs: the paperwork rows, ready made.  o.foot: what stands under everything.  o.mark: a mark in front of the title. */
+   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.docs: the paperwork rows, ready made.  o.foot: what stands under everything.  */
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
-    return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' + (o.mark || '') +
+    return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
       '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2></div>' + chip(l) + '</div>' +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
