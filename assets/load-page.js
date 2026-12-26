@@ -76,7 +76,7 @@
     if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
     var now = { booked: 'Your load is open. No truck is confirmed yet.', truck: 'Your load is covered. The truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at the pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'Your freight is loaded and the truck is at the delivery.',
       delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed POD is on file.' }[f.milestone] || 'We don\u2019t know the stage of this load right now.';
-    var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
+    var next = { check_truck: 'an update from the truck.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
@@ -138,7 +138,7 @@
       else if (s.date) line(p[1], tag('plan', 'Planned'), esc(fdate(s.date)) + ', no set time yet<br>' + esc(place), s.said_at ? esc(said(s.said_at, s.source)) : '', pend(p[0]));
       else line(p[1], tag('wait', 'No day yet'), esc(place), 'As of ' + esc(at(f.as_of)), pend(p[0]));
     });
-    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), f.eta.said_at ? 'Said ' + esc(said(f.eta.said_at, f.eta.source)) : '');
+    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), f.eta.said_at ? 'Said ' + esc(said(f.eta.said_at, f.eta.source)) : 'We don\u2019t have the time this was said');
     return '<ul class="lp-list">' + rows.join('') + '</ul>';
   }
   function steps(l) {

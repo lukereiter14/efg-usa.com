@@ -434,7 +434,7 @@
       return first;
     }
     function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
-      var L = []; Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source') ? '' : val(p[0]); if (x) L.push(p[1] + ': ' + x); });
+      var L = []; Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source') ? '' : val(p[0]); if (x && screen && p[0] === 'pickup_date') x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
       var m = val('description'); return L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
