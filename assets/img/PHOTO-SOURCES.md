@@ -349,3 +349,11 @@ Turned down:
 - Unsplash 1785695924834: timber frames from behind, through a car window. Unsplash 1792202141286: truck cabs on a flatbed from behind, not our three groups. Pexels 26492746: baled scrap, lettering on the bumper. Pexels 11808227: small truck bed, close-up. Pexels 15919484: Chinese truck, black and white, cut off.
 - Pexels 40906559, 40953328, 41158056, 41158058, 40840369, 40115475, 33081220, 33262905, 27099096: good trucks, but dry vans or closed trailers.
 - Pixabay 5291997: truck mostly in front of the trailer, plate and name readable, trailer cut off. Pixabay 2920533: wheels only.
+
+## Dec 26, Home rebuilt: four photographs, 3:2, at the foot of the page. Cropped and resized only, each looked at in full size before use
+Copies are cut by hand: fp-<name>-320, 480, 800 and 1200 webp, and an 800 jpg for browsers without webp. tools/make-photos.py leaves fp- alone.
+- fp-steel: https://www.pexels.com/photo/36397790/ (Pexels licence), Home, Steel and metals. Coils of wire rod in a yard under a crane. The right side of the original, a forklift, is outside the cut. No name can be read
+- fp-building: https://www.pexels.com/photo/32478430/ (Pexels licence), Home, Building materials. Same photo as home-building-site, which it replaces. Never publish it wider than 1200: the delivery tags carry a builder's name that can be read in the original
+- fp-lumber: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber. Same photo as home-lumber-truck, which it replaces. Truck and trailer whole
+- fp-containers: https://www.pexels.com/photo/13965891/ (Pexels licence), Home, Containers. Same photo as home-container, which it replaces. The container's number inside the door is painted out
+On no page now: home-scraper, home-scraper-phone, home-farm, home-building-site, home-lumber-truck and home-container. Their files are still in the folder. The last three must not come back while the four above are on Home.

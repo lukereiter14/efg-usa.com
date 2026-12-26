@@ -15,7 +15,8 @@ const PUSH = /Tell us (?:what you ship|about the)|Send us a load|What to send us
 for (const f of live) {
   const src = read(f), main = src.includes('<main') ? src.slice(src.indexOf('<main'), src.indexOf('<footer')) : src, doc = H.parse(src);
   for (const a of H.all(doc, 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
-  ok(!TOOLS.test(src), f + ': loads a tool');
+  // Home shows the live deck again, at Luke's request of December 26, 2026. It is the one tool there, it types nothing in, keeps nothing and sends nothing
+  ok(!TOOLS.test(f === 'index.html' ? src.replace(/assets\/live-deck\.(?:js|css)|data-live-deck|\[data-live-deck\]|live-deck\.js/g, '') : src), f + ': loads a tool');
   if (FORM.includes(f)) continue;
   // Carrier vetting and Technology each have a row of choices that only changes which sample is shown. Radio buttons with these ids, in no form: nothing is typed, kept or sent
   const VIEW = { 'carrier-vetting.html': /^(gt[0-6]|dm[1-3])$/, 'technology.html': /^tp[1-6]$/ }[f], shows = x => VIEW && x.tag === 'input' && x.attrs.type === 'radio' && VIEW.test(x.attrs.id || '');

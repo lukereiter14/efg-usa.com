@@ -30,7 +30,7 @@ SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw
          ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-rail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
          ('i-steel', '(max-width:700px) 50vw, 40vw'), ('i-vessels', '(max-width:700px) 50vw, 29vw'), ('i-excavator', '(max-width:700px) 50vw, 40vw'), ('i-truck-body', '(max-width:700px) 50vw, 40vw'), ('i-joists', '(max-width:700px) 50vw, 46vw'), ('i-machinery', '(max-width:700px) 50vw, 36vw'), ('i-substation', '(max-width:700px) 100vw, 36vw'),
          ('i-conveyors', '(max-width:700px) 100vw, 26vw'), ('i-wind', '(max-width:700px) 50vw, 36vw'), ('i-hvac', '(max-width:700px) 50vw, 26vw'), ('i-timber', '(max-width:700px) 50vw, 26vw'), ('i-precast', '(max-width:700px) 50vw, 28vw'), ('i-pipe', '(max-width:700px) 50vw, 28vw'), ('i-', '(max-width:700px) 50vw, 22vw'), ('', '100vw')]
-LUKE = {'index.html': '(max-width:700px) 100vw, 38vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
+LUKE = {'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]
 def widths(full):
@@ -79,7 +79,7 @@ def main():
         old = open(page, encoding='utf-8').read()
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
-            if not src: return tag                     # not one of ours
+            if not src or '/fp-' in src[1]: return tag                     # not one of ours, or one of the four on Home (fp-), whose copies are cut by hand: PHOTO-SOURCES.md
             s = stem(src[1].split('?')[0])
             full = masters[s][1][0]
             for w in widths(full): copy(s, w)
