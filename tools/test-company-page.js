@@ -223,6 +223,7 @@ function tool() {
   // ---- a sister plant or a supplier
   const by = { company: 'Example Plant Two', products: 'steel', 'sent by': 'Sample Ridge', 'sent by said yes': 'yes' }, yes = hashOf(by);
   p = await open(yes); ok(/Sent to you by Sample Ridge/.test(await main(p)), 'sender shown'); await done(p);
+  p = await open(hashOf(Object.assign({}, by, { 'sent by': 'Example Harbor Steel, Inc.' }))); ok(await p.textContent('#fy-by') === 'Sent to you by Example Harbor Steel, Inc.', 'one period after a sender that ends in one'); await done(p);
   p = await open(hashOf(Object.assign({}, by, { 'sent by said yes': '' }))); ok(/Example Plant Two/.test(await main(p)) && !/Sample Ridge|Sent to you/.test(await main(p)), 'sender shown with no yes'); await done(p);
 
   // ---- lanes with no flag, and what mail programs do to a link

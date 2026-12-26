@@ -27,7 +27,7 @@
     $('fy-h1').textContent = 'Open deck freight for ' + k.company;
     $('fy-sub').textContent = 'I put this page together for the shipping team' + (k.city ? ' in ' + k.city + ', ' + C.STATES[k.state] : '') + '. It covers ' +
       k.products.map(function (p) { return lower(C.PRODUCTS[p][0]); }).join(', plus ') + ': how it ships and the ' + (trailers.length > 1 ? 'trailers' : 'trailer') + ' it rides on.';
-    if (k.sentBy) { $('fy-by').textContent = 'Sent to you by ' + k.sentBy + '.'; $('fy-by').hidden = false; }
+    if (k.sentBy) { $('fy-by').textContent = 'Sent to you by ' + k.sentBy.replace(/\.$/, '') + '.'; $('fy-by').hidden = false; }
     var opened = false;
     k.products.forEach(function (p) {
       var part = document.importNode($('fy-' + p).content, true), img = part.querySelector('img'), table = part.querySelector('.cb');

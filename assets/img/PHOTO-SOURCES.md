@@ -360,7 +360,7 @@ One photo for each kind of freight a link can name, none of them on any other pa
 - k-formwork: https://www.pexels.com/photo/35155685/ (Pexels licence; h-formwork-scaffold). Cut below the guard boards, which carry a contractor's name: do not move it up
 - k-pipe: https://images.unsplash.com/photo-1690176287055-6673ef2c20cc (Unsplash licence; b-pipe)
 - k-cranemats: https://images.unsplash.com/photo-1766148891408-af4013825cb7 (Unsplash licence; s-crane-mats-timber)
-- k-machinery: https://www.pexels.com/photo/38095094/ (Pexels licence; b-equipment). A backhoe chained on a trailer deck. Badge left: JCB
+- k-machinery: https://www.pexels.com/photo/28941149/ (Pexels licence). A road grader parked on grass, no trailer. No maker name readable. Replaces 38095094 (backhoe on a trailer), where JCB and SITEMASTER could be read
 - k-farm: https://images.unsplash.com/photo-1708621738382-b8a6c86e1a7e (Unsplash licence; s-agricultural-equipment)
 - k-containers: https://www.pexels.com/photo/9716376/ (Pexels licence; home-container-yard). The stacks to the right carry a leasing company's name: do not move the cut right
 - k-truckbodies: https://www.pexels.com/photo/14475776/ (Pexels licence; the first h-truck-bodies-trailers). The dump body of a haul truck
