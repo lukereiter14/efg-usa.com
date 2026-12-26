@@ -40,8 +40,8 @@ const facts = (count, more = {}) => ({ as_of: new Date(now).toISOString(), miles
 const fresh = () => ({
   'EFG-1': { facts: facts(1, { may_ask: ['problem', 'pickup_date', 'delivery_date', 'pickup_place', 'delivery_place', 'stops'] }), history: [], asks: [] },
   'EFG-2': { facts: facts(5, { place: { city: 'Rolla', state: 'MO', at: ago(1), source: 'tracking' }, word: { at: ago(1), source: 'tracking' }, eta: { at: ago(-9), said_at: ago(1), source: 'tracking' }, may_ask: ['problem', 'delivery_date'] }), history: [{ at: ago(50), key: 'appointment', source: 'efg', stop: 'pickup', from: ago(45), to: ago(43) }, { at: ago(47), key: 'appointment_off', source: 'efg', stop: 'pickup' }, { at: ago(9), key: 'place', source: 'tracking', city: 'Champaign', state: 'IL' }, { at: ago(1), key: 'place', source: 'tracking', city: 'Rolla', state: 'MO' }, { at: ago(40), key: 'picked_up', source: 'tracking', noted: false }], asks: [] },
-  'EFG-3': { facts: facts(5, { late: 'eta_late', eta: { at: ago(-20), said_at: ago(2), source: 'efg' } }), history: [], asks: [] },
-  'EFG-4': { facts: facts(5, { quiet_since: ago(9), next: 'check_truck', word: { at: ago(9), source: 'tracking' }, place: { city: 'Rolla', state: 'MO', at: ago(9), source: 'tracking' } }), history: [], asks: [] },
+  'EFG-3': { facts: facts(5, { late: 'eta_late', shown: { late: ago(1) }, eta: { at: ago(-60), said_at: ago(2), source: 'efg' } }), history: [], asks: [] },
+  'EFG-4': { facts: facts(5, { quiet_since: ago(9), shown: { quiet: ago(1) }, next: 'check_truck', word: { at: ago(9), source: 'tracking' }, place: { city: 'Rolla', state: 'MO', at: ago(9), source: 'tracking' } }), history: [], asks: [] },
   'EFG-5': { facts: facts(7, { may_ask: ['problem', 'rating'] }), history: [], asks: [] },
   'EFG-6': { facts: { ...facts(5), steps: facts(5).steps.map(s => s.key === 'picked_up' ? { ...s, noted: true, source: 'efg' } : s.key === 'at_pickup' ? { ...s, at: null, source: null } : s) }, history: [], asks: [] },
   'EFG-7': { facts: { ...facts(2), milestone: 'cancelled', cancelled_at: ago(3), next: 'none', may_ask: ['problem'] }, history: [], asks: [] }
@@ -95,7 +95,7 @@ async function office(route) {
   await p.waitForSelector('.lp-map', { timeout: 15000 }); ok(await p.locator('.lp-pin').count() === 3 && /not the road the truck takes/.test(await p.innerText('.lp-mapbox')) && /near Rolla, MO/i.test(await p.innerText('.lp-mapbox')), 'the map: two ends and the last place, said to be straight lines');
   ok(await p.evaluate(() => [...document.querySelectorAll('.lp-hist li')].map(x => x.textContent)).then(h => h.some((x, i) => x === 'Pickup appointment taken off' + said(ago(47)) + '. From EFG' && /^Pickup appointment set for/.test(h[i + 1]))), 'an appointment that was taken off says so, with its time');
   t = await go(p, 'EFG-1'); ok(/Waiting on a carrier/.test(t) && /No truck is confirmed yet/.test(t), 'no truck yet is said');
-  t = await go(p, 'EFG-3'); ok(/Running late/.test(t) && t.includes(said(ago(-20))), 'late is said first');
+  t = await go(p, 'EFG-3'); ok(/Running late/.test(t) && t.includes(said(ago(-60))), 'late is said first'); ok((await p.innerText('.lp-alert')).includes('Shared by EFG ' + said(ago(1))), 'with the time EFG shared it');
   t = await go(p, 'EFG-4'); ok(t.includes('No word from the truck since ' + said(ago(9))) && /do not know where it is/.test(t) && !/on time/i.test(t), 'a quiet truck is said plainly');
   t = await go(p, 'EFG-6'); ok(/No time on record/.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
   t = await go(p, 'EFG-7'); ok(/was cancelled/.test(t) && !/Waiting on a carrier/.test(t), 'a cancelled load');
@@ -131,7 +131,7 @@ async function office(route) {
   ok((await p.innerText('.lp-list li:nth-child(3)')).includes(shownDay(day(1)) + ', no set time yet'), 'the load still says the old day');
   await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); ok(/A change you asked for is not confirmed/.test(await p.innerText('#pt-list')), 'the list says it too');
   world['EFG-1'].asks[0] = { ...world['EFG-1'].asks[0], stands: 'confirmed', answered_at: ago(0), answer: 'See you then.' }; world['EFG-1'].facts.waiting = 0;
-  await go(p, 'EFG-1'); await p.click('#lp-again'); await p.waitForFunction(() => /See you then/.test(document.querySelector('#pt-view').innerText)); ok(/Confirmed /.test(await p.innerText('.lp-asked')) && !/Not confirmed\./.test(await p.innerText('.lp-list')), 'his yes shows after Check again');
+  await go(p, 'EFG-1'); await p.click('#lp-again'); await p.waitForFunction(() => { const b = document.querySelector('#lp-again'); return b && !b.disabled && /See you then/.test(document.querySelector('#pt-view').innerText); }); ok(/Confirmed /.test(await p.innerText('.lp-asked')) && !/Not confirmed\./.test(await p.innerText('.lp-list')), 'his yes shows after Check again');
   // place, problem, rating
   asks.length = 0; await p.click('[data-open=lp-change]'); await p.selectOption('#lp-c-what', 'delivery_place'); await p.fill('#lp-c-city', 'Joplin'); await p.click('#lp-change [type=submit]'); ok(/Pick the state/.test(await p.innerText('#lp-change .err')) && !asks.length, 'a town needs its state');
   await p.click('[data-open=lp-problem]'); ok(await p.isHidden('#lp-change') && await p.isVisible('#lp-problem'), 'one form at a time');
@@ -144,7 +144,7 @@ async function office(route) {
   const before = outside.length + asks.length; p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li');
   const local = []; p.on('request', q => local.push(q.url()));
   ok(/^Sample loads\. No load below is real/.test(await p.innerText('.sp-strip')) && /SAMPLE/.test(await p.innerText('#pt-view')) && /^Sample/.test(await p.title()), 'the sample list is marked');
-  t = await p.innerText('#pt-list'); ok(/No word from the truck since/.test(t) && /Running late/.test(t), 'the sample has a late and a quiet truck');
+  t = await p.innerText('#pt-list'); ok(!/No word from|Running late|has passed|Shared by/.test(t) && /Covered/.test(t) && /A change you asked for is not confirmed/.test(t), 'the sample promises no late or silent truck by itself: a covered load and an open change');
   for (let i = 1; i <= 6; i++) { await p.evaluate(h => { location.hash = h; }, '#/load/SAMPLE-' + i); await p.waitForFunction(x => document.title.includes('SAMPLE-' + x), i); await p.waitForSelector('.lp-map'); ok(/SAMPLE-\d/.test(await p.innerText('.lp')) && await p.isVisible('.sp-strip'), 'marked: SAMPLE-' + i); ok(!/undefined|NaN|null|Invalid/.test(await p.evaluate(() => document.querySelector('#pt-view').textContent)), 'no hole in SAMPLE-' + i); ok(await p.locator('.lp-pin[data-k=end]').count() === 2, 'both ends on the map: SAMPLE-' + i); }
   await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.fill('#lp-word-n', 'x'); await p.click('#lp-word [type=submit]'); await p.waitForFunction(() => /Nothing was sent/.test(document.querySelector('#lp-said').innerText)); ok(true);
   await p.click('[data-rate=bad]'); await p.waitForSelector('#lp-word:visible'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForSelector('.lp-asked'); ok(await p.locator('.lp-asked li').count() === 2 && /Sent to us[\s\S]*x/.test(await p.innerText('.lp-asked li:first-child')), 'a bare second tap leaves the comment standing');

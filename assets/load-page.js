@@ -4,8 +4,8 @@
  * a load, returns the words and calls back when somebody presses a button.
  *
  * RULES IT KEEPS
- *   Every fact has its time and its source, or it says that no time is on record. A truck nobody has heard from is called quiet, with the time of its last word. An expected time that has passed is
- *   never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
+ *   Late, quiet and a problem are told only when EFG marked them as shown to the shipper (shown() below; both pages pass every load through it). Until then: the last confirmed facts, each with its time.
+ *   Every fact has its time and its source, or it says that no time is on record. An expected time that has passed is never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
  */
 (function () {
   'use strict';
@@ -66,6 +66,25 @@
     if (!when) return 'No time on record';
     return (noted ? 'Marked ' : '') + at(when) + (who && WHO[who] ? '. From ' + WHO[who] : '');
   }
+  /* What EFG has decided to show. facts.shown = {late, quiet, problem}: the time he pressed "Show the shipper" for that one. No mark, or a mark that is no time: it is held back here, and with it
+   * everything that would give it away: a later arrival time and the words that wait for the truck. The page does not say that something is held. */
+  function shown(f) {
+    var m = f.shown && typeof f.shown === 'object' ? f.shown : {}, o = {}, k;
+    function yes(w) { return typeof m[w] === 'string' && !isNaN(Date.parse(m[w])); }
+    for (k in f) o[k] = f[k];
+    if (!yes('late')) { o.late = null; if (f.late || f.eta && after(f.eta.at, f.delivery)) o.eta = null; }
+    if (!yes('problem')) o.problem = false;
+    if (!yes('quiet')) {
+      o.quiet_since = null;
+      if (f.next === 'check_truck') { o.next = 'none'; for (k = f.steps.length - 1; k >= 0 && !f.steps[k].done; k--) o.next = f.steps[k].key; }      // the step after the last one done
+    }
+    return o;
+  }
+  /* Is this time after the delivery? s: {date, to, from}, what is known of the delivery. */
+  function after(iso, s) {
+    var t = Date.parse(iso), end = s && Date.parse(s.to || s.from); if (isNaN(t) || !s) return false;
+    return end ? t > end : !!s.date && dayIso(iso) > s.date;
+  }
   /* What is going on now, and what happens next. */
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
@@ -76,7 +95,7 @@
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
-  /* What is wrong, said first. */
+  /* What EFG has shown about a load that is not going to plan, said first, each with the time it was shared: [kind, heading, words, shared]. */
   function alerts(l) {
     var f = l.facts, out = [];
     if (f.late === 'pickup_passed') out.push(['late', 'Late: the pickup time has passed', 'No pickup is on record yet.']);
@@ -85,7 +104,8 @@
     if (f.late === 'eta_passed') out.push(['late', 'The expected time has passed', 'No new time has come from the truck.']);
     if (f.late === 'feed_late') out.push(['late', 'Running late', 'Truck tracking says the truck is behind.']);
     if (f.quiet_since) out.push(['quiet', 'No word from the truck since ' + at(f.quiet_since), 'We do not know where it is right now.']);
-    if (f.problem) out.push(['late', 'A problem was written down at delivery', 'Ask us about it, or report what you found below.']);
+    if (f.problem) out.push(['problem', 'A problem was written down at delivery', 'Ask us about it, or report what you found below.']);
+    out.forEach(function (a) { a.push('Shared by EFG ' + at(f.shown[a[0]])); });
     return out;
   }
   /* The truck is at the delivery and not unloaded yet: the step with its time, else nothing. */
@@ -94,7 +114,7 @@
     return f.steps.filter(function (s) { return s.key === 'at_delivery' && s.done; })[0] || null;
   }
   function thereSay(s) { return 'At the delivery' + (s.at ? ', ' + (s.noted ? 'marked ' : '') + at(s.at) : ''); }
-  /* What needs a look on this load: late, quiet, a problem, or a change that waits. Home and the list both ask here, so they agree. */
+  /* What needs a look on this load: what EFG has shown, or a change that waits. Home and the list both ask here, so they agree. */
   function needs(l) {
     var f = l.facts; if (!f || f.milestone === 'cancelled') return [];
     var n = l.asks ? waiting(l).length : f.waiting || 0, out = alerts(l);
@@ -105,8 +125,9 @@
 
   /* The short version for the list of loads. */
   function chip(l) { return tag(stage(l.facts.milestone)); }
+  function flags(l) { return needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>' + (a[3] ? '<span class="pt-meta">' + esc(a[3]) + '</span>' : ''); }).join(''); }
   function card(l) {
-    var f = l.facts, out = needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; });
+    var f = l.facts, out = [flags(l)];
     if (f.place && !f.quiet_since) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
     if (f.eta && f.late !== 'eta_late' && Date.parse(f.eta.at) > Date.now()) out.push('<span class="pt-meta pt-live">Expected ' + esc(at(f.eta.at)) + '</span>');
     out.push('<span class="pt-meta lp-next">' + esc(status(l)[1]) + '</span>');
@@ -226,7 +247,7 @@
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as;
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
       '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' +
-      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span></div>'; }).join('') +
+      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
       '<p class="lp-src">This page was read ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
@@ -302,5 +323,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
 
-  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
+  window.EFGLoad = { page: page, bind: bind, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();

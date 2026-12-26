@@ -236,10 +236,10 @@
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
-    o.expectedAt = f.expected_at || '';
+    o.expectedAt = f.expected_at && !window.EFGLoad.after(f.expected_at, o.delivery) ? f.expected_at : '';      // a time after the delivery day says the load is late: EFG tells that, not this list
     o.refs = window.EFGLoad.refsOf(f.refs);      // the customer's PO and BOL number. An office that does not send them yet: none
     o.po = o.refs.filter(function (x) { return x.kind === 'po'; }).map(function (x) { return x.value; })[0] || '';
-    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = f.facts; o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
+    if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = window.EFGLoad.shown(f.facts); o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
   }
   function merge(own, feed) {
@@ -342,7 +342,7 @@
     Data.getFull(l).then(function (full) {
       if (!live()) return;
       var one = {}, k; for (k in l) one[k] = l[k];
-      if (full) { one.facts = full; one.history = full.history || []; one.asks = full.asks || []; }
+      if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; }
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', foot: foot(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(papers, one, function (rows) { $('#pt-papers').outerHTML = rows || '<p class="pt-none">No paperwork yet.</p>'; });
       window.EFGLoad.bind(view, one, { map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });

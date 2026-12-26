@@ -7,7 +7,7 @@
  *
  * RULES IT KEEPS
  *   A menu entry shows only when its screen is there. An answer that comes back after the person has moved on, or picked another company, draws nothing.
- *   "Nothing needs you" is said only when every open load came with its dated facts. "No loads" is never said when the office did not answer.
+ *   Home never works out by itself that a load is late, and never says that all is well: EFG decides what is shown (EFGLoad.shown), and this file cannot know what is held. "No loads" is never said when the office did not answer.
  *   No price is ever in a list. Nothing is stored on the device by this file.
  */
 (function () {
@@ -44,21 +44,14 @@
     var out = [], at = l.last ? L.at(l.last.at) : '', e = comes(l);
     if (l.last && at) out.push('Last update: near ' + city(l.last) + ', ' + at);
     if (e) out.push('Expected delivery ' + L.at(e));
-    else if (l.status === 'loaded' && day(l, 'delivery') >= L.today()) out.push('Expected delivery ' + L.fdate(day(l, 'delivery')));
+    else if (l.status === 'loaded' && day(l, 'delivery') >= L.today()) out.push('Delivery day ' + L.fdate(day(l, 'delivery')));
     return out;
   }
   function metas(list, flag) { return list.map(function (t) { return '<span class="pt-meta ' + (flag ? 'lp-flag' : 'pt-live') + '">' + esc(t) + '</span>'; }).join(''); }
   function latest(l) { return l.facts ? L.card(l) : metas(lines(l)); }
 
-  /* 1. what needs attention. With facts: load-page.js says it. Without: only what the short list proves. */
-  function needs(l) {
-    if (l.facts) return L.needs(l).map(function (a) { return [a[0], a[1]]; });
-    if (over(l) || !known(l)) return [];
-    var d = day(l, 'delivery'), out = []; if (!d) return out;
-    if (d < L.today()) out.push(['late', 'The delivery day, ' + L.fdate(d) + ', has passed. No delivery is on record.']);
-    if (good(l.expectedAt) && L.dayIso(l.expectedAt) > d && Date.parse(l.expectedAt) > Date.now()) out.push(['late', 'Expected ' + L.at(l.expectedAt) + ', after the delivery day, ' + L.fdate(d)]);
-    return out;
-  }
+  /* 1. what needs attention: what EFG has shown, and changes that wait for an answer. A load without dated facts has neither. */
+  function needs(l) { return l.facts ? L.needs(l) : []; }
   function rank(l) { var i = ['late', 'quiet', 'problem', 'ask'].indexOf(needs(l)[0][0]); return i < 0 ? 2 : i; }      // the late ones first
   /* 2. moving today */
   function moving(l) { var t = L.today(); return !over(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t); }
@@ -155,8 +148,8 @@
         if (loads.length) {
           var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads);
           h = behind(r) +
-            block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>'; }).join('') + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
-              none(sure ? 'Nothing needs you right now.' : 'Nothing flagged on the dates we have.')) +
+            block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, L.flags(l) + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
+              none('Nothing is posted here right now. Changes you ask for and updates we share about a load show here.')) +
             block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l)); }).join(''), 'Today') : none(sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
             block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas([x.t])); }).join(''), 'Arrives') : none('No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
           $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. Read ' + esc(L.at(new Date().toISOString())) : ' on our short list') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
