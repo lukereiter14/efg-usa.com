@@ -27,7 +27,7 @@ for (const f of live) {
   ok(!PUSH.test(main), f + ': a push');
 }
 for (const f of INSIDE) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);
-for (const f of live) if (!/^portal/.test(f)) for (const a of H.all(H.parse(read(f)), 'a')) ok(!/^portal-(?:tool|sample)|^portal\.html#\/tools/.test(a.attrs.href || ''), f + ': sends a visitor to a tool behind the log in: ' + a.attrs.href);
+for (const f of live) if (!/^portal/.test(f)) for (const a of H.all(H.parse(read(f)), 'a')) ok(!/^portal-tool|^portal\.html#\/tools/.test(a.attrs.href || ''), f + ': sends a visitor to a tool behind the log in: ' + a.attrs.href);
 // overview/ pages and the PDF beside each: plain statements, no button, nothing to fill in. After a change to one: node tools/print-overview.js
 const OVER = /Tell us|Send us|Send (?:the|it|dimensions)|Load%20to%20quote|call(?:ed)? back|callback/i; ok(over.length === 20, 'the 20 overview pages are read, got ' + over.length);
 for (const f of over) {

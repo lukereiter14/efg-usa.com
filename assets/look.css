@@ -277,7 +277,7 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 .band>.pad>.in>h2.big+.lead,.two>div>h2.big+.lead{margin-top:20px}
 .pact{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px}.pact .more{margin:0}
 
-/* header: a slim bar for vendor, log in and phone, then the logo, five links and the one quote button */
+/* header: a slim bar for vendor, log in and phone, then the logo, six links and the one quote button */
 :root{--ut:38px;--hd:108px}
 .hd .pad>.in{min-height:calc(var(--hd) - var(--ut))}
 .ut{background:#16191C;border-bottom:1px solid #343B42}
@@ -285,10 +285,11 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 .ut a{position:relative;display:flex;align-items:center;min-height:var(--ut);font:700 14.5px/1 var(--disp);color:#fff;text-decoration:none;white-space:nowrap}
 .ut a:hover,.ut a[aria-current="page"]{text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:6px}
 .ut .loc{margin-right:auto;font-size:14px;color:var(--mist)}
-.hd .ut .tel{display:flex;gap:8px;font:800 15px/1 var(--disp)}.hd .ut .tel::before{content:none}.hd .ut .tel span{display:inline;margin:0;font:700 14px/1 var(--disp);color:var(--mist)}
+.hd .ut .tel{display:flex;gap:8px;margin-left:0;font:800 15px/1 var(--disp)}.hd .ut .tel::before{content:none}.hd .ut .tel span{display:inline;margin:0;font:700 14px/1 var(--disp);color:var(--mist)}
 .hd nav{gap:clamp(18px,2.2vw,40px)}.hd nav a{font-size:16px}.hd .btn{font-size:16px}
-@media (min-width:1001px){.hd nav{display:flex!important}.hd .btn{display:inline-flex!important}.menu{display:none!important}}
-@media (max-width:1000px){.menu{display:block}.hd .btn{display:inline-flex;margin-left:auto}.hd .menu{margin-left:0}}
+@media (min-width:1101px){.hd .in,.hd nav{gap:clamp(18px,calc(18px + (100vw - 1101px)*.1),36px)}.hd nav{display:flex!important}.hd .btn{display:inline-flex!important}.menu{display:none!important}}
+@media (max-width:1100px){.menu{display:block}.hd .btn{display:inline-flex;margin-left:auto}.hd .menu{margin-left:0}}
+.menu .sheet a[aria-current=page]{box-shadow:inset 4px 0 0 var(--sig);padding-left:14px}
 @media (max-width:760px){.ut .loc{display:none}.utin{justify-content:space-between}}
 .sht{display:none}.hd .btn{gap:0}
 /* phones: the number, vendor setup and log in in the slim bar, then the logo, the quote button and the menu. Nothing is pinned to the bottom. */
@@ -297,7 +298,7 @@ h2.big{font-size:clamp(2rem,1.1rem + 2.5vw,3.5rem);line-height:1.05;letter-spaci
 @media (max-width:380px){.hd .lg{height:26px}.hd .btn{padding:0 9px}.hd .menu summary{padding-inline:9px}}
 @media (max-width:340px){.utin{gap:8px}}
 @media (max-width:359px){.hd .lgq{display:none}.hd .qw{text-transform:capitalize}}
-@media (min-width:641px) and (max-width:1000px){:root{--hd:106px}}
+@media (min-width:641px) and (max-width:1100px){:root{--hd:106px}}
 @media (orientation:landscape) and (max-height:500px){:root{--ut:32px;--hd:80px}}
 
 /* the phone line in a page head */
