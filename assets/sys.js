@@ -27,7 +27,7 @@
     all('[data-r]', trip).forEach(function (x) { T.out[x.dataset.r] = x; });
   }
   var say = function (k, v) { if (T.out[k].textContent !== v) T.out[k].textContent = v; };
-  function drive(q, line) {
+  function drive(q) {
     set(T.box, '--q', q);
     var d = q * T.len, k = T.box.clientWidth < 520 ? 1.9 : 1.15, at = function (n) { return T.road.getPointAtLength(Math.max(0, Math.min(T.len, n))); };
     var a = at(d - 46 * k), b = at(d), c = at(d + 14 * k), e = at(d - 6 * k), turn = function (p, r) { return Math.atan2(r.y - p.y, r.x - p.x) * 180 / Math.PI; };
@@ -37,12 +37,10 @@
     for (i = 0; i < T.legs.length; i++) if (T.legs[i][0] <= mi) leg = T.legs[i];
     say('road', q >= .998 ? 'Delivered' : q <= .002 ? 'Loaded' : leg[1]); say('state', q >= .998 ? 'Dallas, Texas' : q <= .002 ? 'Grand Rapids, Michigan' : leg[2]); say('mi', Math.round(mi).toLocaleString('en-US'));
     on(T.box, 'dn', q >= .998);
-    var under = T.rows[0].getBoundingClientRect(), stacked = under.left < T.box.getBoundingClientRect().right;
-    T.stops.forEach(function (s) { if (!stacked || s.tagName !== 'LI') on(s, 'on', mi >= +s.dataset.mi - 1); });
-    // on a phone the updates sit under the map, so each one lights as the line reaches it
+    // the pins and the updates go by the same miles, on a phone too: when the map says Delivered, every update is lit
+    T.stops.forEach(function (s) { on(s, 'on', mi >= +s.dataset.mi - 1); });
     T.rows.forEach(function (r, j) {
-      var n = T.rows[j + 1], w = stacked && r.getBoundingClientRect(); if (stacked) on(r, 'on', line > w.top + 10);
-      if (n) set(r, '--f', clip(stacked ? (line - w.top) / w.height : (mi - r.dataset.mi) / (n.dataset.mi - r.dataset.mi)));
+      var n = T.rows[j + 1]; if (n) set(r, '--f', clip((mi - r.dataset.mi) / (n.dataset.mi - r.dataset.mi)));
     });
   }
 
@@ -68,7 +66,7 @@
       var across = getComputedStyle(stages).display === 'grid', p = across ? clip((line - s.top + innerHeight * .1) / (innerHeight * .34)) : clip((line - s.top) / s.height); set(stages, '--p', p);
       [].forEach.call(stages.children, function (c, i, a) { on(c, 'on', p > 0 && p >= i / a.length); });
     }
-    if (T) drive(clip((line - t.top - t.height * .08) / (t.height * .86)), line);
+    if (T) drive(clip((line - t.top - t.height * .08) / (t.height * .86)));
     if (Y !== want) ask();
   }
   function ask() { if (!due && m) due = requestAnimationFrame(frame); }
