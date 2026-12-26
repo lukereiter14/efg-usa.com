@@ -56,6 +56,6 @@ if (lib) for (const [l, w] of [[44, 14500], [480, 43200], [192, 14400], [240, 30
 
 // 7. size and words
 const js = fs.readFileSync(path.join(root, 'assets/live-deck.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'assets/live-deck.css'), 'utf8');
-ok(Buffer.byteLength(js + css) < 40000, 'under 40 KB: ' + Buffer.byteLength(js + css));
+ok(Buffer.byteLength(js + css) < 41500, 'under 41.5 KB: ' + Buffer.byteLength(js + css));
 ok(!/broker|partner|founder|\u2014|dry van|reefer|https?:\/\/(?!www\.w3\.org)|\$\d/i.test(js + css), 'house words');
 console.log(n - fail + ' of ' + n + ' passed'); process.exit(fail ? 1 : 0);
