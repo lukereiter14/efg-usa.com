@@ -7,7 +7,8 @@
   var BANDS = [[100, 'Under 100 miles'], [250, '100 to 249 miles'], [500, '250 to 499 miles'], [750, '500 to 749 miles'], [1000, '750 to 999 miles'], [1500, '1,000 to 1,499 miles'], [2000, '1,500 to 1,999 miles'], [Infinity, '2,000 miles or more']];
   function cut(first, row) { return first.notCompared.indexOf(row) >= 0; }
   var api = {
-    tons: function (k) { if (k < 1) return 'under 1,000 tons'; return k >= 999.5 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons'; },
+    // figures are rounded to 100 tons, so a 0 in the files is none at all or less than 50 tons
+    tons: function (k) { if (k < .05) return 'none, or less than 50 tons'; if (k < 1) return 'under 1,000 tons'; return k >= 999.5 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons'; },
     // what a figure counts, for a group or 'all': { name, label, holds }. A printed figure carries label. name is for buttons with no figure
     what: function (first, group) { return group === 'all' ? first.all : first.groups.find(function (g) { return g.id === group; }); },
     // the source's distance bands. No figure, no band: say nothing
