@@ -31,7 +31,7 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 | File | Gzipped | Load it |
 |---|---|---|
 | `first.json` | 37 KB | at once |
-| `group-<id>.json`, 13 files with `group-all` | 10 to 62 KB | when a group is picked and every lane is wanted |
+| `group-<id>.json`, 13 files with `group-all` | 3 to 62 KB | when a group is picked and every lane is wanted |
 | `place-<id>.json`, 172 files | under 2 KB | when a place is picked |
 | `border.json` | 19 KB | for the Canada, Mexico and ports view |
 | `shapes.json` | 27 KB | to draw area outlines |
