@@ -39,8 +39,9 @@
   var STAGES = [{ key: 'open', label: 'Open', fact: 'booked' }, { key: 'covered', label: 'Covered', fact: 'truck' }, { key: 'dispatched', label: 'Dispatched', fact: 'dispatched' }, { key: 'pickup', label: 'Pickup', fact: 'at_pickup' },
     { key: 'loaded', label: 'Loaded', fact: 'picked_up', also: 'at_delivery' }, { key: 'delivered', label: 'Delivered', fact: 'delivered', also: 'pod' }];
   var ALSO = { at_delivery: 'At the delivery', pod: 'Signed POD on file' };
-  /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" and "planned" say no more than Open: no truck is promised by them. */
-  var OLDER = { booked: 'open', planned: 'open', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
+  /* Older words, still stored in the portal's list, sent by the office or kept by its tracking, and the stage each one is. "booked" says no more than Open: no truck is promised by it.
+   * "planned" is none of the six. The office sends it for every load whose truck has not left the pickup: open, covered, dispatched or at the pickup. So it is a state of its own, "Not picked up yet", and never Open. */
+  var OLDER = { booked: 'open', planned: 'unpicked', truck: 'covered', assigned: 'covered', truck_assigned: 'covered', truck_confirmed: 'covered', at_pickup: 'pickup', picked: 'loaded', picked_up: 'loaded', transit: 'loaded', in_transit: 'loaded', on_the_road: 'loaded', at_delivery: 'loaded',
     pod: 'delivered', pod_in: 'delivered', ready_to_bill: 'delivered', quote: 'quote', cancelled: 'cancelled', canceled: 'cancelled' };
   /* Any stored word -> the key of its stage. A word that is not known keeps itself behind "is:", so it is shown as it is and lights nothing. */
   function stage(v) {
@@ -50,7 +51,7 @@
   }
   function stageName(k) {
     for (var i = 0; i < STAGES.length; i++) if (STAGES[i].key === k) return STAGES[i].label;
-    return k === 'cancelled' ? 'Cancelled' : k === 'quote' ? 'Quote sent' : k.slice(3) || 'Stage not known';
+    return k === 'unpicked' ? 'Not picked up yet' : k === 'cancelled' ? 'Cancelled' : k === 'quote' ? 'Quote sent' : k.slice(3) || 'Stage not known';
   }
   function tag(k) { return '<span class="pt-chip" data-s="' + esc(k) + '">' + esc(stageName(k)) + '</span>'; }
   function known(k) { return STAGES.some(function (s) { return s.key === k; }); }

@@ -178,12 +178,15 @@
         if (state.filter !== 'all' && keys.indexOf(state.filter) < 0) state.filter = 'all';
         box.innerHTML = behind(r) + '<section class="ap-p"><div class="ap-find"><div class="msgf"><div class="fld"><label for="pt-q">Search by PO, BOL, load number or town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div></div>' +
           '<div class="pt-filter" role="group" aria-label="Show loads by stage"><button type="button" data-f="all">All</button>' + keys.map(function (k) { return '<button type="button" data-f="' + esc(k) + '">' + esc(L.stageName(k)) + '</button>'; }).join('') + '</div></div>' +
-          '<p class="pt-count" id="pt-count" role="status"></p><div id="ap-list"></div></section>';
+          '<p class="pt-count" id="pt-count" role="status"></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div></section>';
         again();
         function paint() {
           var q = trim(state.q), list = all.filter(function (l) { return (state.filter === 'all' || l.status === state.filter) && finds(l, q); }), f = state.filter === 'all' ? '' : ' with status ' + L.stageName(state.filter);
           $$('.pt-filter button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
           $('#pt-count').textContent = many(list.length, 'load', 'loads') + (q ? ' found' : '') + f;
+          // a load that is only known as not picked up yet may be in any of the first four stages: a filter on one of them must not read as "none"
+          var hid = ['open', 'covered', 'dispatched', 'pickup'].indexOf(state.filter) >= 0 ? all.filter(function (l) { return l.status === 'unpicked' && finds(l, q); }).length : 0;
+          $('#ap-hid').hidden = !hid; $('#ap-hid').textContent = hid ? many(hid, 'load is', 'loads are') + ' not picked up yet. We do not have the exact stage here, so look under \u201c' + L.stageName('unpicked') + '\u201d too.' : '';
           $('#ap-list').innerHTML = list.length ? table(list.map(function (l) { return row(l, latest(l)); }).join(''), 'Latest', 'pt-list') :
             '<div class="ap-miss" id="pt-list"><p>' + (q ? 'No load matches \u201c' + esc(q) + '\u201d' + esc(f) + '. Check the number, or show all loads.' : 'No loads' + esc(f) + '.') + '</p><button class="btn line" id="ap-clear" type="button">Show all loads</button></div>';
           if ($('#ap-clear')) $('#ap-clear').addEventListener('click', function () { state.q = ''; state.filter = 'all'; $('#pt-q').value = ''; paint(); $('#pt-q').focus(); });

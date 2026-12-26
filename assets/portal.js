@@ -226,13 +226,13 @@
   function ref_(v) { return trim(v).toUpperCase(); }
   function spot(p, was) { return p && p.city ? { city: p.city, state: p.state || '' } : was; }
   function fromLive(f, was) {
-    // "planned" says only that the truck has not left the pickup, so our own list stands for every stage up to Loaded, whichever older word it was stored by. A list that says delivered or cancelled gives way to it. No word from the office: our own list
-    var status = was && (!f.stage || f.stage === 'planned' && /^(open|covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : stage(f.stage);
+    // "planned" says only that the truck has not left the pickup. Our own list stands beside it when it says more than Open (Covered to Loaded). One that says open, delivered or cancelled gives way to it. No word from the office: our own list
+    var said = stage(f.stage), vague = said === 'unpicked', status = was && (!f.stage || vague && /^(covered|dispatched|pickup|loaded)$/.test(was.status)) ? was.status : said;
     var o = {}, k; for (k in was) o[k] = was[k];
     o.number = f.number || ''; o.ref = f.ref || '';
     if (!was) o = { id: f.number || f.ref, number: f.number || '', ref: f.ref || '', uid: 'live:' + (f.ref || f.number), equipment: '', commodity: '', pieces: '', weightLb: 0, dims: '', po: '', refs: [], origin: { city: '', state: '' }, dest: { city: '', state: '' },
       pickup: { date: '', from: '', to: '' }, delivery: { date: '', from: '', to: '' }, events: {} };
-    o.status = status; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
+    o.status = status; o.vague = vague; o.equipment = f.equipment || o.equipment; o.origin = spot(f.origin, o.origin); o.dest = spot(f.destination, o.dest);
     if (f.pickup_date) o.pickup = { date: f.pickup_date, from: '', to: '' };
     if (f.delivery_date) o.delivery = { date: f.delivery_date, from: '', to: '' };
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
@@ -307,14 +307,16 @@
   function timeline(l) {
     // the load's status is the current stage, and every stage before it is done. A quote, or a word we do not know, lights none
     if (l.status === 'cancelled') return '<p class="pt-none">This load was cancelled.</p>';
-    var last = -1, lost = /^is:/.test(l.status);
-    STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; });
+    var last = -1, lost = /^is:/.test(l.status), load = 0, WORD = { done: ['done', 'Done'], now: ['current stage', 'Now'], unsure: ['not known here yet', 'Not known here yet'], later: lost ? ['not known', 'Not known'] : ['not yet', 'Not yet'] };
+    STAGES.forEach(function (s, i) { if (s.key === l.status) last = i; if (s.key === 'loaded') load = i; });
+    // the office said only that the truck has not left the pickup: Open is behind it, and of the stages up to Pickup nothing is known here but what our own list says. Never "not yet"
+    var unsure = l.vague || l.status === 'unpicked';
     return '<ol class="pt-steps">' + STAGES.map(function (s, i) {
-      var st = i < last || (i === last && l.status === 'delivered') ? 'done' : i === last ? 'now' : 'later';
+      var st = i < last || (i === last && l.status === 'delivered') ? 'done' : i === last ? 'now' : l.status === 'unpicked' && s.key === 'open' ? 'done' : unsure && i < load ? 'unsure' : 'later';
       var detail = '';
       if (s.key === 'open' && l.status === 'quote') detail = '<span class="pt-det">Starts when you say yes to the quote.</span>';
-      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + (st === 'done' ? 'done' : st === 'now' ? 'current stage' : lost ? 'not known' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + (st === 'done' ? 'Done' : st === 'now' ? 'Now' : lost ? 'Not known' : 'Not yet') + '</span>' + detail + '</li>';
+      return '<li data-state="' + st + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + esc(s.label) + '</b><span class="pt-sr"> (' + WORD[st][0] + ')</span></span>' +
+        '<span class="pt-when">' + WORD[st][1] + '</span>' + detail + '</li>';
     }).join('') + '</ol>';
   }
   function docRows(docs, load) {

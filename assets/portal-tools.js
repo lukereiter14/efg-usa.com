@@ -83,7 +83,7 @@
     return any ? out : null;
   }
 
-  function make(o) {      // o.view: where the portal draws. o.mount(node or html, name). o.carry(fields, tool). o.title(name)
+  function make(o) {      // o.sample: the sample portal, where nobody signs in. o.view: where the portal draws. o.mount(node or html, name). o.carry(fields, tool). o.title(name)
     var view = o.view, host = document.createElement('div'), frame = null, now = '', timer = 0;
     host.className = 'pt-toolhost'; host.hidden = true; view.parentNode.insertBefore(host, view.nextSibling);
 
@@ -111,7 +111,7 @@
       drop(); now = key;
       host.innerHTML = '<p class="pt-toolwait" role="status">Opening\u2026</p>';
       var f = frame = document.createElement('iframe');
-      f.className = 'pt-toolframe'; f.title = name; f.setAttribute('data-wait', '');
+      f.className = 'pt-toolframe'; if (o.sample) f.name = 'efg-sample'; f.title = name; f.setAttribute('data-wait', '');
       f.src = 'portal-tool-' + key + '.html' + (plan ? '#' + plan : '');
       host.appendChild(f);
       timer = setTimeout(function () {

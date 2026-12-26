@@ -14,6 +14,8 @@
   function $$(s, c) { return [].slice.call((c || document).querySelectorAll(s)); }
   function tell(what, more) { var m = more || {}; m.efgTool = KEY; m['do'] = what; window.parent.postMessage(m, location.origin); }
   function text(e) { e = typeof e === 'string' ? $(e) : e; return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  // in the sample portal nobody signs in, so nobody signs out: the line about it says what is true there
+  if (window.name === 'efg-sample') $$('[data-sample]').forEach(function (e) { if (/sign out/.test(e.textContent)) e.textContent = e.getAttribute('data-sample'); });
   function val(s) { var e = $(s); return e ? e.value.trim() : ''; }
   // inches as the quote request reads them: whole feet as a number, the rest as 8' 6"
   function feet(i) { var n = Math.round(i * 4) / 4, f = Math.floor(n / 12), r = n - f * 12; return r ? (f ? f + "' " + r + '"' : r + ' in') : String(f); }
