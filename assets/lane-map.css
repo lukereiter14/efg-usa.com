@@ -81,3 +81,13 @@
 @media (min-width:1600px){html:not(.lm-none) #map{min-height:950px}}
 @media (min-width:2300px){html:not(.lm-none) #map{min-height:1010px}}
 @media (min-width:2900px){html:not(.lm-none) #map{min-height:1145px}}}
+/* the map on Home: the picture and the list, the rest is on its own page */
+.hm main .top>.pad{padding-bottom:clamp(28px,3vw,44px)}.hm main .top>.pad>.in{padding-bottom:0;margin-bottom:0}
+.hm #map .lm-cap{display:none}
+.hm #map .lm .lm-src{max-width:none;font-size:14px;line-height:1.5}
+.hm #map .lm-list li{flex-wrap:nowrap;font-size:15px}
+.hm #map~#home-industries{padding-top:clamp(44px,5vw,84px)}
+html:not(.lm-none) .hm #map{min-height:0}
+@media (scripting:enabled){html:not(.lm-none) .hm #map:has([data-lane-map][hidden]){min-height:900px}}
+.lm-none .hm #map{display:none}
+@media (min-width:1001px){.hm #map .lm-links{align-self:end}}

@@ -136,7 +136,7 @@
     function show() {
       var F = FREIGHT[freight], all = M.drawn(freight, DRAWN), rows = all.slice(0, o.small ? 5 : 8), most = rows.length ? rows[0].k : 1;
       rows.forEach(function (l, i) { var g = line(l, 'go', most, i); g.ends = [l.from, l.to]; lines.push(g); });
-      words.appendChild(el('h2', '', 'Busiest lanes between states')); words.appendChild(list(rows, F.name, most));
+      words.appendChild(el('h2', '', 'Busiest lanes between states')); words.appendChild(list(rows, o.home ? 'Steel, lumber, machinery and concrete' : F.name, most));
       if (F.note) words.appendChild(el('p', 'lm-note', F.note));
       // the biggest lane goes on last, so it sits on top
       var more = all.slice(rows.length).reverse(); more.forEach(function (l, i) { arcs.appendChild(line(l, 'go rest', most, (more.length - i) * .3)); });
@@ -147,7 +147,7 @@
       rank = M.states.slice().sort(function (a, b) { return sends[b] - sends[a]; });
       Object.keys(shape).forEach(function (c) { shape[c].style.fill = 'color-mix(in srgb,#76899A ' + Math.round(100 * Math.sqrt(sends[c] / peak)) + '%,#2B3238)'; });
       label();
-      [[F.page, F.link]].concat(o.small ? [['open-deck-lanes.html', 'Every state on the full map page']] : []).forEach(function (x) { var a = el('a', '', x[1]); a.href = x[0]; links.appendChild(a); });
+      (o.home ? [['open-deck-lanes.html', 'See every state']] : [[F.page, F.link]]).concat(o.small ? [['open-deck-lanes.html', 'Every state on the full map page']] : []).forEach(function (x) { var a = el('a', '', x[1]); a.href = x[0]; links.appendChild(a); });
       svg.setAttribute('aria-label', 'Map. Busiest lanes between states, ' + F.say + '. The same lanes are listed in words beside it.');
     }
     // one draw-in, the first time the map is on the screen
@@ -160,7 +160,7 @@
   // any <div data-lane-map> on a page draws itself when it comes near the screen: data-lane-map="small" or "full"
   function auto() {
     document.querySelectorAll('[data-lane-map]').forEach(function (b) {
-      var full = b.getAttribute('data-lane-map') !== 'small', go = function () { api.draw(b, { small: !full, freight: b.getAttribute('data-freight') }).then(function (ok) { if (full) document.documentElement.classList.toggle('lm-none', !ok); }); };
+      var full = b.getAttribute('data-lane-map') !== 'small', go = function () { api.draw(b, { small: !full, home: b.hasAttribute('data-home'), freight: b.getAttribute('data-freight') }).then(function (ok) { if (full) document.documentElement.classList.toggle('lm-none', !ok); }); };
       if (full || !('IntersectionObserver' in window)) return go();
       // a hidden box has no place on the screen, so its section is watched
       new IntersectionObserver(function (e, w) { if (e.some(function (x) { return x.isIntersecting; })) { w.disconnect(); go(); } }, { rootMargin: '600px 0px' }).observe(b.parentElement);
