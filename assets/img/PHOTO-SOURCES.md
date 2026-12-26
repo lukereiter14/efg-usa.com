@@ -358,3 +358,6 @@ Turned down:
 Out, and gone from the folder: b-pickup-tractor (Unsplash 1718380236109, the trailer ran out of the picture) and b-mackinac-lumber (Unsplash 1590079105886, the same photo as w-bridge; the load and the rear trailer run out of the original on the right, so neither may come back).
 Looked at and left: Pexels 26492743 again (scrap, roadside cactus, foreign plate), Pexels 37538286 (log truck, not a trailer we book), Unsplash 1773415314118 (excavator on a lowboy, the truck cut off), Unsplash 1783428673297 again (a lamp post stands across the rig), Pexels 40840366 (whole, but the trailer is empty). No free photo of a whole gooseneck hotshot with freight on it was found.
 - Equipment, the seven trailer drawings are EFG's own, back from the December equipment page: one scale, one road line, dimension arrows taken off
+
+## Dec 26: the sample portal
+- efg-portal-sample, efg-portal-sample-phone: our own screen pictures of portal-sample.html, sample loads only. Made for the Home link to the sample. Take them again when the load list changes.
