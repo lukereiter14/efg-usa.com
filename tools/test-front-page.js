@@ -19,6 +19,9 @@ F.industries.forEach(i => i.from.forEach(g => ['long', 'states'].forEach(l => { 
 const group = k => F.industries.find(i => page(i) === k).from[0], opens = {}; M.ORDER.forEach((k, i) => { const l = M.rows(E, F, group(k), 'states')[0].name; opens[l] = (opens[l] || 0) + 1; ok(group(k) !== group(M.ORDER[(i + 1) % 27]), k + ': the next tap draws another map'); });
 ok(Math.max(...Object.values(opens)) <= 9, 'too many industries open on one lane: ' + JSON.stringify(opens)); ok(M.LIST.flatMap(g => g[1]).sort().join() === [...M.ORDER].sort().join(), 'the list holds the same 27');
 F.industries.forEach(i => { ok(M.SAY[page(i)][2].length === i.from.length, i.page + ': what is counted, for each group'); i.from.forEach(g => { ok(/^[A-Z].*\.$/.test(M.counted(page(i), g, i.from)), i.page + ' ' + g + ' counted'); ['long', 'states'].forEach(l => { const r = M.rows(E, F, g, l).map(x => [x.from, x.to].sort().join()); ok(new Set(r).size === r.length, i.page + ' ' + g + ' ' + l + ': a pair of places once'); }); }); });
+// what is left out of the lists is said in plain sight, and a pair stands in its busier direction or not at all
+ok(/<p class="fm-src">[^<]*over four times the older federal figure, or with none to compare, are left out\./.test(main), 'the page says which lanes are left out'); ok(!/[Bb]usiest lane: /.test(fs.readFileSync(path.join(root, 'assets/front-map.js'), 'utf8')), 'the lane read aloud is the first one listed');
+F.groups.forEach(g => ['long', 'states'].forEach(l => { const all = E.lanes(F, g.id, l); M.rows(E, F, g.id, l).forEach(r => { const back = all.find(x => x.from === r.to && x.to === r.from); ok(!back || back.tons <= r.tons, g.id + ' ' + l + ' ' + r.name + ': the other direction is busier'); }); }));
 ok((words.match(/not our loads/g) || []).length === 1, 'says once that the figures are not our loads'); ok(/Freight Analysis Framework 6\.0/.test(words), 'names the source');
 ok(!/luke-reiter|tel:|mailto:|@efg|272-5369|send-a-load|approved-vendor/i.test(main), 'no portrait, phone, email or vendor link in the page'); ok(!/\b(I(?!-\d)|I'm|I'll|my|me)\b/.test(words.replace(/GR, MI/g, '')), 'company voice'); ok(!/broker|partner|\bdesk\b|receipt|founder|\u2014/i.test(words), 'words we do not use');
 ok(/proof of delivery \(POD\)/i.test(words) && /<h2[^>]*>One Dedicated Point of Contact<\/h2>/.test(main), 'POD and the header'); ok(/[Ss]ample record/.test(words) && /can't be cleared, the load goes to another carrier/.test(words), 'the record is called a sample, with the rule of the vetting page'); ok(!/first call|og-2\.jpg|"slogan"/.test(src.slice(0, src.indexOf('</head>'))), 'the preview card');
@@ -30,7 +33,7 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
 (async () => {
   const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'text/html'); r.end(b); }));
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const url = 'http://127.0.0.1:' + server.address().port + '/', b = await chromium.launch(), errs = [];
-  const open = async (width, o, block) => { const c = await b.newContext({ viewport: { width, height: width < 700 ? 852 : 900 }, reducedMotion: 'reduce', ...o }); await c.route(u => u.hostname !== '127.0.0.1' || block && block.test(u.pathname), r => r.abort()); const p = await c.newPage(); p.setDefaultTimeout(20000); if (!block) p.on('pageerror', e => errs.push(width + ' ' + e.message)); await p.goto(url); return p; };
+  const open = async (width, o, block) => { const c = await b.newContext({ viewport: { width, height: width < 700 ? 852 : 900 }, reducedMotion: 'reduce', ...o }); await c.route(u => u.hostname !== '127.0.0.1' || block && block.test(u.pathname), r => r.abort()); const p = await c.newPage(); p.setDefaultTimeout(60000); if (!block) p.on('pageerror', e => errs.push(width + ' ' + e.message)); await p.goto(url); return p; };
   const up = p => p.waitForFunction(() => window.EFGFrontMap && EFGFrontMap.at && EFGFrontMap.at().net > 0), at = p => p.evaluate(() => EFGFrontMap.at()), over = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   // each width: nothing sideways, every control big enough, photographs of one size, the table and the deck of one mind
   const widths = async list => { for (const w of list) {
@@ -59,6 +62,24 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
       ok(s.lit === i - 1 && s.part >= .6 && s.ends, width + 'x' + height + ' ' + list + ' ' + k + ' row ' + i + ' is lit where it can be seen ' + JSON.stringify(s)); } }
     await p.context().close();
   };
+  // names on the map: every group, both lists, every lane; the first and the last lane close and far. Whole, inside the picture, never on each other or on the zoom button
+  const names = async w => {
+    const p = await open(w); await up(p); const r = await p.evaluate(async () => {
+      const wait = () => new Promise(f => requestAnimationFrame(f)), $ = s => document.querySelector(s), bad = [], seen = {}, set = (e, v) => { e.value = v; e.dispatchEvent(new Event('change')); }; let n = 0;
+      for (let i = 0; i < 27; i++) { set($('.fm-sel select'), i); const G = [...$('.fm-group select').options].map(o => o.value); for (const g of G.length ? G : ['']) { if (g) set($('.fm-group select'), g); const id = EFGFrontMap.at().group; if (seen[id]) continue; seen[id] = 1;
+        for (const l of ['states', 'long']) { $('.fm-tabs [value=' + l + ']').click(); for (let k = 0; k < 6; k++) { document.querySelectorAll('.fm-rows button')[k].click(); for (const z of [0, 1]) { if (z) { if (k % 5 || $('.fm-zoom').hidden) break; $('.fm-zoom').click(); } await wait(); n++;
+          const a = EFGFrontMap.at(), B = a.names.map(x => [x[0], x[1]]), at = [id, l, k + 1, z].join(' '); if (a.zoom) B.push(['the button', a.zoom]); if (a.names.filter(x => x[2]).length !== 2) bad.push(at + ': an end without its name');
+          B.forEach((x, i) => { const q = x[1]; if (i < a.names.length && (q[0] < 0 || q[1] < 0 || q[2] > a.size[0] || q[3] > a.size[1])) bad.push(at + ': ' + x[0] + ' is cut'); B.slice(i + 1).forEach(y => { const s = y[1]; if (Math.min(q[2], s[2]) - Math.max(q[0], s[0]) > 0 && Math.min(q[3], s[3]) - Math.max(q[1], s[1]) > 0) bad.push(at + ': ' + x[0] + ' on ' + y[0]); }); }); } } } } }
+      return [n, bad]; });
+    ok(r[0] >= 144 && !r[1].length, w + ': names on the map ' + r[0] + ' ' + r[1].slice(0, 6)); await p.context().close();
+  };
+  // the carrier record's map shows all six stops at every width; the links in the words are big enough for a finger; the source stands beside the figures
+  const fits = async () => {
+    const p = await open(393); await up(p); for (const w of [360, 393, 430, 640, 768, 820, 999, 1000, 1024, 1440, 2560]) { await p.setViewportSize({ width: w, height: 900 });
+      const r = await p.evaluate(() => { const m = document.querySelector('.vt-map').getBoundingClientRect(); return { cut: [...document.querySelectorAll('.vt-map :is(text,circle,path)')].filter(e => { const q = e.getBoundingClientRect(); return q.top < m.top || q.bottom > m.bottom || q.left < m.left || q.right > m.right; }).map(e => e.textContent), thin: innerWidth > 999 ? [] : [...document.querySelectorAll('main :is(p,.fd-note) a')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map(e => e.textContent), gap: document.querySelector('.fm-src').getBoundingClientRect().top - document.querySelector('.fm-rows').getBoundingClientRect().bottom }; });
+      ok(!r.cut.length, w + ': cut from the record map: ' + r.cut); ok(!r.thin.length, w + ': links under 44: ' + r.thin); ok(r.gap < 320, w + ': the source is far from the figures: ' + r.gap); }
+    await p.context().close();
+  };
   // a computer: the grid by click and by keyboard, pointing at a row, and with motion everything comes to rest by itself
   const desk = async () => {
     const p = await open(1440, { reducedMotion: 'no-preference' }); await up(p); ok(await p.locator('.fm-all button').count() === 27, '27 in the grid');
@@ -75,6 +96,7 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
     let p = await open(393, { javaScriptEnabled: false }); ok(await p.locator('.fm-rows li').count() === 6 && await p.isVisible('.fm-nos') && await p.isVisible('.tv') && await p.isVisible('#home-equipment') && !await p.isVisible('.fm-map') && !await p.isVisible('.fd-lead'), 'no script: lanes, 27 links and the trailers in words, no empty boxes'); ok(await p.isVisible('.vt-end b'), 'no script: the record is complete'); await p.context().close();
     p = await open(393, {}, /freight\/first\.json/); await p.waitForSelector('.fm-off'); ok(!await p.isVisible('.fm-map') && await p.isVisible('.fm-name') && await p.isVisible('.fm-rows'), 'no data: words and no hole'); await p.context().close();
   };
-  await Promise.all([widths([360, 768, 1920]), widths([393, 1024, 3440]), widths([1440, 2560]), phone(), desk(), bare(), sight(393, 852), sight(393, 740), sight(1440, 900)].map(j => j.catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0]))));
+  await Promise.all([widths([360, 768, 1920]), widths([393, 1024, 3440]), widths([1440, 2560]), phone(), desk(), bare(), fits(), sight(393, 852), sight(393, 740), sight(1440, 900)].map(j => j.catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0]))));
+  await Promise.all([360, 393, 430, 768, 1024, 1440].map(w => names(w).catch(e => ok(false, w + ' names stopped: ' + e.message.split('\n')[0]))));
   ok(!errs.length, 'no errors: ' + errs); await b.close(); server.close(); console.log((n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);
 })();

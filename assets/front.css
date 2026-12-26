@@ -73,14 +73,14 @@
 @media (scripting:none){.fm-map{display:none}}
 @media (scripting:enabled){.fm:not(.fm-off) .fm-name{visibility:hidden;height:46px;margin-top:10px}}
 .fp .fm-nos{columns:2;margin-top:20px}.fm-nos a{display:block;padding-block:10px}
-@media (max-width:999px){.fm-all{display:none}}
+@media (max-width:999px){.fm-all{display:none}.fp main :is(.fv-say,.fc1,.over,.fd-note,.ff4 ul+p) a{padding-block:13px}}
 @media (min-width:640px) and (max-width:999px){.fm-map{height:min(64vw,600px)}.fp .fm-top p{max-width:42rem}.fm-pick{max-width:560px}.fm-rows{display:grid;grid:repeat(3,auto)/auto-flow minmax(0,1fr);column-gap:32px}}
 @media (min-width:1000px){
 .fp .fm{padding-block:clamp(26px,2.2vw,48px) clamp(48px,4.4vw,88px)}
-.fm .in{grid-template:"top map" auto "ask map" auto "tell map" 1fr "tell list" auto "all all" auto/minmax(0,36fr) minmax(0,64fr);column-gap:clamp(28px,3vw,72px)}
+.fm .in{grid-template:"top mid" auto "ask mid" auto "tell mid" 1fr "all all" auto/minmax(0,36fr) minmax(0,64fr);column-gap:clamp(28px,3vw,72px)}
 .fp .fm h1{font-size:clamp(2.25rem,12cqi,6rem);line-height:1.02;text-wrap:wrap}.h1l{white-space:nowrap}
-.fm-top{container-type:inline-size;grid-area:top}.fm-ask{grid-area:ask;margin-top:clamp(28px,2.6vw,52px)}.fm-tell{grid-area:tell;margin-top:16px}.fm-list{grid-area:list;margin-top:0}.fm-r{grid-area:all;margin-top:clamp(32px,3vw,60px)}
-.fm-map{grid-area:map;height:clamp(380px,36vw,650px);margin:-14px calc(-.5*var(--gut)) 0 0}
+.fm-top{container-type:inline-size;grid-area:top}.fm-ask{grid-area:ask;margin-top:clamp(28px,2.6vw,52px)}.fm-tell{grid-area:tell;margin-top:16px}.fm-mid{grid-area:mid;min-width:0}.fm-list{margin-top:6px}.fm-r{grid-area:all;margin-top:clamp(32px,3vw,60px)}
+.fm-map{height:clamp(380px,36vw,650px);margin:-14px calc(-.5*var(--gut)) 0 0}
 .fp .fm-zoom{right:calc(.5*var(--gut))}
 .fm-list{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center}.fm-list>:is(ol,.fm-note){grid-column:1/-1}
 .fp .fm-list h3{font-size:clamp(1.1875rem,.86rem + .36vw,1.625rem)}
@@ -88,12 +88,11 @@
 .fp .fm-rows button{font-size:clamp(1rem,.8rem + .22vw,1.3125rem)}
 .fp .fm-all h3{font-size:clamp(1.25rem,1.05rem + .5vw,1.75rem);font-weight:800;letter-spacing:-.014em}
 .fm-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(18px,2vw,48px);margin-top:14px}
-.fp .fm-cols h4{margin:0;padding-bottom:10px;border-bottom:1px solid #6B7882;font:400 1rem/1.3 var(--disp);color:#AEB7BD}
+.fm-cols>div{display:grid;grid-template-rows:subgrid;grid-row:span 2}.fp .fm-cols h4{align-self:end;margin:0;padding-bottom:10px;border-bottom:1px solid #6B7882;font:400 1rem/1.3 var(--disp);color:#AEB7BD}
 .fp .fm-all button{width:100%;min-height:44px;padding:6px 0;border:0;border-bottom:1px solid #363F47;background:none;color:#fff;font:400 1.0625rem/1.2 var(--disp);text-align:left}
 .fp .fm-all button:hover{border-color:#fff}
 .fp .fm-all button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 -3px var(--hot);font-weight:700;letter-spacing:-.022em}
-.fm-foot{margin-top:26px}.fp .fm-src{max-width:none}
-.fm-map canvas{-webkit-mask:linear-gradient(90deg,#0000,#000 4%,#000 97%,#0000) intersect,linear-gradient(#0000,#000 6%,#000 88%,#0000);mask:linear-gradient(90deg,#0000,#000 4%,#000 97%,#0000) intersect,linear-gradient(#0000,#000 6%,#000 88%,#0000)}
+.fm-foot{margin-top:clamp(18px,1.8vw,36px);padding-top:clamp(14px,1.2vw,24px);border-top:1px solid #434D56}.fp .fm-src{margin-top:0}
 }
 
 /* ---------- the deck, in line work on light grey, and the table under it ---------- */
@@ -205,7 +204,7 @@
 .fp .vt-cap{max-width:none;display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;font-size:1rem}.vt-cap span:first-child{color:#fff;font-weight:700}
 .vt-in{display:grid;background:#191C20}.fp main .vt-in>*{margin:0}
 .vt-map{position:relative;height:236px;overflow:hidden;background:#16191C}
-.fp main .vt-map :is(img,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.fp main .vt-map :is(img,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:0 50%}
 .vt-map path{fill:none;stroke:var(--hot);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1}
 .vt-map circle{fill:#fff;stroke:#16191C;stroke-width:1.2}
 .vt-map text{font:400 11.5px var(--disp);fill:#E3E8EA;stroke:#1B1F24;stroke-width:3.4px;paint-order:stroke;stroke-linejoin:round;dominant-baseline:central}
@@ -218,7 +217,9 @@
 .fp .vt-rows p{grid-column:1/-1;font-size:1rem;line-height:1.35;max-width:none}
 .fp .vt-end{display:grid;gap:4px;max-width:none;padding:16px;font-size:1rem;line-height:1.35}
 .vt-end b{font-weight:800;font-size:1.75rem;letter-spacing:-.02em;line-height:1.1}
-@media (min-width:640px) and (max-width:999px){.vt-map{height:min(52vw,480px)}.vt-map text{font-size:7.5px;stroke-width:2.4px}.vt-map .vt-no text{font-size:6px}}
+@media (min-width:400px) and (max-width:999px){.vt-map{height:auto;aspect-ratio:3/2}}
+@media (min-width:640px) and (max-width:999px){.vt-map text{font-size:7.5px;stroke-width:2.4px}.vt-map .vt-no text{font-size:6px}}
+@media (min-width:800px) and (max-width:999px){.vt-map text{font-size:6px;stroke-width:2px}.vt-map .vt-no text{font-size:5px}.vt-map path{stroke-width:1.8}.vt-map circle{r:2.1px}}
 @media (min-width:1000px){
 .vt-in{grid-template:minmax(0,1fr) auto/minmax(0,3fr) minmax(0,2fr)}
 .vt-map{grid-row:1/3;height:auto;min-height:clamp(440px,36vw,900px)}
@@ -230,6 +231,7 @@
 .fp .vt-end{padding:clamp(18px,1.6vw,36px) clamp(22px,2vw,48px) clamp(20px,1.8vw,40px);font-size:clamp(1rem,.86rem + .24vw,1.3125rem)}
 .vt-end b{font-size:clamp(2rem,1.3rem + 1.9vw,3.75rem)}
 }
+@media (min-width:1000px) and (max-width:1199px){.vt-map text{font-size:4.5px}.vt-map .vt-no text{font-size:4.2px}}
 /* the run: the road is drawn and each sighting lands as the line reaches it; a row reads across, then gives its answer. --a is how far down the road, 0 to 1 */
 .vt-rows>li::after,.vt-end::before{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--hot);opacity:0}
 .vt-end{position:relative}.vt-end::before{top:-2px;bottom:auto;opacity:1}

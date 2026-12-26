@@ -37,14 +37,14 @@
   };
   // what else each federal group holds, to finish the sentence "The federal figures count X with ..."
   var WITH = { steel: 'every other metal in basic shapes', fabricated: 'all finished metal goods', wood: 'all lumber and wood products', concrete: 'all concrete, brick, glass and cement', machinery: 'all other machinery', electrical: 'all electrical and electronic equipment', vehicles: 'cars, trucks and vehicle parts', boats: 'rail cars, aircraft and other transport equipment', buildings: 'miscellaneous manufactured goods', poles: 'logs and rough wood', plastics: 'all plastics and rubber', nursery: 'fruit, vegetables, soybeans and other farm products' };
-  // the list, by the group the figures are counted in, so industries that share a map stand together
-  var LIST = [['Metals and metal goods', 'steel-metals pipe-tube tanks-vessels utility-poles-towers guardrail-highway-products formwork-scaffold solar-racking wind-energy'], ['Wood, concrete and brick', 'lumber crane-mats-timber building-materials precast brick-block-pavers'], ['Machines and equipment', 'machinery agricultural-equipment equipment-rental hvac-rooftop-units conveyors-material-handling aggregates-crushing-equipment'], ['Electrical, vehicles and boats', 'transformers-electrical data-center truck-bodies-trailers boats-marine containers-storage-units'], ['Buildings and landscape', 'modular-buildings playground-site-furnishings nursery-landscape']].map(function (g) { return [g[0], g[1].split(' ')]; });
+  // the list: five columns of five or six, by kind of freight
+  var LIST = [['Metals', 'steel-metals pipe-tube tanks-vessels utility-poles-towers solar-racking wind-energy'], ['Wood, concrete and brick', 'lumber crane-mats-timber building-materials precast brick-block-pavers'], ['Machines and equipment', 'machinery agricultural-equipment equipment-rental hvac-rooftop-units conveyors-material-handling aggregates-crushing-equipment'], ['Electrical, vehicles and boats', 'transformers-electrical data-center truck-bodies-trailers boats-marine containers-storage-units'], ['Buildings and sites', 'modular-buildings formwork-scaffold guardrail-highway-products playground-site-furnishings nursery-landscape']].map(function (g) { return [g[0], g[1].split(' ')]; });
   // the arrows go another way round: two industries in a row never share a group, so every tap draws a different map
   var ORDER = 'steel-metals building-materials lumber containers-storage-units machinery pipe-tube precast agricultural-equipment transformers-electrical tanks-vessels equipment-rental truck-bodies-trailers utility-poles-towers boats-marine hvac-rooftop-units modular-buildings wind-energy data-center crane-mats-timber solar-racking conveyors-material-handling brick-block-pavers formwork-scaffold aggregates-crushing-equipment guardrail-highway-products playground-site-furnishings nursery-landscape'.split(' ');
   var ROWS = 6, NET = 650;
-  // the lanes to list: none the source marks as doubtful, both ends in the lower 48, a pair of places once, in its busier direction
+  // the lanes to list: both ends in the lower 48, a pair of places once, in its busier direction, and none the source marks as doubtful. A pair whose busier direction is doubtful is left out whole. The page says so under the list (.fm-src)
   function off(first, layer, i) { return /^(AK|HI)$/.test(layer === 'states' ? first.states[i][0] : first.areas[i][2]); }
-  function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { return l.jump === false && !off(first, y, l.from) && !off(first, y, l.to) && !had[l.to + ' ' + l.from] && (had[l.from + ' ' + l.to] = true); }).slice(0, ROWS); }
+  function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { if (off(first, y, l.from) || off(first, y, l.to) || had[l.to + ' ' + l.from]) return false; had[l.from + ' ' + l.to] = true; return l.jump === false; }).slice(0, ROWS); }
   // under 1,000 tons is never printed as a number
   function tons(k) { return k < 1 ? 'under 1,000' : (Math.round(k) * 1000).toLocaleString('en-US'); }
   function miles(m) { return (m < 100 ? m : Math.round(m / 10) * 10).toLocaleString('en-US'); }
@@ -104,9 +104,9 @@
         li.appendChild(b); ol.appendChild(li);
         var A = first[layer][l.from], B = first[layer][l.to], n = A.length; l.a = [A[n - 2], A[n - 1]]; l.b = [B[n - 2], B[n - 1]]; l.w = 1.6 + 2.4 * Math.sqrt(l.tons / most); l.na = e[0]; l.nb = e[1]; l.ca = layer === 'states' ? A[0] : ''; l.cb = layer === 'states' ? B[0] : ''; curve(l);
       });
-      cv.setAttribute('aria-label', 'Map of the United States. The busiest lanes for ' + low(G.label) + ', drawn in orange. The same lanes are listed in words below it.');
+      cv.setAttribute('aria-label', 'Map of the United States. The lanes listed for ' + low(G.label) + ', drawn in orange. The same lanes are in words below it.');
       lit = 0; mark(); aim(); t0 = performance.now(); litAt = t0 + 250 + lanes.length * 110; if (still.matches) t0 = litAt = -1e5;
-      if (told) status.textContent = SAY[k][0] + '. Busiest lane: ' + lanes[0].name + ', ' + tons(lanes[0].tons) + ' tons.';
+      if (told) status.textContent = SAY[k][0] + '. First lane listed: ' + lanes[0].name + ', ' + tons(lanes[0].tons) + ' tons.';
       var mine = ++ask, g = group;
       F.group(g).then(function (f) { if (mine !== ask) return; net = web(f); netAt = still.matches ? -1e5 : performance.now(); kick(); }).catch(function () { if (mine === ask) { net = []; kick(); } });
       kick();
@@ -140,8 +140,9 @@
       // the picture stays on the country: no empty sea or border beyond a small edge
       [['x', W, 10, 958], ['y', H, 8, 594]].forEach(function (k) { var half = k[1] / 2 / c.s, e = 26 / c.s, lo = k[2] - e + half, hi = k[3] + e - half; c[k[0]] = lo > hi ? (k[2] + k[3]) / 2 : Math.max(lo, Math.min(hi, c[k[0]])); }); return c;
     }
+    // it opens close when the listed lanes still show: all of them on a computer, four of the six on a phone
     function aim(byHand) {
-      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!byHand) near = can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < W / 2 - 14 && Math.abs(p[1] - c.y) * c.s < H / 2 - 14; }); }).length >= 4;
+      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!byHand) near = can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < W / 2 - 14 && Math.abs(p[1] - c.y) * c.s < H / 2 - 14; }); }).length >= (small ? 4 : lanes.length);
       zoomB.hidden = !can; zoomB.textContent = near ? 'Whole country' : 'Zoom in'; from = cam || w; to = near && can ? c : w; camAt = still.matches ? -1e5 : performance.now(); kick();
     }
     zoomB.addEventListener('click', function () { near = !near; aim(true); });
@@ -155,15 +156,20 @@
       cx.beginPath(); L.concat(R.reverse()).forEach(function (p, i) { cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); cx.closePath(); if (px) { cx.lineWidth = 4 / cam.s; cx.strokeStyle = '#16191C'; cx.stroke(); } cx.fill(); return px;
     }
     function xy(p) { return [W / 2 + (p[0] - cam.x) * cam.s, H / 2 + (p[1] - cam.y) * cam.s]; }
-    var taken = [];
-    function free(r) { return r[0] >= Math.max(2, W > 600 ? W * .03 : 0) && r[2] <= W - 2 && r[1] >= 2 && r[3] <= H - 2 && !taken.some(function (t) { return r[0] < t[2] + 4 && t[0] < r[2] + 4 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
-    // a name beside its dot: right, left, above or below, the first place that is free. must: it is written even where it is tight
+    var taken = [], names = [], dots = [];
+    function dotted(r, p) { return dots.some(function (d) { return d !== p && d[0] > r[0] - 4 && d[0] < r[2] + 4 && d[1] > r[1] - 3 && d[1] < r[3] + 3; }); }
+    function free(r) { return r[0] >= 4 && r[2] <= W - 4 && r[1] >= 2 && r[3] <= H - 2 && !taken.some(function (t) { return r[0] < t[2] + 7 && t[0] < r[2] + 7 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
+    function over(r) { return taken.reduce(function (s, t) { return s + Math.max(0, Math.min(r[2], t[2] + 4) - Math.max(r[0], t[0] - 4)) * Math.max(0, Math.min(r[3], t[3] + 2) - Math.max(r[1], t[1] - 2)); }, 0); }
+    // a name beside its dot: right, left, above or below, the first place that is free. must: where none is free it takes the place that covers least, looking further out, inside the canvas
     function tag(words, p, px, color, weight, must, away) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 2), S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, -g - px], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35]], r = null, i, x, y;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
-      for (i = 0; i < S.length && !r; i++) { x = p[0] + S[i][0]; y = p[1] + S[i][1]; r = [x, y, x + w, y + px * 1.1]; if (!free(r)) r = null; }
-      if (!r) { if (!must) return false; x = Math.max(W > 600 ? W * .03 : 4, Math.min(W - w - 4, p[0] + S[0][0])); y = Math.max(4, Math.min(H - px - 4, p[1] + S[0][1])); r = [x, y, x + w, y + px * 1.1]; }
-      taken.push(r); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .32; cx.strokeStyle = 'rgba(22,25,28,.92)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
+      for (i = 0; i < S.length && !r; i++) { x = p[0] + S[i][0]; y = p[1] + S[i][1]; r = [x, y, x + w, y + px * 1.1]; if (!free(r) || dotted(r, p)) r = null; }
+      if (!r) {
+        if (!must) return false; var least = 1e9;
+        [1, 1.6, 2.4].forEach(function (k) { S.forEach(function (s, i) { x = Math.max(4, Math.min(W - w - 4, p[0] + s[0] + (k - 1) * (s[0] > 0 ? g : s[0] < -w ? -g : 0))); y = Math.max(4, Math.min(H - px * 1.1 - 4, p[1] + s[1] + (k - 1) * (s[1] + px * .55 > 1 ? px : s[1] + px * .55 < -1 ? -px : 0))); var q = [x, y, x + w, y + px * 1.1], c = over(q) * 10 + i * .5 + 2 * Math.hypot(Math.max(q[0] - p[0], 0, p[0] - q[2]), Math.max(q[1] - p[1], 0, p[1] - q[3])) + (dotted(q) ? 400 : 0) + (p[0] > q[0] - 3 && p[0] < q[2] + 3 && p[1] > q[1] - 3 && p[1] < q[3] + 3 ? 400 : 0); if (c < least) { least = c; r = q; } }); });
+      }
+      taken.push(r); names.push([words, r, !!must]); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .32; cx.strokeStyle = 'rgba(22,25,28,.92)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
     function paint(T) {
       var g = ease((T - camAt) / 750), wide = country(), i, l, p, tip = 0; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
@@ -174,19 +180,23 @@
       var on = clamp((T - litAt) / 260);
       cx.fillStyle = '#F2641B'; for (i = lanes.length - 1; i >= 0; i--) { l = lanes[i]; l.on = false; p = ease((T - t0 - 150 - i * 110) / 620); if (!p || i === lit && on === 1) continue; cx.globalAlpha = 1 - .28 * on; ribbon(l, p, l.w); }
       cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // the land and the lanes die away at the edges; the lit lane, the dots and the names are drawn after, whole
+      cx.globalCompositeOperation = 'destination-out'; (small ? [[0, 0, 0, 18], [0, H, 0, H - 26]] : [[0, 0, W * .04, 0], [W, 0, W * .95, 0], [0, 0, 0, H * .06], [0, H, 0, H * .9]]).forEach(function (e) { var f = cx.createLinearGradient(e[0], e[1], e[2], e[3]); f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = f; cx.fillRect(0, 0, W, H); }); cx.globalCompositeOperation = 'source-over';
       var L = lanes[lit], a = xy(L.a), b = xy(L.b), v = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(v[0], v[1]) || 1, big = small ? 15 : Math.round(Math.min(23, 13 + W / 170)), mid = small ? 0 : Math.round(Math.min(17, 10 + W / 220));
-      taken = zoomB.hidden ? [] : [[zoomB.offsetLeft - 8, H - 44, W, H]];
+      names = []; taken = zoomB.hidden ? [] : [[zoomB.offsetLeft - 4, H - 46, W, H]];
       if (on) {
         cx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (W / 2 - cam.x * cam.s), dpr * (H / 2 - cam.y * cam.s));
         L.on = true; cx.globalAlpha = on; cx.fillStyle = '#FF7A35'; tip = ribbon(L, 1, 5); cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       // dots, then names: the lit lane first, then the other listed ends where there is room, then the state letters
       var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 150 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
-      ends.forEach(function (e) { var q = xy(e[0]), mine = on && (e[1] === L.na || e[1] === L.nb); if (mine && e[1] === L.nb) return; cx.beginPath(); cx.arc(q[0], q[1], mine ? 4.5 : small ? 2.6 : 3.4, 0, 7); cx.fillStyle = mine ? '#fff' : '#E9EDEF'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); });
-      if (on > .3) { tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d]); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d]); taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
+      dots = ends.map(function (e) { return e[2] = xy(e[0]); });
+      ends.forEach(function (e) { var q = e[2], mine = on && (e[1] === L.na || e[1] === L.nb); if (mine && e[1] === L.nb) return; cx.beginPath(); cx.arc(q[0], q[1], mine ? 4.5 : small ? 2.6 : 3.4, 0, 7); cx.fillStyle = mine ? '#fff' : '#E9EDEF'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); });
+      function at2(n) { return ends.find(function (e) { return e[1] === n; })[2]; }
+      if (on > .3) { a = at2(L.na); b = at2(L.nb); tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d]); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d]); taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
       // a name that would crowd one already written is left off; its dot stays
       var gap = small ? 40 : 26, named = on > .3 ? [a, b] : [];
-      ends.forEach(function (e) { var q = xy(e[0]); if (e[1] !== L.na && e[1] !== L.nb && !named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < gap; }) && tag(e[1], xy(e[0]), mid || 12, '#DDE3E6', 700, false)) named.push(q); });
+      ends.forEach(function (e) { var q = e[2]; if (e[1] !== L.na && e[1] !== L.nb && !named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < gap; }) && tag(e[1], q, mid || 12, '#DDE3E6', 700, false)) named.push(q); });
       cx.textAlign = 'center'; cx.textBaseline = 'middle'; var px = small ? 11 : Math.round(Math.min(15, 9 + W / 260)); cx.font = '700 ' + px + 'px Overpass,sans-serif'; cx.fillStyle = '#97A3AC';
       // no letters under a listed lane, against a name, or in a state that is already named
       var near10 = []; lanes.forEach(function (l) { for (var t = 0; t <= 1; t += .05) near10.push(xy(pt(l, t))); });
@@ -210,7 +220,7 @@
     box.classList.add('fm-up'); group = info[ORDER[0]].from[0]; size(); show();
     new ResizeObserver(function () { if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); kick(); } }).observe(cv);
     if (document.fonts) document.fonts.load('800 16px Overpass').then(kick);
-    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return H / 2 + (p[1] - to.y) * to.s; }) : [], lanes: lanes.length, net: net.length, moving: !!raf }; };
+    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return H / 2 + (p[1] - to.y) * to.s; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, zoom: zoomB.hidden ? null : [zoomB.offsetLeft, zoomB.offsetTop, zoomB.offsetLeft + zoomB.offsetWidth, zoomB.offsetTop + zoomB.offsetHeight], size: [W, H] }; };
   }
   window.EFGFrontMap = api;
 })();
