@@ -18,4 +18,7 @@ if(f&&m&&window.MutationObserver){
   if(nw)mo.observe(nw,{attributes:true,attributeFilter:['aria-pressed']});
   mo.observe(m,{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
 }
+/* a browser that cannot show the WebP picture gets the jpg */
+var pic=document.querySelector('.si-pic');
+if(pic){var jpg=function(){pic.onerror=null;[].slice.call(pic.parentNode.querySelectorAll('source')).forEach(function(x){x.parentNode.removeChild(x)});pic.removeAttribute('srcset')};if(pic.complete&&!pic.naturalWidth&&pic.currentSrc)jpg();else pic.onerror=jpg}
 })();
