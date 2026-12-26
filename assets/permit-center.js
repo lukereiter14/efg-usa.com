@@ -11,7 +11,7 @@
 
   /* what it reads: our own two tables, and the town list the load map uses. Without the towns it asks for both states */
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
-  function tables() { return Promise.all([json('assets/state-limits.json?v=1'), json('assets/permit-lines.json?v=2')]).then(function (a) { table = a[0]; lines = a[1]; }); }
+  function tables() { return Promise.all([json('assets/state-limits.json?v=1'), json('assets/permit-lines.json?v=3')]).then(function (a) { table = a[0]; lines = a[1]; }); }
   function map() {
     return new Promise(function (done) {
       if (window.EFGMapData) { towns = window.EFGMapData.towns; done(); return; }

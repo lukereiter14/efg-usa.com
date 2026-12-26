@@ -138,8 +138,10 @@
     "url": "https://mdot.ms.gov/documents/Enforcement/Permits//2026%20Permit%20Manual.pdf",
     "checked": "2026-12-02"
    },
-   "width": [{"from": 156}],
-   "length": [{"over": 1188}]
+   "width": [{"from": 156}, {"from": 120, "where": "at night"}],
+   "height": [{"over": 189}],
+   "length": [{"over": 1188}],
+   "gross": [{"from": 300000}]
   },
   "MT": {
    "source": {
@@ -178,9 +180,9 @@
     "url": "https://dot.nebraska.gov/media/td5ns30l/408-nac-3-04-30-2023.pdf",
     "checked": "2026-12-02"
    },
-   "width": [{"over": 144}],
+   "width": [{"over": 144}, {"over": 102, "where": "in some cases"}],
    "height": [{"over": 192}, {"over": 174, "where": "in some cases"}],
-   "length": [{"over": 1500}]
+   "length": [{"over": 1500}, {"over": 1080, "where": "in some cases"}]
   },
   "NV": {
    "source": {
