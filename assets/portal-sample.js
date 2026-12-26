@@ -5,7 +5,7 @@
   'use strict';
   var view = document.getElementById('pt-view'), L = window.EFGLoad; if (!view || !L) return;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var T0 = Date.now(), H = 36e5, D = 24 * H, MARK = '<p class="sp-mark">SAMPLE. Made-up load.</p>';
+  var T0 = Date.now(), H = 36e5, D = 24 * H;
   function ago(h) { return new Date(T0 - h * H).toISOString(); }
   function local(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
   function near(days, hour) {      // that hour, Central time, on the day so many days from now
@@ -39,6 +39,7 @@
       places: [['Cincinnati', 'OH', 15], ['Corbin', 'KY', 8.5]], quiet: 8.5, word: [8.5, 'tracking'], papers: ['bol'] }),
     made({ id: 'SAMPLE-6', origin: place('Detroit', 'MI'), dest: place('Louisville', 'KY'), equipment: 'Hotshot', times: [[150, 'efg'], [120, 'efg'], [98, 'carrier'], [76, 'tracking'], [75, 'tracking'], [54, 'tracking'], [53, 'carrier'], [50, 'efg']], pickup: set(ago(77), ago(73), 118, 'efg'), delivery: set(ago(56), ago(52), 118, 'efg'), papers: ['bol', 'pod'] })
   ];
+  var SHOWN = [2, 1, 5, 0, 3, 4];      // the order in the list: a load on the road first, so the page that opens first has a map with a truck on it
   /* two asks already on file, so an open one and an answered one can be seen */
   loads[1].asks.push({ kind: 'change', what: 'delivery_date', wanted_on: local(T0 + 3 * D), was: loads[1].facts.delivery.date, note: 'Our dock is full that day.', at: ago(2), stands: 'open' });
   loads[2].asks.push({ kind: 'change', what: 'delivery_date', wanted_on: loads[2].facts.delivery.date, was: local(T0), note: null, at: ago(49), stands: 'confirmed', answered_at: ago(48), answer: 'Done. The new day is on the load.' });
@@ -56,32 +57,33 @@
   }
   function papers(l) {
     if (!l.papers.length) return '';
-    return '<ul class="pt-docs">' + l.papers.map(function (k) { return '<li><span class="pt-dn"><b>' + PAPER[k] + '</b> <span class="pt-pill">Sample</span></span><button class="btn line pt-dl" type="button" data-doc="' + k + '">Download<span class="pt-sr"> sample ' + PAPER[k] + ' for ' + l.id + '</span></button></li>'; }).join('') + '</ul>';
+    return '<ul class="pt-docs">' + l.papers.map(function (k) { return '<li><span class="pt-dn"><b>' + PAPER[k] + '</b></span><button class="btn line pt-dl" type="button" data-doc="' + k + '">Download<span class="pt-sr"> sample ' + PAPER[k] + ' for ' + l.id + '</span></button></li>'; }).join('') + '</ul>';
   }
 
   /* ---- screens */
   function mount(h, name, title, quiet) {
-    view.innerHTML = h; view.setAttribute('data-view', name); document.title = 'SAMPLE: ' + title + ' | Engineered Freight Group';
+    view.innerHTML = h; view.setAttribute('data-view', name); document.title = 'Sample: ' + title + ' | Engineered Freight Group';
     var top = document.getElementById('portal').getBoundingClientRect().top; if (!quiet && (top < 0 || top > window.innerHeight * .6)) document.getElementById('portal').scrollIntoView({ block: 'start' });
     var f = view.querySelector('[data-focus]'); if (f && !quiet) f.focus({ preventScroll: true });
   }
   function city(p) { return p.city + ', ' + p.state; }
   function list(first) {
-    mount('<div class="pt-card pt-wide"><p class="sp-mark">SAMPLE. Made-up loads.</p><h2 data-focus tabindex="-1">Your loads</h2><p class="pt-count">' + loads.length + ' sample loads</p><ul class="pt-loads" id="pt-list">' + loads.map(function (l) {
+    mount('<div class="pt-card pt-wide"><div class="label">Loads</div><h2 data-focus tabindex="-1">Your loads</h2><p class="pt-count">' + loads.length + ' sample loads</p><ul class="pt-loads" id="pt-list">' + SHOWN.map(function (i) {
+      var l = loads[i];
       l.facts.waiting = l.asks.filter(function (a) { return a.kind === 'change' && a.stands === 'open'; }).length;
       return '<li><a class="pt-load" href="#/load/' + l.id + '"><span class="pt-lid">' + l.id + '</span>' + L.chip(l) + '<span class="pt-route">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</span><span class="pt-meta">' + esc(l.equipment) + '</span>' + L.card(l) + '</a></li>';
     }).join('') + '</ul></div>', 'loads', 'your loads', first);
   }
   function one(l, message) {
     l.facts.as_of = new Date().toISOString();
-    mount(L.page(l, { mark: MARK, docs: papers(l) }), 'load', 'load ' + l.id, !!message);
+    mount(L.page(l, { docs: papers(l) }), 'load', 'load ' + l.id, !!message);
     [].forEach.call(view.querySelectorAll('.pt-dl'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-doc'), url = URL.createObjectURL(pdf(['SAMPLE', 'SAMPLE ' + PAPER[k], 'Made in your browser. Not a real paper.', 'Load: ' + l.id, 'From ' + city(l.origin) + ' to ' + city(l.dest)])), a = document.createElement('a');
         a.href = url; a.download = l.id + '-' + k.toUpperCase() + '-sample.pdf'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       });
     });
-    L.bind(view, l, { map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'SAMPLE. Nothing was sent. On a real load this says: ' + t : ''); } });
+    L.bind(view, l, { map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : ''); } });
     if (message) L.tell(view, message);
   }
   function keep(l, q) {      // the same rules a real request meets, kept in this tab only
@@ -97,14 +99,24 @@
     return { ok: true };
   }
   /* ---- tools: the same tools as in the real portal. What a tool hands over is shown here and goes nowhere. */
-  var T = window.EFGTools, nav = document.getElementById('pt-nav'), carried = null, NAMES = { commodity: 'What is it', pieces: 'Pieces', length_ft: 'Length (ft)', width_ft: 'Width (ft)', height_ft: 'Height (ft)', weight_lb: 'Weight (lb)', pickup_city: 'Pickup', delivery_city: 'Delivery', pickup_date: 'Ready to load', trailer: 'Trailer', description: 'Notes' };
+  var T = window.EFGTools, nav = document.getElementById('pt-nav'), carried = null;
+  /* What the quote request holds when it is opened by itself: a sample load and a sample sender. A tool puts its own numbers in instead. */
+  var WHO = { name: 'Sample name', company: 'Sample company', email: 'name@example.com' };
+  var REQUEST = { pickup_city: 'Grand Rapids, MI', pickup_zip: '49503', delivery_city: 'Pittsburgh, PA', delivery_zip: '15201', pickup_date: local(T0 + 3 * D), trailer: 'Flatbed', commodity: 'Steel beams', pieces: '6', weight_lb: '38,200',
+    length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); route(); } }); }
-  var tools = T && T.make({ view: view, mark: true, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
+  var tools = T && T.make({ view: view, mount: function (h, name, title) { mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quote') route(); else location.hash = '#/quote'; } });
   function quote(rush) {
-    var c = rush ? null : carried, h = '<div class="pt-card pt-wide"><p class="sp-mark">SAMPLE. Nothing is sent.</p><h2 data-focus tabindex="-1">' + (rush ? 'The truck didn\u2019t show' : 'Request a freight quote') + '</h2>';
-    h += '<p class="pt-lede">' + (rush ? 'In the real portal this opens the quote request, marked as a canceled truck. Your name and a phone or email are enough to send it.' : c ? 'In the real portal these details are already in the quote request. You check them, add what is missing and press Send.' : 'In the real portal this is the quote request form. Open a tool to see its details filled in here.') + '</p>';
-    if (c) h += '<pre class="pt-sample">' + esc(Object.keys(NAMES).filter(function (k) { return c.fields[k]; }).map(function (k) { return NAMES[k] + ': ' + (k === 'description' ? '\n' : '') + c.fields[k]; }).join('\n')) + '</pre>';
-    mount(h + '<p class="pt-toolback"><a href="#/tools' + (c ? '/' + c.tool.key : '') + '">' + (c ? 'Back to the tool' : 'See the tools') + '</a></p></div>', 'quote', 'quote request');
+    var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
+    mount(box.innerHTML, 'quote', 'quote request');
+    var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
+    [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); });      // sending is off: the button is too
+    if (rush) {
+      view.querySelector('.label').textContent = 'Canceled truck'; view.querySelector('h2').textContent = 'The truck didn\u2019t show';
+      view.querySelector('.pt-lede').textContent = 'The same request, marked as a canceled truck. A name and a phone or email are enough to send it.';
+    }
+    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from Tools: ' + esc(c.tool.name) + '.</b></p><a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a></div>');
   }
 
   function route(first) {

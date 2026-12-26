@@ -86,11 +86,10 @@
   function make(o) {      // o.view: where the portal draws. o.mount(node or html, name). o.carry(fields, tool). o.title(name)
     var view = o.view, host = document.createElement('div'), frame = null, now = '', timer = 0;
     host.className = 'pt-toolhost'; host.hidden = true; view.parentNode.insertBefore(host, view.nextSibling);
-    var mark = o.mark ? '<p class="sp-mark">SAMPLE. Nothing you type here is sent.</p>' : '';
 
     function list() {
       host.hidden = true;
-      o.mount('<div class="pt-card pt-wide pt-tools">' + mark + '<div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
+      o.mount('<div class="pt-card pt-wide pt-tools"><div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
         '<a class="pt-tool pt-late" href="' + RUSH + '"><b>The truck didn\u2019t show</b><span>Ask for another truck now. It goes in marked as a canceled truck.</span></a>' +
         GROUPS.map(function (g) { return '<h3>' + g.name + '</h3><ul class="pt-tl">' + g.items.map(function (t) { return '<li><a class="pt-tool" href="#/tools/' + t.key + '"><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span></a></li>'; }).join('') + '</ul>'; }).join('') + '</div>', 'tools', 'tools');
     }
@@ -101,7 +100,7 @@
       var t = find(key), name = t && t.parts ? t.parts.filter(function (p) { return p[0] === key; })[0][1] : t && t.name;
       if (!t) { list(); return; }
       var print = OWNPRINT.indexOf(key) < 0;
-      o.mount('<div class="pt-card pt-wide pt-toolhd">' + mark + '<p class="pt-toolback"><a href="#/tools">All tools</a></p><div class="pt-toolrow"><h2 data-focus tabindex="-1">' + esc(t.name) + '</h2>' + (print ? '<button class="btn line pt-toolprint" type="button">Print</button>' : '') + '</div>' +
+      o.mount('<div class="pt-card pt-wide pt-toolhd"><p class="pt-toolback"><a href="#/tools">All tools</a></p><div class="pt-toolrow"><h2 data-focus tabindex="-1">' + esc(t.name) + '</h2>' + (print ? '<button class="btn line pt-toolprint" type="button">Print</button>' : '') + '</div>' +
         (t.parts ? '<nav class="pt-parts" aria-label="Parts of this tool">' + t.parts.map(function (p) { return '<a href="#/tools/' + p[0] + '"' + (p[0] === key ? ' aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>' : '') + '</div>', 'tool', t.name);
       host.hidden = false;
       if (print) view.querySelector('.pt-toolprint').addEventListener('click', function () { if (frame && frame.contentWindow) frame.contentWindow.print(); });

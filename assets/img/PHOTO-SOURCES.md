@@ -355,3 +355,6 @@ Turned down:
 - b-pickup-tractor: https://images.unsplash.com/photo-1718380236109-2fd5d2a040c1 (Unsplash licence, by Preston A Larimer), Equipment, Start with the freight. A pickup with a tractor chained on an open trailer. Painted out: the trailer dealer's web address, the trailer maker's name and two stickers. The back of the trailer reaches the edge of the original; the tractor is whole
 - b-mackinac-lumber: https://images.unsplash.com/photo-1590079105886-f0f884bf4437 (Unsplash licence), Vendor setup. Strapped lumber on two flatbeds crossing the Mackinac Bridge, Michigan. Same photograph as the retired w-bridge, cut again from the 6000 wide original, so w-bridge must not come back while this is used. The plates of two cars ahead are blurred
 - Equipment, the seven trailer drawings are EFG's own, back from the December equipment page: one scale, one road line, dimension arrows taken off
+
+## Dec 26: the sample portal
+- efg-portal-sample, efg-portal-sample-phone: our own screen pictures of portal-sample.html, sample loads only. Made for the Home link to the sample. Take them again when the load list changes.
