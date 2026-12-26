@@ -271,6 +271,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     const html = fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8'), text = html.replace(/<[^>]+>/g, ''), P = 'A reply within the hour during business hours. Overnight, a reply by 7:30 AM.';
     ok(!/business day|call back|callback|Eastern/i.test(html), 'no older reply promise');
     ok(text.split('7:30').length === text.split(P).length && text.split(P).length === 4 && [...html.matchAll(/content="([^"]*7:30[^"]*)"/g)].every(m => m[1].includes(P)), 'the reply promise is worded one way');
+    ok(!/before we quote|When we email you back/.test(html) && html.split('Leave your email and you can reply to ours').length === 3, 'no condition before a quote, and the file note asks for an email');
     const body = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<p class="fail"[\s\S]*?<\/p>/, '');
     ok(!/tel:|mailto:|approved-vendor/.test(body), 'no phone, email or vendor link in the body');
   }
@@ -279,6 +280,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390, { javaScriptEnabled: false });
     ok(await page.isVisible('button[type=submit]'), 'no script: a Submit button');
+    ok(await page.isVisible('form noscript .help'), 'no script: the page asks for a phone or an email');
     ok(!(await page.isVisible('[name=commodity]')), 'no script: the details start closed');
     await page.click('details.fx > summary'); ok(await page.isVisible('#f-send-description') && await page.isVisible('.ckg'), 'no script: they open');
     await page.selectOption('[name=trailer]', 'Not sure');
