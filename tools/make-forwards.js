@@ -22,8 +22,7 @@ const MOVED = {
   'auction-pickup.html': ['equipment-rental-freight.html', 'Construction equipment freight'],
   'seller-to-buyer.html': ['equipment-rental-freight.html', 'Construction equipment freight'],
   'port-of-baltimore-pickup.html': ['forwarders.html', 'For freight forwarders'],
-  'when-something-goes-wrong.html': ['carrier-vetting.html', 'Carrier vetting'],
-  'for-your-freight.html': ['industries.html', 'Freight by industry']
+  'when-something-goes-wrong.html': ['carrier-vetting.html', 'Carrier vetting']
 };
 // The script keeps the ?c= code, so a link from one of our emails still counts as opened on the page it lands on, and drops anything else. The refresh is for readers without scripts.
 const page = f => {

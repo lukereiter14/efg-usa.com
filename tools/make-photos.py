@@ -21,15 +21,16 @@ SIZES = [('b-precast-yard', '100vw'), ('b-harbor', '100vw'), ('b-lumber', '100vw
          ('h-bids', '(max-width:900px) 100vw, 55vw'), ('h-data-center', '(max-width:900px) 100vw, 55vw'), ('h-oversize', '(max-width:900px) 100vw, 55vw'),
          ('b-scaffold', '(max-width:900px) 100vw, 47vw'),
          ('b-', '(max-width:900px) 100vw, 93vw'),
-         ('home-scraper', '100vw'), ('home-tank-truck', '100vw'), ('home-lumber-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 77vw, 38vw'), ('home-container', '(max-width:700px) 77vw, 30vw'),
+         ('home-scraper', '100vw'), ('home-tank-truck', '100vw'), ('home-lumber-truck', '(max-width:700px) 100vw, 61vw'), ('home-building-site', '(max-width:700px) 100vw, 54vw'), ('home-farm', '(max-width:700px) 100vw, 38vw'), ('home-container', '(max-width:700px) 100vw, 30vw'),
+         ('k-', '(max-width:900px) 100vw, 55vw'),
          ('luke-reiter', None), ('h-send-a-load', '(max-width:900px) 100vw, 37vw'), ('h-approved-vendor', '(max-width:880px) 1px, 38vw'), ('h-technology', '(max-width:900px) 120vw, 60vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
          ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), 
          ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-tarped-load', '(max-width:900px) 100vw, 54vw'),
-         ('i-solar', '(max-width:700px) 100vw, 92vw'), ('i-rail', '(max-width:700px) 100vw, 72vw'), ('i-brick', '(max-width:700px) 100vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 100vw, 52vw'), ('i-boats', '(max-width:700px) 100vw, 52vw'), ('i-crusher', '(max-width:700px) 100vw, 52vw'),
-         ('i-steel', '(max-width:700px) 50vw, 40vw'), ('i-vessels', '(max-width:700px) 50vw, 29vw'), ('i-excavator', '(max-width:700px) 50vw, 40vw'), ('i-truck-body', '(max-width:700px) 50vw, 40vw'), ('i-joists', '(max-width:700px) 50vw, 46vw'), ('i-machinery', '(max-width:700px) 50vw, 36vw'), ('i-substation', '(max-width:700px) 100vw, 36vw'),
-         ('i-conveyors', '(max-width:700px) 100vw, 26vw'), ('i-wind', '(max-width:700px) 50vw, 36vw'), ('i-hvac', '(max-width:700px) 50vw, 26vw'), ('i-timber', '(max-width:700px) 50vw, 26vw'), ('i-precast', '(max-width:700px) 50vw, 28vw'), ('i-pipe', '(max-width:700px) 50vw, 28vw'), ('i-', '(max-width:700px) 50vw, 22vw'), ('', '100vw')]
+         ('i-solar', '(max-width:700px) 40vw, 92vw'), ('i-rail', '(max-width:700px) 40vw, 72vw'), ('i-brick', '(max-width:700px) 40vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 40vw, 52vw'), ('i-boats', '(max-width:700px) 40vw, 52vw'), ('i-crusher', '(max-width:700px) 40vw, 52vw'),
+         ('i-steel', '(max-width:700px) 40vw, 40vw'), ('i-vessels', '(max-width:700px) 100vw, 29vw'), ('i-excavator', '(max-width:700px) 40vw, 40vw'), ('i-truck-body', '(max-width:700px) 40vw, 40vw'), ('i-joists', '(max-width:700px) 100vw, 46vw'), ('i-machinery', '(max-width:700px) 40vw, 36vw'), ('i-substation', '(max-width:700px) 40vw, 36vw'),
+         ('i-conveyors', '(max-width:700px) 40vw, 26vw'), ('i-wind', '(max-width:700px) 40vw, 36vw'), ('i-hvac', '(max-width:700px) 40vw, 26vw'), ('i-timber', '(max-width:700px) 40vw, 26vw'), ('i-precast', '(max-width:700px) 40vw, 28vw'), ('i-pipe', '(max-width:700px) 40vw, 28vw'), ('i-', '(max-width:700px) 40vw, 22vw'), ('', '100vw')]
 LUKE = {'index.html': '(max-width:700px) 100vw, 38vw', 'luke.html': '132px', 'who-we-are.html': '(max-width:900px) 50vw, 19vw'}
 
 def stem(p): return re.sub(r'-\d+(?=\.jpg$)', '', os.path.basename(p))[:-4]

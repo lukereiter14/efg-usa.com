@@ -1,0 +1,23 @@
+/* for-your-freight.html only. Loads after plain.css. Same opening as the steel page: photo on the left, words on the right. */
+.pg-fy .top{padding-block:clamp(24px,2.4vw,44px) var(--gap);align-items:center}
+.pg-fy .top>img{grid-column:1/8}.pg-fy .top>div{grid-column:8/13}
+.pg-fy .top.words>div{grid-column:1/10}
+.pg-fy h1{font-size:clamp(2.125rem,1.2rem + 2vw,3.5rem);line-height:1.06;overflow-wrap:break-word}
+.pg-fy .top p{margin-top:16px}.pg-fy .top .say1{font-size:clamp(1.125rem,1rem + .5vw,1.5rem)}
+.pg-fy .say1,.pg-fy #fy-by{overflow-wrap:break-word}
+.pg-fy main .cb>table,.pg-fy main dl.dl.cb{margin-top:0}
+.pg-fy .fy-kind th{width:42%}
+.pg-fy .fy-kind .sec>img{grid-column:7/13;align-self:start}.pg-fy .fy-kind img+.cb{grid-column:1/-1;margin-top:clamp(24px,2.4vw,40px)}.pg-fy .fy-kind img+.cb th{width:30%}
+.pg-fy .trl th:first-child{width:15%}.pg-fy .trl :is(th,td):nth-child(2){width:39%}
+/* only seen if the script never comes */
+.pg-fy .fy-wait{padding:12vh var(--gut) 60vh;opacity:0;animation:fy-wait 0s 3s forwards}
+@keyframes fy-wait{to{opacity:1}}
+@media (max-width:900px){
+.pg-fy .top>*{grid-column:1/-1!important}.pg-fy .top>img+div{margin-top:22px}
+.pg-fy main :is(.cb,dl.dl.cb){margin-top:28px!important}.pg-fy .fy-kind .sec>img{grid-column:1/-1;margin-top:28px}
+}
+@media (max-width:700px){
+.pg-fy .top>img{margin-top:calc(-1*clamp(24px,2.4vw,44px))}
+.pg-fy .top{padding-bottom:44px}
+.pg-fy .fy-kind .sec>img{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
+}
