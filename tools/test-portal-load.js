@@ -97,7 +97,7 @@ async function office(route) {
   t = await go(p, 'EFG-1'); ok(/Waiting on a carrier/.test(t) && /No truck is confirmed yet/.test(t), 'no truck yet is said');
   t = await go(p, 'EFG-3'); ok(/Running late/.test(t) && t.includes(said(ago(-20))), 'late is said first');
   t = await go(p, 'EFG-4'); ok(t.includes('No word from the truck since ' + said(ago(9))) && /do not know where it is/.test(t) && !/on time/i.test(t), 'a quiet truck is said plainly');
-  t = await go(p, 'EFG-6'); ok(/No time on record/.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
+  t = await go(p, 'EFG-6'); ok(/We don.t have a time for this/.test(t) && !/on record/i.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
   t = await go(p, 'EFG-7'); ok(/was cancelled/.test(t) && !/Waiting on a carrier/.test(t), 'a cancelled load');
   down = true; t = await go(p, 'EFG-2'); ok(/could not get the history/i.test(await p.evaluate(() => document.querySelector('.lp-more').textContent)) && /From truck tracking/.test(t), 'no answer for the one load: what the list knows, and it says so'); down = false;
 

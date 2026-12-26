@@ -308,7 +308,8 @@ p .pt-linkbtn{margin-block:-10px}
 .si-s .si-go{margin-top:20px}
 .si-try{min-height:56px;padding:4px 30px 0;border-color:var(--on);background:var(--on);color:var(--on-ink);font-size:1.125rem}
 .si-try:hover{background:var(--head);color:var(--panel)}
-.si-pic{width:100%;height:auto;margin-top:22px;border:1px solid var(--line);border-radius:4px}
+.si-shot{display:block;margin-top:22px}
+.si-pic{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
 @media (max-width:599px){.si-try{width:100%}}
 .si-s p a:not(.btn){display:inline-block;padding:10px 0;margin:-10px 0;font-weight:700;color:var(--head);text-underline-offset:4px}
 .si-wait{display:none}

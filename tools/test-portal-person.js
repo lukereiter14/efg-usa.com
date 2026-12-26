@@ -33,9 +33,12 @@ async function office(route) {
 (async () => {
   // ---- the files: the portrait is never in the log in page itself
   const html = read('portal.html'), si = html.slice(html.indexOf('<section class="si-s"'), html.indexOf('</main>'));
-  ok(!/luke-reiter/.test(html) && !/Luke/.test(html.slice(html.indexOf('<main class="si"'), html.indexOf('</main>'))), 'the log in page holds no portrait');
+  ok(!/luke-reiter/.test(html) && si.split('Luke').length === 2 && /Luke Reiter quotes your load/.test(si), 'the log in page names him once and holds no portrait');
   ok((si.match(/class="btn/g) || []).length === 1 && (si.match(/<img/g) || []).length === 1 && !/<ul|<li/.test(si), 'beside the log in: one button, one picture, no list of features');
   ok(!/\bI\b|\bcall\b|receipt|broker|guarantee|price|years|automatic|\blive\b|[\u2014\u2013]/i.test(si.replace(/<[^>]*>/g, ' ')), 'the pitch keeps the word rules');
+  ok(/<a class="si-shot" href="portal-sample\.html" tabindex="-1"><picture>/.test(si) && !/pickup day|delivery day/.test(si), 'the picture leads to the sample, and its words name no date');
+  const words = ['assets/load-page.js', 'assets/portal-app.js', 'assets/portal.js'].map(read).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/ .*/g, '');
+  ok(!/on record|Rate in writing from|\b(?:or|then) tap\b/i.test(words), 'no stiff wording is left: ' + (words.match(/.{30}(?:on record|Rate in writing from|\b(?:or|then) tap\b).{10}/i) || ''));
   const PROMISE = /A reply within the hour during business hours\. Overnight, a reply by <span class="nb">7:30 AM<\/span>\./;
   ok([html, read('portal-sample.html'), read('send-a-load.html')].every(s => PROMISE.test(s)), 'the reply promise is the one of the public quote page, word for word');
   for (const m of si.matchAll(/(?:srcset|src)="(assets\/img\/[^"]+)" width="(\d+)" height="(\d+)"/g)) { const b = fs.readFileSync(path.join(root, m[1])); ok(b.toString('latin1', 8, 12) === 'WEBP' && b.readUInt16LE(26) === +m[2] && b.readUInt16LE(28) === +m[3], m[1] + ' is as large as the page says'); }
@@ -57,8 +60,10 @@ async function office(route) {
     ok((w >= 800 ? b.beside : b.below) && b.tall >= 54 && await wide(p) <= 0, w + ' ' + colorScheme + ': the pitch stands ' + (w >= 800 ? 'beside' : 'below') + ' the form: ' + JSON.stringify(b));
     ok(/dark/.test(b.src) === (colorScheme === 'dark') && /phone/.test(b.src) === (w < 700), w + ' ' + colorScheme + ': the picture for this screen: ' + b.src); ok(!pics.length, w + ': the portrait is not asked for');
     if (w === 1440 && colorScheme === 'light') { await p.focus('#pt-pw-link'); await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.activeElement.className) === 'btn si-try', 'Tab goes from the form to the sample'); await p.keyboard.press('Enter'); await p.waitForSelector('.sample #pt-view .ap-p'); ok(/portal-sample/.test(p.url()), 'and Enter opens it'); }
+    if (w === 393 && colorScheme === 'light' || w === 1440 && colorScheme === 'dark') { await p.click('.si-pic'); await p.waitForSelector('.sample #pt-view .ap-p'); ok(/portal-sample/.test(p.url()), w + ': a press on the picture opens the sample'); }
     await end(p);
   }
+  { reset(); const p = await open(1440); await p.waitForSelector('#pt-pw-form'); await p.fill('#pt-pw-email', 'nobody'); await p.click('#pt-pw-forgot'); ok(/then press Forgot your password/.test(await text(p, '#pt-pw-form')), 'a sign-in error says press, not tap'); await end(p); }
 
   // ---- each load: who, once, in one place, and "Contact me about this"
   let p = await inside({ loads: [load('T-1', facts(['problem', 'pickup_date'])), load('T-2'), load('T-3', facts([]))] });
@@ -67,11 +72,14 @@ async function office(route) {
     await go(p, '#/loads', '#pt-list'); await go(p, '#/load/live:' + id, '.pw'); ok(await once(p), id + ': name and direct line, once'); await snap(p, id);
     spots.push(await p.evaluate(() => document.querySelector('.pw').previousElementSibling.className)); ok(await text(p, '#pw-go') === 'Contact me about this', id + ': the button');
     ok(await p.evaluate(() => document.querySelector('#pw-go').localName) === (id === 'T-1' ? 'button' : 'a'), id + ': the way that is open for this load');
+    if (id === 'T-2') ok(/We send it to you in writing/.test(await text(p, '#pt-view')), 'the short page says how the rate comes');
     if (id !== 'T-1') { const m = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(m.startsWith('mailto:quote@efg-usa.com?') && m.includes(id) && /Please contact me about this load\./.test(m), id + ': an email about this load: ' + m); }
   }
   ok(new Set(spots).size === 1, 'the same spot on every load: ' + spots);
   await go(p, '#/load/live:T-1', 'button#pw-go'); await p.focus('#pw-go'); await p.keyboard.press('Enter');
   ok(await p.isVisible('#lp-problem') && await p.inputValue('#lp-p-what') === 'contact' && await p.evaluate(() => document.activeElement.id) === 'lp-p-note' && !asks.length, 'by keyboard: the form opens with "Please contact me" picked, and nothing is sent yet'); await snap(p, 'contact');
+  const labels = async () => [await text(p, 'label[for=lp-p-what]'), await text(p, 'label[for=lp-p-note]')].join('|'); ok(await labels() === 'What do you need?|Anything Luke should know? (optional)', 'its two questions fit that choice: ' + await labels());
+  await p.selectOption('#lp-p-what', 'late'); ok(await labels() === 'What is it about?|Tell us more', 'and change with it: ' + await labels()); await p.selectOption('#lp-p-what', 'contact');
   await p.click('[data-open=lp-problem]'); ok(await p.isVisible('#lp-problem') && await p.inputValue('#lp-p-what') === '' && await text(p, '#lp-p-h') === 'Report a problem', 'Report a problem starts empty');
   await p.click('#pw-go'); await p.fill('#lp-p-note', 'After 2 PM, <b>please</b>'); await p.click('#lp-problem [type=submit]'); await p.waitForSelector('.lp-asked');
   const { key, ...sent } = asks[0]; ok(asks.length === 1 && key && JSON.stringify(sent) === JSON.stringify({ do: 'ask', load: 'T-1', kind: 'problem', what: 'other', note: 'Please contact me about this load. After 2 PM, <b>please</b>' }), 'it goes the way a problem goes, in fields the office knows: ' + JSON.stringify(asks));
@@ -83,6 +91,7 @@ async function office(route) {
   W.form = true; await p.click('#pt-qf [type=submit]'); await p.waitForSelector('.pt-done:visible'); let t = await text(p, '#pt-view'); await snap(p, 'sent');
   ok(/^Luke has your request\./.test(t) && /answers every request himself/.test(t) && /A reply within the hour during business hours\. Overnight, a reply by 7:30\sAM\./.test(t) && !/reading|reviewing|right now/i.test(t), 'after it went: Luke has it, he answers himself, the promise, and no claim that he is reading it now');
   ok(await once(p) && await p.evaluate(() => { const i = document.querySelector('.pt-done .pw img'); return i && i.naturalWidth > 0 && i.getBoundingClientRect().width >= 88; }), 'with his photo and name, once'); ok(posts.length === 2, 'one post for each press, as before');
+  ok(/Name: Ann Example/.test(t) && /Pickup: Gary, IN/.test(t) && !/Signed in as|Source:|portal quote request/.test(t) && /name="portal_email"\s+ann@example\.com/.test(posts[1]) && /name="source"\s+portal quote request/.test(posts[1]), 'the summary leaves out the two office lines, and they are still sent');
   await p.click('.again'); await p.waitForSelector('#pt-qf:visible'); ok(await once(p), 'another request starts clean');
   await go(p, '#/quote/rush', '#pt-qf:has([name=urgent])'); await p.fill('[name=name]', 'Ann Example'); await p.click('#pt-qf [type=submit]'); await p.waitForSelector('.pt-done:visible'); t = await text(p, '#pt-view'); ok(/No truck is booked yet/.test(t) && !/within the hour/.test(t), 'a canceled truck keeps its own words'); await end(p);
 
@@ -96,6 +105,7 @@ async function office(route) {
   for (const w of [360, 393, 768, 1101, 1440, 1920]) {
     reset(); p = await open(w, '/portal-sample.html'); await go(p, '#/load/SAMPLE-3', '.pw'); ok(await once(p) && await wide(p) <= 0, 'sample, ' + w + ': who to contact, once');
     await p.click('#pw-go'); await p.click('#lp-problem [type=submit]'); await p.waitForSelector('#lp-said:not(:empty)'); ok(/Nothing was sent/.test(await text(p, '#lp-said')) && /You asked us to contact you/.test(await text(p, '.lp-asked')), 'sample, ' + w + ': the contact choice');
+    const at = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), n = r('#lp-said'), s = r('.sp-strip'); return { top: n.top, bottom: n.bottom, strip: s.bottom, screen: innerHeight, focus: document.activeElement.id }; }); ok(at.top >= at.strip && at.bottom <= at.screen && at.focus === 'lp-said', 'sample, ' + w + ': the answer is in full view, under the strip: ' + JSON.stringify(at)); await snap(p, 'said');
     await go(p, '#/quotes', '#pt-qf'); await p.fill('[name=name]', ''); await p.click('#pt-qf .send'); ok(await p.isVisible('#pt-qf') && await p.evaluate(() => document.activeElement.name) === 'name', 'sample, ' + w + ': a name is asked for');
     await p.fill('[name=name]', 'Ann'); await p.click('#pt-qf .send'); t = await text(p, '#pt-view'); ok(/^This is the sample\. Nothing was sent\./.test(t) && /Luke has your request/.test(t) && /Your name: Ann/.test(t) && await once(p) && await wide(p) <= 0, 'sample, ' + w + ': the words after a request, marked as a sample');
     ok(!posts.length && !asks.length, 'sample, ' + w + ': nothing went out'); await end(p);

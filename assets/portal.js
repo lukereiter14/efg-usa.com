@@ -359,7 +359,7 @@
         '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
         '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
         row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
-        row('Rate', 'Rate in writing from EFG') + '</div></section>' +
+        row('Rate', 'We send it to you in writing') + '</div></section>' +
         '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
         app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
       mount(h, 'load', 'Load ' + l.id);
@@ -433,12 +433,12 @@
       if (!first && pe) first = 'phone'; if (!first && ee) first = 'email';
       return first;
     }
-    function compose() {
-      var L = []; Q_FIELDS.forEach(function (p) { var x = val(p[0]); if (x) L.push(p[1] + ': ' + x); });
+    function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
+      var L = []; Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source') ? '' : val(p[0]); if (x) L.push(p[1] + ': ' + x); });
       var m = val('description'); return L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
-      $('#pt-sum').textContent = compose(); if (!rush) state.carry = null;
+      $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null;
       say(window.EFGApp.received(card, mode));
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
@@ -579,12 +579,12 @@
          });
       } else {
         Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
-          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or tap Forgot your password.' : pwDown(er)); });
+          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or press Forgot your password.' : pwDown(er)); });
       }
     });
     $('#pt-pw-forgot').addEventListener('click', function () {
       var v = trim(pwe.value), msg = emailError(v);
-      if (msg) { pwMsg('Enter your email above, then tap Forgot your password.'); pwe.focus(); return; }
+      if (msg) { pwMsg('Enter your email above, then press Forgot your password.'); pwe.focus(); return; }
       Auth.resetPw(v).then(function () { askCode(v, 'recovery', false); }).catch(function (er) { pwMsg(pwDown(er)); });
     });
     $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; $('#pt-lede').textContent = 'We email you a link and a code. No password needed.'; semail.value = pwe.value; semail.focus(); });

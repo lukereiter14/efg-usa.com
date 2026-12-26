@@ -23,7 +23,7 @@
   function trim(x) { return String(x == null ? '' : x).trim(); }
   function many(n, one, more) { return n + ' ' + (n === 1 ? one : more); }
   function key(l) { return l.uid || l.id; }      // the load's own id where there is one: two loads can share a number
-  function place(p) { return city(p) || 'Place not on record'; }
+  function place(p) { return city(p) || 'City not set yet'; }
 
   /* ---------------------------------------------------------------- what a load says about itself */
   function over(l) { return l.status === 'delivered' || l.status === 'cancelled' || l.status === 'quote'; }
@@ -55,7 +55,7 @@
     if (l.facts) return L.needs(l).map(function (a) { return [a[0], a[1]]; });
     if (over(l) || !known(l)) return [];
     var d = day(l, 'delivery'), out = []; if (!d) return out;
-    if (d < L.today()) out.push(['late', 'The delivery day, ' + L.fdate(d) + ', has passed. No delivery is on record.']);
+    if (d < L.today()) out.push(['late', 'The delivery day, ' + L.fdate(d) + ', has passed. We have not heard that it was delivered.']);
     if (good(l.expectedAt) && L.dayIso(l.expectedAt) > d && Date.parse(l.expectedAt) > Date.now()) out.push(['late', 'Expected ' + L.at(l.expectedAt) + ', after the delivery day, ' + L.fdate(d)]);
     return out;
   }
@@ -199,7 +199,7 @@
       if (!q || q.on !== true || !Array.isArray(q.quotes)) { box.innerHTML = '<p class="pt-none">Luke sends each quote to you in writing.</p>' + ASK; return; }
       var list = waits(q);
       box.innerHTML = (list.length ? '<ul class="ap-ql">' + list.slice(0, QUOTES).map(function (x) {
-        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not on record') + ' <i>to</i> ' + esc(x.delivery || 'delivery not on record') + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
+        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
       }).join('') + '</ul>' + (list.length > QUOTES ? '<p class="pt-none">And ' + (list.length - QUOTES) + ' more.</p>' : '') : '<p class="pt-none">No quote is waiting for your answer.</p>') + ASK;
     }
 

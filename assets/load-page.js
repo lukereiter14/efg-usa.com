@@ -4,7 +4,7 @@
  * a load, returns the words and calls back when somebody presses a button.
  *
  * RULES IT KEEPS
- *   Every fact has its time and its source, or it says that no time is on record. A truck nobody has heard from is called quiet, with the time of its last word. An expected time that has passed is
+ *   Every fact has its time and its source, or it says that we don't have the time. A truck nobody has heard from is called quiet, with the time of its last word. An expected time that has passed is
  *   never shown as expected. A date change is a request until EFG answers. No price is ever on this page.
  */
 (function () {
@@ -67,7 +67,7 @@
 
   function done(f, k) { return f.steps.some(function (s) { return s.key === k && s.done; }); }
   function said(when, who, noted) {      // the small line under a fact: when, and who said so
-    if (!when) return 'No time on record';
+    if (!when) return 'We don\u2019t have a time for this';
     return (noted ? 'Marked ' : '') + at(when) + (who && WHO[who] ? '. From ' + WHO[who] : '');
   }
   /* What is going on now, and what happens next. */
@@ -75,7 +75,7 @@
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
     if (f.milestone === 'cancelled') return ['This load was cancelled' + (f.cancelled_at ? ', ' + at(f.cancelled_at) : '') + '.', 'Nothing more happens on it.'];
     var now = { booked: 'Your load is open. No truck is confirmed yet.', truck: 'Your load is covered. The truck is confirmed.', dispatched: 'The driver has the load details.', at_pickup: 'The truck is at the pickup.', picked_up: 'Your freight is loaded.', at_delivery: 'Your freight is loaded and the truck is at the delivery.',
-      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed POD is on file.' }[f.milestone] || 'The stage of this load is not known right now.';
+      delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed POD is on file.' }[f.milestone] || 'We don\u2019t know the stage of this load right now.';
     var next = { check_truck: 'an update from the truck. Until it comes, where the truck is now is not known.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
@@ -83,8 +83,8 @@
   /* What is wrong, said first. */
   function alerts(l) {
     var f = l.facts, out = [];
-    if (f.late === 'pickup_passed') out.push(['late', 'Late: the pickup time has passed', 'No pickup is on record yet.']);
-    if (f.late === 'delivery_passed') out.push(['late', 'Late: the delivery time has passed', 'No delivery is on record yet.']);
+    if (f.late === 'pickup_passed') out.push(['late', 'Late: the pickup time has passed', 'We have not heard that it was picked up.']);
+    if (f.late === 'delivery_passed') out.push(['late', 'Late: the delivery time has passed', 'We have not heard that it was delivered.']);
     if (f.late === 'eta_late') out.push(['late', 'Running late', f.eta ? 'The truck is expected ' + at(f.eta.at) + ', after the delivery time.' : 'The truck is expected after the delivery time.']);
     if (f.late === 'eta_passed') out.push(['late', 'The expected time has passed', 'No new time has come from the truck.']);
     if (f.late === 'feed_late') out.push(['late', 'Running late', 'Truck tracking says the truck is behind.']);
@@ -125,7 +125,7 @@
     function pend(which) {
       return w.filter(function (a) { return a.what.indexOf(which) === 0; }).map(function (a) { return '<span class="lp-pend">You asked for ' + esc(a.what === which + '_date' ? fdate(a.wanted_on) : city(a)) + '. Not confirmed.</span>'; }).join('');
     }
-    function line(name, mark, text, small, extra) { rows.push('<li><b>' + name + '</b>' + mark + '<span class="lp-val">' + text + '</span><span class="lp-src">' + small + '</span>' + (extra || '') + '</li>'); }
+    function line(name, mark, text, small, extra) { rows.push('<li><b>' + name + '</b>' + mark + '<span class="lp-val">' + text + '</span>' + (small ? '<span class="lp-src">' + small + '</span>' : '') + (extra || '') + '</li>'); }
     var b = step('booked'), t = step('truck');
     line('Booking', dead ? tag('off', 'Cancelled') : tag('yes', 'Confirmed'), dead ? 'Cancelled' : 'This load is with EFG', esc(dead ? said(f.cancelled_at, 'efg') : said(b.at, b.source, b.noted)));
     if (dead) return '<ul class="lp-list">' + rows.join('') + '</ul>';
@@ -134,11 +134,11 @@
     [['pickup', 'Pickup', 'picked_up'], ['delivery', 'Delivery', 'delivered']].forEach(function (p) {
       var s = f[p[0]] || {}, d = step(p[2]), place = city(p[0] === 'pickup' ? l.origin : l.dest);
       if (d.done) line(p[1], tag('yes', 'Done'), esc(place), esc(said(d.at, d.source, d.noted)), pend(p[0]));
-      else if (s.how === 'appointment') line(p[1], tag('yes', 'Confirmed'), esc(win(s.from, s.to)) + '<br>' + esc(place), 'Appointment set ' + esc(said(s.said_at, s.source)), pend(p[0]));
-      else if (s.date) line(p[1], tag('plan', 'Planned'), esc(fdate(s.date)) + ', no set time yet<br>' + esc(place), esc(said(s.said_at, s.source)), pend(p[0]));
+      else if (s.how === 'appointment') line(p[1], tag('yes', 'Confirmed'), esc(win(s.from, s.to)) + '<br>' + esc(place), 'Appointment set' + (s.said_at ? ' ' + esc(said(s.said_at, s.source)) : ''), pend(p[0]));
+      else if (s.date) line(p[1], tag('plan', 'Planned'), esc(fdate(s.date)) + ', no set time yet<br>' + esc(place), s.said_at ? esc(said(s.said_at, s.source)) : '', pend(p[0]));
       else line(p[1], tag('wait', 'No day yet'), esc(place), 'As of ' + esc(at(f.as_of)), pend(p[0]));
     });
-    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), 'Said ' + esc(said(f.eta.said_at, f.eta.source)));
+    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), f.eta.said_at ? 'Said ' + esc(said(f.eta.said_at, f.eta.source)) : '');
     return '<ul class="lp-list">' + rows.join('') + '</ul>';
   }
   function steps(l) {
@@ -149,7 +149,7 @@
     return '<ol class="pt-steps">' + STAGES.map(function (g, i) {
       var s = fact(g.fact), x = g.also && fact(g.also), st = !sure || !s.done ? 'later' : i === last && g.key !== 'delivered' ? 'now' : 'done', next = sure && !s.done && i === last + 1;
       return '<li data-state="' + st + '" data-key="' + g.fact + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + g.label + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? 'current stage' : s.done ? 'done' : next ? 'next' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : !sure ? 'Not known' : i < last ? 'Not on record' : next ? 'Next' : 'Not yet') + '</span>' +
+        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : !sure ? 'Not known' : i < last ? 'No word on this step' : next ? 'Next' : 'Not yet') + '</span>' +
         (x && x.done ? '<span class="pt-when">' + esc(ALSO[g.also] + ': ' + said(x.at, x.source, x.noted)) + '</span>' : '') + '</li>';
     }).join('') + '</ol>';
   }
@@ -188,7 +188,7 @@
       '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
       '<div class="fld"><label for="lp-c-state">State or province</label><select id="lp-c-state" name="state"><option value="">Choose one</option>' + STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>' +
       note('lp-c-note', 'Anything we should know?') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send the request</button></div></form>';
-    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div>' +
+    if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label id="lp-p-ask" for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div>' +
       note('lp-p-note', 'Tell us more', 900) + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send it to us</button></div></form>';
     return h + '<p class="lp-say" id="lp-said" role="status" tabindex="-1"></p>';
   }
@@ -259,7 +259,10 @@
     });
     /* "Contact me about this": the same form as a problem, with that choice made and the cursor in the note. One more press sends it. */
     var pw = $('#pw-go', box), ps = $('#lp-p-what', box);
-    function named() { $('#lp-p-h', box).textContent = ps.value === 'contact' ? 'Ask us to contact you' : 'Report a problem'; }
+    function named() {
+      var c = ps.value === 'contact'; $('#lp-p-h', box).textContent = c ? 'Ask us to contact you' : 'Report a problem';
+      $('#lp-p-ask', box).textContent = c ? 'What do you need?' : 'What is it about?'; $('label[for=lp-p-note]', box).textContent = c ? 'Anything Luke should know? (optional)' : 'Tell us more';
+    }
     if (ps) ps.addEventListener('change', named);
     $$('[data-open=lp-problem]', box).forEach(function (b) { b.addEventListener('click', function () { if (ps.value === 'contact') { ps.value = ''; named(); } }); });
     if (pw && ps && pw.localName === 'button') pw.addEventListener('click', function () {
@@ -314,7 +317,7 @@
       b.disabled = true; send({ kind: 'rating', what: rate, note: trim(n.value) }).then(function (bad) { b.disabled = false; if (!box.contains(wf)) return; if (bad) rs.textContent = bad; else o.again('Your comment is saved.'); });
     });
   }
-  function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: false }); } }
+  function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
   window.EFGLoad = { page: page, canAsk: canAsk, bind: bind, card: card, chip: chip, tell: tell, needs: needs, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
 })();
