@@ -1,7 +1,9 @@
 // The freight map on Home. <section data-front-map>: 27 industries to pick by hand, the lanes of the picked one on a canvas, the same lanes in words beside it.
-// Figures come from assets/freight-data.js (guide: tools/FREIGHT-MAP.md), outlines from assets/us-states.json. index.html carries the first industry in words, so the page reads without this script.
+// Figures come from assets/freight-data.js (guide: tools/FREIGHT-MAP.md), outlines from assets/front-land.json. index.html carries the first industry in words, so the page reads without this script.
 //   pale lines   the 650 busiest lanes between areas for that freight
 //   orange       the lanes in the list, one of them lit with its arrow and its two ends named
+//   the land     assets/front-land.json (tools/make-front-land.js): the country in full, its neighbours and the lakes darker behind it
+// The canvas is the whole first screen on a computer. The country sits in the part the words leave free, and the sea runs on under them.
 // Tests: node tools/test-front-page.js
 (function () {
   'use strict';
@@ -42,6 +44,9 @@
   // the arrows go another way round: two industries in a row never share a group, so every tap draws a different map
   var ORDER = 'steel-metals building-materials lumber containers-storage-units machinery pipe-tube precast agricultural-equipment transformers-electrical tanks-vessels equipment-rental truck-bodies-trailers utility-poles-towers boats-marine hvac-rooftop-units modular-buildings wind-energy data-center crane-mats-timber solar-racking conveyors-material-handling brick-block-pavers formwork-scaffold aggregates-crushing-equipment guardrail-highway-products playground-site-furnishings nursery-landscape'.split(' ');
   var ROWS = 6, NET = 650;
+  // a freight opens on states, or on cities where its states are six short hops in one corner. A tab picked by hand stays picked
+  var CITIES = { steel: 1 };
+  function opens(group) { return CITIES[group] ? 'long' : 'states'; }
   // the lanes to list: none the source marks as doubtful, both ends in the lower 48, a pair of places once, in its busier direction
   function off(first, layer, i) { return /^(AK|HI)$/.test(layer === 'states' ? first.states[i][0] : first.areas[i][2]); }
   function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { return l.jump === false && !off(first, y, l.from) && !off(first, y, l.to) && !had[l.to + ' ' + l.from] && (had[l.from + ' ' + l.to] = true); }).slice(0, ROWS); }
@@ -53,7 +58,7 @@
   function ends(first, list, l) { return [l.from, l.to].map(function (i) { return list === 'states' ? first.states[i][1] : first.areas[i][1]; }); }
   function low(w) { return w.charAt(0).toLowerCase() + w.slice(1); }
   function counted(k, group, from) { var x = SAY[k][2][from.indexOf(group)]; return x ? 'The federal figures count ' + x + ' with ' + WITH[group] + '.' : 'The federal figures do not name playground equipment. This is one of the two nearest groups.'; }
-  var api = { SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers };
+  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var box = document.querySelector('[data-front-map]'), F = window.EFGFreight; if (!box) return;
@@ -65,13 +70,15 @@
   function out(x) { return 1 - Math.pow(1 - clamp(x), 3); }
   function fail() { box.classList.add('fm-off'); }
   if (!F) return fail();
-  Promise.all([F.first(), fetch(new URL('us-states.json', me)).then(function (r) { if (!r.ok) throw 0; return r.json(); })]).then(function (r) { start(r[0], r[1]); }).catch(function (e) { fail(); if (e && e.stack) setTimeout(function () { throw e; }); });
+  Promise.all([F.first(), fetch(new URL('front-land.json', me)).then(function (r) { if (!r.ok) throw 0; return r.json(); })]).then(function (r) { start(r[0], r[1]); }).catch(function (e) { fail(); if (e && e.stack) setTimeout(function () { throw e; }); });
 
-  function start(first, US) {
+  function start(first, LAND) {
     var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; });
-    var at = 0, group, list = 'states', lanes = [], net = [], lit = 0, ask = 0;
-    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), zoomB = $('.fm-zoom'), status = $('.fm-status');
+    var at = 0, group, list, byTab = false, US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
+    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-cap'), zoomB = $('.fm-zoom'), status = $('.fm-status');
 
+    // after a click the page may move under a mouse that lies still: what comes to lie under it was not pointed at
+    var rest = null; function moved(e) { if (rest && Math.hypot(e.clientX - rest[0], e.clientY - rest[1]) < 6) return false; rest = null; return true; }
     /* ---- the controls ---- */
     var pick = el('div', 'fm-pick'), prev = el('button', 'fm-prev'), next = el('button', 'fm-next'), lab = el('label', 'fm-sel'), sel = el('select');
     prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'Previous industry'); next.setAttribute('aria-label', 'Next industry'); sel.id = 'fm-industry'; sel.setAttribute('aria-label', 'Industry');
@@ -82,16 +89,16 @@
       g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); }); li.appendChild(b); ul.appendChild(li); });
     });
     lab.appendChild(sel); pick.appendChild(prev); pick.appendChild(lab); pick.appendChild(next); $('.fm-name').after(pick); $('.fm-name').hidden = true;
-    var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; show(); look(); });
+    var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; if (!byTab) list = opens(group); show(); look(); });
     prev.addEventListener('click', function () { choose((at + ORDER.length - 1) % ORDER.length); }); next.addEventListener('click', function () { choose((at + 1) % ORDER.length); });
     sel.addEventListener('change', function () { choose(+sel.value); });
-    var tabs = [].slice.call(box.querySelectorAll('.fm-tabs button')); tabs.forEach(function (b) { b.addEventListener('click', function () { if (list === b.value) return; list = b.value; show(); look(); }); }); $('.fm-tabs').hidden = false;
+    var tabs = [].slice.call(box.querySelectorAll('.fm-tabs button')); tabs.forEach(function (b) { b.addEventListener('click', function () { byTab = true; if (list === b.value) return; list = b.value; show(); look(); }); }); $('.fm-tabs').hidden = false;
 
-    function choose(i) { at = i; group = info[ORDER[i]].from[0]; show(true); look(); }
+    function choose(i) { opening = false; at = i; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group); show(true); look(true); }
     function show(told) {
       var k = ORDER[at], I = info[k], G = F.what(first, group), link = $('.fm-link'), many = I.from.length > 1;
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
-      $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
+      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name); $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
       $('.fm-label').textContent = G.label + '.'; $('.fm-holds').textContent = G.holds; $('.fm-counted').textContent = counted(k, group, I.from);
       gb.textContent = low(G.name); gs.hidden = !many; $('.fm-group').classList.toggle('many', many); gs.textContent = ''; if (many) { I.from.forEach(function (g) { var o = el('option', '', F.what(first, g).name); o.value = g; gs.appendChild(o); }); gs.value = group; }
       tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.value === list); });
@@ -100,12 +107,12 @@
       lanes.forEach(function (l, i) {
         var li = el('li'), b = el('button'), e = ends(first, list, l), bar = el('i'); b.type = 'button'; b.appendChild(el('span', 'n', e[0] + ' to ' + e[1])); b.appendChild(el('span', 't', tons(l.tons) + ' tons')); bar.style.setProperty('--w', (l.tons / most).toFixed(3)); b.appendChild(bar);
         b.setAttribute('aria-label', l.name + ', ' + tons(l.tons) + ' tons, about ' + miles(l.miles) + ' miles by road on average');
-        b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') light(i); }); b.addEventListener('click', function () { light(i); look(); }); b.addEventListener('focus', function () { if (b.matches(':focus-visible')) light(i); });
+        b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && moved(e)) light(i); }); b.addEventListener('click', function (e) { rest = [e.clientX, e.clientY]; light(i); look(); }); b.addEventListener('focus', function () { if (b.matches(':focus-visible')) light(i); });
         li.appendChild(b); ol.appendChild(li);
         var A = first[layer][l.from], B = first[layer][l.to], n = A.length; l.a = [A[n - 2], A[n - 1]]; l.b = [B[n - 2], B[n - 1]]; l.w = 1.6 + 2.4 * Math.sqrt(l.tons / most); l.na = e[0]; l.nb = e[1]; l.ca = layer === 'states' ? A[0] : ''; l.cb = layer === 'states' ? B[0] : ''; curve(l);
       });
       cv.setAttribute('aria-label', 'Map of the United States. The busiest lanes for ' + low(G.label) + ', drawn in orange. The same lanes are listed in words below it.');
-      lit = 0; mark(); aim(); t0 = performance.now(); litAt = t0 + 250 + lanes.length * 110; if (still.matches) t0 = litAt = -1e5;
+      lit = 0; mark(); aim(); t0 = performance.now(); litAt = t0 + 550 + lanes.length * 110; namesAt = litAt; if (still.matches) t0 = litAt = namesAt = -1e5;
       if (told) status.textContent = SAY[k][0] + '. Busiest lane: ' + lanes[0].name + ', ' + tons(lanes[0].tons) + ' tons.';
       var mine = ++ask, g = group;
       F.group(g).then(function (f) { if (mine !== ask) return; net = web(f); netAt = still.matches ? -1e5 : performance.now(); kick(); }).catch(function () { if (mine === ask) { net = []; kick(); } });
@@ -116,36 +123,44 @@
       if (nets[f.id]) return nets[f.id];
       var L = F.all(f, 'areas').filter(function (l) { return !off(first, 'areas', l.from) && !off(first, 'areas', l.to); }).slice(0, NET);
       // three weights, by tons: the busiest 45 lanes, the next 135, the rest
-      L.forEach(function (l, i) { var A = first.areas[l.from], B = first.areas[l.to]; l.a = [A[4], A[5]]; l.b = [B[4], B[5]]; curve(l); l.o = i < 45 ? .5 : i < 180 ? .3 : .15; l.t = i < 45 ? 1.75 : i < 180 ? 1 : .5; });
+      L.forEach(function (l, i) { var A = first.areas[l.from], B = first.areas[l.to]; l.a = [A[4], A[5]]; l.b = [B[4], B[5]]; curve(l); l.o = i < 45 ? .46 : i < 180 ? .28 : .14; l.t = i < 45 ? 1.75 : i < 180 ? 1 : .5; });
+      // the cities most of that freight passes through, to name on the map
+      var sum = {}; L.forEach(function (l) { [l.from, l.to].forEach(function (i) { if (first.areas[i][3] === 'metro') sum[i] = (sum[i] || 0) + l.tons; }); });
+      L.hubs = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).slice(0, 40).map(function (i) { var A = first.areas[i]; return { n: A[1], p: [A[4], A[5]] }; });
       return nets[f.id] = L;
     }
 
     /* ---- the map ---- */
     function curve(l) { var x = l.b[0] - l.a[0], y = l.b[1] - l.a[1], d = Math.hypot(x, y) || 1, bend = Math.min(70, 6 + d * .17); l.d = d; l.m = [(l.a[0] + l.b[0]) / 2 - y / d * bend, (l.a[1] + l.b[1]) / 2 + x / d * bend]; }
     function pt(l, t) { var u = 1 - t; return [u * u * l.a[0] + 2 * u * t * l.m[0] + t * t * l.b[0], u * u * l.a[1] + 2 * u * t * l.m[1] + t * t * l.b[1]]; }
-    var codes = Object.keys(US).filter(function (c) { return !/^(AK|HI)$/.test(c) && US[c][3]; }), land = {}, room = {};
-    codes.forEach(function (c) {
-      land[c] = new Path2D(US[c][3]);
-      // the size of each state, from its outline, says when its letters fit
-      var x = 0, y = 0, b = [1e9, 1e9, -1e9, -1e9]; US[c][3].replace(/([MmLl])?\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/g, function (q, k, p, r) { if (k === 'M') { x = +p; y = +r; } else { x += +p; y += +r; } b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }); room[c] = [b[2] - b[0], b[3] - b[1]];
-    });
-    var W = 0, H = 0, dpr = 1, small = false, cam = null, from = null, to = null, camAt = -1e5, near = false, t0 = 0, litAt = 0, netAt = 0, raf = 0, seen = true;
-    function fit(b, px, py) { var s = Math.min((W - 2 * px) / (b[2] - b[0]), (H - 2 * py) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; }
-    function country() { return fit([10, 8, 958, 594], small ? 8 : 6, small ? 6 : 8); }
+    var codes = Object.keys(US), land = {}, P = {}; codes.forEach(function (c) { land[c] = new Path2D(US[c][5]); });
+    ['land', 'prov', 'lakes', 'inland', 'lines', 'coast'].forEach(function (k) { P[k] = new Path2D(LAND[k]); });
+    P.country = new Path2D(codes.map(function (c) { return US[c][5]; }).join(''));
+    // Z is the zoom the site puts on wide screens: boxes are measured with it, the canvas is drawn without it
+    // V is the part of the canvas the country sits in: all of it on a phone, right of the words on a computer
+    var W = 0, H = 0, Z = 1, V = { l: 0, t: 0, r: 0, b: 0 }, dpr = 1, small = false, wide = false, cam = null, from = null, to = null, camAt = -1e5, near = false, opening = true, t0 = 0, litAt = 0, namesAt = 0, netAt = 0, raf = 0;
+    function fit(b, px, py) { var s = Math.min((V.r - V.l - 2 * px) / (b[2] - b[0]), (V.b - V.t - 2 * py) / (b[3] - b[1])); return { s: s, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; }
+    function country() { return fit([10, 8, 958, 594], small ? 5 : 8, small ? 4 : 8); }
     function close() {
-      // around the lit lane, taking in as many of the other listed lanes as still leave the map clearly closer (1.6 times on a phone)
-      var w = country(), px = small ? 62 : 150, py = small ? 40 : 90, more = small ? 1.6 : 1.35, most = small ? 2.6 : 1.8, b = null, c = null;
+      // around the lit lane, taking in as many of the other listed lanes as still leave the map clearly closer
+      var w = country(), px = small ? 62 : Math.min(150, (V.r - V.l) * .17), py = small ? 40 : Math.min(90, (V.b - V.t) * .16), more = small ? 1.6 : 1.35, most = small ? 2.6 : 2.1, b = null, c = null;
       [lanes[lit]].concat(lanes).forEach(function (l) { var n = b || [1e9, 1e9, -1e9, -1e9]; [l.a, l.b, pt(l, .5)].forEach(function (p) { n = [Math.min(n[0], p[0]), Math.min(n[1], p[1]), Math.max(n[2], p[0]), Math.max(n[3], p[1])]; }); var f = fit(n, px, py); if (!c || f.s >= w.s * more) { b = n; c = f; } });
       c.s = Math.max(w.s, Math.min(c.s, w.s * most));
       // the picture stays on the country: no empty sea or border beyond a small edge
-      [['x', W, 10, 958], ['y', H, 8, 594]].forEach(function (k) { var half = k[1] / 2 / c.s, e = 26 / c.s, lo = k[2] - e + half, hi = k[3] + e - half; c[k[0]] = lo > hi ? (k[2] + k[3]) / 2 : Math.max(lo, Math.min(hi, c[k[0]])); }); return c;
+      [['x', V.r - V.l, 10, 958], ['y', V.b - V.t, 8, 594]].forEach(function (k) { var half = k[1] / 2 / c.s, e = 26 / c.s, lo = k[2] - e + half, hi = k[3] + e - half; c[k[0]] = lo > hi ? (k[2] + k[3]) / 2 : Math.max(lo, Math.min(hi, c[k[0]])); }); return c;
     }
     function aim(byHand) {
-      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!byHand) near = can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < W / 2 - 14 && Math.abs(p[1] - c.y) * c.s < H / 2 - 14; }); }).length >= 4;
-      zoomB.hidden = !can; zoomB.textContent = near ? 'Whole country' : 'Zoom in'; from = cam || w; to = near && can ? c : w; camAt = still.matches ? -1e5 : performance.now(); kick();
+      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!byHand) near = !opening && can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < (V.r - V.l) / 2 - 14 && Math.abs(p[1] - c.y) * c.s < (V.b - V.t) / 2 - 14; }); }).length === lanes.length;
+      zoomB.hidden = !can; zoomB.textContent = near ? 'Zoom out' : 'Zoom in'; zoomB.classList.toggle('out', near);
+      var go = near && can ? c : w; if (cam && to && Math.abs(go.s / to.s - 1) < .01 && Math.hypot(go.x - to.x, go.y - to.y) * go.s < 4) return kick();
+      from = cam || w; to = go; camAt = still.matches ? -1e5 : performance.now(); kick();
     }
     zoomB.addEventListener('click', function () { near = !near; aim(true); });
-    function size() { W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(2.5, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); small = W < 560; var n = near; cam = null; aim(); if (n !== near) { near = n; aim(true); } camAt = -1e5; }
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight; Z = cv.getBoundingClientRect().width / W || 1; dpr = Math.min(2.5, (devicePixelRatio || 1) * Z, Math.sqrt(1.1e7 / (W * H || 1))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); small = W < 560; wide = getComputedStyle(mapBox).position === 'absolute';
+      var r = cv.getBoundingClientRect(), a = askBox.getBoundingClientRect(), k = capBox.getBoundingClientRect(); V = wide ? { l: (a.right - r.left) / Z + W * .012, t: 6, r: W - W * .006, b: (k.top - r.top) / Z - 2 } : { l: 0, t: 0, r: W, b: H };
+      var n = near; cam = to = null; aim(); if (n !== near) { near = n; aim(true); } camAt = -1e5;
+    }
     function ribbon(l, t, w) {
       // w is in screen pixels: thin where it leaves, full width where it arrives. The lit one ends in an arrow, 14 px at most and never more than about a sixth of the lane
       var L = [], R = [], n = 26, i, r, p, q, dx, dy, d, k, long = l.d * 1.04, px = l.on ? Math.min(14, Math.max(9, long * cam.s * .15)) : 0, head = px / cam.s, stop = 1 - head / long, e = Math.min(t, stop);
@@ -154,63 +169,87 @@
       if (px && t >= stop) { p = pt(l, stop - .01); q = l.b; dx = q[0] - p[0]; dy = q[1] - p[1]; d = Math.hypot(dx, dy) || 1; k = head * .5; L.push([p[0] - dy / d * k, p[1] + dx / d * k], q); R.push([p[0] + dy / d * k, p[1] - dx / d * k]); }
       cx.beginPath(); L.concat(R.reverse()).forEach(function (p, i) { cx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); cx.closePath(); if (px) { cx.lineWidth = 4 / cam.s; cx.strokeStyle = '#16191C'; cx.stroke(); } cx.fill(); return px;
     }
-    function xy(p) { return [W / 2 + (p[0] - cam.x) * cam.s, H / 2 + (p[1] - cam.y) * cam.s]; }
-    var taken = [];
-    function free(r) { return r[0] >= Math.max(2, W > 600 ? W * .03 : 0) && r[2] <= W - 2 && r[1] >= 2 && r[3] <= H - 2 && !taken.some(function (t) { return r[0] < t[2] + 4 && t[0] < r[2] + 4 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
+    function mx() { return V.l + (V.r - V.l) / 2; } function my() { return V.t + (V.b - V.t) / 2; }
+    function xy(p) { return [mx() + (p[0] - cam.x) * cam.s, my() + (p[1] - cam.y) * cam.s]; }
+    function onMap(k) { var s = dpr * cam.s; cx.setTransform(s / k, 0, 0, s / k, dpr * mx() - cam.x * s, dpr * my() - cam.y * s); }
+    function onGlass() { cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    var taken = [], names = [], spots = [];
+    function free(r) { return r[0] >= V.l + 2 && r[2] <= V.r - 2 && r[1] >= V.t + 2 && r[3] <= V.b - 2 && !taken.some(function (t) { return r[0] < t[2] + 4 && t[0] < r[2] + 4 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
     // a name beside its dot: right, left, above or below, the first place that is free. must: it is written even where it is tight
-    function tag(words, p, px, color, weight, must, away) {
-      cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 2), S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, -g - px], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35]], r = null, i, x, y;
+    function tag(words, p, px, color, weight, must, away, clear) {
+      cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, -g - px], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35]], r = null, i, x, y;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
-      for (i = 0; i < S.length && !r; i++) { x = p[0] + S[i][0]; y = p[1] + S[i][1]; r = [x, y, x + w, y + px * 1.1]; if (!free(r)) r = null; }
-      if (!r) { if (!must) return false; x = Math.max(W > 600 ? W * .03 : 4, Math.min(W - w - 4, p[0] + S[0][0])); y = Math.max(4, Math.min(H - px - 4, p[1] + S[0][1])); r = [x, y, x + w, y + px * 1.1]; }
-      taken.push(r); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .32; cx.strokeStyle = 'rgba(22,25,28,.92)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
+      function cut(r, P, e) { return P && P.some(function (q) { return q[0] > r[0] - e && q[0] < r[2] + e && q[1] > r[1] - 3 && q[1] < r[3] + 3; }); }
+      // the names of the lit lane keep off the dots too where they can, and off their own lane before that
+      for (var pass = must ? 0 : 1; pass < 2 && !r; pass++) for (i = 0; i < S.length && !r; i++) { x = p[0] + S[i][0]; y = p[1] + S[i][1]; r = [x, y, x + w, y + px * 1.1]; if (!free(r) || cut(r, clear, must ? 1 : 4) || !pass && cut(r, spots.map(function (q) { return [q[0] + 2, q[1] + 2]; }), 3)) r = null; }
+      if (!r) { if (!must) return false; x = Math.max(V.l + 4, Math.min(V.r - w - 4, p[0] + S[0][0])); y = Math.max(V.t + 4, Math.min(V.b - px - 4, p[1] + S[0][1])); r = [x, y, x + w, y + px * 1.1]; }
+      taken.push(r); names.push([words].concat(r)); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
+    function dot(q, r, fill) { cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fillStyle = fill; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); }
+    var SEA = '#1F2328';
     function paint(T) {
-      var g = ease((T - camAt) / 750), wide = country(), i, l, p, tip = 0; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
-      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (W / 2 - cam.x * cam.s), dpr * (H / 2 - cam.y * cam.s));
-      cx.globalAlpha = 1; cx.lineJoin = 'round'; cx.lineWidth = 1.2 / cam.s; cx.strokeStyle = '#1F2328'; cx.fillStyle = '#343C44'; codes.forEach(function (c) { cx.fill(land[c]); cx.stroke(land[c]); });
+      var g = ease((T - camAt) / 1000), i, l, p, tip = 0, k; cam = { s: from.s * Math.pow(to.s / from.s, g), x: from.x + (to.x - from.x) * g, y: from.y + (to.y - from.y) * g };
+      var on = clamp((T - litAt) / 260), L = lanes[lit]; k = 10 / cam.s;
+      // the land, back to front: neighbours, lakes, the country, the two states of the lit lane, state lines, coast
+      onGlass(); cx.globalAlpha = 1; cx.fillStyle = SEA; cx.fillRect(0, 0, W, H); onMap(10); cx.lineJoin = cx.lineCap = 'round';
+      cx.fillStyle = '#292F35'; cx.fill(P.land); cx.strokeStyle = SEA; cx.lineWidth = k; cx.stroke(P.prov); cx.fillStyle = SEA; cx.fill(P.lakes);
+      cx.fillStyle = '#3A444D'; cx.fill(P.country); if (L.ca && on) { cx.globalAlpha = on; cx.fillStyle = '#505D68'; cx.fill(land[L.ca]); cx.fill(land[L.cb]); cx.globalAlpha = 1; }
+      cx.fillStyle = SEA; cx.fill(P.inland); cx.lineWidth = (small ? 1 : 1.3) * k; cx.stroke(P.lines); cx.strokeStyle = '#82909B'; cx.lineWidth = (small ? .7 : 1) * k; cx.stroke(P.coast);
       // the pale network, drawn out from the busiest lane down
-      cx.strokeStyle = '#C9D0D5'; cx.lineCap = 'round'; var since = (T - netAt) / 900; for (i = net.length - 1; i >= 0; i--) { l = net[i]; p = clamp((since - i / net.length * .8) / .35); if (!p) continue; cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .8 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
-      var on = clamp((T - litAt) / 260);
-      cx.fillStyle = '#F2641B'; for (i = lanes.length - 1; i >= 0; i--) { l = lanes[i]; l.on = false; p = ease((T - t0 - 150 - i * 110) / 620); if (!p || i === lit && on === 1) continue; cx.globalAlpha = 1 - .28 * on; ribbon(l, p, l.w); }
-      cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var L = lanes[lit], a = xy(L.a), b = xy(L.b), v = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(v[0], v[1]) || 1, big = small ? 15 : Math.round(Math.min(23, 13 + W / 170)), mid = small ? 0 : Math.round(Math.min(17, 10 + W / 220));
-      taken = zoomB.hidden ? [] : [[zoomB.offsetLeft - 8, H - 44, W, H]];
-      if (on) {
-        cx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (W / 2 - cam.x * cam.s), dpr * (H / 2 - cam.y * cam.s));
-        L.on = true; cx.globalAlpha = on; cx.fillStyle = '#FF7A35'; tip = ribbon(L, 1, 5); cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      // dots, then names: the lit lane first, then the other listed ends where there is room, then the state letters
-      var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 150 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
-      ends.forEach(function (e) { var q = xy(e[0]), mine = on && (e[1] === L.na || e[1] === L.nb); if (mine && e[1] === L.nb) return; cx.beginPath(); cx.arc(q[0], q[1], mine ? 4.5 : small ? 2.6 : 3.4, 0, 7); cx.fillStyle = mine ? '#fff' : '#E9EDEF'; cx.fill(); cx.lineWidth = 1.5; cx.strokeStyle = '#1F2328'; cx.stroke(); });
-      if (on > .3) { tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d]); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d]); taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
+      onMap(1); cx.strokeStyle = '#CBD3D8'; var since = (T - netAt) / 1100; for (i = net.length - 1; i >= 0; i--) { l = net[i]; p = clamp((since - i / net.length * .8) / .35); if (!p) continue; cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .7 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
+      cx.globalAlpha = 1;
+      cx.fillStyle = '#F2641B'; for (i = lanes.length - 1; i >= 0; i--) { l = lanes[i]; l.on = false; p = ease((T - t0 - 350 - i * 110) / 720); if (!p || i === lit && on === 1) continue; cx.globalAlpha = 1 - .2 * on; ribbon(l, p, l.w); }
+      // the map gives way to the words
+      if (wide) { onGlass(); var f = cx.createLinearGradient(V.l - W * .1, 0, V.l + W * .012, 0); f.addColorStop(0, SEA); f.addColorStop(1, 'rgba(31,35,40,0)'); cx.fillStyle = f; cx.fillRect(0, 0, V.l + W * .012, H); onMap(1); }
+      if (on) { L.on = true; cx.globalAlpha = on; cx.fillStyle = '#FF7A35'; tip = ribbon(L, 1, 5); }
+      cx.globalAlpha = 1; onGlass();
+      var a = xy(L.a), b = xy(L.b), v = [b[0] - a[0], b[1] - a[1]], d = Math.hypot(v[0], v[1]) || 1, VW = V.r - V.l, big = small ? 15 : Math.round(Math.min(26, 13 + VW / 110)), mid = small ? 0 : Math.round(Math.min(19, 10 + VW / 150));
+      taken = []; names = []; spots = [];
+      // dots, then names: the lit lane first, then the other listed ends where there is room, then cities, then states
+      var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 350 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
+      var lane = []; for (i = 0; i <= 1; i += .05) lane.push(xy(pt(L, i)));
+      ends.forEach(function (e) { var mine = on && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; spots.push([q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
+      if (on > .3) { cx.globalAlpha = on; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
+      // no other name so close to the two lit dots that it could be read as theirs
+      taken = taken.concat(spots); if (on > .3) [a, b].forEach(function (q) { taken.push([q[0] - 11, q[1] - 9, q[0] + 11, q[1] + 9]); });
       // a name that would crowd one already written is left off; its dot stays
       var gap = small ? 40 : 26, named = on > .3 ? [a, b] : [];
-      ends.forEach(function (e) { var q = xy(e[0]); if (e[1] !== L.na && e[1] !== L.nb && !named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < gap; }) && tag(e[1], xy(e[0]), mid || 12, '#DDE3E6', 700, false)) named.push(q); });
-      cx.textAlign = 'center'; cx.textBaseline = 'middle'; var px = small ? 11 : Math.round(Math.min(15, 9 + W / 260)); cx.font = '700 ' + px + 'px Overpass,sans-serif'; cx.fillStyle = '#97A3AC';
-      // no letters under a listed lane, against a name, or in a state that is already named
-      var near10 = []; lanes.forEach(function (l) { for (var t = 0; t <= 1; t += .05) near10.push(xy(pt(l, t))); });
-      codes.forEach(function (c) { if (lanes.some(function (l) { return l.ca === c || l.cb === c; }) || !room[c] || room[c][0] * cam.s < px * 2.5 || room[c][1] * cam.s < px * 1.9) return; var q = xy([US[c][1], US[c][2]]), r = [q[0] - px, q[1] - px * .7, q[0] + px, q[1] + px * .7]; if (free([r[0] - 6, r[1] - 6, r[2] + 6, r[3] + 6]) && !near10.some(function (p) { return p[0] > r[0] - 10 && p[0] < r[2] + 10 && p[1] > r[1] - 10 && p[1] < r[3] + 10; })) { cx.lineWidth = 3; cx.strokeStyle = 'rgba(43,50,57,.8)'; cx.strokeText(c, q[0], q[1]); cx.fillText(c, q[0], q[1]); } });
-      return T - camAt < 800 || T - netAt < 1500 || T - t0 < 1600 || T - litAt < 320;
+      var told = clamp((T - namesAt) / 260); cx.globalAlpha = told;
+      if (told) ends.forEach(function (e) { var q = xy(e[0]); if (e[1] !== L.na && e[1] !== L.nb && !named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < gap; }) && tag(e[1], q, mid || 12, '#E6EAEC', 700, false)) named.push(q); });
+      cx.globalAlpha = 1;
+      // the quiet names wait until the map has come to rest, and stay clear of every listed lane
+      var calm = Math.min(clamp((T - camAt - 950) / 300), clamp((T - netAt - 700) / 400), told); if (calm) {
+        cx.globalAlpha = calm; var line = []; lanes.forEach(function (l) { for (var t = 0; t <= 1; t += .04) line.push(xy(pt(l, t))); });
+        if (!small && net.hubs) net.hubs.forEach(function (h) { var q = xy(h.p); if (q[0] < V.l || named.some(function (o) { return Math.hypot(o[0] - q[0], o[1] - q[1]) < Math.max(56, VW * .06); }) || list !== 'states' && ends.some(function (e) { return e[1] === h.n; }) || !free([q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3])) return; if (tag(h.n, q, Math.max(12, mid - 2), '#C6CED3', 400, false, null, line)) { named.push(q); dot(q, 2.4, '#C6CED3'); } });
+        cx.textAlign = 'center'; cx.textBaseline = 'middle'; var px = small ? 10.5 : Math.round(Math.min(17, 8 + VW / 190)); cx.font = '700 ' + px + 'px Overpass,sans-serif'; cx.lineWidth = 3;
+        // a state by its whole name where that fits inside it, else by its letters, else not at all
+        codes.forEach(function (c) { var u = US[c], w = u[3] * cam.s, h = u[4] * cam.s, q = xy([u[1], u[2]]); if (list === 'states' && lanes.some(function (l) { return l.ca === c || l.cb === c; }) || h < px * 1.9) return;
+          (small ? [c] : [u[0], c]).some(function (words) { var m = cx.measureText(words).width / 2, r = [q[0] - m, q[1] - px * .6, q[0] + m, q[1] + px * .6]; if (m * 2 > w * (words === c ? .8 : .74) || !free([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3]) || line.some(function (p) { return p[0] > r[0] - 7 && p[0] < r[2] + 7 && p[1] > r[1] - 7 && p[1] < r[3] + 7; })) return false; taken.push(r); names.push([words].concat(r)); cx.strokeStyle = 'rgba(50,59,67,.85)'; cx.strokeText(words, q[0], q[1]); cx.fillStyle = '#93A0AA'; cx.fillText(words, q[0], q[1]); return true; }); });
+        if (!small) { cx.font = '400 ' + Math.round(px * 1.35) + 'px Overpass,sans-serif'; cx.fillStyle = '#7D8993'; [['Canada', [610, -42], [470, -30], [770, 70]], ['Mexico', [330, 575], [300, 520], [360, 640]]].forEach(function (n) { n.slice(1).some(function (p) { var q = xy(p), m = cx.measureText(n[0]).width / 2, r = [q[0] - m, q[1] - px, q[0] + m, q[1] + px]; if (!free(r)) return false; cx.fillText(n[0], q[0], q[1]); return true; }); }); }
+        cx.globalAlpha = 1;
+      }
+      return T - camAt < 1300 || T - netAt < 1700 || T - t0 < 1900 || T - litAt < 320;
     }
-    function frame(T) { raf = 0; if (W && lanes.length && paint(T) && seen) kick(); }
+    function frame(T) { raf = 0; if (W && lanes.length && paint(T)) kick(); }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     function mark() { [].forEach.call(ol.children, function (li, i) { li.firstChild.setAttribute('aria-pressed', i === lit); }); var l = lanes[lit]; $('.fm-far').textContent = l.na + ' to ' + l.nb + ' averages ' + miles(l.miles) + ' miles by road.'; }
-    // a lane lit out of sight is no use: when under 80 percent of the map shows, or an end of the lit lane does not, the map comes back under the header
-    function look() {
-      var r = cv.getBoundingClientRect(), hd = document.querySelector('.hd'), h = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, a = Math.max(r.top, h), b = Math.min(r.bottom, innerHeight), l = lanes[lit]; if (!l || !to) return;
-      var out = [l.a, l.b].some(function (p) { var y = r.top + H / 2 + (p[1] - to.y) * to.s; return y < a + 8 || y > b - 8; });
-      if (out || b - a < .8 * Math.min(r.height, innerHeight - h)) scrollTo({ top: scrollY + r.top - h, behavior: still.matches ? 'auto' : 'smooth' });
+    // a lane lit out of sight is no use. A lane picked in the list moves the page only as far as it takes to see both its ends and most of the map;
+    // a freight picked further down brings back the cover
+    function look(all) {
+      var r = cv.getBoundingClientRect(), hd = document.querySelector('.hd'), h = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0, l = lanes[lit]; if (!l || !to) return;
+      var y = [l.a, l.b].map(function (p) { return r.top + (my() + (p[1] - to.y) * to.s) * Z; }), up = Math.min(Math.min(y[0], y[1]) - 56, r.bottom - .64 * r.height) - h, down = Math.max(Math.max(y[0], y[1]) + 40, r.top + .64 * r.height) - innerHeight;
+      if (up >= 0 && down <= 0) return; if (all) up = (wide ? cover : askBox).getBoundingClientRect().top - h - (wide ? 0 : 12);
+      scrollTo({ top: scrollY + (all || up < 0 ? up : Math.min(down, up)), behavior: still.matches ? 'auto' : 'smooth' });
     }
-    function light(i) { if (i === lit) return; lit = i; litAt = still.matches ? -1e5 : performance.now(); if (performance.now() - t0 < 1500) t0 = -1e5; mark(); aim(true); kick(); }
+    function light(i) { if (i === lit) return; lit = i; litAt = still.matches ? -1e5 : performance.now(); if (performance.now() - t0 < 1500) t0 = namesAt = -1e5; mark(); aim(true); kick(); }
     // the lanes on the map can be pointed at or tapped too
-    function hit(e, far) { var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = far, k = -1; if (!cam) return -1; lanes.forEach(function (l, i) { for (var t = 0; t <= 1; t += .04) { var q = xy(pt(l, t)), d = Math.hypot(q[0] - x, q[1] - y); if (d < best) { best = d; k = i; } } }); return k; }
-    cv.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var i = hit(e, 12); cv.style.cursor = i < 0 ? '' : 'pointer'; if (i >= 0) light(i); }); cv.addEventListener('click', function (e) { var i = hit(e, 26); if (i >= 0) light(i); });
+    function hit(e, far) { var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / Z, y = (e.clientY - r.top) / Z, best = far, k = -1; if (!cam) return -1; lanes.forEach(function (l, i) { for (var t = 0; t <= 1; t += .04) { var q = xy(pt(l, t)), d = Math.hypot(q[0] - x, q[1] - y); if (d < best) { best = d; k = i; } } }); return k; }
+    cv.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || !moved(e)) return; var i = hit(e, 12); cv.style.cursor = i < 0 ? '' : 'pointer'; if (i >= 0) light(i); }); cv.addEventListener('click', function (e) { var i = hit(e, 26); if (i >= 0) light(i); });
 
-    box.classList.add('fm-up'); group = info[ORDER[0]].from[0]; size(); show();
+    box.classList.add('fm-up'); group = info[ORDER[0]].from[0]; list = opens(group); size(); show();
     new ResizeObserver(function () { if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); kick(); } }).observe(cv);
     if (document.fonts) document.fonts.load('800 16px Overpass').then(kick);
-    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return H / 2 + (p[1] - to.y) * to.s; }) : [], lanes: lanes.length, net: net.length, moving: !!raf }; };
+    api.at = function () { return { industry: ORDER[at], group: group, list: list, lit: lit, near: near, ends: lanes.length && to ? [lanes[lit].a, lanes[lit].b].map(function (p) { return (my() + (p[1] - to.y) * to.s) * Z; }) : [], lanes: lanes.length, net: net.length, moving: !!raf, names: names, view: V }; };
   }
   window.EFGFrontMap = api;
 })();

@@ -1,5 +1,5 @@
 // The front page: node tools/test-front-page.js   (SHOTS=/folder saves pictures). Nothing leaves this machine.
-// The words in index.html against the figures, then the page in Chromium: 27 industries by hand, the lanes, the zoom, the deck and its table, the carrier record, no script, reduced motion, eight widths.
+// The words in index.html against the figures, then the page in Chromium: 27 industries by hand, the lanes, the zoom, the deck and its table, the carrier record, no script, reduced motion, eight widths, and the cover as one screen at seven sizes.
 'use strict';
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -12,11 +12,11 @@ const dec = s => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 const page = i => i.page.replace('-freight.html', '');
 ok(M.ORDER.length === 27 && F.industries.length === 27 && F.industries.every(i => M.SAY[page(i)]), 'the map knows every industry');
 M.ORDER.forEach(k => { ok(fs.existsSync(path.join(root, k + '-freight.html')), k + ' has its page'); ok(main.includes('href="' + k + '-freight.html"'), k + ' is linked without a script'); ok(!/broker|partner|\bdesk\b|receipt|\u2014|\$/i.test(M.SAY[k].join(' ')), k + ' words'); });
-const steel = F.industries.find(i => page(i) === M.ORDER[0]), top = M.rows(E, F, steel.from[0], 'states'), li = [...main.matchAll(/<li><button type="button"><span class="n">(.*?)<\/span><span class="t">(.*?)<\/span>/g)];
-ok(li.length === M.ROWS && li.every((r, i) => dec(r[1]) === top[i].name && r[2] === M.tons(top[i].tons) + ' tons'), 'the lanes written in index.html are the ones in the data');
+const steel = F.industries.find(i => page(i) === M.ORDER[0]), top = M.rows(E, F, steel.from[0], M.opens(steel.from[0])), li = [...main.matchAll(/<li><button type="button"><span class="n">(.*?)<\/span><span class="t">(.*?)<\/span>/g)];
+ok(li.length === M.ROWS && li.every((r, i) => dec(r[1]) === M.ends(F, M.opens(steel.from[0]), top[i]).join(' to ') && r[2] === M.tons(top[i].tons) + ' tons'), 'the lanes written in index.html are the ones in the data');
 F.industries.forEach(i => i.from.forEach(g => ['long', 'states'].forEach(l => { const r = M.rows(E, F, g, l); ok(r.length === M.ROWS && r.every(x => x.jump === false && x.miles > 0 && x.tons >= 1), i.page + ' ' + g + ' ' + l + ' has its lanes, none in doubt'); if (l === 'long') ok(r.every(x => x.miles >= 250), i.page + ' ' + g + ': 250 miles or more'); })));
 // flipping through has to show something new: no more than a third open on the same lit lane, and two in a row never share a figure group
-const group = k => F.industries.find(i => page(i) === k).from[0], opens = {}; M.ORDER.forEach((k, i) => { const l = M.rows(E, F, group(k), 'states')[0].name; opens[l] = (opens[l] || 0) + 1; ok(group(k) !== group(M.ORDER[(i + 1) % 27]), k + ': the next tap draws another map'); });
+const group = k => F.industries.find(i => page(i) === k).from[0], opens = {}; M.ORDER.forEach((k, i) => { const l = M.rows(E, F, group(k), M.opens(group(k)))[0].name; opens[l] = (opens[l] || 0) + 1; ok(group(k) !== group(M.ORDER[(i + 1) % 27]), k + ': the next tap draws another map'); });
 ok(Math.max(...Object.values(opens)) <= 9, 'too many industries open on one lane: ' + JSON.stringify(opens)); ok(M.LIST.flatMap(g => g[1]).sort().join() === [...M.ORDER].sort().join(), 'the list holds the same 27');
 F.industries.forEach(i => { ok(M.SAY[page(i)][2].length === i.from.length, i.page + ': what is counted, for each group'); i.from.forEach(g => { ok(/^[A-Z].*\.$/.test(M.counted(page(i), g, i.from)), i.page + ' ' + g + ' counted'); ['long', 'states'].forEach(l => { const r = M.rows(E, F, g, l).map(x => [x.from, x.to].sort().join()); ok(new Set(r).size === r.length, i.page + ' ' + g + ' ' + l + ': a pair of places once'); }); }); });
 ok((words.match(/not our loads/g) || []).length === 1, 'says once that the figures are not our loads'); ok(/Freight Analysis Framework 6\.0/.test(words), 'names the source');
@@ -43,10 +43,10 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
   } };
   // a phone: arrows both ways round, the list, the zoom and the way back, states, a second group
   const phone = async () => {
-    const p = await open(393, { hasTouch: true, isMobile: true }); await up(p); ok((await at(p)).near, 'a phone opens close to the lanes when most of them fit');
-    await p.tap('.fm-zoom'); ok(!(await at(p)).near && await p.textContent('.fm-zoom') === 'Zoom in', 'the whole country is one tap away'); await p.tap('.fm-zoom'); ok((await at(p)).near, 'and back');
+    const p = await open(393, { hasTouch: true, isMobile: true }); await up(p); ok(!(await at(p)).near && await p.textContent('.fm-zoom') === 'Zoom in', 'the page opens on the whole country');
+    await p.tap('.fm-zoom'); ok((await at(p)).near && await p.textContent('.fm-zoom') === 'Zoom out', 'close to the lanes in one tap'); await p.tap('.fm-zoom'); ok(!(await at(p)).near, 'and back');
     const seen = new Set(); for (let i = 0; i < 27; i++) { await p.tap('.fm-next'); const r = await p.evaluate(() => ({ at: EFGFrontMap.at(), say: document.querySelector('.fm-say').textContent, tr: document.querySelector('.fm-trailer').textContent, href: document.querySelector('.fm-link').getAttribute('href'), lab: document.querySelector('.fm-label').textContent, count: document.querySelector('.fm-counted').textContent, shown: document.querySelector('.fm-sel b').textContent, rows: [...document.querySelectorAll('.fm-rows .n')].map(e => e.textContent), on: document.querySelectorAll('.fm-rows [aria-pressed=true]').length })), I = F.industries.find(x => page(x) === r.at.industry);
-      seen.add(r.at.industry); ok(r.say === M.SAY[r.at.industry][1] && r.href === I.page && r.tr === M.trailers(I.trailers) && r.lab === E.what(F, I.from[0]).label + '.' && r.count === M.counted(r.at.industry, I.from[0], I.from) && r.shown === M.SAY[r.at.industry][0] && r.on === 1 && r.at.lit === 0 && r.rows.join() === M.rows(E, F, I.from[0], 'states').map(l => l.name).join(), r.at.industry + ' redraws in words'); ok(await over(p) <= 0, r.at.industry + ': no sideways scroll'); }
+      seen.add(r.at.industry); ok(r.say === M.SAY[r.at.industry][1] && r.href === I.page && r.tr === M.trailers(I.trailers) && r.lab === E.what(F, I.from[0]).label + '.' && r.count === M.counted(r.at.industry, I.from[0], I.from) && r.shown === M.SAY[r.at.industry][0] && r.on === 1 && r.at.lit === 0 && r.rows.join() === M.rows(E, F, I.from[0], M.opens(I.from[0])).map(l => M.ends(F, M.opens(I.from[0]), l).join(' to ')).join(), r.at.industry + ' redraws in words'); ok(await over(p) <= 0, r.at.industry + ': no sideways scroll'); }
     ok(seen.size === 27 && (await at(p)).industry === M.ORDER[0], 'the arrow goes through all 27 and comes round'); await p.tap('.fm-prev'); ok((await at(p)).industry === M.ORDER[26], 'and back past the first');
     await p.selectOption('.fm-sel select', '1'); await p.tap('.fm-tabs [value=long]'); const s = await at(p); ok(s.industry === M.ORDER[1] && s.list === 'long', 'the list and the cities'); await p.selectOption('.fm-group select', 'wood'); ok((await at(p)).group !== s.group, 'another group counted for the same freight');
     await p.tap('.fm-rows li:nth-child(4) button'); ok((await at(p)).lit === 3 && await p.locator('.fm-rows [aria-pressed=true]').count() === 1, 'one lane lit at a time, with its row'); await p.context().close();
@@ -56,8 +56,18 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
     const p = await open(width, { viewport: { width, height } }); await up(p);
     for (const list of ['states', 'long']) for (const k of ['0', '4', '11']) { await p.selectOption('.fm-sel select', k); await p.click('.fm-tabs [value=' + list + ']'); for (let i = 1; i <= 6; i++) {
       await p.click('.fm-rows li:nth-child(' + i + ') button'); const s = await p.evaluate(() => { const r = document.querySelector('.fm-map canvas').getBoundingClientRect(), h = document.querySelector('.hd').getBoundingClientRect().bottom, a = EFGFrontMap.at(), top = Math.max(h, r.top), end = Math.min(innerHeight, r.bottom); return { lit: a.lit, part: (end - top) / r.height, ends: a.ends.every(y => r.top + y >= top && r.top + y <= end) }; });
-      ok(s.lit === i - 1 && s.part >= .6 && s.ends, width + 'x' + height + ' ' + list + ' ' + k + ' row ' + i + ' is lit where it can be seen ' + JSON.stringify(s)); } }
+      ok(s.lit === i - 1 && s.part >= .55 && s.ends, width + 'x' + height + ' ' + list + ' ' + k + ' row ' + i + ' is lit where it can be seen ' + JSON.stringify(s)); } }
     await p.context().close();
+  };
+  // the cover: one screen that holds the words, the picker and the whole country, a name never on another name, and a freight that crowds one corner brings the map closer
+  const first = async (width, height) => {
+    const p = await open(width, { viewport: { width, height } }); await up(p); await p.waitForFunction(() => !EFGFrontMap.at().moving); const wh = width + 'x' + height;
+    const c = await p.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { h1: b('.fm h1').top - b('.hd').bottom, pick: b('.fm-pick').bottom, map: b('.fm-map canvas').bottom, wide: b('.fm-map canvas').width, cover: b('.fm-cover').bottom, near: EFGFrontMap.at().near, hit: b('.fm h1').right > innerWidth }; });
+    ok(!c.near && c.h1 >= 0 && c.pick < height && c.map <= height + 1 && c.wide >= width - 1 && !c.hit, wh + ': headline, picker and the whole map in the first screen ' + JSON.stringify(c)); if (width >= 1000) ok(Math.abs(c.cover - height) <= 2, wh + ': the cover ends with the screen ' + c.cover);
+    let close = 0; for (let k = 0; k < 27; k++) { await p.selectOption('.fm-sel select', String(k)); await p.waitForFunction(() => !EFGFrontMap.at().moving);
+      const s = await p.evaluate(() => { const a = EFGFrontMap.at(), N = a.names, v = a.view; return { near: a.near, n: N.length, bad: N.flatMap((x, i) => N.slice(i + 1).filter(y => x[1] < y[3] && y[1] < x[3] && x[2] < y[4] && y[2] < x[4]).map(y => x[0] + '/' + y[0])), out: N.filter(x => x[1] < v.l || x[3] > v.r || x[2] < v.t || x[4] > v.b).map(x => x[0]) }; });
+      close += s.near; ok(s.n >= 10 && !s.bad.length && !s.out.length, wh + ' ' + M.ORDER[k] + ': names clear of each other and of the edge ' + JSON.stringify(s)); }
+    ok(close > 0 && close < 27, wh + ': some freights come closer, the rest show the country: ' + close); await p.context().close();
   };
   // a computer: the grid by click and by keyboard, pointing at a row, and with motion everything comes to rest by itself
   const desk = async () => {
@@ -75,6 +85,6 @@ ok((main.match(/<ul>[\s\S]*?<\/ul>/g) || []).some(u => (u.match(/fp-(steel|build
     let p = await open(393, { javaScriptEnabled: false }); ok(await p.locator('.fm-rows li').count() === 6 && await p.isVisible('.fm-nos') && await p.isVisible('.tv') && await p.isVisible('#home-equipment') && !await p.isVisible('.fm-map') && !await p.isVisible('.fd-lead'), 'no script: lanes, 27 links and the trailers in words, no empty boxes'); ok(await p.isVisible('.vt-end b'), 'no script: the record is complete'); await p.context().close();
     p = await open(393, {}, /freight\/first\.json/); await p.waitForSelector('.fm-off'); ok(!await p.isVisible('.fm-map') && await p.isVisible('.fm-name') && await p.isVisible('.fm-rows'), 'no data: words and no hole'); await p.context().close();
   };
-  await Promise.all([widths([360, 768, 1920]), widths([393, 1024, 3440]), widths([1440, 2560]), phone(), desk(), bare(), sight(393, 852), sight(393, 740), sight(1440, 900)].map(j => j.catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0]))));
+  await Promise.all([widths([360, 768, 1920]), widths([393, 1024, 3440]), widths([1440, 2560]), phone(), desk(), bare(), sight(393, 852), sight(393, 740), sight(1440, 900), first(393, 740), first(430, 932), first(768, 1024), first(1024, 768), first(1366, 640), first(1440, 900), first(2560, 1440)].map(j => j.catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0]))));
   ok(!errs.length, 'no errors: ' + errs); await b.close(); server.close(); console.log((n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);
 })();
