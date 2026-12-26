@@ -1,7 +1,7 @@
-// The open deck lane map. EFGLaneMap.draw(box, options) draws it into any element. It only shows: there is nothing to pick, type or tap.
+// The open deck lane map. EFGLaneMap.draw(box, options) draws it into any element, with a button for each kind of freight over the map.
 //   options.small    the short version for Home: a shorter list and a link to the full page
-//   options.freight  what it shows: all, steel, lumber, machinery, concrete, pipe
-// The version with a freight choice, a state choice and a distance choice is in git before December 24, 2026 (commit 62514fb).
+//   options.freight  what it shows first: all, steel, lumber, machinery, concrete, pipe
+// The version with a state choice and a distance choice is in git before December 24, 2026 (commit 62514fb).
 // draw() resolves to true when the map is up. With no data file it resolves to false and leaves the box hidden, so a page never shows an empty map.
 // Figures: assets/lane-map-data.json, made by tools/make-lane-map.js from the federal Freight Analysis Framework. Thousands of tons by truck.
 // tools/make-lane-map.js also loads this file, so the tables on the page and the map can't disagree.
@@ -97,7 +97,21 @@
     src.textContent = 'Tons moved by truck, ' + data.year + (api.survey(data) ? ' survey. ' : ' estimate. ') + data.source + ', version ' + data.version + '. The trailer is not recorded. Not a count of our loads.';
     box.appendChild(map); box.appendChild(side); box.appendChild(links); box.appendChild(src);
 
-    var lines = [], rank = [];
+    // one button for each kind of freight; the small version has none
+    var pick = el('div', 'lm-pick'), PICK = { all: 'All', steel: 'Steel', lumber: 'Lumber', machinery: 'Machinery', concrete: 'Concrete', pipe: 'Pipe' };
+    if (!o.small) {
+      pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Show the lanes for');
+      ORDER.forEach(function (k) { var b = el('button', '', PICK[k]); b.type = 'button'; b.setAttribute('aria-pressed', k === freight); b.addEventListener('click', function () { if (k === freight) return; freight = k; [].forEach.call(pick.children, function (x) { x.setAttribute('aria-pressed', x === b); }); show(); run(); }); pick.appendChild(b); });
+      box.insertBefore(pick, map);
+    }
+
+    var lines = [], rank = [], lit = -1, runs = 0;
+    // one lane at a time: its row and its line light together
+    function light(i) {
+      [].forEach.call(words.querySelectorAll('li'), function (li, k) { li.classList.toggle('on', k === i); });
+      lines.forEach(function (g, k) { g.classList.toggle('on', k === i); });
+      svg.classList.toggle('one', i > -1); if (i > -1) arcs.appendChild(lines[i]); lit = i;
+    }
     function line(l, kind, most, i) {
       var a = US[l.from], b = US[l.to], x = b[1] - a[1], y = b[2] - a[2], len = Math.hypot(x, y) || 1, bend = Math.min(90, 10 + len * .2), rest = / rest/.test(kind);
       var mx = (a[1] + b[1]) / 2 - y / len * bend, my = (a[2] + b[2]) / 2 + x / len * bend, w = rest ? .9 + 5 * Math.sqrt(l.k / most) : 2 + 6 * Math.sqrt(l.k / most);
@@ -117,8 +131,9 @@
       rows.forEach(function (l, i) {
         var li = el('li'); li.appendChild(el('span', 'n', name(l.from) + ' to ' + name(l.to))); li.appendChild(document.createTextNode(' ')); li.appendChild(el('span', 't', tons(l.k)));
         var bar = el('i'); bar.style.setProperty('--w', l.k / most); li.appendChild(bar);
-        // a mouse over a row lights its line on the map
-        var g = lines[i]; li.addEventListener('pointerenter', function () { svg.classList.add('one'); g.classList.add('on'); arcs.appendChild(g); }); li.addEventListener('pointerleave', function () { svg.classList.remove('one'); g.classList.remove('on'); });
+        // a mouse over a row lights its line on the map; a finger taps it on and off
+        li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') light(i); }); li.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') light(-1); });
+        li.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') light(lit === i ? -1 : i); });
         ol.appendChild(li);
       });
       w.appendChild(ol); return w;
@@ -134,9 +149,10 @@
       });
     }
     function show() {
+      light(-1); lines = []; arcs.textContent = words.textContent = links.textContent = '';
       var F = FREIGHT[freight], all = M.drawn(freight, DRAWN), rows = all.slice(0, o.small ? 5 : 8), most = rows.length ? rows[0].k : 1;
       rows.forEach(function (l, i) { var g = line(l, 'go', most, i); g.ends = [l.from, l.to]; lines.push(g); });
-      words.appendChild(el('h2', '', 'Busiest lanes between states')); words.appendChild(list(rows, o.home ? 'Steel, lumber, machinery and concrete' : F.name, most));
+      words.appendChild(el('h2', '', 'Busiest lanes between states')); words.appendChild(list(rows, o.home && freight === 'all' ? 'Steel, lumber, machinery and concrete' : F.name, most));
       if (F.note) words.appendChild(el('p', 'lm-note', F.note));
       // the biggest lane goes on last, so it sits on top
       var more = all.slice(rows.length).reverse(); more.forEach(function (l, i) { arcs.appendChild(line(l, 'go rest', most, (more.length - i) * .3)); });
@@ -147,11 +163,11 @@
       rank = M.states.slice().sort(function (a, b) { return sends[b] - sends[a]; });
       Object.keys(shape).forEach(function (c) { shape[c].style.fill = 'color-mix(in srgb,#76899A ' + Math.round(100 * Math.sqrt(sends[c] / peak)) + '%,#2B3238)'; });
       label();
-      (o.home ? [['open-deck-lanes.html', 'See every state']] : [[F.page, F.link]]).concat(o.small ? [['open-deck-lanes.html', 'Every state on the full map page']] : []).forEach(function (x) { var a = el('a', '', x[1]); a.href = x[0]; links.appendChild(a); });
+      (o.home ? (freight === 'all' ? [] : [[F.page, F.link]]).concat([['open-deck-lanes.html', 'See every state']]) : [[F.page, F.link]]).concat(o.small ? [['open-deck-lanes.html', 'Every state on the full map page']] : []).forEach(function (x) { var a = el('a', '', x[1]); a.href = x[0]; links.appendChild(a); });
       svg.setAttribute('aria-label', 'Map. Busiest lanes between states, ' + F.say + '. The same lanes are listed in words beside it.');
     }
-    // one draw-in, the first time the map is on the screen
-    function run() { svg.classList.add('run'); setTimeout(function () { svg.classList.remove('run'); }, 4900); }
+    // one draw-in, the first time the map is on the screen and each time other freight is picked
+    function run() { var me = ++runs; svg.classList.add('run'); setTimeout(function () { if (me === runs) svg.classList.remove('run'); }, 4900); }
     show();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e, w) { if (e.some(function (x) { return x.isIntersecting; })) { w.disconnect(); run(); } }, { threshold: .3 }).observe(map);
     var last = 0; if ('ResizeObserver' in window) new ResizeObserver(function () { var w = Math.round(map.clientWidth); if (w !== last) { last = w; label(); } }).observe(map);

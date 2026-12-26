@@ -32,12 +32,17 @@ const M = L.model(D);
     const s = await open('small.html', w); await up(s); good(await bad(s), w + ' small'); ok((await text(s, '.lm-list li')).length === 5, 'small shows five'); if (shots) { await s.waitForTimeout(1600); await s.screenshot({ path: shots + '/small-' + w + '.png' }); } await s.context().close();
   }
 
-  // what is on the map is what is in the table, and there is nothing to fill in, pick or press
+  // what is on the map is what is in the table, and the only thing to press is the kind of freight (Luke, Dec 26)
   let p = await open('open-deck-lanes.html', 1366); await up(p);
   { const want = M.top('all', 8).map(l => L.tons(l.k)), all = M.drawn('all', L.DRAWN).length; ok((await text(p, '.lm-list .t')).join() === want.join(), 'lanes'); ok((await p.$$('.lm-arc')).length === all && (await p.$$('.lm-arc:not(.rest)')).length === want.length, 'lines');
     ok((await p.innerText('.lm-cap')).includes('the 60 busiest lanes between states, plus each state\u2019s own busiest lane out, ' + all + ' in all. The brightest 8'), 'caption'); ok(await p.getAttribute('.lm-links a', 'href') === L.FREIGHT.all.page, 'link'); }
   for (const k of L.ORDER) ok((await p.$$eval('.lmt .ln', (t, i) => [...t[i].querySelectorAll('td')].map(e => e.textContent).join(), L.ORDER.indexOf(k))) === M.top(k, 10).map(l => L.tons(l.k)).join(), k + ' table');
-  ok(await p.locator('main input, main select, main button, main form').count() === 0, 'nothing to fill in');
+  ok(await p.locator('main input, main select, main form').count() === 0 && await p.locator('main button').count() === 6, 'nothing to fill in, six freight buttons');
+  for (const k of L.ORDER.slice(1).concat('all')) {
+    await p.locator('.lm-pick button').nth(L.ORDER.indexOf(k)).click();
+    const top = L.model(D).top(k, 1)[0];
+    ok((await p.innerText('.lm-list h3')) === L.FREIGHT[k].name && (await p.innerText('.lm-list li .t')) === L.tons(top.k) && await p.locator('.lm-list li').count() === 8 && await p.locator('.lm-pick [aria-pressed=true]').count() === 1, 'pick ' + k);
+  }
   await p.locator('.lm-list li').first().hover(); ok(await p.$('.lm-arc.on') && await p.$('.one'), 'a mouse over a row lights its lane');
   await p.goto(base + 'open-deck-lanes.html?freight=lumber&state=ga'); await up(p); ok((await text(p, '.lm-list .t')).join() === M.top('all', 8).map(l => L.tons(l.k)).join(), 'an old link with a choice in it still opens the map'); await p.context().close();
   p = await open('open-deck-lanes.html', 390, { reducedMotion: 'reduce' }); await up(p);
