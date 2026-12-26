@@ -277,7 +277,7 @@
     function ready() {
       var some = cards.filter(function (c) { return !blank(c); });
       if (some.length < cards.length && some.length >= 2 && some[0].kind === 'pickup' && some[some.length - 1].kind === 'delivery') { cards.filter(blank).forEach(drop); if (settle()) return true; }
-      calm(); draw(); var l = list(), all = problems(l), today = localToday();
+      calm(); draw(); var l = list(), all = problems(l).filter(function (p) { return !cards[p.stop - 1].locked; }), today = localToday();      // a stop where the truck was already is not his to mend
       cards.forEach(function (c, i) { if (!c.locked && l[i].day && l[i].day < today && c.f.day.value !== c.day0) all.push({ stop: i + 1, key: 'day', say: 'Pick today or a later date.' }); });
       var hard = all.filter(function (p) { return !p.once; }), key = JSON.stringify(all.filter(function (p) { return p.once; })), soft = hard.length ? [] : all; if (!hard.length && (!soft.length || asked[key])) return true;
       if (!hard.length) asked[key] = 1;

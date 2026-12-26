@@ -113,6 +113,36 @@
     var t = Date.parse(iso), end = s && Date.parse(s.to || s.from); if (isNaN(t) || !s) return false;
     return end ? t > end : !!s.date && dayIso(iso) > s.date;
   }
+  /* ---- a load with more than two stops. facts.stops comes only when the office sends it; without it, or with one we cannot read, every part of the page is the two-end page.
+   * A stop is known by its id, never by its number: the number changes when a stop is added. A status we do not know is "planned". */
+  function stops(l) {
+    var a = l.facts && l.facts.stops; if (!Array.isArray(a) || a.length < 3 || !a.every(function (s) { return s && (s.kind === 'pickup' || s.kind === 'delivery') && trim(s.city); })) return null;
+    return a.map(function (s, i) { var o = {}, k; for (k in s) o[k] = s[k]; o.n = +s.n > 0 ? +s.n : i + 1; o.status = s.status === 'there' || s.status === 'done' ? s.status : 'planned'; return o; }).sort(function (x, y) { return x.n - y.n; });
+  }
+  function total(l, a) { return +l.facts.stops_total > 0 ? +l.facts.stops_total : a.length; }
+  function doneSay(l) { var a = stops(l); return a ? (+l.facts.stops_done >= 0 && l.facts.stops_done != null ? +l.facts.stops_done : a.filter(function (s) { return s.status === 'done'; }).length) + ' of ' + total(l, a) + ' stops done' : ''; }
+  function nextStop(l, kind) { return (stops(l) || []).filter(function (s) { return s.status !== 'done' && (!kind || s.kind === kind); })[0] || null; }
+  function nthSay(l, s) { return 'stop ' + s.n + ' of ' + total(l, stops(l)); }
+  function near_(iso) { return !iso || isNaN(Date.parse(iso)) ? '' : dayIso(iso) === today() ? clock(new Date(iso)) + ' CT' : at(iso); }      // today: the hour is enough
+  function stopSay(s) { var t = near_(s.at); return s.status === 'planned' ? 'Planned' : (s.status === 'done' ? 'Done' : 'Truck is there') + (t ? ', ' + t : ''); }
+  function stopWhen(s) { return s.from ? win(s.from, s.to) + (s.how === 'appointment' ? '' : ', planned') : s.day ? fdate(s.day) + ', no set time yet' : 'No day yet'; }
+  function kindName(s) { return s.kind === 'pickup' ? 'Pickup' : 'Delivery'; }
+  function pcs(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
+  function stopLoad(s) {
+    var way = s.kind === 'pickup' ? ' on' : ' off', p = +s.pieces > 0 ? pcs(+s.pieces) + way : '', real = s.pieces_done != null && +s.pieces_done >= 0 && +s.pieces_done !== +s.pieces ? pcs(+s.pieces_done) + (s.kind === 'pickup' ? ' went on' : ' came off') : '';
+    return [p && real ? p + ' planned' : p, real, trim(s.what)].filter(Boolean).join(', ');
+  }
+  /* The road, stop by stop. What is done takes one line and opens; the rest is written out, the next one marked. extra(first, last): what was asked about the two ends. */
+  function road(l, extra) {
+    var a = stops(l), nx = nextStop(l), f = l.facts;
+    return '<ol class="lp-road" aria-label="Stops, in order">' + a.map(function (s, i) {
+      var head = '<span class="lp-rn" aria-hidden="true">' + s.n + '</span><span class="lp-rt"><span class="pt-sr">Stop ' + s.n + ', </span>' + kindName(s) + ', ' + esc(city(s)) + '</span>', mark = '<span class="lp-sure" data-k="' + (s.status === 'planned' ? 'plan' : 'yes') + '">' + esc(stopSay(s)) + '</span>', load = stopLoad(s),
+        more = (nx && s.n === nx.n && s.status === 'planned' ? '<span class="lp-val"><b>Next stop</b></span>' : '') + (trim(s.site) ? '<span class="lp-val">' + esc(trim(s.site)) + '</span>' : '') + '<span class="lp-val">' + esc(stopWhen(s)) + '</span>' + (load ? '<span class="lp-val">' + esc(load) + '</span>' : '') + (trim(s.say) ? '<span class="lp-val">EFG: ' + esc(trim(s.say)) + '</span>' : '') +
+          (s.status !== 'planned' ? '<span class="lp-src">' + (s.at ? esc(said(s.at, s.source)) : 'We don\u2019t have a time for this') + '</span>' : ''), ask = extra(i === 0, i === a.length - 1);
+      return '<li data-s="' + s.status + '"' + (nx && s.n === nx.n ? ' data-next' : '') + '>' + (s.status === 'done' ? '<details><summary>' + head + mark + '</summary><div class="lp-rm">' + more + '</div></details>' : '<div class="lp-rh">' + head + mark + '</div><div class="lp-rm">' + more + '</div>') + ask + '</li>';
+    }).join('') + '</ol>' + (f.stops_as_of ? '<p class="lp-src">Stops as of ' + esc(at(f.stops_as_of)) + '</p>' : '');
+  }
+
   /* What is going on now, and what happens next. */
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
@@ -121,6 +151,12 @@
       delivered: 'Your freight is delivered.', pod: 'Your freight is delivered and the signed POD is on file.' }[f.milestone] || 'We don\u2019t know the stage of this load right now.';
     var next = { check_truck: 'an update from the truck.', truck: 'a carrier accepts the load and the truck is confirmed.', dispatched: 'the driver gets the load details.', at_pickup: 'the truck gets to ' + from + '.',
       picked_up: 'your freight gets loaded.', at_delivery: 'the truck gets to ' + to + '.', delivered: 'your freight gets unloaded.', pod: 'the signed proof of delivery (POD).' }[f.next];
+    var a = stops(l), nx = a && nextStop(l);
+    if (nx && /^(at_pickup|picked_up|at_delivery|delivered)$/.test(f.next)) {      // between the ends the stages say too little: the stop says it
+      var went = a.filter(function (s) { return s.kind === nx.kind; }), did = went.filter(function (s) { return s.status === 'done'; }).length;
+      if (nx.status === 'there') now = 'The truck is at stop ' + nx.n + ', the ' + nx.kind + ' in ' + city(nx) + '.'; else if (did) now = did + ' of ' + went.length + (nx.kind === 'pickup' ? ' pickups' : ' deliveries') + (did === 1 ? ' is' : ' are') + ' done.';
+      next = nx.status === 'there' ? 'your freight gets ' + (nx.kind === 'pickup' ? 'loaded' : 'unloaded') + ' there.' : 'the truck gets to ' + city(nx) + ', ' + nthSay(l, nx) + '.';
+    }
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
   /* What EFG has shown about a load that is not going to plan, said first, each with the time it was shared: [kind, heading, words, shared]. */
@@ -176,7 +212,9 @@
     if (dead) return '<ul class="lp-list">' + rows.join('') + '</ul>';
     if (t.done) line('Truck', tag('yes', 'Confirmed'), 'A carrier accepted the load', esc(said(t.at, t.source, t.noted)));
     else line('Truck', tag('wait', 'Waiting on a carrier'), 'No truck is confirmed yet', 'As of ' + esc(at(f.as_of)));
-    [['pickup', 'Pickup', 'picked_up'], ['delivery', 'Delivery', 'delivered']].forEach(function (p) {
+    var many = stops(l), way = many ? road(l, function (first, last) { return (first ? pend('pickup') : '') + (last ? pend('delivery') : ''); }) : '', half = '';
+    if (many) { half = '<ul class="lp-list">' + rows.join('') + '</ul>' + way; rows = []; }
+    else [['pickup', 'Pickup', 'picked_up'], ['delivery', 'Delivery', 'delivered']].forEach(function (p) {
       var s = f[p[0]] || {}, d = step(p[2]), place = city(p[0] === 'pickup' ? l.origin : l.dest);
       if (d.done) line(p[1], tag('yes', 'Done'), esc(place), esc(said(d.at, d.source, d.noted)), pend(p[0]));
       else if (s.how === 'appointment') line(p[1], tag('yes', 'Confirmed'), esc(win(s.from, s.to)) + '<br>' + esc(place), 'Appointment set' + (s.said_at ? ' ' + esc(said(s.said_at, s.source)) : ''), pend(p[0]));
@@ -184,7 +222,7 @@
       else line(p[1], tag('wait', 'No day yet'), esc(place), 'As of ' + esc(at(f.as_of)), pend(p[0]));
     });
     if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), f.eta.said_at ? 'Said ' + esc(said(f.eta.said_at, f.eta.source)) : 'We don\u2019t have the time this was said');
-    return '<ul class="lp-list">' + rows.join('') + '</ul>';
+    return half + (rows.length ? '<ul class="lp-list">' + rows.join('') + '</ul>' : '');
   }
   function steps(l) {
     var f = l.facts, last = -1, sure = known(stage(f.milestone));      // a stage we do not know lights nothing: what is on record keeps its time
@@ -201,9 +239,11 @@
   function history(l) {
     if (!l.history) return '<p class="pt-none">We could not get the history just now. Press Check again.</p>';
     if (!l.history.length) return '<p class="pt-none">Nothing to show yet. It fills in as the load moves.</p>';
-    var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' };
+    var stop = { pickup: 'Pickup', delivery: 'Delivery', stop: 'Stop' }, all = stops(l) || [];
+    function which(h) { var s = all.filter(function (x) { return h.stop_id && x.id === h.stop_id; })[0]; return +h.n > 0 ? 'Stop ' + (s ? s.n + ', ' + city(s) : +h.n) : ''; }      // the number it has now
     return '<ol class="lp-hist">' + l.history.slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }).map(function (h) {
-      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : eventName(h.key);
+      var t = h.key === 'place' ? 'Near ' + city(h) : h.key === 'appointment' ? (stop[h.stop] || 'Stop') + ' appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? (stop[h.stop] || 'Stop') + ' appointment taken off' : h.key === 'cancelled' ? 'Cancelled' : eventName(h.key), w = which(h);
+      if (w) t = w + ': ' + (h.key === 'appointment' ? 'appointment set for ' + win(h.from, h.to) : h.key === 'appointment_off' ? 'appointment taken off' : t);
       return '<li><b>' + esc(t) + '</b><span class="lp-src">' + esc(said(h.at, h.source, h.noted)) + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -217,6 +257,16 @@
       return '<li><b>' + esc(t) + '</b><span class="lp-sure" data-k="' + s[0] + '">' + esc(s[1]) + '</span>' + (said_ ? '<q>' + esc(said_) + '</q>' : '') + (a.answer ? '<span class="lp-val">EFG: ' + esc(a.answer) + '</span>' : '') + '<span class="lp-src">You asked ' + esc(at(a.at)) + '</span></li>';
     }).join('') + '</ul>';
   }
+  /* "Add or drop a stop" with the stops themselves: only when the office sent the mark of the list he is looking at, so it can tell what he started from. Else: in his own words, as before. */
+  function byStops(l) { return !!window.EFGStops && typeof l.facts.stops_mark === 'string' && !!l.facts.stops_mark && (stops(l) || city(l.origin) && city(l.dest)); }
+  function stopCards(l) {
+    var f = l.facts, a = stops(l);
+    function hour(iso, s) { return iso ? window.EFGStops.clockAt(iso, s.state) : ''; }
+    if (!a) a = [['pickup', l.origin, 'first', 'at_pickup'], ['delivery', l.dest, 'last', 'at_delivery']].map(function (p) { var s = f[p[0]] || {}; return { id: p[2], kind: p[0], city: p[1].city, state: p[1].state, day: s.date || (s.from ? dayIso(s.from) : ''), from: s.from, to: s.to, status: done(f, p[3]) ? 'there' : 'planned' }; });
+    return a.map(function (s) { return { id: s.id, kind: s.kind, city: s.city, state: s.state, site: s.site, day: s.day, from: hour(s.from, s), to: hour(s.to, s), pieces: s.pieces, what: s.what, locked: s.status !== 'planned', status: s.status === 'done' ? 'Done' : s.status === 'there' ? 'The truck was there already' : '' }; });
+  }
+  /* The newest list of stops that still waits. An ask in free words always has its words; a list with no note is a list for sure. */
+  function listAsk(l) { return waiting(l).filter(function (a) { return a.what === 'stops' && (Array.isArray(a.stops) || !a.note); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; }
   function forms(l) {
     var may = l.facts.may_ask || [], ch = Object.keys(ASK).filter(function (k) { return may.indexOf(k) >= 0; }), h = '';
     function opts(o, keys) { return '<option value="">Choose one</option>' + keys.map(function (k) { return '<option value="' + k + '">' + esc(o[k]) + '</option>'; }).join(''); }
@@ -230,7 +280,7 @@
     if (ch.length) h += '<form class="msgf lp-form" id="lp-change" novalidate hidden><h4>Ask for a change</h4><p class="lp-warn"><b>This is a request.</b> Nothing changes until we confirm it. A change can change the price, so we confirm the price with you too.</p>' +
       '<div class="fld"><label for="lp-c-what">What should change?</label><select id="lp-c-what" name="what">' + opts(ASK, ch) + '</select></div>' +
       '<div class="fld" data-for="date" hidden><label for="lp-c-on">New date</label><input id="lp-c-on" name="on" type="date" min="' + today() + '" max="' + today(364) + '"></div>' +
-      '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
+      (byStops(l) ? '<div class="st-host" data-for="stops" id="lp-c-stops" role="group" aria-label="Stops" hidden></div>' : '') + '<div class="fr" data-for="place" hidden><div class="fld"><label for="lp-c-city">New city</label><input id="lp-c-city" name="city" type="text" autocomplete="off" autocapitalize="words" maxlength="60"></div>' +
       '<div class="fld"><label for="lp-c-state">State or province</label><select id="lp-c-state" name="state"><option value="">Choose one</option>' + STATES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>' +
       note('lp-c-note', 'Anything we should know?') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send the request</button></div></form>';
     if (may.indexOf('problem') >= 0) h += '<form class="msgf lp-form" id="lp-problem" novalidate hidden><h4 id="lp-p-h">Report a problem</h4><div class="fld"><label id="lp-p-ask" for="lp-p-what">What is it about?</label><select id="lp-p-what" name="what"><option value="">Choose one</option><option value="contact">Please contact me</option>' + opts(BAD, Object.keys(BAD)).replace(/^.*?<\/option>/, '') + '</select></div><p class="lp-src" id="lp-p-when" hidden>Contact me at: now</p>' +
@@ -252,6 +302,7 @@
     return null;
   }
   function drawMap(box, l, m) {
+    if (stops(l)) return drawRoad(box, l, m);
     var f = l.facts, a = point(m, l.origin), z = point(m, l.dest), lost = [], way = [];
     if (!a && city(l.origin)) lost.push(city(l.origin)); if (!z && city(l.dest)) lost.push(city(l.dest));
     (l.history || []).filter(function (h) { return h.key === 'place'; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (h) { var p = point(m, h); if (p) way.push(p); });
@@ -269,6 +320,30 @@
     return true;
   }
 
+  /* The same picture with every stop on it, numbered. The names of the first and the last stand there, the others are in the list beside it. A town we do not know is left off. */
+  function drawRoad(box, l, m) {
+    var f = l.facts, a = stops(l), lost = [], pins = [], went = [], here = f.place ? point(m, f.place) : null, over = done(f, 'delivered');
+    a.forEach(function (s) {
+      var p = point(m, s), same; if (!p) { if (lost.indexOf(city(s)) < 0) lost.push(city(s)); return; } s.p = p;
+      same = pins.filter(function (x) { return x.p.x === p.x && x.p.y === p.y; })[0]; if (same) same.n += ', ' + s.n; else pins.push({ p: p, n: String(s.n), t: city(s) });
+      if (s.status !== 'planned' && s.at) went.push({ at: s.at, p: p });
+    });
+    (l.history || []).forEach(function (h) { var p = h.key === 'place' && point(m, h); if (p) went.push({ at: h.at, p: p }); });
+    went.sort(function (x, y) { return x.at < y.at ? -1 : 1; }); went = went.map(function (x) { return x.p; }); if (here) went.push(here);
+    var togo = a.filter(function (s) { return s.p && s.status === 'planned'; }).map(function (s) { return s.p; }), all = pins.map(function (x) { return x.p; }).concat(went); if (all.length < 2 || !pins.length) return false;
+    if (went.length) togo.unshift(went[went.length - 1]);
+    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var w = Math.max((x1 - x0) * 1.7, (y1 - y0) * 1.7 * 1.6, 420), h = w / 1.6, vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2, mid = (y0 + y1) / 2;
+    function line(ps, c) { return ps.length > 1 ? '<polyline class="' + c + '" points="' + ps.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : ''; }
+    function spot(p) { return ' style="left:' + ((p.x - vx) / w * 100).toFixed(2) + '%;top:' + ((p.y - vy) / h * 100).toFixed(2) + '%"'; }
+    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map, stops in order: ' + a.filter(function (s) { return s.p; }).map(function (s) { return s.n + ', ' + city(s); }).join('; ') + (here ? '. Last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
+      line(went, 'lp-gone') + (over ? '' : line(togo, 'lp-togo')) + '</svg>' + (here ? '<span class="lp-pin" data-k="' + (f.quiet_since ? 'quiet' : 'here') + '"' + spot(here) + '><i></i></span>' : '') +
+      pins.map(function (x, i) { var end = i === 0 || i === pins.length - 1; return '<span class="lp-pin" data-k="stop"' + (x.p.y > mid ? ' data-low' : '') + spot(x.p) + '><i>' + x.n + '</i>' + (end ? '<b>' + esc(x.t) + '</b>' : '') + '</span>'; }).join('') + '</div>' +
+      '<p class="lp-src">' + (here ? (f.quiet_since ? 'Last seen near ' : 'Truck near ') + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '. From truck tracking.' : done(f, 'picked_up') && !over ? 'No place from the truck yet.' : '') + ' Straight lines, not the road the truck takes.' +
+      (lost.length ? ' Not on the map: ' + esc(lost.join(' and ')) + '.' : '') + ' Towns: GeoNames.</p>';
+    return true;
+  }
+
   /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
   function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
   function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<button class="btn" id="lp-next" type="button">Book the next one</button></section>'; }
@@ -278,7 +353,9 @@
   /* What a quote request takes over from a load. The dates stay empty: they are the next load's own. */
   function again(l) {
     var e = trim(l.equipment), n = { pickup_city: city(l.origin), delivery_city: city(l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity, pieces: l.pieces, weight_lb: l.weightLb || '', description: 'Like load ' + l.id + '.' }, o = {}, k;
-    for (k in n) if (n[k]) o[k] = String(n[k]); return o;
+    for (k in n) if (n[k]) o[k] = String(n[k]);
+    var a = stops(l); if (a) o.stops = a.map(function (s) { return { kind: s.kind, city: s.city, state: s.state, site: s.site, pieces: s.pieces, what: s.what }; });
+    return o;
   }
 
   /* ---------------------------------------------------------------- the page itself
@@ -289,7 +366,7 @@
       '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       (thank ? thanks(o.docs) : '') +
-      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
+      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b> ' : '') + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
       '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
       '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
@@ -341,16 +418,31 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); err.hidden = true; var q = build(f.elements);
         if (q.bad) { err.textContent = q.say; err.hidden = false; q.bad.setAttribute('aria-invalid', 'true'); q.bad.focus(); return; }
+        if (q.stop) return;      // the card says it
         btn.disabled = true; var after = q.thanks; delete q.thanks;
         send(q).then(function (bad) { btn.disabled = false; if (!box.contains(f)) return; if (bad) { err.textContent = bad; err.hidden = false; } else o.again(after || thanks); });
       });
     }
-    if (cf) $('#lp-c-what', cf).addEventListener('change', function () { var v = this.value; $('[data-for=date]', cf).hidden = !/_date$/.test(v); $('[data-for=place]', cf).hidden = !/_place$/.test(v); });
+    var cards = null, cards0 = '', ch = cf && $('#lp-c-stops', cf), older = ch && listAsk(l);
+    function listNow() { return window.EFGStops.clean(cards.list()); }
+    if (cf) $('#lp-c-what', cf).addEventListener('change', function () {
+      var v = this.value; $('[data-for=date]', cf).hidden = !/_date$/.test(v); $('[data-for=place]', cf).hidden = !/_place$/.test(v); if (!ch) return;
+      ch.hidden = v !== 'stops'; $('label[for=lp-c-note]', cf).textContent = v === 'stops' ? 'Anything we should know? (optional)' : 'Anything we should know?';
+      if (v !== 'stops' || cards) return;
+      if (older) ch.insertAdjacentHTML('beforeend', '<p class="st-hint lp-newer">This replaces what you asked at ' + esc(near_(older.at)) + '.</p>');
+      cards = window.EFGStops.board(ch, { min: 2 }); cards.set(stopCards(l)); cards0 = JSON.stringify(listNow());
+    });
     form(cf, function (x) {
       var w = x.what.value, q = { kind: 'change', what: w }, n = trim(x.note.value);
       if (!w) return { bad: x.what, say: 'Choose what should change.' };
       if (/_date$/.test(w)) { if (!x.on.value || x.on.value < today()) return { bad: x.on, say: 'Pick today or a later date.' }; q.on = x.on.value; }
       if (/_place$/.test(w)) { q.city = trim(x.city.value).replace(/\s+/g, ' '); q.state = x.state.value; if (!/^[A-Za-z][A-Za-z .'-]*$/.test(q.city)) return { bad: x.city, say: 'Type the new city.' }; if (!q.state) return { bad: x.state, say: 'Pick the state.' }; }
+      if (w === 'stops' && cards) {
+        if (!cards.ready()) return { stop: true };
+        var a = listNow(), t = JSON.stringify(a); if (t === cards0 && !n) return { bad: x.note, say: 'Change a stop above, or tell us in the box.' };
+        if (t !== cards0) { q.stops = a; q.stops_mark = l.facts.stops_mark; if (t.length + n.length > 11000) return { bad: x.note, say: 'That is too long. Shorten the notes at the stops.' }; }
+        if (n) q.note = n; q.thanks = 'Asked. Nothing changes until EFG confirms.'; return q;      // the same stops with words beside them: his words go, as before
+      }
       if (w === 'stops' && !n) return { bad: x.note, say: 'Tell us which stop to add or drop.' };
       if (n) q.note = n; return q;
     }, 'Asked, not confirmed. The load stays as it is until we confirm the change and the price.');
@@ -378,5 +470,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

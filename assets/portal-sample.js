@@ -23,9 +23,14 @@
     if (n < 5) f.may_ask.push('pickup_date', 'pickup_place'); if (n < 6) f.may_ask.push('delivery_date', 'delivery_place', 'stops'); if (n >= 7) f.may_ask.push('rating');
     var hist = steps.filter(function (s) { return s.done && s.at; }).map(function (s) { return { at: s.at, key: s.key, source: s.source, noted: s.noted }; }).concat(places);
     ['pickup', 'delivery'].forEach(function (k) { var s = o[k]; if (s.how === 'appointment') hist.push({ at: s.said_at, key: 'appointment', source: s.source, stop: k, from: s.from, to: s.to }); });
+    if (o.stops) { f.stops = o.stops; f.stops_total = o.stops.length; f.stops_done = o.stops.filter(function (s) { return s.status === 'done'; }).length; f.stops_mark = o.id;
+      hist = hist.filter(function (h) { return !/^(at_pickup|picked_up|appointment)$/.test(h.key); });
+      o.stops.forEach(function (s) { hist.push({ at: s.said_at, key: 'appointment', source: 'efg', stop: s.kind, n: s.n, stop_id: s.id, from: s.from, to: s.to }); if (s.came) hist.push({ at: s.came, key: 'at_pickup', source: s.source, n: s.n, stop_id: s.id }); if (s.status === 'done') hist.push({ at: s.at, key: 'picked_up', source: s.source, n: s.n, stop_id: s.id }); }); }
     return { id: o.id, status: L.stage(f.milestone), refs: L.refsOf(o.refs), origin: o.origin, dest: o.dest, equipment: o.equipment, facts: L.shown(f), history: hist, asks: [], papers: o.papers || [] };
   }
   function set(from, to, said, who) { return { date: local(Date.parse(from)), from: from, to: to, how: 'appointment', said_at: ago(said), source: who }; }
+  /* A stop of the load that has four of them. done, came: hours ago, when the truck was there and when it was finished. */
+  function stop(n, kind, c, st, site, pieces, what, from, to, done, came) { return { id: 'sample-stop-' + n, n: n, kind: kind, city: c, state: st, site: site, day: local(Date.parse(from)), from: from, to: to, how: 'appointment', pieces: pieces, what: what, status: done ? 'done' : 'planned', at: done ? ago(done) : null, came: came ? ago(came) : null, source: done ? 'tracking' : null, said_at: ago(50) }; }
   function soon(h) { return new Date(Math.ceil((T0 + h * H) / H) * H).toISOString(); }      // on the hour
   function plan(days, said) { return { date: local(T0 + days * D), from: null, to: null, how: 'planned', said_at: ago(said), source: 'efg' }; }
   function place(c, s) { return { city: c, state: s }; }
@@ -34,8 +39,9 @@
   var loads = [
     made({ id: 'SAMPLE-1', refs: po('PO-10418'), origin: place('Grand Rapids', 'MI'), dest: place('Pittsburgh', 'PA'), equipment: 'Flatbed', times: [[3, 'efg']], pickup: plan(3, 3), delivery: plan(4, 3) }),
     made({ id: 'SAMPLE-2', refs: po('PO-10397', '7730-52'), origin: place('Cleveland', 'OH'), dest: place('Nashville', 'TN'), equipment: 'Step deck', times: [[50, 'efg'], [1.5, 'efg']], pickup: set(near(1, 8), near(1, 11), 26, 'efg'), delivery: set(near(2, 7), near(2, 14), 26, 'efg') }),
-    made({ id: 'SAMPLE-3', refs: po('PO-10382', '7730-48'), origin: place('Gary', 'IN'), dest: place('Tulsa', 'OK'), equipment: 'Flatbed', times: [[70, 'efg'], [52, 'efg'], [30, 'carrier'], [15, 'tracking'], [13.5, 'tracking']], pickup: set(ago(16), ago(12), 50, 'efg'), delivery: set(near(1, 8), near(1, 15), 50, 'efg'),
-      places: [['Champaign', 'IL', 10], ['Effingham', 'IL', 7.5], ['Saint Louis', 'MO', 4.2], ['Rolla', 'MO', 0.6]], eta: { at: near(1, 9), said_at: ago(0.6), source: 'tracking' }, word: [0.6, 'tracking'], papers: ['bol'] }),
+    made({ id: 'SAMPLE-3', refs: po('PO-10382', '7730-48'), origin: place('Gary', 'IN'), dest: place('Tulsa', 'OK'), equipment: 'Flatbed', times: [[70, 'efg'], [52, 'efg'], [30, 'carrier'], [15, 'tracking'], [10, 'tracking']], pickup: set(ago(16), ago(12), 50, 'efg'), delivery: set(near(1, 12), near(1, 15), 50, 'efg'),
+      stops: [stop(1, 'pickup', 'Gary', 'IN', 'North yard', 10, 'coils', ago(16), ago(12), 13.5, 15), stop(2, 'pickup', 'Champaign', 'IL', 'Plant 2', 6, 'plate', ago(11.5), ago(9.5), 10, 10.8), stop(3, 'delivery', 'Joplin', 'MO', 'South dock', 4, 'coils', near(1, 7), near(1, 9)), stop(4, 'delivery', 'Tulsa', 'OK', 'Main yard', 12, 'coils and plate', near(1, 12), near(1, 15))],
+      places: [['Effingham', 'IL', 7.5], ['Saint Louis', 'MO', 4.2], ['Rolla', 'MO', 0.6]], eta: { at: near(1, 13), said_at: ago(0.6), source: 'tracking' }, word: [0.6, 'tracking'], papers: ['bol'] }),
     made({ id: 'SAMPLE-4', refs: po('45-0871', '7730-45'), origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', times: [[96, 'efg'], [74, 'efg'], [40, 'carrier'], [27, 'tracking'], [25, 'tracking']], pickup: set(ago(28), ago(24), 72, 'efg'), delivery: set(soon(1), soon(3), 72, 'efg'),
       places: [['Dayton', 'OH', 21], ['Lexington', 'KY', 9], ['Knoxville', 'TN', 1.1]], late: 'eta_late', shown: { late: ago(1) }, eta: { at: soon(7), said_at: ago(1.1), source: 'tracking' }, word: [1.1, 'tracking'], papers: ['bol'] }),
     made({ id: 'SAMPLE-5', origin: place('Indianapolis', 'IN'), dest: place('Charlotte', 'NC'), equipment: 'Conestoga', times: [[80, 'efg'], [60, 'efg'], [33, 'carrier'], [22, 'tracking'], [20, 'tracking']], pickup: set(ago(23), ago(19), 58, 'efg'), delivery: set(near(1, 8), near(1, 12), 58, 'efg'),
@@ -80,12 +86,12 @@
     var was = /_date$/.test(q.what) ? l.facts[q.what.split('_')[0]].date : /_place$/.test(q.what) ? city(q.what === 'pickup_place' ? l.origin : l.dest) : null;
     if (q.on && q.on === was || q.city && (q.city + ', ' + q.state).toLowerCase() === was.toLowerCase()) return { ok: false, why: 'same' };
     if (q.kind === 'rating' && q.what === 'bad' && !q.note && l.asks.some(function (a) { return a.what === 'bad' && a.stands === 'open'; })) return { ok: true };      // said already: the comment stays
-    // a newer day or town takes the place of the older one; two stop requests are two; a "not good" with a comment waits until a "good" takes it back
+    // a newer day or town takes the place of the older one; a newer list of stops takes the place of the older list, words about a stop stay beside it; a "not good" with a comment waits until a "good" takes it back
     l.asks.forEach(function (a) {
-      var gone = a.kind !== q.kind ? false : q.kind === 'change' ? q.what !== 'stops' && a.what === q.what : q.kind === 'rating' && (a.what === 'good' || !a.note || q.what === 'good');
+      var gone = a.kind !== q.kind ? false : q.kind === 'change' ? a.what === q.what && (q.what !== 'stops' || !!q.stops && !!a.stops) : q.kind === 'rating' && (a.what === 'good' || !a.note || q.what === 'good');
       if (gone && (a.stands === 'open' || a.stands === 'noted')) a.stands = 'replaced';
     });
-    l.asks.push({ kind: q.kind, what: q.what, wanted_on: q.on || null, city: q.city || null, state: q.state || null, note: q.note || null, was: was, at: new Date().toISOString(), stands: q.kind === 'rating' && q.what === 'good' ? 'noted' : 'open' });
+    l.asks.push({ kind: q.kind, what: q.what, wanted_on: q.on || null, city: q.city || null, state: q.state || null, note: q.note || null, stops: q.stops, was: was, at: new Date().toISOString(), stands: q.kind === 'rating' && q.what === 'good' ? 'noted' : 'open' });
     return { ok: true };
   }
   /* ---- tools: the same tools as in the real portal. What a tool hands over is shown here and goes nowhere. */
@@ -131,10 +137,13 @@
     ], at === 'contact' || at === 'password' ? at : '');
   }
 
+  /* A quote with three stops. No price here, as in the real portal. */
+  var QUOTE = { quote: 'SAMPLE', stands: 'open', said: null, pickup: 'Gary, IN', delivery: 'Columbus, OH', valid_until: local(T0 + 7 * D), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] };
+
   /* ---- the frame: the same bar, menu, Home and list as the real portal, with the loads above */
   var app = window.EFGApp.make({
     title: 'Sample: ', contact: 'at the number at the top',
-    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return Promise.resolve({ on: false }); }, again: function () {} },
+    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return Promise.resolve({ on: true, quotes: [QUOTE] }); }, again: function () {} },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id) { var l = loads.filter(function (x) { return x.id === id; })[0]; if (l) one(l); else location.replace('#/loads'); },

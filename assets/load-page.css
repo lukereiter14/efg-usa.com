@@ -27,6 +27,28 @@
 .lp-sure[data-k=off]{border-color:var(--field);color:var(--steel)}
 .lp-pend{margin-top:4px;padding:6px 10px;border-left:3px solid var(--deep);background:var(--tint);font:700 14.5px/1.4 var(--disp);color:var(--ink)}
 
+/* the stops of a load with more than two, in order */
+.lp-count{color:var(--head)}
+.lp-road{border-bottom:1px solid var(--line)}
+.lp-road+.lp-src{padding-top:8px}
+.lp-road>li{padding:12px 0;border-top:1px solid var(--line)}
+.lp-list+.lp-road>li:first-child{border-top:0}
+.lp-road>li[data-next]{padding-left:12px;margin-left:-12px;box-shadow:inset 4px 0 0 var(--head)}
+.lp-rh,.lp-road summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.lp-road summary{min-height:44px;margin:-6px 0;cursor:pointer;list-style:none}
+.lp-road summary::-webkit-details-marker{display:none}
+.lp-road summary .lp-rt::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid var(--steel);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lp-road details[open] .lp-rt::after{margin-bottom:-1px;transform:rotate(225deg)}
+.lp-rn{display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--head);border-radius:50%;font:700 14px/1 var(--disp);color:var(--head);font-variant-numeric:tabular-nums}
+.lp-road [data-s=done] .lp-rn{background:var(--on);color:var(--on-ink)}
+.lp-rt{font:700 1rem/1.35 var(--disp);color:var(--head);overflow-wrap:anywhere}
+.lp-rm{display:grid;gap:1px;padding:4px 0 0 36px}
+.lp-road .lp-val{overflow-wrap:anywhere}
+.lp-road details .lp-rm{padding-top:10px}
+.lp-road .lp-pend{display:block;margin:8px 0 0 36px}
+.lp-newer{margin:0 0 10px!important}
+@media (max-width:479px){.lp-rh .lp-sure,.lp-road summary .lp-sure{grid-column:2;justify-self:start}}
+
 /* asks */
 .lp-two{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .lp-two .btn{min-height:52px}
@@ -65,6 +87,9 @@
 .lp-pin[data-k=here] i,.lp-pin[data-k=quiet] i{left:-14px;top:-14px;width:28px;height:28px;background:var(--sig)}
 .lp-pin[data-k=quiet] i{background:#56636F}
 .lp-pin[data-k=here] b,.lp-pin[data-k=quiet] b{display:none}
+.lp-pin[data-k=stop] i{left:-12px;top:-12px;display:grid;place-items:center;width:auto;min-width:24px;height:24px;padding:0 5px;border:2px solid #fff;border-radius:12px;background:#14263D;color:#fff;clip-path:none;font:700 13px/1 var(--disp);white-space:nowrap}
+.lp-pin[data-k=stop] b{bottom:16px}
+.lp-pin[data-k=stop][data-low] b{top:16px}
 .lp-mapbox .lp-src{margin-top:8px}
 
 @media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} }

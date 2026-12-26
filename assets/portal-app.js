@@ -25,6 +25,10 @@
   function key(l) { return l.uid || l.id; }      // the load's own id where there is one: two loads can share a number
   function place(p) { return city(p) || 'City not set yet'; }
 
+  /* ", 4 stops" behind the route of a load or a quote with more than two. */
+  function more(n) { return n > 2 ? ', <span class="nb">' + n + ' stops</span>' : ''; }
+  function stopsN(l) { var a = L.stops(l); return a ? L.total(l, a) : 0; }
+
   /* ---------------------------------------------------------------- what a load says about itself */
   function over(l) { return l.status === 'delivered' || l.status === 'cancelled' || l.status === 'quote'; }
   function known(l) { return L.stages.some(function (s) { return s.key === l.status; }); }
@@ -61,13 +65,18 @@
   /* 2. moving today */
   /* The pickup day has passed and the load is not known as loaded: it may be late, and that is told by EFG, not by a load that "arrives today". Once it is shown as late, it is back in both lists. */
   function waits_(l) { var d = day(l, 'pickup'); return !!d && d < L.today() && !(l.facts && l.facts.late) && (l.status === 'unpicked' || l.vague && l.status === 'pickup' || /^(open|covered|dispatched)$/.test(l.status)); }
-  function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t); }
+  function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t || (L.stops(l) || []).some(function (s) { return stopDay(s) === t; })); }
+  function stopDay(s) { return s.status === 'done' ? '' : good(s.from) ? L.dayIso(s.from) : s.day || ''; }
   function todaySays(l, heard) {
     var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
     function when(k) { var s = l.facts && l.facts[k]; return s && s.how === 'appointment' && good(s.from) ? ', ' + L.win(s.from, s.to) : ''; }
-    if (there) out.push(L.thereSay(there));
-    if (day(l, 'pickup') === t && l.status !== 'loaded') out.push('Pickup is today' + when('pickup'));
-    if (day(l, 'delivery') === t && !there) out.push('Delivery is today' + when('delivery'));
+    if (there && !L.stops(l)) out.push(L.thereSay(there));
+    var all = L.stops(l);
+    if (all) all.forEach(function (s) { if (s.status === 'there') out.push('At ' + L.nthSay(l, s) + ', ' + city(s) + (s.at ? ', ' + L.near(s.at) : '')); else if (stopDay(s) === t) out.push(L.nthSay(l, s).replace('s', 'S') + ' is today, ' + city(s) + (good(s.from) ? ', ' + L.win(s.from, s.to) : '')); });
+    else {
+      if (day(l, 'pickup') === t && l.status !== 'loaded') out.push('Pickup is today' + when('pickup'));
+      if (day(l, 'delivery') === t && !there) out.push('Delivery is today' + when('delivery'));
+    }
     if (seen && seen.city && L.at(seen.at) && !there) out.push((quiet ? 'Last seen near ' : 'Near ') + city(seen) + ', ' + L.at(seen.at));
     if (e) out.push('Expected ' + L.at(e));
     return metas(out.length ? out : [l.told === false ? OLDER : l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
@@ -75,7 +84,13 @@
   /* 3. arriving next: by the expected time, else by the delivery day */
   function arriving(loads) {
     return loads.filter(function (l) { return !over(l) && !waits_(l); }).map(function (l) {
-      var e = comes(l), d = day(l, 'delivery'), s = l.facts && l.facts.delivery;
+      var e = comes(l), d = day(l, 'delivery'), s = l.facts && l.facts.delivery, x = L.nextStop(l, 'delivery'), all = L.stops(l);
+      if (x) {      // the next delivery on the road, not the last one
+        var w = ', ' + L.nthSay(l, x), xd = stopDay(x), end = all[all.length - 1].n === x.n;
+        if (x.status === 'there') return { l: l, k: L.today() + '~', t: 'At the delivery in ' + city(x) + w };
+        if (!(end && e)) return !xd || xd < L.today() ? null : { l: l, k: xd + (good(x.from) ? new Date(x.from).toISOString() : '~'), t: (good(x.from) && x.how === 'appointment' ? 'Appointment ' + L.win(x.from, x.to) : 'Delivery day ' + L.fdate(xd)) + w };
+        return { l: l, k: L.dayIso(e) + new Date(e).toISOString(), t: 'Expected ' + L.at(e) + w };
+      }
       if (e) return { l: l, k: L.dayIso(e) + new Date(e).toISOString(), t: 'Expected ' + L.at(e) };
       if (!d || d < L.today()) return null;      // no day, or a day that has passed: that is not "next"
       return { l: l, k: d + '~', t: L.there(l) ? L.thereSay(L.there(l)) : s && s.how === 'appointment' && good(s.from) ? 'Appointment ' + L.win(s.from, s.to) : 'Delivery day ' + L.fdate(d) };
@@ -87,7 +102,7 @@
     function when(k, name) { var d = L.fdate(day(l, k)); return '<span class="c-day' + (d ? '' : ' none') + '"><span class="lb">' + name + ' </span>' + (d ? esc(d) : '<span class="pt-sr">no day yet</span>') + '</span>'; }
     var w = l.weightLb ? String(l.weightLb).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' lb' : '', what = [l.equipment, w].filter(Boolean).join(', ');
     return '<li><a class="pt-load" href="#/load/' + encodeURIComponent(key(l)) + '"><span class="c-id"><b class="pt-lid">' + esc(l.id) + '</b> ' + L.refs(l) + '</span>' +
-      '<span class="c-rt"><b class="pt-route">' + esc(place(l.origin)) + ' <i>to</i> ' + esc(place(l.dest)) + '</b>' + (what ? '<span class="pt-meta">' + esc(what) + '</span>' : '') + '</span>' +
+      '<span class="c-rt"><b class="pt-route">' + esc(place(l.origin)) + ' <i>to</i> ' + esc(place(l.dest)) + more(stopsN(l)) + '</b>' + (what ? '<span class="pt-meta">' + esc(what) + '</span>' : '') + '</span>' +
       '<span class="c-st">' + (l.facts ? L.chip(l) : L.tag(l.status)) + '</span>' + when('pickup', 'Pickup') + when('delivery', 'Delivery') + '<span class="c-now">' + says + '</span></a></li>';
   }
   function table(rows, last, id) {
@@ -100,6 +115,7 @@
     q = plain(q); if (!q) return true;
     var words = [l.id, l.ref, l.number, L.stageName(l.status), l.commodity, l.equipment, city(l.origin) + ' to ' + city(l.dest), l.origin.city + ' to ' + l.dest.city];
     (l.refs || []).forEach(function (r) { words.push(r.value, r.kind + r.value); });
+    (L.stops(l) || []).forEach(function (s) { words.push(city(s), s.site); }); if (stopsN(l)) words.push(stopsN(l) + ' stops');
     return words.some(function (w) { return plain(w).indexOf(q) >= 0; });
   }
 
@@ -200,7 +216,7 @@
       if (!q || q.on !== true || !Array.isArray(q.quotes)) { box.innerHTML = '<p class="pt-none">Luke sends each quote to you in writing.</p>' + ASK; return; }
       var list = waits(q);
       box.innerHTML = (list.length ? '<ul class="ap-ql">' + list.slice(0, QUOTES).map(function (x) {
-        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
+        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + more(Array.isArray(x.stops) ? x.stops.length : 0) + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
       }).join('') + '</ul>' + (list.length > QUOTES ? '<p class="pt-none">And ' + (list.length - QUOTES) + ' more.</p>' : '') : '<p class="pt-none">No quote is waiting for your answer.</p>') + ASK;
     }
 
