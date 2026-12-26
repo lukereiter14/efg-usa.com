@@ -198,14 +198,17 @@
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
       },
       fresh: function () { kept.at = 0; },
-      /* The papers we show for a load. No answer, or none shown: an empty list, never an error on the load page. The office's list gives a load its ref or number: without either, the office did not answer or does not know the load, so it is not asked. */
-      getDocuments: function (l) {
-        if (!l || !(l.ref || l.number) || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+      /* The papers we show for a load. None shown: an empty list. No answer: an empty list marked lost, and the page says so. silent: the office just did not answer for this load, so it is not asked again. */
+      getDocuments: function (l, silent) {
+        function lost() { var none = []; none.lost = true; return none; }
+        if (!l || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
+        if (silent) return settle(lost());
         return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
           var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-          return ((j && Array.isArray(j.papers) && j.papers) || []).filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
+          if (!j || !Array.isArray(j.papers)) return lost();
+          return j.papers.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
             .map(function (p) { return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind], date: p.date || '', file: '' }; });
-        }).catch(function () { return []; });
+        }).catch(lost);
       },
       /* One paper: ask for a link (it works once, for this person, for a few minutes), use it at once, hand the file to the browser. No address of a file is ever in the page. */
       openDocument: function (d) {
@@ -339,7 +342,7 @@
   /* Paperwork never holds up a page: the page is drawn first, and the papers go into their place when they come. */
   function whenPapers(papers, load, put) {
     var live = app.now();
-    papers.then(function (docs) { if (!live()) return; docs = podFirst(docs); put(docs.length ? docRows(docs, load) : '', hasPod(docs)); bindDocs(view, docs, function () { return load; }); });
+    papers.then(function (docs) { if (!live()) return; var lost = docs.lost; docs = podFirst(docs); put(docs.length ? docRows(docs, load) : '', hasPod(docs), lost); bindDocs(view, docs, function () { return load; }); });
   }
   function podFirst(docs) { return docs.slice().sort(window.EFGLoad.podFirst(function (d) { return d.type; })); }
   function hasPod(docs) { return docs.some(function (d) { return d.type === 'pod'; }); }
@@ -353,7 +356,7 @@
       var one = {}, k; for (k in l) one[k] = l[k];
       if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; }
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: window.EFGApp.who(window.EFGLoad.canAsk(one) ? 'form' : mailAbout(one, true)) }), 'load', 'Load ' + one.id, !!message);
-      whenPapers(papers, one, function (rows, pod) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod); });
+      whenPapers(papers, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
       window.EFGLoad.bind(view, one, { next: nextFrom(one), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
@@ -378,8 +381,8 @@
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
       if ($('#lp-next')) $('#lp-next').addEventListener('click', nextFrom(l));
-      whenPapers(Data.getDocuments(l), l, function (rows, pod) {
-        if ($('#pt-papers')) $('#pt-papers').outerHTML = l.told || rows ? window.EFGLoad.paperwork(l, rows, pod) : '<p class="pt-none">We could not get the paperwork just now.</p>';
+      whenPapers(Data.getDocuments(l, !got.answered), l, function (rows, pod, lost) {
+        if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
         else if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>');
       });
     }).catch(function () { if (live()) loadFail(); });

@@ -117,7 +117,7 @@ async function office(route) {
   for (const on of [false, true]) {
     switches = on; hang = ''; const q = await start('portal.html'), who = on ? 'switch on, ' : 'switch off, '; await signIn(q); hang = 'papers'; const ms = await open(q, 'live:EFG-2'); ok(ms < 3000, who + 'only the papers hang: the load does not wait for them, took ' + ms); console.log('  ' + who + 'papers hang: ' + ms + ' ms');
     ok(on === /Looking for paperwork/.test(await q.innerText('#pt-view')), who + 'the full page says it is looking, the short one says nothing');
-    if (on) { await q.waitForFunction(() => /No paperwork yet/.test(document.querySelector('#pt-view').innerText), null, { timeout: 9000 }).then(() => ok(true), () => ok(false, 'still looking after the wait is over')); hang = 'load'; const m2 = await open(q, 'live:EFG-3'); ok(m2 < 6000, 'the one load hangs: about 4 seconds, took ' + m2); console.log('  switch on, the one load hangs: ' + m2 + ' ms'); }
+    if (on) { await q.waitForFunction(() => /could not get the paperwork just now/.test(document.querySelector('#pt-view').innerText), null, { timeout: 9000 }).then(() => ok(true), () => ok(false, 'still looking after the wait is over')); hang = 'load'; const m2 = await open(q, 'live:EFG-3'); ok(m2 < 6000, 'the one load hangs: about 4 seconds, took ' + m2); console.log('  switch on, the one load hangs: ' + m2 + ' ms'); }
     hang = ''; await open(q, 'live:EFG-2'); await q.waitForSelector('.pt-dl'); ok(await q.locator('.pt-dl').count() === 1 && /Bill of lading/.test(await q.innerText('.pt-docs')) && !/Looking for|No paperwork/.test(await q.innerText('#pt-view')), who + 'the paper takes its place once'); await q.context().close();
   }
   switches = true; papers = [];

@@ -61,12 +61,13 @@
   /* "Please contact me" goes the way a problem goes: the office knows it as something else, with these words in front of the note. No new kind of request, and no new door. */
   var CONTACT = 'Please contact me about this load.';
   /* "Contact me at": now, or a day and an hour of a working day, Central time. It goes along as words, with the request. No calendar holds it and nothing is sent back by itself. */
-  var HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16], OFF = /-(01-01|07-04|12-25)$/;
+  var HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16],
+    OFF = /^\d-(01-01|07-04|12-25)$|^1-05-(2[5-9]|3[01])$|^1-09-0[1-7]$|^4-11-2[2-8]$/;      // weekday, month, day: the fixed days, then Memorial Day, Labor Day and Thanksgiving
   function hourName(h) { return (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM') + ' CT'; }
   function hoursOn(d) { var h = +new Date().toLocaleString('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }); return HOURS.filter(function (x) { return d !== today() || x > h; }); }      // today: only what is still ahead
   function workdays() {
     var out = [], first = Date.parse(today() + 'T12:00:00Z'), i, d, w;
-    for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(d) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
+    for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(w + d.slice(4)) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
     return out;
   }
   function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option>' + hourName(h) + '</option>'; }).join(''); }
@@ -271,8 +272,8 @@
   /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
   function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
   function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<button class="btn" id="lp-next" type="button">Book the next one</button></section>'; }
-  /* The paperwork, or what stands in its place. pod: the signed POD is among the rows. */
-  function paperwork(l, rows, pod) { return (stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !pod ? '<p class="pt-none">We will add the POD as soon as we have it.</p>' : '') + rows || '<p class="pt-none">No paperwork yet.</p>'; }
+  /* The paperwork, or what stands in its place. pod: the signed POD is among the rows. lost: nobody answered when we asked for the papers. */
+  function paperwork(l, rows, pod, lost) { return lost ? '<p class="pt-none">We could not get the paperwork just now.</p>' : (stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !pod ? '<p class="pt-none">We will add the POD as soon as we have it.</p>' : '') + rows || '<p class="pt-none">No paperwork yet.</p>'; }
   function podFirst(kinds) { return function (a, b) { return (kinds(b) === 'pod') - (kinds(a) === 'pod'); }; }
   /* What a quote request takes over from a load. The dates stay empty: they are the next load's own. */
   function again(l) {

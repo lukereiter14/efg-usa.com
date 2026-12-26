@@ -48,8 +48,10 @@
     return out;
   }
   function metas(list, flag) { return list.map(function (t) { return '<span class="pt-meta ' + (flag ? 'lp-flag' : 'pt-live') + '">' + esc(t) + '</span>'; }).join(''); }
-  function latest(l, heard) {      // heard: the office answered. A load of our own list that it did not send says so
-    if (heard && l.told === false && !over(l)) return metas(['We do not have the latest on this one']) + metas(lines(l));
+  var OLDER = 'We do not have the latest on this one';
+  function older(l, heard) { return heard && l.told === false && !over(l) ? [OLDER] : []; }      // heard: the office answered. A load of our own list that it did not send says so, on Home and in the list
+  function latest(l, heard) {
+    if (older(l, heard).length) return metas([OLDER].concat(lines(l)));
     return l.facts ? L.card(l) : metas(lines(l));
   }
 
@@ -60,15 +62,15 @@
   /* The pickup day has passed and the load is not known as loaded: it may be late, and that is told by EFG, not by a load that "arrives today". Once it is shown as late, it is back in both lists. */
   function waits_(l) { var d = day(l, 'pickup'); return !!d && d < L.today() && !(l.facts && l.facts.late) && (l.status === 'unpicked' || l.vague && l.status === 'pickup' || /^(open|covered|dispatched)$/.test(l.status)); }
   function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t); }
-  function todaySays(l) {
-    var t = L.today(), out = [], there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
+  function todaySays(l, heard) {
+    var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
     function when(k) { var s = l.facts && l.facts[k]; return s && s.how === 'appointment' && good(s.from) ? ', ' + L.win(s.from, s.to) : ''; }
     if (there) out.push(L.thereSay(there));
     if (day(l, 'pickup') === t && l.status !== 'loaded') out.push('Pickup is today' + when('pickup'));
     if (day(l, 'delivery') === t && !there) out.push('Delivery is today' + when('delivery'));
     if (seen && seen.city && L.at(seen.at) && !there) out.push((quiet ? 'Last seen near ' : 'Near ') + city(seen) + ', ' + L.at(seen.at));
     if (e) out.push('Expected ' + L.at(e));
-    return metas(out.length ? out : [l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
+    return metas(out.length ? out : [l.told === false ? OLDER : l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
   }
   /* 3. arriving next: by the expected time, else by the delivery day */
   function arriving(loads) {
@@ -113,7 +115,7 @@
     var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
       '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
-      (act ? L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + '</div>';
+      (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
   }
   /* A request went in: the form gives way to who has it. The row with Luke's name moves into the words, so it stands there once. mode: 'real' it was sent, 'mail' an email is waiting to be sent. */
   function received(card, mode) {
@@ -173,12 +175,12 @@
         function none(t) { return '<p class="pt-none">' + t + '</p>'; }
         var h = '';
         if (loads.length) {
-          var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads), held = open.some(waits_), NONE = 'Nothing is posted here right now.';
+          var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads), held = open.some(waits_);      // held: a load is left out of the next two boxes. They point to the list and say no more
           h = behind(r) +
             block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, L.flags(l) + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
               none('Nothing is posted here right now. Changes you ask for and updates we share about a load show here.')) +
-            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l)); }).join(''), 'Today') : none(held ? NONE : sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
-            block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas([x.t])); }).join(''), 'Arrives') : none(held ? NONE : 'No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
+            block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l, r.answered)); }).join(''), 'Today') : none(held ? 'Each open load is under <a href="#/loads">All loads</a>.' : sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
+            block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas(older(x.l, r.answered).concat(x.t))); }).join(''), 'Arrives') : none(held ? 'The delivery days we have are in the full list.' : 'No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
           $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         }
         var fresh = !loads.length && r.answered && r.linked !== false, Q = block('ap-quotes', 'Quotes waiting', '<div id="ap-q"><p class="pt-none">Looking for quotes.</p></div>');
