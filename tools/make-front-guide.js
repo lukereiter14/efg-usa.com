@@ -3,11 +3,12 @@
 //   node tools/make-front-guide.js <folder>           the folder with the source files of tools/make-freight-map.js (see there)
 //   node tools/make-front-guide.js <folder> --check   exits 1 if the files on the site differ
 //   node tools/make-front-guide.js --words            after a change of words only: keeps the lanes
+// Every state lane the "Busiest states" line leaves out goes to tools/front-guide-left-out.json, so tools/test-front-page.js can add the line up again from assets/freight/group-*.json. The site never loads it.
 // Lanes of an industry with places: the busiest one into each place first (or out of it), then the next busiest, until there are six. Out are the same lanes Home leaves out everywhere:
 // Alaska and Hawaii, lanes over four times the older edition's figure or with nothing to compare, and lanes under 1,000 tons. Two named places are listed once, in their busier direction.
 'use strict';
 const fs = require('fs'), path = require('path'), M = require('./make-freight-map.js'), W = require('./front-guide-words.js'), H = require('../assets/front-map.js'), E = require('../assets/freight-data.js');
-const root = path.join(__dirname, '..'), OUT = path.join(root, 'assets', 'front-guide.json'), PAGE = path.join(root, 'index.html'), read = f => JSON.parse(fs.readFileSync(path.join(root, 'assets/freight', f)));
+const root = path.join(__dirname, '..'), OUT = path.join(root, 'assets', 'front-guide.json'), PAGE = path.join(root, 'index.html'), LEFT = path.join(__dirname, 'front-guide-left-out.json'), read = f => JSON.parse(fs.readFileSync(path.join(root, 'assets/freight', f)));
 const first = read('first.json'), SIX = 6, NG = M.G.length, off = c => /^(AK|HI)$/.test(c), S = first.states.map(s => s[0]);
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
@@ -33,19 +34,19 @@ function cut(f, mi, into, g) {
   out.long = make('areas', f.A, na, into.cities || into.st, into.cities ? (i, p) => first.areas[i][0] === p : (i, p) => st(i).includes(p), far);
   return out;
 }
-// the three states most of it comes from (or goes to), and for a whole group the three it leaves and arrives in most. The doubtful lanes are left out here too
+// the three states that send (or take) the most of it across a state line, the named places counted like any other; for a whole group the three it leaves and the three it arrives in most. The doubtful lanes are left out here too
 function ends(f, mi, g, into) {
-  const gi = M.G.indexOf(g), n = S.length, L = S.map(() => 0), A = S.map(() => 0), has = i => into && into.st.includes(S[i]);
+  const gi = M.G.indexOf(g), n = S.length, L = S.map(() => 0), A = S.map(() => 0), has = i => into && into.st.includes(S[i]), doubt = LEFT_OUT[g] = [];
   for (let o = 0; o < n; o++) for (let d = 0; d < n; d++) {
-    if (o === d || off(S[o]) || off(S[d])) continue; const t = f.S[o * n + d][gi], was = mi.was.states(o, d)[gi]; if (!(was > 0) || t > 4 * was) continue;
-    if (!into) { L[o] += t; A[d] += t; } else if (into.out ? has(o) && !has(d) : has(d) && !has(o)) L[into.out ? d : o] += t;
+    if (o === d || off(S[o]) || off(S[d])) continue; const t = f.S[o * n + d][gi], was = mi.was.states(o, d)[gi]; if (!(was > 0) || t > 4 * was) { if (t >= .5) doubt.push([o, d]); continue; }
+    if (!into) { L[o] += t; A[d] += t; } else if (has(into.out ? o : d)) L[into.out ? d : o] += t;
   }
   const top = a => a.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]).slice(0, 3).map(r => first.states[r[1]][1]); return into ? [top(L)] : [top(L), top(A)];
 }
-const name = c => first.states[S.indexOf(c)][1];
+const LEFT_OUT = {}, name = c => first.states[S.indexOf(c)][1];
 function busy(k, I, e) {
   const g = I.from[0], G = E.what(first, g).name;
-  if (W[k].into) return G + (W[k].into.out ? ' trucked out of ' : ' trucked into ') + list(W[k].into.st.map(name)) + (W[k].into.out ? ' mostly goes to ' : ' comes mostly from ') + list(e[0]) + '.';
+  if (W[k].into) return G + (W[k].into.out ? ' trucked out of ' : ' trucked into ') + list(W[k].into.st.map(name)) + (W[k].into.out ? ' to another state: the most goes to ' : ' from another state: the most comes from ') + list(e[0]) + '.';
   return G + ': the most leaves ' + list(e[0]) + '. The most arrives in ' + list(e[1]) + '.';
 }
 function build(lanes) {
@@ -63,10 +64,10 @@ async function main(args) {
     if (!dir) throw new Error('say which folder holds the source files'); const flows = await M.source(dir, 'flows'), older = await M.source(dir, 'miles'), f = await M.flows(flows), mi = await M.miles(older);
     lanes = (k, I) => { const w = W[k].into, e = ends(f, mi, I.from[0], w); if (!w) return [null, e]; const o = {}; I.from.filter(g => !w.groups || w.groups.includes(g)).forEach(g => { o[g] = cut(f, mi, w, g); }); return [o, e]; };
   }
-  const by = build(lanes), text = JSON.stringify(by) + '\n', src = fs.readFileSync(PAGE, 'utf8'), a = src.indexOf('<!--guide-->'), z = src.indexOf('<!--/guide-->'); if (a < 0 || z < a) throw new Error('index.html has no place for the guide');
+  const by = build(lanes), left = args.includes('--words') ? null : '{\n' + Object.keys(LEFT_OUT).sort().map(g => JSON.stringify(g) + ':' + JSON.stringify(LEFT_OUT[g])).join(',\n') + '\n}\n', text = JSON.stringify(by) + '\n', src = fs.readFileSync(PAGE, 'utf8'), a = src.indexOf('<!--guide-->'), z = src.indexOf('<!--/guide-->'); if (a < 0 || z < a) throw new Error('index.html has no place for the guide');
   const page = src.slice(0, a) + '<!--guide-->' + H.guide(by[H.ORDER[0]]) + src.slice(z);
-  if (check) { if (text !== fs.readFileSync(OUT, 'utf8') || page !== src) throw new Error('front-guide.json or index.html is not what the source and the words give'); return console.log('matches'); }
-  fs.writeFileSync(OUT, text); fs.writeFileSync(PAGE, page); console.log(H.ORDER.length + ' sections, ' + text.length + ' bytes, ' + require('zlib').gzipSync(text).length + ' gzipped');
+  if (check) { if (text !== fs.readFileSync(OUT, 'utf8') || page !== src || left && left !== fs.readFileSync(LEFT, 'utf8')) throw new Error('front-guide.json, front-guide-left-out.json or index.html is not what the source and the words give'); return console.log('matches'); }
+  fs.writeFileSync(OUT, text); fs.writeFileSync(PAGE, page); if (left) fs.writeFileSync(LEFT, left); console.log(H.ORDER.length + ' sections, ' + text.length + ' bytes, ' + require('zlib').gzipSync(text).length + ' gzipped');
 }
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
 module.exports = { busy };

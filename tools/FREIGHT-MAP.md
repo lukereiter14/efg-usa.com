@@ -71,6 +71,8 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 Several industries share one federal group, so they used to draw one map. Where an official page says where that freight is used, the industry now lists **the group's own lanes into those states**: the busiest into each, then the next busiest, six in all. The page says so over the list and links the source. The lanes and tons are still the federal group's, so the printed name is the group's. They never mean that the industry alone moved those tons, and they are not our loads. Lanes that `jumps` marks, and lanes under 1,000 tons, stay out here too.
 
+The "Busiest states" line counts all freight that crosses a state line into the named places (or out of them), the named places as senders too. The state lanes it leaves out are listed by group in `tools/front-guide-left-out.json`, which the site never loads. The test adds the line up again from `group-*.json` without them.
+
 | Industry | Places | Official page, read 26 December 2026 |
 |---|---|---|
 | Agricultural equipment | CA TX IA KS MN | BLS, May 2023, farm equipment mechanics (4,010, 2,150, 2,100, 1,700, 1,630) |

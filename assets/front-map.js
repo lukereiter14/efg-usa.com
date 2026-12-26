@@ -65,7 +65,9 @@
   var PARTS = ['When the trailer changes', 'Loading', 'Securing', 'Cover', 'Permits', 'Send us', 'Busiest states'];
   function guide(e) {
     function t(x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\d) (ft|in|lb|tons|kW|kVA)\b/g, '$1\u00a0$2').replace(/\{(\d+) CFR ([\d.]+)\}/g, function (m, a, b) { return '<a href="https://www.ecfr.gov/current/title-' + a + '/section-' + b + '">' + a + ' CFR ' + b + '</a>'; }); }
-    return '<table class="fg-t"><thead><tr><th scope="col">Freight</th><th scope="col">Usual trailer</th><th scope="col">What decides it</th></tr></thead><tbody>' + e.rows.map(function (r) { return '<tr><th scope="row">' + t(r[0]) + '</th><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table><dl class="fg-d">' + e.parts.map(function (p, i) { return '<div><dt>' + PARTS[i] + '</dt><dd>' + t(p) + '</dd></div>'; }).join('') + '</dl>';
+    function told(a, b) { return '<dl class="fg-d">' + e.parts.slice(a, b).map(function (p, i) { return '<div><dt>' + PARTS[a + i] + '</dt><dd>' + t(p) + '</dd></div>'; }).join('') + '</dl>'; }
+    // on a computer: the table and when the trailer changes on the left, the rest on the right, so both sides end close together
+    return '<div class="fg-l"><table class="fg-t"><thead><tr><th scope="col">Freight</th><th scope="col">Usual trailer</th><th scope="col">What decides it</th></tr></thead><tbody>' + e.rows.map(function (r) { return '<tr><th scope="row">' + t(r[0]) + '</th><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>' + told(0, 1) + '</div>' + told(1);
   }
   // why these lanes: the places, who says so, and how the list is made
   function why(first, name, e, list) { var i = e.into, city = list !== 'states' && i.whoCities; return ['Lanes for ' + low(name) + (i.out ? ' out of ' : ' into ') + (city ? i.whoCities : i.who) + (city ? '' : ': ' + join(i.st.map(function (c) { return first.states.find(function (s) { return s[0] === c; })[1]; }))) + ' (', i.by, '). The busiest for each ' + (city ? 'area' : 'state') + ', then the next busiest.']; }
@@ -130,7 +132,7 @@
     function show(told) {
       var k = ORDER[at], I = info[k], G = F.what(first, group), own = entry(), mineToo = cut(F, first, own, group, list), into = mineToo && own.into, link = $('.fm-link'), many = I.from.length > 1;
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
-      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); goal = into && !(list !== 'states' && into.cities) ? into.st : [];
+      $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); $('.fm-the').hidden = !!into; $('.fm-most').textContent = into ? 'busy' : 'busiest'; goal = into && !(list !== 'states' && into.cities) ? into.st : [];
       var because = $('.fm-why'); because.hidden = !into; if (into) { var bits = why(first, G.name, own, list), src = el('a', '', bits[1]); src.href = into.url; because.textContent = bits[0]; because.appendChild(src); because.appendChild(document.createTextNode(bits[2])); }
       if (own && $('.fm-gd').dataset.of !== k) { $('.fm-gd').innerHTML = guide(own); $('.fm-gd').dataset.of = k; } book.hidden = !own && at !== 0; $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
       $('.fm-label').textContent = G.label + '.'; $('.fm-holds').textContent = G.holds; $('.fm-counted').textContent = counted(k, group, I.from);
@@ -235,17 +237,19 @@
     var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '';
     function gap(r, q) { return Math.hypot(Math.max(r[0] - q[0], 0, q[0] - r[2]), Math.max(r[1] - q[1], 0, q[1] - r[3])); }
     // how much nearer the words are to their own dot than to any other. Under CLEAR they could be read as the other one's name
-    var CLEAR = 5;
+    var CLEAR = 5, STEPS = [.1, .2, .3, .4, .5, .6, .7, .8, .9];
     function lead(r, p) { var own = gap(r, p), d = 1e3; dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) > .5) d = Math.min(d, gap(r, q) - own); }); return d; }
     function free(r) { return r[0] >= V.l + 2 && r[2] <= V.r - 2 && r[1] >= V.t + 2 && r[3] <= V.b - 2 && !taken.some(function (t) { return r[0] < t[2] + 7 && t[0] < r[2] + 7 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
     // where dots stand too close for that, an end of the lit lane is named a little way off, with a thin line from the name to its dot, as an atlas names New Jersey
-    function leader(p, w, px, clear) {
+    function meet(a, b, c, d) { function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0; } return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b); }
+    function leader(p, w, px, clear, room, cross) {
       var best = 1e9, hit = null, x, y; function far(q, a, b) { var u = b[0] - a[0], v = b[1] - a[1], t = clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v || 1)); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); }
       for (y = p[1] - 76; y < p[1] + 76; y += 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
         var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q) || onLine(q)) continue;
-        // its line runs over no other name
-        if ([.15, .3, .45, .6, .75, .9].some(function (k) { var u = p[0] + (e[0] - p[0]) * k, v = p[1] + (e[1] - p[1]) * k; return names.some(function (o) { return u > o[1] && u < o[3] && v > o[2] && v < o[4]; }); })) continue;
-        if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < 8); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
+        // its line runs over no other name, and over no other such line unless nothing else is left
+        if (!cross && names.some(function (o) { return o[7] && meet(p, e, [o[5], o[6]], o[7]); })) continue;
+        if (STEPS.some(function (k) { var u = p[0] + (e[0] - p[0]) * k, v = p[1] + (e[1] - p[1]) * k; return names.some(function (o) { return u > o[1] && u < o[3] && v > o[2] && v < o[4]; }); })) continue;
+        if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < (room || 8)); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
         best = d; hit = [q, e];
       }
       return hit;
@@ -255,7 +259,7 @@
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
     // a name does not stand on the thin line of another
-    function onLine(q) { return names.some(function (o) { return o[7] && [.2, .4, .6, .8].some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
+    function onLine(q) { return names.some(function (o) { return o[7] && STEPS.some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
     function tag(words, p, px, color, weight, must, away, clear, dry) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
@@ -265,9 +269,9 @@
       [up, g].forEach(function (y) { [V.l + 3, V.r - w - 3].forEach(function (x) { if (p[0] > x - 4 && p[0] < x + w + 4) S.push([x, p[1] + y, x + w, p[1] + y + px * 1.1]); }); });
       // of those places, the one that covers least of the listed lanes and does not crowd the edge of the screen; the first one where they are even
       var least = 1e9; S.forEach(function (q) { if (!free(q) || onLine(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
-      // on a phone a listed end with no room beside it is named from a little way off too (Cleveland, between Chicago, Buffalo and New York)
-      var hint = !r && !must && small && weight === 700; if (!r && !must && !hint) return false;
-      var led = !r && leader(p, w, px, hint ? paths : clear); if (led) r = led[0]; else if (hint) return false;
+      // a listed end with no room beside it is named from a little way off too, over a pale stretch of a lane if there is no other place (Cleveland, between Chicago, Buffalo and New York)
+      var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
+      var led = !r && leader(p, w, px, hint ? paths : clear) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
       taken.push(r); names.push([words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
@@ -302,7 +306,7 @@
       // dots, then names: the lit lane first, then the other listed ends where there is room, then cities, then states
       var ends = []; lanes.forEach(function (l, i) { if (T - t0 < 350 + i * 110) return; [[l.a, l.na, i], [l.b, l.nb, i]].forEach(function (e) { if (!ends.some(function (x) { return x[1] === e[1]; })) ends.push(e); }); });
       var lane = []; for (i = 0; i <= 1; i += .05) lane.push(xy(pt(L, i)));
-      paths = []; if (small) lanes.forEach(function (l) { var A = xy(l.a), B = xy(l.b), k = Math.max(8, Math.min(120, Math.hypot(A[0] - B[0], A[1] - B[1]) / 4)); for (var t = 0; t <= k; t++) paths.push(xy(pt(l, t / k))); });
+      paths = []; lanes.forEach(function (l) { var A = xy(l.a), B = xy(l.b), k = Math.max(8, Math.min(120, Math.hypot(A[0] - B[0], A[1] - B[1]) / 4)); for (var t = 0; t <= k; t++) paths.push(xy(pt(l, t / k))); });
       ends.forEach(function (e) { var mine = lights && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; dots.push([q[0], q[1], e[1]]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
       if (lights > .3) { cx.globalAlpha = lights; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
       // no other name so close to the two lit dots that it could be read as theirs

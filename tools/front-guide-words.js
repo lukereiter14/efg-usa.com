@@ -63,11 +63,11 @@ module.exports = {
       ['Site offices', 'Step deck', 'Often wider than 8\u20326\u2033'],
       ['Tank containers and flat racks', 'Step deck or RGN', 'Loaded weight, on the corners only']
     ],
-    change: 'Height decides it. A 9\u20326\u2033 box is too tall for a flatbed under a 13\u20326\u2033 limit, and a 40 ft one is longer than a step deck\u2019s lower deck.',
+    change: 'Height decides it. A 9\u20326\u2033 box is too tall for a flatbed under a 13\u20326\u2033 limit, and a 40 ft one is longer than the lower deck of most step decks, so it gets measured.',
     load: 'Crane or container handler at the yard. The set-down spot has to hold the box and whatever lifts it.',
     secure: 'A loaded container on an open deck is held at all four bottom corners, or by crossed chains from the top ones. {49 CFR 393.126}',
     cover: 'The box is its own cover. Doors are shut, sealed and faced the way the receiver wants them.',
-    permit: 'A site office past 8\u20326\u2033 wide and a box over the state height limit each need one. {23 CFR 658.15}',
+    permit: 'A site office past 8\u20326\u2033 wide needs one. {23 CFR 658.15} A box over the state height limit needs one too.',
     send: 'Length, height and door type, empty or loaded, and the loaded weight. The condition of the corner castings, and the ground where it gets set.',
     into: { out: true, groups: ['boats'], st: ['CA', 'NY', 'NJ', 'GA', 'TX'], who: 'the five states with the busiest container ports', by: 'Bureau of Transportation Statistics, 2023', url: 'https://www.bts.gov/sites/bts.dot.gov/files/2026-01/BTS_Port-Performance-2026_Annual-Report_Final%2011326.pdf' }
   },

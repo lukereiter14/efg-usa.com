@@ -150,9 +150,10 @@
 .fm-guide{grid-area:guide;margin-top:clamp(14px,1.2vw,28px)}
 .fp .fm-guide>summary{min-height:56px;font-size:clamp(1.1875rem,.86rem + .36vw,1.625rem);font-weight:800;letter-spacing:-.01em}
 .fm-gd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(32px,4vw,96px)}
-.fg-t{align-self:start}.fg-t thead{position:static;clip-path:none}.fp main .fg-t tr{grid-template-columns:minmax(0,28fr) minmax(0,28fr) minmax(0,44fr);gap:0 20px;padding-block:clamp(11px,.9vw,18px)}.fp main .fg-t td:nth-child(3){grid-column:auto}
+.fg-t thead{position:static;clip-path:none}.fp main .fg-t tr{grid-template-columns:minmax(0,28fr) minmax(0,28fr) minmax(0,44fr);gap:0 20px;padding-block:clamp(11px,.9vw,18px)}.fp main .fg-t td:nth-child(3){grid-column:auto}
 .fp main .fg-t :is(th,td),.fp main .fg-d :is(dt,dd){font-size:clamp(1rem,.86rem + .16vw,1.25rem)}.fp main .fg-t thead th{font-size:1rem;color:#AEB7BD}
 .fg-d>div{display:grid;grid-template-columns:minmax(0,26fr) minmax(0,74fr);gap:0 20px;padding-block:clamp(11px,.9vw,18px)}
+.fg-l .fg-d>div{grid-template-columns:calc((100% - 40px)*.28) minmax(0,1fr)}
 .fm-tell{grid-area:tell}.fm-list{grid-area:list;margin-top:0}.fm-r{grid-area:all;margin-top:clamp(26px,2.1vw,48px)}
 .fp .fm-of{font-size:clamp(1.5rem,1.05rem + .8vw,2.5rem)}
 .fm-list{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center;align-content:start}.fm-list>:is(ol,.fm-note){grid-column:1/-1}
