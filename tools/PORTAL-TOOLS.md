@@ -8,7 +8,11 @@ Signed in (portal.html) and in the sample (portal-sample.html): **Tools** in the
 | `portal-tool-<key>.html` | One tool. Loads the site's own calculation file, the same one the public page uses or used. Its content policy lets it send nothing |
 | `assets/portal-tool.js`, `portal-tool.css` | Inside each tool: its height, "Put this in a quote request", links kept in the portal |
 | `assets/portal.js` | `viewQuote`: the one request form. `fillCarried` fills it from a tool, `rushLook` turns it into "The truck didn't show" |
-| `tools/route-form.js` | The state route form, written into `portal-tool-states.html` by `make-state-pages.js` |
+| `assets/permit-center.js`, `.css` | The permit and oversize center, key `states` (it took the place of the state limits check, so old links still open it) |
+| `assets/permit-check.js` | Its sums: the loaded truck from quote-tools.js, the legal limits through state-limits-check.js, the escort lines |
+| `assets/permit-route.js` | The likely states between two cities, from main roads written as lists of cities and the towns in load-map-data.js |
+| `assets/permit-lines.json` | When a state asks for an escort. Library figures with the label Rule only; its note says what is left out and why |
+| `tools/test-permit-center.js` | Its tests |
 | `tools/test-portal-tools.js` | The tests |
 
 Rules it keeps: a tool only hands named text fields to the page around it (`CARRY` in portal-tools.js), each cut to length; the portal listens only to the open frame, from this site. A person presses Send. What is typed is kept apart by person and company, and wiped at sign out.
