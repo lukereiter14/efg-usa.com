@@ -164,7 +164,7 @@ module.exports = { today: '2026-12-28', mails: [
   ['days that do not go together', 'Gary, IN to Tulsa, OK. Pick up Jan 7. Deliver Jan 5.', { from: 'Gary, IN', to: 'Tulsa, OK', clash: true }],
   ['the latest days do not go together', 'Gary, IN to Tulsa, OK. Pick up by Jan 7. Deliver by Jan 5.', { from: 'Gary, IN', to: 'Tulsa, OK', clash: true }],
   /* ---- one load is one load */
-  ['deliver before a day, then the lane', 'Must deliver before 1/9. Gary, IN to Tulsa, OK, 45,000 lb coils.', { from: 'Gary, IN', to: 'Tulsa, OK', weight: '45,000' }],
+  ['deliver before a day, then the lane', 'Must deliver before 1/9. Gary, IN to Tulsa, OK, 45,000 lb coils.', { from: 'Gary, IN', to: 'Tulsa, OK', weight: '45,000', commodity: 'coils' }],
   ['deliver by Friday, then the lane', 'Deliver by EOD Friday. Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['both days, then the lane', 'Pick up between 1/5 and 1/8, deliver by 1/12, Gary, IN to Tulsa, OK flatbed', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', dayTo: '2027-01-08', by: '2027-01-12', trailers: 'Flatbed' }],
   ['no forklift, then the lane', 'No forklift at delivery. Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }],
@@ -176,7 +176,7 @@ module.exports = { today: '2026-12-28', mails: [
   ['not ready today', 'Gary, IN to Tulsa, OK. It is not ready today.', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['capitals', 'GARY, IN TO TULSA, OK FLATBED 45,000 LB', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', weight: '45,000' }],
   /* ---- words behind ship, move and quote for that are no freight */
-  ['ship date', 'Ship date 1/5. Gary, IN to Tulsa, OK flatbed 45,000 lb coils', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', trailers: 'Flatbed', weight: '45,000' }],
+  ['ship date', 'Ship date 1/5. Gary, IN to Tulsa, OK flatbed 45,000 lb coils', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', trailers: 'Flatbed', weight: '45,000', commodity: 'coils' }],
   ['ship date, no stop', 'Ship date 1/5 steel coils from Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05' }],
   ['ship window', 'Ship window 1/5 to 1/7. Gary, IN to Tulsa, OK, 12 coils', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', dayTo: '2027-01-07', pieces: '12', commodity: 'coils' }],
   ['move quickly', 'We need to move quickly on this. Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }],
@@ -235,5 +235,7 @@ module.exports = { today: '2026-12-28', mails: [
   ['labelled RFQ: a place we do not know', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: 1/5\nDelivery: Smallville yard\nEquipment: Flatbed\nWeight: 42,000 lbs', { day: '2027-01-05', trailers: 'Flatbed', weight: '42,000' }],
   ['loads of thanks', 'Gary, IN to Tulsa, OK. Loads of thanks!', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['a load of mine', 'a load of mine from Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }],
-  ['whatever fits', 'Gary, IN to Tulsa, OK load of whatever you can fit', { from: 'Gary, IN', to: 'Tulsa, OK' }]
+  ['whatever fits', 'Gary, IN to Tulsa, OK load of whatever you can fit', { from: 'Gary, IN', to: 'Tulsa, OK' }],
+  ['a weight right before the freight', 'Gary, IN to Tulsa, OK. Tarped flatbed or step deck, 45,000 lb steel coils, ready 1/5, deliver by 1/8. PO 2041', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed|Step deck', mode: 'any', weight: '45,000', commodity: 'steel coils', day: '2027-01-05', by: '2027-01-08', po: '2041' }],
+  ['a weight, then no freight', 'Gary, IN to Tulsa, OK. 45,000 lbs flatbed ready 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', weight: '45,000', day: '2027-01-05' }]
 ] };
