@@ -8,7 +8,7 @@ const map = () => {
   const U = read('assets/us-states.json'), G = read('assets/front-guide.json')['building-materials'], F = read('assets/freight/first.json'), lanes = G.lanes.concrete.states, into = new Set(G.into.st), code = i => F.states[i][0];
   for (const [a, b] of lanes) if (F.jumps.concrete.states.some(j => j[0] === a && j[1] === b)) throw Error('a marked lane: ' + code(a) + ' ' + code(b));
   // where a lane starts and ends inside its state, and where its name stands: x, y, side
-  const AT = { VA: [806, 306, 846, 296, ''], NC: [800, 356, 868, 352, ''], SC: [776, 396, 822, 404, ''], GA: [732, 432, 774, 446, ''], AL: [676, 432, 640, 468, 'e'], FL: [790, 506, 762, 540, 'e'], OK: [478, 372, 478, 356, 'm'], TX: [456, 450, 470, 480, 'm'], CA: [92, 306, 78, 336, 'm'] };
+  const AT = { VA: [806, 306, 846, 296, ''], NC: [800, 356, 868, 352, ''], SC: [776, 396, 822, 404, ''], GA: [732, 432, 774, 446, ''], AL: [676, 432, 676, 414, 'm'], FL: [790, 506, 762, 540, 'e'], OK: [478, 372, 478, 356, 'm'], TX: [456, 450, 470, 480, 'm'], CA: [92, 306, 78, 336, 'm'] };
   const bend = { 'VA-NC': 22, 'SC-NC': -20, 'OK-TX': 26, 'AL-FL': 22, 'GA-FL': -20, 'TX-CA': 60 };
   let s = '<svg viewBox="8 0 959 596" aria-hidden="true">'; const st = (k, c) => `<path class="${c}" d="${U[k][3]}"/>`, ks = Object.keys(U).filter(k => k !== 'AK' && k !== 'HI');
   s += ks.filter(k => !into.has(k)).map(k => st(k, 's0')).join('') + ks.filter(k => into.has(k)).map(k => st(k, 's1')).join('');
@@ -42,8 +42,8 @@ var pallet = function (c) { return G(c, B(-2, -1.667, 4, 3.333, 'pb') + P('M-2 -
 
 /* ---- the site. x runs from the far edge of the street toward the house, y down the street. The truck stands at the near curb, nose up ---- */
 var R = 6.75, TX = 18, FW = -13.9, TAIL = FW + 45, NOSE = FW - 22.1, HUNG = TAIL - 2.5, MID = 7, SX = 28.6, EX = SX + 2 * R, SLAB = 47, REACH = 4.1; // 81" turn, sheet
-// near row first, then the far one; on the slab the far row first, and each row from the bottom up, so nothing swings over a pallet that is down
-var DECK = [], DOWN = []; (function () { for (var i = 0; i < 10; i++) { var k = i % 5, far = i > 4; DECK.push([TX + (far ? -2.05 : 2.05), MID + (2 - k) * 3.5, far]); DOWN.push([far ? 50 : 54.6, MID + (2 - k) * 4.1]); } })();
+// the street side of the deck first, then the row next to the curb, where the forklift stands; on the slab the far row first, and each row from the bottom up, so nothing swings over a pallet that is down
+var DECK = [], DOWN = []; (function () { for (var i = 0; i < 10; i++) { var k = i % 5, late = i > 4; DECK.push([TX + (late ? 2.05 : -2.05), MID + (2 - k) * 3.5, !late]); DOWN.push([late ? 50 : 54.6, MID + (2 - k) * 4.1]); } })();
 function site() {
   var j, d = ''; for (j = -15; j < 25; j += 10) d += 'M' + (SLAB + .6) + ' ' + j + 'H' + (SLAB + 39.4);
   return B(0, -400, 24, 800, 'sf') + P('M0 -400V400M-.6 -400V400', 'h2') + P('M24 -400V-15M24.6 -400V-14.4M24 29V400M24.6 28.4V400', 'h2') + P('M24 -15V29', 'ext') + '<path class="ds" stroke-dasharray="6 9" d="M12 -400V400"/>'
@@ -66,15 +66,15 @@ var line = WAY.p.filter(p => p[1] < a0[1] + 3).map(function (p, i) { return (i ?
 var put = (x, y, deg, s) => G('', s, ' transform="translate(' + r3(x) + ' ' + r3(y) + ')' + (deg ? ' rotate(' + deg + ')' : '') + '"');
 // where it rides: hung on the back of the trailer, dashed because it is off at work
 var ghost = P('M-1.95 -2.3H-3.9M-1.95 2.3H-3.9M-3.9 -3.05H-4.6L-5.6 -2.6H-6.5Q-7.2 -2.6 -7.2 -1.9V1.9Q-7.2 2.6 -6.5 2.6H-5.6L-4.6 3.05H-3.9M-3.9 -3.05V-2.3M-3.9 2.3V3.05', 'hid') + B(-3.7, -4.17, 1.2, 1.05, 'hid', .2) + B(-3.7, 3.12, 1.2, 1.05, 'hid', .2);
-var END = HUNG + 7.2, CUT = 59.2; // where wide drawings break the slab off, with a break line
+var END = HUNG + 7.2, SAW = 1.3; // the break line's teeth. cut: the feet where a drawing breaks the slab off
 // one drawing at one size. up: the street runs up the sheet (phones); otherwise along the bottom. x0, y0: the feet that stand at the left and top edge
 function plan(cls, w, h, o) {
   var s = o.s, f = o.f, X = o.up ? (x, y) => [(x - o.x) * s, (y - o.y) * s] : (x, y) => [(y - o.y) * s, h - (x - o.x) * s];
   var t = (x, y, say, c, dx, dy) => { var a = X(x, y); return '<text class="' + c + '" x="' + r3(a[0] + (dx || 0)) + '" y="' + r3(a[1] + (dy || 0) + f * .35) + '" font-size="' + f + '">' + say + '</text>'; };
   var bx = o.up ? 6 : 6.4, bk = 'M' + bx + ' ' + r3(NOSE) + 'V' + r3(END) + 'M' + (bx - 1.1) + ' ' + r3(NOSE) + 'H' + (bx + 1.1) + 'M' + (bx - 1.1) + ' ' + r3(END) + 'H' + (bx + 1.1), mid = X(bx, (NOSE + END) / 2), F = f + 5;
   var fx = STAND - 3, ten = 10 * s, sy = o.up ? h - 14 : o.sy, sx = w - (o.up ? 16 : 1) - ten;
-  return '<svg class="fin ' + cls + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + (o.cut ? '<clipPath id="ld-' + cls + '"><rect x="-2" y="-400" width="' + (CUT + 2) + '" height="800"/></clipPath>' : '') + '<g class="plan' + (s < 7 ? ' tiny' : '') + '" transform="' + (o.up ? 'translate(' + r3(-o.x * s) + ' ' + r3(-o.y * s) + ')' : 'translate(' + r3(-o.y * s) + ' ' + r3(h + o.x * s) + ') rotate(-90)') + ' scale(' + s + ')">'
-    + G('', site(), o.cut ? ' clip-path="url(#ld-' + cls + ')"' : '') + (o.cut ? P('M' + CUT + ' -27.5V-13.6L' + (CUT + 1.3) + ' -12.6L' + (CUT - 1.3) + ' -11.4L' + CUT + ' -10.4V27.5', 'brk') : '') + P(line, 'lp') + G('dn', DOWN.slice(0, NOW).map(p => put(p[0], p[1], 0, pallet('p'))).join('')) + put(TX, HUNG, -90, ghost)
+  return '<svg class="fin ' + cls + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + (o.cut ? '<clipPath id="ld-' + cls + '"><rect x="-2" y="-400" width="' + (o.cut + 2) + '" height="800"/></clipPath>' : '') + '<g class="plan' + (s < 7 ? ' tiny' : '') + '" transform="' + (o.up ? 'translate(' + r3(-o.x * s) + ' ' + r3(-o.y * s) + ')' : 'translate(' + r3(-o.y * s) + ' ' + r3(h + o.x * s) + ') rotate(-90)') + ' scale(' + s + ')">'
+    + G('', site(), o.cut ? ' clip-path="url(#ld-' + cls + ')"' : '') + (o.cut ? P('M' + o.cut + ' -27.5V-13.6L' + r3(o.cut + SAW) + ' -12.6L' + r3(o.cut - SAW) + ' -11.4L' + o.cut + ' -10.4V27.5', 'brk') : '') + P(line, 'lp') + G('dn', DOWN.slice(0, NOW).map(p => put(p[0], p[1], 0, pallet('p'))).join('')) + put(TX, HUNG, -90, ghost)
     + put(TX, FW, 0, G('', deckTop() + tractorTop(), ' transform="rotate(180)"') + G('dk', DECK.slice(NOW + 1).map(p => put(p[0] - TX, p[1] - FW, 0, pallet('p'))).join('')))
     + put(STAND, b0[1], 0, G('lit', lift())) + put(STAND + 3.95, b0[1], 0, pallet('ca'))
     + P(bk, 'h2') + P(o.up ? 'M22.6 36H26.4M' + fx + ' 19.6V27.6' : 'M18 36.3V41M' + fx + ' 19.6V27.6', 'le') + '</g>'
@@ -84,7 +84,7 @@ function plan(cls, w, h, o) {
     + '<path class="sc" d="M' + r3(sx) + ' ' + (sy - 6) + 'v6h' + r3(ten) + 'v-6"/><text class="tx e" x="' + r3(sx - 8) + '" y="' + (sy + 1) + '" font-size="' + f + '">10\'</text></svg>';
 }
 const tidy = s => s.replace(/(\d\.\d\d)\d+/g, '$1').replace(/<g><\/g>/g, '');
-const stage = () => tidy(plan('w', 1240, 600, { s: 9.7, f: 17.5, x: -1.6, y: -72, sy: 40, cut: 1 }) + plan('t', 760, 506, { s: 8.2, f: 20, x: -1.6, y: -36.6, sy: 30, cut: 1 }) + plan('p', 393, 492, { up: 1, s: 6, f: 15.5, x: -1.6, y: -41.8 }));
+const stage = () => tidy(plan('w', 1240, 600, { s: 9.7, f: 17.5, x: -1.6, y: -72, sy: 40, cut: 59.2 }) + plan('t', 760, 506, { s: 8.2, f: 20, x: -1.6, y: -36.6, sy: 30, cut: 59.2 }) + plan('p', 393, 492, { up: 1, s: 6, f: 15.5, x: -1.6, y: -41.8, cut: 62.2 }));
 
 if (require.main === module) {
   const f = 'building-materials-freight.html', file = path.join(root, f), out = Object.assign(map(), { stage: stage() }), old = fs.readFileSync(file, 'utf8');
