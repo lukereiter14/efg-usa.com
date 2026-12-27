@@ -34,7 +34,7 @@ for (const [t, w] of [
   ['Gary, IN to Tulsa, OK, RGN, next Friday, PO 45-0871', { po: '45-0871', trailer: 'RGN', day: { which: ['2027-01-01', '2027-01-08'], said: 'next Friday' }, pickup: { city: 'Gary', state: 'IN' }, delivery: { city: 'Tulsa', state: 'OK' } }],
   ['Gary, IN to Tulsa, OK, Sunday', { day: { which: ['2026-12-27', '2027-01-03'], said: 'Sunday' }, pickup: { city: 'Gary', state: 'IN' }, delivery: { city: 'Tulsa', state: 'OK' } }],
   ['Gary, IN to Tulsa, OK, next Friday or Monday', { left: ['Monday'], day: { which: ['2027-01-01', '2027-01-08'], said: 'next Friday' }, pickup: { city: 'Gary', state: 'IN' }, delivery: { city: 'Tulsa', state: 'OK' } }],
-  ['Gary, IN to Tulsa, OK by Friday, 12/20/2026', { left: ['by Friday', '12/20/2026'], pickup: { city: 'Gary', state: 'IN' }, delivery: { city: 'Tulsa', state: 'OK' } }],
+  ['Gary, IN to Tulsa, OK by Friday, 12/20/2026', { left: ['by Friday, 12/20/2026'], pickup: { city: 'Gary', state: 'IN' }, delivery: { city: 'Tulsa', state: 'OK' } }],
   ['Gary to Toledo to Columbus, flatbed', { left: ['Gary to Toledo to Columbus'], trailer: 'Flatbed', more: true }],
   ['Smallville to Dallas, TX', { pickup: { city: 'Smallville', lost: true }, delivery: { city: 'Dallas', state: 'TX' } }],
   ['hello there', { left: ['hello there'] }]
@@ -42,7 +42,7 @@ for (const [t, w] of [
 
 // The same line, short: pickup, delivery, and whatever else it read. ? asks, + we added the state, ! not on our list, # ZIP or weight
 const short = (t, today = '2026-12-27') => { const r = M.read(t, { today, map }), e = p => !p ? '' : (p.city || p.only || '') + (p.only ? ' (state only)' : '') + (p.state ? ', ' + p.state : '') + (p.zip ? ' ' + p.zip : '') + (p.which ? '?' + p.which.join('/') : '') + (p.added ? '+' : '') + (p.lost || p.odd ? '!' : '') + (p.num ? '#' + p.num : ''), d = x => x.is || '?' + x.said, o = [e(r.pickup), e(r.delivery)];
-  if (r.trailer) o.push(r.trailer + (r.trailer2 ? '/' + r.trailer2 : '')); if (r.day) o.push('ready ' + d(r.day) + (r.day2 ? '/' + d(r.day2) : '')); if (r.by) o.push('by ' + d(r.by)); if (r.weight) o.push(r.weight + ' lb' + (r.guess ? '?' : '')); for (const k of ['any', 'plan', 'round']) if (r[k]) o.push(k); if (r.left.length) o.push('notes: ' + r.left.join(', ')); return o.join(' | '); };
+  if (r.trailer) o.push(r.trailer + (r.trailer2 ? '/' + r.trailer2 : '')); if (r.day) o.push('ready ' + d(r.day) + (r.day2 ? '/' + d(r.day2) : '')); if (r.by) o.push('by ' + d(r.by)); if (r.weight) o.push(r.weight + ' lb' + (r.guess ? '?' : '')); for (const k of ['any', 'plan', 'round']) if (r[k]) o.push(k); if (r.each) o.push('each?'); if (r.left.length) o.push('notes: ' + r.left.join(', ')); return o.join(' | '); };
 const G = 'Gary, IN+ | Tulsa, OK+', TX = 'GA/NC/OR/PA/TX', COL = 'GA/IN/KS/MN/MS/MT/NC/NE/NM/OH/TX/WI';
 for (const [t, w] of [
   // small words are not states, five digits are not always a ZIP
@@ -67,6 +67,109 @@ for (const [t, w] of [
   ['Gary IN steel to Tulsa OK', 'Gary, IN | Tulsa, OK | notes: steel'], ['Washington DC to Gary', 'Washington, DC | Gary, IN+'], ['Gary to Dallas or', 'Gary, IN+ | Dallas?' + TX],
   ['steel coils Gary to Tulsa next week', G + ' | notes: steel coils, next week'], ['Need a flatbed to Tulsa from Gary, IN Monday', 'Gary, IN | Tulsa, OK+ | Flatbed | ready 2026-12-28'], ['Hi Luke, I need a truck from Gary to Tulsa ready to ship Monday thanks', G + ' | ready 2026-12-28'], ['Gary to Tulsa 40 ft of pipe, 1,200 pieces', G + ' | notes: 40 ft of pipe, 1,200 pieces']
 ]) same(short(t), w, 'one line: ' + t);
+// Round 3. A weekday with its date is one day, and the date counts. A day that is ruled out, a size and a piece weight stay in the notes whole
+const L3 = `
+pickup Mon 1/11, delivery Wed 1/13 | ready 2027-01-11 | by 2027-01-13
+Thursday Jan 7 | ready 2027-01-07
+Friday, January 8 | ready 2027-01-08
+Monday the 11th | ready 2027-01-11
+Monday the 11th of January | ready 2027-01-11
+deliver by Friday Jan 15 | by 2027-01-15
+Fri 1/8 or Mon 1/11 | ready 2027-01-08/2027-01-11
+Friday (Jan 8) | ready 2027-01-08
+Mon., Jan. 11, 2027 | ready 2027-01-11
+Thursday 7 January | ready 2027-01-07
+Jan 7 Thursday | ready 2027-01-07
+deliver Jan 7 (Thursday) | by 2027-01-07
+Friday 8th | ready 2027-01-08
+Friday 8 | ready ?Friday 8
+Monday 1-11 | ready ?Monday 1-11
+Monday 8-4 | ready 2026-12-28 | notes: 8-4
+Monday 8 am Jan 11 | ready 2027-01-11 | notes: Monday 8 am Jan 11
+deliver Friday 5pm, Jan 15 | by 2027-01-15 | notes: Friday 5pm, Jan 15
+Monday 1/12 | ready ?Monday 1/12
+deliver Wednesday, Jan 14 | by ?Wednesday, Jan 14
+Mon 12/21 | notes: Mon 12/21
+deliver tomorrow, Monday | by 2026-12-28
+today 12/28 | ready ?today 12/28
+Mon-Wed 1/11-1/13 | notes: Mon-Wed 1/11-1/13
+Tue 1/12 - Thu 1/14 | notes: Tue 1/12 - Thu 1/14
+deliver Wed 1/13 or Thu 1/14 | notes: deliver Wed 1/13 or Thu 1/14
+ready Thursday, 1/6 delivery | ready 2026-12-31 | by 2027-01-06
+ready Friday 1/8, deliver Monday | ready 2027-01-08 | by 2027-01-11
+Mon 1/4, Wed 1/6 or Fri 1/8 | notes: Mon 1/4, Wed 1/6 or Fri 1/8
+Monday next week | notes: Monday next week
+any day but Monday | notes: any day but Monday
+any day this week except Friday | notes: any day this week except Friday
+any day but Mon 1/11 | notes: any day but Mon 1/11
+flexible dates, closed Monday | notes: flexible dates, closed Monday
+any day next week | notes: any day next week
+any day this week | any
+no pickup Friday | notes: no pickup Friday
+shop closed Friday | notes: shop closed Friday
+closed Friday ready Monday | ready 2026-12-28 | notes: closed Friday
+ready Monday closed Friday | ready 2026-12-28 | notes: closed Friday
+Friday we are closed | notes: Friday we are closed
+no loading Thursday or Friday | notes: no loading Thursday or Friday
+can't load Friday, ready Monday | ready 2026-12-28 | notes: can't load Friday
+Friday off | notes: Friday off
+drop off Friday | by 2027-01-01
+ready Friday, no loading after 3 pm | ready 2027-01-01 | notes: no loading after 3 pm
+no tarps Friday | ready 2027-01-01 | notes: no tarps
+flatbed 3/4 plate 40k | Flatbed | 40,000 lb | notes: 3/4 plate
+3/8 rod | notes: 3/8 rod
+3/16 steel | notes: 3/16 steel
+1/4 steel plate, Friday | ready 2027-01-01 | notes: 1/4 steel plate
+1/2 load | notes: 1/2 load
+1/2-inch bar | notes: 1/2-inch bar
+1 1/4 rod | notes: 1 1/4 rod
+steel plate 3/4 | notes: steel plate 3/4
+ready 1/4 steel plate | ready 2027-01-04 | notes: steel plate
+Friday 1/8 steel | ready 2027-01-08 | notes: steel
+1/11 steel coils | ready 2027-01-11 | notes: steel coils
+1/4 gizmo, Friday | ready 2027-01-01 | notes: 1/4, gizmo
+1/4, Friday | ready ?1/4, Friday
+Mon 1/11, coils, Friday | ready ?Mon 1/11, Friday | notes: coils
+due 1/8, 3/4 plate | by 2027-01-08 | notes: 3/4 plate
+1/4 - 3/8 plate | notes: 1/4 - 3/8 plate
+Jan 6 3 pcs 12000 lb each | ready 2027-01-06 | each? | notes: 3 pcs 12000 lb each
+Jan 6 42k steel coils | ready 2027-01-06 | 42,000 lb | notes: steel coils
+Mon 1/11 3/4 plate | ready 2027-01-11 | notes: 3/4 plate
+Jan 6 coils, Monday | ready ?Jan 6, Monday | notes: coils
+need it 1/6 | notes: need it 1/6
+need it by Friday | notes: need it by Friday
+need Friday pickup | ready 2027-01-01
+ETA 1/6 | by 2027-01-06
+pickup appt 1/4, delivery appt 1/6 | ready 2027-01-04 | by 2027-01-06
+ref Jan 6 | notes: ref Jan 6
+quoted Jan 6 | notes: quoted Jan 6
+call Jan 5 | notes: call Jan 5
+steel coils Friday | ready 2027-01-01 | notes: steel coils
+$3k | notes: $3k
+3k budget | notes: 3k budget
+budget is $3,000 | notes: budget is $3,000
+just budgeting | plan
+12k sq ft | notes: 12k sq ft
+12,000 sq ft | notes: 12,000 sq ft
+1,000,000 lb | 1,000,000 lb
+1,000,000 | notes: 1,000,000
+3 pcs 12000 lb each | each? | notes: 3 pcs 12000 lb each
+3 pieces, 12,000 each | each? | notes: 3 pieces, 12,000 each
+2 x 20000 lbs | each? | notes: 2 x 20000 lbs
+2 coils at 20k | each? | notes: 2 coils at 20k
+12000 lb per piece | each? | notes: 12000 lb per piece
+3 pcs 12000 lb each, 36000 lb total | 36,000 lb | notes: 3 pcs 12000 lb each
+12000 lb pipe, 8000 lb plate | each? | notes: 12000 lb pipe, 8000 lb plate
+40-45k | 45,000 lb? | notes: 40-45k
+2 coils 40k | 40,000 lb | notes: 2 coils`.trim().split('\n');
+for (const x of L3) { const i = x.indexOf(' | '), t = x.slice(0, i); same(short('Gary to Tulsa, ' + t), G + x.slice(i), 'one line, round 3: ' + t); }
+for (const [t, w] of [['Gary to Tulsa ETA 1/6', G + ' | by 2027-01-06'], ['Gary to Tulsa delivery appointment 1/6', G + ' | by 2027-01-06'], ['Gary to Tulsa ref Jan 6', G + ' | notes: ref Jan 6'], ['Gary to Tulsa Friday 1/8', G + ' | ready 2027-01-08'], ['Gary to Smallville Friday', 'Gary, IN+ | Smallville! | ready 2027-01-01'], ['Gary to Tulsa Oklahoma Friday', 'Gary, IN+ | Tulsa, OK | ready 2027-01-01'],
+  ['Toronto to Detroit', 'Toronto?OH/ON | Detroit, MI+'], ['Vancouver to Seattle', 'Vancouver?BC/WA | Seattle, WA+'], ['London to Gary', 'London?AR/CA/KY/OH/ON | Gary, IN+'], ['Toronto, ON to Detroit', 'Toronto, ON | Detroit, MI+'], ['Vancouver, WA to Gary', 'Vancouver, WA | Gary, IN+'], ['Calgary to Gary', 'Calgary, AB+ | Gary, IN+'], ['Gary to Toronto on a flatbed Friday', 'Gary, IN+ | Toronto?OH/ON | Flatbed | ready 2027-01-01']]) same(short(t), w, 'one line, round 3: ' + t);
+same(['Monday 1/12', 'Friday 8', 'today 12/28', '1/4, Friday'].map(t => M.read('Gary to Tulsa, ' + t, { today: '2026-12-27', map }).day.which), [['2027-01-11', '2027-01-12'], ['2027-01-01', '2027-01-08'], ['2026-12-27', '2026-12-28'], ['2027-01-01', '2027-01-04']], 'the two days it asks about');
+ok(!/q[dk][a-z]+q/.test(L3.map(x => JSON.stringify(M.read('Gary to Tulsa, ' + x.split(' | ')[0], { today: '2026-12-27', map }))).join('')), 'no inner sign is left in what it gives back');
+// no year of days gives a wrong one: every day of 90, written with its weekday six ways
+{ let bad = []; for (let i = 0; i < 90; i++) { const d = new Date(2026, 11, 27 + i), w = d.toLocaleDateString('en-US', { weekday: 'short' }), W_ = d.toLocaleDateString('en-US', { weekday: 'long' }), md = (d.getMonth() + 1) + '/' + d.getDate(), mon = d.toLocaleDateString('en-US', { month: 'short' }), is = d.toLocaleDateString('en-CA'); for (const f of [w + ' ' + md, W_ + ', ' + md, W_ + ' ' + mon + ' ' + d.getDate(), w + ' (' + md + ')', mon + ' ' + d.getDate() + ' ' + w, md + ' (' + W_ + ')']) for (const [h, k] of [['ready ', 'day'], ['deliver by ', 'by'], ['', 'day']]) { const r = M.read('Gary to Tulsa, ' + h + f, { today: '2026-12-27', map }); if (!r[k] || r[k].is !== is || r[k === 'by' ? 'day' : 'by'] || r.left.length) bad.push(h + f); } } same(bad, [], 'ninety days, six ways, ready and deliver'); }
+
 ok(short('Gary to Tulsa 12/28', '2027-01-03') === G + ' | notes: 12/28', 'the end of last year, typed in January: not eleven months from now');
 { const none = M.read('Gary to Tulsa, flatbed', { today: '2026-12-27', map: null }); ok(none.pickup.city === 'Gary' && none.delivery.city === 'Tulsa' && !none.pickup.state && !none.pickup.lost, 'without the map: the towns as typed, and nothing is said of a list'); }
 
@@ -87,6 +190,7 @@ ok(!!Q, 'the trailer facts are read'); for (const [a, k] of [['Flatbed', 'flatbe
 same(["8' 6\"", '8.5', '8 6', '102 in', '40 ft', '3 m', '', '10-13'].map(M.size), [102, 102, 102, 102, 480, null, null, null], 'a size as people type it'); same(['42,000', '42k', '38,200 lb', 'a lot'].map(M.pounds), [42000, 42000, 38200, null], 'a weight');
 ok(/a step deck may fit better/.test(M.better('Flatbed', { h: 114 })) && /an RGN may fit/.test(M.better('Step deck', { h: 134 })) && /a stretch may fit/.test(M.better('Flatbed', { l: 700 })) && /a flatbed may fit/.test(M.better('Conestoga', { wt: 46000 })), 'the note names a trailer that takes it');
 same([M.better('Flatbed', { h: 102 }), M.better('Flatbed', { h: null }), M.better('Not sure', { h: 200 }), M.better('', { h: 200 }), M.better('Flatbed', { h: 200 }), M.better('Flatbed', { h: 1152 }), M.better('RGN', { h: 200 })], ['', '', '', '', '', '', ''], 'it fits, not known, or nothing better: no note');
+ok(/^At 30,000 lb, a flatbed may fit better\. A hotshot carries less than a full size trailer\./.test(M.better('Hotshot', { wt: 30000 })) && M.better('Hotshot', { wt: 16500 }) === '' && M.better('Hotshot', { wt: 20000 }) === '', 'a hotshot: a note only above what any figure of ours says');
 same(['PO 45-0871', 'po#45 0871', '450871', 'P.O. 45/0871'].map(M.poKey), ['450871', '450871', '450871', '450871'], 'one PO, typed four ways'); same(['Our PO 77-1.', 'port 3', 'POD 12', 'P.O. Box 9', 'PO number 88'].map(M.poIn), ['77-1', '', '', '', '88'], 'a PO in the notes');
 
 // ---- the files
@@ -161,6 +265,12 @@ ok(!/quote-more/.test(read('send-a-load.html')), 'the public request does not lo
     t = await tell(p, 'Gary Indiana to West Virginia, ready Jan 4'); same(await vals(p, 'pickup_city', 'delivery_city', 'description'), ['Gary, IN', '', 'Delivery: West Virginia'], 'only a state: no town is made of it'); ok(/Add the city\./.test(t), 'it says what is missing'); await p.fill('[name=delivery_city]', 'Weirton, WV'); same(await vals(p, 'description'), [''], 'the city typed: the note goes'); t = await tell(p, 'Gran Rapids to Tulsa, not flatbed'); same(await vals(p, 'pickup_city', 'trailer', 'description'), ['Gran Rapids', '', 'not flatbed'], 'a slip stays as typed, no trailer is picked'); ok(/Not on our list of towns\. Check the spelling and add the state\./.test(t), 'and it says so'); await end(p); }
   { const p = await open('portal'); await tell(p, 'Gary to Tulsa, flatbed or step deck, tomorrow, 42k, PO TEST-5, round trip, steel coils'); await p.fill('[name=weight_lb]', '43,000'); const t = await tell(p, 'Houston, TX to Denver, CO, RGN'); same(await vals(p, 'pickup_city', 'delivery_city', 'trailer', 'qm-t2', 'pickup_date', 'qm-po', 'description', 'weight_lb'), ['Houston, TX', 'Denver, CO', 'RGN', '', '', '', '', '43,000'], 'a second line: what the first one filled is gone, what was typed by hand stays'); ok(!await p.isChecked('#qm-round') && /Also in the form Weight 43,000 lb$/.test(t), 'and what stays is listed: ' + t);
     const u = await tell(p, 'deliver tomorrow'); ok(/Also in the form Pickup Houston, TX, Delivery Denver, CO, Trailer RGN, Weight 43,000 lb$/.test(u), 'a line with no towns adds to it: ' + u); same(await vals(p, 'pickup_city', 'delivery_date'), ['Houston, TX', DAY(1)], 'the towns stay'); await end(p); }
+  // round 3, on the page: what was sent wrong before is right in the mail, and what stays in the form is named in full
+  { const p = await open('portal'), dd = n => new Date(now + n * 864e5), md = d => (d.getMonth() + 1) + '/' + d.getDate(), wk = d => d.toLocaleDateString('en-US', { weekday: 'short' }); await tell(p, `Gary, IN to Tulsa, OK, flatbed, pickup ${wk(dd(15))} ${md(dd(15))}, delivery ${wk(dd(17))} ${md(dd(17))}`); await person(p); await send(p); await done(p); same([got(0, 'pickup_date'), got(0, 'delivery_date'), got(0, 'description')], [DAY(15), DAY(17), undefined], 'a weekday with a date: the date goes out');
+    await p.click('.pt-done .again'); await tell(p, 'Gary, IN to Tulsa, OK, flatbed, any day but Monday'); await person(p); await send(p); await done(p); same([got(1, 'pickup_date'), got(1, 'description')], [undefined, 'any day but Monday'], 'a day ruled out goes out in his words');
+    await p.click('.pt-done .again'); let t = await tell(p, 'Gary to Tulsa, 3 pcs 12000 lb each'); ok(/Is that each piece, or all of it\? Please add the total weight below\./.test(t) && (await vals(p, 'weight_lb'))[0] === '', 'a piece weight: it asks for the total: ' + t); t = await tell(p, 'Toronto to Gary'); ok(/Which one\? ?OH ?ON/.test(t), 'Toronto: the province is a choice: ' + t); await p.click('.qm-w[value=ON]'); same(await vals(p, 'pickup_city'), ['Toronto, ON'], 'and it fills');
+    t = await tell(p, `Gary to Tulsa, ${wk(dd(15))} ${md(dd(16))}`); ok(/Which day\?/.test(t) && (await vals(p, 'pickup_date'))[0] === '', 'the two do not agree: it asks: ' + t); await p.click('.qm-w[value="' + DAY(16) + '"]'); same(await vals(p, 'pickup_date', 'description'), [DAY(16), ''], 'and takes the answer'); await end(p); }
+  for (const w of [393, 1440]) { const p = await open('sample', w), t = await tell(p, 'Gary to Tulsa, step deck, any day but Monday, 3 pcs 12000 lb each'); ok(/Also in the form .*Weight 38,200 lb.*Steel beams, 6 pieces, Length .*, Width .*, Height .*Notes: .*crane/i.test(t) && !/Notes:.*any day/.test(t), 'sample ' + w + ': all that stays is named: ' + t); ok(await wide(p) <= 0, 'no sideways scroll'); await snap(p, 'sample-stays'); await end(p); }
   { const y = new Date(now).getFullYear(), p = await open('portal'), late = DAY(80), over = +late.slice(0, 4) !== y, t = await tell(p, 'Gary to Tulsa, ready ' + late); ok(/, \d{4}$/.test(t.trim()) === over, 'the year is said when it is not this one: ' + t); ok(!/you get a rate/i.test(await p.textContent('.qm')) && /and we quote both\./.test(await p.textContent('.qm')), 'no flat promise'); await end(p); }
 
   // ---- the two notes. They never hold a request

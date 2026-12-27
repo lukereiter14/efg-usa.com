@@ -33,6 +33,8 @@ const ALLOW = [
   ['first', 'assets/quote-more.js', '(?:an?|the|one|my|our) ', 'small words a customer types in front of a trailer, never shown'],
   ['first', 'assets/quote-more.js', 'asap soon again me hi ok my our', 'small words a customer types beside a town, never shown'],
   ['first', 'assets/quote-more.js', 'in on or ok me hi', 'state codes in small letters, never shown'],
+  ['first', 'assets/quote-more.js', '(?:our |the |my )?', 'who is closed that day, as a customer types it, never shown'],
+  ['call', 'assets/quote-more.js', 'booked called call calls dated', 'words a customer types in front of a day, never shown'],
   ['first', 'assets/knowledge-index.json', 'louisiana me maine', 'state codes, in small letters for the search'],
   ['first', 'size-weight-limits-west-virginia.html', 'A mine conveyor frame', 'a coal mine']
 ];
