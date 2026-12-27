@@ -27,11 +27,17 @@
   function dayIso(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
   /* The customer's own numbers on a load: [{kind: 'po' or 'bol', value}]. An office that does not send them, or sends something else, gives an empty list. */
-  var REFS = { po: 'PO', bol: 'BOL' };
+  var REFS = { po: 'PO', bol: 'BOL', serial: 'Serial', container: 'Container', mark: 'Mark' };
   function refsOf(v) {
     return (Array.isArray(v) ? v : []).filter(function (r) { return r && Object.prototype.hasOwnProperty.call(REFS, r.kind) && typeof r.value === 'string' && trim(r.value); }).map(function (r) { return { kind: r.kind, value: trim(r.value) }; });
   }
-  function refs(l) { return refsOf(l.refs).map(function (r) { return '<span class="pt-ref">' + (new RegExp('^' + REFS[r.kind] + '(?![a-z])', 'i').test(r.value) ? '' : REFS[r.kind] + ' ') + esc(r.value) + '</span>'; }).join(' '); }      // a number that already says PO is not told so twice
+  function refs(l) { return refsOf(l.refs).filter(function (r) { return r.kind === 'po' || r.kind === 'bol'; }).map(function (r) { return '<span class="pt-ref">' + (new RegExp('^' + REFS[r.kind] + '(?![a-z])', 'i').test(r.value) ? '' : REFS[r.kind] + ' ') + esc(r.value) + '</span>'; }).join(' '); }      // a number that already says PO is not told so twice
+
+  /* Serial numbers, containers and piece marks: one small line on the load, never in a list of loads. There can be many, so it names a few. */
+  function also(l) {
+    var o = ['serial', 'container', 'mark'].map(function (k) { var a = refsOf(l.refs).filter(function (r) { return r.kind === k; }).map(function (r) { return r.value; }); return a.length ? REFS[k] + (a.length > 1 ? 's' : '') + ' ' + esc(a.slice(0, 4).join(', ')) + (a.length > 4 ? ' and ' + (a.length - 4) + ' more' : '') : ''; }).filter(Boolean);
+    return o.length ? '<p class="lp-src lp-also">' + o.join('. ') + '</p>' : '';
+  }
 
   /* ---------------------------------------------------------------- the words */
   var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };
@@ -70,6 +76,7 @@
     for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(w + d.slice(4)) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
     return out;
   }
+  function workday(d) { var w = new Date(d + 'T12:00:00Z').getUTCDay(); return !!w && w < 6 && !OFF.test(w + d.slice(4)); }
   function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option>' + hourName(h) + '</option>'; }).join(''); }
   function when() {
     return '<div class="pw-when" data-say="now"><label for="pw-day">Contact me at</label><select id="pw-day"><option value="">Now</option>' + workdays().map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select>' +
@@ -99,7 +106,7 @@
   function shown(f) {
     var m = f.shown && typeof f.shown === 'object' ? f.shown : {}, o = {}, k;
     function yes(w) { return typeof m[w] === 'string' && !isNaN(Date.parse(m[w])); }
-    for (k in f) o[k] = f[k];
+    for (k in f) o[k] = f[k]; o.steady = !f.late && !f.quiet_since && !f.problem && f.next !== 'check_truck' && !(f.eta && after(f.eta.at, f.delivery));      // nothing is said about it: papers-prints.js then stays quiet too
     if (!yes('late')) { o.late = null; if (f.late || f.eta && after(f.eta.at, f.delivery)) o.eta = null; }
     if (!yes('problem')) o.problem = false;
     if (!yes('quiet')) {
@@ -420,7 +427,7 @@
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l);
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
-      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
+      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + also(l) + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       (thank ? thanks(o.docs) : '') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
@@ -527,5 +534,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, workday: workday, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

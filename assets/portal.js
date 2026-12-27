@@ -206,17 +206,17 @@
             .map(function (p) { var o = { item: String(p.item) }; ['name', 'city', 'state', 'zip', 'hours', 'note', 'contact', 'phone'].forEach(function (k) { o[k] = typeof p.fields[k] === 'string' ? p.fields[k] : ''; }); o.name = o.name || o.city; return o; });
         }).catch(function () { return []; });
       },
+      /* Every paper we show this company, in one answer: null when nobody answered. */
+      getPapers: function () {
+        if (!PORTAL_CONFIG.feed || !window.fetch) return settle(null);
+        return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) { return j && Array.isArray(j.papers) ? j.papers : null; }, function () { return null; });
+      },
       /* The papers we show for a load. None shown: an empty list. No answer: an empty list marked lost, and the page says so. silent: the office just did not answer for this load, so it is not asked again. */
       getDocuments: function (l, silent) {
         function lost() { var none = []; none.lost = true; return none; }
         if (!l || !PORTAL_CONFIG.feed || !window.fetch) return settle([]);
         if (silent) return settle(lost());
-        return token_().then(function (t) { return t ? send(t, { do: 'papers' }, 6000).then(function (r) { return r.json(); }) : null; }).then(function (j) {
-          var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-          if (!j || !Array.isArray(j.papers)) return lost();
-          return j.papers.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); })
-            .map(function (p) { return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind], date: p.date || '', file: '' }; });
-        }).catch(lost);
+        return this.getPapers().then(function (all) { return all ? papersOf(l, all) : lost(); }).catch(lost);
       },
       /* One paper: ask for a link (it works once, for this person, for a few minutes), use it at once, hand the file to the browser. No address of a file is ever in the page. */
       openDocument: function (d) {
@@ -227,6 +227,14 @@
       },
       forget: function () { kept = { token: '', co: '', at: 0, got: null }; }
     };
+  }
+  /* taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
+  function papersOf(l, all) {
+    var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
+    return all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
+      var at = p.kind === 'securement_photo' && (p.taken === 'pickup' || p.taken === 'delivery') ? p.taken : '';
+      return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind] + (at ? ', at the ' + at : ''), date: p.date || '', file: '', taken: at };
+    });
   }
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
@@ -275,7 +283,7 @@
   }
   function downloadDoc(doc, load, b) {
     var mine = state.session, note = b.parentNode.querySelector('.pt-derr'); b.disabled = true; note.hidden = true;
-    Data.openDocument(doc).then(function (f) { b.disabled = false; if (mine !== state.session) return; saveBlob(f.blob, f.name); say(doc.name + ' downloaded.'); })
+    Data.openDocument(doc).then(function (f) { b.disabled = false; if (mine !== state.session) return; saveBlob(f.blob, papers ? papers.fileName(doc, load, f.name) : f.name); say(doc.name + ' downloaded.'); })
       .catch(function () { b.disabled = false; note.hidden = false; });
   }
 
@@ -285,8 +293,12 @@
   function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
+  /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
+  var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
+    every: function () { return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
+  var papers = window.EFGPapers && window.EFGPapers.make(hand);
   var app = window.EFGApp.make({
-    contact: 'at ' + SITE.phone,
+    papers: papers, contact: 'at ' + SITE.phone,
     ready: function () { return !!state.session; },
     source: {
       loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
@@ -295,12 +307,13 @@
     },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
-      load: function (id) { viewLoad(id); },
+      load: function (id, print) { viewLoad(id, '', print); },
       quotes: function (parts) { viewQuote(parts[1] === 'rush'); },
       tools: window.EFGTools && function () { tools.route(location.hash); },
-      account: function (parts) { viewAccount(parts[0]); }
+      account: function (parts) { viewAccount(parts[1] || parts[0]); }
     }
   });
+  hand.app = app;
   var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
   var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes') route(); else location.hash = '#/quotes'; } });
@@ -357,28 +370,30 @@
   /* "Book the next one": the quote request, filled from this load. A request, like every other. */
   function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes'; }; }      // back: the return trip
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
-  function loadPage(l, papers, message) {
+  function whole(l, full) { var one = {}, k; for (k in l) one[k] = l[k]; if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; } return one; }
+  function loadPage(l, docs, message) {
     var live = app.now();
     Data.getFull(l).then(function (full) {
       if (!live()) return;
-      var one = {}, k; for (k in l) one[k] = l[k];
-      if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; }
+      var one = whole(l, full);
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: window.EFGApp.who(window.EFGLoad.canAsk(one) ? 'form' : mailAbout(one, true)) }), 'load', 'Load ' + one.id, !!message);
-      whenPapers(papers, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
+      whenPapers(docs, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
       window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
+      if (papers) papers.load(one, docs);
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }
 
-  function viewLoad(id, message) {
+  function viewLoad(id, message, print) {
     var live = app.now();
     Data.getLoad(id).then(function (got) {
       if (!live()) return; var l = got.load;
+      if (l && papers && papers.has(print)) { (l.facts ? Data.getFull(l) : settle(null)).then(function (full) { if (live()) papers.screen(print, whole(l, full)); }); return; }      // one page to print
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
-        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
+        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + window.EFGLoad.also(l) + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
         (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         window.EFGLoad.extras(l) +
@@ -390,10 +405,12 @@
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
       window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) });
-      whenPapers(Data.getDocuments(l, !got.answered), l, function (rows, pod, lost) {
+      var docs = Data.getDocuments(l, !got.answered); 
+      whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
         else if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>');
       });
+      if (papers) papers.load(l, docs);
     }).catch(function () { if (live()) loadFail(); });
   }
 
@@ -532,9 +549,8 @@
         '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn line" type="submit">Save password</button></div></form>'],
       ['contact', 'Contact us', '<div class="pt-spec">' + row('Phone', '<a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a>') + row('Email', '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>') + '</div>' +
         '<div class="msgf" id="pt-msg" hidden><div class="fld"><label for="pt-about">Email us about a load</label><select id="pt-about"></select></div><div class="fact"><a class="btn line" id="pt-about-go" href="#">Write the email</a></div><p class="fine">This opens your email app with the load number filled in.</p></div>'],
-      ['phone', 'On your phone', '<p>Put EFG Portal on your home screen. iPhone: Share, then Add to Home Screen. Android: the browser menu, then Install or Add to Home screen.</p>'],
-      app.newsLink
-    ], at === 'contact' || at === 'password' ? at : '');
+      ['phone', 'On your phone', '<p>Put EFG Portal on your home screen. iPhone: Share, then Add to Home Screen. Android: the browser menu, then Install or Add to Home screen.</p>']
+    ].concat(papers ? [papers.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (papers) papers.bindSettings(at === 'prints');
     var f = $('#pt-chg'), i = $('#pt-chg-pw'), e1 = $('#pt-chg-e'), ok = $('#pt-chg-ok');
     $('.pt-show', f).addEventListener('click', function () { flip(this); });
     f.addEventListener('submit', function (e) {
@@ -561,17 +577,17 @@
     var many = sess.companies && sess.companies.length > 1, pick = $('#pt-co');
     state.co = many ? sess.companies[0].id : '';
     if (many && !pick.onchange) pick.onchange = function () {      // the other company: nothing of the first one stays
-      var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); if (window.EFGMore) window.EFGMore.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
+      var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); if (window.EFGMore) window.EFGMore.owner(state.session.uid, id); if (papers) window.EFGPapers.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
       if (/^#\/load\//.test(location.hash)) location.hash = '#/loads'; else route();
     };
-    if (window.EFGMore) window.EFGMore.owner(sess.uid, state.co);
+    if (window.EFGMore) window.EFGMore.owner(sess.uid, state.co); if (papers) window.EFGPapers.owner(sess.uid, state.co);
     if (tools) window.EFGTools.owner(sess.uid, state.co);      // what is typed in a tool belongs to one person and one company
     $('#pt-setpw').hidden = sess.hasPw !== false || pwLater();
     if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/home'); } catch (e) { location.hash = '#/home'; } }
     route();
   }
   function showSign() {
-    var out = state.session; forget(); if (tools && out) window.EFGTools.wipe(); if (window.EFGMore && out) window.EFGMore.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; app.person(null); app.title('Sign in');
+    var out = state.session; forget(); if (tools && out) window.EFGTools.wipe(); if (window.EFGMore && out) window.EFGMore.wipe(); if (papers && out) window.EFGPapers.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; app.person(null); app.title('Sign in');
     if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
     $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
   }

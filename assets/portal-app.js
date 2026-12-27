@@ -15,9 +15,12 @@
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
   var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
-  var OLD = { '': 'home', load: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
+  var OLD = { '': 'home', load: 'loads', paperwork: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
   var NEXT = 5, QUOTES = 10;
   var NEWS = [
+    ['Papers and prints', [['Papers and prints on a load', 'A gate pass for the guard, a tag for each piece, and a page for accounts payable with the POD and your PO.'], ['Packing list from Excel', 'Paste the rows from your spreadsheet and get a clean list to print or download.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'],
+      ['Papers still missing', 'One short list for all your loads, under Paperwork.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Account.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Paperwork'],
+    ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Moving tonight', 'A load that moves overnight says so, with our direct line.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
     ['When you ask for a quote', [['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
       ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
     ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
@@ -116,10 +119,16 @@
 
   /* ---------------------------------------------------------------- search: spaces, dashes, dots, slashes and capitals make no difference */
   function plain(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s\-\u2010-\u2015.,/\\#]+/g, ''); }
+  /* The serial number, container or piece mark that a search found the load by: the row does not show these, so it says so. */
+  var SEEK = { serial: 'Serial', container: 'Container', mark: 'Mark' };
+  function by(l, q) {
+    q = plain(q); if (!q) return ''; var h = (l.refs || []).filter(function (r) { return SEEK[r.kind] && (plain(r.value).indexOf(q) >= 0 || plain(r.kind + r.value).indexOf(q) >= 0); })[0], w = !h && (l.words || []).filter(function (x) { return plain(x).indexOf(q) >= 0; })[0];
+    return h ? metas([SEEK[h.kind] + ' ' + h.value]) : w ? metas(['Mark ' + w + ', on your packing list']) : '';
+  }
   function finds(l, q) {
     q = plain(q); if (!q) return true;
     var words = [l.id, l.ref, l.number, L.stageName(l.status), l.commodity, l.equipment, city(l.origin) + ' to ' + city(l.dest), l.origin.city + ' to ' + l.dest.city];
-    (l.refs || []).forEach(function (r) { words.push(r.value, r.kind + r.value); });
+    (l.refs || []).forEach(function (r) { words.push(r.value, r.kind + r.value); }); (l.words || []).forEach(function (w) { words.push(w); });
     (L.stops(l) || []).forEach(function (s) { words.push(city(s), s.site); }); if (stopsN(l)) words.push(stopsN(l) + ' stops');
     return words.some(function (w) { return plain(w).indexOf(q) >= 0; });
   }
@@ -128,6 +137,7 @@
    * make(o) -> the app.
    *   o.source   { loads() -> Promise<{loads, answered, linked, company}>, quotes() -> Promise<{on, quotes}>, again() }      answered: the office answered. linked false: no company yet. company: its name, for the first screen of a customer with no loads
    *   o.screens  { load(id), quotes(parts), tools(hash), account(parts) }      only what is there gets a menu entry
+   *   o.papers   papers-prints.js, when the page has it: Following, the export, and the page at #/paperwork. That page has no entry in the menu: the way there is on Loads and on each load
    *   o.title    what stands in front of a screen's name in the tab.      o.contact  how to reach us, for the end of a sentence
    */
   /* Who the customer deals with. One quiet row under the heading of a load and of the quote request, and nowhere else on that screen. The number is the one in the bar: it is written once.
@@ -229,22 +239,24 @@
     function loads() {
       mount(head('Loads') + '<div id="ap-loads"><p class="ap-wait">Getting your loads.</p></div>', 'loads', 'Loads', state.first); state.first = false;
       read(function (r) {
-        var all = r.loads, box = $('#ap-loads'); if (!all.length) { box.innerHTML = empty(r) + (r.answered && r.linked !== false ? '<p class="ap-act">' + ASK + '</p>' : ''); again(); say($('h3', box).textContent); return; }
+        var all = r.loads, box = $('#ap-loads'), P = o.papers; if (!all.length) { box.innerHTML = empty(r) + (r.answered && r.linked !== false ? '<p class="ap-act">' + ASK + '</p>' : ''); again(); say($('h3', box).textContent); return; }
         var keys = L.stages.map(function (s) { return s.key; }).concat(all.map(function (l) { return l.status; })).filter(function (k, i, a) { return a.indexOf(k) === i; });
-        if (state.filter !== 'all' && keys.indexOf(state.filter) < 0) state.filter = 'all';
-        box.innerHTML = behind(r) + '<section class="ap-p"><div class="ap-find"><div class="msgf"><div class="fld"><label for="pt-q">Search by PO, BOL, load number or town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div></div>' +
-          '<div class="pt-filter" role="group" aria-label="Show loads by stage"><button type="button" data-f="all">All</button>' + keys.map(function (k) { return '<button type="button" data-f="' + esc(k) + '">' + esc(L.stageName(k)) + '</button>'; }).join('') + '</div></div>' +
-          '<p class="pt-count" id="pt-count" role="status"></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div></section>';
-        again();
+        if (P) all.forEach(function (l) { l.words = P.words(l); }); var fol = P ? all.filter(P.follows).length : 0; if (state.filter === 'following' && !fol) state.filter = 'all'; function in_(l) { return state.filter === 'all' || (state.filter === 'following' ? P.follows(l) : l.status === state.filter); }
+        if (state.filter !== 'all' && state.filter !== 'following' && keys.indexOf(state.filter) < 0) state.filter = 'all';
+        box.innerHTML = behind(r) + '<section class="ap-p"><div class="ap-find"><div class="msgf"><div class="fld"><label for="pt-q">Search by any number, or a town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div></div>' +
+          '<div class="pt-filter" role="group" aria-label="Show loads by stage"><button type="button" data-f="all">All</button>' + (fol ? '<button type="button" data-f="following">Following (' + fol + ')</button>' : '') + keys.map(function (k) { return '<button type="button" data-f="' + esc(k) + '">' + esc(L.stageName(k)) + '</button>'; }).join('') + '</div></div>' +
+          '<p class="pt-count" id="pt-count" role="status"></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div>' + (P ? '<div id="ap-under"></div>' : '') + '</section>';
+        again(); if (P) P.under($('#ap-under'), function () { var q = trim(state.q); return all.filter(function (l) { return in_(l) && finds(l, q); }); });
         function paint() {
-          var q = trim(state.q), list = all.filter(function (l) { return (state.filter === 'all' || l.status === state.filter) && finds(l, q); }), f = state.filter === 'all' ? '' : ' with status ' + L.stageName(state.filter);
+          var q = trim(state.q), list = all.filter(function (l) { return in_(l) && finds(l, q); }), f = state.filter === 'all' ? '' : state.filter === 'following' ? ' that you follow' : ' with status ' + L.stageName(state.filter);
           $$('.pt-filter button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === state.filter ? 'true' : 'false'); });
           $('#pt-count').textContent = many(list.length, 'load', 'loads') + (q ? ' found' : '') + f;
           // a load that is only known as not picked up yet may be in any of the first four stages: a filter on one of them must not read as "none"
           var hid = ['open', 'covered', 'dispatched', 'pickup'].indexOf(state.filter) >= 0 ? all.filter(function (l) { return l.status === 'unpicked' && finds(l, q); }).length : 0;
           $('#ap-hid').hidden = !hid; $('#ap-hid').textContent = hid ? many(hid, 'load is', 'loads are') + ' not picked up yet. We do not have the exact stage here, so look under \u201c' + L.stageName('unpicked') + '\u201d too.' : '';
-          $('#ap-list').innerHTML = list.length ? table(list.map(function (l) { return row(l, latest(l, r.answered)); }).join(''), 'Latest', 'pt-list') :
+          $('#ap-list').innerHTML = list.length ? table(list.map(function (l) { return row(l, by(l, q) + latest(l, r.answered)); }).join(''), 'Latest', 'pt-list') :
             '<div class="ap-miss" id="pt-list"><p>' + (q ? 'No load matches \u201c' + esc(q) + '\u201d' + esc(f) + '. Check the number, or show all loads.' : 'No loads' + esc(f) + '.') + '</p><button class="btn line" id="ap-clear" type="button">Show all loads</button></div>';
+          if (P) $('#ap-under').hidden = !list.length;
           if ($('#ap-clear')) $('#ap-clear').addEventListener('click', function () { state.q = ''; state.filter = 'all'; $('#pt-q').value = ''; paint(); $('#pt-q').focus(); });
         }
         $('#pt-q').addEventListener('input', function (e) { state.q = e.target.value; paint(); });
@@ -276,8 +288,9 @@
       if (v === 'load') {
         var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ }
         var live = now(); wait(); setTimeout(function () { if (live() && view.getAttribute('aria-busy')) view.innerHTML = '<p class="ap-wait" role="status">Getting this load.</p>'; }, 400);
-        o.screens.load(id);
-      } else if (cur === 'home') home(); else if (cur === 'loads') loads(); else if (cur === 'news') news(); else o.screens[cur](parts);
+        o.screens.load(id, parts[2] || '');
+      } else if (v === 'paperwork') { if (o.papers) o.papers.paperwork(); else loads(); }
+      else if (cur === 'home') home(); else if (cur === 'loads') loads(); else if (cur === 'news') news(); else o.screens[cur](parts);
     }
     view.addEventListener('change', function (e) { if (e.target.id === 'pw-day' || e.target.id === 'pw-hour') L.whenSet(view, e.target); });
     window.addEventListener('hashchange', route);
