@@ -64,6 +64,7 @@ const TRUCK = {
 };
 const verified = c => { const l = T.states[c].limits; return !!(l.width && !l.width.federal && l.height && (l.trailer || l.overall && l.overall.max) && l.gross && !l.gross.federal); };
 const FULL = Object.keys(T.states).filter(complete);
+const FLAT = ['MI', 'OH'];   // states with a flatbed freight page of their own (tools/make-state-freight.js)
 const NEXT = { AL: 'FL GA MS TN', AK: '', AZ: 'CA CO NV NM UT', AR: 'LA MS MO OK TN TX', CA: 'AZ NV OR', CO: 'AZ KS NE NM OK UT WY', CT: 'MA NY RI', DE: 'MD NJ PA', DC: 'MD VA', FL: 'AL GA', GA: 'AL FL NC SC TN', HI: '', ID: 'MT NV OR UT WA WY', IL: 'IN IA KY MO WI', IN: 'IL KY MI OH', IA: 'IL MN MO NE SD WI', KS: 'CO MO NE OK', KY: 'IL IN MO OH TN VA WV', LA: 'AR MS TX', ME: 'NH', MD: 'DE PA VA WV DC', MA: 'CT NH NY RI VT', MI: 'IN OH WI', MN: 'IA ND SD WI', MS: 'AL AR LA TN', MO: 'AR IL IA KS KY NE OK TN', MT: 'ID ND SD WY', NE: 'CO IA KS MO SD WY', NV: 'AZ CA ID OR UT', NH: 'ME MA VT', NJ: 'DE NY PA', NM: 'AZ CO OK TX', NY: 'CT MA NJ PA VT', NC: 'GA SC TN VA', ND: 'MN MT SD', OH: 'IN KY MI PA WV', OK: 'AR CO KS MO NM TX', OR: 'CA ID NV WA', PA: 'DE MD NJ NY OH WV', RI: 'CT MA', SC: 'GA NC', SD: 'IA MN MT NE ND WY', TN: 'AL AR GA KY MS MO NC VA', TX: 'AR LA NM OK', UT: 'AZ CO ID NV WY', VT: 'MA NH NY', VA: 'KY MD NC TN WV DC', WA: 'ID OR', WV: 'KY MD OH PA VA', WI: 'IL IA MI MN', WY: 'CO ID MT NE SD UT' };
 const FROM = 'oversize-permits-guide.html', chrome = fs.readFileSync(path.join(root, FROM), 'utf8');   // its header, menu and footer are used here too
 const between = (a, b) => { const i = chrome.indexOf(a), j = chrome.indexOf(b, i + 1); if (i < 0 || j < 0) throw Error(FROM + ' no longer has ' + a); return chrome.slice(i, j); };
@@ -188,7 +189,7 @@ function statePage(c) {
     <div><h2 class="big">${n} fine print</h2><ul class="srf">${notes}</ul></div>
     <div><h2 class="big">A made-up ${n} load</h2><p class="lead">${txt(TRUCK[c])}</p>
     <h2 class="big" id="sources">Sources</h2><ol class="srsl">${sources}</ol>
-    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">All states</a></p>${near.length ? `<p class="srnear"><span class="nxd">Next door:</span> ${near.map((x, i) => `<a href="${slug(x)}">${T.states[x].name}</a><span class="sep">${i < near.length - 1 ? ', ' : '.'}</span>`).join('')}</p>` : ''}
+    <p class="srnav"><a class="more" href="size-weight-limits-by-state.html">All states</a>${FLAT.includes(c) ? ` <a class="more" href="flatbed-freight-${T.states[c].name.toLowerCase()}.html">Flatbed freight in ${n}</a>` : ''}</p>${near.length ? `<p class="srnear"><span class="nxd">Next door:</span> ${near.map((x, i) => `<a href="${slug(x)}">${T.states[x].name}</a><span class="sep">${i < near.length - 1 ? ', ' : '.'}</span>`).join('')}</p>` : ''}
     <p class="fine">Rules change. Each state's permit office has the last word.</p></div>
   </div></div>
 </section>`

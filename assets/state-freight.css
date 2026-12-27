@@ -1,0 +1,73 @@
+/* Flatbed freight in Michigan, Ohio and Indiana (tools/make-state-freight.js). After sys.css: the dark ground and the thin lines are from there.
+   One real road photo each, two lane maps, rows. Nothing moves. Orange marks the lanes, as on the lane map. */
+.pl main.sf{--gap:clamp(40px,4.2vw,88px)}
+.pl main.sf a{color:#fff;text-underline-offset:5px}
+.pl main.sf .bh{font-weight:900;font-size:clamp(1.9375rem,1rem + 2.5vw,4.25rem);line-height:1;letter-spacing:-.04em;text-wrap:balance}
+.pl main.sf .bh+p{margin-top:14px;max-width:62ch}
+.pl main.sf .sm{margin-top:18px;max-width:92ch;font-size:16px;line-height:1.5}
+.pl main.sf .nxt{margin-top:20px;max-width:66ch}.pl main.sf .nxt+.sm{margin-top:10px}
+.pl main.sf h1{font-weight:900;font-size:clamp(2.5rem,.9rem + 4.4vw,6.25rem);line-height:.96;letter-spacing:-.045em;text-wrap:balance}
+.pl main.sf .hr .say1{margin-top:clamp(12px,1.2vw,22px);max-width:44ch}
+.sf .rd{margin:0;position:relative;overflow:hidden}.pl main.sf .rd img{object-fit:cover}
+.pl main.sf .rd figcaption{margin:0;max-width:none;padding:10px max(var(--gut),calc((100% - var(--max))/2)) 0;font:400 16px/1.4 var(--disp);color:var(--dim)}
+
+/* Michigan: words in one row, then the bridge from edge to edge. Indiana: the road first. Ohio: words beside the bridge */
+.sf .h-mi .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(32px,5vw,104px);align-items:end;padding-block:clamp(28px,3.2vw,60px) clamp(22px,2.4vw,44px)}
+.pl main.sf .h-mi .say1{margin:0 0 .3em}
+.pl main.sf .h-mi .rd img{height:clamp(300px,42vw,900px);object-position:50% 40%}
+.pl main.sf .h-in .rd img{height:clamp(300px,39vw,860px);object-position:50% 62%}
+.sf .h-in .in{padding-block:clamp(20px,2.4vw,44px) clamp(8px,1vw,20px)}
+.pl main.sf .h-in .say1{max-width:62ch}
+@media (min-width:900px){
+.sf .h-oh{display:grid;grid-template-columns:minmax(0,37%) minmax(0,63%)}
+.sf .h-oh .tx{align-self:center;padding:32px clamp(24px,3vw,64px) 32px max(var(--gut),calc((100% / .37 - var(--max))/2))}
+.pl main.sf .h-oh h1{font-size:clamp(2.5rem,.8rem + 3.5vw,5.25rem)}
+.pl main.sf .h-oh .rd img{height:clamp(420px,38vw,820px)}
+.pl main.sf .h-oh figcaption{padding-left:0}
+}
+
+/* two maps side by side, the five biggest states under each */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,5vw,104px);margin-top:clamp(22px,2.4vw,44px)}
+.pl main.sf figcaption::before{content:none}.two figcaption{margin:0}.two figure{margin:0;border-top:1px solid #59646E;padding-top:14px}
+.pl main.sf .two h3{font-weight:900;font-size:clamp(1.5rem,1.1rem + .9vw,2.25rem);line-height:1.1;letter-spacing:-.03em}
+.pl main.sf .two figcaption p{margin-top:4px;font-size:var(--small);color:var(--dim)}
+.two svg{display:block;width:100%;height:auto;margin:14px 0 10px;background:var(--g0)}
+.sf svg .us{fill:#262E35;stroke:var(--g0);stroke-width:1.4;vector-effect:non-scaling-stroke}.sf svg .far{fill:#46525C}.sf svg .me{fill:#C3CDD5}
+.sf svg .arc{fill:none;stroke:var(--sig)}.sf svg .hd{fill:var(--sig)}
+.sf svg text{fill:#fff;stroke:#121518;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-family:var(--disp);font-weight:800}
+.pl main.sf .two li{display:flex;justify-content:space-between;gap:16px;padding:9px 0 7px;border-top:1px solid var(--ln);font-size:var(--small);line-height:1.3}.two li b{font-weight:800;white-space:nowrap}
+
+/* rows of figures */
+.pl main.sf .led{display:table;width:100%!important;margin:clamp(20px,2.2vw,40px) 0 0;border:0;border-collapse:collapse;table-layout:fixed}
+.pl main.sf .led thead{display:table-header-group}.pl main.sf .led tbody{display:table-row-group}.pl main.sf .led tr{display:table-row}
+.pl main.sf .led :is(tr,th,td){background:none;border:0;padding:0;text-transform:none;letter-spacing:0;text-align:left;vertical-align:baseline}
+.pl main.sf .led thead th{padding:0 12px 8px 0;font:400 16px/1.25 var(--disp);color:var(--dim)}.pl main.sf .led thead th:first-child{width:64%}
+.pl main.sf .led tbody tr{border-top:1px solid var(--ln)}.pl main.sf .led tbody tr:last-child{border-bottom:1px solid var(--ln)}
+.pl main.sf .led tbody th{padding:clamp(11px,1vw,18px) 24px clamp(9px,.85vw,15px) 0;font:800 clamp(1.25rem,.95rem + .75vw,1.875rem)/1.2 var(--disp);letter-spacing:-.02em;color:#fff}
+.pl main.sf .led th a{font-weight:800;padding:0;margin:0;text-decoration-thickness:1px}.pl main.sf .led th span{display:block;margin-top:5px;font:400 var(--small)/1.35 var(--disp);letter-spacing:0;color:var(--fog)}
+.pl main.sf .led td{font:900 clamp(1.625rem,.9rem + 1.6vw,3rem)/1 var(--disp);letter-spacing:-.04em;color:#fff;white-space:nowrap}.pl main.sf .led td::before{content:none}
+.dk{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);gap:0 clamp(32px,5vw,104px);align-items:start}.pl main.sf .dk>div{margin-top:clamp(20px,2.2vw,40px)}.pl main.sf .dk .nxt:first-child{margin-top:0}.pl main.sf .cmp thead th:first-child{width:46%}
+
+/* Ohio: three rules side by side. Indiana: four states in four lines */
+.pl main.sf .rls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3vw,64px);margin-top:clamp(20px,2.2vw,40px)}
+.rls>li{border-top:1px solid #59646E;padding-top:clamp(12px,1.2vw,20px)}.pl main.sf .rls h3{font-weight:900;font-size:clamp(1.375rem,1rem + .9vw,2rem);letter-spacing:-.03em}.pl main.sf .rls p{margin-top:8px;max-width:40ch}
+.pl main.sf .nb{margin:clamp(20px,2.2vw,40px) 0 0}.nb>div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:4px 24px;align-items:baseline;padding:14px 0 12px;border-top:1px solid var(--ln)}.nb>div:last-child{border-bottom:1px solid var(--ln)}
+.pl main.sf .nb dt{font-weight:900;font-size:clamp(1.375rem,1rem + .9vw,2rem);line-height:1.15;letter-spacing:-.03em}.pl main.sf .nb dd{margin:0;font-size:var(--big);line-height:1.4}.pl main.sf .nb small a{font-size:16px;font-weight:400;color:var(--dim)}
+.pl main.sf .nx .sec{padding-block:clamp(20px,2vw,36px)}.pl main.sf .nx .lnk{margin:0}
+
+@media (max-width:899px){
+.pl main.sf .sec{padding-block:34px}.pl main.sf .bh+p{font-size:1.0625rem}
+.sf .h-mi .in{display:block;padding-block:22px 18px}.pl main.sf .h-mi .say1{margin-top:10px}
+.sf .h-oh .tx{padding:22px var(--gut) 18px}
+.pl main.sf .hr .rd img{height:auto;aspect-ratio:1.45}.pl main.sf .h-in .rd img{aspect-ratio:1.4}
+.pl main.sf .rls{display:block}.rls>li+li{margin-top:18px}
+}
+@media (max-width:699px){
+.two{display:block}.two figure+figure{margin-top:28px}.two svg{margin:8px 0 6px}
+.pl main.sf .led thead th:first-child{width:52%}.pl main.sf .led tbody th{padding-right:12px}.pl main.sf .cmp thead th:first-child{width:36%}
+.pl main.sf .led{display:block}.pl main.sf .led :is(thead,tbody){display:block}.pl main.sf .led thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;clip:auto}
+.pl main.sf .led tr{display:grid!important;grid-template-columns:minmax(0,1fr) 4.1rem 4.1rem;column-gap:10px;align-items:start}.pl main.sf .led thead th{display:block!important;width:auto!important;padding:0 0 6px;font-size:15px}.pl main.sf .led tbody th{padding:11px 0 9px}.pl main.sf .led td{padding:12px 0 0;font-size:1.5rem}
+.pl main.sf .cmp tr{grid-template-columns:minmax(0,1fr) 5.8rem 5.8rem}.dk{display:block}
+.nb>div{display:block}.pl main.sf .nb dd{margin-top:3px;font-size:1.0625rem}
+.pl main.sf .nx .lnk{display:grid;gap:4px 16px}
+}
