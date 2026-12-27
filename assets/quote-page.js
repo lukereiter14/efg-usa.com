@@ -20,7 +20,8 @@
   function money(c) { if (typeof c !== 'number' || !(c > 0)) return ''; var r = c % 100; return '$' + num(Math.floor(c / 100)) + (r ? '.' + ('0' + r).slice(-2) : ''); }
   function fd(d) { var t = L.fdate(d); return t ? t + (d.slice(0, 4) === L.today().slice(0, 4) ? '' : ', ' + d.slice(0, 4)) : ''; }
   function long(d) { var t = fd(d); return t ? DAYS[new Date(d.slice(0, 10) + 'T12:00:00Z').getUTCDay()] + ', ' + t : ''; }
-  function plain(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s\-\u2010-\u2015.,/\\#]+/g, ''); }
+  function words(s) { return String(s == null ? '' : s).toLowerCase().split(/[\s\-\u2010-\u2015\u2192.,/\\#]+/).filter(Boolean); }
+  function plain(s) { return words(s).join(''); }
 
   /* ---------------------------------------------------------------- what a quote says about itself */
   var FIELD = [['pickup', 'Pickup'], ['delivery', 'Delivery'], ['pickup_on', 'Pickup day'], ['delivery_on', 'Delivery day'], ['trailer', 'Trailer'], ['freight', 'Freight'], ['pieces', 'Pieces'], ['weight_lb', 'Weight'], ['size', 'Size'], ['tarp', 'Tarps'], ['po', 'Your PO']];
@@ -29,11 +30,11 @@
   function show(q, k) { var v = q[k]; return v === null || v === undefined || v === '' ? '' : /_on$/.test(k) ? long(v) : k === 'weight_lb' ? num(v) + ' lb' : typeof v === 'number' ? num(v) : String(v); }
   function said(q, w) { var a = q.said; return a && a.said === w && (a.version == null || q.version == null || +a.version === +q.version) ? a : null; }      // the answer to this version
   function lane(q) { return esc(q.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(q.delivery || 'delivery not set yet'); }
-  /* [the filter it is under, its chip, the look of the chip, what it says on its own page] */
+  /* [the filter it is under ('' is only under All: a yes is not booked until the office says won), its chip, the look of the chip, what it says on its own page] */
   function state(q) {
     if (q.stands === 'won') return ['booked', 'Booked', 'on', 'This load is booked with us.'];
     if (q.stands === 'closed' || q.stands === 'refused') return ['past', 'Not booked', 'off', 'This one was not booked.'];
-    if (q.stands === 'taken' || said(q, 'yes')) return ['booked', 'You said yes', 'on', 'You said yes. ' + NOT_YET];
+    if (q.stands === 'taken' || said(q, 'yes')) return ['', 'You said yes', 'on', 'You said yes. ' + NOT_YET];
     if (said(q, 'no')) return ['past', 'Not booked', 'off', 'You passed on this one.' + (REASON[q.said.reason] ? ' Your reason: ' + REASON[q.said.reason].toLowerCase() + '.' : '')];
     if (q.stands === 'open') return ['wait', 'Waiting for you', 'you', ''];
     if (q.stands === 'updating') return ['', 'Being updated', 'off', 'We are updating this quote.'];
@@ -42,9 +43,11 @@
   function chip(q) { var s = state(q); return '<span class="pt-chip qp-chip" data-k="' + s[2] + '">' + s[1] + '</span>'; }
   var MAIL = '<span class="qp-mail"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 1h14v10H1zM1 1.5l7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Sent by email</span>';
   function stops(q) { return Array.isArray(q.stops) && q.stops.length > 2 ? q.stops : null; }
+  /* The whole text in one place, or else every word at the start of a word somewhere in the quote: "gary columbus", "coils steel". */
   function finds(q, t) {
-    t = plain(trim(t).replace(/^(quote|q)[\s-]*#?(?=\d)/i, '').replace(/\s+to\s+/i, ' to ')); if (!t) return true;
-    return [q.quote, q.pickup, q.delivery, q.pickup + ' to ' + q.delivery, String(q.pickup).split(',')[0] + ' to ' + q.delivery, q.pickup + ' ' + q.delivery, q.freight, q.trailer, q.po].concat((stops(q) || []).map(function (s) { return s.city + ' ' + (s.state || ''); })).some(function (w) { return plain(w).indexOf(t) >= 0; });
+    t = trim(t).replace(/^(quote|q)[\s-]*#?(?=\d)/i, ''); var ws = words(t).filter(function (w) { return w !== 'to'; }); t = plain(t); if (!t) return true;
+    var at = [q.quote, q.pickup, q.delivery, q.pickup + ' to ' + q.delivery, String(q.pickup).split(',')[0] + ' to ' + q.delivery, q.pickup + ' ' + q.delivery, q.freight, q.trailer, q.po].concat((stops(q) || []).map(function (s) { return s.city + ' ' + (s.state || ''); })), all = ' ' + at.map(function (w) { return words(w).concat(plain(w)).join(' '); }).join(' ');
+    return at.some(function (w) { return plain(w).indexOf(t) >= 0; }) || ws.length > 0 && ws.every(function (w) { return all.indexOf(' ' + w) >= 0; });
   }
   /* An old quote as the start of a new request. No rate and no old day comes along. */
   function reuse(q) {
@@ -65,7 +68,9 @@
    *   o.extras   what a rate does not hold: [[name, amount]].   o.sample  made-up data, and the page says so
    */
   function make(o) {
-    var S = o.source, view = o.view, got = null, keep = { q: '', f: 'all' }, tell = '';
+    var S = o.source, view = o.view, got = null, keep = { q: '', f: 'all', at: null }, tell = '';
+    /* The place in the list is kept while one of its quotes is open, and forgotten on any other screen. */
+    window.addEventListener('hashchange', function () { if (!/^#\/quotes\/(\d+|history|all)$/.test(location.hash)) keep.at = null; });
     function sort(a) { return a.filter(function (x) { return x && typeof x === 'object' && x.quote; }).sort(function (x, y) { return String(y.made_on || '') < String(x.made_on || '') ? -1 : String(y.made_on || '') > String(x.made_on || '') ? 1 : y.quote - x.quote; }); }
     function load() { if (!got) { var p = got = S.quotes().catch(function (e) { if (got === p) got = null; throw e; }); } return got; }
     function fresh() { got = null; }
@@ -95,14 +100,16 @@
         function paint() {
           var t = trim(keep.q), a = qs.filter(function (q) { return in_(q, keep.f) && finds(q, t); }), f = keep.f === 'all' ? '' : { wait: ' waiting for you', booked: ' booked', past: ' from the past' }[keep.f];
           $$('.pt-filter button', view).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === keep.f ? 'true' : 'false'); });
-          $('#qp-count', view).textContent = (r.g.more ? 'In the newest ' + qs.length + ': ' : '') + a.length + (a.length === 1 ? ' quote' : ' quotes') + f + (t ? ' found' : '') + '.';
+          $('#qp-count', view).textContent = (r.g.more ? 'In the newest ' + qs.length + ': ' : '') + a.length + (a.length === 1 ? ' quote' : ' quotes') + (f || (t ? ' found' : '')) + '.';
           $('#qp-list', view).innerHTML = a.length ? '<div class="qp-cols" aria-hidden="true"><span>Lane</span><span>Trailer</span><span>Quoted</span><span>Status</span><span class="r">' + (o.sample ? 'Example rate' : 'Rate') + '</span></div><ul class="pt-loads">' + a.map(row).join('') + '</ul>' :
             '<div class="ap-miss"><p>' + (t ? 'No quote' + f + ' matches \u201c' + esc(t) + '\u201d.' : 'No quotes' + f + ' right now.') + '</p><button class="btn line" id="qp-clear" type="button">Show all quotes</button></div>';
           var c = $('#qp-clear', view); if (c) c.addEventListener('click', function () { keep.q = ''; keep.f = 'all'; input.value = ''; paint(); input.focus(); });
         }
         input.addEventListener('input', function () { keep.q = input.value; paint(); });
         $$('.pt-filter button', view).forEach(function (b) { b.addEventListener('click', function () { keep.f = b.getAttribute('data-f'); paint(); }); });
+        $('#qp-list', view).addEventListener('click', function (e) { var a = e.target.closest('.qp-r'); if (a) keep.at = { y: window.pageYOffset, href: a.getAttribute('href') }; });
         paint();
+        if (keep.at) { var was = $('.qp-r[href="' + keep.at.href + '"]', view); if (was) was.focus({ preventScroll: true }); window.scrollTo({ top: keep.at.y, behavior: 'instant' }); keep.at = null; }
       });
     }
 
@@ -117,7 +124,7 @@
       var s = state(q), rate = money(q.total_cents), open = s[0] === 'wait', no = said(q, 'no') && q.stands === 'open';
       return '<div class="qp-do"><p class="qp-l">' + (o.sample ? 'Example rate, made up' : s[0] === 'past' ? 'Rate quoted ' + esc(fd(q.made_on)) : 'Rate') + '</p><p class="qp-fig">' + (rate || '<small>No rate on this one.</small>') + '</p>' +
         (open && L.fdate(q.valid_until) ? '<p class="qp-good">Good until ' + esc(long(q.valid_until)) + '</p>' : '') + (s[3] ? '<p class="qp-st">' + esc(s[3]) + '</p>' : '') + '<p class="lp-say" role="status" tabindex="-1"></p>' +
-        (open && rate || no ? '<div class="qp-acts" id="qp-acts"><button class="btn' + (no ? ' line' : '') + '" id="qp-book" type="button">Book this' + (no ? ' after all' : '') + '</button>' + (no ? '' : '<button class="btn line" id="qp-no" type="button">Pass</button>') + '</div>' : '') +
+        (open && rate || no ? '<div class="qp-acts" id="qp-acts"><button class="btn' + (no ? ' line' : '') + '" id="qp-book" type="button">Accept this quote' + (no ? ' after all' : '') + '</button>' + (no ? '' : '<button class="btn line" id="qp-no" type="button">Pass</button>') + '</div>' : '') +
         (q.load ? '<div class="qp-acts"><a class="btn line" href="#/load/' + encodeURIComponent(q.load) + '">See the load</a></div>' : '') +
         (s[0] === 'past' && !no ? '<div class="qp-acts"><button class="btn" id="qp-like" type="button">Ask for a new rate</button></div><p class="qp-fine">Same lane and freight. The old rate does not come along.</p>' : '') + '</div>';
     }
@@ -148,7 +155,7 @@
       }
       var b = $('#qp-book', view), n = $('#qp-no', view), k = $('#qp-like', view);
       if (b) b.addEventListener('click', function () {
-        panel('<h3 tabindex="-1">Book this load?</h3><p>' + (o.sample ? 'In your own portal, your yes goes to Luke. ' : 'Your yes goes to Luke. ') + NOT_YET + '</p><div class="qp-acts"><button class="btn" id="qp-yes" type="button">Yes, book it</button><button class="btn line" id="qp-back" type="button">Go back</button></div>', '#qp-book');
+        panel('<h3 tabindex="-1">Accept this quote?</h3><p>' + (o.sample ? 'In your own portal, your yes goes to Luke. ' : 'Your yes goes to Luke. ') + NOT_YET + '</p><div class="qp-acts"><button class="btn" id="qp-yes" type="button">Yes, accept</button><button class="btn line" id="qp-back" type="button">Go back</button></div>', '#qp-book');
         $('#qp-yes', view).addEventListener('click', function () { answer(this, { said: 'yes' }, o.sample ? 'In your own portal, Luke would have your yes now.' : 'We have your yes.'); });
       });
       if (n) n.addEventListener('click', function () {
