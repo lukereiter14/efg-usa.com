@@ -318,8 +318,10 @@
    * docs: the papers of the load. open(doc) -> Promise<{blob, name}>. A photo that does not open leaves its place away. */
   function photos(view, l, docs, open) {
     var box = view.querySelector('.lt-photos'); if (!box || !docs || docs.lost || box.firstChild) return;
-    [['pickup', 'At the pickup', 'picked_up'], ['delivery', 'At the delivery', 'delivered']].forEach(function (w) {
-      var d = docs.filter(function (x) { return x.type === 'securement_photo' && x.taken === w[0]; })[0]; if (!d) return; var fig = document.createElement('figure'); fig.hidden = true; box.appendChild(fig);
+    var shot = docs.filter(function (x) { return x.type === 'securement_photo'; }), told = shot.filter(function (x) { return /^(pickup|delivery)$/.test(x.taken); });
+    /* where it was made is known: one of each. Not known on any: the first two, named as the paper is. */
+    (told.length ? [['pickup', 'At the pickup'], ['delivery', 'At the delivery']].map(function (w) { return [told.filter(function (x) { return x.taken === w[0]; })[0], w[1]]; }) : shot.slice(0, 2).map(function (x) { return [x, x.name || 'Photo']; })).forEach(function (w) {
+      var d = w[0]; if (!d) return; var fig = document.createElement('figure'); fig.hidden = true; box.appendChild(fig);
       open(d).then(function (r) { if (!/^image\/(jpeg|png|webp|gif)$/.test(r.blob.type)) throw new Error('no picture'); return new Promise(function (ok, bad) { var z = new FileReader(); z.onload = function () { ok(z.result); }; z.onerror = bad; z.readAsDataURL(r.blob); }); }).then(function (src) {
         var i = new Image(); i.alt = w[1] + ', load ' + l.id; i.onload = function () { fig.hidden = false; box.hidden = false; }; i.src = src; fig.appendChild(i); fig.insertAdjacentHTML('beforeend', '<figcaption><b>' + w[1] + '</b>' + (d.date && at(d.date) ? ' ' + esc(/T/.test(d.date) ? at(d.date) : L.fdate(d.date)) : '') + '</figcaption>');
       }).catch(function () { box.removeChild(fig); });

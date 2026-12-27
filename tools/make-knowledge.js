@@ -14,7 +14,8 @@ const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', GUI
 // Pages the list leaves out on purpose. Everything else on the site has to be in a group.
 const LEFT_OUT = {
   'index.html': 'home', 'resources.html': 'this page', 'privacy.html': 'footer', '404.html': 'error page', 'approved-vendor.html': 'header and footer only (Luke, Dec 23)',
-  'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in',
+  'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in', 'sample.html': 'short address of the sample',
+  'l.html': 'the page behind the link in our email', 'load.html': 'leads to l.html',
   'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'send-a-load.html': 'in the header'
 };
 // href, name, one line, extra words people search. A page another branch is still building is listed too; it shows up once its file is here.

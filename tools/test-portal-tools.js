@@ -34,12 +34,12 @@ const outside = [], sent = [], saved = [];
 async function office(route) {
   const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, status = 200) => route.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
   if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
-  if (u.pathname === '/auth/v1/token') { const b = JSON.parse(q.postData()), w = WHO[b.email]; return w ? json({ access_token: 'token.' + w[0] + '.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: uid(w[0]), email: b.email, user_metadata: { pw: true } } }) : json({ error: 'no' }, 400); }
+  if (u.pathname === '/auth/v1/token') { const b = JSON.parse(q.postData()), w = WHO[b.email]; return w ? json({ access_token: 'token.' + w[0] + '.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: uid(w[0]), email: b.email, user_metadata: { full_name: 'Ann Example', pw: true } } }) : json({ error: 'no' }, 400); }
   if (u.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers: h });
   if (u.pathname === '/rest/v1/companies') { const w = Object.values(WHO).find(x => (q.headers().authorization || '').includes('token.' + x[0] + '.')); return json(w ? w[1].map(c => ({ id: cid(c[0]), name: c[1] })) : []); }
   if (u.pathname === '/rest/v1/loads') return json([]);
   if (u.pathname === '/functions/v1/portal-loads') return json({ loads: [] });
-  if (u.pathname === '/auth/v1/user') return json({ id: uid('a'), email: 'ann@example.com', user_metadata: { pw: true } });
+  if (u.pathname === '/auth/v1/user') return json({ id: uid('a'), email: 'ann@example.com', user_metadata: { full_name: 'Ann Example', pw: true } });
   // the copy send-request.js already saves of every request on the site
   if (u.pathname === '/rest/v1/rpc/site_request') { const b = JSON.parse(q.postData()); if (b.fields) saved.push(b); return json(b.ask ? { open: true } : { ok: true }); }
   if (u.host === 'api.web3forms.com') { sent.push(q.postData() || ''); return json({ success: true }); }
@@ -59,7 +59,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
     await p.route(u => !u.href.startsWith(base) && /^http/.test(u.protocol), office); return p;
   }
   async function signIn(p, who = 'ann@example.com', hash = '') { await p.goto(base + '/portal.html' + hash); await typeIn(p, who); }
-  async function typeIn(p, who) { await p.fill('#pt-pw-email', who); await p.fill('#pt-pw', 'made-up-pass'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); }
+  async function typeIn(p, who) { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', who); await p.fill('#pt-pw', 'made-up-pass'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); }
   const tool = p => p.frameLocator('.pt-toolframe');
   async function openTool(p, k, page = '/portal.html') {
     await p.evaluate(h => { location.hash = h; }, '#/tools/' + k); await p.waitForSelector('.pt-toolframe:not([data-wait])[title]');
@@ -70,11 +70,11 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the menu and the list */
   let p = await fresh(); p.setDefaultTimeout(8000); await signIn(p);
-  same(await p.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Market', 'Tools', 'Account', 'What\u2019s new'], 'Tools has its place in the menu');
+  same(await p.locator('#pt-nav a').allTextContents(), ['Loads', 'Get a quote', 'Messages', 'Market'], 'four places in the menu, Tools is not one');
   ok(!p.loaded.some(u => /portal-tool-|load-plan|crane-day|machine-sizes/.test(u)), 'nothing of a tool is loaded before one is opened');
-  await p.click('#pt-nav a[data-v=tools]'); await p.waitForSelector('.pt-tools');
-  same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Tools'], 'Tools is marked in the menu');
-  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 9, 'a short list'); ok(!names.some(n => /ASAP|rush/i.test(n)), 'no rush tool: urgent is a button on the request');
+  await p.click('#pt-nav a[data-v=quotes]'); await p.waitForSelector('#pt-qf'); await p.click('.qk-tools a'); await p.waitForSelector('.pt-tools');
+  same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Get a quote'], 'a tool belongs to the request');
+  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 10, 'a short list'); ok(!names.some(n => /ASAP|rush/i.test(n)), 'no rush tool: urgent is a button on the request');
   ok(!p.loaded.some(u => /portal-tool-/.test(u)), 'the list loads no tool'); ok(await p.evaluate(() => document.activeElement.textContent) === 'What do you need to do?', 'the heading has the focus');
   await shot(p, 'list-1366');
 
@@ -111,7 +111,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   await tool(p).locator('#lp-go').click(); await p.waitForSelector('.pt-carried'); await p.$eval('#q-name', e => { e.value = 'Ann Example'; e.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForTimeout(100); await p.evaluate(() => { location.hash = '#/quote'; }); await p.waitForSelector('.pt-carried'); ok(await p.inputValue('#q-name') === 'Ann Example', 'a look at the loads loses nothing');
   await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])');
-  same(sent.length, 1, 'one press, one request'); same([field(sent[0], 'source'), (field(sent[0], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[0], 'pieces'), field(sent[0], 'urgent')], ['portal quote request', 'Portal quote request: Ann Example at Alpha Steel (made up)', '3', undefined], 'it goes the way every portal request goes');
+  same(sent.length, 1, 'one press, one request'); same([field(sent[0], 'source'), (field(sent[0], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[0], 'pieces'), field(sent[0], 'urgent')], ['portal quote request', 'Portal quote request: Ann Two at Alpha Steel (made up)', '3', undefined], 'it goes the way every portal request goes');
   await p.click('.pt-done .again'); same(await p.locator('.pt-carried').count(), 0, 'once sent, the next request starts empty');
   ok(!(await box()).description, 'and its boxes too');
 
@@ -172,7 +172,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   await p.fill('#q-pickup_city', 'Gary, IN'); await p.fill('#q-delivery_city', 'Tulsa, OK'); await p.click('#q-tr-flatbed'); ok(await p.isChecked('#q-urgent') && await p.inputValue('#q-urgent') === 'Truck needed ASAP', 'typing does not take it off');
   await p.reload(); await p.waitForSelector('#pt-qf .qf-now'); await p.click('#pt-nav a[data-v=loads]'); await p.click('#pt-nav a[data-v=quotes]'); await p.waitForSelector('#pt-qf .qf-now'); ok(await p.isChecked('#q-urgent') && await p.inputValue('#q-pickup_city') === 'Gary, IN', 'a request that waits is still urgent when it comes back');
   await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])');
-  same(sent.length, 2, 'the urgent request goes once'); same([(field(sent[1], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[1], 'urgent'), field(sent[1], 'source')], ['URGENT: Portal quote request: Ann Example at Alpha Steel (made up)', 'Truck needed ASAP', 'portal quote request'], 'marked as tools/URGENT-MARKS.md says');
+  same(sent.length, 2, 'the urgent request goes once'); same([(field(sent[1], 'subject') || '').replace(/ \[W-\w+\]$/, ''), field(sent[1], 'urgent'), field(sent[1], 'source')], ['URGENT: Portal quote request: Ann Two at Alpha Steel (made up)', 'Truck needed ASAP', 'portal quote request'], 'marked as tools/URGENT-MARKS.md says');
   if (saved.length) { const x = saved.filter(b => b.fields.urgent); ok(x.length > 0 && x.every(b => b.form === 'portal_quote' && b.fields.urgent === 'Truck needed ASAP'), 'the saved copy carries the same mark'); }
   const said = await p.locator('.pt-done').innerText(); ok(/marked for a pickup today\. Please also contact us by phone at \(616\) 272-5369\. No truck is booked until/.test(said) && /Need this picked up today\s+Yes/.test(said), 'it says it is urgent, and that nothing is booked'); await shot(p, 'urgent-done-1366');
   await p.click('.again'); await p.waitForSelector('#pt-qf'); ok(!await p.isChecked('#q-urgent'), 'the next request is not urgent');
@@ -183,8 +183,8 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   await openTool(p, 'load-plan'); await p.selectOption('#pt-co', cid('2')); await p.waitForSelector('.pt-toolframe:not([data-wait])'); await p.waitForTimeout(200); same(await tool(p).locator('#lp-name').inputValue(), '', 'the other company sees nothing of the first one');
   await tool(p).locator('#lp-name').fill('West plan'); await tool(p).locator('#lp-name').press('Enter'); await p.waitForTimeout(600);
   await p.selectOption('#pt-co', cid('1')); await p.waitForSelector('.pt-toolframe:not([data-wait])'); await p.waitForTimeout(200); same(await tool(p).locator('#lp-name').inputValue(), 'Line 2', 'and the first one gets its own again');
-  await tool(p).locator('#lp-to').fill('Typed last'); await p.click('#pt-out'); await p.waitForSelector('#pt-signin:not([hidden])'); await p.waitForTimeout(100);
-  same(await stored(), [], 'signing out leaves nothing typed on the device'); same(await p.locator('.pt-toolframe').count(), 0, 'and no tool in the page');
+  await tool(p).locator('#lp-to').fill('Typed last'); await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-signin:not([hidden])'); await p.waitForTimeout(100);
+  same((await stored()).filter(k => k.indexOf('efg-sent:aaaaaaaa-') !== 0), [], 'signing out leaves nothing typed on the device, only the requests this person sent, under their own id'); same(await p.locator('.pt-toolframe').count(), 0, 'and no tool in the page');
   await typeIn(p, 'bob@example.com'); t = await openTool(p, 'load-plan'); same(await t.locator('#lp-name').inputValue(), '', 'the next person starts clean');
   await t.locator('#lp-name').fill('Of Bob'); await t.locator('#lp-name').press('Enter'); await p.waitForTimeout(600);
   await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('efg-tools-owner')); o.uid = 'somebody-else'; localStorage.setItem('efg-tools-owner', JSON.stringify(o)); }); await p.goto(base + '/robots.txt'); await p.goto(base + '/portal.html#/tools/load-plan'); await p.waitForSelector('.pt-toolframe:not([data-wait])'); same(await tool(p).locator('#lp-name').inputValue(), '', 'numbers of another sign-in are wiped, not shown');
@@ -192,7 +192,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   /* ---- a shared plan, and a tool opened by its own address */
   t = tool(p); await t.locator('#lp-try').click(); await t.locator('#lp-copy').click(); await t.locator('#lp-copied', { hasText: /./ }).waitFor(); const link = await t.locator('#lp-link').inputValue().catch(() => '') || await p.evaluate(() => navigator.clipboard.readText().catch(() => ''));
   ok(/portal-tool-load-plan\.html#plan=/.test(link), 'the plan link: ' + link.slice(0, 80));
-  let g = await fresh(); await g.goto(link || base + '/' + doc('load-plan')); await g.waitForURL(/portal\.html#\/tools\/load-plan/); await g.waitForSelector('#pt-pw-email'); ok(await g.locator('#pt-signin').isVisible() && await g.locator('.pt-toolframe').count() === 0, 'the link asks for a sign-in first'); await typeIn(g, 'ann@example.com'); await g.waitForSelector('.pt-toolframe:not([data-wait])'); ok(/came with the link/.test(await tool(g).locator('#lp-note').textContent()) && await tool(g).locator('#lp-name').inputValue() === 'Example plan', 'then it opens the plan');
+  let g = await fresh(); await g.goto(link || base + '/' + doc('load-plan')); await g.waitForURL(/portal\.html#\/tools\/load-plan/); await g.waitForSelector('#pt-email', { state: 'visible' }); ok(await g.locator('#pt-signin').isVisible() && await g.locator('.pt-toolframe').count() === 0, 'the link asks for a sign-in first'); await typeIn(g, 'ann@example.com'); await g.waitForSelector('.pt-toolframe:not([data-wait])'); ok(/came with the link/.test(await tool(g).locator('#lp-note').textContent()) && await tool(g).locator('#lp-name').inputValue() === 'Example plan', 'then it opens the plan');
   await tool(g).locator('#lp-over').click(); await g.waitForFunction(() => location.hash === '#/tools/load-plan'); ok(true, 'started over, the address lets go of the shared plan');
 
   /* ---- messages from anywhere else are not heard */
@@ -207,7 +207,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the demo */
   g = await fresh(); await g.goto(base + '/robots.txt'); await g.evaluate(() => localStorage.setItem('efg-load-plan', '{"t":' + Date.now() + ',"name":"Mine","rows":[]}')); g.loaded.length = 0;
-  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Market', 'Tools', 'Account', 'What\u2019s new'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
+  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Loads', 'Get a quote', 'Messages', 'Market'], 'the demo has the menu'); await g.evaluate(() => { location.hash = '#/tools'; }); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
   for (const k of KEYS) { t = await openTool(g, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); ok(await g.locator('.sp-strip').isVisible(), 'the demo opens ' + k + ', under the sample notice'); const said = await t.locator('body').innerText(); ok(!/sign(ed)? out/i.test(said), 'the demo says nothing of signing out: ' + k); if (/sign out/.test(read(doc(k))) && k !== 'load-ready') ok(/What you type is not sent to us\./.test(said), 'the demo says what is typed is not sent: ' + k); }
   t = await openTool(g, 'load-plan'); same(await t.locator('#lp-name').inputValue(), '', 'the demo shows nothing real that is on the device');
   t = await openTool(g, 'how-many'); await t.locator('#tf-go').click(); await g.waitForSelector('.pt-carried'); ok(/^\d+$/.test(await g.locator('#pt-qf [name=pieces]').inputValue()) && await g.locator('#pt-qf [name=pickup_city]').inputValue() === '' && /nothing you enter is sent/.test(await g.locator('.sp-strip').innerText()), 'the demo puts the numbers in the request, and says nothing is sent'); await shot(g, 'sample-carried');
@@ -215,7 +215,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   ok(!g.loaded.some(u => /^http/.test(u) && /supabase|web3forms/.test(u)), 'the demo reaches no server of ours'); await g.context().close();
 
   /* ---- keyboard: from the menu into a tool and to the request */
-  g = await fresh(); await signIn(g); await g.focus('#pt-nav a[data-v=tools]'); await g.keyboard.press('Enter'); await g.waitForSelector('.pt-tools'); await g.keyboard.press('Tab'); await g.keyboard.press('Enter'); await g.waitForSelector('.pt-toolframe:not([data-wait])'); ok(/tools\/load-plan/.test(g.url()), 'the keyboard opens the first tool');
+  g = await fresh(); await signIn(g); await g.click('#pt-nav a[data-v=quotes]'); await g.waitForSelector('#pt-qf'); await g.click('#qk-more > summary'); await g.focus('.qk-all a'); await g.keyboard.press('Enter'); await g.waitForSelector('.pt-tools'); await g.keyboard.press('Tab'); await g.keyboard.press('Enter'); await g.waitForSelector('.pt-toolframe:not([data-wait])'); ok(/tools\/load-plan/.test(g.url()), 'the keyboard opens the first tool');
   let inside = false; for (let i = 0; i < 9 && !inside; i++) { await g.keyboard.press('Tab'); inside = await g.evaluate(() => document.activeElement.tagName === 'IFRAME' && document.activeElement.contentDocument.activeElement.tagName === 'INPUT'); } ok(inside, 'Tab goes on into the tool');
   await g.context().close();
 

@@ -30,7 +30,8 @@ ok(!/[\u2013\u2014]|\b(broker|partner|desk|dry van|reefer|automatic|optimi[sz]e)
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
     if (u.hostname === 'api.web3forms.com') { W.posts.push(fields(q.postData())); return json({ success: W.mail }, W.mail ? 200 : 500); }
     if (/\/rpc\/site_request$/.test(u.pathname)) { const p = JSON.parse(q.postData()).p; if (!p.ask) W.saved.push(p); return json(W.hq ? { ok: true } : { ok: false, why: 'off' }); }
-    if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, user: { id: 'aaaaaaaa-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
+    if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, user: { id: 'aaaaaaaa-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { full_name: 'Ann Example', pw_set: true }, app_metadata: {} } });
+    if (u.pathname === '/auth/v1/user') return json({ id: 'aaaaaaaa-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { full_name: 'Ann Example', pw_set: true, ...((JSON.parse(q.postData() || '{}').data) || {}) }, app_metadata: {} });
     if (u.pathname === '/rest/v1/companies') return json([{ id: '1', name: 'Example Steel (made up)' }]);
     if (u.pathname === '/functions/v1/portal-loads') { const b = q.postData() ? JSON.parse(q.postData()) : {}; W.asks.push(b.do || 'list'); if (b.do === 'requests') return json(W.places ? { on: true, profile: W.places } : { on: false }); if (b.do === 'quotes') return json(W.quotes || { on: false }); if (b.do === 'papers') return json({ papers: [] });
       const x = W.loads.find(l => l.ref === b.load); if (b.do === 'load') return json({ load: { ref: x.ref, number: x.number, ...x.facts, history: x.history || [], asks: x.asks || [] } }); if (b.do === 'ask') { W.wanted.push(b); (x.asks = x.asks || []).unshift({ kind: b.kind, what: b.what, note: b.note || null, at: new Date().toISOString(), stands: 'open' }); return json({ ok: true }); } return json({ loads: W.loads }); }
@@ -38,6 +39,8 @@ ok(!/[\u2013\u2014]|\b(broker|partner|desk|dry van|reefer|automatic|optimi[sz]e)
   }
   function fields(body) { const o = []; for (const m of body.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) o.push([m[1], m[2].replace(/\r\n/g, '\n')]); return o; }
   const got = (i, k) => (W.posts[i].find(x => x[0] === k) || [])[1];
+  /* the details of a request and of a load are folded away: the test opens them */
+  const unfold = p => p.evaluate(() => { document.querySelectorAll('#qk-more,#lp-det').forEach(d => { d.open = true; }); const w = document.querySelector('#lp-ways'); if (w && w.hidden) document.querySelector('#lp-repeat').click(); });
   const PAGES = { portal: '#pt-qf', sample: '#pt-qf', send: '.msg[data-fp="send"] form' };
   /* o.off: the page without the file of the cards. o.list: the constant switched on. */
   const open = async (page, w = 1280, o = {}) => {
@@ -45,9 +48,9 @@ ok(!/[\u2013\u2014]|\b(broker|partner|desk|dry van|reefer|automatic|optimi[sz]e)
     const c = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: o.motion || 'reduce', colorScheme: o.dark ? 'dark' : 'light' }); await c.route(u => !u.href.startsWith(base), office);
     if (o.off) await c.route(/assets\/stops\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' })); if (o.list) await c.route(/assets\/stops\.js/, r => r.fulfill({ contentType: 'text/javascript', body: read('assets/stops.js').replace('var SEND_LIST = false;', 'var SEND_LIST = true;') }));
     const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e));
-    if (page === 'portal') { await p.goto(base + '/portal.html'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-home > :not(.ap-wait)'); await p.evaluate(() => { location.hash = '#/quotes'; }); }
-    else await p.goto(base + (page === 'sample' ? '/portal-sample.html#/quotes' : '/send-a-load.html'));
-    p.form = PAGES[page]; p.page_ = page; await p.waitForSelector(p.form + ' [name=pickup_city]'); if (!o.off) await p.waitForSelector('.st>.st-add'); return p;
+    if (page === 'portal') { await p.goto(base + '/portal.html'); await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); await p.evaluate(() => { location.hash = '#/quotes/new'; }); }
+    else await p.goto(base + (page === 'sample' ? '/portal-sample.html#/quotes/new' : '/send-a-load.html'));
+    p.form = PAGES[page]; p.page_ = page; await p.waitForSelector(p.form + ' [name=pickup_city]'); await unfold(p); if (!o.off) await p.waitForSelector('.st>.st-add'); return p;
   };
   const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), end = p => p.context().close();
   const snap = async (p, name) => { if (shots) await (await p.$(p.form)).screenshot({ path: path.join(shots, name + '-' + p.viewportSize().width + '.png') }); };
@@ -179,8 +182,9 @@ ok(!/[\u2013\u2014]|\b(broker|partner|desk|dry van|reefer|automatic|optimi[sz]e)
     { id: 'c', n: 3, kind: 'pickup', city: 'Nowhere Junction', state: 'OH', day: DAY(1), status: 'hovering', at: ago(1), how: 'planned' }, { id: 'd', n: 4, kind: 'delivery', city: 'Columbus', state: 'OH', day: DAY(2), how: 'planned', pieces: 6, status: 'planned' }];
   const L_ = (ref, f, more) => ({ ref, number: ref, stage: 'in_transit', origin: { city: 'Gary', state: 'IN' }, destination: { city: 'Columbus', state: 'OH' }, equipment: 'Flatbed', pickup_date: DAY(0), delivery_date: DAY(2), facts: f, ...more });
   const stopped = (n_, a, more) => facts(n_, { stops: a, stops_done: a.filter(x => x.status === 'done').length, stops_total: a.length, stops_mark: 'mark-1', ...more });
-  const go = async (p, h, s) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(s); await p.waitForTimeout(120); }, text = (p, s) => p.innerText(s), LP = '#/load/live:T-1';
-  const inside = async (w, load, more) => { const p = await open('portal', w, { world: { loads: Array.isArray(load) ? load : [load], ...more } }); await go(p, '#/home', '#ap-next h3'); await p.waitForFunction(() => !document.querySelector('.ap-wait')); return p; };
+  const go = async (p, h, s) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(s, { state: 'attached' }); await p.waitForTimeout(120); await unfold(p); await p.waitForSelector(s); }, text = (p, s) => p.innerText(s), LP = '#/load/live:T-1';
+  const inside = async (w, load, more) => { const p = await open('portal', w, { world: { loads: (Array.isArray(load) ? load : [load]).concat([1, 2, 3].map(i => L_('OLD-' + i, null, { stage: 'delivered', origin: { city: 'Flint', state: 'MI' }, destination: { city: 'Akron', state: 'OH' }, pickup_date: DAY(-30), delivery_date: DAY(-28) }))), ...more } });      // enough loads for the search to be there
+    await go(p, '#/loads', '#pt-list'); await p.waitForFunction(() => !document.querySelector('.ap-wait')); return p; };
   for (const w of [360, 393, 768, 1440]) {
     const p = await inside(w, L_('T-1', stopped(5, road()), { history: [{ at: ago(5), key: 'picked_up', source: 'carrier', n: 7, stop_id: 'a' }, { at: ago(9), key: 'appointment', source: 'efg', stop: 'delivery', n: 2, stop_id: 'b', from: on(1, '08:00'), to: on(1, '12:00') }] }), { quotes: { on: true, quotes: [{ quote: 'Q-1', stands: 'open', said: null, pickup: 'Gary, IN', delivery: 'Columbus, OH', stops: [{}, {}, {}] }, { quote: 'Q-2', stands: 'open', said: null, pickup: 'Lima, OH', delivery: 'Reno, NV' }] } });
     await p.waitForSelector('.ap-ql'); ok(/Gary, IN to Columbus, OH, 4 stops/.test(await text(p, '#ap-next')) && /Appointment .*, stop 2 of 4/.test(await text(p, '#ap-next')), w + ': Home names the stops and the next delivery on the road: ' + (await text(p, '#ap-next')).replace(/\n/g, ' ')); ok(/Gary, IN to Columbus, OH, 3 stops/.test(await text(p, '#ap-q')) && !/Reno, NV,/.test(await text(p, '#ap-q')), w + ': a quote with stops says so'); ok(await wide(p) <= 0, w + ': Home, no sideways scroll');

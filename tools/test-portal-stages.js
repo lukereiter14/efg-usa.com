@@ -70,7 +70,7 @@ const outside = []; let mute = false, noPapers = false;
 async function office(route) {
   const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, status = 200) => route.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
   if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
-  if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a'.repeat(8) + '-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
+  if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.ann.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a'.repeat(8) + '-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { full_name: 'Ann Example', pw_set: true }, app_metadata: {} } });
   if (u.pathname === '/rest/v1/companies') return json([{ id: '11111111-1111-4111-8111-111111111111', name: 'Alpha Steel (made up)' }]);
   if (u.pathname === '/rest/v1/loads') { const id = (/eq\.(.*)/.exec(u.searchParams.get('id') || u.searchParams.get('ref') || '') || [])[1]; return json(own.filter(r => !id || r.id === id || r.ref === id)); }
   if (u.pathname === '/functions/v1/portal-loads') {
@@ -87,8 +87,8 @@ async function office(route) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [], shots = process.env.SHOTS;
   const start = async (page, opt = {}) => { const c = await browser.newContext({ viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), office); const p = await c.newPage(); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/' + page); return p; };
-  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); };
-  const rows = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#pt-list a')].map(a => [a.querySelector('.pt-lid').textContent, a.querySelector('.pt-chip').textContent])));
+  const signIn = async p => { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); };
+  const rows = p => p.evaluate(() => { const more = document.querySelector('#ap-more'); if (more) more.click(); return Object.fromEntries([...document.querySelectorAll('#pt-list a')].map(a => [a.querySelector('.pt-lid').textContent, a.querySelector('.pt-chip').textContent])); });
   const words = p => p.evaluate(() => document.querySelector('#pt-view').textContent);
   // the stages of the page: name and state, in order
   const steps = p => p.evaluate(() => [...document.querySelectorAll('.pt-steps > li')].map(x => x.querySelector('.pt-sn b').textContent.replace('Delivery', 'Delivered') + ':' + x.getAttribute('data-state')));
@@ -101,26 +101,20 @@ async function office(route) {
   const got = await rows(p); for (const k in want) ok(got[k] === want[k], 'list, ' + k + ' reads ' + want[k] + ', got ' + got[k]);
   ok(!await p.locator('#pt-list i i, #pt-list .pt-chip i').count(), 'an unknown word is only text');
   ok(!OLD.test(await words(p)), 'no older name on the list: ' + (OLD.exec(await words(p)) || [''])[0]);
-  // Home says the same as the list, in Moving today and in Arriving next
-  await p.evaluate(() => { location.hash = '#/home'; }); await p.waitForSelector('#ap-today .pt-load');
-  for (const box of ['#ap-today', '#ap-next']) {
-    const t = await p.evaluate(b => Object.fromEntries([...document.querySelectorAll(b + ' .pt-load')].map(a => [a.querySelector('.pt-lid').textContent, a.querySelector('.pt-chip').textContent])), box);
-    for (const [ref, , , reads] of HOME) if (box === '#ap-today' || t[ref]) ok(t[ref] === reads, 'Home ' + box + ', ' + ref + ' reads ' + reads + ', got ' + t[ref]); ok(HOME.filter(h => t[h[0]]).length >= 5, 'Home ' + box + ' holds the loads of today');
-  }
   // a load of our own list that the office did not send: Home says so on its row, and never that it is on its way
-  const line = (p, ref) => p.evaluate(r => { const a = [...document.querySelectorAll('#ap-today .pt-load')].find(x => x.querySelector('.pt-lid').textContent === r); return a ? [...a.querySelectorAll('.c-now .pt-meta')].map(x => x.textContent).join('|') : null; }, ref), OLDER = 'We do not have the latest on this one';
-  same([await line(p, 'OWN-3'), await line(p, 'ALONE-1'), await line(p, 'HOME-5')], [OLDER, OLDER + '|Pickup is today', 'Pickup is today'], 'Home, what the office did not send');
+  const line = (p, ref) => p.evaluate(r => { const a = [...document.querySelectorAll('#pt-list .pt-load')].find(x => x.querySelector('.pt-lid').textContent === r); return a ? [...a.querySelectorAll('.c-now .pt-meta')].map(x => x.textContent).join('|') : null; }, ref), OLDER = 'We do not have the latest on this one';
+  same([await line(p, 'OWN-3'), await line(p, 'ALONE-1'), await line(p, 'HOME-5')], [OLDER, OLDER + '|Pickup is today in Erie, PA', 'Pickup is today in Gary, IN'], 'the list, what the office did not send');
   if (shots) await p.screenshot({ path: path.join(shots, 'stages-home.png'), fullPage: true });
   await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li');
   // filters: All, the six in order, then only what is there and is none of the six
-  const f = await p.evaluate(() => [...document.querySelectorAll('.pt-filter button')].map(b => b.textContent)); same(f.slice(0, 7), ['All', ...SIX], 'the filters'); same(f.slice(7).sort(), [...new Set(Object.values(want))].filter(x => !SIX.includes(x)).sort(), 'the other filters');
-  for (const s of f.slice(1)) { await p.locator('.pt-filter button').nth(f.indexOf(s)).click(); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === s).sort(), 'filter ' + s); ok((await p.innerText('#pt-count')).endsWith('with status ' + s), 'the count says ' + s); }
-  await p.locator('.pt-filter button').first().click(); await p.fill('#pt-q', 'dispatched'); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === 'Dispatched').sort(), 'the search finds a stage'); await p.fill('#pt-q', '');
+  const f = await p.evaluate(() => [...document.querySelectorAll('#pt-f option')].map(b => b.textContent)); same(f.slice(0, 7), ['All loads', ...SIX], 'the filters'); same(f.slice(7).sort(), [...new Set(Object.values(want))].filter(x => !SIX.includes(x)).sort(), 'the other filters');
+  for (const s of f.slice(1)) { await p.selectOption('#pt-f', { label: s }); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === s).sort(), 'filter ' + s); ok((await p.innerText('#pt-count')).endsWith('with status ' + s), 'the count says ' + s); }
+  await p.selectOption('#pt-f', 'all'); await p.fill('#pt-q', 'dispatched'); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === 'Dispatched').sort(), 'the search finds a stage'); await p.fill('#pt-q', '');
   // the search and the filters tell the two apart, and a filter on one of the first four says that others may be in it
   await p.fill('#pt-q', 'not picked up'); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === UP).sort(), 'the search finds Not picked up yet'); await p.fill('#pt-q', 'Open'); same(Object.keys(await rows(p)).sort(), Object.keys(want).filter(k => want[k] === 'Open').sort(), 'a search for Open finds no load that is only not picked up yet'); await p.fill('#pt-q', '');
   const ups = Object.values(want).filter(x => x === UP).length;
-  for (const s of f) { await p.locator('.pt-filter button').nth(f.indexOf(s)).click(); const t = await p.locator('#ap-hid').isVisible() ? await p.innerText('#ap-hid') : ''; ok(['Open', 'Covered', 'Dispatched', 'Pickup'].includes(s) ? t.startsWith(ups + ' loads are not picked up yet.') : !t, 'the note under the filter ' + s + ': ' + t); }
-  await p.locator('.pt-filter button').first().click();
+  for (const s of f) { await p.selectOption('#pt-f', { label: s }); const t = await p.locator('#ap-hid').isVisible() ? await p.innerText('#ap-hid') : ''; ok(['Open', 'Covered', 'Dispatched', 'Pickup'].includes(s) ? t.startsWith(ups + ' loads are not picked up yet.') : !t, 'the note under the filter ' + s + ': ' + t); }
+  await p.selectOption('#pt-f', 'all');
   // one load
   const go = async h => { await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector('#pt-view[data-view=load] .pt-lh'); };
   for (const k in want) {
@@ -136,11 +130,11 @@ async function office(route) {
       else ok(SIX.slice(0, 4).every(x => !/not yet/i.test(t[x])), k + ': nothing up to Pickup is called not yet: ' + JSON.stringify(t));
     }
     ok(!OLD.test(await words(p)), 'no older name on ' + k + ': ' + (OLD.exec(await words(p)) || [''])[0]);
-    if (i < 0) ok(!/\bbooked\b|is loaded|is covered/i.test(await words(p)), k + ': nothing is claimed for a word nobody knows');
+    if (i < 0) ok(!/\bbooked\b|is loaded|is covered/i.test((await words(p)).replace('Nothing is booked by this.', '')), k + ': nothing is claimed for a word nobody knows');
   }
   // a delivered load without dated facts: thank you, the POD or a plain word about it, and the next request, filled
-  const idOf = ref => own.find(r => r.ref === ref).id; await go('#/load/' + idOf('BOTH-4')); await p.waitForFunction(() => /We will add the POD as soon as we have it/.test((document.querySelector('.lp-thx') || {}).textContent)); ok(await p.locator('#lp-next').count() === 1, 'delivered, no POD yet: said, with one button');
-  await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.isChecked('#q-tr-flatbed') && await p.inputValue('[name=pickup_date]') === '' && /Filled in from load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
+  const idOf = ref => own.find(r => r.ref === ref).id; await go('#/load/' + idOf('BOTH-4')); await p.waitForFunction(() => /We will add the POD as soon as we have it/.test((document.querySelector('.lp-thx') || {}).textContent)); ok(await p.locator('#lp-repeat').count() === 1, 'delivered, no POD yet: said, with one button');
+  await p.click('#lp-repeat'); await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.inputValue('[name=trailer]') === 'Flatbed' && await p.inputValue('[name=pickup_date]') === '' && /Same as load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
   const alone_ = own.find(r => r.status === 'delivered' && !feed.some(f => f.ref === r.ref)); for (const id of [alone_.id, idOf('BOTH-4'), 'live:FACT-7']) {      // the words follow the papers request alone, whoever knows the load
     for (const down of [false, true]) { noPapers = down; await go('#/load/' + id); await p.waitForFunction(() => !/Looking for/.test(document.querySelector('.lp-thx').textContent)); const t = await p.innerText('.lp-thx'); ok(/could not get the paperwork/.test(t) === down && /We will add the POD/.test(t) === !down, id + ', papers ' + (down ? 'not answered' : 'answered with none') + ': ' + t.replace(/\n+/g, ' | ')); }
     noPapers = false;
@@ -150,14 +144,14 @@ async function office(route) {
   await p.context().close();
 
   // the office is silent: a load opened from a saved link says so, with Try again, and never calls Open the current stage
-  mute = true; p = await start('portal.html'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])');
+  mute = true; p = await start('portal.html'); await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])');
   const booked = own.find(r => r.ref === 'BOTH-1'); await p.evaluate(x => { location.hash = x; }, '#/load/' + booked.id); await p.waitForSelector('#pt-behind');
   ok(/may be behind\. Try again/.test(await p.innerText('#pt-behind')) && await p.isVisible('#pt-behind button'), 'silent: the page says it may be behind, with Try again'); same(await steps(p), blind(0), 'silent: the stages');
   same(await p.$$eval('.pt-steps .pt-when', a => a.map(x => x.textContent)), ['Done', ...Array(5).fill('Not known here yet')], 'silent: the words'); if (shots) await p.screenshot({ path: path.join(shots, 'stages-behind.png'), fullPage: true });
   await p.evaluate(() => { location.hash = '#/load/live:FEED-2'; }); await p.waitForSelector('#pt-retry'); ok(!/can.t find|link may be old/i.test(await words(p)), 'silent: a load that only the office knows is not said to be missing');
-  await p.evaluate(() => { location.hash = '#/home'; }); await p.waitForSelector('#ap-today .pt-load'); ok(!/On its way|At the pickup/.test(await words(p)) && await line(p, 'OWN-3') === OLDER, 'silent: Home does not say that a load is on its way: ' + await line(p, 'OWN-3'));
+  await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list .pt-load'); await rows(p); ok(!/On its way|At the pickup/.test(await words(p)) && await line(p, 'OWN-3') === OLDER, 'silent: the list does not say that a load is on its way: ' + await line(p, 'OWN-3'));
   await p.evaluate(x => { location.hash = x; }, '#/load/' + booked.id); await p.waitForSelector('#pt-behind'); mute = false; await p.click('#pt-behind button'); await p.waitForFunction(() => document.querySelector('.pt-lh .pt-chip') && document.querySelector('.pt-lh .pt-chip').textContent === 'Loaded'); ok(!await p.$('#pt-behind'), 'Try again brings the stage from the office');
-  await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); same((await p.$$eval('#pt-list .pt-load', a => a.filter(x => /do not have the latest/.test(x.textContent)).map(x => x.querySelector('.pt-lid').textContent))).sort(), own.filter(r => !feed.some(f => f.ref === r.ref) && !/^(quote|delivered|cancelled)$/.test(r.status)).map(r => r.ref).sort(), 'the list marks each open load that the office did not send');
+  await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await rows(p); same((await p.$$eval('#pt-list .pt-load', a => a.filter(x => /do not have the latest/.test(x.textContent)).map(x => x.querySelector('.pt-lid').textContent))).sort(), own.filter(r => !feed.some(f => f.ref === r.ref) && !/^(quote|delivered|cancelled)$/.test(r.status)).map(r => r.ref).sort(), 'the list marks each open load that the office did not send');
   await p.context().close();
 
   p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');

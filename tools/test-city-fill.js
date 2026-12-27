@@ -20,7 +20,7 @@ srv.listen(0, async () => {
     const say = async k => { await p.waitForTimeout(350); return p.$$eval('[data-f=' + (k || 'pickup') + '_city] .cf-note', a => a.filter(x => !x.hidden).map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' ; ')); };
 
     /* the sample of the portal */
-    await p.goto(base + 'portal-sample.html#/quotes'); await p.waitForSelector('#pt-qf'); ok(!await p.evaluate(() => !!document.querySelector('script[src*="city-list"]')), T + 'the list is not read before it is needed');
+    await p.goto(base + 'portal-sample.html#/quotes/new'); await p.waitForSelector('#pt-qf'); ok(!await p.evaluate(() => !!document.querySelector('script[src*="city-list"]')), T + 'the list is not read before it is needed');
     ok(await p.isVisible('#q-delivery_date') && await p.locator('#q-delivery_date').count() === 1, T + 'the last delivery day stands in the form, once'); same(await p.innerText('label[for=q-pickup_city]'), 'Pickup city*', T + 'the label'); await p.fill('#q-pickup_city', ''); await p.fill('#q-delivery_city', '');
     await type('#q-pickup_city', 'chic'); const li = await p.locator('.cf-list li').first().boundingBox(); ok(li.height >= 44 && li.x >= 0 && li.x + li.width <= wide, T + 'a row for a thumb'); ok(await flat(), T + 'nothing sticks out'); await p.locator('.cf-list li').first()[wide < 700 ? 'tap' : 'click']();
     same(await v('#q-pickup_city'), 'Chicago, IL', T + 'one tap sets it, and no ZIP code is guessed'); ok(!await p.$('.cf-list'), T + 'and the list is gone');
@@ -40,6 +40,6 @@ srv.listen(0, async () => {
     await p.fill('#f-send-delivery_city', 'tulsa ok'); await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await p.waitForSelector('#message .done:visible'); const f = k => (new RegExp('name="' + k + '"\\r\\n\\r\\n([^\\r]*)').exec(sent[0] || '') || [])[1]; same([f('pickup_city'), f('delivery_city'), f('delivery_date')].join('|'), 'Chicago, IL|Tulsa, OK|2027-03-05', T + 'what is sent');
     ok(!away.some(u => /zip|geo|city|place/i.test(u)), T + 'no other site is asked: ' + away.join(' ')); await c.close();
   }
-  { const c = await b.newContext(), p = await c.newPage(); await c.route(/city-list|^https:/, r => r.abort()); await p.goto(base + 'portal-sample.html#/quotes'); await p.fill('#q-pickup_city', 'phoenix arizona'); await p.focus('#q-description'); await p.waitForTimeout(200); same(await p.inputValue('#q-pickup_city'), 'phoenix arizona', 'without the list the box is a plain one'); await c.close(); }
+  { const c = await b.newContext(), p = await c.newPage(); await c.route(/city-list|^https:/, r => r.abort()); await p.goto(base + 'portal-sample.html#/quotes/new'); await p.fill('#q-pickup_city', 'phoenix arizona'); await p.focus('#q-description'); await p.waitForTimeout(200); same(await p.inputValue('#q-pickup_city'), 'phoenix arizona', 'without the list the box is a plain one'); await c.close(); }
   ok(!lost.length, 'no errors: ' + lost.join('; ')); await b.close(); srv.close(); console.log(bad ? bad + ' failed' : n + ' passed'); process.exit(bad ? 1 : 0);
 });

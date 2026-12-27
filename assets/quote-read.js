@@ -122,6 +122,8 @@
         if (M().statesOf(map, city).indexOf(x) >= 0 && (!/^(in|or|me|hi|ok|oh)$/.test(code) || zip || /,/.test(m[2]))) st = x;
       }
       if (!st && CODE[x] && zip && (CODE[x] === 'CA' || M().zipIn(zip, [x])) && /^[A-Z]/.test(m[1].trim())) { city = m[1].replace(/^.*[,\n\t]/, '').trim(); if (/^[A-Z][A-Za-z.' -]+$/.test(city) && city.split(' ').length < 4 && !/\b(st|street|rd|road|ave|avenue|dr|drive|blvd|hwy|highway|ln|lane|way|pkwy|suite|unit)\b/i.test(city)) st = x; }
+      /* A place our map does not have, with its state spelled out behind a comma: "Smallville, Kansas". It is written like a name, and none of its words is a firm, a street or a word of the request. */
+      if (!st && CODE[x] && code.length > 2 && /,/.test(m[2]) && (city = /(?:^|[^A-Za-z.'-])([A-Z][a-z][A-Za-z.'-]*(?: [A-Z][A-Za-z.'-]*){0,2})$/.exec(m[1])) && (city = city[1].replace(NOTNAME, '')) && /^[A-Z][a-z]/.test(city) && !NOPLACE.test(city)) { st = x; w = m[1].split(' '); i = w.length - city.split(' ').length + 1; }
       if (!st) { re.lastIndex = m.index + Math.max(1, m[1].length); continue; }      // "to Tulsa, OK": try again from the next word
       if (zip && CODE[x] === 'US' && !M().zipIn(zip, [x])) { out.odd = true; }
       if (/^[a-z ]+$/.test(city) || city === city.toUpperCase()) city = city.toLowerCase().replace(/(^|[\s-])([a-z])/g, function (a, p, c) { return p + c.toUpperCase(); });
@@ -129,6 +131,8 @@
     }
     return out;
   }
+  var NOTNAME = /^(?:(?:Pick(?:ing)?|Up|Pickup|From|To|Deliver(?:y|ing)?|Drop|Load(?:s|ing)?|Unload(?:ing)?|Ship(?:s|ping)?|Origin|Destination|In|At|Near|Need|Going|The|Our|And|Then|Flatbed|Conestoga|RGN|Hotshot)(?: |$))+/,
+    NOPLACE = /\b(?:steel|inc|llc|co|corp|company|supply|metals?|industries|manufacturing|mfg|fabricat\w*|construction|logistics|transport\w*|trucking|freight|services?|group|plant|yard|warehouse|site|dock|street|st|road|rd|avenue|ave|drive|dr|blvd|highway|hwy|lane|ln|way|suite|unit|building|thanks|regards|hi|hello|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|tomorrow)\b\.?/i;
   function id(p) { return p.city.toLowerCase().replace(/^saint /, 'st ').replace(/[^a-z]/g, '') + p.state; }
   /* What a town is, by the words before it: P a pickup, D a delivery, '' we do not know. */
   var ROLE = /\b(from|out of|pick(?:ing|s|ed)?[ -]?(?:it |them |this )?up(?: is| will be)?|p\/u|loads?(?: is)? (?:in|at)|loading|ships?|shipping|origin(?:ates?|ating)?|located|sitting|sits|coming|deliver(?:s|y|ing|ed)?(?: is| will be)?|going|unload(?:s|ing)?|drop(?:s|ping)?(?: off)?|headed|bound for|destination|consignee|into|to|for)\b/gi;
@@ -339,7 +343,14 @@
     v = M().line(v).replace(/ ?\(\d+\)/g, '').replace(/[ ,.;-]+$/, ''); if (v && v.length <= 120 && !EMPTY.test(v) && /[a-z]{3}/i.test(v) && !/@|https?:/.test(v)) out.commodity = v;
   }
   /* Tarps are in the rate, so an answer needs one plain yes or one plain no. A no is one word of NEVER with only small words between it and the tarp (NOTARP). Two of them in one breath, a no beside a yes, or a word of doubt: no answer. */
-  var UNSURE = /\?|\b(?:if|unless|until|may|maybe|might|depend\w*|prefer\w*|optional|possibl\w*|either way|(?:not |un)sure|no (?:idea|problem)|half|partial(?:ly)?|partly|semi[ -]?tarp\w*|last (?:one|time|load)|previous\w*|usually|normally|sometimes)\b|\bno tarps?,? no\b/i;
+  var UNSURE = /\?|\b(?:if|unless|until|may(?! \d)|maybe|might|depend\w*|prefer\w*|optional|possibl\w*|either way|(?:not |un)sure|no (?:idea|problem)|half|partial(?:ly)?|partly|semi[ -]?tarp\w*|last (?:one|time|load)|previous\w*|usually|normally|sometimes)\b|\bno tarps?,? no\b/i;
+  /* "Are tarps needed", "do we need tarps", with or without the question mark: he asks, so it is no answer. */
+  var ASKED = /\b(?:do|does|did|is|are|am|will|would|should|shall|can|could|must) (?:(?:we|i|it|they|he|this|that|these|the|a|an|any|our|your) (?:[a-z]+ ){0,4}?)?tarp(?:s|ing)? ?(?:needed|required|necessary|on\b|$)|\b(?:do|does|did|is|are|am|will|would|should|shall|can|could|must) (?:we|i|it|they|he|this|that|these|the|a|an|any|our|your) (?:[a-z]+ ){0,4}?tarp/i;
+  /* "Tarps, no", "tarps... no", "tarps needed? no": the no belongs to the tarps in front of it. Not behind "needs tarps" or "with tarps": those say yes first. */
+  function answered(t) {
+    return t.replace(/\b(tarp(?:s|ing)?)( (?:needed|required))?[ \t]*(?:[,?:;-]|\.{2,}|\u2026)+[ \t]*(?:no|none|nope|not (?:needed|required|necessary))(?=[ \t]*(?:$|[.,;!\n]|thanks|thank you))/gi, function (x, a, b, at) { return /\b(?:with|and|needs?|required?s?|wants?|use|no|not|without)\s+(?:the |a |\d+ ?(?:ft|'|foot) )?$/i.test(t.slice(Math.max(0, at - 24), at)) ? x : a + ' not needed'; })
+      .replace(/\bw ?\/ ?o\.?(?= ?tarp)/gi, 'without').replace(/\btarp[ -]?(?:free|less)\b/gi, 'untarped').replace(/\b(tarps?) (?:un(?:needed|wanted)|refused|declined|n(?=[ \t]*(?:$|[.,;!\n]))|ain'?t (?:needed|required))/gi, '$1 not needed').replace(/\bno \d+ ?(?:ft|foot|') ?(?=tarps?\b)/gi, 'no ');
+  }
   var NEVER = /\b(?:no|not|none|never|nothing|neither|nor|hardly|barely|rarely|without|unnecessary|untarped|cannot|(?:do|does|did|is|are|was|were|wo|ca|would|could|should|must|need|has|have)n'?t)\b/gi;
   var NOTARP = /\buntarped\b|\b(?:no|not|never|nothing|hardly|unnecessary|cannot|(?:do|does|is|are|wo|ca|should|need)n'?t)(?: (?:need(?:s|ed)?|require[sd]?|necessary|want|use|going|have to|has to|for|to|be|is|are|it|them|this|that|the|load|freight|any|a))* tarp|\btarp(?:s|ing|ed)? (?:(?:is|are) )?(?:not |un|isn'?t |aren'?t )(?:req(?:uire)?'?d|req|needed|necessary)\b|\btarps? no(?:ne)?\W*$/i;
   var TARPED = /tarps?\s+(?:is |are )?(?:required|needed|reqd?\b|please)|tarping required|(?:must|needs?|has|have|should|will need) (?:to )?(?:be )?tarp|\bfull(?:y)? tarp|\btarped\b|\btarp (?:it|the)|\b[468] ?(?:'|ft|foot)\s*tarps?|\b(?:requires?|with|need(?:s)?) (?:\d ?(?:'|ft|foot) )?tarp|\btarps? yes\W*$/i;
@@ -356,7 +367,7 @@
   function tarps(list, all, out) {
     var ANSWER = /^\W*(?:y|yes|n|no|none|full|untarped|(?:not )?(?:required|needed)|\d+ ?(?:'|ft|foot))(?: tarps?)?\W*$/i;      // under an empty "Tarps:" may stand the next line of the mail, "No pickup 1/8"
     function same(t) { return t.replace(/\b(?:non|un)[ -]*(?=tarp(?:s|ed|ing)?\b)tarp(?:s|ed|ing)?/gi, 'untarped').replace(/\b(no|not)-(?=tarp)/gi, '$1 ').replace(/\bw\/ ?o(?:ut)?\b/gi, 'without').replace(/\bw\/ ?(?=[a-z\d])/gi, 'with '); }
-    all = same(all).replace(ONEOFTWO, '$1');
+    all = same(answered(all)).replace(ONEOFTWO, '$1');
     var own = list.filter(function (l) { return l.k === 'tarps' && !EMPTY.test(l.v) && (!l.below || ANSWER.test(same(l.v))); }).map(function (l) { return same(l.v); }).join(' '), yes, no;
     if (/^conestoga(?: only)?[.!]?$/i.test(own)) { if (!out.trailers) out.trailers = ['Conestoga']; return; }      // a trailer, not an answer on tarps
     if (own) { yes = /^(?:(?:y|yes|required|needed|full|true)\b|(?:[2-9]|1[0-2]) ?(?:'|ft\b|foot)(?! ?(?:long|wide|x)))/i.test(own) || TARPIS.test(own); if (yes && !/^y/i.test(own) && own.search(NEVER) >= 0) return; no = /^(?:n|no|none|untarped|without|not (?:required|needed)|false)\b/i.test(own); if (UNSURE.test(own) || PARTOF.test(own) || /\bonly\b/i.test(own) || /\byes\b[^]*\bno\b|\bno\b[^]*\byes\b/i.test(own)) return; }
@@ -364,7 +375,7 @@
       if ((all.match(ONPART) || []).length && (all.match(/tarp/gi) || []).length > 1) yes = no = true;      // "no tarps on the pipe, tarps on the valves"
       if (/tarp/i.test(all) && /\b(?:ride|go|travel|fine) (?:open|uncovered)\b/i.test(all)) yes = no = true;
       all.split(/\n|[.;!]\s/).forEach(function (t) {
-        if (!/tarp/i.test(t)) return; if (UNSURE.test(t) || PARTOF.test(t)) yes = no = true; if (PLAINALL.test(t) && t.search(NEVER) < 0) yes = true; if (t.split(/,| and | but /i).some(function (c) { return !/tarp/i.test(c) && HALFNO.test(c); })) yes = no = true;
+        if (!/tarp/i.test(t)) return; if (UNSURE.test(t) || ASKED.test(t) || PARTOF.test(t)) yes = no = true; if (PLAINALL.test(t) && t.search(NEVER) < 0) yes = true; if (t.split(/,| and | but /i).some(function (c) { return !/tarp/i.test(c) && HALFNO.test(c); })) yes = no = true;
         t.split(/[,:]/).forEach(function (c) { var n = (c.match(NEVER) || []).length, many = (c.match(/tarp/gi) || []).length, kind = false; if (!many) return;
           c = c.replace(TARPKIND, function (all_, p, at) { if (TARPLOAD.test(c.slice(0, at) + p)) return all_; kind = true; return p; });
           if (n === 1 && many === 1 && (NOTARP.test(c) || WITHOUT.test(c.trim()) && !REFUSE.test(c))) no = true; else if (n) yes = no = true; else if (kind || TARPED.test(c)) yes = true; });

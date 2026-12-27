@@ -57,3 +57,34 @@
 .lp-x .lp-src:empty{display:none}
 .lp-line{color:var(--ink);overflow-wrap:anywhere;user-select:all}
 .lp-thx .lp-two{margin-top:16px}
+.lp-nx b{color:var(--ink)}
+
+/* the first screen: the answers, side by side where there is room */
+.lp-first{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:14px}
+.lp-first>div{min-width:0}
+.lp-first dt{font-size:.9375rem;line-height:1.4;color:var(--steel)}
+.lp-first dd{font:700 1.0625rem/1.35 var(--disp);color:var(--head);overflow-wrap:anywhere}
+.lp-first small{display:block;font:400 1rem/1.4 var(--disp);color:var(--ink)}
+.lp-first:empty{display:none}
+@media (max-width:479px){.lt-only-now .lp-first>div:first-child{grid-column:1/-1}}
+@media (min-width:880px){.lp-first{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}}
+.lp-plan{display:grid;gap:2px;margin:4px 0}
+.lp-plan>div{display:grid;grid-template-columns:clamp(6rem,28%,9rem) minmax(0,1fr);gap:12px;line-height:1.45}
+.lp-plan dt{color:var(--steel)}
+.lp-plan dd{font-weight:700}
+.lp-gate{margin-top:20px;padding:14px 16px 13px;border:2px solid var(--head);border-radius:4px}
+.lp-gate .lp-first{margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lp-gate>p{margin-top:12px;color:var(--ink)}
+.lp-gate a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:700;color:var(--head);text-underline-offset:4px}
+@media (min-width:600px){.lp-gate .lp-first{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lp-rep{margin-top:16px}
+.lp-ways{display:grid;gap:10px;max-width:40rem;margin-top:12px;padding:14px 16px;background:var(--sub)}
+.lp-ways .btn{flex-direction:column;gap:1px;padding-block:9px 7px}
+.lp-ways small{font:400 .9375rem/1.35 var(--disp);color:var(--text)}
+@media (min-width:600px){.lp-ways{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-ways p{grid-column:1/-1}}
+.lp-on{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:4px;color:var(--ink)}
+.lp-on span{overflow-wrap:anywhere}
+.lp-on i{font-style:normal;color:var(--steel)}
+.lt-only-now{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}
+.lp-thx .lp-rep{margin-top:18px}
+.lt-side>.lp-rep{margin-top:16px;margin-bottom:22px}

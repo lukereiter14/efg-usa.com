@@ -26,7 +26,7 @@
   /* o: { view, mount, now, say }, all from portal-app.js */
   function make(o) {
     var view = o.view; function $(s) { return view.querySelector(s); }
-    var QUOTE = '<a href="#/quotes">Request a quote</a>';
+    var QUOTE = '<a href="#/quotes/new">Get a quote</a>';
     function screen(parts) {
       var want = parts[1] || '', today = L.today(), known = R.dayName(want);
       o.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Market</h2><p class="ap-as" id="mk-next"></p></div><div id="mk"><p class="ap-wait">Getting the market.</p></div>', 'market', known ? 'Market report, ' + known : 'Market');

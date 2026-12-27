@@ -1,0 +1,124 @@
+/* The page behind the link in our email, and "Send this on" (link-page.js). Colors and the parts it shares come from portal-app.css, load-page.css and quote-page.css, light and dark. */
+.lk .ab-logo,.lk-live .ab-logo{width:172px}
+.lk .ap-nav,.lk .ab-co,.lk .ab-me,.lk .ab-name,.lk .sp-own{display:none}
+.lk .ab-tel{grid-column:4/-1}
+.lk-live .ab-in{grid-template-columns:auto minmax(0,1fr)}.lk-live .ab-tel{grid-column:2;justify-self:end}
+.lk-live:not(.in) .af-in{max-width:var(--wide)}
+:is(.lk,.lk-live) .pt-view>*{max-width:44rem;margin-inline:auto}
+:is(.lk,.lk-live) .pt-view>:is(.pt-wide,.qp-print){max-width:72rem}
+:is(.lk,.lk-live) .pt-view:has(>.pt-wide)>:is(.lk-all,.lk-sam){max-width:72rem}
+@media (max-width:599px){.lk-live .ap-main,.lk .ap-main{padding-top:12px}}
+.lk-wait{padding:48px 0;text-align:center;color:var(--steel)}
+
+/* the first look: where the load stands, then the way to the rest */
+.lk-now{margin-top:12px;font:700 1.1875rem/1.4 var(--disp);color:var(--ink);text-wrap:pretty}
+.lk-road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:16px}
+.lk-road li{position:relative;min-width:0}
+.lk-road .pt-hex{position:relative;display:block;z-index:1}
+.lk-road li::after{content:"";position:absolute;left:22px;right:0;top:11px;height:2px;background:var(--line)}
+.lk-road li:last-child::after{content:none}
+.lk-road li[data-state=done]::after{background:var(--head)}
+.lk-rn{display:none;margin-top:5px;font-size:.875rem;line-height:1.3;color:var(--steel)}
+.lk-road [data-state=now] .lk-rn{color:var(--head);font-weight:700}
+@media (max-width:599px){.lk-road li:last-child{width:22px}.lk-road{grid-template-columns:repeat(5,minmax(0,1fr)) 22px}}
+@media (min-width:600px){.lk-rn{display:block}}
+.lk-lock .lp-first{margin-top:18px}
+.lk-lock .lp-first small{font-size:.9375rem;color:var(--steel)}
+.lk-code{margin-top:20px;padding:16px 18px 18px;border:1px solid var(--line);border-top:3px solid var(--on);border-radius:4px}
+.lk-code .msgf{gap:12px;margin-top:6px}
+.lk-code p{color:var(--text)}.lk-code .err{color:var(--deep)}
+.lk-to{color:var(--ink);overflow-wrap:anywhere}
+.lk-code .btn{min-height:50px}
+.lk-code #lk-c{max-width:14rem;font-size:1.375rem;letter-spacing:.2em}
+.lk-code #lk-em{max-width:26rem}
+.lk-hint{padding:8px 12px 6px;background:var(--quiet);color:var(--ink)!important}
+@media (max-width:599px){.lk-code .fact .btn{width:100%}}
+.lk-go{margin-top:16px}
+.lk-who{margin-top:18px}
+.lk-as{margin-top:14px}
+.lk-as .pt-linkbtn,.lt-asof .pt-linkbtn{font-size:.9375rem}
+.lk-all{margin-top:10px;text-align:center;font-size:.9375rem}
+.lk-all a,.lk-all button{display:inline-flex;align-items:center;min-height:44px;margin-inline:10px;color:var(--text);font-weight:700;font-size:.9375rem;text-decoration:underline;text-underline-offset:4px}
+.lk-sam{margin-bottom:10px;color:var(--steel);font-size:.9375rem}
+.lk-sam a{display:inline-block;margin:-10px 0;padding:10px 0;font-weight:700;color:var(--head);text-underline-offset:4px;white-space:nowrap}
+
+/* the three pages that are passed on */
+.lk-band{display:none}
+.lk-dock h2{font-size:clamp(1.5rem,1.2rem + 1.4vw,1.875rem);line-height:1.2;text-wrap:balance}
+.lk-sub{margin-top:4px;color:var(--text);font-size:1.0625rem}
+.lk-facts{margin-top:18px;border-top:1px solid var(--line)}
+.lk-facts>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:12px;padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.lk-facts dt{color:var(--steel)}
+.lk-facts dd{font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.lk-facts small{display:block;font-weight:400;font-size:.9375rem;color:var(--steel)}
+@media (max-width:479px){.lk-facts>div{grid-template-columns:7rem minmax(0,1fr)}}
+.lk-rate{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:16px;color:var(--steel)}
+.lk-rate b{font:800 2.25rem/1.1 var(--disp);letter-spacing:-.02em;color:var(--head);font-variant-numeric:tabular-nums}
+.lk-sec{margin-top:20px}
+.lk-fee{margin-top:14px;grid-template-columns:minmax(0,1fr)}
+.lt-side>.lk-in{margin-bottom:22px}
+.pt-card .lk-sec>h3{margin-bottom:6px}
+.lk-sec .lk-facts{margin-top:8px}
+.lk-time{margin-top:18px;padding:16px 18px 18px;border:1px solid var(--line);border-top:3px solid var(--on);border-radius:4px}
+.lk-time>p{margin-top:4px}
+.lk-two{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lk-two .btn{min-height:48px;flex:0 1 auto}
+.lk-two .btn[aria-expanded=true],.lk-time .btn[aria-expanded=true]{background:var(--on);color:var(--on-ink)}
+@media (max-width:479px){.lk-two .btn{flex:1 1 9.5rem;padding-inline:10px}}
+.lk-form{max-width:40rem;padding-bottom:6px}
+.lk-form h3:focus{outline:none}
+.lk-form .qp-why{margin-top:0}
+.lk-n{max-width:24rem}
+.lk-form input[type=file]{padding:10px;font-size:1rem}
+@media (max-width:599px){.lk-time .fr.f3{grid-template-columns:repeat(2,minmax(0,1fr))}.lk-time .fr.f3>:first-child{grid-column:1/-1}}
+.lk-said li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lk-said li:first-child{border-top:1px solid var(--line)}
+.lk-said b{color:var(--head)}
+.lk-said q,.lk-said .lp-val,.lk-said .lp-src{flex-basis:100%;white-space:pre-line;overflow-wrap:anywhere}
+
+/* Send this on */
+.lk-pick{display:grid;gap:10px;margin-top:12px}
+.lk-pick button{display:grid;gap:2px;align-content:start;min-height:64px;padding:12px 16px 10px;border:1px solid var(--field);border-radius:4px;background:var(--panel);color:var(--text);font:400 .9375rem/1.4 var(--disp);text-align:left;cursor:pointer}
+.lk-pick button:hover{background:var(--sub)}
+.lk-pick b{font-size:1.0625rem;color:var(--head)}
+.lk-pick [aria-pressed=true]{border-color:var(--head);background:var(--sub);box-shadow:inset 4px 0 var(--head)}
+@media (min-width:700px){.lk-pick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lt-side .lk-pick{grid-template-columns:minmax(0,1fr)}
+.lk-make .fine{margin-top:6px}
+.lk-make .btn{min-height:50px}
+.lk-one{margin-top:16px}
+@media (max-width:599px){.lk-make .btn,.lk-acts .btn{width:100%}}
+.lk-ph{margin:20px 0 6px;font-weight:700;color:var(--head)}
+.lk-prev{max-width:36rem;max-height:30rem;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:10px}
+.lk-prev .lk-dock{border-radius:3px}
+.lk-prev .lk-dock h2{font-size:1.375rem}
+.lk-prev+.lp-src{margin-top:8px}
+.lk-made{padding:16px 18px 18px;border:1px solid var(--line);border-top:3px solid var(--on);border-radius:4px}
+.lk-made h4{margin:0;font:800 1.0625rem/1.3 var(--disp);color:var(--head)}
+.lk-url{margin-top:8px;padding:10px 12px 8px;background:var(--sub);color:var(--ink);font-size:.9375rem;overflow-wrap:anywhere;user-select:all}
+.lk-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lk-list h4{margin:22px 0 4px;font:800 1rem/1.3 var(--disp);color:var(--head)}
+.lk-links li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lk-links li>span{min-width:0;overflow-wrap:anywhere}
+.lk-links b,.lk-links li>span>span{display:block}
+.lk-links b{color:var(--ink)}
+.lk-links .pt-linkbtn{flex:none}
+.lk-links [data-sure]{color:var(--deep)}
+
+/* the emails of the sample: what the others get */
+.em-on{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.em-on h3{font:800 1.125rem/1.3 var(--disp);color:var(--head)}
+.em-on ul{display:flex;flex-wrap:wrap;gap:0 28px}
+.em-on li a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
+
+/* on paper: one page, with who it is from */
+@media print{
+  @page{margin:14mm}
+  .lk-all,.lk-sam,.lk-two,.lk-time,.lk-in,.lk-as,.lk-dock .pt-dl,.lk-dock .lp-say,.lk-code{display:none!important}
+  .lk-dock{padding:0;border:0}
+  .lk-band{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px;padding:12px 18px;background:#14263D;border-bottom:4px solid #F2641B;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lk-band svg{width:172px;height:36px}
+  .lk-dock :is(section,.lk-facts>div,.pw){break-inside:avoid}
+  :is(.lk,.lk-live) .pt-view>*{max-width:none}
+}
+@media print and (prefers-color-scheme:dark){.lk,.lk-live{--panel:#fff;--sub:#EEF2F5;--line:#D5DCE3;--head:#14263D;--ink:#1A222B;--text:#323D48;--steel:#56636F}}

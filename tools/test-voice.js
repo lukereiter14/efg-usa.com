@@ -29,10 +29,13 @@ const ALLOW = [
   ['first', 'send-a-load.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
   ['first', 'portal.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
   ['first', 'portal-sample.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'assets/link-page.js', 'Email me a code', 'the button is what the customer says'],
+  ['first', 'assets/link-page.js', 'Send me a new code', 'the button is what the customer says'],
   ['first', 'assets/portal-app.js', 'Contact me about this', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Please contact me', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Contact me at', 'the customer says when we should contact them'],
-  ['first', 'assets/portal.js', 'Please contact me about this load', 'the customer asks us to contact them'],
+  ['first', 'assets/portal-front.js', 'Please contact me about this load', 'the customer asks us to contact them'],
+  ['first', 'portal-sample.html', 'Get my own portal', 'the button is what the visitor says'],
   ['first', 'assets/knowledge.js', 'does for from how i if in into is it my of', 'small words the search skips when a visitor types them'],
   ['first', 'assets/knowledge-index.json', 'louisiana me maine', 'state codes, in small letters for the search'],
   ['first', 'size-weight-limits-west-virginia.html', 'A mine conveyor frame', 'a coal mine'],
@@ -123,6 +126,7 @@ function files() {
   const out = [];
   (function go(d) {
     for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
+      if (f.name === 'city-list.js') continue;      // a list of towns, not words
       const p = d ? d + '/' + f.name : f.name;
       if (f.name[0] === '.' || p === 'tools' || p === 'node_modules' || /^google[0-9a-f]+\.html$/.test(p) || /supabase-|city-list\.js$|load-track-data\.js$/.test(p)) continue;   // city-list.js is names of towns, load-track-data.js packed roads
       if (f.isDirectory()) go(p); else if (/\.(?:html|js|json)$/.test(f.name)) out.push(p);

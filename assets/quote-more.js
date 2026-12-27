@@ -288,9 +288,9 @@
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
 
   /* ================================================================ what waits on this device */
-  var DRAFT = 'efg-ask-draft:', SENT = 'efg-ask-pos:', ME = 'efg-ask-me:', SITE = 'efg-quote-draft', who = '', mem = null;      // mem: the sample, nothing leaves the page.  SITE: the public form, one place and nobody's name on it
+  var DRAFT = 'efg-ask-draft:', SENT = 'efg-ask-pos:', TRY = 'efg-ask-try:', ME = 'efg-ask-me:', SITE = 'efg-quote-draft', who = '', mem = null;      // mem: the sample, nothing leaves the page.  SITE: the public form, one place and nobody's name on it
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
-  function keys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return [DRAFT, SENT, ME].some(function (p) { return k.indexOf(p) === 0; }); }); }) || []; }
+  function keys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return [DRAFT, SENT, TRY, ME].some(function (p) { return k.indexOf(p) === 0; }); }); }) || []; }
   function getItem(k) { var v = mem ? mem[k] : safe(function () { return JSON.parse(localStorage.getItem(k)); }); return v || null; }
   function setItem(k, v) { if (mem) { mem[k] = JSON.parse(JSON.stringify(v)); return true; } return safe(function () { localStorage.setItem(k, JSON.stringify(v)); return true; }) === true; }
   function dropItem(k) { if (mem) delete mem[k]; else safe(function () { localStorage.removeItem(k); }); }
@@ -309,6 +309,8 @@
     drop: function (n) { if (n) dropItem(at_(n)); },
     sent: function (po) { var a = getItem(SENT + who) || []; if (!poKey(po) || who === SITE) return; a = a.filter(function (x) { return x.po !== poKey(po); }).slice(-39); a.push({ po: poKey(po), at: Date.now() }); setItem(SENT + who, a); },
     sentAt: function (po) { return (getItem(SENT + who) || []).filter(function (x) { return x.po === poKey(po) && Date.now() - x.at < 180 * DAY; }).map(function (x) { return x.at; })[0] || 0; },
+    /* What was sent and got no answer yet (file() in quote-page.js). With a list: it is kept. */
+    tries: function (a) { if (a && (who || mem)) { if (a.length) setItem(TRY + who, a); else dropItem(TRY + who); } a = getItem(TRY + who); return a || !a && who ? (a || []).filter(function (x) { return x && Date.now() - x.at < KEEP; }) : null; },
     me: function (x) { if (x) { if (who && who !== SITE) setItem(ME + who, x); return x; } return getItem(ME + who) || {}; }      // the name and phone of the last request, so the portal asks once
   };
   /* A request that was saved before the form had this shape, in the shape of now. The public form's kept its boxes by id (f), the portal's had a part for the options (more). What has no box any more stands as plain lines in the big box. */
@@ -361,7 +363,7 @@
     /* These go as a line in the notes (lines() above) or in a field of another name, so the box gives up its own. The names are for a page without scripts. */
     all('[data-m],[data-tr]').forEach(function (e) { e.removeAttribute('name'); });
     var H = {}; ['trailer', 'phone', 'email'].concat(READ.map(function (x) { return x[0]; })).forEach(function (n) { var e = H[n] = doc.createElement('input'); e.type = 'hidden'; e.name = n; f.appendChild(e); });
-    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, held = false, later = false, towned = '', told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
+    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, held = false, later = false, towned = '', told = [], came = null;      // came: the load that was carried in, {box: what it put in the boxes, lines: what it put in the big box, gone: what a text about another load took out}.  told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
    
     if (root.EFGTrailers) root.EFGTrailers.mount(f, picked, function (v) { chips.forEach(function (c) { if (c.value === v) c.click(); }); });      // "Which trailer fits?": the portal and its sample load it, the public page does not
     var files_ = o.files !== false && !!root.EFGAttach && !!q('[data-attach]');
@@ -433,22 +435,47 @@
     /* From a load, a tool or a link: only what it knows is changed. What the form has no box for stands as plain lines in the big box. */
     var BOXES = ['pickup_city', 'delivery_city', 'trailer', 'trailers', 'mode', 'tarps', 'by', 'valid', 'name', 'company', 'urgent', 'check'].concat(DAYS);
     function carry(x) {
+      var before = desc.value.split('\n').map(line), box = {};
       BOXES.forEach(function (k) { if (x[k] != null && x[k] !== '' && !(DAYS.indexOf(k) >= 0 && !(x[k] >= now()))) write(k, x[k]); });
       ['pickup', 'delivery'].forEach(function (k) { var e = f.elements[k + '_city']; if (x[k + '_zip']) e.value = withZip(e.value, x[k + '_zip']); }); if (x.phone || x.email) write('reach', [x.phone, x.email].map(line).filter(Boolean).join(', '));
       told = READ.filter(function (r) { return line(x[r[0]]); }).map(function (r) { var o = {}; (/_ft$/.test(r[0]) ? ['length_ft', 'width_ft', 'height_ft'] : [r[0]]).forEach(function (k) { o[k] = x[k]; }); return [r[0], line(x[r[0]]).replace(/^([\d.]+) ft$/, function (a, b) { return b; }), plain(o)]; });
-      desc.value = [under(desc.value, x), anyDeck(x.trailer)].filter(function (t, i, l) { return t && !(i && l[0].indexOf(t) >= 0); }).join('\n'); if (x.stops) S().fill(f, x.stops, true); draw(); work(false);
+      desc.value = [under(desc.value, x), anyDeck(x.trailer)].filter(function (t, i, l) { return t && !(i && l[0].indexOf(t) >= 0); }).join('\n'); if (x.stops) S().fill(f, x.stops, true);
+      CAME.forEach(function (k) { if ((x[k] || k === 'trailers' && x.trailer) && now_(k)) box[k] = now_(k); }); came = { box: box, lines: desc.value.split('\n').filter(function (l) { return line(l) && before.indexOf(line(l)) < 0; }), gone: null };
+      draw(); work(false);
     }
 
     /* ---- what stands in the big box is read: at once when it was pasted or he leaves the box, and after a pause while he types.
      * made: what the text put in the boxes, so the next text can take it out again.  his: what he changed after that. */
     var made = {}, his = {};
+    var CAME = ['pickup_city', 'delivery_city', 'trailers', 'mode', 'tarps'].concat(DAYS);
+    function undo() { var was = made; made = {}; Object.keys(was).forEach(function (k) { if (now_(k) === was[k]) write(k, ''); }); }
+    function setText(t) {      // the cursor stays at the letter it was at
+      var v = desc.value, at = desc.selectionStart, mine = doc.activeElement === desc; if (v === t) return; desc.value = t; if (mine) { at = v.slice(0, at) === t.slice(0, at) ? at : Math.max(0, t.length - (v.length - at)); desc.setSelectionRange(at, at); }
+    }
+    /* His own words name two other towns than the load that was carried in: they are about another load. Then what they say goes before what that load had put in the boxes, and its own lines (weight, pieces) go out of the big box.
+     * Asked anew each time the box is read, over everything that stands in it, so it is the same for a line typed in one go and for one typed with pauses. Words that no longer say so, or an emptied box, bring the old load back. A town typed by hand is his and stays. */
+    function other(map, on_) {
+      if (!came || !map) return; var gone = came.gone, own_, r, a, k_; undo(); came.gone = null;
+      if (gone) Object.keys(gone.box).forEach(function (k) { if (free(k)) write(k, gone.box[k]); });
+      own_ = desc.value.split('\n').filter(function (l) { return !line(l) || came.lines.map(line).indexOf(line(l)) < 0; }).join('\n').replace(/^\n+/, '');
+      if (!on_ && map && line(own_) && root.EFGRead) try { r = root.EFGRead.read(own_, { today: now(), map: map }); } catch (e) { r = null; }
+      a = ['pickup', 'delivery'].map(function (k) { return r && !r.more && r[k] && withZip(name(r[k]), r[k].zip); }); k_ = ['pickup_city', 'delivery_city'];
+      if (!a[0] || !a[1] || !k_.every(function (k) { return came.box[k] && now_(k) === came.box[k]; }) || k_.every(function (k, i) { return same(now_(k), a[i]); })) { if (gone && gone.lines) setText(gone.lines + (desc.value ? '\n' + desc.value : '')); return; }
+      if (r.trailers) k_.push('trailers', 'mode'); if (r.tarps) k_.push('tarps'); if (r.day || r.dayTo || r.byFrom || r.by) k_ = k_.concat(DAYS);
+      gone = { box: {}, lines: gone && gone.lines || own_ !== desc.value.replace(/^\n+/, '') && came.lines.join('\n') || '' }; k_.forEach(function (k) { if (came.box[k] && now_(k) === came.box[k]) { gone.box[k] = now_(k); write(k, ''); } });
+      came.gone = gone; setText(own_);
+    }
+    function hadSay() {      // what the other load had, for the line under the big box
+      var g = came && came.gone, b = g && g.box, days; if (!g) return ''; days = DAYS.filter(function (k) { return b[k]; }).map(function (k) { return sayWeek(b[k]); });
+      return 'Before, the form had ' + [b.pickup_city + ' to ' + b.delivery_city, b.trailers && b.trailers.split('|').map(function (t) { return /^(RGN|Conestoga)$/.test(t) ? t : t.toLowerCase(); }).join(', '), b.tarps && (b.tarps === 'No' ? 'no tarps' : 'tarps')].concat(days, g.lines.split('\n').map(function (l) { return line(l.replace(/^[A-Z][\w ]*: /, '')).slice(0, 60); })).filter(Boolean).join(', ') + '.';
+    }
     function free(k) { return !now_(k) && !his[k]; }
     function now_(k) { return k === 'trailers' ? picked().join('|') : k === 'tarps' ? (f.elements.tarps.value || '') : k === 'mode' ? mode() : control(k).value; }
     function work(fill) {      // -> Promise, when it is read
-      var t = desc.value, on_ = S().on(f); if (seen && seen.t === t && seen.on === on_ && (seen.fill || !fill)) return Promise.resolve(); if (fill && held) { later = true; return Promise.resolve(); } if (!line(t)) { take({}, fill, t, on_); return Promise.resolve(); }
+      var t = desc.value, on_ = S().on(f); if (seen && seen.t === t && seen.on === on_ && (seen.fill || !fill)) return Promise.resolve(); if (fill && held) { later = true; return Promise.resolve(); } if (!line(t) && !(fill && came && came.gone)) { take({}, fill, t, on_); return Promise.resolve(); }
       return getMap(o.map).then(function (map) { if (!f.isConnected || desc.value !== t) return; if (fill && held) later = true; else scan(map, fill); });
     }
-    function scan(map, fill) { var t = desc.value, on_ = S().on(f), r = {}; try { if (root.EFGRead && line(t)) r = root.EFGRead.read(t, { today: now(), map: map, stops: on_ }); } catch (e) { r = { broke: true }; if (root.console) root.console.error(e); } take(r, fill, t, on_); }
+    function scan(map, fill) { if (fill) other(map, S().on(f)); var t = desc.value, on_ = S().on(f), r = {}; try { if (root.EFGRead && line(t)) r = root.EFGRead.read(t, { today: now(), map: map, stops: on_ }); } catch (e) { r = { broke: true }; if (root.console) root.console.error(e); } take(r, fill, t, on_); }
     function take(r, fill, t, on_) { seen = { t: t, on: on_, fill: fill }; facts = r; tick(); if (fill) put(r); else say('', ''); draw(); if (fill) fresh(); }
     function pending() { return seen ? !(seen.t === desc.value && seen.on === S().on(f)) : !!line(desc.value); }      // also when the box was just emptied: what it filled in has to go first
     /* A press on Get my quote takes the cursor out of the box he was in. What that fills in would move the button away under his finger, and the press would be lost. So the big box waits until the press is over.
@@ -462,7 +489,7 @@
       if (!down || !e.detail) return; var d = down, lost = !send_.contains(e.target) && Math.abs(e.clientX - d.x) < 12 && Math.abs(e.clientY - d.y) < 12; down = null; if (lost && f.isConnected && !f.hidden) send_.click(); clearTimeout(up); up = setTimeout(letGo, 0);
     }, true);
     function put(r) {
-      var out = [], quest = '', a, b, days, was = made; made = {}; Object.keys(was).forEach(function (k) { if (now_(k) === was[k]) write(k, ''); });
+      var out = [], quest = '', a, b, days; undo();
       function set(k, v, say) { if (!v || !free(k)) return; write(k, v); if (now_(k)) { made[k] = now_(k); out.push(say); } }
       if (r.pickup && r.delivery && !S().on(f)) {
         a = ['pickup', 'delivery'].map(function (k) { return withZip(name(r[k]), r[k].zip); }); b = ['pickup', 'delivery'].map(function (k, i) { var v = val(k + '_city'); return !v || same(v, a[i]); });
@@ -476,16 +503,16 @@
       if (made.trailers && r.trailers.length > 1 && r.mode) set('mode', r.mode === 'any' ? ONE : EACH, r.mode === 'any' ? 'one rate for any of them' : 'a rate for each');
       set('tarps', r.tarps, r.tarps === 'No' ? 'no tarps' : 'tarps');
       if (made.trailers) mark('trailer', '');
-      say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest, r.clash);
+      say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest, r.clash, hadSay());
     }
     function factLine() {      // "12 of steel beams, 40 ft long, 42,000 lb"
       var r = facts, d = ['length_ft', 'width_ft', 'height_ft'], n = d.filter(function (k) { return r[k]; }), size = n.length === 1 ? feet_(r[n[0]]) + { length_ft: ' long', width_ft: ' wide', height_ft: ' tall' }[n[0]] : n.map(function (k) { return feet_(r[k]); }).join(' x ');
       return [[r.pieces && (r.commodity ? r.pieces : r.pieces + (r.pieces === '1' ? ' piece' : ' pieces')), r.commodity].filter(Boolean).join(r.commodity && /^\d/.test(r.commodity) ? ' of ' : ' '), size, r.weight && r.weight + ' lb'].filter(Boolean).join(', ');
     }
     /* Under the big box: what it filled in, a question about a town, and one quiet line of what was read. */
-    function say(t, quest, clash) {
+    function say(t, quest, clash, had) {
       var what = [factLine(), facts.po && 'PO ' + facts.po].filter(Boolean).join(', ');
-      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (clash ? '<p><b>The pickup and delivery days in it do not go together, so we left the days empty.</b></p>' : '') + (quest || '') + (facts.broke ? '<p>We could not read all of this here. Check the boxes above. Your words still go to us whole.</p>' : '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
+      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (clash ? '<p><b>The pickup and delivery days in it do not go together, so we left the days empty.</b></p>' : '') + (had ? '<p class="qf-had">' + esc(had) + '</p>' : '') + (quest || '') + (facts.broke ? '<p>We could not read all of this here. Check the boxes above. Your words still go to us whole.</p>' : '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
     }
     function same(v, w) { var x = S().place(v), y = S().place(w); return want(x.city || v) === want(y.city || w) && !(x.state && y.state && x.state !== y.state); }
     function ask(k, city, list) { return '<span class="qf-q" data-k="' + k + '"><b>' + esc(city) + ': which one?</b> ' + (list.length > 6 ? '<label class="qf-sr" for="' + f.elements[k].id + '-w">State or province</label><select id="' + f.elements[k].id + '-w" data-w="' + k + '"><option value="">State</option>' + list.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select>' : list.map(function (s) { return '<button type="button" class="qf-pick" data-w="' + k + '" value="' + s + '">' + s + '</button>'; }).join('')) + '</span>'; }
@@ -592,7 +619,7 @@
       ].map(function (g) { return [g[0], g[1].filter(function (r) { return r[1]; })]; }).filter(function (g) { return g[1].length; }) };
     }
     /* Before anything is shown or sent, and when the form starts again. */
-    function tidy() { made = {}; his = {}; again = ''; soft = ''; asked = {}; facts = {}; seen = null; pasted = false; were = null; byWas = null; towned = ''; told = []; say('', ''); left.hidden = true; all('.qf-note').forEach(function (e) { e.textContent = ''; e.hidden = true; }); all('[data-f].bad').forEach(function (w) { mark(w.getAttribute('data-f'), ''); }); openYou(false); tick(); draw(); }
+    function tidy() { made = {}; his = {}; again = ''; soft = ''; asked = {}; facts = {}; seen = null; pasted = false; were = null; byWas = null; towned = ''; told = []; came = null; say('', ''); left.hidden = true; all('.qf-note').forEach(function (e) { e.textContent = ''; e.hidden = true; }); all('[data-f].bad').forEach(function (w) { mark(w.getAttribute('data-f'), ''); }); openYou(false); tick(); draw(); }
 
     f.addEventListener('change', function (e) { if (e.target.hasAttribute('data-tr')) alone(e.target); }, true);
     chips.forEach(function (c) { c.addEventListener('input', function () { alone(c); }); });
@@ -603,7 +630,7 @@
     });
     f.addEventListener('input', function () { draw(); if (poKey(po())) askLoads(); }); f.addEventListener('change', draw);
     f.addEventListener('reset', function () { setTimeout(tidy, 0); }); f.addEventListener('focusin', tick);
-    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
+    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, mem: function (x) { if (x) { made = x.made || {}; came = x.came || null; told = x.told || []; } return { made: made, came: came, told: told }; }, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
       saved: function (t, fn) { if (saved.efgSaid === t) return; saved.efgSaid = t; saved.textContent = t ? t + ' ' : ''; if (t && fn) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'qf-link'; b.textContent = 'Start over'; b.addEventListener('click', fn); saved.appendChild(b); } } };
     if (o.page === 'portal') { var me = keep.me(); if (me.name && !val('name')) f.elements.name.value = me.name; if (me.phone) m('reach').value = [me.phone, val('reach')].filter(Boolean).join(', '); }
     tick(); draw();
@@ -625,7 +652,7 @@
       if (e.type === 'checkbox') { if (e.checked) d.fields[k] = 'Yes'; } else if (e.type === 'radio') { if (e.checked) d.fields[k === 'quote_as' ? 'mode' : k] = e.value; } else if (line(e.value)) d.fields[k] = e.value;
     });
     if (d.fields.urgent && on(f).before() !== null) d.fields.by_was = on(f).before();      // what "Need the rate by" said before the today button
-    if (t.length) d.fields.trailers = t.join('|'); if (s) d.stops = s; if (on(f).files()) d.files = on(f).files(); return d;
+    if (t.length) d.fields.trailers = t.join('|'); if (s) d.stops = s; if (on(f).files()) d.files = on(f).files(); d.mem = JSON.parse(JSON.stringify(on(f).mem())); return d;
   }
   function back(f, d) {
     var today = now(), stops_ = Array.isArray(d.stops) && d.stops.map(function (s) { var o = {}, k; for (k in s) if (k !== 'day' || s[k] >= today) o[k] = s[k]; return o; }), M = on(f); M.clear();
@@ -633,27 +660,28 @@
     function late(v) { return /^To/.test(v) && iso(new Date(d.at)) !== today || v === 'This week' && week(d.at) !== week(Date.now()); }      // a time that was true on another day
     var was = typeof d.fields.by_was === 'string' ? d.fields.by_was : null;
     Object.keys(d.fields).forEach(function (k) { var v = d.fields[k]; if (/^(urgent|by_was)$/.test(k) || k === 'by' && late(v) || typeof v !== 'string' && v !== true || /^\d{4}-\d\d-\d\d$/.test(v) && v < today) return; M.write(k, v); });
-    if (stops_) S().fill(f, stops_, true); if (d.fields.urgent && M.isToday()) { M.write('urgent', true); M.before(was); } else if (was !== null) M.write('by', late(was) ? '' : was); f.dispatchEvent(new Event('input', { bubbles: true })); M.work(false);
+    if (stops_) S().fill(f, stops_, true); if (d.fields.urgent && M.isToday()) { M.write('urgent', true); M.before(was); } else if (was !== null) M.write('by', late(was) ? '' : was); if (d.mem) M.mem(d.mem); f.dispatchEvent(new Event('input', { bubbles: true })); M.work(false);
   }
   function shape(f) { var d = grab(f); return JSON.stringify([d.fields, d.stops]); }
   /* From now on this form keeps itself, and what waited goes back in. Called when the page has filled the form with what it knows.
    * o.open()  draws the form again.  o.carry: the request came from a load or a tool. It never takes the place of one that waits: it has a place of its own, and the other one gets a line to open it. */
   function route(d) { var a = d.fields.pickup_city, b = d.fields.delivery_city; return a && b ? line(a) + ' to ' + line(b) : line(a || b || ''); }
   function offer(p, others, open) {
-    others.forEach(function (x) { var r = route(x.d), s = doc.createElement('span'); s.innerHTML = 'A request you started is still here' + (r ? ': ' + esc(r) : '') + '. <button class="qf-link" type="button">Open that one</button>'; p.appendChild(s); s.querySelector('button').addEventListener('click', function () { pick_ = x.n; open(); }); });
+    others.forEach(function (x) { var r = route(x.d), s = doc.createElement('span'); s.innerHTML = (x.d.tried ? 'A request you sent may not have come in' : 'A request you started is still here') + (r ? ': ' + esc(r) : '') + '. <button class="qf-link" type="button">Open that one</button>'; p.appendChild(s); s.querySelector('button').addEventListener('click', function () { pick_ = x.n; open(); }); });
   }
   function wait(f, o) {
-    if (!on(f)) return; var c = o.carry, all = keep.all(), want = pick_, first = c && c.first || shape(f), p = doc.createElement('p'), mine, n, others; pick_ = null;
-    mine = all.filter(function (x) { return c ? x.n === c.place : want === null || x.n === want; })[0] || null; n = mine ? mine.n : 0; others = all.filter(function (x) { return x !== mine; }); p.className = 'qf-kept'; if (c) c.first = first;
+    if (!on(f)) return; var c = o.carry, all = keep.all(), want = pick_, first = c && c.first || shape(f), p = doc.createElement('p'), mine, n, others, tried; pick_ = null; if (c && !c.place && c.same) c.place = all.filter(function (x) { return x.d.tried && x.d.from === c.same; }).map(function (x) { return x.n; })[0];      // asked again from the same quote or load after no answer: it is the same request, not one more
+    mine = all.filter(function (x) { return c ? x.n === c.place : want === null || x.n === want; })[0] || null; n = mine ? mine.n : 0; others = all.filter(function (x) { return x !== mine; }); tried = !!(mine && mine.d.tried || c && c.kept && c.kept.tried); p.className = 'qf-kept'; if (c) c.first = first;
     if (mine) back(f, mine.d); else if (c && c.kept) back(f, c.kept);
     function over() { keep.drop(n); pick_ = 0; if (c) c.kept = null; o.open(); }
-    if (mine && !c) { p.innerHTML = '<span>You started this request on ' + sayDay(iso(new Date(mine.d.at))) + '. Nothing has been sent yet.' + (mine.d.files ? ' Attach your file again: ' + esc(mine.d.files) + '.' : '') + ' <button class="qf-link" type="button">Start over</button></span>'; p.querySelector('button').addEventListener('click', over); }
+    if (mine && !c) { p.innerHTML = '<span>You started this request on ' + sayDay(iso(new Date(mine.d.at))) + '.' + (tried ? '' : ' Nothing has been sent yet.') + (mine.d.files ? ' Attach your file again: ' + esc(mine.d.files) + '.' : '') + ' <button class="qf-link" type="button">Start over</button></span>'; p.querySelector('button').addEventListener('click', over); }
     offer(p, others, o.open); [].forEach.call(f.parentNode.querySelectorAll('.qf-kept'), function (x) { x.parentNode.removeChild(x); }); if (p.firstChild) f.parentNode.insertBefore(p, f);
     function save() {
-      if (!f.isConnected || f.hidden) return; var g = grab(f); if (c) c.kept = g;
-      if (JSON.stringify([g.fields, g.stops]) === first) { keep.drop(n); on(f).saved(''); return; }
+      if (!f.isConnected || f.hidden) return; var g = grab(f); if (tried) g.tried = true; if (c && c.same) g.from = c.same; if (c) c.kept = g;
+      if (!tried && JSON.stringify([g.fields, g.stops]) === first) { keep.drop(n); on(f).saved(''); return; }
       n = n || keep.free(); if (c) c.place = n; on(f).saved(!keep.save(n, g) ? '' : mem ? 'Kept in this page while you look around. In the real portal it waits on your device.' : 'Saved on this device as you type. You can finish it later.' + (g.files ? ' Files are not saved.' : ''), over);
     }
+    on(f).stay = function () { tried = true; save(); [].forEach.call(f.parentNode.querySelectorAll('.qf-kept'), function (x) { [].forEach.call(x.querySelectorAll('span'), function (s) { [].forEach.call(s.childNodes, function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(' Nothing has been sent yet.', ''); }); }); }); };      // sent, and no answer came: it waits as it is, and nobody says that nothing was sent
     on(f).leave = function () { keep.drop(n); pick_ = 0; };
     on(f).gone = function () {      // sent: this one waits no more. Another one that waits is offered again
       keep.drop(n); n = 0; if (p.parentNode) p.parentNode.removeChild(p); p = doc.createElement('p'); p.className = 'qf-kept'; offer(p, keep.all(), o.open); var b = f.parentNode.querySelector('.done .again'); if (p.firstChild && b) { b.parentNode.insertBefore(p, b); b.addEventListener('click', function () { pick_ = 0; }, true); }
@@ -662,6 +690,8 @@
   }
   function sent(f) { if (!on(f)) return; keep.sent(on(f).po()); if (on(f).page === 'portal' && (line(f.elements.name.value) || f.elements.phone.value)) keep.me({ name: line(f.elements.name.value), phone: f.elements.phone.value }); if (on(f).gone) on(f).gone(); }
   function leave(f) { if (on(f) && on(f).leave) on(f).leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
+
+  function stay(f) { if (on(f) && on(f).stay) on(f).stay(); }
 
   /* The public form: one place on this device, no sign-in. x: what a link or a tool of ours brought. */
   function site(f, x, o) {
@@ -672,6 +702,6 @@
     if (root.EFGUrgent) root.EFGUrgent.sync(f);
   }
 
-  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
+  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, stay: stay, tries: keep.tries, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);

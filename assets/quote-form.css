@@ -42,7 +42,7 @@
 .qf>.qf-note{margin-top:0}
 .msgf .qf-note p,.msgf .qf-got p{margin:0;font-size:1rem;color:var(--ink)}
 .qf-got:not(:empty):not(:has(b)){padding:0;border:0;background:none}
-.msgf .qf-got .qf-read{color:var(--steel)}
+.msgf .qf-got :is(.qf-read,.qf-had){color:var(--steel)}
 .qf-q{display:block;margin-top:8px}
 .qf-q select{display:block;max-width:10rem;margin-top:6px}
 .qf-pick{min-width:48px;min-height:44px;margin:8px 6px 0 0;padding:6px 14px 4px;border:1px solid var(--q-edge);border-radius:4px;background:var(--q-face);color:var(--q-head);font:700 1rem/1.2 var(--disp);cursor:pointer}
