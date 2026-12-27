@@ -2,7 +2,7 @@
 // node tools/make-top-art.js          writes the trailer drawings into their pages, between <!--art--> marks
 // node tools/make-top-art.js --check  exits 1 if one is behind
 // tools/make-state-pages.js calls state() and country() for the state pages.
-// To scale. The side views are the ones on equipment.html. The end views use the deck heights and sizes printed on each page.
+// To scale. The side views are in tools/data/side-views.html. The end views use the deck heights and sizes printed on each page.
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -39,10 +39,10 @@ function country(of, label) {
 }
 
 /* ---- trailers ---- */
-const EQ = read('equipment.html');
-function side(name, more, place) {                                      // the drawing beside this name on equipment.html, in the colours of the band
+const EQ = read('tools/data/side-views.html');
+function side(name, more, place) {                                      // the drawing beside this name in tools/data/side-views.html, in the colours of the band
   const i = EQ.search(new RegExp('<th[^>]*>\\s*(?:<a[^>]*>)?' + name)), s = EQ.slice(i).match(/<svg class="tr"[^>]*>([\s\S]*?)<\/svg>/);
-  if (i < 0 || !s) throw Error('equipment.html no longer draws ' + name);
+  if (i < 0 || !s) throw Error('tools/data/side-views.html has no ' + name);
   const C = { '#FFFFFF': '#16191C', '#1F2328': '#FFFFFF', '#9AA3AA': '#8A949B', '#EEF1F2': '#262C31', '#C5CBCF': '#59636B' };
   let t = s[1].replace(/#[0-9A-F]{6}/g, h => C[h] || h);
   if (more) t = t.replace(/<rect [^>]*stroke="#F2641B"[^>]*\/>/, '').replace(/(<path d="M4 66\.5H244)/, more + '$1');
