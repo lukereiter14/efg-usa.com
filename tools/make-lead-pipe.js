@@ -2,9 +2,9 @@
 // Run after a change to a lane:  node tools/make-lead-pipe.js        node tools/make-lead-pipe.js --check  (exits 1 if the page is behind)
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), check = process.argv.includes('--check'), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-// the map: the lanes and the five states Home already uses for this page, so the two agree
+// the map: the lanes Home already uses for this page, so the two agree; the states where they end are lighter
 const map = () => {
-  const U = read('assets/us-states.json'), G = read('assets/front-guide.json')['pipe-tube'], F = read('assets/freight/first.json'), lanes = G.lanes.fabricated.states, into = new Set(G.into.st), code = i => F.states[i][0];
+  const U = read('assets/us-states.json'), G = read('assets/front-guide.json')['pipe-tube'], F = read('assets/freight/first.json'), lanes = G.lanes.fabricated.states, code = i => F.states[i][0], into = new Set(lanes.map(l => code(l[1])));
   for (const [a, b] of lanes) if (F.jumps.fabricated.states.some(j => j[0] === a && j[1] === b)) throw Error('a marked lane: ' + code(a) + ' ' + code(b));
   // where a lane starts and ends inside its state, and where its name stands: x, y, side
   const AT = { SC: [776, 396, 822, 404, ''], NC: [800, 356, 868, 352, ''], OH: [724, 253, 724, 234, 'm'], PA: [806, 226, 812, 208, 'm'], TX: [456, 450, 470, 480, 'm'], CA: [92, 306, 78, 336, 'm'], AL: [676, 432, 650, 452, 'm'], GA: [736, 422, 776, 446, ''], FL: [790, 506, 762, 540, 'e'] };

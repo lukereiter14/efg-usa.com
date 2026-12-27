@@ -13,15 +13,12 @@
 .ld .cv .tx{display:grid;grid-template-columns:auto minmax(0,34ch);justify-content:space-between;align-items:end;column-gap:40px;padding-block:clamp(28px,3vw,60px) clamp(24px,2.4vw,46px)}
 .pl main.ld .cov img{display:block;width:100%;height:auto}
 
-/* what it rides on: the photo from the left edge of a wide window, the rows beside it */
+/* the longest piece: the photo at the left edge of a wide window, the rows beside it */
 .pl main.ld .ofp{margin:0}.pl main.ld .ofp img{display:block;width:100%;height:auto}
-.rows{margin:clamp(22px,2vw,36px) 0 0}.rows>div{padding-block:clamp(14px,1.2vw,24px);border-top:1px solid var(--ln)}
-.pl main.ld .rows dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .9vw,2.125rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rows dt::after{content:none}
-.pl main.ld .rows dd{margin:6px 0 0;max-width:46ch;font-size:var(--big);line-height:1.42}
 .pl main.ld dd .q{white-space:nowrap;font-size:16px;color:var(--dim);font-weight:400}
 @media (min-width:900px){.off{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center}.off .ofp{grid-area:1/1;padding-block:var(--sg)}.off>.pad{grid-area:1/2;padding-left:clamp(28px,3.6vw,72px)!important;padding-right:max(var(--gut),calc((100vw/var(--z,1) - var(--max))/2))!important}}
 
-/* the longest piece, and what keeps it from rolling: one ruled list each */
+/* the longest piece, what keeps it from rolling, what it rides on: one ruled list each */
 .rid{margin:clamp(26px,3vw,52px) 0 0}
 .rid>div{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding-block:clamp(12px,1vw,20px) clamp(9px,.75vw,16px);border-top:1px solid var(--ln)}
 .pl main.ld .rid dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .7vw,1.875rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rid dt::after{content:none}
@@ -47,7 +44,6 @@
 .ld .cv .tx{display:block;padding-block:20px}.pl main.ld .cv .say1{margin-top:12px;max-width:44ch}
 .pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
 .pl main.ld .sec{padding-block:34px}
-.rows{margin-top:14px}.rows>div{padding-block:12px 11px}.pl main.ld .rows dd{margin-top:3px;max-width:none;font-size:1.0625rem;line-height:1.38}
 .rid>div{display:block;padding-block:12px 11px}.pl main.ld .rid dt{font-size:1.3125rem}.pl main.ld .rid dd{margin-top:3px;font-size:1.0625rem;line-height:1.38}
 .mpg{display:block;margin-top:14px}.pl main.ld .mpg p.nts{padding-top:14px}.mpg svg{margin-inline:calc(-1*var(--gut) + 6px);width:calc(100% + 2*var(--gut) - 12px);margin-bottom:14px}.pl main.ld .mpg p{font-size:1.0625rem;line-height:1.4}.pl main.ld .mpg .sm{font-size:15px}.pl main.ld .lns{margin-top:14px}.pl main.ld .lns li{padding-block:7px 6px;font-size:16px}
 .aq{display:block}.aq>div+div{margin-top:36px}.pl main.ld .aq li{padding-block:10px 9px;font-size:1.0625rem}.aq li::before{top:calc(10px + .3em)}.aq ul{margin-top:18px!important}.pl main.ld .aq .fold{margin-top:18px}
