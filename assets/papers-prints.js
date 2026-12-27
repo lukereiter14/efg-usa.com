@@ -12,7 +12,7 @@
   function trim(x) { return String(x == null ? '' : x).trim(); }
 
   /* ================================================================ rows from a spreadsheet */
-  var ROWS = 300, COLS = 10;
+  var ROWS = 300, COLS = 10, MOST = 9999, RUN = 200;      // MOST: tags of one load. RUN: tags in one print
   /* Pasted cells: tabs between them, as Excel and Sheets hand them over, or commas or semicolons when every row has the same number. A quoted cell may hold a line break. */
   function cells(text) {
     var t = String(text || '').replace(/\r\n?/g, '\n').replace(/^\ufeff/, ''), d = '\t', out = [], row = [], i = 0, m, e;
@@ -41,6 +41,14 @@
   var WT = /weight|\bwt\b|\blbs?\b|\bkgs?\b/i, EACH = /\beach\b|\bea\b|\bper\b|\bunit\b|\bpiece (?:weight|wt)\b|\/ ?(?:pcs?|piece)\b/i, FOOT = /(?:\/|\bper) ?(?:ft|foot|lf|m|meter|metre)\b/i;
   var IDENT = /\b(?:marks?|mk|items?|parts?|serials?|sn|tags?|po|heat|lot|sku|ref|reference|id|no|number|code|drawing|dwg|line|bol|job|order|container|ticket|class)\b/i, DESC = /desc|material|product|commodity|\bname\b/i, SIZE = /length|width|height|depth|thick|size|\bdims?\b|dimension|\bft\b|feet|inch|\bin\b|diam|\bod\b|\bwall\b|gauge|grade|date|page|\b[lwh]\b/i;
   var SUM = /^(?:(?:grand|sub)[\s-]*)?totals?\s*:?$/i, TOTAL = /^(?:(?:grand|sub|sheet|page|order|overall|running|net|gross)[\s-]*)?(?:sub[\s-]*)?totals?\b|\b(?:sub[\s-]?)?totals?\s*[:=]?$|^(?:sum|ttl|tot)\b\.?/i, TITLE = /^(?:packing|pack|material|shipping|piece) (?:list|slip)\b/i;
+  /* A quantity in feet, pounds or cartons is no number of pieces. ONE: the units that mean one piece. BARE: a cell that is only a unit. */
+  var ONE = /^(?:ea|each|pcs?|pce|pieces?)\.?$/i, UNITS = '(?:f(?:oo|ee)?t|l(?:in(?:ear|eal)?)?\\.? ?f(?:ee)?t|lf|inch(?:es)?|y(?:ar)?ds?|[cm]?m|mtrs?|met(?:er|re)s?|s[fy]|sq\\.? ?\\w+|m2|c[fy]|cu\\.? ?\\w+|m?bf|bd\\.? ?ft|gal(?:lon)?s?|l(?:it(?:er|re)s?|tr)|oz|lbs?|pounds?|kgs?|kilos?|tons?|tonnes?|tn|mt|cwt|cs|cases?|ct|ctns?|cartons?|bxs?|box(?:es)?|bdls?|bndls?|bd|bundles?|crates?|crt|skids?|skd|plts?|pallets?|pkgs?|packages?|pks?|packs?|prs?|pairs?|doz|dz|dozens?|sets?|kits?|rolls?|rls?|coils?|reels?|spools?|bags?|drums?|pails?|cans?|tubes?|bottles?|lots?|lifts?|racks?|trays?|bins?|totes?|gross|hundreds?|thousands?|c)';
+  var BARE = new RegExp('^(?:(?:per )?' + UNITS + '|in|#)\\.?$', 'i'), INHEAD = new RegExp('(?:^|[^a-z])(?:' + UNITS + '|each)(?:[^a-z]|$)|\\bin\\W*$|\\/ ?(?!(?:pcs?|pieces?|ea|qty|quantity|count|uom|u\\/?m)\\b)|@|\\b\\d+s?\\b', 'i'), ABOVE = new RegExp('\\b(?:qty|quantit(?:y|ies)|pcs|pieces)\\b.*\\b(?:in|are|is)\\b.*(?:^|[^a-z])' + UNITS + '(?:[^a-z]|$)', 'i');
+  var UCORE = /\b(?:uom|uofm|u o m|um|u m|uoi|ui|u i|units?|measure(?:ment)?)\b/i, UREST = /^(?:(?:qty|qnty|quantity|orders?|ordered|sales?|selling|stock|ship|shipping|shipped|inventory|base|count|pcs|pieces|items?|parts?|lines?|product|material|pack|packing|package|pkg|customer|of|code|type|issue|uom|uofm|um|uoi|ui|u|o|m|i|units?|measure|measurement)(?: |$))+$/i;
+  var MANY = /^(?:total )?(?:(?:no|number|qty|quantity) )?(?:of )?(?:bundles|bdls|bndls|boxes|cartons|ctns|crates|skids|pallets|plts|packages|pkgs|packs|sets|kits|rolls|coils|reels|spools|cases|bags|drums|lifts|racks|bins|totes|units)(?: shipped| ordered)?$/i;
+  function bare(n) { return trim(String(n).replace(/[^a-z]+/gi, ' ')); }
+  /* "Qty (EA)" says the unit, but where the list counts skids too, "Qty ea" says how many are on each. */
+  function notOne(n, packs) { return PACKS.test(n) || INHEAD.test(n) || /\bea\b/i.test(n) && (packs || /\b(?:pcs|pieces)\b/i.test(n)); }
   function isQty(n) { return QTY.test(n) && !NOQTY.test(n); }
   function isWt(n) { return WT.test(n) && !IDENT.test(n) && !isQty(n); }
   function filled(r) { return r.map(function (c, i) { return c ? i : -1; }).filter(function (i) { return i >= 0; }); }
@@ -71,13 +79,31 @@
     out.names = a[0].map(function (n, i) { return trim(given && given[i]) || (top ? top[i] : '') || 'Column ' + (i + 1); });
     var N = out.names, body = out.rows; out.nums = N.map(function (n) { return isQty(n) || isWt(n); });
 
+    /* which columns hold a unit: by the heading, or where every cell is one. us: of the quantity. ws: of the weight or a size */
+    function col(i) { return body.filter(function (r) { return !totalRow(r); }).map(function (r) { return r[i]; }).filter(Boolean); }
+    function digits(i) { return col(i).some(function (c) { return /\d/.test(c); }); }
+    function whole(c) { var v = amount(c); return !!v && v.n % 1 === 0 && /^(?:pcs?|pieces?|ea)?$/.test(v.u); }
+    function totalRow(r) { var f = filled(r), c = r[f[0]]; return TOTAL.test(c) && !(/^totals?-\s?[a-z]{0,3}\d/i.test(c) && r.some(function (x, k) { return k !== f[0] && x && !out.nums[k] && !amount(x) && !BARE.test(x) && !ONE.test(x) && !word(x) && !/^all\b/i.test(x); })); }      // "TOTAL-1" with a description is a mark
+    var us = [], ws = [], packs = [];
+    N.forEach(function (n, i) {
+      var b = bare(n), c = col(i), u = UCORE.test(b), dig = digits(i); if (!c.length) return;
+      if (MANY.test(b) && c.every(whole)) { if (c.some(function (x) { return amount(x).n > 1; })) packs.push(i); }
+      else if (u && (WT.test(n) || SIZE.test(n)) && !dig) ws.push(i);
+      else if (u && UREST.test(b) && !(dig && isQty(n)) && !c.every(amount) && !c.every(function (x) { var m = /^([a-z]{2,4})-\d+[a-z]?$/i.exec(x); return m && !BARE.test(m[1]) && !ONE.test(m[1]); })) us.push(i);      // "AHU-1" under "Unit" is a name
+      else if (!out.nums[i] && !IDENT.test(n) && !DESC.test(n) && !SIZE.test(n) && c.every(function (x) { return BARE.test(x) || ONE.test(x); })) us.push(i);
+    });
+    function isUnit(i) { return us.indexOf(i) >= 0 || ws.indexOf(i) >= 0; }
+
     /* which column says how many pieces */
-    var qs = N.map(function (n, i) { return i; }).filter(function (i) { return isQty(N[i]) && !/\bback|\bb\/?o\b|remain|balance/i.test(N[i]); }), q = -1, doubt = '';
-    var good = qs.filter(function (i) { return !PACKS.test(N[i]); }); [/total/i, /ship/i].forEach(function (re) { var x = good.filter(function (i) { return re.test(N[i]); }); if (qs.length > 1 && x.length === 1) qs = good = x; });
+    var qs = N.map(function (n, i) { return i; }).filter(function (i) { return isQty(N[i]) && !isUnit(i) && !/\bback|\bb\/?o\b|remain|balance/i.test(N[i]); }), q = -1, doubt = '';
+    var good = qs.filter(function (i) { return !notOne(N[i], packs.length || N.some(function (n) { return MANY.test(bare(n)) || new RegExp('^' + UNITS + '$', 'i').test(n); })); }); [/total/i, /ship/i].forEach(function (re) { var x = good.filter(function (i) { return re.test(N[i]); }); if (qs.length > 1 && x.length === 1) qs = good = x; });
     if (good.length) q = good[0];
     if (good.length < qs.length || good.some(function (i) { return body.some(function (r) { return r[i] !== r[q]; }); })) doubt = good.length ? 'There is more than one quantity column.' : 'The quantity column does not count single pieces.';
-    var id = N.map(function (n, i) { return i; }).filter(function (i) { return i !== q && !out.nums[i] && (IDENT.test(N[i]) || DESC.test(N[i])); });
-    if (!id.length) id = N.map(function (n, i) { return i; }).filter(function (i) { return i !== q && !out.nums[i] && body.some(function (r) { return r[i] && !amount(r[i]) && !TOTAL.test(r[i]) && filled(r).length > 1; }); });
+    else if (q < 0 && N.some(function (n, i) { return /\b(?:qty|qnty|quantity|quantities)\b/i.test(n) && !isUnit(i); })) doubt = 'The quantity column does not count single pieces.';      // "Qty (lb)"
+    else if (q >= 0 && !/total/i.test(N[q]) && packs.some(function (i) { return i !== q; })) doubt = 'The list counts packages too, so we can\u2019t tell if the quantity is for each of them.';
+    if (!doubt && a.slice(0, out.skipped).some(function (r) { return q >= 0 && BARE.test(r[q]) || ABOVE.test(r.join(' ')); })) doubt = 'The lines above the list give the quantity another unit.';
+    var id = N.map(function (n, i) { return i; }).filter(function (i) { return i !== q && !out.nums[i] && !isUnit(i) && (IDENT.test(N[i]) || DESC.test(N[i])); });
+    if (!id.length) id = N.map(function (n, i) { return i; }).filter(function (i) { return i !== q && !out.nums[i] && !isUnit(i) && body.some(function (r) { return r[i] && !amount(r[i]) && !TOTAL.test(r[i]) && filled(r).length > 1; }); });
 
     /* what each row is. all, part, sect: the freight so far, since the last total, since the last line between */
     var all = [], part = [], sect = [], totals = [];
@@ -88,14 +114,15 @@
     function label(r, i) { var c = id.map(function (k) { return r[k]; }).filter(Boolean)[0]; return c ? '\u201c' + (c.length > 40 ? c.slice(0, 40) + '\u2026' : c) + '\u201d' : 'row ' + (i + 1); }
     var OFF = 'A total row does not match the rows above it.';
     body.forEach(function (r, i) {
-      var f = filled(r), first = r[f[0]], v = f.filter(function (k) { return amount(r[k]); }), kind = '', spans = [all, part, sect];
+      var f = filled(r), first = r[f[0]], g = f.filter(function (k) { return !isUnit(k); }), v = f.filter(function (k) { return amount(r[k]); }), kind = '', spans = [all, part, sect];
       function fits(ks) { return spans.map(function (s) { return ks.length > 0 && ks.every(function (k) { return adds(s, k, amount(r[k]).n); }); }); }
-      var last = !body.slice(i + 1).some(function (x) { var y = filled(x); return y.length > 1 && !TOTAL.test(x[y[0]]); }), m;
-      if (TOTAL.test(first) || r.some(function (c) { return SUM.test(c); })) {
+      var last = !body.slice(i + 1).some(function (x) { var y = filled(x); return y.length > 1 && !totalRow(x); }), m;
+      if (TOTAL.test(first) && !totalRow(r) && all.length > 1 && q >= 0 && amount(r[q]) && fits([q]).some(Boolean)) doubt = doubt || 'We can\u2019t tell if ' + label(r, i) + ' is a mark or a total.';
+      if (totalRow(r) || r.some(function (c) { return SUM.test(c); })) {
         kind = 't'; m = fits(v); if (q >= 0 && amount(r[q]) && !fits([q]).some(Boolean)) doubt = doubt || OFF;
         totals.push({ i: i, whole: m[0], part: !m[0] && (m[1] || m[2]) || /sub/i.test(first) && totals.length > 0 });
-      } else if (all.length && v.length === f.length && !id.some(function (k) { return r[k]; })) {      // only amounts, and no mark or description: a total with no word, or a second line of a merged cell
-        m = fits(f); var hit = m.some(Boolean), lone = !id.length && f.length === 1;
+      } else if (all.length && g.length && v.length === g.length && !id.some(function (k) { return r[k]; })) {      // only amounts, and no mark or description: a total with no word, or a second line of a merged cell
+        m = fits(g); var hit = m.some(Boolean), lone = !id.length && g.length === 1;
         if (hit && !lone && (last || (m[0] ? all : m[1] ? part : sect).length > 1)) { kind = 't'; totals.push({ i: i, whole: m[0], part: !m[0] }); }
         else if (id.length || hit && last) doubt = doubt || (last ? 'The last row has no mark and is not the total of the rows above it.' : 'Row ' + (i + 1) + ' has amounts but no mark or description.');
       } else if (wide > 1 && f.length === 1 && f[0] !== q && !body.some(function (x) { return x !== r && filled(x).length > 1 && x[f[0]] && !TOTAL.test(x[f[0]]) && shape(x[f[0]]) === shape(first); })) kind = 's';
@@ -113,16 +140,21 @@
       var miss = n.indexOf(0); if (miss >= 0) doubt = 'The quantity of ' + label(F[miss], body.indexOf(F[miss])) + ' is not a plain number.';
     } else if (!doubt) {
       if (N.some(function (x, i) { return !out.nums[i] && !IDENT.test(x) && !SIZE.test(x) && !DESC.test(x) && F.length && F.every(function (r) { var y = amount(r[i]); return !r[i] || y && y.n % 1 === 0 && /^(?:pcs?|pieces?|ea)?$/.test(y.u); }) && F.some(function (r) { return r[i]; }); })) doubt = 'We can\u2019t tell which column is the quantity. Type Qty as its name under Column names.';
-      else if (F.some(function (r) { return r.some(function (c) { return /\b\d+ ?(?:pcs?|pieces?|ea)\b|\bqty\b/i.test(c); }) || wide === 1 && !top && /[\s,;]/.test(r[0]); })) doubt = 'The quantity has no column of its own.';
+      else if (F.some(function (r) { return r.some(function (c) { return /\b\d+ ?(?:pcs?|pieces?|ea|bundles?|bdls?|box(?:es)?|cartons?|ctns?|crates?|skids?|pallets?|sets?|rolls?|coils?)\b|\bqty\b/i.test(c); }) || wide === 1 && !top && /[\s,;]/.test(r[0]); })) doubt = 'The quantity has no column of its own.';
+      else if (N.some(function (x, i) { var c = col(i); return !out.nums[i] && !isUnit(i) && !IDENT.test(x) && !SIZE.test(x) && !DESC.test(x) && c.length && c.every(function (y) { return /^\d[\d.,]*\s*[a-z]+\.?$/i.test(y); }); })) doubt = 'The quantity has no column of its own.';      // "500 FT" under "Ordered"
       else out.each = true;
     }
+    us.some(function (k) {      // the unit of each row: one piece, or there is no count
+      var x = F.filter(function (r) { return !ONE.test(r[k]); })[0]; if (x) doubt = 'The unit of ' + label(x, body.indexOf(x)) + ' is ' + (x[k] ? '\u201c' + cut(x[k], 20) + '\u201d, not a single piece.' : 'empty.'); return !!x;
+    });
     out.why = F.length ? doubt : ''; out.pieces = doubt ? 0 : n ? n.reduce(function (s, x) { return s + x; }, 0) : F.length;
-    var mk = [/\bmarks?\b/i, /\btag\b/i, /serial/i, /^(?:item|part)\b/i].map(function (re) { return N.map(function (x, i) { return i !== q && !out.nums[i] && re.test(x) ? i : -1; }).filter(function (i) { return i >= 0; })[0]; }).filter(function (i) { return i !== undefined; })[0];
-    if (mk !== undefined) { F.forEach(function (r) { if (r[mk] && out.words.indexOf(r[mk]) < 0) out.words.push(r[mk]); }); if (out.pieces && out.pieces <= 999) { out.marks = []; F.forEach(function (r, i) { for (var k = 0; k < (n ? n[i] : 1); k++) out.marks.push(r[mk]); }); } }
+    var mk = [/\bmarks?\b/i, /\btag\b/i, /serial/i, /^(?:item|part)\b/i].map(function (re) { return N.map(function (x, i) { return i !== q && !out.nums[i] && !isUnit(i) && re.test(x) ? i : -1; }).filter(function (i) { return i >= 0; })[0]; }).filter(function (i) { return i !== undefined; })[0];
+    if (mk !== undefined) { F.forEach(function (r) { if (r[mk] && out.words.indexOf(r[mk]) < 0) out.words.push(r[mk]); }); if (out.pieces && out.pieces <= MOST) { out.marks = []; F.forEach(function (r, i) { for (var k = 0; k < (n ? n[i] : 1); k++) out.marks.push(r[mk]); }); } }
     if (!out.own && F.length && !out.why) {
+      var mixed = ws.some(function (k) { return F.some(function (r) { return r[k].toLowerCase() !== F[0][k].toLowerCase(); }); });      // pounds and kilos in one column
       var sums = N.map(function (name, i) {
         if (i === q) return commas(out.pieces);
-        if (!isWt(name) || FOOT.test(name)) return ''; var v = read(i); if (!v || v.some(function (x) { return x.u !== v[0].u; })) return '';
+        if (!isWt(name) || isUnit(i) || mixed || FOOT.test(name)) return ''; var v = read(i); if (!v || v.some(function (x) { return x.u !== v[0].u; })) return '';
         var each = EACH.test(name) && !/total/i.test(name); if (each && !n) return '';
         var t = commas(Math.round(v.reduce(function (s, x, k) { return s + x.n * (each ? n[k] : 1); }, 0) * 100) / 100), u = v[0].u || (/\bkgs?\b/i.test(name) ? 'kg' : /\blbs?\b/i.test(name) ? 'lb' : '');
         if (each) { out.weight = t + (u ? ' ' + u : ''); return ''; }      // it stands on a line of its own: under "weight each" it would read as one piece
@@ -279,15 +311,15 @@
   function follows(l) { return (get(FACT + 'follow') || { list: [] }).list.indexOf(key(l)) >= 0; }
   function follow(l, on) { var a = (get(FACT + 'follow') || { list: [] }).list.filter(function (k) { return k !== key(l); }); if (on) a.push(key(l)); return put(FACT + 'follow', { list: a.slice(-200) }); }
 
-  /* Moving tonight: loaded, the next stop is after this night, there was word of the truck in the last six hours, and nothing on it is late, quiet or held (steady, from EFGLoad.shown). From 5 PM to 7:30 AM Central. */
+  /* Moving tonight: loaded, the next stop is after this night, there was word of the truck in the last six hours, and HQ says yes (night_ok). Without that yes there is no line: HQ takes out what it holds back, so a clean load says nothing. steady, from EFGLoad.shown, is the second look. From 5 PM to 7:30 AM Central. */
   function tonight(l, now) {
     if (stageOf(l) !== 'loaded' || L.there(l)) return null; now = now || Date.now();
     var f = l.facts, d = new Date(now), hm = d.toLocaleTimeString('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }), late = hm >= '17:00', early = hm < '07:30', today = L.dayIso(d.toISOString()), nx = L.nextStop(l), to, seen, i;
     if (!l.night && !late && !early) return null;
-    if (f && (!f.steady || f.late || f.quiet_since || f.problem) || !f && !l.told || nx && nx.status !== 'planned') return null;
-    to = nx ? { t: nx.from, d: nx.from ? L.dayIso(nx.from) : nx.day, s: L.stopWhen(nx) + ', ' + city(nx) } : eta(l) ? { t: eta(l), d: L.dayIso(eta(l)), s: 'Expected ' + L.at(eta(l)) } : f && f.delivery && f.delivery.from ? { t: f.delivery.from, d: L.dayIso(f.delivery.from), s: end(l, 'delivery') } : { d: dayOf(l, 'delivery'), s: end(l, 'delivery') };
+    if (!f || f.night_ok !== true || !f.steady || f.late || f.quiet_since || f.problem || nx && nx.status !== 'planned') return null;
+    to = nx ? { t: nx.from, d: nx.from ? L.dayIso(nx.from) : nx.day, s: L.stopWhen(nx) + ', ' + city(nx) } : eta(l) ? { t: eta(l), d: L.dayIso(eta(l)), s: 'Expected ' + L.at(eta(l)) } : f.delivery && f.delivery.from ? { t: f.delivery.from, d: L.dayIso(f.delivery.from), s: end(l, 'delivery') } : { d: dayOf(l, 'delivery'), s: end(l, 'delivery') };
     if (!to.d || !l.night && !(late ? to.d > today : to.t ? Date.parse(to.t) > now : to.d >= today)) return null;
-    seen = [f && f.word && f.word.at, f && f.place && f.place.at, !f && l.last && l.last.at]; if (f) for (i = 0; i < f.steps.length; i++) if (f.steps[i].done) seen.push(f.steps[i].at);
+    seen = [f.word && f.word.at, f.place && f.place.at]; for (i = 0; i < f.steps.length; i++) if (f.steps[i].done) seen.push(f.steps[i].at);
     if (!seen.some(function (x) { return x && now - Date.parse(x) < 6 * 36e5; })) return null;
     var back = early ? today : new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
     return { next: to.s, back: L.workday(back) };      // back: the next morning is a working day. If it is not, we do not say when
@@ -356,9 +388,10 @@
     function row(k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; }
     function top(t, l) { return '<div class="pp-top">' + logo() + '<div><h3>' + t + '</h3></div></div><p class="pp-no1"><span>Load number</span><b>' + esc(l.id) + '</b></p>'; }
     function foot() { var p = phone(); return '<p class="pp-foot">Engineered Freight Group' + (p ? ', ' + p.n : '') + '. Printed ' + esc(L.at(new Date().toISOString())) + '.' + (o.sample ? ' <b>Sample, not a real load.</b>' : '') + '</p>'; }
+    var part = '';      // which tags are in this print: two prints of one load do not get one name
     function frame(l, w, body, acts) {
       o.app.mount('<div class="pp"><div class="pp-hide"><a class="more pt-back" href="' + to(l) + '">Back to load ' + esc(l.id) + '</a><div class="ap-h"><h2 data-focus tabindex="-1">' + WHAT[w] + '</h2></div></div>' + body + '</div>', 'load', WHAT[w] + ', load ' + l.id);
-      $$('.pp-print', view).forEach(function (b) { b.addEventListener('click', function () { var t = document.title; document.title = fileName({ type: w === 'packing' ? 'packing' : w }, l, '') || WHAT[w] + ' ' + l.id; window.print(); document.title = t; }); });
+      $$('.pp-print', view).forEach(function (b) { b.addEventListener('click', function () { var t = document.title; document.title = (fileName({ type: w === 'packing' ? 'packing' : w }, l, '') || WHAT[w] + ' ' + l.id) + (w === 'tags' ? part : ''); window.print(); document.title = t; }); });
     }
     function acts(more) { return '<div class="fact pp-hide pp-acts"><button class="btn pp-print" type="button">Print</button>' + (more || '') + '<p class="err" id="pp-err" role="alert" hidden></p></div>'; }
     function lost() { return '<p class="pt-none">We could not get the paperwork just now. Go back to the load and try again.</p>'; }
@@ -389,15 +422,17 @@
 
     function pack(l) { var p = (get(FACT + 'pack') || {})[key(l)]; return p && p.raw ? packing(p.raw, p.head, p.names) : null; }
     function tags(l) {
-      var p = pack(l), a = L.stops(l), up = a && a.filter(function (s) { return s.kind === 'pickup'; }), sum = up && up.every(function (s) { return +s.pieces > 0; }) ? up.reduce(function (n, s) { return n + +s.pieces; }, 0) : 0, fr = l.facts && l.facts.freight && +l.facts.freight.pieces, list = !!p && p.rows.length > 0, n0 = list ? p.pieces : sum || fr || parseInt(l.pieces, 10) || 0, from = list ? p.pieces ? 'From your packing list.' : 'Your packing list does not give us a sure number of pieces. Type it here.' : n0 ? 'From the load.' : 'How many pieces? We do not have the number here.', drops = a ? a.filter(function (s) { return s.kind === 'delivery'; }).length : 1, po = few(ref(l, 'po'), 40);
-      frame(l, 'tags', '<div class="msgf pp-hide pp-pick"><div class="fr"><div class="fld"><label for="pp-n">Number of pieces</label><input id="pp-n" type="text" inputmode="numeric" maxlength="3" value="' + (n0 ? Math.min(n0, 200) : '') + '" aria-describedby="pp-nh"></div><div class="fld"><label for="pp-size">Tags on a page</label><select id="pp-size"><option value="4">4 on a page</option><option value="1">1 on a page</option></select></div></div><p class="help" id="pp-nh">' + from + ' Up to 200 at a time.</p></div>' + acts() + '<div id="pp-tags"></div><p class="pp-hint pp-hide" id="pp-more" role="status"></p>');
+      part = ''; var p = pack(l), a = L.stops(l), up = a && a.filter(function (s) { return s.kind === 'pickup'; }), sum = up && up.every(function (s) { return +s.pieces > 0; }) ? up.reduce(function (n, s) { return n + +s.pieces; }, 0) : 0, fr = l.facts && l.facts.freight && +l.facts.freight.pieces, list = !!p && p.rows.length > 0, n0 = list ? p.pieces : sum || fr || parseInt(l.pieces, 10) || 0, from = list ? p.pieces ? 'From your packing list.' : 'Your packing list does not give us a sure number of pieces. Type it here.' : n0 ? 'From the load.' : 'How many pieces? We do not have the number here.', drops = a ? a.filter(function (s) { return s.kind === 'delivery'; }).length : 1, po = few(ref(l, 'po'), 40);
+      frame(l, 'tags', '<div class="msgf pp-hide pp-pick"><div class="fr"><div class="fld"><label for="pp-n">Number of pieces</label><input id="pp-n" type="text" inputmode="numeric" maxlength="4" value="' + (n0 && n0 <= MOST ? n0 : '') + '" aria-describedby="pp-nh"></div><div class="fld"><label for="pp-size">Tags on a page</label><select id="pp-size"><option value="4">4 on a page</option><option value="1">1 on a page</option></select></div><div class="fld" id="pp-runs" hidden><label for="pp-run">Which tags to print</label><select id="pp-run"></select></div></div><p class="help" id="pp-nh">' + (n0 > MOST ? 'The load has ' + commas(n0) + ' pieces. This page makes tags for up to ' + commas(MOST) + '.' : from) + '</p></div>' + acts() + '<div id="pp-tags"></div><p class="pp-hint pp-hide" id="pp-more" role="status"></p>');
       function draw() {
-        var n = /^\d+$/.test(trim($('#pp-n', view).value)) ? +$('#pp-n', view).value : 0, per = +$('#pp-size', view).value, h = '', i, k, marks = p && p.marks && p.marks.length === n ? p.marks : null, okay = n > 0 && n <= 200;
-        $('.pp-print', view).disabled = !okay; $('#pp-more', view).textContent = !okay ? 'Type a number from 1 to 200.' : n > per ? Math.ceil(n / per) + ' pages will print. The first one is shown.' : '';
-        for (i = 0; okay && i < n; i += per) { h += '<div class="pp-tp" data-per="' + per + '">'; for (k = i; k < i + per && k < n; k++) h += '<div class="pp-tg">' + logo() + '<p class="pp-of"><b>' + (k + 1) + ' of ' + n + '</b></p><dl>' + row('Load', '<b>' + esc(l.id) + '</b>') + row('PO', po && '<b>' + esc(po) + '</b>') + row('Mark', marks && marks[k] ? '<b>' + esc(cut(marks[k], 40)) + '</b>' : '') + row('To', drops === 1 ? esc(city({ city: cut(l.dest.city || '', 34), state: l.dest.state })) : '') + '</dl>' + (o.sample ? '<p class="pp-small">Sample</p>' : '') + '</div>'; h += '</div>'; }
+        var n = /^\d+$/.test(trim($('#pp-n', view).value)) ? +$('#pp-n', view).value : 0, per = +$('#pp-size', view).value, h = '', i, k, marks = p && p.marks && p.marks.length === n ? p.marks : null, okay = n > 0, sel = $('#pp-run', view), runs = Math.ceil(n / RUN), a0, z;
+        if (+sel.getAttribute('data-n') !== n) { sel.setAttribute('data-n', n); sel.innerHTML = Array.apply(null, { length: runs }).map(function (x, j) { return '<option value="' + j + '">' + (j * RUN + 1) + ' to ' + Math.min(n, j * RUN + RUN) + '</option>'; }).join(''); $('#pp-runs', view).hidden = runs < 2; }
+        a0 = okay ? +sel.value * RUN : 0; z = Math.min(n, a0 + RUN); part = runs > 1 ? ' ' + (a0 + 1) + ' to ' + z : '';
+        $('.pp-print', view).disabled = !okay; $('#pp-more', view).textContent = !okay ? 'Type a number from 1 to ' + commas(MOST) + '.' : (runs > 1 ? RUN + ' tags at a time. This print is' + part + ' of ' + n + '. ' : '') + (z - a0 > per ? Math.ceil((z - a0) / per) + ' pages will print. The first one is shown.' : '');
+        for (i = a0; okay && i < z; i += per) { h += '<div class="pp-tp" data-per="' + per + '">'; for (k = i; k < i + per && k < z; k++) h += '<div class="pp-tg">' + logo() + '<p class="pp-of"><b>' + (k + 1) + ' of ' + n + '</b></p><dl>' + row('Load', '<b>' + esc(l.id) + '</b>') + row('PO', po && '<b>' + esc(po) + '</b>') + row('Mark', marks && marks[k] ? '<b>' + esc(cut(marks[k], 40)) + '</b>' : '') + row('To', drops === 1 ? esc(city({ city: cut(l.dest.city || '', 34), state: l.dest.state })) : '') + '</dl>' + (o.sample ? '<p class="pp-small">Sample</p>' : '') + '</div>'; h += '</div>'; }
         $('#pp-tags', view).innerHTML = h;
       }
-      $('#pp-n', view).addEventListener('input', draw); $('#pp-size', view).addEventListener('change', draw); draw();
+      $('#pp-n', view).addEventListener('input', draw); $('#pp-size', view).addEventListener('change', draw); $('#pp-run', view).addEventListener('change', draw); draw();
     }
 
     var DEMO = 'Mark\tDescription\tQty\tLength\tWeight each (lb)\nB-12\tBeam W12x40\t4\t40 ft\t1,600\nB-13\tBeam W12x26\t6\t30 ft\t780\nP-01\tBase plate\t8\t2 ft\t145\nC-04\tColumn W10x49\t2\t28 ft\t1,372';
