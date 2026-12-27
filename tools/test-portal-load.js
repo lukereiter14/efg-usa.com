@@ -93,7 +93,7 @@ async function office(route) {
   // every milestone has its time and source
   t = await go(p, 'EFG-2');
   for (const s of world['EFG-2'].facts.steps.filter(s => s.done)) { const x = await p.innerText('.pt-steps li[data-key=' + s.key + ']'); ok(x.includes(said(s.at)) && x.includes({ efg: 'From EFG', carrier: 'From the carrier', tracking: 'From truck tracking' }[s.source]), 'time and source: ' + s.key + ' ' + x); }
-  ok(/What happens next: the truck gets to Tulsa, OK/.test(t) && /Estimated/.test(t) && t.includes(said(ago(-9))) && t.includes('Last word on the truck: ' + said(ago(1))), 'what comes next, the estimate and the last word');
+  ok(/What happens next: the truck gets to Tulsa, OK/.test(t) && /Estimated/.test(t) && t.includes(said(ago(-9))) && t.includes('Updated ' + said(ago(1))), 'what comes next, the estimate and when it was updated');
   ok(/Planned/.test(t) && /no set time yet/.test(t), 'a planned day is not called confirmed');
   await p.waitForSelector('.lp-map', { timeout: 15000 }); ok(await p.locator('.lp-pin').count() === 3 && /not the road the truck takes/.test(await p.innerText('.lp-mapbox')) && /near Rolla, MO/i.test(await p.innerText('.lp-mapbox')), 'the map: two ends and the last place, said to be straight lines');
   ok(await p.evaluate(() => [...document.querySelectorAll('.lp-hist li')].map(x => x.textContent)).then(h => h.some((x, i) => x === 'Pickup appointment taken off' + said(ago(47)) + '. From EFG' && /^Pickup appointment set for/.test(h[i + 1]))), 'an appointment that was taken off says so, with its time');

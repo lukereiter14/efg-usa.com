@@ -479,3 +479,4 @@ body:is(.pl,.q,.ftp) .fc a{padding-block:11px}
 .at-e{margin-top:8px;font-weight:700;color:var(--deep)}.at-e[hidden]{display:none}
 .at .at-e~.help{margin-top:12px}
 @media (hover:none){.at-t i{display:none}}
+.efg-earlier{margin:0 0 18px;padding:12px 14px;border-left:4px solid #B8430A;background:#FFF1E8;color:#16191C;font-weight:700}

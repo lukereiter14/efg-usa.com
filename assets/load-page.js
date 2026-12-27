@@ -432,7 +432,7 @@
       '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + also(l) + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       (thank ? thanks(o.docs) : '') +
-      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
+      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Updated ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
       '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p>' + extras(l) + '</div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
       '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +

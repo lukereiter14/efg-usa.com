@@ -135,7 +135,7 @@
     done.querySelector('.again').addEventListener('click', function () { quote(); });
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
     if (M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
-    if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) window.EFGUrgent.set(f, true); }
+    if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) { window.EFGUrgent.set(f, true); history.replaceState(null, '', '#/quotes'); } }
   }
 
   function account(at) {

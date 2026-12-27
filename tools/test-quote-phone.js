@@ -65,6 +65,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     ok(await tabTo(page, 'pickup_city'), id + ': the first box is reached by Tab');
     for (const [name, v] of Object.entries(typed)) {
       if (name === 'trailer') { ok(await active(page) === 'Add a stop', id + ': one quiet button stands between To and Trailer, got ' + await active(page)); await page.keyboard.press('Tab'); }
+      if (name === 'name') { ok(await active(page) === 'urgent', id + ': one Urgent button stands between Trailer and the name, got ' + await active(page)); await page.keyboard.press('Tab'); }
       ok(await active(page) === name, id + ': focus order, expected ' + name + ' got ' + await active(page));
       await page.keyboard.type(v); keys += v.length + 1; stops++;
       await page.keyboard.press('Tab');

@@ -456,7 +456,7 @@
     if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
     fillCarried(card, f);
     if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(); } });
-    if (U) { U.sync(f); if (urgent) U.set(f, true); }
+    if (U) { U.sync(f); if (urgent) { U.set(f, true); history.replaceState(null, '', '#/quotes'); } }
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function mark(n, msg) {
       var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;

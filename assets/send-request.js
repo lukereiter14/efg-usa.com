@@ -225,7 +225,6 @@
       if (!done) return;
       if (ref) done.appendChild(line('ok', 'Your reference is ' + ref + '.' + reads(form)));
       if (files) done.appendChild(files);
-      (form.efgEarlier || []).forEach(function (t) { var e = line('files bad', t); e.setAttribute('role', 'status'); done.appendChild(e); });
     } else if (hqOk) {
       var fail = form.querySelector('.fail') || card.querySelector('.fail');
       var p = line('saved', 'We did get your request here, reference ' + ref + '.' + reads(form) + ' You do not need to send it again.');
@@ -240,15 +239,15 @@
   }
 
   // an answer about files can come after the visitor went on to another message. It never takes the place of the newer receipt: files that did not get
-  // here are named under it, and good news is left out
+  // here are named at once in a line of their own above the form, which stays, and good news is left out
   function tell(plan, ref, mailOk, hqOk, lost, kept) {
-    var f = plan.form, card = cardOf(f), done = card && card.querySelector('.done');
+    var f = plan.form, card = cardOf(f), done = card && card.querySelector('.done'), e;
     if (!f || !card) return;
     if (f.efgNow === plan && !(mailOk && done && done.hidden)) { show(f, ref, mailOk, hqOk, lost, kept, plan.names); return; }
     if (!lost.length) return;
-    var t = 'From the message you sent before: ' + filesLine(plan.names, lost, false, ref).textContent;
-    (f.efgEarlier = f.efgEarlier || []).push(t);
-    if (f.efgNow !== plan && done && !done.hidden) { var e = line('files bad', t); e.setAttribute('role', 'status'); done.appendChild(e); }
+    e = document.createElement('p'); e.className = 'efg-earlier files bad'; e.setAttribute('role', 'status');
+    e.textContent = 'From the message you sent before' + (ref ? ', reference ' + ref : '') + ': ' + filesLine(plan.names, lost, false, ref).textContent;
+    f.parentNode.insertBefore(e, f);
   }
 
   // ---- the watch on the form's own send ------------------------------------------------------------------------------------------------
