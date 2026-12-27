@@ -47,7 +47,8 @@
 /* the plant floor, and what rides under cover */
 /* the words start and end where the right hand column above them does */
 .cvo{--gp:clamp(32px,5vw,104px);--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(50% + .05*var(--cw) - .55*var(--gp)) calc(.45*(var(--cw) - var(--gp)));column-gap:var(--gp)}
-.wid{overflow:hidden;position:relative;min-height:100%}.pl main.ld .wid img{position:absolute;left:0;bottom:0;width:100%;height:128%;max-width:none;object-fit:cover;object-position:80% 100%}
+.wid{overflow:hidden;position:relative;min-height:100%}/* the left fifth of the photo is always cut off: a crane maker's name is there */
+.pl main.ld .wid img{position:absolute;right:0;bottom:0;width:125%;height:128%;max-width:none;object-fit:cover;object-position:80% 100%}
 .cvo .cvt{padding-block:clamp(36px,3.4vw,80px)}
 .pl main.ld .cvo dl{margin:clamp(18px,1.8vw,34px) 0 0}.cvo dl>div{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:0 20px;align-items:baseline;padding-block:12px 10px;border-top:1px solid var(--ln)}.cvo dl>div:last-child{border-bottom:1px solid var(--ln)}
 .pl main.ld .cvo dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .cvo dd{margin:0;font-size:var(--big);line-height:1.3}
@@ -62,14 +63,14 @@
 .pl main.ld .lml table{display:table;width:100%!important;margin:0;border-collapse:collapse;border:0}.pl main.ld .lml tbody{display:table-row-group}.pl main.ld .lml caption{display:table-caption;caption-side:top;text-align:left;padding:0 0 10px;font:400 16px/1.4 var(--disp);color:var(--dim)}
 .pl main.ld .lml :is(tr,th,td){background:none;border:0;text-transform:none;letter-spacing:0}.pl main.ld .lml tbody tr{padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ln)}
 .pl main.ld .lml tbody th{padding:8px 0 6px;font:400 var(--small)/1.3 var(--disp);color:var(--fog);text-align:left}.pl main.ld .lml tbody td{padding:8px 0 6px;font:800 var(--big)/1.2 var(--disp);color:#fff;text-align:right}.pl main.ld .lml td::before{content:none}
-.pl main.ld .lml table+.sm{margin-top:0;padding-top:12px;border-top:1px solid var(--ln)}.pl main.ld .lml .lnk{margin-top:10px}
+.pl main.ld .lml table+.sm{max-width:none;margin-top:0;padding-top:12px;border-top:1px solid var(--ln)}.pl main.ld .lml .lnk{margin-top:10px}
 
 /* what we need */
 .aq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,104px);align-items:start}
 .pl main.ld .aq .bh{font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem)}.pl main.ld .aq :is(ul,.fold){margin-top:clamp(16px,1.6vw,30px)}
 .pl main.ld .aq li{position:relative;padding:11px 0 10px 30px;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.aq li:last-child{border-bottom:1px solid var(--ln)}.aq li::before{content:"";position:absolute;left:0;top:calc(11px + .36em);width:12px;height:12px;background:#fff}
 
-@media (min-width:900px){.pl main.ld .sec{padding-block:clamp(36px,3.4vw,80px)}}
+@media (min-width:900px){.ld .phs{display:none}.pl main.ld .sec{padding-block:clamp(36px,3.4vw,80px)}}
 @media (max-width:899px){
 .pl main.ld .sec{padding-block:32px}.pl main.ld .cov img{aspect-ratio:auto}.pl main.ld .st-hd{display:block}.pl main.ld .st-hd p{margin-top:12px;max-width:46ch}
 .pl main.ld .cv .st-hd{padding-block:18px}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
