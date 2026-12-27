@@ -148,8 +148,11 @@
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
       '<span>Email <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a></span>' +
       '<span class="pw-r">Contact Luke any time.</span></div>' +
-      (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
+      (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '<p class="pw-cr">First load with us? There is one setup step. ' + CREDIT + '</p>') + '</div>';
   }
+  /* Where a customer sets up credit: our page, which leads to Resolve's form. It opens beside the portal, so nobody is signed out or loses a request half typed. */
+  var CREDIT = '<a href="https://efg-usa.com/credit" target="_blank" rel="noopener">Set up credit</a>';
+  var CREDIT_PART = ['credit', 'Credit', '<p>The credit application is the only thing we need from you to get set up. Resolve Logistics handles credit and billing for the loads we arrange. The first load moves after credit is approved.</p><p class="ap-all">' + CREDIT + '</p>'];      // for Account
   /* A request went in: the form gives way to who has it. The row with Luke's name moves into the words, so it stands there once. mode: 'real' it was sent, 'mail' an email is waiting to be sent. */
   function received(card, mode) {
     var done = $('.pt-done', card), w = $('.pw', card);
@@ -217,7 +220,7 @@
           $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         }
         var fresh = !loads.length && r.answered && r.linked !== false, Q = block('ap-quotes', 'Quotes waiting', '<div id="ap-q"><p class="pt-none">Looking for quotes.</p></div>');
-        box.innerHTML = fresh ? first(r) : (h || empty(r)) + Q;
+        box.innerHTML = fresh ? first(r) + '<p class="ap-cr">One step to get set up: credit. Your first load moves after it is approved. ' + CREDIT + '</p>' : (h || empty(r)) + Q;
         again(); say(loads.length ? many(open.length, 'open load', 'open loads') + '.' : $('h3', box).textContent);
         (r.linked === false ? Promise.resolve(null) : o.source.quotes()).catch(function () { return null; }).then(function (q) {
           if (!live()) return;
@@ -313,5 +316,5 @@
     return { newsLink: ['news', 'What\u2019s new', '<p>See what was added to EFG Portal.</p><p class="ap-all"><a href="#/news">What\u2019s new</a></p>'], route: route, mount: mount, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }
 
-  window.EFGApp = { make: make, who: who, received: received, finds: finds, needs: needs };
+  window.EFGApp = { make: make, who: who, creditPart: CREDIT_PART, received: received, finds: finds, needs: needs };
 })();

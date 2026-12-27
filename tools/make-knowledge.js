@@ -45,6 +45,7 @@ const GROUPS = [
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
     ['how-to-check-its-us.html', 'How to check it\'s really us', 'Our number, our email and what we never ask for', 'scam fraud fake phishing verify impersonate spoof real email phone password payment bank'],
+    ['credit.html', 'Set up credit', 'The one step to get set up, on the Resolve Logistics site', 'credit application apply account billing invoice terms resolve new customer setup'],
     ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland'],
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],

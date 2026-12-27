@@ -75,7 +75,7 @@ async function office(route) {
     if (id === 'T-2') ok(/We send it to you in writing/.test(await text(p, '#pt-view')), 'the short page says how the rate comes');
     ok(await p.evaluate(() => /^Your EFG contact\nLuke Reiter\nDirect line \(616\) 272-5369\nEmail luke\.reiter@efg-usa\.com\nContact Luke any time\.$/.test(document.querySelector('.pw-t').innerText.replace(/\n+/g, '\n'))), id + ': the card: heading, name, line, email and contact any time: ' + await text(p, '.pw-t'));
     if (id !== 'T-1') { const v = await p.$eval('#pw-day option:nth-child(2)', o => o.value); await p.selectOption('#pw-day', v); const t = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(/\nContact me at: \w{3}, \w{3} \d+, \d+:00 [AP]M CT\n$/.test(t), id + ': the email carries the time: ' + t.slice(-60)); await p.selectOption('#pw-day', ''); ok(/\nContact me at: now\n$/.test(decodeURIComponent(await p.getAttribute('#pw-go', 'href'))), id + ': and now again'); }
-    if (id !== 'T-1') { const m = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(m.startsWith('mailto:quote@efg-usa.com?') && m.includes(id) && /Please contact me about this load\./.test(m), id + ': an email about this load: ' + m); }
+    if (id !== 'T-1') { const m = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(m.startsWith('mailto:luke.reiter@efg-usa.com?') && m.includes(id) && /Please contact me about this load\./.test(m), id + ': an email about this load: ' + m); }
   }
   ok(new Set(spots).size === 1, 'the same spot on every load: ' + spots);
   await go(p, '#/load/live:T-1', 'button#pw-go'); await p.focus('#pw-go'); await p.keyboard.press('Enter');

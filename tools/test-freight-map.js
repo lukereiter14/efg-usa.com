@@ -12,17 +12,21 @@ const pages = fs.readdirSync(root).filter(f => /-freight\.html$/.test(f) && !/^(
 ok(JSON.stringify(F.industries.map(i => i.page).sort()) === JSON.stringify(pages), 'every industry page has its place: ' + pages.filter(p => !F.industries.some(i => i.page === p)));
 F.industries.forEach(i => ok(i.from.length && i.from.every(g => G.includes(g)) && i.part && i.trailers.length, i.name));
 ok(new Set(F.industries.flatMap(i => i.from)).size === G.length, 'every group has an industry');
+// the first view on Home: groups the industries use, each once, and none of the four that are mostly something else and heavier than all the rest put side by side
+const open = F.open.groups; ok(JSON.stringify(F.open) === JSON.stringify(W.OPEN) && new Set(open).size === open.length && open.every(g => F.industries.some(i => i.from.includes(g))) && !['concrete', 'nursery', 'poles', 'plastics', 'vehicles', 'electrical', 'buildings'].some(g => open.includes(g)), 'the first view counts each of its groups once');
+ok(/each counted once/.test(F.open.holds) && ['ready-mix', 'computers', 'cars', 'saw logs', 'farm produce', 'closed trailers'].every(w => F.open.holds.includes(w)), 'and says what is left out and why');
 ok(F.states.length === 51 && F.areas.length === AREAS.length && new Set(AREAS.flatMap(a => a.zones)).size === 134 && AREAS.reduce((s, a) => s + a.zones.length, 0) === 134, 'every zone is in one area');
 ok(!/broker|partner|\u2014/i.test(fs.readFileSync(path.join(D, 'first.json'), 'utf8')), 'words we do not use');
 AREAS.filter(a => a.kind === 'rest').forEach(a => ok(/^Remainder of /.test(a.name), a.name));
 const shapes = read('shapes').areas; ok(AREAS.every(a => a.kind === 'state' ? !shapes[a.id] : /^M[-\d Mlz]+z$/.test(shapes[a.id])), 'outlines');
 
 // the totals, added up again from the lanes. Each printed figure is rounded to a tenth, so a sum of k figures may be off by k twentieths
-['all'].concat(G).forEach(id => {
-  const g = read('group-' + id), of = id === 'all' ? core : [id];
+['all', 'open'].concat(G).forEach(id => {
+  const g = read('group-' + id), of = id === 'all' ? core : id === 'open' ? open : [id];
   if (id === 'all') near(add(core.map(c => F.totals[c])), F.totals.all, .3, 'the core groups make up all');
+  if (id === 'open') near(add(open.map(c => F.totals[c])), F.totals.open, .3, 'its groups make up the first view');
   ok(g.total === F.totals[id], id + ' total');
-  [['states', .5], ['areas', 1]].forEach(([layer, min]) => {
+  (id === 'open' ? [['states', 100], ['areas', 40]] : [['states', .5], ['areas', 1]]).forEach(([layer, min]) => {
     const L = E.all(g, layer), P = F.sums[layer], N = F[layer].length;
     near(add(L.map(l => l.tons)) + g[layer].small.tons + g[layer].stays, g.total, L.length * .05 + .2, id + ' ' + layer + ' lanes, small lanes and what stays');
     near(add(of.flatMap(c => P.leaves[c])) + add(of.flatMap(c => P.stays[c])), g.total, N * of.length * .1, id + ' ' + layer + ' leaves and stays');
@@ -34,15 +38,17 @@ const shapes = read('shapes').areas; ok(AREAS.every(a => a.kind === 'state' ? !s
   });
   ['metros', 'long'].forEach(k => ok(F.lanes[id][k].every(r => F.areas[r[0]][3] === 'metro' && F.areas[r[1]][3] === 'metro'), id + ' ' + k));
 });
-['all'].concat(G).forEach(id => { const J = F.jumps[id], L = F.lanes[id], has = (rows, j) => rows.some(r => r[0] === j[0] && r[1] === j[1]); J.states.forEach(j => ok(has(L.states, j), 'a marked lane is in the list')); J.areas.forEach(j => ok(has(L.areas.concat(L.metros, L.long), j), 'a marked lane is in the list')); });
+['all', 'open'].concat(G).forEach(id => { const J = F.jumps[id], L = F.lanes[id], has = (rows, j) => rows.some(r => r[0] === j[0] && r[1] === j[1]); J.states.forEach(j => ok(has(L.states, j), 'a marked lane is in the list')); J.areas.forEach(j => ok(has(L.areas.concat(L.metros, L.long), j), 'a marked lane is in the list')); });
 // a place's marks are the marks of the first file, both ways, and lanes of redrawn areas carry no miles and no mark
 const redrawn = F.notCompared.map(i => F.areas[i][0]).sort(); ok(redrawn.join() === 'allentown,des-moines,rest-ia,rest-oh,toledo', 'areas that cannot be compared: ' + redrawn);
 const gone = i => F.notCompared.includes(i), miss = (l, m) => { if (gone(l.from) || gone(l.to)) ok(l.miles === null, m + ' has no miles'); };
 ['all'].concat(G).forEach(id => { E.all(read('group-' + id), 'areas').forEach(l => miss(l, id)); ok(F.jumps[id].areas.every(j => !gone(j[0]) && !gone(j[1])), id + ' marks');
   ['states', 'areas', 'metros', 'long'].forEach(list => { const layer = list === 'states' ? 'states' : 'areas', pid = i => F[layer][i][0].toLowerCase(); E.lanes(F, id, list).slice(0, 5).forEach(l => [['to', l.from, l.to], ['from', l.to, l.from]].forEach(([w, a, b]) => { const r = E.of(read('place-' + pid(a)), w, id, F).find(x => x.place === b); if (r) ok(r.jump === l.jump && (layer === 'states' || (r.jump === null) === (gone(a) || gone(b))), id + ' ' + l.name + ' carries the same mark in the place file'); })); }); });
 F.areas.forEach((a, i) => { const p = read('place-' + a[0]); ['to', 'from'].forEach(w => { p[w].forEach(r => miss({ from: i, to: r[0], miles: r[1] }, a[0])); const has = new Set(p[w].map(r => r[0])); Object.values(p.jumps[w]).forEach(m => ok(m.every(x => has.has(x) && !gone(x)) && !gone(i), a[0] + ' marks are on its own lanes')); E.of(p, w, 'steel', F).concat(E.of(p, w, 'all', F)).forEach(l => ok(l.tons >= .5 && (l.tons < 1) === (E.tons(l.tons) === 'under 1,000 tons'), a[0] + ' small lanes are worded')); }); });
+// a lane of the first view is the same lane in each of its groups, added up. A group leaves out its smallest lanes, so a little may be missing
+{ const T = {}; open.forEach(g => E.all(read('group-' + g), 'areas').forEach(l => { const k = l.from + '>' + l.to; T[k] = (T[k] || 0) + l.tons; })); E.all(read('group-open'), 'areas').forEach(l => { const v = T[l.from + '>' + l.to]; ok(l.tons >= v - .3 && l.tons <= v + open.length + .3, 'a lane of the first view: ' + l.tons + ' and ' + v); }); }
 // titles: every figure has one, and none is narrower than its code
-['all'].concat(G).forEach(id => { const w = E.what(F, id); ok(w && w.name && w.label && w.holds, id + ' has a title'); }); ok(JSON.stringify(F.all) === JSON.stringify(W.ALL) && /ready-mix/.test(F.all.holds) && /not a figure for open deck/.test(F.all.holds), 'all says what it counts'); ok(JSON.stringify(F.groups.map(g => [g.name, g.label])) === JSON.stringify(W.GROUPS.map(g => [g.name, g.label])), 'titles are the ones in freight-map-groups.js');
+['all', 'open'].concat(G).forEach(id => { const w = E.what(F, id); ok(w && w.name && w.label && w.holds, id + ' has a title'); }); ok(JSON.stringify(F.all) === JSON.stringify(W.ALL) && /ready-mix/.test(F.all.holds) && /not a figure for open deck/.test(F.all.holds), 'all says what it counts'); ok(JSON.stringify(F.groups.map(g => [g.name, g.label])) === JSON.stringify(W.GROUPS.map(g => [g.name, g.label])), 'titles are the ones in freight-map-groups.js');
 const at = s => F.states.findIndex(x => x[0] === s); ok(F.jumps.machinery.states.some(j => j[0] === at('WV') && j[1] === at('KY')), 'West Virginia to Kentucky machinery is marked'); ok(!F.jumps.steel.states.some(j => j[0] === at('IN') && j[1] === at('IL')), 'Indiana to Illinois steel is not');
 // every place file against the first file and the group files
 const all = { states: {}, areas: {} }; G.forEach(id => { const g = read('group-' + id); ['states', 'areas'].forEach(y => { all[y][id] = new Map(E.all(g, y).map(l => [l.from + '>' + l.to, l.tons])); }); });

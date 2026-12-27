@@ -142,7 +142,8 @@
     app.sections('Account', [
       ['who', 'Your sign-in', '<div class="pt-spec"><div class="row"><b>Company</b><span>' + WHO.company + '</span></div><div class="row"><b>Email</b><span>' + WHO.email + '</span></div></div>'],
       ['password', 'Change your password', '<p>You change your password here. In the sample there is none.</p>'],
-      ['contact', 'Contact us', '<p>Our phone number is at the top of this page, and our email is at the bottom.</p>']
+      ['contact', 'Contact us', '<p>Our phone number is at the top of this page, and our email is at the bottom.</p>'],
+      window.EFGApp.creditPart
     ].concat(P ? [P.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (P) P.bindSettings(at === 'prints');
   }
 
