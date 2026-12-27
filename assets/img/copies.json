@@ -69,26 +69,6 @@
 44,
 0.948
 ],
-"b-coils-1100.webp": [
-"342a44a12048",
-44,
-0.944
-],
-"b-coils-1600.webp": [
-"342a44a12048",
-44,
-0.948
-],
-"b-coils-480.webp": [
-"342a44a12048",
-44,
-0.944
-],
-"b-coils-800.webp": [
-"342a44a12048",
-50,
-0.944
-],
 "b-combine-1100.webp": [
 "c3b182627db0",
 44,
@@ -1478,6 +1458,31 @@
 "418656b11ffd",
 44,
 0.945
+],
+"lead-steel-girders-1100.webp": [
+"91644cdf67ff",
+44,
+0.978
+],
+"lead-steel-girders-1500.webp": [
+"91644cdf67ff",
+44,
+0.977
+],
+"lead-steel-girders-2400.webp": [
+"91644cdf67ff",
+44,
+0.975
+],
+"lead-steel-girders-480.webp": [
+"91644cdf67ff",
+44,
+0.974
+],
+"lead-steel-girders-800.webp": [
+"91644cdf67ff",
+44,
+0.977
 ],
 "luke-reiter-1024.webp": [
 "75475a5ea2bb",
