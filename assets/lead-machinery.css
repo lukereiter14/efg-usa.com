@@ -70,9 +70,12 @@
 .pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
 .pl main.ld .sec{padding-block:34px}
 .prs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}.pl main.ld .prs{margin-top:18px}.pl main.ld .prs h3{margin-top:6px;padding-top:0;border:0;font-size:clamp(1.1875rem,5vw,2rem)}.prs .dkd{grid-column:1/-1;margin-top:-8px}.dkd svg{margin-inline:calc(-1*var(--gut));width:calc(100% + 2*var(--gut))!important;max-width:none!important}.pl main.ld .prs p,.pl main.ld :is(.fct,.rws) dd{font-size:1.0625rem}
-.fct{display:block;margin-top:20px}.fct>div{padding-block:14px}.fct>div:last-child{padding-bottom:0}.rws>div{padding-block:11px 10px}.pl main.ld .hts dd a{display:table;margin-block:-12px}
+.fct{display:block;margin-top:20px}.fct>div{padding-block:14px}.fct>div:last-child{padding-bottom:0}.rws>div{padding-block:11px 10px}.pl main.ld .hts dd a{display:table;padding-block:12px;margin-block:-12px}
 .lmp,.two{display:block}.pl main.ld .lml tbody :is(th,td){padding:7px 0 5px!important}.pl main.ld .lml tbody th{font-size:1.0625rem}.lml{margin-top:14px}
 .two>div+div{margin-top:34px}.pl main.ld .aq li{padding-block:11px 10px;font-size:1.0625rem}.aq li::before{top:calc(11px + .3em)}
+}
+@media (min-width:600px) and (max-width:899px){
+.ld .cv .tx{padding-block:32px 24px}
 }
 @media (max-width:699px){
 .lmm{margin-inline:calc(-1*var(--gut) + 6px)}

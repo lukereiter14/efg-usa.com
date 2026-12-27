@@ -99,7 +99,7 @@ const shapes = (function () {
     return frame(id, w, h, o);
   }
   function decked() {
-    var w = 640, h = 440, s = SC, V = view(62 * RAD, 17 * RAD, s, 338, 352), p = V.p, up = rig(0, STEP, 0), line = function (c) { var d = dstr([p([c[0][0], c[0][1], c[0][2] + STEP]), p([c[1][0], c[1][1], c[1][2] + STEP])]); return path('cs', d) + path('cn', d); }, X = 4.7, Y = 12.2, at = function (z) { return p([X, Y, z]); };
+    var w = 640, h = 440, s = SC, V = view(62 * RAD, 17 * RAD, s, 336, 352), p = V.p, up = rig(0, STEP, 0), line = function (c) { var d = dstr([p([c[0][0], c[0][1], c[0][2] + STEP]), p([c[1][0], c[1][1], c[1][2] + STEP])]); return path('cs', d) + path('cn', d); }, X = 4.7, Y = 11.1, at = function (z) { return p([X, Y, z]); };
     var o = model(trailer(), V, still_) + line(CH[2]) + model(press(), V, up) + CH.filter(function (c, i) { return i !== 2; }).map(line).join('');
     var g = at(0), d = at(STEP), t = at(STEP + TALL), m = p([2.5, 6, STEP + TALL - 1.4]);
     o = '<defs><linearGradient id="ld-g"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="ld-m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="430"><path style="fill:url(#ld-g);stroke:none" d="M0 0H640V430H0Z"/></mask></defs><g mask="url(#ld-m)">' + o + '</g>'; o += path('d14', 'M' + g[0] + ' ' + g[1] + 'V' + t[1] + [g, d, t].map(function (q) { return 'M' + (q[0] - 9) + ' ' + q[1] + 'h18'; }).join('')) + text('dim', d[0] + 14, d[1] + (t[1] - d[1]) * .68 + 7, '9\'6"') + text('dim', d[0] + 14, (d[1] + g[1]) / 2 + 9, '3\'6"') + text('dim big', d[0], t[1] - 16, '13\'0"');
