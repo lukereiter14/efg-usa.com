@@ -47,6 +47,13 @@ ok(/48,000 lb at most/.test(said['step-deck']), 'step deck: up to 48,000 lb, set
 { const OLD = /(?:up to |under |over |to )(?:about )?(?:10(?:'|\u2032| ft)|8['\u2032]6["\u2033]|11['\u2032]6["\u2033])(?! wide| across)[^.]{0,24}(?:tall|flatbed|step deck|climb)|freight up to about 10'/i, plain = f => read(f).replace(/\\u2032/g, '\u2032').replace(/\\u2033/g, '\u2033').replace(/&#x27;|\\'/g, "'").replace(/&quot;|\\"/g, '"');
   for (const f of ['open-deck-answers.html', 'equipment.html', 'assets/front-guide.json', 'assets/lane-check.js', 'assets/live-deck.js', ...['flatbed', 'step-deck', 'conestoga', 'hotshot', 'rgn'].map(k => 'overview/' + k + '/index.html')]) { const m = OLD.exec(plain(f)); ok(!m, f + ': an old height: ' + (m && m[0])); }
   const a = plain('open-deck-answers.html'); ok(a.split("Up to about 8'4\" it rides a flatbed. Up to about 9'10\", a step deck.").length === 3 && a.split("under about 9'10\" and can climb ramps").length === 3, 'open-deck-answers.html: both answers, on the page and in the structured data'); }
+// "Which trailer fits?" in the portal and the sample says what equipment.html says: height, weight, deck length, deck height
+{ const w = {}; new Function('window', read('assets/trailer-guide.js'))(w); const T = w.EFGTrailers.list, u = t => t.replace(/\u2032/g, "'").replace(/\u2033/g, '"'); ok(T.length === 5, 'trailer guide: five trailers');
+  for (const [name, h, wt, deck] of T) { const id = name.toLowerCase().replace(' ', '-'), v = [...eq.match(new RegExp('<tr id="' + id + '">([^]*?)</tr>'))[1].matchAll(/<b>(.*?)<\/b>/g)].map(m => txt(m[1])), d = u(deck).match(/^(.*?)(?: lower and .*?)? (?:deck|well), about (\S+) high$/);
+    ok(d && JSON.stringify([u(h), wt, d[1], d[2]]) === JSON.stringify(v), 'trailer guide ' + name + ': ' + [h, wt, deck] + ' / equipment.html ' + v); }
+  const V = ['portal.html', 'portal-sample.html'].map(f => read(f).match(/trailer-guide\.js\?v=(\d+)/)[1]); ok(V[0] === V[1] && +V[0] >= 4, 'trailer guide: the same version on both pages'); }
+// the planning tools use lower figures, and say so. The picker on Home does not send an 8'3" piece past a flatbed without a word
+for (const f of ['load-plan', 'project', 'metric']) ok(read('portal-tool-' + f + '.html').includes('a little under the figures on the Equipment page on purpose'), 'portal-tool-' + f + ': why its figures are lower');
 ok(!/position:(fixed|sticky)|scroll-snap|animation|transition|filter/.test(css), 'something held, moving or filtered');
 const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', woff2: 'font/woff2', webp: 'image/webp', jpg: 'image/jpeg' };
 (async () => {
