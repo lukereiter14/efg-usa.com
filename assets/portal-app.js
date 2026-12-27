@@ -22,7 +22,7 @@
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
   var NEWS = [
     ['Getting a quote', [['Type it in one line', 'Type \u201c2 flatbeds, Gary to Tulsa, ready Thursday, 44,000 lb\u201d and we fill in the form. Your whole line goes along in the notes.'], ['Send a drawing, a load sheet or a photo', 'Under Add details. Up to 3 files, kept private.'], ['Several trucks', 'Type how many, when the first one should be there and the minutes between them.'],
-      ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.']], '#/quotes', 'Get a quote'],
+      ['Quote history', 'Every quote under Get a quote: what it was, where it stands, and a copy to print.'], ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.']], '#/quotes', 'Get a quote'],
     ['On a load', [['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Copy the status', 'Under Details. One press, and it is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.']], '#/loads', 'Loads'],
     ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Papers still missing', 'One short list for all your loads, under Papers.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers']
   ];
@@ -194,7 +194,7 @@
 
     function head(t, more) { return '<div class="ap-h"><h2 data-focus tabindex="-1">' + t + '</h2>' + (more || '') + '</div>'; }
     function note(id, h, p, act) { return '<section class="ap-p ap-note" id="' + id + '"><h3>' + h + '</h3><p>' + p + '</p>' + (act || '') + '</section>'; }
-    var ASK = '<a class="btn" href="#/quotes">Get a quote</a>', AGAIN = '<button class="btn line ap-again" type="button">Try again</button>', MAIL = 'Until then we send updates by email.';
+    var ASK = '<a class="btn" href="#/quotes/new">Get a quote</a>', AGAIN = '<button class="btn line ap-again" type="button">Try again</button>', MAIL = 'Until then we send updates by email.';
     /* Three things that must never be mixed up: not connected yet, no load yet, and nobody answered. */
     function empty(r) {
       if (r && r.linked === false) return note('ap-unlinked', 'We are connecting your loads.', MAIL + ' You can ask for a quote right now.', ASK);
@@ -215,11 +215,12 @@
     }
 
     /* ---- Loads, the first screen: what needs the customer, what waits for a rate, then each load once */
-    function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && x.stands === 'open' && !x.said; }) : []; }
+    function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && x.stands === 'open' && !(x.said && (x.said.version == null || +x.said.version === +x.version)); }) : []; }      // an answer to an older version is no answer to this one
+    function agreed(q) { return q && q.on === true && Array.isArray(q.quotes) && F ? q.quotes.filter(function (x) { return x && x.quote && F.stand(x) === 'taken'; }) : []; }
     function asks(q) {      // the requests sent from this device, and the quotes that wait for a yes. No price here
-      var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;
+      var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], yes = agreed(q), some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;
       a.hidden = !open.length; a.innerHTML = open.length ? '<h3>Needs you <span class="ap-n">' + open.length + '</span></h3><ul class="ap-ql">' + open.map(function (x) { return F ? F.quoteLine(x) : ''; }).join('') + '</ul>' : '';
-      b.hidden = !sent.length && !some; b.innerHTML = (sent.length ? '<h3>' + (sent.some(F.mailedBy) ? 'Your requests' : 'Waiting for your rate') + '</h3><ul class="ap-ql">' + sent.map(function (r) { return F.line(r, true); }).join('') + '</ul>' : '') + (some ? '<p class="ap-all"><a href="#/quotes/all">Your requests and quotes</a></p>' : ''); b.classList.toggle('ap-only', !sent.length);
+      b.hidden = !sent.length && !some; b.innerHTML = (sent.length || yes.length ? '<h3>' + (yes.length ? 'We are working on these' : sent.some(F.mailedBy) ? 'Your requests' : 'Waiting for your rate') + '</h3><ul class="ap-ql">' + yes.map(F.quoteLine).join('') + sent.map(function (r) { return F.line(r, true); }).join('') + '</ul>' : '') + (some ? '<p class="ap-all"><a href="#/quotes/all">' + (q && q.on === true ? 'Quote history' : 'Your requests and quotes') + '</a></p>' : ''); b.classList.toggle('ap-only', !sent.length && !yes.length);
     }
     function loads() {
       mount(head('Loads', '<p class="ap-as" id="ap-as"></p>') + '<section class="ap-p" id="ap-you" hidden></section><section class="ap-p" id="ap-asked" hidden></section><div id="ap-loads"><p class="ap-wait">Getting your loads.</p></div>', 'loads', 'Loads', state.first); state.first = false; asks(null);

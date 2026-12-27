@@ -25,6 +25,11 @@
     if (!to || isNaN(b.getTime()) || +a === +b) return at(from);
     return dayOf(a) === dayOf(b) ? dayOf(a) + ', ' + clock(a) + ' to ' + clock(b) + ' CT' : at(from) + ' to ' + at(to);
   }
+  /* "Next update here by 2 PM CT": only for a time that Luke typed and that is still ahead. Anything else says nothing. */
+  function nextBy(iso) {
+    var d = new Date(iso || ''), w; if (!iso || isNaN(d.getTime()) || +d <= Date.now()) return ''; w = clock(d).replace(':00', '') + ' CT';
+    return 'Next update here by ' + (dayIso(iso) === today() ? w : d.toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' }) + ', ' + dayOf(d) + ', ' + w);
+  }
   function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function dayIso(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
@@ -488,7 +493,7 @@
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">Loads</a>' +
       '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b>' + (a[4] ? '<dl class="lp-plan">' + a[4].map(function (r) { return fact(r[0], esc(r[1])); }).join('') + '</dl>' : '<span>' + esc(a[2]) + '</span>') + '<span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
-      '<div class="lp-2"><div class="lp-a"><div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p>' + first(l) + '</div>' +
+      '<div class="lp-2"><div class="lp-a"><div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p>' + first(l) + (f.milestone === 'booked' && nextBy(f.next_by) ? '<p class="lp-by">' + esc(nextBy(f.next_by)) + '.</p>' : '') + '</div>' +
       '<div class="lp-ph" id="lp-ph" hidden></div>' + gate(l) +
       (thank ? thanks(o.docs) : '<section class="lp-docs" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + o.docs + '</section>') +
       '</div><div class="lp-b">' + (o.who || '') + repeat(l) + '<section class="lp-mapbox" aria-label="Map" hidden></section></div></div>' +
@@ -594,5 +599,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); [0, 300, 900].forEach(function (ms) { setTimeout(function () { if (document.activeElement === n) n.scrollIntoView({ block: 'center', behavior: 'auto' }); }, ms); }); } }      // again when the map above it has come in
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, photos: photos, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, workday: workday, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { page: page, nextBy: nextBy, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, photos: photos, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, workday: workday, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

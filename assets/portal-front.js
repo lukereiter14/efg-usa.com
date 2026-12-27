@@ -105,7 +105,7 @@
     var app = o.app, view = o.view, T = $('#tpl-quote'), M = window.EFGMore, U = window.EFGUrgent, S = window.EFGStops, c = o.carry(), box = document.createElement('div');
     box.appendChild(T.content.cloneNode(true)); app.mount(box.firstElementChild, 'quote', 'Get a quote');
     var card = $('.pt-card', view), f = $('#pt-qf', card), done = $('.pt-done', card), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent, details = $('#qk-more', f), many_ = $('.qk-many', f), me = o.me || {}, tool = null, heldSame = '';
-    f.insertAdjacentHTML('afterend', window.EFGApp.who());
+    f.insertAdjacentHTML('afterend', window.EFGApp.who()); if (o.history && o.history()) card.insertAdjacentHTML('afterbegin', '<a class="more pt-back" href="#/quotes/all">Quote history</a>');
     ['name', 'company', 'phone', 'email'].forEach(function (k) { if (f.elements[k] && me[k]) f.elements[k].value = me[k]; }); if (f.elements.portal_email) f.elements.portal_email.value = me.email || '';
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function today() { return iso(new Date()); }      // asked again when it is sent: a page can stay open over night
@@ -129,7 +129,7 @@
       if (c.fields.stops && S) S.fill(f, c.fields.stops, true);
       if (c.more && M) M.set(f, c.more);
       var b = document.createElement('div'); b.className = 'pt-carried';
-      b.innerHTML = '<p><b>' + (c.load ? (c.back ? 'The way back of load ' : 'Same as load ') + esc(c.load.id) : c.quote ? 'Same as quote ' + esc(c.quote) : 'Filled in from Tools: ' + esc(c.tool.name)) + '.</b> ' + (c.load ? 'Pick the new day, then press Send.' : 'Check it, then press Send.') + ' Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(c.load.uid || c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + encodeURIComponent(c.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
+      b.innerHTML = '<p><b>' + (c.load ? (c.back ? 'The way back of load ' : 'Same as load ') + esc(c.load.id) : c.quote ? 'Same as ' + esc(c.named || 'quote ' + c.quote) : 'Filled in from Tools: ' + esc(c.tool.name)) + '.</b> ' + (c.load ? 'Pick the new day, then press Send.' : 'Check it, then press Send.') + ' Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(c.load.uid || c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + encodeURIComponent(c.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
       f.parentNode.insertBefore(b, f);
       $('button', b).addEventListener('click', function () { o.setCarry(null); if (M) M.leave(f); ask(o); });
       f.addEventListener('input', function (e) {
@@ -204,8 +204,8 @@
       if (M) M.put(fd, f); if (S) S.put(fd, f); return fd;
     }
     function same_() { return hash(text(true).toLowerCase().replace(/\s+/g, ' ')); }
-    function finish(mode, sig) {
-      var st = S && S.read(f), a = val('pickup_city'), z = val('delivery_city'), words = text(true), r = { id: id(), at: Date.now(), sig: sig, pickup: a, delivery: z, stops: st ? st.length : 0, trailer: val('trailer'), trailer2: M ? M.get(f).trailer2 : '', trucks: count(val('trucks')), day: val('pickup_date'), urgent: !!val('urgent'), words: words };
+    function finish(mode, sig, ref) {
+      var st = S && S.read(f), a = val('pickup_city'), z = val('delivery_city'), words = text(true), r = { id: id(), at: Date.now(), sig: sig, pickup: a, delivery: z, stops: st ? st.length : 0, trailer: val('trailer'), trailer2: M ? M.get(f).trailer2 : '', trucks: count(val('trucks')), day: val('pickup_date'), urgent: !!val('urgent'), words: words }; if (ref) r.ref = ref;
       $('#pt-sum', card).textContent = words; o.setCarry(null); shut(); if (M) M.sent(f);
       if (mode === 'real') { sent.add(r); if (o.quotes) o.quotes().then(function (q) { sent.knew(r.id, q); }, function () { /* then the day decides */ }); var n = { name: val('name'), company: val('company'), phone: val('phone') }; if (o.know && (n.name !== trim(me.name) || n.company !== trim(me.company) || n.phone !== trim(me.phone))) o.know(n); }
       app.say(window.EFGApp.received(card, mode)); if (o.after) o.after(mode === 'real' ? r : null, card);
@@ -220,7 +220,7 @@
       var sig = same_(), was = sent.same(sig);
       if (was && heldSame !== sig) { heldSame = sig; twice.textContent = 'You already sent this one ' + when(was.at) + ', and it is waiting for your rate. If you want to send it a second time, press Send once more.'; twice.hidden = false; return; }
       busy(true);
-      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: text }).then(function (m) { busy(false); if (m) finish(m, sig); else if (fail) { fail.hidden = false; fail.focus(); } }, function () { busy(false); if (fail) { fail.hidden = false; fail.focus(); } });
+      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: text }).then(function (m) { busy(false); if (m) finish(m.how || m, sig, m.ref); else if (fail) { fail.hidden = false; fail.focus(); } }, function () { busy(false); if (fail) { fail.hidden = false; fail.focus(); } });
     });
     f.addEventListener('input', function (e) {
       var w = e.target.closest ? e.target.closest('[data-f]') : null; if (w && w.classList.contains('bad')) mark(w.getAttribute('data-f'), '');
@@ -243,10 +243,10 @@
   function money(c) { if (typeof c !== 'number' || !(c > 0)) return ''; var r = c % 100; return '$' + commas(Math.floor(c / 100)) + (r ? '.' + ('0' + r).slice(-2) : ''); }
   function row(k, v) { return v ? '<div class="row"><b>' + k + '</b><span>' + v + '</span></div>' : ''; }
   var STANDS = { won: ['Booked', 'This load is booked with EFG. Follow it under Loads.'], taken: ['Accepted', 'We have your yes. Nothing is booked until EFG confirms.'], updating: ['Being updated', 'We are updating this quote.'], refused: ['Not available', 'We can\u2019t do this one as quoted. Ask again and we send a new rate.'],
-    replaced: ['Replaced', 'A newer version took its place.'], expired: ['Expired', 'This quote has expired. Ask again and we send a new rate.'], closed: ['Closed', 'This quote is closed.'], open: ['Waiting for you', ''] };
-  function stand(q) { return q.said && q.said.said === 'yes' && q.stands === 'open' ? 'taken' : STANDS[q.stands] ? q.stands : 'closed'; }
+    replaced: ['Replaced', 'A newer version took its place.'], expired: ['Expired', 'This quote has expired. Ask again and we send a new rate.'], closed: ['Closed', 'This quote is closed.'], open: ['Quoted', ''] };
+  function stand(q) { return q.said && q.said.said === 'yes' && (q.said.version == null || q.version == null || +q.said.version === +q.version) && q.stands === 'open' ? 'taken' : STANDS[q.stands] ? q.stands : 'closed'; }
   function mailed(app) {
-    app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your quote is in our email to you</h2><p class="pt-lede">We send each quote by email, and you can say yes by answering it. Can\u2019t find it? Send us a message and we send it again.</p><div class="lp-two"><a class="btn" href="#/messages">Send a message</a><a class="btn line" href="#/quotes">Get a new quote</a></div>' + window.EFGApp.who() + '</div>', 'quote', 'Quote');
+    app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your quote is in our email to you</h2><p class="pt-lede">We send each quote by email, and you can say yes by answering it. Can\u2019t find it? Send us a message and we send it again.</p><div class="lp-two"><a class="btn" href="#/messages">Send a message</a><a class="btn line" href="#/quotes/new">Get a new quote</a></div>' + window.EFGApp.who() + '</div>', 'quote', 'Quote');
   }
   /* one(app, q, o)   o.say(q, 'yes') -> Promise<{ok}>.  o.again(q): ask for it again. */
   function one(app, q, o) {
@@ -267,10 +267,13 @@
   function history(app, q) {
     var made = q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote; }) : [], asked = all().filter(function (r) { return r.kind !== 'note'; }), wait = sent.waiting(q).map(function (r) { return r.id; });
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Your requests and quotes</h2></div><section class="ap-p">' + (made.length || asked.length ? '<ul class="ap-ql">' + made.map(function (x) { return quoteLine(x); }).join('') + asked.filter(function (r) { return !r.quote; }).map(function (r) { return line(r, wait.indexOf(r.id) >= 0); }).join('') + '</ul>' : '<p class="pt-none">Nothing here yet. A request you send from this device shows here.</p>') +
-      '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
+      '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes/new">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
   }
-  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>Quote ' + esc(x.quote) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (x.trailer ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(x.trailer) + '</span>' : '') + '</a></li>'; }
+  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (x.trailer ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(x.trailer) + '</span>' : '') + '</a></li>'; }
 
+  function quoteName(n) { return 'Quote ' + (/^\d+$/.test(n) ? 'Q-' : '') + n; }
+  /* What we need to run a load that was accepted. The office has no boxes for it yet, so it goes as a message with the lines ready to fill in. */
+  var DETAILS = ['Pickup', 'Delivery'].map(function (k) { return k.toUpperCase() + '\nStreet address: \nContact, with phone or email: \nHours: \nFirst come first served, or by appointment: '; }).join('\n\n') + '\n\nPO number: ';
   /* ================================================================ Messages: who to contact, and one box to write in. Email stays the main way: the answer comes there. */
   function messages(o, at, time) {      // time: the hour that was picked on the load
     var app = o.app, live, at_ = at; try { at_ = decodeURIComponent(at || ''); } catch (e) { /* as it stands */ }
@@ -279,9 +282,9 @@
       '<p class="lp-src qk-src">We answer by email' + (o.me && o.me.email ? ', to <b>' + esc(o.me.email) + '</b>' : '') + '.</p></section>' + '<section class="ap-p" id="ms-sent" hidden><h3>What you wrote from this device</h3><ul class="ms-l"></ul></section></div>', 'messages', 'Messages');
     var f = $('#ms-f'), sel = $('#ms-about'), t = $('#ms-t'), err = $('.err', f), fail = $('.fail', f), btn = $('button', f), hist = $('#ms-sent'); live = app.now();
     function opt(v, w) { var x = document.createElement('option'); x.value = v; x.textContent = w; sel.insertBefore(x, sel.lastElementChild); if (v === at_) sel.value = v; }
-    if (time) t.value = 'Please contact me about this load. Contact me at: ' + time + '.';
+    if (time && time !== 'details') t.value = 'Please contact me about this load. Contact me at: ' + time + '.';
     function text_(r) { return (r.pickup || '') + ' to ' + (r.delivery || ''); }
-    if (/^quote-/.test(at || '')) opt(at, 'Quote ' + at.slice(6));
+    if (/^quote-/.test(at_)) opt(at_, quoteName(at_.slice(6))); if (time === 'details') t.value = DETAILS;
     all().filter(function (r) { return r.kind !== 'note'; }).slice(0, 8).forEach(function (r) { opt(r.id, 'Request, ' + text_(r)); });
     o.loads().then(function (list) { if (live()) (list || []).slice(0, 60).forEach(function (l) { opt(String(l.uid || l.id), 'Load ' + l.id + (L.lane(l) ? ', ' + L.lane(l) : '')); }); }, function () { /* the box still works */ });
     function draw() { var a = all().filter(function (r) { return r.kind === 'note'; }); hist.hidden = !a.length; $('ul', hist).innerHTML = a.slice(0, 10).map(function (r) { return '<li><b>' + esc(r.about || 'Message') + '</b><span class="lp-src">Sent ' + esc(when(r.at)) + '</span>' + (r.words ? '<q>' + esc(r.words) + '</q>' : '') + '</li>'; }).join(''); }

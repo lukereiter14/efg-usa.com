@@ -142,7 +142,7 @@
       var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : 0, body = q;
       if (several()) { body = body || {}; body.company = state.co; }
       return fetch(PORTAL_CONFIG.feed, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('no answer'); return r; });
+        .then(function (r) { clearTimeout(timer); if (!r.ok) { var e = new Error('no answer'); e.said = r.status; throw e; } return r; });
     }
     function token_() { return auth.client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return (r && r.data && r.data.session && r.data.session.access_token) || ''; }); }
     function mineOnly(rows) { return several() ? rows.filter(function (r) { return !r.company_id || r.company_id === state.co; }) : rows; }
@@ -171,10 +171,13 @@
           .then(function (a) { var r = a[0]; if (r.error) throw r.error; return { loads: merge(mineOnly(r.data).map(rowToLoad), a[1].loads), answered: a[1].answered }; });
       },
       getLoads: function () { return this.getList().then(function (r) { return r.loads; }); },
-      /* The quotes that were shown to this company. Switched off in the office: {on: false}. */
-      getQuotes: function () {
-        if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false });
-        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quotes' }, 6000); }).then(function (r) { return r.json(); });
+      /* The quotes that were shown to this company. Switched off in the office: {on: false}. more: {quote} one with all its versions, {find} words to look for, {before} the older ones. */
+      getQuotes: function (more) { var q = { do: 'quotes' }, k; for (k in more || {}) if (more[k]) q[k] = k === 'find' ? more[k] : +more[k]; return this.desk(q, 6000); },
+      getRequests: function () { return this.desk({ do: 'requests' }, 6000); },
+      /* One question, an answer to a quote, or a request. An answer that is not ok says why. */
+      desk: function (q, ms) {
+        if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false, ok: false, why: 'off' });
+        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, ms || 12000); }).then(function (r) { return r.json(); });
       },
       /* {load, answered}. The load is null when nobody knows it; with no answer from the office that is not proven. */
       getLoad: function (id) {
@@ -198,11 +201,6 @@
       ask: function (l, words) {
         var q = { do: 'ask', load: l.ref || l.number }, k; for (k in words) q[k] = words[k];
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
-      },
-      /* A yes to one version of a quote. The key makes a second press the same yes. It books nothing: EFG confirms. */
-      say: function (q, said) {
-        q.key = q.key || (window.crypto.randomUUID ? window.crypto.randomUUID() : 'y' + Date.now() + Math.random().toString(36).slice(2));
-        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quote_say', quote: q.quote, version: q.version, said: said, key: q.key }, 12000); }).then(function (r) { return r.json(); });
       },
       fresh: function () { kept.at = 0; },
       /* The places this company saved with us, for "Use a saved address" at a stop. Switched off, not known or no answer: none, and the form does not speak of it. */
@@ -297,32 +295,46 @@
   /* ------------------------------------------------------------------ views */
   var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin');
   var state = { session: null, co: '' };
-  function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
+  function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (quotes) quotes.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
   /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
   var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
     every: function () { return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
+  /* Quotes (quote-page.js): the history, one quote, the answers. Until the office says that they are on, its screens are the ones without it: the form and what was sent from this device. */
+  function put(verb) { return function (words) { var q = { do: verb }, k; for (k in words) q[k] = /^(quote|version)$/.test(k) ? +words[k] : k === 'rate' ? +words[k] : words[k]; return Data.desk(q); }; }
+  var desk = { view: view, form: function (rush) { viewQuotes(rush ? 'rush' : ''); }, off: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); }, carry: function () { return state.carry; }, sent: function () { return window.EFGFront.sent.all(); }, me: function () { return me(); },
+    again: function (q, fields) { state.carry = { fields: fields, tool: null, quote: String(q.id || q.quote), named: q.quote ? 'quote ' + (/^\d+$/.test(q.quote) ? 'Q-' : '') + q.quote : 'your last request', from: q.quote && !q.mail ? { quote: +q.quote, version: +q.version, stops: !!(q.stops && q.stops.length > 2) } : null }; location.hash = '#/quotes/new'; },
+    /* The load a booked quote became. The office can name it (load). Without that: the one load with the same towns and the same pickup day, when there is one such load and one such quote. */
+    load: function (q, all) { return Data.getList().then(function (r) {
+      function flat(t) { return trim(t).toLowerCase().replace(/[^a-z]+/g, ''); }
+      if (q.load) return r.loads.filter(function (l) { return [l.id, l.number, l.ref].some(function (n) { return n && ref_(n) === ref_(q.load); }); })[0] || null;
+      function twin(p, d, t) { return !!q.pickup_on && flat(p) === flat(q.pickup) && flat(d) === flat(q.delivery) && t === q.pickup_on; }
+      var a = r.loads.filter(function (l) { return l.status !== 'cancelled' && twin(city(l.origin), city(l.dest), l.facts && l.facts.pickup && l.facts.pickup.date || l.pickup.date); });
+      return a.length === 1 && all.filter(function (x) { return x.stands === 'won' && twin(x.pickup, x.delivery, x.pickup_on); }).length <= 1 ? a[0] : null; }); },
+    showLoad: function (l, then) { viewLoad(key(l), '', '', then); },
+    source: { quotes: function (q) { return Data.getQuotes(q); }, requests: function () { return Data.getRequests(); }, say: put('quote_say'), ask: put('request') } };
+  var quotes = window.EFGQuotes && window.EFGQuotes.make(desk);
   var app = window.EFGApp.make({
     papers: papers, contact: 'at ' + SITE.phone,
     ready: function () { return !!state.session; },
     source: {
       loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = r.loads.length ? true : s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
-      quotes: function () { return Data.getQuotes(); },
-      again: function () { Data.fresh(); }
+      quotes: function () { return quotes ? quotes.load() : Data.getQuotes(); },
+      again: function () { Data.fresh(); if (quotes) quotes.fresh(); }
     },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id, print) { viewLoad(id, '', print); },
-      quotes: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); },
+      quotes: function (parts) { if (quotes) quotes.route(parts); else viewQuotes(parts[1] || '', parts[2] || ''); },
       messages: function (parts) { F.messages({ app: app, me: me(), loads: function () { return Data.getLoads(); }, write: write }, parts[1] || '', part_(parts[2])); },
       tools: window.EFGTools && function () { tools.route(location.hash); },
       account: function () { viewAccount(); },
       settings: function (parts) { viewSettings(parts[1] || parts[0]); }
     }
   });
-  hand.app = app;
+  hand.app = desk.app = app;
   var F = window.EFGFront;
   var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
@@ -381,25 +393,25 @@
   function part_(x) { try { return decodeURIComponent(x || ''); } catch (e) { return ''; } }
   function whoOn(l) { return window.EFGApp.who(window.EFGLoad.canAsk(l) ? 'form' : '#/messages/' + encodeURIComponent(key(l)), window.EFGLoad.moves(l) || ''); }
   function shots(docs, live) { docs.then(function (d) { if (live()) window.EFGLoad.photos(view, d, function (x) { return Data.openDocument(x); }); }); }
-  function loadPage(l, docs, message) {
+  function loadPage(l, docs, message, then) {      // then: the page of a quote draws its own part under the load
     var live = app.now();
     Data.getFull(l).then(function (full) {
       if (!live()) return;
       var one = whole(l, full);
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: whoOn(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(docs, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
-      window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
-      if (papers) papers.load(one, docs); shots(docs, live);
+      window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t, '', then); } });
+      if (papers) papers.load(one, docs); shots(docs, live); if (then) then();
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }
 
-  function viewLoad(id, message, print) {
+  function viewLoad(id, message, print, then) {
     var live = app.now();
     Data.getLoad(id).then(function (got) {
       if (!live()) return; var l = got.load;
       if (l && papers && papers.has(print)) { (l.facts ? Data.getFull(l) : settle(null)).then(function (full) { if (live()) papers.screen(print, whole(l, full)); }); return; }      // one page to print
-      if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
+      if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || '', then); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>';
@@ -412,13 +424,13 @@
         '<div class="pt-cols"><section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Step by step</h3>' + app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section>' +
         '<section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' + row('Trailer', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') + '</div></section></div></details></section></div>';
       mount(h, 'load', 'Load ' + l.id);
-      if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
+      if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id, '', '', then); });
       window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
       });
-      if (papers) papers.load(l, docs); shots(docs, live);
+      if (papers) papers.load(l, docs); shots(docs, live); if (then) then();
     }).catch(function () { if (live()) loadFail(); });
   }
 
@@ -436,7 +448,23 @@
   function send(f, x) {
     var fd = new FormData(), w3f = f.getAttribute('data-service') === 'web3forms';
     if (!f.getAttribute('data-endpoint')) { byMail(x.subject, x.text()); return settle('mail'); }
-    x.fields(fd); fd.append(w3f ? 'subject' : '_subject', x.subject); return post(f, fd, w3f).then(function (good) { return good ? 'real' : false; });
+    x.fields(fd); function old() { fd.append(w3f ? 'subject' : '_subject', x.subject); return post(f, fd, w3f).then(function (good) { return good ? 'real' : false; }); }
+    if (!quotes) return old();
+    /* One request, one way. The office's door when the quotes are on, and the form service in every other case: off, not known, something the door does not take, or the office does not have it for sure. */
+    return Promise.race([quotes.load().catch(function () { return null; }), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () {      // no answer in three seconds: not known
+      var w = quotes.isOn() ? forDoor(f, fd) : null; return w ? quotes.file(w) : { how: 'no' };
+    }).then(function (r) { return r.how === 'in' ? { how: 'real', ref: r.ref } : r.how === 'no' ? old() : false; });
+  }
+  /* What the office's door takes, and what it knows from the sign-in. Any other box with something in it (urgent, trucks, files): the whole request goes the way it always went, so nothing on it is lost. -> the words for the door, or null */
+  var DOOR = 'name phone pickup_city pickup_zip pickup_date delivery_city delivery_zip delivery_date commodity pieces length_ft width_ft height_ft weight_lb trailer tarps description'.split(' '), KNOWN = 'access_key from_name source email portal_email company'.split(' ');
+  function forDoor(f, fd) {
+    var x = {}, bad = false, s = state.session, c = state.carry, co = trim(fd.get('company')), mail = trim(fd.get('email')).toLowerCase(), w = { kind: 'new', fields: x }, S = window.EFGStops, st = S && S.read(f); if (!s || mail && mail !== String(s.email).toLowerCase()) return null;
+    fd.forEach(function (v, k) { v = typeof v === 'string' ? trim(v) : 'file'; if (!v || KNOWN.indexOf(k) >= 0 || k === 'stops') return; if (DOOR.indexOf(k) < 0) bad = true; else x[k] = v; });
+    if (co && s.companies && s.companies.length && co !== s.account) x.description = 'Company: ' + co + (x.description ? '\n' + x.description : '');      // the door writes the company of the sign-in
+    for (var k in x) if (x[k].length > (k === 'description' ? 2000 : 200)) bad = true;
+    if (st && st.length > 2) { var told = S.words(f); if (x.description && x.description.indexOf(told) === 0) { x.description = trim(x.description.slice(told.length)); if (!x.description) delete x.description; } w.stops = st; if (JSON.stringify(st).length > 5500) bad = true; }
+    if (c && c.from) { w.kind = 'reuse'; w.quote = c.from.quote; w.version = c.from.version; if (!w.stops && !c.from.stops) w.stops = []; }      // with no list the office copies the stops that quote had
+    return bad || JSON.stringify(w).length > 11000 ? null : w;
   }
   /* A message: the same way, with the words, what it is about and who wrote it. */
   function write(m) {
@@ -458,18 +486,15 @@
   function viewQuotes(a, b) {
     var live = app.now();
     if (!a || a === 'new' || a === 'rush') {
-      F.ask({ app: app, view: view, me: me(), urgent: a === 'rush', carry: function () { return state.carry; }, setCarry: function (c) { state.carry = c; }, loads: function () { return Data.getLoads(); }, saved: function () { return Data.saved(); }, quotes: function () { return Data.getQuotes(); }, map: PORTAL_CONFIG.map, send: send, know: know });
+      F.ask({ app: app, view: view, me: me(), urgent: a === 'rush', carry: function () { return state.carry; }, setCarry: function (c) { state.carry = c; }, loads: function () { return Data.getLoads(); }, saved: function () { return Data.saved(); }, history: function () { return !!quotes && quotes.isOn(); }, quotes: function () { return quotes ? quotes.load() : Data.getQuotes(); }, map: PORTAL_CONFIG.map, send: send, know: know });
       return;
     }
     if (a === 'sent') { F.request(app, b); return; }
     view.setAttribute('aria-busy', 'true');
-    Data.getQuotes().catch(function () { return null; }).then(function (q) {
-      if (!live()) return; var x, id = a; try { id = decodeURIComponent(a); } catch (e) { /* a broken address: no such quote */ }
-      if (a === 'all') { F.history(app, q); return; }
-      if (!q) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this quote right now</h2><p class="pt-lede">Try again in a minute. The same quote is in our email to you.</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Quote'); $('#pt-retry').addEventListener('click', route); return; }
-      x = q.on === true && (q.quotes || []).filter(function (y) { return y && String(y.quote) === id; })[0]; if (!x) { F.mailed(app); return; }
-      F.one(app, x, { say: function (y, said) { return Data.say(y, said); }, again: function (y) {
-        state.carry = { fields: { pickup_city: y.pickup || '', delivery_city: y.delivery || '', trailer: y.trailer || '', commodity: y.freight || '', pieces: y.pieces ? String(y.pieces) : '', weight_lb: y.weight_lb ? String(y.weight_lb) : '', description: 'Like quote ' + y.quote + '.' }, tool: null, quote: String(y.quote) }; location.hash = '#/quotes'; } });
+    (quotes ? quotes.load() : Data.getQuotes()).catch(function () { return null; }).then(function (q) {      // without the office's quotes: what was sent from this device, and where the rate is
+      if (!live()) return; if (a === 'all') { F.history(app, q); return; }
+      if (q) { F.mailed(app); return; }
+      mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this quote right now</h2><p class="pt-lede">Try again in a minute. The same quote is in our email to you.</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Quote'); $('#pt-retry').addEventListener('click', route);
     });
   }
 
