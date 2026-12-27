@@ -279,10 +279,13 @@
     });
     if (t.truck) marks += '<g class="lt-truck" transform="translate(' + tx + ' ' + ty + ')"><circle r="' + T + '"/><path transform="scale(' + (T / 16).toFixed(3) + ')" d="M-12 1.2h14.6v2.6H-12zM4 -5.6h4.3l3.7 4.4v5H4zM5.6 -4v3h4.1l-2.4-3z" fill-rule="evenodd"/>' + [-8.8, -4, 8].map(function (c) { return '<circle class="lt-wh" cx="' + f1(c * T / 16) + '" cy="' + f1(5 * T / 16) + '" r="' + f1(2.3 * T / 16) + '"/>'; }).join('') + '</g>';
     var A = small ? 14 : 16, B = small ? 12.5 : 13.5;
-    if (t.truck && t.here) name(tx, ty, [['Near ' + city(r.here), A, 700, 'lt-n1']], T + 7, true, 'lt-nt');
     /* Always with a name: where the truck stands and the next stop, the two ends, and every stop when there are four or fewer. */
     var coming = r.stops.filter(function (z) { return z.status === 'planned'; })[0], order = pins.map(function (q, i) { return { q: q, k: q.at ? 0 : q.all.indexOf(coming) >= 0 ? 1 : !i || i === pins.length - 1 ? 2 : r.stops.length <= 4 ? 3 : 4, i: i }; }).sort(function (a, b) { return a.k - b.k || a.i - b.i; });
-    order.forEach(function (o) { var q = o.q; name(q.x, q.y, [[city(q.s), A, 700, 'lt-n1']].concat(one ? [[q.all.length > 1 ? 'Pickup and delivery' : P.kindName(q.s), B, 400, 'lt-n2']] : []), (q.at ? T : R) + 6 + q.w, o.k < 4); });
+    function call(o) { var q = o.q; name(q.x, q.y, [[city(q.s), A, 700, 'lt-n1']].concat(one ? [[q.all.length > 1 ? 'Pickup and delivery' : P.kindName(q.s), B, 400, 'lt-n2']] : []), (q.at ? T : R) + 6 + q.w, o.k < 4); }
+    function close(o) { return !!t.truck && t.here && !o.q.at && Math.hypot(o.q.x - tx, o.q.y - ty) < 2 * T + R; }      // a pin right beside the truck takes its name first: the name of the truck has more room to go
+    order.filter(close).forEach(call);
+    if (t.truck && t.here) name(tx, ty, [['Near ' + city(r.here), A, 700, 'lt-n1']], T + 7, true, 'lt-nt');
+    order.filter(function (o) { return !close(o); }).forEach(call);
     if (ex) {
       (t.on ? [t.on] : []).concat(t.by.filter(function (n) { return n !== t.on; })).forEach(function (n) {      // the sign of each highway once, on a free stretch of it; the road the truck is on first, and near the truck
         var mine = n === t.on, w = wide(n, 11) + 12, hit = null, best = 1e9; t.legs.forEach(function (g) { g.p.forEach(function (q, i) { if (!i || !i % 2) return; var u = [(q[0] + g.p[i - 1][0]) / 2, (q[1] + g.p[i - 1][1]) / 2], e = t.road(u, n), x = X(u[0]), y = Y(u[1]), b = [x - w / 2, y - 9, x + w / 2, y + 9], c; if (!e || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6 || hits(b, mine ? 3 : 6)) return; c = mine ? -Math.hypot(tx - x, ty - y) : Math.min.apply(0, taken.map(function (o) { return Math.hypot((o[0] + o[2]) / 2 - x, (o[1] + o[3]) / 2 - y); })); if (-c < best) { best = -c; hit = b; } }); });
