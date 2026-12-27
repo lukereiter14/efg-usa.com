@@ -22,7 +22,7 @@ ok(sha === '8596965fe918e656600a1b568d3a168f5c0d3d22a600886bb6f44a6555db01e7', '
 const CO = { a: ['11111111-1111-4111-8111-111111111111', 'Alpha Steel (made up)'], b: ['22222222-2222-4222-8222-222222222222', 'Alpha Steel Co (made up)'], c: ['33333333-3333-4333-8333-333333333333', 'Third Plant (made up)'] };
 const PEOPLE = { ann: ['a'], bob: ['b'], cat: ['a', 'c'] }, uid = p => ({ ann: 'a', bob: 'b', cat: 'c' })[p].repeat(8) + '-0000-4000-8000-000000000000';
 const calls = [], outside = [];
-const session = p => ({ access_token: 'token.' + p + '.abcdefghijklmnop', refresh_token: 'refresh-' + p, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: uid(p), email: p + '@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
+const session = p => ({ access_token: 'token.' + p + '.abcdefghijklmnop', refresh_token: 'refresh-' + p, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: uid(p), email: p + '@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { full_name: 'Ann Example', pw_set: true }, app_metadata: {} } });
 const live = k => ({ ref: 'EFG-LIVE-' + k.toUpperCase(), number: 'RV-' + k.toUpperCase(), stage: 'in_transit', origin: { city: 'Gary', state: 'IN' }, destination: { city: 'Tulsa', state: 'OK' }, equipment: 'Flatbed', pickup_date: '2026-12-22', delivery_date: null, last: null, expected_at: null });
 let papersDown = false;
 const signups = [];
@@ -44,7 +44,7 @@ async function answer(route) {
     if (b.do === 'papers') return papersDown ? json({ error: 'unavailable' }, 403) : json({ papers: [{ paper: 'paper-' + k, kind: 'bol', ref: 'EFG-LIVE-' + k.toUpperCase(), number: null, date: '2026-12-22T10:00:00Z' }] });
     if (b.do === 'link') return b.paper === 'paper-' + k && !papersDown ? json({ link: k.repeat(64), expires_at: 'x' }) : json({ error: 'unavailable' }, 403);
     if (b.do === 'open') return b.link === k.repeat(64) ? route.fulfill({ status: 200, headers: { ...h, 'content-disposition': 'attachment; filename="EFG-LIVE-' + k.toUpperCase() + '-BOL.pdf"' }, contentType: 'application/pdf', body: '%PDF-1.4 ' + k }) : json({ error: 'unavailable' }, 403);
-    return json({ loads: [live(k)] });
+    return json({ loads: [live(k)].concat(Array.from({ length: 12 }, (_, i) => ({ ...live(k), ref: 'EFG-OLD-' + k.toUpperCase() + i, number: 'RX-' + k.toUpperCase() + i, stage: 'delivered', pickup_date: '2026-11-0' + (1 + i % 9) }))) });      // enough of them for the search to be there
   }
   outside.push(q.url()); return route.abort();
 }
@@ -57,7 +57,7 @@ async function answer(route) {
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
   const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), answer); return c; };
   const open = async (c, hash = '') => { const p = await c.newPage(); p.on('console', m => { if (/Content Security Policy/i.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/portal.html' + hash); return p; };
-  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-next, #pt-list'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // Home comes first, then the list
+  const signIn = async (p, who) => { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // the first screen is read before anything else is pressed
   let home = '';
   const seen = p => p.evaluate(() => document.body.innerText + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 
@@ -66,10 +66,10 @@ async function answer(route) {
   await signIn(p, 'ann');
   ok(/WEB-A/.test(await seen(p)) && /EFG-LIVE-A|RV-A/.test(await seen(p)), 'Ann sees her own loads');
   await p.fill('#pt-q', 'secret search'); await p.fill('#pt-q', 'RV-A');
-  await p.click('#pt-out'); await p.waitForSelector('#pt-pw-form', { state: 'visible' });
+  await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-email', { state: 'visible' });
   ok(!/WEB-A|RV-A|Alpha Steel|ann@/.test((await seen(p)).replace(/value="[^"]*"/g, '')), 'signed out: nothing of Ann in the page');
   ok(await p.evaluate(() => !JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes('ann@')), 'signed out: nothing of Ann in the browser');
-  await signIn(p, 'bob'); ok(/RV-B/.test(home) && !/WEB-A|RV-A|Alpha Steel \(|ann@/.test(home), 'Home shows Bob his own and nothing of Ann');
+  await signIn(p, 'bob'); ok(/RV-B/.test(home) && !/WEB-A|RV-A|Alpha Steel \(|ann@/.test(home), 'the first screen shows Bob his own and nothing of Ann');
   let t = await seen(p);
   ok(/WEB-B/.test(t) && /RV-B/.test(t) && !/WEB-A|RV-A/.test(t), 'Bob sees his own loads and none of Ann\'s');
   ok(await p.inputValue('#pt-q') === '', 'the search Ann typed is gone');
@@ -82,8 +82,8 @@ async function answer(route) {
   }
   // two tabs: signing out in one closes the other; someone else signing in replaces it
   const p2 = await open(c, '#/loads'); await p2.waitForSelector('#pt-list');
-  await p2.click('#pt-out'); await p2.waitForSelector('#pt-pw-form', { state: 'visible' });
-  await p.waitForSelector('#pt-pw-form', { state: 'visible', timeout: 5000 }).then(() => ok(true), () => ok(false, 'the other tab still shows loads after sign out'));
+  await p2.click('#pt-me'); await p2.click('#pt-out'); await p2.waitForSelector('#pt-email', { state: 'visible' });
+  await p.waitForSelector('#pt-email', { state: 'visible', timeout: 5000 }).then(() => ok(true), () => ok(false, 'the other tab still shows loads after sign out'));
   ok(!/WEB-B|RV-B/.test(await seen(p)), 'the other tab let go of the loads');
   await signIn(p2, 'bob'); await p.reload(); await p.waitForSelector('#pt-list');
   await p2.evaluate(s => { localStorage.setItem(Object.keys(localStorage).find(k => /auth-token/.test(k)), s); }, JSON.stringify(session('ann')));
@@ -104,7 +104,7 @@ async function answer(route) {
   await c.close();
 
   // one person, two companies: one at a time
-  c = await world(); p = await open(c); await signIn(p, 'cat'); ok(/RV-A/.test(home) && !/WEB-C|RV-C/.test(home), 'two companies: Home shows the first only'); t = await seen(p);
+  c = await world(); p = await open(c); await signIn(p, 'cat'); ok(/RV-A/.test(home) && !/WEB-C|RV-C/.test(home), 'two companies: the first screen shows the first only'); t = await seen(p);
   ok(/WEB-A/.test(t) && /RV-A/.test(t) && !/WEB-C|RV-C/.test(t), 'two companies: the first only');
   await p.selectOption('#pt-co', CO.c[0]); await p.waitForFunction(() => /RV-C/.test(document.querySelector('#pt-view').innerText));
   t = await p.innerText('#pt-view'); ok(/WEB-C/.test(t) && !/WEB-A|RV-A/.test(t), 'two companies: the other only');
@@ -113,9 +113,9 @@ async function answer(route) {
 
   // the same screen whether or not an address is known
   c = await world(); p = await open(c);
-  await p.click('#pt-tab-new'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-sent', { state: 'visible' });
-  ok(signups.length === 1 && /Check your email/.test(await p.innerText('#pt-sent')), 'an address with an account: the same screen as a new one');
-  await p.reload(); await p.click('#pt-pw-link'); await p.fill('#pt-email', 'nobody@example.com'); await p.click('#pt-signin-form button[type=submit]'); await p.waitForSelector('#pt-sent', { state: 'visible' }); ok(true);
+  const asked = async who => { await p.fill('#pt-email', who); await p.click('#pt-signin-form button[type=submit]'); await p.waitForSelector('#pt-sent', { state: 'visible' }); return (await p.innerText('#pt-sent')).replace(who, 'you'); };
+  const known = await asked('ann@example.com'); await p.click('#pt-sent-back'); const nobody = await asked('nobody@example.com');
+  ok(known === nobody && /6-digit code/.test(known) && signups.length === 0, 'an address with an account and one without: the same screen, word for word');
   await c.close();
 
   // looks: every width, no sideways scroll, labels, keyboard

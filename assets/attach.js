@@ -7,7 +7,8 @@
   try { new DataTransfer().items.add(new File([''], 'a')); } catch (e) { return; }
   var MAX = 3, BIG = 4 * 1024 * 1024, KINDS = /\.(pdf|docx?|xlsx?|csv|jpe?g|png|webp|heic)$/i, PHOTO = /\.(jpe?g|png|webp)$/i;
   function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
-  [].forEach.call(document.querySelectorAll('[data-attach]'), function (box) {
+  function one(box) {
+    if (box.efgAttach) return; box.efgAttach = true;
     var pick = box.querySelector('input[type=file]'), names = box.querySelector('input[name=attached]'), list = box.querySelector('.at-l'), say = box.querySelector('.at-e'), drop = box.querySelector('.at-d'), form = pick.form, have = [], deep = 0;
     if (!form) return;
     box.hidden = false;
@@ -21,6 +22,7 @@
         b.addEventListener('click', function () { have.splice(i, 1); say.hidden = true; draw(); (list.querySelectorAll('button')[Math.min(i, have.length - 1)] || pick).focus(); });
         li.appendChild(t); li.appendChild(s); li.appendChild(b); list.appendChild(li);
       });
+      names.dispatchEvent(new Event('change', { bubbles: true }));
     }
     function add(files) {
       var no = [];
@@ -44,7 +46,10 @@
       });
     });
     draw();
-    // a file let go beside the box must not open in place of the page
-    ['dragover', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { if (!e.defaultPrevented && e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); if (n === 'dragover') e.dataTransfer.dropEffect = 'none'; } }); });
-  });
+  }
+  // a file let go beside the box must not open in place of the page
+  ['dragover', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { if (!e.defaultPrevented && e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); if (n === 'dragover') e.dataTransfer.dropEffect = 'none'; } }); });
+  function mount(root) { [].forEach.call(root.querySelectorAll('[data-attach]'), one); }
+  window.EFGAttach = { mount: mount };      // the portal draws its request later and asks for the box then
+  mount(document);
 })();

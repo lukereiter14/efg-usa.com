@@ -17,7 +17,7 @@ const LOADS = process.env.LOADS ? JSON.parse(fs.readFileSync(process.env.LOADS))
   made('Excavator', 36000, 'Lowell', 'Mentor'), made('Precast panels', 41000, 'Portland', 'Sandusky'), made('Rooftop units', 14000, 'Walker', 'Elyria'),
   made('Pipe', 30000, 'Sparta', 'Lorain'), made('Block', null, 'Alto', 'Marion'), made('Crated parts', 6000, 'Ada', 'Troy')];
 // every name the form may send: the same list it had before this change
-const NAMES = ['source', 'access_key', 'from_name', 'commodity', 'pickup_city', 'delivery_city', 'name', 'phone', 'email', 'company', 'reply_by', 'pickup_date', 'delivery_date', 'delivery_flexible',
+const NAMES = ['attached', 'source', 'access_key', 'from_name', 'commodity', 'pickup_city', 'delivery_city', 'name', 'phone', 'email', 'company', 'reply_by', 'pickup_date', 'delivery_date', 'delivery_flexible',
   'dock_hours', 'pieces', 'weight_lb', 'length_ft', 'width_ft', 'height_ft', 'trailer', 'tarps', 'load_method', 'frequency', 'target', 'description', 'subject', 'came_from', 'botcheck'];
 // a thumb typist on a phone: about 3 characters a second, plus time to read each label
 const PER_KEY = 0.33, PER_FIELD = 2;
@@ -64,7 +64,8 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     let keys = 0, stops = 0;
     ok(await tabTo(page, 'pickup_city'), id + ': the first box is reached by Tab');
     for (const [name, v] of Object.entries(typed)) {
-      if (name === 'trailer') { ok(await active(page) === 'Add a stop', id + ': one quiet button stands between To and Trailer, got ' + await active(page)); await page.keyboard.press('Tab'); }
+      if (name === 'trailer') { ok(await active(page) === 'Add a stop', id + ': one quiet button stands between To and Trailer, got ' + await active(page)); await page.keyboard.press('Tab');
+        ok(await active(page) === 'pickup_date' && await tabTo(page, 'delivery_date') && await tabTo(page, 'trailer'), id + ': the two days, then the trailer'); }
       if (name === 'name') { ok(await active(page) === 'urgent', id + ': one Urgent button stands between Trailer and the name, got ' + await active(page)); await page.keyboard.press('Tab'); }
       ok(await active(page) === name, id + ': focus order, expected ' + name + ' got ' + await active(page));
       await page.keyboard.type(v); keys += v.length + 1; stops++;
@@ -124,7 +125,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390), t0 = Date.now();
     await tabTo(page, 'pickup_city');
-    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); if (v === 'Grand Haven, MI' || v === 'Flatbed') await page.keyboard.press('Tab'); }      // past "Add a stop" and Urgent
+    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); if (v === 'Grand Haven, MI') await tabTo(page, 'trailer'); if (v === 'Flatbed') await page.keyboard.press('Tab'); }      // past "Add a stop", the two days and Urgent
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     const secs = (Date.now() - t0) / 1000;
@@ -270,10 +271,10 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   }
   // one reply promise, word for word, everywhere the page says when; and no contact block in the body
   {
-    const html = fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8'), text = html.replace(/<[^>]+>/g, ''), P = 'A reply within the hour during business hours. Overnight, a reply by 7:30 AM.';
-    ok(!/business day|call back|callback|Eastern/i.test(html), 'no older reply promise');
+    const html = fs.readFileSync(path.join(root, 'send-a-load.html'), 'utf8'), text = html.replace(/<[^>]+>/g, ''), P = 'Quotes by 7:30 AM Central the next business day';
+    ok(!/within the hour|call back|callback|Eastern/i.test(html), 'no older reply promise');
     ok(text.split('7:30').length === text.split(P).length && text.split(P).length === 4 && [...html.matchAll(/content="([^"]*7:30[^"]*)"/g)].every(m => m[1].includes(P)), 'the reply promise is worded one way');
-    ok(!/before we quote|When we email you back/.test(html) && html.split('Leave your email and you can reply to ours').length === 3, 'no condition before a quote, and the file note asks for an email');
+    ok(!/before we quote|When we email you back|cannot take files|can.t take files/i.test(html) && /data-efg-file/.test(html), 'no condition before a quote, and the form takes the drawing itself');
     const body = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<p class="fail"[\s\S]*?<\/p>/, '');
     ok(!/tel:|mailto:|approved-vendor/.test(body), 'no phone, email or vendor link in the body');
   }

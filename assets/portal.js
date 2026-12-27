@@ -2,7 +2,7 @@
  *
  * WHAT THIS IS
  *   What stands behind EFG Portal: who is signed in, where the loads come from, one load, the quote request and the account. Every load comes from our own list and our office after sign-in; there is no made-up load in this file.
- *   The bar, the menu, Home and the list of loads are drawn by portal-app.js, and one load by load-page.js. The sample (portal-sample.html, portal-sample.js) uses the same two files and cannot reach anything.
+ *   The bar, the menu and the list of loads are drawn by portal-app.js, one load by load-page.js, and the request, one quote and the messages by portal-front.js. The sample (portal-sample.html, portal-sample.js) uses the same files and cannot reach anything.
  *
  * SEAMS
  *   PORTAL_CONFIG  the addresses.   Auth  who is signed in.   Data  getList(), getLoads(), getLoad(id), getQuotes(), getFull(load), ask(load, words), getDocuments(load), openDocument(doc).
@@ -46,7 +46,7 @@
   function callUs() { return 'contact us at ' + SITE.phone + '.'; }
 
   /* ------------------------------------------------------------------ 2. WHO IS SIGNED IN
-   * Email and password first; an emailed link or code is the backup. The sign-in library is our own copy, loaded on demand. */
+   * A code by email first, the same first step for a new account; a password is the backup. The sign-in library is our own copy, loaded on demand. */
   function supabaseAuth(cfg) {
     var client = null, loading = null;
     function get() {
@@ -64,6 +64,9 @@
       });
       return loading;
     }
+    /* What the person told us once: their name, company and phone. It is only shown and filled in, it never opens anything. */
+    function told(u) { var m = u.user_metadata || {}; return { name: trim(m.full_name), org: trim(m.company), phone: trim(m.phone_said), asked: m.asked === true || !!trim(m.full_name) }; }
+    function plus(o, u) { var t = told(u), k; for (k in t) o[k] = t[k]; return o; }
     function hasPw(u) { return !!(u.user_metadata && u.user_metadata.pw_set); }      // only decides whether the "Set a password" note shows
     return {
       client: get,
@@ -90,8 +93,8 @@
             var u = r.data && r.data.session && r.data.session.user; if (!u) return null;
             return get().then(function (c) { return c.from('companies').select('id,name').order('name').limit(20); }).then(function (q) {
               var list = (q && q.data) || [], n = list[0] && list[0].name;
-              return { uid: u.id, email: u.email, account: n || u.email, companies: list, hasPw: hasPw(u), linked: !(q && !q.error && q.data && !q.data.length) };      // linked is false only when the lookup worked and found no company
-            }).catch(function () { return { uid: u.id, email: u.email, account: u.email, companies: [], hasPw: hasPw(u) }; });
+              return plus({ uid: u.id, email: u.email, account: n || u.email, companies: list, hasPw: hasPw(u), linked: !(q && !q.error && q.data && !q.data.length) }, u);      // linked is false only when the lookup worked and found no company
+            }).catch(function () { return plus({ uid: u.id, email: u.email, account: u.email, companies: [], hasPw: hasPw(u) }, u); });
           });
       },
       signInPw: function (email, pw) {
@@ -102,9 +105,8 @@
             return true;
           });
       },
-      signUpPw: function (email, pw) {
-        return get().then(function (c) { return c.auth.signUp({ email: email, password: pw, options: { data: { pw_set: true }, emailRedirectTo: cfg.redirect || (location.origin + location.pathname) } }); })
-          .then(function (r) { if (r.error) throw r.error; return { confirm: !(r.data && r.data.session) }; });
+      know: function (d) {
+        return get().then(function (c) { return c.auth.updateUser({ data: d }); }).then(function (r) { if (r.error) throw r.error; return true; });
       },
       resetPw: function (email) {
         return get().then(function (c) { return c.auth.resetPasswordForEmail(email, { redirectTo: cfg.redirect || (location.origin + location.pathname) }); })
@@ -196,6 +198,11 @@
       ask: function (l, words) {
         var q = { do: 'ask', load: l.ref || l.number }, k; for (k in words) q[k] = words[k];
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, 12000); }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) kept.at = 0; return j; });
+      },
+      /* A yes to one version of a quote. The key makes a second press the same yes. It books nothing: EFG confirms. */
+      say: function (q, said) {
+        q.key = q.key || (window.crypto.randomUUID ? window.crypto.randomUUID() : 'y' + Date.now() + Math.random().toString(36).slice(2));
+        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quote_say', quote: q.quote, version: q.version, said: said, key: q.key }, 12000); }).then(function (r) { return r.json(); });
       },
       fresh: function () { kept.at = 0; },
       /* The places this company saved with us, for "Use a saved address" at a stop. Switched off, not known or no answer: none, and the form does not speak of it. */
@@ -301,19 +308,22 @@
     papers: papers, contact: 'at ' + SITE.phone,
     ready: function () { return !!state.session; },
     source: {
-      loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
+      loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = r.loads.length ? true : s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
       quotes: function () { return Data.getQuotes(); },
       again: function () { Data.fresh(); }
     },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id, print) { viewLoad(id, '', print); },
-      quotes: function (parts) { viewQuote(parts[1] === 'rush'); },
+      quotes: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); },
+      messages: function (parts) { F.messages({ app: app, me: me(), loads: function () { return Data.getLoads(); }, write: write }, parts[1] || '', part_(parts[2])); },
       tools: window.EFGTools && function () { tools.route(location.hash); },
-      account: function (parts) { viewAccount(parts[1] || parts[0]); }
+      account: function () { viewAccount(); },
+      settings: function (parts) { viewSettings(parts[1] || parts[0]); }
     }
   });
   hand.app = app;
+  var F = window.EFGFront;
   var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
   var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes') route(); else location.hash = '#/quotes'; } });
@@ -321,10 +331,6 @@
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
-  function mailAbout(l, please) {
-    var subj = 'Question' + ' about load ' + l.id;
-    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + (window.EFGLoad.lane(l) ? ' (' + window.EFGLoad.lane(l) + ')' : '') + '\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\nContact me at: now\n' : '\nQuestion:\n'));
-  }
   function loadFail() {
     mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this load right now</h2><p class="pt-lede">Try again in a minute, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
     $('#pt-retry').addEventListener('click', route);
@@ -371,15 +377,19 @@
   function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes'; }; }      // back: the return trip
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function whole(l, full) { var one = {}, k; for (k in l) one[k] = l[k]; if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; } return one; }
+  /* Who to contact on a load: with the form of the load when the office takes one, else through Messages, which works by email today. */
+  function part_(x) { try { return decodeURIComponent(x || ''); } catch (e) { return ''; } }
+  function whoOn(l) { return window.EFGApp.who(window.EFGLoad.canAsk(l) ? 'form' : '#/messages/' + encodeURIComponent(key(l)), window.EFGLoad.moves(l) || ''); }
+  function shots(docs, live) { docs.then(function (d) { if (live()) window.EFGLoad.photos(view, d, function (x) { return Data.openDocument(x); }); }); }
   function loadPage(l, docs, message) {
     var live = app.now();
     Data.getFull(l).then(function (full) {
       if (!live()) return;
       var one = whole(l, full);
-      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: window.EFGApp.who(window.EFGLoad.canAsk(one) ? 'form' : mailAbout(one, true)) }), 'load', 'Load ' + one.id, !!message);
+      mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: whoOn(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(docs, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
       window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t); } });
-      if (papers) papers.load(one, docs);
+      if (papers) papers.load(one, docs); shots(docs, live);
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }
@@ -392,172 +402,108 @@
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || ''); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
-      var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
-        '<div class="pt-lh"><div>' + window.EFGLoad.title(l) + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + window.EFGLoad.also(l) + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
+      var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>';
+      var h = '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">Loads</a>' +
+        '<div class="pt-lh"><div>' + window.EFGLoad.title(l) + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' +
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
-        (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
-        window.EFGLoad.extras(l) +
-        '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
-        row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
-        row('Rate', 'We send it to you in writing') + '</div></section>' +
-        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
-        app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
+        '<div class="lp-2"><div class="lp-a"><div class="lp-now">' + window.EFGLoad.first(l) + '</div><div class="lp-ph" id="lp-ph" hidden></div>' + (calm ? window.EFGLoad.thanks(none) : '<section class="lp-docs" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork</h3>' + none + '</section>') +
+        '</div><div class="lp-b">' + whoOn(l) + window.EFGLoad.repeat(l) + '</div></div>' +
+        '<section class="pt-sec"><details class="lp-more" id="lp-det"><summary><h3>Details</h3></summary>' + window.EFGLoad.also(l) + window.EFGLoad.extras(l) +
+        '<div class="pt-cols"><section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Step by step</h3>' + app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section>' +
+        '<section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' + row('Trailer', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') + '</div></section></div></details></section></div>';
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
       window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
-        else if (rows) $('.pt-card', view).insertAdjacentHTML('beforeend', '<section class="pt-sec" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork for this load</h3>' + rows + '</section>');
       });
-      if (papers) papers.load(l, docs);
+      if (papers) papers.load(l, docs); shots(docs, live);
     }).catch(function () { if (live()) loadFail(); });
   }
 
-  /* ---- the quote form. It mirrors the site's own message form (src/site.js): same field names, same checks, and the same Web3Forms post (only the filled fields, plus a subject).
-   * It posts to the form service named on the form (data-endpoint, from form-service.json),
-   * and with no service it opens the visitor's email app, exactly like the site form's mailto mode. Hidden fields: source = "portal quote request", portal_email = the signed-in email. */
-  var Q_FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['pickup_city', 'Pickup'], ['pickup_zip', 'Pickup zip'], ['pickup_date', 'Ready to load'],
-    ['delivery_city', 'Delivery'], ['delivery_zip', 'Delivery zip'], ['delivery_date', 'Deliver by'], ['commodity', 'Commodity'], ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'],
-    ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'], ['urgent', 'Urgent'], ['portal_email', 'Signed in as'], ['source', 'Source']];
-  var STATE_AB = /[\s,](A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|AB|BC|MB|N[BLSTU]|ON|PE|QC|SK|YT)$/i;
-  var STATE_NAME = /[\s,](alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|district of columbia|ontario|quebec|manitoba|saskatchewan|alberta|british columbia|new brunswick|nova scotia|newfoundland|canada|mexico)$/i;
-  function hasState(t) {      // a zip, a state or province at the end, or anything after a comma
-    t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
-    return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
+  /* ---- how a request or a message goes out: the site's own way (src/site.js), the same Web3Forms post with only the filled fields and a subject. send-request.js watches it and saves the same words, and the files, in our own system.
+   * It posts to the form service named on the form (data-endpoint, from form-service.json). With no service it opens the visitor's email app, exactly like the site form's mailto mode. */
+  function post(f, fd, w3f) {
+    var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
+    return fetch(f.getAttribute('data-endpoint'), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!w3f) return r.ok; return r.json().then(function (j) { return r.ok && !!j && j.success === true; }, function () { return false; }); }, function () { clearTimeout(timer); return false; });
   }
-  function fillCarried(card, f) {
-    var c = state.carry; if (!c) return;
-    Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
-    if (c.load && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
-    if (c.fields.stops && window.EFGStops) window.EFGStops.fill(f, c.fields.stops, true);
-    if (c.more && window.EFGMore) window.EFGMore.set(f, c.more);
-    var box = document.createElement('div'); box.className = 'pt-carried';
-    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
-    f.parentNode.insertBefore(box, f);
-    $('button', box).addEventListener('click', function () { state.carry = null; if (window.EFGMore) window.EFGMore.leave(f); viewQuote(); });
-    f.addEventListener('input', function (e) {
-      if (state.carry !== c) return; var n = e.target === f ? '' : e.target.name, d = window.EFGStops && window.EFGStops.draft(f); if (n && n !== 'botcheck') c.fields[n] = e.target.value;
-      if (d) c.fields.stops = d; else delete c.fields.stops; if (window.EFGMore) c.more = window.EFGMore.get(f);
-      if (e.target === f) ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'delivery_date', 'description'].forEach(function (k) { c.fields[k] = f.elements[k].value; });      // the stops wrote these
-    });
+  function byMail(subject, text) {
+    var a = document.createElement('a'); a.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text).replace(/%0A/g, '%0D%0A');
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
-  function viewQuote(urgent) {      // urgent: an old link to the rush request opens this one with Urgent on
-    mount(tpl('tpl-quote'), 'quote', 'Request a quote');
-    var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
-    $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
-    f.elements.portal_email.value = state.session ? state.session.email : '';
-    if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
-    function today() { var now = new Date(); return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2); }      // asked again when it is sent: a page can stay open over night
-    f.elements.pickup_date.min = today();
-    if (window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
-    var U = window.EFGUrgent; if (U) U.mount(f);
-    var more = window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
-    if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
-    fillCarried(card, f);
-    if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(); } });
-    if (U) { U.sync(f); if (urgent) { U.set(f, true); history.replaceState(null, '', '#/quotes'); } }
-    function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
-    function mark(n, msg) {
-      var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;
-      w.classList.toggle('bad', !!msg); if (el) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }
-      if (e) { e.textContent = msg || ''; e.hidden = !msg; }
+  function send(f, x) {
+    var fd = new FormData(), w3f = f.getAttribute('data-service') === 'web3forms';
+    if (!f.getAttribute('data-endpoint')) { byMail(x.subject, x.text()); return settle('mail'); }
+    x.fields(fd); fd.append(w3f ? 'subject' : '_subject', x.subject); return post(f, fd, w3f).then(function (good) { return good ? 'real' : false; });
+  }
+  /* A message: the same way, with the words, what it is about and who wrote it. */
+  function write(m) {
+    var t = document.getElementById('tpl-quote').content.querySelector('form'), fd = new FormData(), w3f = t.getAttribute('data-service') === 'web3forms', w = me(), subject = 'Portal message: ' + (m.about || w.name || w.email);
+    if (!t.getAttribute('data-endpoint')) { byMail(subject, m.text); return settle(true); }
+    ['access_key', 'from_name'].forEach(function (n) { var i = t.querySelector('[name=' + n + ']'); if (i) fd.append(n, i.value); });
+    var v = { source: 'portal message', name: w.name || w.email, company: w.company, phone: w.phone, email: w.email, about: m.about, description: m.text, portal_email: w.email }, k; for (k in v) if (v[k]) fd.append(k, v[k]);
+    fd.append(w3f ? 'subject' : '_subject', subject); return post(t, fd, w3f);
+  }
+  /* Who asks, as far as we know: what the person told us once, and the company EFG linked. A company that is only a web address is not a name. */
+  function me() { var s = state.session || {}, c = s.companies && s.companies.length ? s.account : ''; return { name: s.name || '', company: c && !/^\S+[.@]\S+$/.test(c) ? c : s.org || '', phone: s.phone || '', email: s.email || '' }; }
+  function know(d) {      // remembered with the sign-in, for the next request. A fault costs nothing: it is asked again
+    var s = state.session, o = { asked: true }; s.asked = true; if (d) { s.name = d.name; s.org = d.company; if (d.phone) s.phone = d.phone; o.full_name = d.name.slice(0, 120); o.company = d.company.slice(0, 120); if (d.phone) o.phone_said = d.phone.slice(0, 40); }
+    app.person(person_(s)); return Auth.know(o).catch(function () { /* it stays for this visit */ });
+  }
+  function person_(s) { var o = {}, k; for (k in s) o[k] = s[k]; if (s.companies.length < 2 && me().company) o.account = me().company, o.companies = []; return o; }
+
+  /* '#/quotes' the request, 'rush' with Urgent on, 'all' the history, 'sent/<id>' one request, '<number>' one quote */
+  function viewQuotes(a, b) {
+    var live = app.now();
+    if (!a || a === 'new' || a === 'rush') {
+      F.ask({ app: app, view: view, me: me(), urgent: a === 'rush', carry: function () { return state.carry; }, setCarry: function (c) { state.carry = c; }, loads: function () { return Data.getLoads(); }, saved: function () { return Data.saved(); }, map: PORTAL_CONFIG.map, send: send, know: know });
+      return;
     }
-    function check() {
-      var first = '', phone = val('phone'), email = val('email');
-      ['name', 'pickup_city', 'delivery_city'].forEach(function (n) {
-        var bad = !val(n); mark(n, bad ? { name: 'Add your name.', pickup_city: 'Add the pickup city and state.', delivery_city: 'Add the delivery city and state.' }[n] : ''); if (bad && !first) first = n;
-      });
-      ['pickup', 'delivery'].forEach(function (n) {
-        var c = val(n + '_city'); if (!c || val(n + '_zip') || hasState(c)) return;
-        mark(n + '_city', 'Add the state too, like Grand Rapids, MI.'); if (!first || first === 'name' || (n === 'pickup' && first === 'delivery_city')) first = n + '_city';
-      });
-      var d = val('pickup_date'), de = d && d < today() ? 'Pick today or a later date.' : '';
-      mark('pickup_date', de); if (de && (!first || first === 'name')) first = 'pickup_date';
-      var te = !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
-      mark('trailer', te); if (te && (!first || first === 'name')) first = 'trailer';
-      var pe = phone && phone.replace(/\D/g, '').length < 7 ? 'Check that phone number. Include the area code.' : '';
-      var ee = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check that email. It should look like name@company.com.' : '';
-      mark('phone', pe); mark('email', ee);
-      var neither = !phone && !email, pair = $('.pair', f); if (pair) pair.classList.toggle('bad', neither);
-      if (neither) { ['phone', 'email'].forEach(function (n) { f.elements[n].setAttribute('aria-invalid', 'true'); }); if (!first) first = 'phone'; }
-      if (!first && pe) first = 'phone'; if (!first && ee) first = 'email';
-      return first;
-    }
-    function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
-      var L = [], st = window.EFGStops ? window.EFGStops.words(f) : '', op = more ? more.words(f) : '';
-      Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source' || (st && /^(pickup|delivery)_/.test(p[0]))) ? '' : val(p[0]); if (x && screen && /_date$/.test(p[0])) x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
-      var m = val('description'); return (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
-    }
-    function finish(mode) {
-      $('#pt-sum').textContent = compose(true); state.carry = null; if (more) more.sent(f);
-      say(window.EFGApp.received(card, mode));
-    }
-    function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); fail.hidden = true;
-      var bad = check(); if (bad) { if (/^(pickup|delivery)_/.test(bad) && window.EFGStops && window.EFGStops.on(f)) window.EFGStops.open(f, bad); else f.elements[bad].focus(); return; }
-      if (val('botcheck')) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
-      if (more && more.hold(f)) return;      // a day that is gone, or a PO we have seen: it is asked once
-      var subject = (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : '');
-      var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
-      if (endpoint) {
-        busy(true);
-        var fd;
-        if (w3f) {                                           // the site form's exact method: only what was typed goes out, with Web3Forms' own subject field; the trap field stays home
-          fd = new FormData(); var seen = {}; if (more && window.EFGStops && window.EFGStops.on(f)) seen.delivery_date = 1;      // the stops say it themselves
-          [].forEach.call(f.elements, function (el) { var n = el.name; if (!n || n === 'botcheck' || el.type === 'submit' || seen[n]) return; seen[n] = 1; var v = val(n); if (v) fd.append(n, v); });
-          fd.append('subject', subject);
-        } else { fd = new FormData(f); fd.append('_subject', subject); }
-        if (more) more.put(fd, f);
-        if (window.EFGStops) window.EFGStops.put(fd, f);
-        var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
-        fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
-          .then(function (r) { clearTimeout(timer); if (!w3f) return r.ok; return r.json().then(function (j) { return r.ok && !!j && j.success === true; }, function () { return false; }); })
-          .then(function (good) { if (good) { busy(false); finish('real'); } else { busy(false); fail.hidden = false; fail.focus(); } })
-          .catch(function () { clearTimeout(timer); busy(false); fail.hidden = false; fail.focus(); });
-      } else {                                               // no form service: the visitor's email app, like the site form's mailto mode
-        var a = document.createElement('a');
-        a.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(compose()).replace(/%0A/g, '%0D%0A');
-        a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); finish('mail');
-      }
+    if (a === 'sent') { F.request(app, b); return; }
+    view.setAttribute('aria-busy', 'true');
+    Data.getQuotes().catch(function () { return null; }).then(function (q) {
+      if (!live()) return; var x, id = a; try { id = decodeURIComponent(a); } catch (e) { /* a broken address: no such quote */ }
+      if (a === 'all') { F.history(app, q); return; }
+      if (!q) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this quote right now</h2><p class="pt-lede">Try again in a minute. The same quote is in our email to you.</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Quote'); $('#pt-retry').addEventListener('click', route); return; }
+      x = q.on === true && (q.quotes || []).filter(function (y) { return y && String(y.quote) === id; })[0]; if (!x) { F.mailed(app); return; }
+      F.one(app, x, { say: function (y, said) { return Data.say(y, said); }, again: function (y) {
+        state.carry = { fields: { pickup_city: y.pickup || '', delivery_city: y.delivery || '', trailer: y.trailer || '', commodity: y.freight || '', pieces: y.pieces ? String(y.pieces) : '', weight_lb: y.weight_lb ? String(y.weight_lb) : '', description: 'Like quote ' + y.quote + '.' }, tool: null, quote: String(y.quote) }; location.hash = '#/quotes'; } });
     });
-    f.addEventListener('input', function (e) {
-      var w = e.target.closest ? e.target.closest('[data-f]') : null; if (w && w.classList.contains('bad')) mark(w.getAttribute('data-f'), '');
-      if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
-      if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
-    });
-    $('.again', done).addEventListener('click', function () { viewQuote(); });
   }
 
-  /* ---- the account: who is signed in, the password, how to reach us, and the icon for a phone. #/contact and #/password still open it, at their own part. */
-  function viewAccount(at) {
-    var s = state.session, many = s.companies.length > 1, live = app.now();
+  /* ---- the account: who is signed in and what we call them. Settings: the password, the papers, the icon for a phone. */
+  function viewAccount() {
+    var s = state.session, m = me(), many = s.companies.length > 1, linked = s.companies.length > 0, live = app.now();
     app.sections('Account', [
-      ['who', 'Your sign-in', '<div class="pt-spec">' + row('Company', s.companies.length ? esc(s.account) + (many ? ' <span class="pt-soft">Pick the other one at the top.</span>' : '') : s.linked === false ? 'Not linked yet. Contact us and we link it.' : '') + row('Email', esc(s.email)) + '</div>'],
-      ['password', s.hasPw ? 'Change your password' : 'Set a password', '<form class="msgf" id="pt-chg" novalidate><input type="email" autocomplete="username" value="' + esc(s.email) + '" hidden readonly><div class="fld"><label for="pt-chg-pw">New password (8 or more characters)</label>' +
+      ['who', 'Your details', '<form class="msgf" id="ac-f" novalidate><div class="fr"><div class="fld"><label for="ac-n">Your name</label><input id="ac-n" type="text" autocomplete="name" autocapitalize="words" maxlength="120" value="' + esc(m.name) + '"></div><div class="fld"><label for="ac-p">Phone</label><input id="ac-p" type="tel" autocomplete="tel" maxlength="40" value="' + esc(m.phone) + '"></div>' +
+        (linked && m.company === s.account ? '' : '<div class="fld"><label for="ac-c">Company</label><input id="ac-c" type="text" autocomplete="organization" autocapitalize="words" maxlength="120" value="' + esc(s.org || '') + '"></div>') + '</div><p class="err" role="alert" hidden></p><p class="fine" id="ac-ok" role="status" hidden>Saved. Your next request is filled in with this.</p><div class="fact"><button class="btn line" type="submit">Save</button></div></form>' +
+        '<div class="pt-spec ac-s">' + row('Company', linked && m.company === s.account ? esc(s.account) + (many ? ' <span class="pt-soft">Pick the other one at the top.</span>' : '') : '') + row('Loads', s.linked === false ? 'We are connecting your loads. Until then we send updates by email.' : '') + row('Email', esc(s.email)) + '</div>'],
+      ['contact', 'Contact us', '<div class="pt-spec">' + row('Phone', '<a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a>') + row('Email', '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>') + '</div><p class="ap-all"><a href="#/messages">Send a message</a></p>']
+    ], '', 'account');
+    var g = $('#ac-f'), e = $('.err', g), done = $('#ac-ok');
+    g.addEventListener('input', function () { e.hidden = done.hidden = true; });
+    g.addEventListener('submit', function (x) { x.preventDefault(); var n = trim($('#ac-n').value), c = $('#ac-c'), b = $('button', g); if (!n) { e.textContent = 'Add your name.'; e.hidden = false; $('#ac-n').focus(); return; } b.disabled = true;
+      know({ name: n, company: c ? trim(c.value) : s.org || '', phone: trim($('#ac-p').value) }).then(function () { if (live()) { b.disabled = false; done.hidden = false; } }); });
+  }
+  function viewSettings(at) {
+    var s = state.session, live = app.now();
+    app.sections('Settings', [
+      ['password', s.hasPw ? 'Change your password' : 'Set a password', '<p>You can sign in with a code by email, or with a password if you like that better.</p><form class="msgf" id="pt-chg" novalidate><input type="email" autocomplete="username" value="' + esc(s.email) + '" hidden readonly><div class="fld"><label for="pt-chg-pw">New password (8 or more characters)</label>' +
         '<div class="pt-pwbox"><input id="pt-chg-pw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="pt-chg-e"><button class="pt-show" type="button" data-for="pt-chg-pw" aria-pressed="false">Show</button></div></div>' +
         '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn line" type="submit">Save password</button></div></form>'],
-      ['contact', 'Contact us', '<div class="pt-spec">' + row('Phone', '<a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a>') + row('Email', '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>') + '</div>' +
-        '<div class="msgf" id="pt-msg" hidden><div class="fld"><label for="pt-about">Email us about a load</label><select id="pt-about"></select></div><div class="fact"><a class="btn line" id="pt-about-go" href="#">Write the email</a></div><p class="fine">This opens your email app with the load number filled in.</p></div>'],
       ['phone', 'On your phone', '<p>Put EFG Portal on your home screen. iPhone: Share, then Add to Home Screen. Android: the browser menu, then Install or Add to Home screen.</p>']
-    ].concat(papers ? [papers.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (papers) papers.bindSettings(at === 'prints');
+    ].concat(papers ? [papers.settings()] : []), /^(password|prints)$/.test(at) ? at : '', 'settings'); if (papers) papers.bindSettings(at === 'prints');
     var f = $('#pt-chg'), i = $('#pt-chg-pw'), e1 = $('#pt-chg-e'), ok = $('#pt-chg-ok');
     $('.pt-show', f).addEventListener('click', function () { flip(this); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); e1.hidden = true; ok.hidden = true;
       if (i.value.length < 8) { e1.textContent = 'Use 8 or more characters.'; e1.hidden = false; i.focus(); return; }
       var b = $('button[type=submit]', f); b.disabled = true;
-      Auth.setPw(i.value).then(function () { s.hasPw = true; $('#pt-setpw').hidden = true; if (!live()) return; b.disabled = false; i.value = ''; ok.textContent = 'Saved. Use it next time you sign in.'; ok.hidden = false; })
+      Auth.setPw(i.value).then(function () { s.hasPw = true; if (!live()) return; b.disabled = false; i.value = ''; ok.textContent = 'Saved. Use it next time you sign in.'; ok.hidden = false; })
         .catch(function (er) { b.disabled = false; e1.textContent = er && er.code === 'same_password' ? 'That is your current password. Pick a different one.' : pwDown(er); e1.hidden = false; });
     });
-    Data.getLoads().then(function (loads) {      // the load picker shows only when there is a load to pick
-      if (!live() || !loads.length) return;
-      var sel = $('#pt-about'), go = $('#pt-about-go');
-      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + (l.po ? ', PO ' + l.po : '') + (window.EFGLoad.lane(l) ? ', ' + window.EFGLoad.lane(l) : '')) + '</option>'; }).join('');
-      function set() { var l = loads.filter(function (x) { return key(x) === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
-      sel.addEventListener('change', set); set(); $('#pt-msg').hidden = false;
-    }).catch(function () { /* the phone and email above still work */ });
   }
 
   /* ------------------------------------------------------------------ routing and sign-in */
@@ -568,29 +514,30 @@
     var many = sess.companies && sess.companies.length > 1, pick = $('#pt-co');
     state.co = many ? sess.companies[0].id : '';
     if (many && !pick.onchange) pick.onchange = function () {      // the other company: nothing of the first one stays
-      var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); if (window.EFGMore) window.EFGMore.owner(state.session.uid, id); if (papers) window.EFGPapers.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
+      var id = pick.value; forget(); state.co = id; if (tools) window.EFGTools.owner(state.session.uid, id); if (window.EFGMore) window.EFGMore.owner(state.session.uid, id); if (papers) window.EFGPapers.owner(state.session.uid, id); F.sent.owner(state.session.uid, id); state.session.companies.forEach(function (c) { if (c.id === id) state.session.account = c.name; });
       if (/^#\/load\//.test(location.hash)) location.hash = '#/loads'; else route();
     };
     if (window.EFGMore) window.EFGMore.owner(sess.uid, state.co); if (papers) window.EFGPapers.owner(sess.uid, state.co);
     if (tools) window.EFGTools.owner(sess.uid, state.co);      // what is typed in a tool belongs to one person and one company
-    $('#pt-setpw').hidden = sess.hasPw !== false || pwLater();
-    if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/home'); } catch (e) { location.hash = '#/home'; } }
-    route();
+    F.sent.owner(sess.uid, state.co);
+    if (!/^#\/./.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#/loads'); } catch (e) { location.hash = '#/loads'; } }
+    if (sess.asked || sess.name) { app.person(person_(sess)); route(); return; }
+    F.hello({ app: app, me: me(), done: function (d) { know(d); app.quietFirst(); route(); } });      // once, after the first sign-in: the name and the company
   }
-  function showSign() {
-    var out = state.session; forget(); if (tools && out) window.EFGTools.wipe(); if (window.EFGMore && out) window.EFGMore.wipe(); if (papers && out) window.EFGPapers.wipe(); state.session = null; dash.hidden = true; sign.hidden = false; app.person(null); app.title('Sign in');
-    if (Auth.signInPw) { $('#pt-pw-form').hidden = false; $('#pt-signin-form').hidden = true; } else { $('#pt-signin-form').hidden = false; }
-    $('#pt-sent').hidden = true; $('#pt-tabs').hidden = !Auth.signInPw; $('#pt-lede').hidden = !Auth.signInPw;
+  var PARTS = ['#pt-signin-form', '#pt-pw-form', '#pt-newpw-form', '#pt-sent', '#pt-enter', '#pt-lede', '#pt-stale'];
+  function only() { var on = [].slice.call(arguments); PARTS.forEach(function (p) { $(p).hidden = on.indexOf(p) < 0; }); }
+  /* The first step, the same for a new account and for an old one: the email, and a code. stale: they came with a link or a code that no longer works. One line says so, and the button sends a new one. */
+  function showSign(stale) {
+    var out = state.session; forget(); if (tools && out) window.EFGTools.wipe(); if (window.EFGMore && out) window.EFGMore.wipe(); if (papers && out) window.EFGPapers.wipe(); if (out) F.sent.out(); state.session = null; dash.hidden = true; sign.hidden = false; app.person(null); app.title('Sign in');
+    only('#pt-signin-form', stale === true ? '#pt-stale' : '#pt-lede'); $('#pt-mail-go').textContent = stale === true ? 'Send me a new code' : 'Email me a code'; if (stale === true) semail.focus();
   }
-  function pwLater() { try { return sessionStorage.getItem('pt-pw-later') === '1'; } catch (e) { return false; } }
   function emailError(v) { return !v ? 'Add your email.' : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check that email. It should look like name@company.com.'); }
 
   var sf = $('#pt-signin-form'), semail = $('#pt-email'), serr = $('#pt-email-e');
 
-  /* Email and password sign-in (primary). The emailed link below stays as the backup. */
-  var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwok = $('#pt-pw-ok'), pwgo = $('#pt-pw-go'), creating = false;
+  var pwf = $('#pt-pw-form'), pwe = $('#pt-pw-email'), pwp = $('#pt-pw'), pwerr = $('#pt-pw-e'), pwgo = $('#pt-pw-go');
   var npf = $('#pt-newpw-form'), npw = $('#pt-newpw'), nperr = $('#pt-newpw-e');
-  function pwMsg(t, good) { pwerr.hidden = !!good || !t; pwok.hidden = !good || !t; (good ? pwok : pwerr).textContent = t || ''; }
+  function pwMsg(t) { pwerr.hidden = !t; pwerr.textContent = t || ''; }
   function pwDown(er) {      // says what went wrong, and never "wrong password" for a fault on our side
     var c = (er && er.code) || '', m = (er && er.message) || '';
     if (/rate_limit/.test(c) || /rate limit|too many|security purposes/i.test(m)) return 'Too many tries right now. Wait a while and try again, or ' + callUs();
@@ -599,86 +546,67 @@
     if (er && er.status >= 400 && er.status < 500) return 'That did not work. Try again, or ' + callUs();
     return 'Sign-in is not working right now. Check your connection and try again, or ' + callUs();
   }
-  function setCreating(on) {
-    creating = on; pwgo.textContent = on ? 'Create the account' : 'Sign in';
-    $('#pt-tab-in').setAttribute('aria-pressed', on ? 'false' : 'true'); $('#pt-tab-new').setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('#pt-lede').textContent = on ? 'Enter your work email and pick a password. We email you a code to confirm it is you.' : 'Use your email and password.';
-    $('#pt-pw-l').textContent = on ? 'Pick a password (8 or more characters)' : 'Password'; $('#pt-pw-more').hidden = on;
-    pwp.setAttribute('autocomplete', on ? 'new-password' : 'current-password'); pwMsg('');
+  var codeType = 'email';      // what the emailed code is for: 'email' (sign-in, also of a new account) or 'recovery' (forgot password)
+  function askCode(email, type) {
+    codeType = type; only('#pt-sent'); $('#pt-sent-to').textContent = email; $('#pt-code').value = ''; $('#pt-code-e').hidden = true; $('#pt-code-say').textContent = '';
+    $('#pt-code-go').textContent = type === 'recovery' ? 'Continue' : 'Sign in'; $('#pt-code').focus();
   }
-  var codeType = 'email';      // what the emailed code is for: 'email' (new account or sign-in) or 'recovery' (forgot password)
-  function askCode(email, type, isNew) {
-    codeType = type; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true;
-    $('#pt-sent-to').textContent = email; $('#pt-code').value = ''; $('#pt-code-e').hidden = true; $('#pt-sent-had').hidden = !isNew;
-    $('#pt-code-go').textContent = type === 'recovery' ? 'Continue' : isNew ? 'Confirm and sign in' : 'Sign in';
-    var s = $('#pt-sent'); s.hidden = false; $('#pt-code').focus();
-  }
-  function askNewPw() { recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true; $('#pt-sent').hidden = true; npf.hidden = false; npw.focus(); }
+  function askNewPw() { recovering = true; sign.hidden = false; dash.hidden = true; only('#pt-newpw-form'); npw.focus(); }
   $$('.pt-show').forEach(function (b) { b.addEventListener('click', function () { flip(b); }); });
   function flip(b) { var i = document.getElementById(b.getAttribute('data-for')), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); i.focus(); }
-  if (Auth.signInPw) {
-    $('#pt-tab-in').addEventListener('click', function () { setCreating(false); sf.hidden = true; pwf.hidden = false; });
-    $('#pt-tab-new').addEventListener('click', function () { setCreating(true); sf.hidden = true; pwf.hidden = false; });
-    pwf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = trim(pwe.value), msg = emailError(v), p = pwp.value;
-      if (msg) { pwMsg(msg); pwe.focus(); return; }
-      if (!p) { pwMsg('Enter your password.'); pwp.focus(); return; }
-      if (creating && p.length < 8) { pwMsg('Use 8 or more characters for the password.'); pwp.focus(); return; }
-      pwgo.disabled = true; pwMsg('');
-      if (creating) {
-        Auth.signUpPw(v, p).then(function (r) {
-          pwgo.disabled = false;
-          if (r.confirm) { setCreating(false); pwp.value = ''; askCode(v, 'email', true); }
-          else Auth.session().then(function (s) { if (s) showDash(s); });
-        }).catch(function (er) { pwgo.disabled = false; if (/already|registered/i.test((er && er.message) || '')) { setCreating(false); pwp.value = ''; askCode(v, 'email', true); } else pwMsg(pwDown(er));      // the same screen as for a new address: it never says who has an account
-         });
-      } else {
-        Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
-          .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Open the link we sent you, then sign in.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or press Forgot your password.' : pwDown(er)); });
-      }
-    });
-    $('#pt-pw-forgot').addEventListener('click', function () {
-      var v = trim(pwe.value), msg = emailError(v);
-      if (msg) { pwMsg('Enter your email above, then press Forgot your password.'); pwe.focus(); return; }
-      Auth.resetPw(v).then(function () { askCode(v, 'recovery', false); }).catch(function (er) { pwMsg(pwDown(er)); });
-    });
-    $('#pt-pw-link').addEventListener('click', function () { pwf.hidden = true; sf.hidden = false; $('#pt-lede').textContent = 'We email you a link and a code. No password needed.'; semail.value = pwe.value; semail.focus(); });
-    [pwe, pwp].forEach(function (i) { i.addEventListener('input', function () { pwMsg(''); }); });
-    $('#pt-link-back').addEventListener('click', function () { sf.hidden = true; pwf.hidden = false; setCreating(false); });
-    Auth.onRecovery(askNewPw);
-    npf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
-      Auth.setPw(npw.value).then(function () { recovering = false; return Auth.session(); }).then(function (s) { npf.hidden = true; if (s) showDash(s); else showSign(); })
-        .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : er && er.code === 'same_password' ? 'That is your old password. Pick a different one.' : 'That did not save. Try the reset link again, or ' + callUs(); nperr.hidden = false; });
-    });
-    $('#pt-setpw-no').addEventListener('click', function () { try { sessionStorage.setItem('pt-pw-later', '1'); } catch (e) { /* it shows again next time */ } $('#pt-setpw').hidden = true; });
-  } else { pwf.hidden = true; sf.hidden = false; $('#pt-tabs').hidden = true; $('#pt-link-back').parentNode.hidden = true; $('#pt-code-form').hidden = true; }
+  pwf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = trim(pwe.value), msg = emailError(v), p = pwp.value;
+    if (msg) { pwMsg(msg); pwe.focus(); return; }
+    if (!p) { pwMsg('Enter your password.'); pwp.focus(); return; }
+    pwgo.disabled = true; pwMsg('');
+    Auth.signInPw(v, p).then(function () { return Auth.session(); }).then(function (s) { pwgo.disabled = false; pwp.value = ''; if (s) showDash(s); else pwMsg('That email or password did not match.'); })
+      .catch(function (er) { pwgo.disabled = false; pwMsg(/confirm/i.test((er && er.message) || '') ? 'Confirm your email first. Press \u201cEmail me a code instead\u201d and type the code.' : (er && er.code) === 'invalid_credentials' || /invalid login credentials/i.test((er && er.message) || '') ? 'That email or password did not match. Try again, or have us email you a code.' : pwDown(er)); });
+  });
+  $('#pt-pw-forgot').addEventListener('click', function () {
+    var v = trim(pwe.value), msg = emailError(v);
+    if (msg) { pwMsg('Enter your email above, then press Forgot your password.'); pwe.focus(); return; }
+    Auth.resetPw(v).then(function () { askCode(v, 'recovery'); }).catch(function (er) { pwMsg(pwDown(er)); });
+  });
+  $('#pt-use-pw').addEventListener('click', function () { only('#pt-pw-form'); pwMsg(''); pwe.value = semail.value; (pwe.value ? pwp : pwe).focus(); });
+  $('#pt-link-back').addEventListener('click', function () { only('#pt-signin-form', '#pt-lede'); semail.value = pwe.value; pwp.value = ''; semail.focus(); });
+  [pwe, pwp].forEach(function (i) { i.addEventListener('input', function () { pwMsg(''); }); });
+  Auth.onRecovery(askNewPw);
+  npf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (npw.value.length < 8) { nperr.textContent = 'Use 8 or more characters.'; nperr.hidden = false; return; }
+    Auth.setPw(npw.value).then(function () { recovering = false; return Auth.session(); }).then(function (s) { npw.value = ''; if (s) showDash(s); else showSign(); })
+      .catch(function (er) { nperr.textContent = er && er.code === 'weak_password' ? pwDown(er) : er && er.code === 'same_password' ? 'That is your old password. Pick a different one.' : 'That did not save. Try again, or ' + callUs(); nperr.hidden = false; });
+  });
+  /* A code goes out. The first time and every "Send me a new code" go this one way. */
+  function mailCode(v) { return Auth.signIn(v).then(function () { askCode(v, 'email'); }); }
   sf.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = trim(semail.value), msg = emailError(v);
     serr.textContent = msg; serr.hidden = !msg; semail.parentNode.classList.toggle('bad', !!msg);
     if (msg) { semail.setAttribute('aria-invalid', 'true'); semail.focus(); return; }
     semail.removeAttribute('aria-invalid');
-    var b = $('button[type=submit]', sf); b.disabled = true;
-    Auth.signIn(v).then(function (r) {
-      b.disabled = false; askCode(v, 'email', false);
-    }).catch(function () { b.disabled = false; serr.textContent = 'That did not send. Try again, or contact us.'; serr.hidden = false; });
+    var b = $('#pt-mail-go'); b.disabled = true;
+    mailCode(v).then(function () { b.disabled = false; }, function (er) { b.disabled = false; serr.textContent = sendDown(er); serr.hidden = false; });
   });
+  function sendDown(er) { return /rate_limit/.test((er && er.code) || '') || /rate limit|security purposes|too many/i.test((er && er.message) || '') ? 'We just sent one. Wait a minute, then press it again.' : 'That did not send. Try again, or ' + callUs(); }
   semail.addEventListener('input', function () { serr.hidden = true; semail.removeAttribute('aria-invalid'); semail.parentNode.classList.remove('bad'); });
-  var cf = $('#pt-code-form'), ccode = $('#pt-code'), cerr = $('#pt-code-e'), lastEmail = '';
+  var cf = $('#pt-code-form'), ccode = $('#pt-code'), cerr = $('#pt-code-e');
   cf.addEventListener('submit', function (e) {
     e.preventDefault();
     var c = trim(ccode.value).replace(/\s+/g, ''), email = trim($('#pt-sent-to').textContent);
     if (!/^\d{6,10}$/.test(c)) { cerr.textContent = 'The code is numbers only. Check your email.'; cerr.hidden = false; ccode.focus(); return; }
     var b = $('button[type=submit]', cf); b.disabled = true;
     if (codeType === 'recovery') recovering = true;      // before the call: the sign-in that follows must not open the loads
-    Auth.verifyCode(email, c, codeType).then(function () { return Auth.session(); }).then(function (s) { b.disabled = false; if (codeType === 'recovery') askNewPw(); else if (s) showDash(s); else { cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; } })
-      .catch(function () { b.disabled = false; if (codeType === 'recovery') recovering = false; cerr.textContent = 'That code did not work. Check it, or ask for a new one.'; cerr.hidden = false; });
+    Auth.verifyCode(email, c, codeType).then(function () { return Auth.session(); }).then(function (s) { b.disabled = false; if (codeType === 'recovery') askNewPw(); else if (s) showDash(s); else throw 0; })
+      .catch(function (er) { b.disabled = false; if (codeType === 'recovery') recovering = false; var down = er && !(er.status >= 400 && er.status < 500) && /fetch|network|load/i.test(er.message || ''); cerr.textContent = down ? 'That did not go through. Check your connection and press it again.' : 'That code does not work any more, or a number is off. Check it, or press Send me a new code.'; cerr.hidden = false; ccode.focus(); });
+  });
+  $('#pt-code-new').addEventListener('click', function () {      // the same kind of code again: the older one stops working
+    var b = this, v = trim($('#pt-sent-to').textContent), kind = codeType, say_ = $('#pt-code-say'); b.disabled = true; say_.textContent = '';
+    (kind === 'recovery' ? Auth.resetPw(v) : Auth.signIn(v)).then(function () { askCode(v, kind); b.disabled = false; say_.textContent = 'A new code is on its way. Only the newest one works.'; }, function (er) { b.disabled = false; cerr.textContent = sendDown(er); cerr.hidden = false; });
   });
   ccode.addEventListener('input', function () { cerr.hidden = true; });
-  $('#pt-sent-back').addEventListener('click', function () { showSign(); if (Auth.signInPw) { setCreating(false); pwe.focus(); } else semail.focus(); });
+  $('#pt-sent-back').addEventListener('click', function () { showSign(); semail.focus(); });
   $('#pt-out').addEventListener('click', function () { Auth.signOut().catch(function () { /* signed out here all the same */ }).then(function () { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } showSign(); say('You are signed out.'); }); });
   window.addEventListener('hashchange', route);
   /* Another tab signed out, the session ran out, or someone else signed in: this tab lets go of what it shows. */
@@ -696,19 +624,22 @@
   /* An emailed link opens this page as #/enter/<email or recovery>/<token>. The token is spent only when the button is pressed:
    * company mail scanners open every link in an email, and a link that signs in by itself would be used up before the customer sees it. */
   var enter = Auth.verifyLink && /^#\/enter\/(email|recovery)\/([\w-]{16,})$/.exec(location.hash);
+  /* A link that no longer works: it was opened before, it is old, or it was asked for on another device. The sign-in service says so in the address (#error=... or ?error=...), or leaves a ?code= that this device cannot use. */
+  var was = location.hash + ' ' + location.search, dead = !enter && (/[#?&]error(_code|_description)?=/.test(was) || /[?&](code|token|token_hash)=/.test(location.search));
+  if (dead && /[#?&]error/.test(was)) try { history.replaceState(null, '', location.pathname); } catch (e) { /* the line below says it */ }
   if (enter) {
-    recovering = true; sign.hidden = false; dash.hidden = true; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true; $('#pt-enter').hidden = false;
+    recovering = true; sign.hidden = false; dash.hidden = true; only('#pt-enter');
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the token works once anyway */ }
     var rec = enter[1] === 'recovery', eb = $('#pt-enter-go'), ee = $('#pt-enter-e');
     if (rec) { $('#pt-enter-h').textContent = 'Choose a new password'; $('#pt-enter-t').textContent = 'Press the button, then pick your new password.'; eb.textContent = 'Continue'; }
     eb.addEventListener('click', function () {
       eb.disabled = true; ee.hidden = true;
-      Auth.verifyLink(enter[2], enter[1]).then(function () { $('#pt-enter').hidden = true; if (rec) { askNewPw(); return; } recovering = false; return Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }); })
-        .catch(function (er) { eb.disabled = false; ee.textContent = er && er.status >= 400 && er.status < 500 ? 'This link was already used or has expired. Go to sign in and ask for a new one.' : 'That did not go through. Check your connection and try again.'; ee.hidden = false; });
+      Auth.verifyLink(enter[2], enter[1]).then(function () { if (rec) { askNewPw(); return; } recovering = false; return Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }); })
+        .catch(function (er) { eb.disabled = false; if (er && er.status >= 400 && er.status < 500) { recovering = false; showSign(true); return; } ee.textContent = 'That did not go through. Check your connection and try again.'; ee.hidden = false; });
     });
-    $('#pt-enter-back').addEventListener('click', function () { recovering = false; $('#pt-enter').hidden = true; Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }, showSign); });
+    $('#pt-enter-back').addEventListener('click', function () { recovering = false; Auth.session().then(function (s) { if (s) showDash(s); else showSign(); }, showSign); });
   }
 
-  Auth.session().then(function (s) { if (s) showDash(s); else if (!recovering) showSign(); }).catch(function () { if (!recovering) showSign(); });
+  Auth.session().then(function (s) { if (dead) try { history.replaceState(null, '', location.pathname + (s ? location.hash : '')); } catch (e) { /* ignore */ } if (s) showDash(s); else if (!recovering) showSign(dead); }).catch(function () { if (!recovering) showSign(); });
   window.EFGPortal = { config: PORTAL_CONFIG, Auth: Auth, Data: Data };      // handles for the test and for the console; nothing secret is on them
 })();
