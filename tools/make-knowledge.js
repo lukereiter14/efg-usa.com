@@ -50,7 +50,8 @@ const GROUPS = [
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
     ['open-deck-market.html', 'Market insights', 'Is trucking tighter or looser, and what to do about it', 'market insights trend cycle capacity tight loose rates season open deck'],
-    ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions']
+    ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions'],
+    ['lane-check.html', 'Lane check', 'Enter your lanes and see how busy each one is, both ways', 'lane lanes check tool backhaul balance busy thin origin destination spreadsheet']
   ] }
 ];
 

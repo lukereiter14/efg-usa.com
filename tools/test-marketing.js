@@ -21,6 +21,8 @@ for (const f of live) {
   // Carrier vetting and Technology each have a row of choices that only changes which sample is shown. Radio buttons with these ids, in no form: nothing is typed, kept or sent
   const VIEW = { 'carrier-vetting.html': /^(gt[0-6]|dm[1-3])$/, 'technology.html': /^tp[1-6]$/ }[f], shows = x => VIEW && x.tag === 'input' && x.attrs.type === 'radio' && VIEW.test(x.attrs.id || '');
   const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag) && !shows(x)).map(x => x.tag + '#' + (x.attrs.id || ''));
+  // lane-check.html is the one public tool page, asked for by Luke on December 27, 2026 (6:01 AM ET): it sends nothing itself and ends in one quote button. Its own checks: tools/test-lane-check.js and test-lane-check-page.js
+  if (f === 'lane-check.html') { ok((main.match(/href="send-a-load\.html/g) || []).length === 1 && boxes.join() === 'form#,input#lc-from,input#lc-to,select#lc-trailer,select#lc-freight,textarea#lc-list-in' && !PUSH.test(main), f + ': more to fill in than its own five boxes, or more than one quote button: ' + boxes); continue; }
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
   const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html', 'credit.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
