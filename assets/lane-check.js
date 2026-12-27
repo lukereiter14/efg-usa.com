@@ -41,9 +41,10 @@
 
   /* ================================================================ the one word
    * strong: the busiest tenth of all area pairs, some: the busiest quarter. A pair is one direction between two areas.
-   *   Strong both ways     the busier direction is strong and the quieter one carries at least a third of it
-   *   Strong going out     the busier direction is strong, it is yours, and less than a third comes back
-   *   Strong coming back   the busier direction is strong and it is the way back
+   *   Strong both ways     one direction is strong and the quieter one carries at least a third of the busier one
+   *   Strong going out     one direction is strong, more goes out, and less than a third of that comes back
+   *   Strong coming back   the same, turned round
+   *                        Strong or not is asked of the ranked figure (NO LEAPS in tools/make-lane-check.js). Which way it leans is asked of the official tons, the ones shown
    *   Steady               neither is strong, one of them is in the busiest quarter. Or both are thin, but the two whole states are in the busiest quarter of state pairs
    *   Thin                 none of these
    *   Local                both towns are in one area: the figures show no direction there
@@ -59,8 +60,8 @@
   };
   function pair(L, n, o, d) { var i = o * n + d, r = L.tons[i]; L.leap.some(function (x) { return x[0] === i && (r = x[1], true); }); return { tons: L.tons[i], rank: r }; }
   function word(L, out, back) {
-    var hi = Math.max(out.rank, back.rank), lo = Math.min(out.rank, back.rank);
-    if (hi >= L.strong) return lo * 3 >= hi ? 'both' : out.rank > back.rank ? 'out' : 'back';
+    var hi = Math.max(out.rank, back.rank);
+    if (hi >= L.strong) return Math.min(out.tons, back.tons) * 3 >= Math.max(out.tons, back.tons) ? 'both' : out.tons > back.tons ? 'out' : 'back';
     return hi >= L.some ? 'steady' : 'thin';
   }
   function judge(D, a, b) {      // a, b: { name, st, lat, lon, area }
@@ -77,6 +78,12 @@
     if (r.k === 'steady' && !r.whole && Math.min(r.out, r.back) * 3 < Math.max(r.out, r.back)) r.why = r.out > r.back ? 'Open deck freight moves here, most of it going out. Not one of the busiest lanes.' : 'Open deck freight moves here, most of it coming back. Not one of the busiest lanes.';
     return r;
   }
+  /* freight that is mostly counted in a group the tons leave out (tools/freight-map-groups.js): said beside the tons, so nobody reads them as his own freight */
+  var LEFT = {
+    'Precast concrete': 'Precast is not in this count.', 'Brick, block and pavers': 'Brick, block and pavers are not in this count.', 'Truck bodies and trailers': 'Truck bodies and trailers are not in this count.', 'Modular buildings': 'Modular buildings are not in this count.',
+    'Transformers and electrical': 'Transformers and switchgear are not in this count.', 'Nursery and landscape': 'Nursery stock and pavers are not in this count.', 'Building materials': 'Wallboard, asphalt shingles and block are not in this count.', 'Data center equipment': 'Generators, transformers and switchgear are not in this count.', 'Playground equipment': 'The source does not name playground equipment.'
+  };
+  function left(l) { return l.r.k !== 'none' && LEFT[l.freight] ? LEFT[l.freight] + ' It shows how busy the ' + (l.r.k === 'local' ? 'area' : 'lane') + ' is with other open deck freight.' : ''; }
   function tons(k) { return k < .05 ? 'None recorded' : k < 1 ? 'Under 1,000 tons' : k >= 999.5 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons'; }
 
   /* ================================================================ the trailer. The figures are those of equipment.html and the trailer pages. All are typical */
@@ -97,7 +104,8 @@
   }
 
   /* ================================================================ a pasted list. Any columns, with or without a heading: the first two places on a line are the lane */
-  var KIND = [['Step deck', /\b(?:step[\s-]?decks?|drop[\s-]?decks?|stepdecks?)\b/i], ['Double drop', /\bdouble[\s-]?drops?\b/i], ['RGN', /\b(?:rgns?|low[\s-]?boys?|removable goose\s?necks?)\b/i], ['Conestoga', /\bcon[ie]stogas?\b/i], ['Hotshot', /\bhot[\s-]?shots?\b/i], ['Stretch', /\b(?:stretch(?:ed)?|extendable)\b(?: (?:flatbed|step deck|trailer|rgn))?/i], ['Flatbed', /\bflat[\s-]?beds?\b|\bflats?\b/i]];
+  var KIND = [['Step deck', /\b(?:step[\s-]?decks?|drop[\s-]?decks?|stepdecks?)\b/i], ['Double drop', /\bdouble[\s-]?drops?\b/i], ['RGN', /\b(?:rgns?|low[\s-]?boys?|removable goose\s?necks?)\b/i], ['Conestoga', /\bcon[ie]stogas?\b/i], ['Hotshot', /\bhot[\s-]?shots?\b/i], ['Stretch', /\b(?:stretch(?:ed)?|extendable)\b(?: (?:flatbed|step deck|trailer|rgn))?/i], ['Flatbed', /\bflat[\s-]?beds?\b|\bflats?\b|\bfb\b/i], ['Double drop', /\bdd\b/i]];
+  var ARROW = '(?:to|-+>|=>|>|\\u2192|\\/|[-\\u2013\\u2014])', LA1 = new RegExp('^\\s*"?L\\.?A\\.?"?(?=\\s+' + ARROW + '\\s|\\t)', 'i'), LA2 = new RegExp('(\\s' + ARROW + '\\s+)L\\.?A\\.?(?=\\s*(?:$|[,;|\\t]))(?!\\s*,\\s*CA\\b)', 'i');
   var WORDS = [['Steel and metals', /\b(steel|metal|coils?|plate|beams?|rebar|alumin|iron)/i], ['Pipe and tube', /\b(pipe|tub(e|ing)|conduit)/i], ['Lumber', /\b(lumber|plywood|osb|timbers?|wood)\b/i], ['Building materials', /\b(roofing|shingles|drywall|truss|building material|siding|insulation)/i], ['Precast concrete', /\b(precast|concrete|culvert|vaults?)\b/i], ['Brick, block and pavers', /\b(brick|block|paver)/i], ['Construction equipment', /\b(excavator|loader|dozer|telehandler|skid steer|construction equip|lifts?\b)/i], ['Agricultural equipment', /\b(tractor|combine|farm|agricultur)/i], ['Transformers and electrical', /\b(transformer|switchgear|electrical)/i], ['Tanks and vessels', /\b(tanks?|vessels?)\b/i], ['Containers', /\bcontainers?\b/i], ['Solar racking', /\bsolar/i], ['Wind and energy', /\bwind\b/i], ['Boats and marine', /\bboats?\b/i], ['HVAC and rooftop units', /\b(hvac|rooftop|chillers?)\b/i], ['Conveyors', /\bconveyor/i], ['Guardrail', /\bguardrail/i], ['Modular buildings', /\bmodular/i], ['Machinery', /\b(machine|machinery|press(es)?\b|equipment)/i]];
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').replace(/^[\s"']+|[\s"',]+$/g, ''); }
   /* read(text): EFGCityFill.read on the list of towns, { e } when it is one place for sure. place(text): EFGStops.place, { city, state, zip } */
@@ -105,8 +113,9 @@
     var out = { lanes: [], lost: [], over: 0 }, turn = false, rows = String(text || '').split(/\r?\n/).filter(function (r) { return clean(r); });
     var head = rows[0] || '', o = head.search(/\b(origin|pick\s?-?up|from|ship(per|s)?|load(ing)?)\b/i), d = head.search(/\b(dest(ination)?|deliver(y|s)?|drop(\s?off)?|to|consignee|receiver)\b/i);
     rows.forEach(function (row, n) {
-      var t = row, kind = 'Not sure', freight = '', cells, got = [], i, p, e, z;
+      var t = row.replace(LA1, 'Los Angeles, CA').replace(LA2, '$1Los Angeles, CA'), kind = 'Not sure', freight = '', cells, got = [], i, p, e, z;
       KIND.some(function (k) { if (!k[1].test(t)) return false; kind = k[0]; t = t.replace(k[1], ' | '); return true; });
+      t = t.replace(/([a-z.)])\s*\/\s*(?=[a-z])|\s\/\s/gi, '$1 | ').replace(/\b([A-Z]{2})\s+SD\s*$/i, function (all, s) { return state(s) ? s + ' | SD' : all; });      // "OK SD": the second one is a step deck
       cells = t.replace(/"([^"]*)"/g, '$1').replace(/\s+(?:to|->|-->|=>|>|\u2192|[-\u2013\u2014])\s+|\u2192|\s*->\s*/gi, ' | ').split(/[\t;|,]/).map(clean).filter(Boolean);
       function town(words, zip) { var r = read(words + (zip ? ' ' + zip : '')); if (r && r.ask && zip) r = read(words); return r && r.e || null; }
       function state(c) { return c && (/^[A-Za-z]{2}$/.test(c) || /^[A-Za-z ]{4,}$/.test(c)) ? place('X, ' + c).state || '' : ''; }
@@ -122,6 +131,10 @@
         if (!e && !/\d/.test(c)) e = town(c, '');
         if (e) got.push(e);
       }
+      if (kind === 'Not sure' && got.length > 1 && cells.slice(i).some(function (c) { return /^SD$/i.test(c); })) kind = 'Step deck';
+      if (got.length < 2) (function (w) {      // "Houston TX Dallas TX", nothing between them: cut after a state, and only when both halves are towns for sure
+        for (var k = 1, m, a, b; k < w.length; k++) if (state(w[k]) && (a = town(w.slice(0, k + 1).join(' '), ''))) for (m = k + 2; m < w.length; m++) if (state(w[m]) && (b = town(w.slice(k + 1, m + 1).join(' '), ''))) { got = [a, b]; if (kind === 'Not sure' && /^SD$/i.test(w[m + 1] || '')) kind = 'Step deck'; return; }
+      })(t.replace(/[",;|\s]+/g, ' ').trim().split(' '));
       if (n === 0 && got.length < 2 && o >= 0 && d >= 0) { turn = d < o; return; }
       if (got.length < 2) { out.lost.push(clean(row).slice(0, 80)); return; }
       WORDS.some(function (w) { if (!w[1].test(t)) return false; freight = w[0]; return true; });
@@ -137,10 +150,10 @@
   }
   function told(lanes) {      // the list as words, to copy
     return 'Lane check, Engineered Freight Group\n\n' + lanes.map(function (l, i) {
-      var r = l.r; return (i + 1) + '. ' + l.from.name + ' to ' + l.to.name + '\n   ' + SAY[r.k][0] + (r.miles ? ', ' + band(r.miles).toLowerCase() + ' by road, estimated' : '') + '\n   ' + (r.k === 'none' ? r.why : r.k === 'local' ? 'Stayed in the area: ' + tons(r.out) : 'Going out: ' + tons(r.out) + '. Coming back: ' + tons(r.back)) + (r.whole ? ' (' + r.from + ' and ' + r.to + ', whole states)' : '') + '\n   Trailer: ' + tname(l.trailer) + (l.freight ? '. Freight: ' + l.freight : '') + '\n   What helps: ' + SAY[r.k][3];
-    }).join('\n\n') + '\n\nOpen deck freight by truck, all shippers, 2022. Freight Analysis Framework 6.0, Bureau of Transportation Statistics, https://www.bts.gov/faf. It says how busy a lane is, not what trucks are open today.\nhttps://efg-usa.com/lane-check.html\n';
+      var r = l.r; return (i + 1) + '. ' + l.from.name + ' to ' + l.to.name + '\n   ' + SAY[r.k][0] + (r.miles ? ', ' + band(r.miles).toLowerCase() + ' by road, estimated' : '') + '\n   ' + (r.k === 'none' ? r.why : r.k === 'local' ? 'Stayed in the area: ' + tons(r.out) : 'Going out: ' + tons(r.out) + '. Coming back: ' + tons(r.back)) + (r.whole ? ' (' + r.from + ' and ' + r.to + ', whole states)' : '') + (left(l) ? '\n   ' + left(l) : '') + '\n   Trailer: ' + tname(l.trailer) + (l.freight ? '. Freight: ' + l.freight : '') + '\n   What helps: ' + SAY[r.k][3];
+    }).join('\n\n') + '\n\nOpen deck freight by truck, all shippers, 2022. Tons are for the federal area around each town, or the whole state where it says so, not the town itself. Freight Analysis Framework 6.0, Bureau of Transportation Statistics, https://www.bts.gov/faf. It says how busy a lane is, not what trucks are open today.\nhttps://efg-usa.com/lane-check.html\n';
   }
-  var pure = { MAX: MAX, TRAILERS: TRAILERS, SAY: SAY, FIT: FIT, flat: flat, spot: spot, miles: miles, band: band, judge: judge, tons: tons, fits: fits, parse: parse, hand: hand, told: told, home: home, tname: tname };
+  var pure = { MAX: MAX, TRAILERS: TRAILERS, SAY: SAY, FIT: FIT, flat: flat, spot: spot, miles: miles, band: band, judge: judge, tons: tons, fits: fits, LEFT: LEFT, left: left, parse: parse, hand: hand, told: told, home: home, tname: tname };
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
   root.EFGLaneCheck = pure;
 
@@ -165,12 +178,16 @@
   function say(t, bad) { status.textContent = t; status.classList.toggle('bad', !!bad); }
   form.addEventListener('focusin', function () { load().catch(function () {}); });
   function wrong(e, t) { var p = doc.getElementById(e.id + '-e'); p.textContent = t; p.hidden = !t; if (t) e.setAttribute('aria-invalid', 'true'); else e.removeAttribute('aria-invalid'); }
+  // a name that can be more than one place: one question with the places to tap. The same question of city-fill.js is hidden while this one stands (lane-check.css)
+  function which(e, r) {
+    var p = doc.getElementById(e.id + '-e'); wrong(e, r.why === 'which' ? 'Which one?' : 'Did you mean'); r.ask.forEach(function (c) { var b = el('button', 'cf-w', F.named(c)); b.type = 'button'; p.appendChild(doc.createTextNode(' ')); p.appendChild(b); b.addEventListener('click', function () { e.value = F.named(c); wrong(e, ''); var o = [from, to].filter(function (x) { return x.getAttribute('aria-invalid'); })[0]; (o || go).focus(); }); });
+  }
   [from, to].forEach(function (e) { e.addEventListener('input', function () { wrong(e, ''); }); });
   var FAULT = 'The freight figures did not load. Check your connection and press it again.';
   form.addEventListener('submit', function (v) {
     v.preventDefault(); say(D ? '' : 'Loading the freight figures.');
     load().then(function () {
-      var got = [from, to].map(function (e) { var r = read(e.value); wrong(e, r && r.e ? '' : !e.value.trim() ? 'Add a city or ZIP code.' : r && r.ask ? 'Pick one: ' + r.ask.map(F.named).join(', or ') + '.' : 'Pick a city from the list.'); return r && r.e; });
+      var got = [from, to].map(function (e) { var r = read(e.value); if (r && r.ask) which(e, r); else wrong(e, r && r.e ? '' : !e.value.trim() ? 'Add a city or ZIP code.' : 'Pick a city from the list.'); return r && r.e; });
       if (!got[0] || !got[1]) { say(''); (got[0] ? to : from).focus(); return; }
       if (editing < 0 && lanes.length >= MAX) { say('That is ' + MAX + ' lanes, the most at one time. Remove one to add another.', true); return; }
       var l = lane(got[0], got[1], trailer.value, freight.value), at = editing;
@@ -203,7 +220,8 @@
   /* ---- the list */
   var res = $('.lc-res'), ol = $('#lc-list');
   function save() { try { if (lanes.length) localStorage.setItem(KEY, JSON.stringify(lanes.map(function (l) { return [l.from.name, l.to.name, l.trailer, l.freight]; }))); else localStorage.removeItem(KEY); } catch (e) { /* not kept, the page still works */ } }
-  function meter(k) { var m = el('i', 'lc-m'); m.setAttribute('aria-hidden', 'true'); m.dataset.n = SAY[k][1]; for (var i = 0; i < 3; i++) m.appendChild(el('u')); return m; }
+  // the bars say how much is on the side of a truck for this pickup: going out has two, because few trucks come back this way
+  function meter(k) { var m = el('i', 'lc-m'); m.setAttribute('aria-hidden', 'true'); m.dataset.n = k === 'out' ? 2 : SAY[k][1]; for (var i = 0; i < 3; i++) m.appendChild(el('u')); return m; }
   function bars(r) {
     var b = el('dl', 'lc-b'), most = Math.max(r.out || 0, r.back || 0) || 1; (r.k === 'local' ? [['Stays in the area', r.out, 'o']] : [['Going out', r.out, 'o'], ['Coming back', r.back, 'k']]).forEach(function (x) { var d = el('div', x[2]), i = el('i'); i.style.setProperty('--w', Math.max(x[1] / most, x[1] >= .05 ? .012 : 0).toFixed(3)); d.appendChild(el('dt', '', x[0])); var v = el('dd', '', tons(x[1])); d.appendChild(v); d.appendChild(i); b.appendChild(d); }); return b;
   }
@@ -216,11 +234,11 @@
     lanes.forEach(function (l, i) {
       var li = el('li'), h = el('h3', 'lc-h'), b = el('button'), body = el('div', 'lc-d'), id = 'lc-d' + l.id, r = l.r; b.type = 'button'; li.dataset.k = r.k; body.id = id; b.setAttribute('aria-controls', id);
       b.appendChild(el('span', 'lc-i', i + 1)); var w = el('span', 'lc-w'); w.appendChild(el('b', '', l.from.name + ' to ' + l.to.name)); w.appendChild(el('small', '', [r.miles ? band(r.miles) : '', l.trailer === 'Not sure' ? '' : tname(l.trailer), l.freight].filter(Boolean).join(', '))); b.appendChild(w);
-      b.appendChild(el('span', 'lc-o', r.k === 'none' ? '' : r.k === 'local' ? tons(r.out) + ' stay' : tons(r.out) + ' out, ' + tons(r.back).toLowerCase() + ' back'));
+      var q = el('span', 'lc-o', r.k === 'none' ? '' : r.k === 'local' ? tons(r.out) + ' stay' : tons(r.out) + ' out, ' + tons(r.back).toLowerCase() + ' back'); if (r.whole) q.appendChild(el('small', '', 'whole states')); b.appendChild(q);
       var v = el('span', 'lc-v'); v.appendChild(meter(r.k)); v.appendChild(el('b', '', SAY[r.k][0])); b.appendChild(v); h.appendChild(b); li.appendChild(h);
       b.addEventListener('click', function () { var on = !opened[l.id]; opened[l.id] = on; if (on) light(i); set(); });
       b.addEventListener('focus', function () { if (b.matches(':focus-visible')) light(i); });
-      if (r.k !== 'none') { var f = el('div', 'lc-f'); f.appendChild(bars(r)); f.appendChild(el('p', '', (r.k === 'local' ? r.from + ', one federal area' : r.from + ' and ' + r.to) + (r.whole ? ', whole states' : r.k === 'local' ? '' : ', by federal area') + ', 2022')); body.appendChild(f); }
+      if (r.k !== 'none') { var f = el('div', 'lc-f'); f.appendChild(bars(r)); f.appendChild(el('p', '', (r.k === 'local' ? r.from + ', one federal area' : r.from + ' and ' + r.to) + (r.whole ? ', whole states' : r.k === 'local' ? '' : ', by federal area') + ', 2022')); if (left(l)) f.appendChild(el('p', 'lc-left', left(l))); body.appendChild(f); }
       var dl = el('dl', 'lc-t'); [['Why', r.why + (r.leap ? ' The 2022 count is far above the earlier edition, so we ranked it with care.' : '')], ['What helps', SAY[r.k][3]], [l.trailer === 'Not sure' ? 'Trailer' : tname(l.trailer), fits(D, l.trailer, l.freight)]].forEach(function (x) { var d = el('div'); d.appendChild(el('dt', '', x[0])); d.appendChild(el('dd', '', x[1])); dl.appendChild(d); }); body.appendChild(dl);
       var act = el('p', 'lc-a'), ed = el('button', '', 'Change'), rm = el('button', '', 'Remove'); [[ed, 'Change '], [rm, 'Remove ']].forEach(function (x) { x[0].type = 'button'; x[0].setAttribute('aria-label', x[1] + l.from.name + ' to ' + l.to.name); act.appendChild(x[0]); });
       ed.addEventListener('click', function () { from.value = l.from.name; to.value = l.to.name; trailer.value = l.trailer; freight.value = l.freight; wrong(from, ''); wrong(to, ''); mode(i); say('Change the lane, then save it.'); form.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); from.focus({ preventScroll: true }); });
@@ -244,7 +262,7 @@
   /* ---- the page that is printed: one table, never the dark map */
   function paper() {
     var b = $('.lc-paper tbody'); b.textContent = ''; $('.lc-paper .day').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    lanes.forEach(function (l, i) { var r = l.r, tr = el('tr'); [String(i + 1), [l.from.name + ' to ' + l.to.name, [l.trailer === 'Not sure' ? 'Trailer not sure' : tname(l.trailer), l.freight].filter(Boolean).join(', ')], [SAY[r.k][0], r.miles ? band(r.miles) : ''], r.k === 'none' ? 'No figure' : tons(r.out), r.k === 'none' ? 'No figure' : r.k === 'local' ? 'Not split' : tons(r.back), r.k === 'none' ? r.why : SAY[r.k][3]].forEach(function (x) { var td = el('td'); if (Array.isArray(x)) { td.appendChild(el('b', '', x[0])); td.appendChild(el('small', '', x[1])); } else td.textContent = x; tr.appendChild(td); }); b.appendChild(tr); });
+    lanes.forEach(function (l, i) { var r = l.r, tr = el('tr'); function fig(t) { return [t, r.whole ? 'whole states' : '', 'span']; } [String(i + 1), [l.from.name + ' to ' + l.to.name, [l.trailer === 'Not sure' ? 'Trailer not sure' : tname(l.trailer), l.freight].filter(Boolean).join(', ')], [SAY[r.k][0], r.miles ? band(r.miles) : ''], fig(r.k === 'none' ? 'No figure' : tons(r.out)), fig(r.k === 'none' ? 'No figure' : r.k === 'local' ? 'Not split' : tons(r.back)), [r.k === 'none' ? r.why : SAY[r.k][3], left(l), 'span']].forEach(function (x) { var td = el('td'); if (Array.isArray(x)) { td.appendChild(el(x[2] || 'b', '', x[0])); if (x[1]) td.appendChild(el('small', '', x[1])); } else td.textContent = x; tr.appendChild(td); }); b.appendChild(tr); });
   }
 
   /* ================================================================ the map: the land and the pale lines of Home, drawn as shapes, and the lanes over them */
@@ -268,7 +286,8 @@
     if (!ground || !W) return; var small = W < 560, list = lanes.map(function (l, i) { return { l: l, i: i, a: l.from.p, b: l.to.p, m: curve(l.from.p, l.to.p) }; }).filter(function (x) { return seen(x.l); }), full = fit([10, 8, 958, 594], small ? 6 : 14, small ? 6 : 14), c = full;
     if (list.length) {      // around the lanes, never closer than 2.6 times the whole country, and all of them always in view
       var b = [1e9, 1e9, -1e9, -1e9]; list.forEach(function (x) { [x.a, x.b, on(x.a, x.m, x.b, .5)].forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); }); b[2] = Math.max(b[2], b[0] + 1); b[3] = Math.max(b[3], b[1] + 1);
-      c = fit(b, small ? 58 : 120, small ? 44 : 80); c.s = Math.min(c.s, full.s * (small ? 2.6 : 2.1)); if (c.s < full.s * 1.12 && b[1] > 0) c = full;
+      c = fit(b, small ? 58 : 120, small ? list.length > 1 ? 44 : 84 : 80);      // one lane on a phone: both ends on the first screen
+      c.s = Math.min(c.s, full.s * (small ? 2.6 : 2.1)); if (c.s < full.s * 1.12 && b[1] > 0) c = full; else if (small && list.length === 1) c.y += 14 / c.s;
       if (c !== full) [['x', W, 10, 958], ['y', H, Math.min(8, b[1]), 594]].forEach(function (k) { var half = k[1] / 2 / c.s, e = 26 / c.s, lo = k[2] - e + half, hi = k[3] + e - half; c[k[0]] = lo > hi ? (k[2] + k[3]) / 2 : Math.max(lo, Math.min(hi, c[k[0]])); });
     }
     function xy(p) { return [W / 2 + (p[0] - c.x) * c.s, H / 2 + (p[1] - c.y) * c.s]; }
