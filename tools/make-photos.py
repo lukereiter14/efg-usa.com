@@ -18,7 +18,7 @@ SIZES = [('lead-containers-row', '(max-width:899px) 100vw, 68vw'), ('lead-contai
          ('b-heavy-blade', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 68vw'), ('b-heavy-', '100vw'), ('b-grand-rapids', '(max-width:700px) 50vw, (max-width:1000px) 46vw, 32vw'), 
          ('b-crusher', '(max-width:900px) 100vw, 47vw'), ('b-boats', '(max-width:900px) 100vw, 47vw'), ('b-block', '(max-width:900px) 100vw, 47vw'), ('b-conveyor', '(max-width:900px) 100vw, 78vw'), ('b-timber', '(max-width:900px) 100vw, 47vw'), ('b-cooling', '(max-width:900px) 100vw, 47vw'), ('b-modular', '(max-width:900px) 100vw, 78vw'), ('b-nursery', '(max-width:900px) 100vw, 47vw'), ('b-playground', '(max-width:900px) 100vw, 47vw'), ('b-solar', '(max-width:900px) 100vw, 78vw'), ('b-pole', '(max-width:900px) 100vw, 47vw'), ('b-tower', '(max-width:900px) 100vw, 78vw'),
          ('b-transformers', '(max-width:900px) 100vw, 78vw'), 
-         ('h-bids', '(max-width:900px) 100vw, 55vw'), ('h-data-center', '(max-width:900px) 100vw, 55vw'), ('h-oversize', '(max-width:900px) 100vw, 55vw'),
+         ('guide-', '(max-width:899px) 100vw, 64vw'), ('h-bids', '(max-width:900px) 100vw, 55vw'), 
          ('b-scaffold', '(max-width:900px) 100vw, 47vw'),
          ('b-loader-lowboy', '(max-width:900px) 100vw, 54vw'),
          ('b-', '(max-width:900px) 100vw, 93vw'),

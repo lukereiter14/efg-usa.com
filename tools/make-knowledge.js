@@ -5,7 +5,6 @@
 // The guides take their head, header and footer from resources.html, so a new version number or menu line there reaches them on the next run.
 'use strict';
 const fs = require('fs'), path = require('path');
-const { ART } = require('./make-top-art.js');   // the drawing on the tank guide
 const H = require('./page-parse.js'), T = require('../assets/state-limits.json');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -150,6 +149,7 @@ function labels(html) {
   });
 }
 const MARK = '<svg class="tp-mark" viewBox="0 0 40 56.5" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M20 56.5L3.27 30.959A20 20 0 1 1 36.73 30.959ZM31 20L25.5 10.474L14.5 10.474L9 20L14.5 29.526L25.5 29.526Z"/></svg>';
+const MINUTE = (read('securement-guide.html').match(/<link rel="stylesheet" href="assets\/plain\.css.*/) || [])[0];   // the same files, at the same versions, as the other folded guides
 function shell(res, p) {
   const url = 'https://efg-usa.com/' + p.file, image = 'https://efg-usa.com/assets/og.png', alt = 'Engineered Freight Group';
   const ld = o => `<script type="application/ld+json" data-pb>${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -169,6 +169,11 @@ function shell(res, p) {
   if (p.faq) lds += ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: [f.a].concat(f.more || []).join(' ') } })) });
   head = head.replace('</head>', () => lds + '\n</head>');
   const foot = res.slice(res.indexOf('</main>') + 7).replace(/<script src="assets\/knowledge\.js[^>]*><\/script>\n?/, '');
+  if (p.main) {                                                    // a folded guide: assets/minute.css, a photo at the top, the detail one tap away
+    put(/<link rel="stylesheet" href="assets\/knowledge\.css.*/, MINUTE);
+    put(/<body class="[^"]*"/, '<body class="pl gm"');
+    return labels(`${head}<main id="main" tabindex="-1" class="sy ld">\n${p.main}\n</main>${foot.replace(/(<script src="assets\/site\.js[^>]*><\/script>)/, '$1\n<script src="assets/minute.js?v=1" defer></script>')}`);
+  }
   return labels(`${head}<main id="main" tabindex="-1">
 <section class="tp${p.art ? '' : ' tp-list'}">
 ${p.art || MARK}
@@ -193,132 +198,105 @@ function tank() {
     return `<tr><th scope="row">${esc(s.name)}</th><td>${ft(h.max)}</td><td>${h.condition === 'no condition stated' ? 'No condition stated' : esc(h.condition[0].toUpperCase() + h.condition.slice(1))}</td><td><a href="${esc(src.url)}" rel="noopener">${esc(src.publisher)}</a></td></tr>`;
   }).join('\n          ');
   const ex = { d: 120, len: 30, lb: 18000 }, tall = DECKS.map(d => d[1] + SADDLE + ex.d);
-  const body = `
-<section id="tk-top">
-  <div class="pad"><div class="in sec">
-    <p class="sm">A plain-language summary, checked in December 2026. The regulation governs. The carrier and its driver secure the load and decide the final securement.</p>
-    <nav class="jump" aria-label="On this page"><ul><li><a href="#tk-height">Will it clear?</a></li><li><a href="#tk-states">Height by state</a></li><li><a href="#tk-width">Width and permits</a></li><li><a href="#tk-tie">Saddles and tiedowns</a></li><li><a href="#tk-example">A worked example</a></li><li><a href="#tk-send">What to have ready</a></li><li><a href="#tk-sources">Sources</a></li></ul></nav>
-  </div></div>
-</section>
+  const f = (title, body, hint, id) => `<details class="f"${id ? ` id="${id}"` : ''}><summary><h3>${title}</h3>${hint ? `<i>${hint}</i>` : ''}</summary>${body}</details>`;
+  const main = `<section class="cv" id="tk-top"><div class="pad"><div class="in"><div class="tx"><p class="up"><a href="resources.html">Resources</a></p>
+<h1>How to ship a tank</h1>
+<p class="say1">The diameter picks the trailer. Settle it before the saddles are built.</p></div></div></div>
+<div class="cov"><img src="assets/img/guide-tank-900.jpg" srcset="assets/img/guide-tank-480.webp 480w, assets/img/guide-tank-800.webp 800w, assets/img/guide-tank-1100.webp 1100w, assets/img/guide-tank-1600.webp 1600w" sizes="(max-width:899px) 100vw, 64vw" width="1600" height="996" alt="A row of tall steel silos against the sky" fetchpriority="high"></div></section>
 
-<section id="tk-height">
-  <div class="pad"><div class="in sec">
-    <h2>Will it clear?</h2>
-    <p>Deck, plus saddle, plus diameter. That sum has to stay under the lowest height limit on the route.</p>
-    <table>
+<section class="jmp"><div class="pad"><div class="in"><nav aria-label="On this page"><ul><li><a href="#tk-height">Will it clear?</a></li><li><a href="#tk-width">Width and permits</a></li><li><a href="#tk-tie">Saddles and tiedowns</a></li><li><a href="#tk-send">What to have ready</a></li><li><a href="#tk-sources">Sources</a></li></ul></nav></div></div></section>
+
+<section id="tk-height"><div class="pad"><div class="in sec">
+<div class="duo"><div><h2 class="bh">Will it clear?</h2>
+<p>Deck, plus saddle, plus diameter. That sum has to stay under the lowest height limit on the route.</p></div>
+<div><table class="k lg">
       <caption>Largest tank diameter each height limit allows, with ${SADDLE}" of saddle under it</caption>
-      <thead><tr><th scope="col">Trailer</th><th scope="col">Deck off the road</th><th scope="col">At ${ft(162)}</th><th scope="col">At ${ft(168)}</th></tr></thead>
+      <thead><tr><th scope="col">Trailer</th><th scope="col">Limit ${ft(162)}</th><th scope="col">Limit ${ft(168)}</th></tr></thead>
       <tbody>
-        ${DECKS.map(d => `<tr><th scope="row"><a href="${d[2]}">${esc(d[0])}</a></th><td>about ${ft(d[1])}</td><td>${ft(biggest(d[1], 162))}</td><td>${ft(biggest(d[1], 168))}</td></tr>`).join('\n        ')}
+        ${DECKS.map(d => `<tr><th scope="row"><a href="${d[2]}">${esc(d[0])}</a><small>Deck about ${ft(d[1])}</small></th><td>${ft(biggest(d[1], 162))}</td><td>${ft(biggest(d[1], 168))}</td></tr>`).join('\n        ')}
       </tbody>
     </table>
-    <p class="sm"><b>Height only.</b> These diameters land right on the limit, with no room to spare. Past 8'6" across it still takes a width permit.</p>
-    <p class="sm">Typical deck heights, from the <a href="equipment.html">trailer guide</a>. Real decks vary by a few inches, so the trailer gets measured. The saddle is an example. Measure from the bottom of yours to the bottom of the shell, and count any nozzle or manway on top.</p>
-  </div></div>
-</section>
-
-<section id="tk-states">
-  <div class="pad"><div class="in sec">
-    <h2>Height limits by state</h2>
-    <p>There is no federal height limit. A tank that stands at a legal height in Texas can need a height permit in Tennessee.</p>
+<p class="sm"><b>Height only.</b> These diameters land right on the limit, with no room to spare. Past 8'6" across it still takes a width permit.</p>
+<div class="fold">
+${f('How to measure yours', `<p>Measure from the bottom of the saddle to the bottom of the shell, and count any nozzle or manway on top. The ${SADDLE}" saddle in the table is an example.</p><p>The deck heights are typical ones, from the <a href="equipment.html">trailer guide</a>. Real decks vary by a few inches, so the trailer gets measured.</p>`, 'Saddle, shell, nozzles')}
+${f('A worked example', `<p>An example, not a real load: ${ft(ex.d)} across, ${ex.len}' long, ${ex.lb.toLocaleString('en-US')} lb empty, on ${SADDLE}" saddles.</p>
     <table>
-      <caption>Legal height of the loaded truck, ten states</caption>
+      <caption>How tall it stands on the road</caption>
+      <thead><tr><th scope="col">Trailer</th><th scope="col">Height</th><th scope="col">What that means</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Flatbed</th><td>${ft(tall[0])}</td><td>Over in all ten states in the list below</td></tr>
+        <tr><th scope="row">Step deck</th><td>${ft(tall[1])}</td><td>Legal height in Texas, 6" over in Michigan</td></tr>
+        <tr><th scope="row">RGN or double drop</th><td>${ft(tall[2])}</td><td>Clears, if the well is long enough. Wells run about 24' to 30'</td></tr>
+      </tbody>
+    </table>
+    <p>It is ${ft(ex.d)} wide, so it takes a width permit on all three (${cfr(23, '658.15')}). It takes at least ${count(ex.len)} tiedowns by length (${cfr(49, '393.110')}), rated together for at least ${(ex.lb / 2).toLocaleString('en-US')} lb (${cfr(49, '393.106')}).</p>`, `${ft(ex.d)} across`, 'tk-example')}
+${f('Height limits in ten states', `<p>There is no federal height limit. A tank that stands at a legal height in Texas can need a height permit in Tennessee.</p>
+    <table>
+      <caption>Legal height of the loaded truck</caption>
       <thead><tr><th scope="col">State</th><th scope="col">Height</th><th scope="col">Where it applies</th><th scope="col">Source</th></tr></thead>
       <tbody>
           ${near}
       </tbody>
-    </table>
-    <p class="lnk"><a href="size-weight-limits-by-state.html">Every state in one table</a></p>
-  </div></div>
-</section>
+    </table>`, 'Michigan to Texas', 'tk-states')}
+</div>
+<p class="lnk"><a href="size-weight-limits-by-state.html">Look up any state</a></p></div></div>
+</div></div></section>
 
-<section id="tk-width">
-  <div class="pad"><div class="in sec">
-    <h2>Width and permits</h2>
-    <div class="rows">
-      <div><h3>Width is the diameter</h3><div><p>Add anything that sticks out past the shell: nozzles, ladder clips, lift lugs. Wider than 102 inches takes a permit from every state on the route.</p><p>${cfr(23, '658.15')}</p></div></div>
-      <div><h3>Turn the nozzles if you can</h3><div><p>A tank set on its saddles with the long nozzles up is narrower and taller. With them out to the side it is lower and wider. Pick the one that needs less before the saddles are welded.</p></div></div>
-      <div><h3>Ask about escorts early</h3><div><p>Escorts, travel hours and route surveys are set by each state's permit office. The widest and tallest tanks take the longest to clear.</p><p><a href="oversize-permits-guide.html">Permits guide</a></p></div></div>
-    </div>
-  </div></div>
-</section>
+<section id="tk-width"><div class="pad"><div class="in sec">
+<div class="duo"><div><h2 class="bh">Width and permits</h2></div>
+<dl class="rw">
+<div><dt>Width is the diameter</dt><dd>Add anything that sticks out past the shell: nozzles, ladder clips, lift lugs. Wider than 102 inches takes a permit from every state on the route. ${cfr(23, '658.15').replace('<a', '<a class="src"')}</dd></div>
+<div><dt>Turn the nozzles if you can</dt><dd>With the long nozzles up, the tank is narrower and taller. With them out to the side it is lower and wider. Pick the one that needs less before the saddles are welded.</dd></div>
+<div><dt>Ask about escorts early</dt><dd>Each state's permit office sets escorts, travel hours and route surveys. The widest and tallest tanks take the longest to clear. <a href="oversize-permits-guide.html">Permits guide</a></dd></div>
+</dl></div>
+</div></div></section>
 
-<section id="tk-tie">
-  <div class="pad"><div class="in sec">
-    <h2>Saddles and tiedowns</h2>
-    <p>There is no tank section in the federal rules, so the general ones apply. Something has to keep a round piece from rolling: saddles, a cradle, chocks or wedges. Then two checks, and the higher count wins.</p>
-    <div class="tw">
-      <table>
+<section id="tk-tie"><div class="pad"><div class="in sec">
+<div class="duo"><div><h2 class="bh">Saddles and tiedowns</h2>
+<p>Something has to keep a round piece from rolling: saddles, a cradle, chocks or wedges. The carrier and its driver decide the final securement.</p></div>
+<div><dl class="rw">
+<div><dt>Count</dt><dd>By length: 4 for a 30' tank with nothing in front of it. ${cfr(49, '393.110').replace('<a', '<a class="src"')}</dd></div>
+<div><dt>Strength</dt><dd>Together the tiedowns are rated for at least half the tank's weight. A chain from the trailer to a lug on the tank counts half its rating. If strength asks for more tiedowns than length, use the higher count. ${cfr(49, '393.106').replace('<a', '<a class="src"')}</dd></div>
+<div><dt>Where</dt><dd>At the saddles or the lift lugs. Never a nozzle.</dd></div>
+<div><dt>Coated or thin shells</dt><dd>Say so. Straps with padding mark less than chain.</dd></div>
+</dl>
+<div class="fold">
+${f('The count for every length', `<p>There is no tank section in the federal rules, so the general ones apply.</p><table class="k">
         <caption>Fewest tiedowns for one tank by length, not blocked in front</caption>
         <thead><tr><th scope="col">Tank length</th><th scope="col">Tiedowns</th></tr></thead>
         <tbody>
           ${[10, 20, 30, 40, 50].map(l => `<tr><th scope="row">${l === 10 ? "Over 5' to 10'" : `Over ${l - 10}' to ${l}'`}</th><td>${count(l)}</td></tr>`).join('\n          ')}
         </tbody>
-      </table>
-      <div>
-        <ul class="li">
-          <li><b>Count.</b> By length, as in the table. ${cfr(49, '393.110')}</li>
-          <li><b>Strength.</b> Together the tiedowns are rated for at least half the tank's weight. ${cfr(49, '393.106')}</li>
-          <li><b>Half credit.</b> A chain from the trailer to a lug on the tank counts half its rating.</li>
-          <li><b>Where.</b> At the saddles or the lift lugs. Never a nozzle.</li>
-          <li><b>Coated or thin shells.</b> Say so. Straps with padding mark less than chain.</li>
-        </ul>
-        <p class="lnk"><a href="securement-guide.html#sg-calc">One article, worked through</a></p>
-      </div>
-    </div>
-  </div></div>
-</section>
+      </table><p><a href="securement-guide.html#sg-calc">One article, worked through</a></p>`, "5' to 50'")}
+</div></div></div>
+</div></div></section>
 
-<section id="tk-example">
-  <div class="pad"><div class="in sec">
-    <h2>A worked example</h2>
-    <p>An example, not a real load: ${ft(ex.d)} across, ${ex.len}' long, ${ex.lb.toLocaleString('en-US')} lb empty, on ${SADDLE}" saddles.</p>
-    <table>
-      <caption>How tall it stands on the road</caption>
-      <thead><tr><th scope="col">Trailer</th><th scope="col">Height</th><th scope="col">What that means</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Flatbed</th><td>${ft(tall[0])}</td><td>Over in every state in the table above</td></tr>
-        <tr><th scope="row">Step deck</th><td>${ft(tall[1])}</td><td>Legal height in Texas, 6" over in Michigan</td></tr>
-        <tr><th scope="row">RGN or double drop</th><td>${ft(tall[2])}</td><td>Clears, if the well is long enough. Wells run about 24' to 30'</td></tr>
-      </tbody>
-    </table>
-    <p class="sm">It is ${ft(ex.d)} wide, so it takes a width permit on all three (${cfr(23, '658.15')}). It takes at least ${count(ex.len)} tiedowns by length (${cfr(49, '393.110')}), rated together for at least ${(ex.lb / 2).toLocaleString('en-US')} lb (${cfr(49, '393.106')}).</p>
-  </div></div>
-</section>
-
-<section id="tk-send">
-  <div class="pad"><div class="in sec">
-    <h2>What to have ready</h2>
-    <ul class="li">
+<section id="tk-send"><div class="pad"><div class="in sec">
+<div class="duo"><div><h2 class="bh">What to have ready</h2>
+<p class="lnk"><a href="tanks-vessels-freight.html">Tank and vessel freight</a><a href="resources.html">All guides</a></p></div>
+<div><ul class="ck">
       <li>Outside diameter, length, and height standing on its saddles</li>
       <li>Empty weight, and that it ships empty and clean</li>
       <li>A drawing with the saddles, lift lugs, nozzles and center of gravity</li>
       <li>Who has the crane at each end, and the ground it stands on</li>
       <li>Whether the saddles stay with the tank or come back</li>
     </ul>
-    <p class="lnk"><a href="tanks-vessels-freight.html">Tank and vessel freight</a><a href="resources.html">All guides</a></p>
-  </div></div>
-</section>
-
-<section id="tk-sources">
-  <div class="pad"><div class="in sec">
-    <h2>Sources</h2>
-    <table>
+<div class="fold">
+${f('Sources', `<table>
       <thead><tr><th scope="col">Source</th><th scope="col">What it covers</th><th scope="col">Link</th></tr></thead>
       <tbody>
         <tr><th scope="row">49 CFR 393.106</th><td>Keeping cargo from rolling, and tiedown strength.</td><td><a href="https://www.ecfr.gov/current/title-49/section-393.106">eCFR 393.106</a></td></tr>
         <tr><th scope="row">49 CFR 393.110</th><td>How many tiedowns by length.</td><td><a href="https://www.ecfr.gov/current/title-49/section-393.110">eCFR 393.110</a></td></tr>
         <tr><th scope="row">23 CFR 658.15</th><td>Federal width, 102 in.</td><td><a href="https://www.ecfr.gov/current/title-23/section-658.15">eCFR 658.15</a></td></tr>
-        <tr><th scope="row">State height</th><td>Each state's own page or code, linked in the table.</td><td><a href="size-weight-limits-by-state.html">State table</a></td></tr>
+        <tr><th scope="row">State height</th><td>Each state's own page or code, linked in the list of ten states.</td><td><a href="size-weight-limits-by-state.html">State table</a></td></tr>
         <tr><th scope="row">Deck heights</th><td>Typical manufacturer figures.</td><td><a href="equipment.html">Trailer guide</a></td></tr>
       </tbody>
-    </table>
-  </div></div>
-</section>
-`;
-  return { art: `<div class="tp-art">${ART[TANK]()}</div>`, list: `
-<p class="tp-n">The drawing is the worked example below, not a real load.</p>`, file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank', h1: 'How to ship a tank', sub: 'The diameter sets the width, the height and the trailer. Do these sums before the saddles are built.', body };
+    </table><p class="sm">A plain-language summary, checked in December 2026. The regulation governs.</p>`, 'eCFR and state pages', 'tk-sources')}
+</div></div></div>
+</div></div></section>`;
+  return { main, file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank' };
 }
+
 
 // Twelve questions, answer first. "a" and "more" are plain text, so the page and the search data say the same thing.
 const E = (s, t) => [`https://www.ecfr.gov/current/title-${t || 49}/section-${s}`, `${t || 49} CFR ${s}`];
