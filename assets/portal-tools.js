@@ -10,8 +10,7 @@
     { name: 'Plan', items: [
       { key: 'load-plan', name: 'Plan a load', line: 'Type the pieces. See which trailer they fit, with a drawing to print.', parts: [['load-plan', 'Plan the load'], ['how-many', 'How many fit'], ['steel', 'Steel weights'], ['machine', 'Machine sizes']] },
       { key: 'project', name: 'Count the trucks for a project', line: 'List what ships and what the site can take. Get a likely truck count.' },
-      { key: 'crane-day', name: 'Time trucks around a crane', line: 'An arrival time for each truck and a site sheet for the drivers.' },
-      { key: 'shutdown', name: 'Get freight in before a shutdown', line: 'Count back from the outage to the day each piece has to ship.' }
+      { key: 'crane-day', name: 'Time trucks around a crane', line: 'An arrival time for each truck and a site sheet for the drivers.' }
     ] },
     { name: 'Check', items: [
       { key: 'states', name: 'Permit and oversize center', line: 'See which states are likely to need a permit or an escort.' },
@@ -24,7 +23,7 @@
       { key: 'branch', name: 'Move machines between branches', line: 'Which machines, which yards, and who hands them over.' }
     ] }
   ];
-  var OWNPRINT = ['load-plan', 'crane-day', 'shutdown', 'load-ready', 'checklists'];
+  var OWNPRINT = ['load-plan', 'crane-day', 'load-ready', 'checklists'];
   var CARRY = { commodity: 160, pieces: 12, length_ft: 24, width_ft: 24, height_ft: 24, weight_lb: 24, pickup_city: 120, delivery_city: 120, pickup_date: 10, trailer: 40, description: 4000, stops: 6000 };
   var WAIT = 12000;
 
