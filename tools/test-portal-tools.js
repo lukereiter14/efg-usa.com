@@ -7,12 +7,12 @@ const root = path.join(__dirname, '..'), TYPES = { '.txt': 'text/plain', '.html'
 let fail = 0, n = 0;
 const ok = (c, msg) => { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }, read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const same = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), msg + ': ' + JSON.stringify(a) + ' should be ' + JSON.stringify(b));
-const KEYS = ['load-plan', 'how-many', 'steel', 'machine', 'project', 'crane-day', 'shutdown', 'states', 'bridge', 'tiedowns', 'metric', 'load-ready', 'checklists', 'branch'], doc = k => 'portal-tool-' + k + '.html';
+const KEYS = ['load-plan', 'how-many', 'steel', 'machine', 'project', 'crane-day', 'states', 'bridge', 'tiedowns', 'metric', 'load-ready', 'checklists', 'branch'], doc = k => 'portal-tool-' + k + '.html';
 
 /* ---- the files */
 same(fs.readdirSync(root).filter(f => /^portal-tool-.*\.html$/.test(f)).sort(), KEYS.map(doc).sort(), 'one page for each tool');
 const ver = (h, f) => (new RegExp('assets/' + f.replace(/[.]/g, '\\.') + '(\\?v=[\\w]+)?"').exec(h) || [])[1] || '';
-const PUBLIC = { 'load-plan': 'load-plan.html', 'how-many': 'how-many-per-truck.html', steel: 'steel-weight-calculator.html', machine: 'machine-sizes.html', project: 'project-freight.html', 'crane-day': 'crane-day-planner.html', shutdown: 'shutdown-freight-planner.html', states: 'size-weight-limits-by-state.html', bridge: 'oversize-permits-guide.html', tiedowns: 'securement-guide.html', metric: 'us-trailer-sizes-metric.html', 'load-ready': 'load-prep-guide.html', checklists: 'shipper-checklists.html', branch: 'machine-moves.html' };
+const PUBLIC = { 'load-plan': 'load-plan.html', 'how-many': 'how-many-per-truck.html', steel: 'steel-weight-calculator.html', machine: 'machine-sizes.html', project: 'project-freight.html', 'crane-day': 'crane-day-planner.html', states: 'size-weight-limits-by-state.html', bridge: 'oversize-permits-guide.html', tiedowns: 'securement-guide.html', metric: 'us-trailer-sizes-metric.html', 'load-ready': 'load-prep-guide.html', checklists: 'shipper-checklists.html', branch: 'machine-moves.html' };
 for (const k of KEYS) {
   const h = read(doc(k)), body = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' '), csp = (/Content-Security-Policy" content="([^"]*)"/.exec(h) || [])[1] || '';
   ok(/default-src 'none'/.test(csp) && /script-src 'self';/.test(csp) && /form-action 'none'/.test(csp) && /connect-src '(none|self)'/.test(csp), k + ' may not send anything: ' + csp);
@@ -74,12 +74,12 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   ok(!p.loaded.some(u => /portal-tool-|load-plan|crane-day|machine-sizes/.test(u)), 'nothing of a tool is loaded before one is opened');
   await p.click('#pt-nav a[data-v=tools]'); await p.waitForSelector('.pt-tools');
   same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Tools'], 'Tools is marked in the menu');
-  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 10, 'a short list'); ok(!names.some(n => /ASAP|rush/i.test(n)), 'no rush tool: urgent is a button on the request');
+  const names = await p.locator('.pt-tool b').allTextContents(); same(names.length, 9, 'a short list'); ok(!names.some(n => /ASAP|rush/i.test(n)), 'no rush tool: urgent is a button on the request');
   ok(!p.loaded.some(u => /portal-tool-/.test(u)), 'the list loads no tool'); ok(await p.evaluate(() => document.activeElement.textContent) === 'What do you need to do?', 'the heading has the focus');
   await shot(p, 'list-1366');
 
   /* ---- every tool opens, in the frame, at its own height */
-  const MARK = { 'load-plan': '#lp-form', 'how-many': '#tf-out b', steel: '#sc-shape', machine: '#mz-q', project: '#pf-rows input', 'crane-day': '#cd-rows input', shutdown: '#sd input', states: '#pc-from', bridge: 'form.gcalc output', tiedowns: 'form.gcalc output', metric: '#mt-l', 'load-ready': '.lp-it label', checklists: '[data-print]', branch: '#mm-machine' };
+  const MARK = { 'load-plan': '#lp-form', 'how-many': '#tf-out b', steel: '#sc-shape', machine: '#mz-q', project: '#pf-rows input', 'crane-day': '#cd-rows input', states: '#pc-from', bridge: 'form.gcalc output', tiedowns: 'form.gcalc output', metric: '#mt-l', 'load-ready': '.lp-it label', checklists: '[data-print]', branch: '#mm-machine' };
   for (const k of KEYS) {
     p.loaded.length = 0; const t = await openTool(p, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); await p.waitForTimeout(150); if (/data-sample/.test(read(doc(k)))) ok(/until you (press Clear or )?sign out/.test(await t.locator('body').innerText()), 'signed in, it says what is kept until sign out: ' + k);
     ok(p.loaded.filter(u => /portal-tool-[\w-]+\.html/.test(u)).length === 1, k + ' loads one tool');
@@ -131,7 +131,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   await t.locator('.pc-go a').click(); await p.waitForSelector('.pt-carried'); b = await box(); same([b.pickup_city, b.delivery_city, b.length_ft, b.width_ft, b.height_ft, b.weight_lb], ['Toledo, OH', 'Atlanta, GA', '24', '12\' 6"', '9', '38,000'], 'the permit check fills the boxes'); ok(/^Permit and oversize check, a first look\nLikely path: Ohio, Kentucky, Tennessee, Georgia\n/.test(b.description) && /\nKentucky: Permit likely, escort likely\n/.test(b.description), 'states: ' + b.description);
   t = await openTool(p, 'crane-day'); await t.locator('#cd-eg').click(); await t.locator('.cd-quote a').click(); ok(/example/.test(await t.locator('.cd-quote .tool-say').textContent()), 'the crane example is not carried'); await shot(p, 'crane-example-1366');
   await t.locator('#cd-rows input').first().fill('Truck 1 '); await t.locator('#cd-use').click(); await t.locator('.cd-quote a').click(); await p.waitForSelector('.pt-carried'); b = await box(); ok(b.commodity === 'Crane day, 6 trucks' && /Truck 1, What is on it: Wall panels 1 to 4, Be there at: /.test(b.description) && /Site sheet\n/.test(b.description), 'crane day: ' + b.description);
-  t = await openTool(p, 'shutdown'); await t.locator('.sd-quote a').click(); ok(/not ready/.test(await t.locator('.sd-quote .tool-say').textContent()), 'an empty shutdown plan says what is missing'); await t.locator('#sd-eg').click(); await t.locator('#sd-rows input').first().press('End'); await t.locator('#sd-rows input').first().pressSequentially('x'); await t.locator('#sd-use').click(); await t.locator('.sd-quote a').click(); await p.waitForSelector('.pt-carried'); b = await box(); ok(/^Shutdown freight, \d+ pieces$/.test(b.commodity) && b.description.split('\n').length > 3, 'shutdown: ' + b.description);
+  await p.evaluate(() => { location.hash = '#/tools/shutdown'; }); await p.waitForSelector('.pt-tl'); ok(!/shutdown/i.test(await p.innerText('.pt-tools')), 'the shutdown tool is gone, and its old address shows the list');
   t = await openTool(p, 'project'); await t.locator('[data-start=steel]').click(); await t.locator('form .send').click(); ok(await t.locator('#pf-fix').isVisible() && /tools\/project/.test(p.url()), 'the project example is not carried');
   while (await t.locator('.pf-ok:visible').count()) await t.locator('.pf-ok:visible').first().click(); await t.locator('#f-prj-delivery_city').fill('Columbus, OH'); await t.locator('form .send').click(); await p.waitForSelector('.pt-carried'); b = await box(); ok(/^Project: /.test(b.commodity) && b.delivery_city === 'Columbus, OH' && b.pieces && b.description.length > 60, 'project: ' + JSON.stringify(b)); await shot(p, 'quote-from-project-1366');
   t = await openTool(p, 'branch'); await t.locator('form .send').click(); ok(await t.locator('#mm-machine-e').isVisible(), 'a branch move asks for what is missing');
@@ -139,7 +139,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
   t = await openTool(p, 'tiedowns'); await t.locator('#sg-len').fill('30'); await p.waitForTimeout(400); same(await t.locator('[data-o=count]').textContent(), '4', 'the tiedown check counts');
   t = await openTool(p, 'bridge'); for (const [axles, feet, lb] of [['3', '20', '51,000 lb'], ['4', '35', '65,500 lb'], ['4', '36', '66,000 lb'], ['3', '9', '42,500 lb'], ['2', '8', '34,000 lb'], ['5', '51', 'the federal cap']]) { await t.locator('#op-n').selectOption(axles); await t.locator('#op-l').fill(feet); same(await t.locator('[data-o=limit]').textContent(), lb, 'bridge formula, ' + axles + ' axles over ' + feet + ' ft'); }
   await t.locator('#op-l').fill('two'); await p.waitForTimeout(400); ok(/Enter the distance/.test(await t.locator('[data-o=say]').textContent()), 'the bridge check says what is missing');
-  for (const [k, to] of [['checklists', 'steel'], ['project', 'steel'], ['shutdown', 'crane-day']]) { t = await openTool(p, k); if (k === 'shutdown') await t.locator('summary', { hasText: 'Settle these' }).click(); await t.locator('a[href="portal.html#/tools/' + to + '"]').click(); await p.waitForFunction(k => { const f = document.querySelector('.pt-toolframe'); const h = f && f.contentDocument && f.contentDocument.documentElement; return h && h.getAttribute('data-tool') === k; }, to); same(p.context().pages().length, 1, k + ' leads to ' + to + ' inside the portal'); }
+  for (const [k, to] of [['checklists', 'steel'], ['project', 'steel']]) { t = await openTool(p, k); await t.locator('a[href="portal.html#/tools/' + to + '"]').click(); await p.waitForFunction(k => { const f = document.querySelector('.pt-toolframe'); const h = f && f.contentDocument && f.contentDocument.documentElement; return h && h.getAttribute('data-tool') === k; }, to); same(p.context().pages().length, 1, k + ' leads to ' + to + ' inside the portal'); }
   t = await openTool(p, 'load-ready'); await t.locator('#lpi-what').check(); ok(/1 of 14/.test(await t.locator('.lp-n').textContent()), 'the ready list ticks');
   same(sent.length, 1, 'no tool sent anything by itself');
 
@@ -214,9 +214,9 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- print */
   g = await fresh(); await signIn(g); t = await openTool(g, 'metric'); await g.evaluate(() => { document.querySelector('.pt-toolframe').contentWindow.print = () => { window.printed = (window.printed || 0) + 1; }; }); await g.click('.pt-toolprint'); same(await g.evaluate(() => window.printed), 1, 'Print prints the tool, not the portal');
-  for (const [k, b] of [['load-plan', '#lp-print'], ['crane-day', '#cd-print'], ['shutdown', '#sd-print'], ['load-ready', '[data-lp=print]'], ['checklists', '[data-print]']]) {
+  for (const [k, b] of [['load-plan', '#lp-print'], ['crane-day', '#cd-print'], ['load-ready', '[data-lp=print]'], ['checklists', '[data-print]']]) {
     t = await openTool(g, k); same(await g.locator('.pt-toolprint').count(), 0, k + ' has its own print button only'); await g.evaluate(() => { window.printed = 0; document.querySelector('.pt-toolframe').contentWindow.print = () => { window.printed++; }; });
-    const eg = { 'load-plan': '#lp-try', 'crane-day': '#cd-eg', shutdown: '#sd-eg' }[k]; if (eg) await t.locator(eg).click(); await t.locator(b).first().click(); same(await g.evaluate(() => window.printed), 1, k + ' prints');
+    const eg = { 'load-plan': '#lp-try', 'crane-day': '#cd-eg' }[k]; if (eg) await t.locator(eg).click(); await t.locator(b).first().click(); same(await g.evaluate(() => window.printed), 1, k + ' prints');
   }
 
   same(outside, [], 'nothing else left the page'); same(noise, [], 'no errors in the console');
