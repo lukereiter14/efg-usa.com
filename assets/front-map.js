@@ -335,7 +335,7 @@
     function state(c, tapped) {
       var fresh = c !== st, g = group; if (!st && !wide) { froze = mapBox.offsetHeight; mapBox.style.flex = 'none'; mapBox.style.height = froze + 'px'; } st = c; yourS.value = c; yourB.textContent = NAME(c); box.classList.add('fm-one'); $('.fm-nt p').hidden = true; $('.fm-legend').hidden = false;
       $('.fm-legend').textContent = F.what(first, g).name + ' by truck, 2022. National figures, not our loads.'; cv.setAttribute('aria-label', 'Map of the United States with the busiest lanes of ' + NAME(c) + '. The same lanes are in words below it.');
-      stL = []; fan = []; st0 = performance.now(); fill(c, null); settle(); aim(); kick();
+      stL = []; fan = []; st0 = performance.now(); fill(c, null); settle(); aim(); kick(); if (!turned) held = sees();
       Promise.all([figures(g), F.group(g)]).then(function (r) {
         if (st !== c || group !== g) return; var d = r[0].of[c], me1 = rowOf(c), ends = [d[3], d[4]], most = Math.max(d[3][1] || 0, d[4][1] || 0);
         function make(from, to, o, k) { var A = first.states[from], B = first.states[to]; o.a = [A[2], A[3]]; o.b = [B[2], B[3]]; curve(o); return o; }
@@ -347,16 +347,19 @@
         st0 = performance.now(); settle(); kick(); if (tapped || fresh) into(); status.textContent = said(c, d);
       }).catch(function (e) { if (st !== c || group !== g) return; fill(c, 0); settle(); kick(); if (e && e.stack && !/fetch|JSON|network/i.test(e.message)) setTimeout(function () { throw e; }); });
     }
-    function said(c, d) { function l(L) { var a = []; for (var i = 0; i < Math.min(9, L.length); i += 3) a.push(NAME(first.states[L[i]][0])); return join(a); } return NAME(c) + '. ' + big(d[0]) + ' leave' + (d[3].length ? ', most of it to ' + l(d[3]) : '') + '. ' + big(d[1]) + ' come in' + (d[4].length ? ', most of it from ' + l(d[4]) : '') + '.'; }
+    function said(c, d) { var gap = d[5] || 0; function l(L) { var a = []; for (var i = 0; i < Math.min(9, L.length); i += 3) a.push(NAME(first.states[L[i]][0])); return join(a); } return NAME(c) + '. ' + big(d[0]) + ' leave' + (d[3].length ? ', the busiest listed are to ' + l(d[3]) : '') + '. ' + big(d[1]) + ' come in' + (d[4].length ? ', the busiest listed are from ' + l(d[4]) : '') + '.' + (gap ? ' ' + unsure(gap) : ''); }
+    // the busiest lane is not in the list, because the official editions differ too much on it. way: 1 what leaves, 2 what comes in, 3 both
+    function unsure(way) { return 'The busiest state ' + ['', 'it goes to', 'it comes from', 'each way'][way] + ' is left out, because the federal figures do not agree.'; }
     // the panel: null while the figures are on their way, 0 when they did not come
     function fill(c, d) {
-      var n = NAME(c), k = ORDER[at], x; panel.hidden = false; $('.st-x').setAttribute('aria-label', 'Clear ' + n);
+      var n = NAME(c), k = ORDER[at], gap = d && d[5] || 0, under = 0, x; panel.hidden = false; $('.st-x').setAttribute('aria-label', 'Clear ' + n);
       [['.st-o', 'Goes to', 0, 3], ['.st-i', 'Comes from', 1, 4]].forEach(function (w) {
         var col = $(w[0]), L = d ? d[w[3]] : [], ol2 = col.querySelector('ol'), most = d ? Math.max(d[3][1] || 0, d[4][1] || 0) : 1; col.querySelector('h3').textContent = w[1]; col.querySelector('p').textContent = d ? big(d[w[2]]) + (w[2] ? ' in' : ' out') : '\u00a0'; ol2.textContent = '';
         for (var i = 0; i < L.length; i += 3) { var li = el('li'), bar = el('i'), num = el('span', 't', short(L[i + 1])); num.setAttribute('aria-label', big(L[i + 1])); li.appendChild(el('span', 'n', NAME(first.states[L[i]][0]))); li.appendChild(num); bar.style.setProperty('--w', (L[i + 1] / most).toFixed(3)); li.appendChild(bar); ol2.appendChild(li); }
-        if (d && !L.length) ol2.appendChild(el('li', 'st-no', d[w[2]] < 1 ? (w[2] ? 'Almost none comes in by truck.' : 'Almost none leaves by truck.') : 'No one state stands out.'));
+        if (d === null && !w[2]) ol2.appendChild(el('li', 'st-no st-load', 'Loading the figures.'));
+        if (L.length) under += gap & w[2] + 1; else if (d) ol2.appendChild(el('li', 'st-no', gap & w[2] + 1 ? 'The federal figures for the busiest lane do not agree, so we leave it out.' : d[w[2]] < 1 ? (w[2] ? 'Almost none comes in by truck.' : 'Almost none leaves by truck.') : 'No one state stands out.'));
       });
-      x = !d ? d === 0 ? 'The figures did not load. Pick the state again.' : '' : !d[3].length && !d[4].length ? 'Little of this moves here by truck. All open deck freight shows what does.' : d[2] >= 1 && d[2] > d[0] ? 'Another ' + big(d[2]) + ' stay in ' + n + '.' : ''; $('.st-say').textContent = x; $('.st-say').hidden = !x;
+      x = !d ? d === 0 ? 'The figures did not load. Pick the state again.' : '' : !d[3].length && !d[4].length && d[0] + d[1] < 10 ? 'Little of this moves here by truck. All open deck freight shows what does.' : d[2] >= 1 && d[2] > d[0] ? 'Another ' + big(d[2]) + ' stay in ' + n + '.' : ''; $('.st-say').textContent = x; $('.st-say').hidden = !x; $('.st-say').classList.toggle('st-stay', /^Another/.test(x)); $('.st-gap').textContent = under ? unsure(under) : ''; $('.st-gap').hidden = !under;
       $('.st-tr span').textContent = trailers(info[k].trailers); var go = $('.st-go'); go.textContent = 'Check a lane from ' + n; go.href = 'lane-check.html#from=' + c + (k === ALL ? '' : '&freight=' + encodeURIComponent(SAY[k][0]));
     }
     // on a phone the map keeps its height while a state is picked, so nothing slides under the finger, and what stands below it moves up into the spare room
@@ -382,7 +385,12 @@
     $('.st-x').addEventListener('click', function () { clear(); yourS.focus({ preventScroll: true }); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st) clear(); });
     function warm() { figures(group).catch(function () {}); } ['pointerenter', 'touchstart'].forEach(function (n) { mapBox.addEventListener(n, warm, { passive: true }); $('.fm-your').addEventListener(n, warm, { passive: true }); }); yourS.addEventListener('focus', warm);
-    addEventListener('resize', function () { if (!st || cv.clientWidth === W && !(froze && innerWidth !== W)) return; froze = 0; lift = 0; mapBox.style.flex = mapBox.style.height = ''; box.style.setProperty('--lift', '0px'); size(); settle(); aim(); camAt = -1e5; });
+    addEventListener('resize', function () { if (!st || cv.clientWidth === W && !(froze && innerWidth !== W)) return; froze = 0; lift = 0; mapBox.style.flex = mapBox.style.height = ''; box.style.setProperty('--lift', '0px'); size(); settle(); aim(); camAt = -1e5;  if (held) { clearTimeout(turned); turned = setTimeout(back, 120); } });
+    // a phone turned with a state picked: a map that was in view before the turn comes back into view once after it. held is taken while the page scrolls, never between the turn and that one move
+    var held = false, turned = 0; function hdr() { var hd = document.querySelector('.hd'); return hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0; }
+    function sees() { var r = cv.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, hdr()) > r.height / 2; }
+    addEventListener('scroll', function () { if (st && !turned && cv.clientWidth === W) held = sees(); }, { passive: true });
+    function back() { turned = 0; if (!st || sees() && panel.getBoundingClientRect().bottom <= innerHeight) return; scrollTo({ top: scrollY + (wide ? cover : cv).getBoundingClientRect().top - hdr(), behavior: 'instant' }); held = true; }
     var SEA = '#1F2328';
     function veil() { var f = cx.createLinearGradient(Math.max(V.l - W * .1, Math.min(wordsR + 6, V.l - W * .01)), 0, V.l + W * .012, 0); f.addColorStop(0, SEA); f.addColorStop(1, 'rgba(31,35,40,0)'); cx.globalAlpha = 1; cx.fillStyle = f; cx.fillRect(0, 0, V.l + W * .012, H); }
     function sill() { var f = cx.createLinearGradient(0, V.b - 16, 0, V.b + 2); f.addColorStop(0, 'rgba(31,35,40,0)'); f.addColorStop(1, SEA); cx.fillStyle = f; cx.fillRect(0, V.b - 16, W, H - V.b + 16); }
