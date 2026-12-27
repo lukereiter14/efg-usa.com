@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var L = window.EFGLoad; if (!L) return;
-  var esc = L.esc, DAY = 864e5, KEEP = 60 * DAY, OPEN = 14 * DAY, AGAIN = DAY, MAX = 40, SENT = 'efg-sent:';
+  var esc = L.esc, DAY = 864e5, KEEP = 60 * DAY, OPEN = 14 * DAY, AGAIN = DAY, MAX = 40, SENT = 'efg-sent:', OWED = 'efg-owed:';
   var PROMISE = 'The rate comes to your email. Contact Luke any time.';
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return [].slice.call((c || document).querySelectorAll(s)); }
@@ -26,19 +26,23 @@
   }
 
   /* ================================================================ what was sent from here */
-  var who = '', mem = null;
+  var who = '', mem = null, owes = [];
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
   function all() {
     var a = mem || safe(function () { return JSON.parse(localStorage.getItem(SENT + who)); });
     return (Array.isArray(a) ? a : []).filter(function (r) { return r && r.id && Date.now() - r.at < KEEP; });
   }
   function put(a) { a = a.slice(0, MAX); if (mem) mem = a; else if (who) safe(function () { if (a.length) localStorage.setItem(SENT + who, JSON.stringify(a)); else localStorage.removeItem(SENT + who); }); }
+  function owedKeys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(OWED) === 0; }); }) || []; }
   function keys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(SENT) === 0; }); }) || []; }
   var sent = {
     inPage: function () { mem = mem || []; },
-    owner: function (uid, co) { who = String(uid || '') + ':' + String(co || ''); keys().forEach(function (k) { if (k.indexOf(SENT + uid + ':') !== 0) safe(function () { localStorage.removeItem(k); }); }); },
+    owner: function (uid, co) { who = String(uid || '') + ':' + String(co || ''); keys().forEach(function (k) { if (k.indexOf(SENT + uid + ':') !== 0) safe(function () { localStorage.removeItem(k); }); }); owedKeys().forEach(function (k) { if (k !== OWED + who) safe(function () { localStorage.removeItem(k); }); }); owes = mem ? [] : safe(function () { return JSON.parse(localStorage.getItem(OWED + who)); }); if (!Array.isArray(owes)) owes = []; },
+    /* Quotes accepted on this device whose shipment details were not sent yet: only their numbers. For an office that does not say what is missing (needs). */
+    owe: function (n, on) { n = String(n); owes = owes.filter(function (x) { return x !== n; }).concat(on ? n : []).slice(-MAX); if (!mem && who) safe(function () { if (owes.length) localStorage.setItem(OWED + who, JSON.stringify(owes)); else localStorage.removeItem(OWED + who); }); },
+    owed: function (n) { return owes.indexOf(String(n)) >= 0; },
     /* Signed out: the short line stays for this person, everything they typed goes. */
-    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; },
+    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; owes = []; },
     all: all,
     one: function (id) { return all().filter(function (r) { return r.id === id; })[0] || null; },
     add: function (r) { put([r].concat(all().filter(function (x) { return x.id !== r.id; }))); return r; },
@@ -115,7 +119,7 @@
     }
     function same_() { return hash(f.efgMore.compose().toLowerCase().replace(/\s+/g, ' ')); }
     function finish(mode, sig, ref) {
-      var g = fields(new FormData()), load = { freight: val('commodity'), weight_lb: val('weight_lb'), pieces: val('pieces'), tarps: g.get('tarps') || '' };
+      var g = fields(new FormData()), load = { freight: val('commodity'), weight_lb: val('weight_lb'), pieces: val('pieces'), tarps: g.get('tarps') || '', size: f.efgMore.size(), words: !!val('description') };
       var st = S.read(f), t = f.efgMore.picked(), r = { id: id(), at: Date.now(), sig: sig, pickup: val('pickup_city'), delivery: val('delivery_city'), stops: st ? st.length : 0, trailer: t[0] || '', trailer2: t[1] || '', more: t.slice(2), trucks: 1, day: val('pickup_date'), urgent: f.elements.urgent.checked, words: f.efgMore.compose().replace(/^(?:Signed in as|Source): .*\n?/gm, '') }; if (ref) r.ref = ref; if (st && st.length) { r.pickup = r.pickup || nameOf(st[0]); r.delivery = r.delivery || nameOf(st[st.length - 1]); }
       if (window.EFGPaper) window.EFGPaper.show($('#pt-sum', card), f.efgMore.sheet()); o.setCarry(null); M.sent(f);
       if (mode === 'real') { sent.add(r); if (o.quotes) o.quotes().then(function (q) { sent.knew(r.id, q); }, function () { /* then the day decides */ }); var n = { name: val('name'), company: val('company'), phone: val('phone') }; if (o.know && (n.name !== trim(me.name) || n.company !== trim(me.company) || n.phone && n.phone !== trim(me.phone))) o.know(n); }
@@ -152,7 +156,7 @@
   function row(k, v) { return v ? '<div class="row"><b>' + k + '</b><span>' + v + '</span></div>' : ''; }
   var STANDS = { won: ['Booked', 'This load is booked with EFG. Follow it under Loads.'], taken: ['Accepted', 'We have your yes. Nothing is booked until EFG confirms.'], updating: ['Being updated', 'We are updating this quote.'], refused: ['Not available', 'We can\u2019t do this one as quoted. Ask again and we send a new rate.'],
     replaced: ['Replaced', 'A newer version took its place.'], expired: ['Expired', 'This quote has expired. Ask again and we send a new rate.'], closed: ['Closed', 'This quote is closed.'], open: ['Quoted', ''] };
-  function stand(q) { return q.said && q.said.said === 'yes' && (q.said.version == null || q.version == null || +q.said.version === +q.version) && q.stands === 'open' ? 'taken' : STANDS[q.stands] ? q.stands : 'closed'; }
+  function stand(q) { return q.pair_taken && q.stands === 'open' ? 'closed' : q.said && q.said.said === 'yes' && (q.said.version == null || q.version == null || +q.said.version === +q.version) && q.stands === 'open' ? 'taken' : STANDS[q.stands] ? q.stands : 'closed'; }
   function mailed(app) {
     app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your quote is in our email to you</h2><p class="pt-lede">We send each quote by email, and you can say yes by answering it. Can\u2019t find it? Send us a message and we send it again.</p><div class="lp-two"><a class="btn" href="#/messages">Send a message</a><a class="btn line" href="#/quotes/new">Get a new quote</a></div>' + window.EFGApp.who() + '</div>', 'quote', 'Quote');
   }
@@ -162,8 +166,8 @@
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Your requests and quotes</h2></div><section class="ap-p">' + (made.length || asked.length ? '<ul class="ap-ql">' + made.map(function (x) { return quoteLine(x); }).join('') + asked.filter(function (r) { return !r.quote; }).map(function (r) { return line(r, wait.indexOf(r.id) >= 0); }).join('') + '</ul>' : '<p class="pt-none">Nothing here yet. A request you send from this device shows here.</p>') +
       '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes/new">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
   }
-  /* Accepted, and the addresses or hours are still missing: it waits for the customer, not for us. */
-  function needs(x) { return stand(x) === 'taken' && Array.isArray(x.needs) && x.needs.length > 0; }
+  /* Accepted, and the addresses or hours are still missing: it waits for the customer, not for us. The office says what is missing (needs). One that does not say it: this device knows that the yes was given here and the details were not sent. */
+  function needs(x) { return stand(x) === 'taken' && (Array.isArray(x.needs) ? x.needs.length > 0 : sent.owed(x.quote)); }
   function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' && !rated(x) ? 'Your rate is in our email to you' : k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good through ' + esc(L.fdate(x.valid_until)) : '') : needs(x) ? 'Accepted. We need the shipment details' : STANDS[k][0]) + '</span>' + (kind(x) ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(kind(x)) + '</span>' : '') + '</a></li>'; }
   function rated(x) { return !window.EFGQuotes || window.EFGQuotes.rated(x); }
   function kind(x) { return window.EFGQuotes ? window.EFGQuotes.trailer(x) : x.trailer || ''; }

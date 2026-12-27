@@ -10,7 +10,7 @@ const T = require('../assets/state-limits.json'), R = require('../assets/state-l
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
 const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css'), tops: 2 };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css'), tops: 2, sys: 7, minute: 2 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -107,11 +107,12 @@ function page(o) {
 <link rel="stylesheet" href="assets/site.css?v=${V.site}">
 <link rel="stylesheet" href="assets/look.css?v=${V.look}">
 ${TRACK.trim()}
-<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}"><link rel="stylesheet" href="assets/plain.css?v=${V.plain}"><link rel="stylesheet" href="assets/tops.css?v=${V.tops}">
+${o.main ? `<link rel="stylesheet" href="assets/plain.css?v=${V.plain}"><link rel="stylesheet" href="assets/sys.css?v=${V.sys}"><link rel="stylesheet" href="assets/minute.css?v=${V.minute}">` : `<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}"><link rel="stylesheet" href="assets/plain.css?v=${V.plain}"><link rel="stylesheet" href="assets/tops.css?v=${V.tops}">`}
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
-<body class="q">
-${TOP}<main id="main" tabindex="-1">
+<body class="${o.main ? 'pl gm' : 'q'}">
+${TOP}${o.main ? `<main id="main" tabindex="-1" class="sy ld">
+${o.main}` : `<main id="main" tabindex="-1">
 <section class="tp">
   ${o.art}
   <div class="pad"><div class="in">
@@ -122,9 +123,9 @@ ${TOP}<main id="main" tabindex="-1">
   </div></div>
 </section>
 
-${o.body}
+${o.body}`}
 </main>
-${FOOT}<script src="assets/site.js?v=${V.siteJs}" defer></script>
+${FOOT}<script src="assets/site.js?v=${V.siteJs}" defer></script>${o.main ? `\n<script src="assets/minute.js?v=${V.minute}" defer></script>` : ''}
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/request-retry.js?v=7" defer></script>
 ${BEACON}</body>
@@ -214,39 +215,40 @@ function chooser() {
     for (const x of s.notes) f.push(`<li>${note(x)}<p class="from">${from(x)}</p></li>`);
     return `<details id="s-${c}"><summary>${s.name}</summary>${miss.length ? `<p class="srmiss"><b>Not verified, ${ask(c)}:</b> ${list(miss)}.</p>` : ''}<ul class="srf">${f.join('')}</ul><p class="srmiss esc">${escort(c)}</p></details>`;
   }).join('\n      ');
-  const HIGH = [['h1', "13'6\"", h => h === 162], ['h2', "14'0\"", h => h === 168], ['h3', "14'6\" and up", h => h > 168]];
-  const tier = c => { const h = T.states[c].limits.height; if (!h || h.max == null) return 'h0'; const t = HIGH.find(x => x[2](h.max)); if (!t) throw Error('no shade for the height in ' + c); return t[0]; };
+  // the picked state: the same cells as its row in the table, so a number can't differ between the two. The page opens on Michigan; assets/minute.js puts another state in
+  const first = 'MI', cells = c => [num(c, 'width'), num(c, 'height'), len(c), num(c, 'gross')];
   return page({
-    art: `<div class="tp-art tp-us">${ART.country(tier, 'The states shaded by legal height without a permit')}</div>`,
-    under: `<p class="tp-n">Legal height without a permit</p>
-    <ul class="tp-key">${HIGH.map(x => `<li><i class="${x[0]}"></i>${x[1]}</li>`).join('')}<li><i class="h0"></i>Not verified</li></ul>
-    <p class="tp-n">Some states set a lower limit off their main highways. The conditions are in the table below.</p>`,
     file: 'size-weight-limits-by-state.html', title: 'Legal Truck Size and Weight Limits by State | EFG',
     desc: 'Legal width, height, length and weight by state without a permit. Every number links to the official page it came from.',
-    label: 'Limits by state', h1: 'Legal size and weight, state by state', crumb: 'Limits by state',
-    sub: 'What each state allows without a permit, the condition on each number, and what we could not verify.',
-    body: `<section class="band tight" id="sizes">
-  <div class="pad"><div class="in">
-    <span id="route"></span>
-    <h2 class="big">Legal size without a permit</h2>
-    <p class="lead">Each number opens the official page it came from. The words under it are its condition: if they don't fit the road or the truck, the number doesn't hold. A total weight also depends on what each axle carries.</p>
-    <details class="srjump"><summary>Find a state</summary><ul>${codes.map(c => `<li><a href="#t-${c}">${T.states[c].name}</a></li>`).join('')}</ul></details>
-    ${table('Legal width, height, length and weight by state', ['Width', 'Height', 'Length', 'Weight', 'Permits'], c => [num(c, 'width'), num(c, 'height'), len(c), num(c, 'gross'), link(T.states[c].office.url, 'Permit office')])}
-    <p class="srcav">Rules change. Every number here was checked ${date(T.checked)}. Each state's permit office has the last word, on size and on anything an oversize load needs.</p>
-  </div></div>
-</section>
+    crumb: 'Limits by state',
+    main: `<section class="cv us" id="pick"><div class="pad"><div class="in"><div class="tx"><p class="up"><a href="oversize-permits-guide.html">Permits guide</a></p>
+<h1>Legal size and weight, state by state</h1>
+<p class="say1">What fits without a permit.</p>
+<p class="pk" hidden><label for="st">Your state</label><select id="st" autocomplete="off">${codes.map(c => `<option value="${c}"${c === first ? ' selected' : ''}>${T.states[c].name}</option>`).join('')}</select></p></div></div></div>
+<div class="cov">${ART.country(Object.fromEntries(codes.map(c => [c, T.states[c].name])))}</div></section>
 
-<section class="band galv tight" id="partial">
-  <div class="pad"><div class="in">
-    <h2 class="big">The other states, with sources</h2>
-    <p class="lead">These have a missing number or little to add, so they don't get a page. A federal figure covers the Interstate or the National Network only.</p>
+<section id="answer"><div class="pad"><div class="in sec">
+<div class="ans" aria-live="polite"><h2 class="bh" id="st-name">${T.states[first].name}</h2>
+<dl class="lim">${['Width', 'Height', 'Length', 'Weight'].map((h, i) => `<div><dt>${h}</dt><dd>${cells(first)[i]}</dd></div>`).join('')}</dl>
+<p class="lnk"><a id="st-more" href="${slug(first)}">${T.states[first].name} in full</a><a id="st-office" href="${esc(T.states[first].office.url)}" rel="noopener">Permit office</a></p></div>
+<p class="sm">Each number opens the official page it came from. The words under it are its condition. If they don't fit the road or the truck, the number doesn't hold. A total weight also depends on what each axle carries.</p>
+<p class="sm">Rules change. Every number here was checked ${date(T.checked)}. Each state's permit office has the last word, on size and on anything an oversize load needs.</p>
+</div></div></section>
+
+<section id="sizes"><div class="pad"><div class="in sec">
+<span id="route"></span>
+<div class="duo"><div><h2 class="bh">Every state</h2>
+<p class="lnk"><a href="oversize-permits-guide.html">When a load needs a permit</a><a href="heavy-haul.html">Heavy haul</a></p></div>
+<div class="fold w">
+<details class="f"><summary><h3>The whole table</h3><i>${codes.length - 1} states and DC</i></summary>
+    ${table('Legal width, height, length and weight by state', ['Width', 'Height', 'Length', 'Weight', 'Permits'], c => cells(c).concat(link(T.states[c].office.url, 'Permit office')))}</details>
+<details class="f"><summary><h3>States with a page of their own</h3><i>${FULL.length} states</i></summary><ul class="own">${FULL.map(c => `<li><a href="${slug(c)}">${T.states[c].name}</a></li>`).join('')}</ul></details>
+<details class="f" id="partial"><summary><h3>The other states, with sources</h3><i>${codes.length - FULL.length} places</i></summary><p>These have a missing number or little to add, so they don't get a page. A federal figure covers the Interstate or the National Network only.</p>
     <div class="srpart">
       ${part}
-    </div>
-    <div class="iguides"><a class="more" href="oversize-permits-guide.html">Permits guide</a><a class="more" href="heavy-haul.html">Heavy haul</a></div>
-  </div></div>
-</section>
-<script>(function(){function open(){var d=/^#s-[A-Z]{2}$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(d){d.open=true;d.scrollIntoView();}}addEventListener('hashchange',open);open();})();</script>`
+    </div></details>
+</div></div>
+</div></div></section>`
   });
 }
 

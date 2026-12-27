@@ -135,7 +135,7 @@
 
   /* ------------------------------------------------------------------ 3. DATA */
   var STAGES = window.EFGLoad.stages, stage = window.EFGLoad.stage;      // the six stages, and what each older word means (load-page.js)
-  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
+  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', signed_quote: 'Signed quote', securement_photo: 'Photo' };
 
   /* Two sources. The portal's own list of loads (row-level security: only the customer's own), and the office's function, which knows the latest and checks the company again. */
   function supabaseData(auth) {
@@ -243,10 +243,11 @@
       forget: function () { kept = { token: '', co: '', at: 0, got: null }; }
     };
   }
-  /* taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
+  /* An invoice and a signed quote carry a price: only for the company that pays (papers-room.js).
+   * taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
   function papersOf(l, all) {
     var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-    var out = all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
+    var out = all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && window.EFGRoom.paid(p) && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
       var at = p.kind === 'securement_photo' && (p.taken === 'pickup' || p.taken === 'delivery') ? p.taken : '';
       return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind] + (at ? ', at the ' + at : ''), date: p.date || '', file: '', taken: at };
     }); return window.EFGPapers ? window.EFGPapers.numbered(out) : out;      // two of a kind: which one it is
@@ -274,6 +275,7 @@
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
     o.expectedAt = f.expected_at && !window.EFGLoad.after(f.expected_at, o.delivery) ? f.expected_at : '';      // a time after the delivery day says the load is late: EFG tells that, not this list
     o.refs = window.EFGLoad.refsOf(f.refs);      // the customer's PO and BOL number. An office that does not send them yet: none
+    o.pickup_no = typeof f.pickup_no === 'string' ? f.pickup_no : '';
     o.po = o.refs.filter(function (x) { return x.kind === 'po'; }).map(function (x) { return x.value; })[0] || '';
     if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = window.EFGLoad.shown(f.facts); o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
@@ -309,7 +311,8 @@
 
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
   /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
-  var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
+  var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); }, me: function () { return me(); }, fresh: function () { Data.fresh(); },
+    list: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = !(s && s.linked === false && !r.loads.length); return r; }); },
     every: function () { var s = state.session; return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { if (s && s.linked === false && !a[0].loads.length) return { linked: false }; return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
   /* Quotes (quote-page.js): the history, one quote, the answers. Until the office says that they are on, its screens are the ones without it: the form and what was sent from this device. */
@@ -425,19 +428,18 @@
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || '', then); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
-      var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', L = window.EFGLoad;
-      var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a>' +
-        '<div class="pt-lh"><div>' + L.title(l) + (l.refs.length ? '<p class="pt-refs">' + L.refs(l) + '</p>' : '') + L.onLine(l) + L.also(l) + '</div>' + chip(l.status) + '</div>' +
+      var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', L = window.EFGLoad, S = window.EFGShow, pics = '<div class="lt-photos" hidden></div>';
+      var h = '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">Loads</a>' +
+        '<div class="ls-head"><div class="pt-lh"><div>' + L.title(l) + (l.refs.length ? '<p class="pt-refs">' + L.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + S.acts() + '</div>' +
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
-        '<div class="lt-top"><div class="lt-photos" hidden></div>' + (calm ? L.thanks(none, L.repeat(l)) : '') + '</div>' + (calm ? '' : '<div class="lp-now lt-only-now">' + L.first(l) + '</div>') +
-        '<div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div>' + L.extras(l) +
-        '<div class="lt-cols"><section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' + app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section>' +
-        '<div class="lt-side">' + whoOn(l) + (calm ? '' : L.repeat(l) + '<section class="pt-sec lp-docs" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork</h3>' + none + '</section>') +
+        S.top(l, L.extras(l)) + '<div class="ls-fr">' + L.onLine(l) + L.also(l) + '</div>' + '<div class="lt-new"></div><div class="lt-top">' + (calm ? pics + L.thanks(none, L.repeat(l)) : '') + '</div>' +
+        '<div class="lt-cols"><div class="ls-main"><div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div><section class="ls-sec" aria-labelledby="pt-h-where"><div class="lt-hh"><h3 id="pt-h-where">Where your load is</h3></div>' + timeline(l) + '</section></div>' +
+        '<div class="lt-side">' + whoOn(l) + (calm ? '' : '<section class="pt-sec lp-docs" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork</h3>' + pics + none + '</section>' + L.repeat(l)) +
         '<section class="pt-sec" aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' + row('Trailer', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('Rate', 'We send it to you in writing') + '</div></section></div></div></div>';
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id, '', '', then); });
-      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
+      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); S.bind(view); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);

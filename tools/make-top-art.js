@@ -29,13 +29,16 @@ function state(c) {
   }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Outline of ${S[c][0]}"><path class="nb" d="${near.join('')}"/><path class="st" d="${rs.map(q => draw(q, k, b[0], b[1])).join('')}"/></svg>`;
 }
-// the country, each state shaded by its legal height. of(code) gives the class
-function country(of, label) {
-  const S = states(), by = {};
-  for (const c in S) (by[of(c)] = by[of(c)] || []).push(...rings(S[c][5]).filter(r => { const z = box([r]); return (z[2] - z[0]) * (z[3] - z[1]) > 900; }).map(r => draw(r, .2, 0, 0)));
-  const rest = JSON.parse(read('assets/us-states.json'));          // Alaska and Hawaii are only in the smaller file
-  for (const c of ['AK', 'HI']) (by[of(c)] = by[of(c)] || []).push(...rings(rest[c][3]).map(r => draw(r, 2, 0, 0)));
-  return `<svg viewBox="8 6 1900 1186" role="img" aria-label="${label}">${Object.keys(by).sort().map(k => `<path class="${k}" d="${by[k].join('')}"/>`).join('')}</svg>`;
+// the country, each state its own link to its row in the table. The list beside it says the same in words, so the map is left out for a screen reader
+function country(names) {
+  const S = states(), rest = JSON.parse(read('assets/us-states.json')), out = [];   // Alaska and Hawaii are only in the smaller file
+  for (const c in names) {
+    const far = c === 'AK' || c === 'HI';
+    if (!far && !S[c]) throw Error('no outline for ' + c);
+    const d = far ? rings(rest[c][3]).map(r => draw(r, 2, 0, 0)) : rings(S[c][5]).filter(r => { const z = box([r]); return (z[2] - z[0]) * (z[3] - z[1]) > (c === 'DC' ? 0 : 900); }).map(r => draw(r, .2, 0, 0));
+    if (d.join('')) out.push(`<a href="#t-${c}" data-s="${c}" tabindex="-1"><title>${names[c]}</title><path d="${d.join('')}"/></a>`);
+  }
+  return `<svg class="usm" viewBox="8 6 1900 1186" aria-hidden="true" focusable="false">${out.join('')}</svg>`;
 }
 
 /* ---- trailers ---- */
@@ -74,24 +77,11 @@ const ART = {
   // the three things the guides are about, on one load. No figures: each guide gives its own
   'resources.html': () => { const g = (x, y) => `translate(${x} ${y}) scale(3.55)`; return `<svg viewBox="0 0 680 250" role="img" aria-label="A load on a step deck with its three questions marked: the legal height over it, the tiedowns across it and the trailer under it">${side('Step deck',
     crate(70, 25, 166, 54, 8) + '<path d="M78 25V56M104 25V56M132 25V56M158 25V56" fill="none" stroke="#F2641B" stroke-width="1.3"/>', g(-36, -22))}`
-    + text(0, 26, 'Legal height', 'class="g"') + text(0, 82, 'Tiedowns') + line('M124 73H236', 'class="m"') + '<circle cx="241" cy="73" r="5" fill="#fff"/>' + text(0, 242, 'Trailer') + '</svg>'; },
-  'tank-shipping-guide.html': () => svg('A 10 foot tank on 6 inch saddles on a step deck, from the side and from behind, to scale: 14 feet tall on the road, 6 inches over a 13 foot 6 inch limit', side('Step deck',
-    '<rect x="62" y="16.2" width="108" height="36" rx="5" fill="#262C31" stroke="#fff" stroke-width="1"/><path d="M67 16.2V52.2M165 16.2V52.2" fill="none" stroke="#8A949B" stroke-width=".7"/><path d="M78 54v-4h10v4zM144 54v-4h10v4z" fill="#fff"/><path d="M83 16.2V54M101 16.2V54M131 16.2V54M149 16.2V54" fill="none" stroke="#F2641B" stroke-width="1"/>')
-    + tail(42) + line(`M${X(-46)} ${Y(42)}V${Y(64)}A${60 * K} ${60 * K} 0 0 0 ${X(46)} ${Y(64)}V${Y(42)}z`, 'class="d"') + `<circle cx="${CX}" cy="${Y(108)}" r="${60 * K}" class="c"/><circle cx="${CX}" cy="${Y(108)}" r="${50 * K}" class="n"/>`
-    + line(`M${X(-51)} ${Y(42)}L${X(-60)} ${Y(108)}A${60 * K} ${60 * K} 0 0 1 ${X(60)} ${Y(108)}L${X(51)} ${Y(42)}`, 'class="h"')
-    + line(`M${X(-105)} ${Y(162)}H440`, O) + across(Y(108) + 4, -60, 60, "10'0\" across") + up(462, 0, 168, "14'0\" tall", 'on the road') + text(X(-105), Y(162) - 12, '13\'6" limit', 'class="g"')),
-  'securement-guide.html': () => svg('One article on a flatbed with four chains over the top, from the side and from behind, to scale', side('Flatbed',
-    '<rect x="57" y="27.5" width="86.4" height="21" fill="#262C31" stroke="#fff" stroke-width="1"/><path d="M64 27.5V50M88 27.5V50M112 27.5V50M136 27.5V50" fill="none" stroke="#F2641B" stroke-width="1.3"/>')
-    + tail(60) + rect(-36, 60, 36, 130, 'class="c"') + line(`M${X(-50)} ${Y(56)}L${X(-37)} ${Y(131.5)}H${X(37)}L${X(50)} ${Y(56)}`, 'class="h"')
-    + [[-1, -37], [1, 37]].map(([s, x]) => line(`M${X(x)} ${Y(117)}V${Y(131.5)}H${X(x - s * 14)}`, 'class="e"')).join('')
-    + text(CX, Y(94), '36,000 lb', 'text-anchor="middle"') + text(CX, Y(94) + 30, "24' long", 'text-anchor="middle" class="s"')
-    + line(`M${X(39)} ${Y(126)}H440`, 'class="m"') + text(452, Y(126) - 4, 'Edge protection') + text(452, Y(126) + 24, 'where a chain bends', 'class="s"')
-    + line(`M${X(46)} ${Y(80)}H440`, 'class="m"') + text(452, Y(80) - 4, 'Chain') + text(452, Y(80) + 24, 'side to side', 'class="s"'))
+    + text(0, 26, 'Legal height', 'class="g"') + text(0, 82, 'Tiedowns') + line('M124 73H236', 'class="m"') + '<circle cx="241" cy="73" r="5" fill="#fff"/>' + text(0, 242, 'Trailer') + '</svg>'; }
 };
 if (require.main === module) {
   let bad = 0;
   for (const f in ART) {
-    if (f === 'tank-shipping-guide.html') continue;                // tools/make-knowledge.js writes that page, drawing and all
     const old = read(f), now = old.replace(/<!--art-->[\s\S]*?<!--\/art-->/, () => `<!--art-->${ART[f]()}<!--/art-->`);
     if (!/<!--art-->/.test(old)) throw Error(f + ' has no place for its drawing');
     if (now !== old) { if (process.argv.includes('--check')) { bad++; console.log('BEHIND ' + f); } else { fs.writeFileSync(path.join(root, f), now); console.log('wrote ' + f); } }

@@ -50,7 +50,7 @@
   var DOCK = { plant: { open: 'No truck is confirmed yet.', covered: 'The truck is confirmed.', dispatched: 'The driver has the load details.', pickup: 'The truck is at the pickup.', loaded: 'The freight is loaded.', delivered: 'The freight is delivered.', cancelled: 'This load was cancelled. No truck comes for it.' },
     receiver: { open: 'The freight is not picked up yet.', covered: 'The freight is not picked up yet. The truck is confirmed.', dispatched: 'The freight is not picked up yet. The truck is confirmed.', pickup: 'The truck is at the pickup.', loaded: 'The freight is loaded.', delivered: 'The freight is delivered.', cancelled: 'This load was cancelled. No truck comes for it.' } };
   var ACCEPTED = 'Thank you. We have your acceptance.', FAULT = 'That did not go through. Check your connection and press it again. It goes only once.', PAPER = { bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
-  var WHO = { plant: ['Plant', 'the plant', 'Pickup time, truck and pickup number. No rate.'], receiver: ['Receiver', 'the receiver', 'Delivery time and freight. No rate.'], payer: ['Accounts payable', 'accounts payable', 'Rate, invoice and POD. Opens with a code.'] };
+  var WHO = { plant: ['Plant', 'the plant', 'Pickup time, truck and pickup number. No rate.'], receiver: ['Receiver', 'the receiver', 'Delivery time and freight. No rate.'], payer: ['Accounts payable', 'accounts payable', 'Rate, invoice and POD. Opens with a code.'], whole: ['Coworker', 'your coworker', 'The whole load on one page to print. No rate.'] };
   function why(r) {      // what an answer that is no yes means for the person
     var w = r && r.why, u = r && r.until && good(r.until) ? ' Try again ' + (isoIn(r.until) === today() ? 'after ' + clock(r.until) + ' CT' : 'after ' + at(r.until)) + '.' : ' Try again in 15 minutes.';
     return { busy: 'That is a lot at once. Try again in a few minutes, or contact us.', off: 'We can\u2019t send a code right now. Contact us and we help you at once.', mail: 'We can\u2019t send a code right now. Contact us and we help you at once.', wait: 'Too many codes or wrong tries.' + u, address: 'Check the email address.',
@@ -81,6 +81,7 @@
     return '<form class="msgf lk-form" data-form="' + o.what + '" novalidate' + (o.open ? '' : ' hidden') + '>' + (o.h ? '<h3 tabindex="-1">' + o.h + '</h3>' : '') + (o.top || '') + '<div class="fld"><label for="lk-w-' + o.what + '">' + o.label + '</label><textarea id="lk-w-' + o.what + '" name="words" rows="' + (o.rows || 3) + '" maxlength="1000">' + esc(o.text || '') + '</textarea></div>' +
       (o.name ? '<div class="fld lk-n"><label for="lk-n-' + o.what + '">Your name</label><input id="lk-n-' + o.what + '" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="80"></div>' : '') + (o.end || '') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">' + (o.go || 'Send') + '</button></div></form>';
   }
+  var THANKS = 'Thank you. We have it.';
   /* What was said on this page, newest first, with EFG's answer. */
   function saidHtml(p, z) {
     var a = (p.said || []).filter(function (w) { return w.what; }); if (!a.length) return '';
@@ -115,12 +116,22 @@
       (rate ? '<p class="lk-rate"><b>' + rate + '</b><span>The rate for this load</span></p>' : '') + '<dl class="lk-facts">' + (i ? fact('Invoice', esc([i.number, 'sent ' + dayText(i.on)].filter(Boolean).join(', ')), 'Pay as printed on the invoice.') : i === undefined ? '' : fact('Invoice', '<span class="pt-soft">Not sent yet</span>')) + refs(p).map(function (x) { return fact(x[0], esc(x[1])); }).join('') + (good(p.delivered_at) ? fact('Delivered', esc(at(p.delivered_at))) : p.delivery && p.stage !== 'delivered' ? fact('Delivery', esc(when(p.delivery)[0])) : '') + '</dl>' +
       (p.papers ? '<section class="lk-sec"><h3>Papers</h3>' + (rows(d) || '<p class="pt-none">No papers here yet.</p>') + '</section>' : '');      // null and an empty list are "not yet". What is undefined is not known (the signed-in portal), and is not drawn
   }
-  var PAGE = { plant: plantHtml, receiver: receiverHtml, payer: billHtml };
+  /* The load as load-page.js has it, from what the office sends for a page. The street addresses stand with the stops. */
+  function shape(p) {
+    var L = window.EFGLoad, f = L.shown(p.facts || {}); [['pickup', p.pickup_at], ['delivery', p.delivery_at]].forEach(function (x) { var s = f[x[0]], k, c = {}; if (!s || s.street || !x[1] || !x[1].street) return; for (k in s) c[k] = s[k]; c.street = x[1].street; c.zip = x[1].zip; f[x[0]] = c; });
+    return { id: number(p), number: p.number, ref: p.ref, told: true, status: p.stage, refs: L.refsOf(p.refs), origin: p.from || {}, dest: p.to || {}, equipment: p.trailer || '', commodity: p.freight || '', pieces: p.pieces || '', weightLb: p.weight_lb || 0, facts: f, history: p.facts && p.facts.history || [], pickup_no: p.pickup_no || '', asks: [] };
+  }
+  /* The whole load on one sheet (load-sheet.js). The one that is passed on has no phone of the driver. */
+  function sheetHtml(p, sample, own) {
+    var l = document.querySelector('.ab-logo svg'), t = tel(); return window.EFGSheet.html(shape(p), docs(p), { logo: l ? l.outerHTML.replace(/#FFFFFF/gi, '#14263D') : '<b>Engineered Freight Group</b>', tel: t[0] ? { n: t[0], h: t[1] } : null, sample: sample, quiet: !own });
+  }
+  var PAGE = { plant: plantHtml, receiver: receiverHtml, payer: billHtml, whole: function (p) { return sheetHtml(p); } };
   /* The page somebody gets, from what the customer's own page holds. The plant's list of papers and the tarps are not on the customer's page: they are named under the preview. */
   function pageFor(to, p) {
     var f = p.facts || {}, c = f.carrier, d = f.driver, o = { who: to, stage: p.stage, as_of: p.as_of, open: true, trailer: p.trailer, number: p.number, ref: p.ref, refs: p.refs }, k;
     var x = to === 'plant' ? { from: p.from, pickup: p.pickup, pickup_no: p.pickup_no, pickup_at: p.pickup_at, truck: c && c.name ? { carrier: c.name, usdot: c.usdot, driver: d && d.name, number: d && d.truck } : null, ready: { freight: p.freight, pieces: p.pieces, weight_lb: p.weight_lb } } :
       to === 'receiver' ? { refs: null, to: p.to, delivery: p.delivery, eta: p.eta, freight: p.freight, pieces: p.pieces, weight_lb: p.weight_lb } : { from: p.from, to: p.to, delivery: p.delivery, rate_cents: p.rate_cents, invoice: p.invoice, papers: p.papers && p.papers.filter(function (y) { return /^(bol|pod|invoice)$/.test(y.kind); }), delivered_at: ((f.steps || []).filter(function (s) { return s.key === 'delivered' && s.done; })[0] || {}).at };
+    if (to === 'whole') { for (k in p) o[k] = p[k]; o.who = to; ['rate_cents', 'invoice', 'quote', 'links', 'said'].forEach(function (y) { delete o[y]; }); o.papers = p.papers && p.papers.filter(function (y) { return !/^(invoice|ratecon)$/.test(y.kind); }); return o; }
     for (k in x) o[k] = x[k]; return o;
   }
 
@@ -130,7 +141,7 @@
    *   o.links     the links that still open.      o.send({to, email, key}) -> the office's answer.      o.off(id) -> the same.      o.stop(why)   the page deals with it
    *   o.read()    -> Promise<links>, after one was made or switched off.      o.live()   does it still stand there */
   function onward(box, o) {
-    var p = o.page, keys = {}, made = null, to = '', links = o.links || [], cancelled = p.stage === 'cancelled', can = ['plant', 'receiver'].concat(p.pays === false ? [] : 'payer').filter(function (k) { return !(cancelled || k === 'plant' && /^(loaded|delivered)$/.test(p.stage)); });
+    var p = o.page, keys = {}, made = null, to = '', links = o.links || [], cancelled = p.stage === 'cancelled', can = (o.whole && p.facts && window.EFGSheet ? ['whole'] : []).concat('plant', 'receiver', p.pays === false ? [] : 'payer').filter(function (k) { return !(cancelled || k === 'plant' && /^(loaded|delivered)$/.test(p.stage)); });
     function listHtml() {
       var a = links.filter(function (l) { return WHO[l.who]; }); if (!a.length) return '';
       return '<h4>Links that are open</h4><ul class="lk-links">' + a.map(function (l) { return '<li><span><b>' + WHO[l.who][0] + '</b>' + (l.to ? '<span>' + esc(l.to) + '</span>' : '') + '<span class="lp-src">Made ' + esc(dayText(isoIn(l.made_at))) + (l.by === 'owner' ? ' by EFG' : '') + (good(l.opened) ? ', opened ' + esc(at(l.opened)) : ', not opened yet') + '</span></span><button class="pt-linkbtn" type="button" data-off="' + esc(l.id) + '" aria-label="Switch off the link for ' + WHO[l.who][1] + '">Switch off</button></li>'; }).join('') + '</ul>';
@@ -139,7 +150,7 @@
     var one = $('.lk-one', box), list = $('.lk-list', box), said = $('.lp-say', box); if (!can.length) { $('.lk-pick', box).remove(); $('.lk-lede', box).textContent = cancelled ? 'This load was cancelled.' : ''; }
     function lists() { list.innerHTML = listHtml(); }
     function tell(t) { said.textContent = t; }
-    function text() { return { plant: 'Pickup details for load ', receiver: 'Delivery details for load ', payer: 'Invoice details for load ' }[to] + number(p); }
+    function text() { return { plant: 'Pickup details for load ', receiver: 'Delivery details for load ', payer: 'Invoice details for load ', whole: 'Everything about load ' }[to] + number(p); }
     function preview() { return '<p class="lk-ph">What they see</p><div class="lk-prev" tabindex="0" role="region" aria-label="Preview of the page for ' + WHO[to][1] + '"><div inert>' + PAGE[to](pageFor(to, p)) + '</div></div></div>' + (to === 'plant' && !/^(loaded|delivered|cancelled)$/.test(p.stage) ? '<p class="lp-src">' + (o.lacks && o.lacks.plant || 'Tarps and the papers to have ready show there too, when we have them.') + '</p>' : o.lacks && o.lacks[to] ? '<p class="lp-src">' + o.lacks[to] + '</p>' : ''); }
     function show() {
       one.hidden = false; $$('[data-to]', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-to') === to ? 'true' : 'false'); }); tell('');
@@ -178,10 +189,11 @@
     return src.read().then(function (g) {
       var at_ = $('.lt-side', view), f = l.facts, k = f && window.EFGLoad.stage(f.milestone); if (!live() || !g || g.on !== true || !at_ || !STAGE[k] || $('.lk-fold', view)) return;
       function end(s, z) { return s ? { date: s.date, from: s.from, to: s.to, how: s.how, zone: s.zone || z } : null; }
-      var p = src.page || { who: 'customer', stage: k, number: l.number || l.id, ref: l.ref, refs: l.refs, from: l.origin, to: l.dest, pickup: end(f.pickup), delivery: end(f.delivery), eta: f.eta, trailer: l.equipment, freight: l.commodity, pieces: l.pieces, weight_lb: l.weightLb, pays: g.pays, facts: f }, said = (g.said || []).filter(function (w) { return w.who === 'receiver'; });
+      var p = src.page || { who: 'customer', stage: k, number: l.number || l.id, ref: l.ref, refs: l.refs, from: l.origin, to: l.dest, pickup: end(f.pickup), delivery: end(f.delivery), eta: f.eta, trailer: l.equipment, freight: l.commodity, pieces: l.pieces, weight_lb: l.weightLb, pickup_no: l.pickup_no, pays: g.pays, facts: f }, said = (g.said || []).filter(function (w) { return w.who === 'receiver'; });
       at_.insertAdjacentHTML('beforeend', '<section class="pt-sec lk-fold"><details class="lp-more"><summary><h3>Send this on</h3></summary><div class="lk-onb"></div></details>' + saidHtml({ who: 'customer', said: said }) + '</section>');
+      if (window.EFGShow) window.EFGShow.sends(view);      // the button under the title
       if (docs) docs.then(function (a) { if (a.length && !a.lost) p.papers = a.map(function (d) { return { paper: d.id, kind: d.type, date: d.date }; }); }).catch(function () { /* the preview stands there without them */ });
-      onward($('.lk-onb', view), { page: p, links: g.links, live: live, send: src.send, off: src.off, lacks: src.page ? null : { plant: 'The pickup number, the address, tarps and papers show there too, when we have them. Times show in the clock of that town.', receiver: 'Times show in the clock of that town.', payer: 'The rate shows there too, and the invoice when it was sent.' }, read: function () { return src.read().then(function (x) { return x && x.links; }); } });
+      onward($('.lk-onb', view), { page: p, links: g.links, whole: g.whole === true, live: live, send: src.send, off: src.off, lacks: src.page ? null : { plant: 'The pickup number, the address, tarps and papers show there too, when we have them. Times show in the clock of that town.', receiver: 'Times show in the clock of that town.', payer: 'The rate shows there too, and the invoice when it was sent.' }, read: function () { return src.read().then(function (x) { return x && x.links; }); } });
     }).catch(function () { /* the load stands there without it */ });
   }
   function copy(t) {
@@ -208,7 +220,7 @@
     function same() { var my = turn; return function () { return my === turn; }; }
     /* The same press sent again after a fault carries the same key: the office takes it once. */
     function send(w) { var t = JSON.stringify(w), q = {}, k; keys[t] = keys[t] || key(); for (k in w) q[k] = w[k]; q.key = keys[t]; return o.ask(q).then(function (r) { delete keys[t]; return r; }); }
-    function all() { return (o.all && !(P && /^(plant|receiver|payer)$/.test(P.who)) ? '<p class="lk-all"><a href="' + esc(o.all) + '">See all your loads</a>' : '<p class="lk-all">') + (P && P.open && /^(customer|payer)$/.test(P.who) ? '<button class="pt-linkbtn" type="button" data-do="lock">Lock this page</button>' : '') + '</p>'; }
+    function all() { return (o.all && !(P && /^(plant|receiver|payer|whole)$/.test(P.who)) ? '<p class="lk-all"><a href="' + esc(o.all) + '">See all your loads</a>' : '<p class="lk-all">') + (P && P.open && /^(customer|payer)$/.test(P.who) ? '<button class="pt-linkbtn" type="button" data-do="lock">Lock this page</button>' : '') + '</p>'; }
     function strip() { return o.sample ? '<p class="lk-sam">The page behind the email. No sign-in. <a href="#/emails">Back to the emails</a></p>' : ''; }
     function mount(html, title, quiet) { o.mount(strip() + html, title, quiet); }
     function card(h, t, more) { mount('<div class="pt-card lk-lock"><h2 data-focus tabindex="-1">' + h + '</h2><p class="pt-lede">' + t + '</p>' + (more || '') + whoRow() + '</div>' + all(), h); }
@@ -219,7 +231,7 @@
     function open(quiet) {
       var live = now(); view.setAttribute('aria-busy', 'true');
       return o.ask({}).then(function (r) {
-        if (!live()) return; if (r && r.ok && r.page && STAGE[r.page.stage] && /^(customer|plant|receiver|payer)$/.test(r.page.who)) { P = r.page; return draw(live, quiet); }
+        if (!live()) return; if (r && r.ok && r.page && STAGE[r.page.stage] && /^(customer|plant|receiver|payer|whole)$/.test(r.page.who)) { P = r.page; return draw(live, quiet); }
         if (r && r.why === 'busy') { fault(true); return; } if (r && r.why === 'closed') { closed(); return; } fault();
       }).catch(function () { if (live()) fault(); });
     }
@@ -229,6 +241,7 @@
 
     function draw(live, quiet) {
       var p = P; if (p.who === 'plant' || p.who === 'receiver') { dock(p, quiet); return; }
+      if (p.who === 'whole') { return o.need().then(function () { if (live()) whole(p, quiet); }); }
       if (p.who === 'payer') { if (p.open) bill(p, quiet); else lock(p, quiet); return; }
       if (!p.open && (!p.quote || state.lock)) { lock(p, quiet); return; }
       return o.need().then(function () { if (!live()) return; if (p.quote && p.stage === 'quote') quote(p, quiet); else if (p.open && p.facts) load(p, quiet); else lock(p, quiet); });
@@ -277,11 +290,11 @@
     function quote(p, quiet) {
       var Q = window.EFGQuotes, L = window.EFGLoad, q = stands(p.quote), day = L.today(), gave = Q.sentDetails(q, (p.said || []).map(function (w) { return w.words; })), taken = /^(Accepted|Details needed)$/.test(Q.state(q, day).n), me = { name: p.name || state.name }, below = taken && !gave;
       if (below && state.note === ACCEPTED) state.note = 'Thank you. Fill in the shipment details below.';      // the line above it says that the yes is in
-      mount(Q.page(q, { day: day, back: null, sample: o.sample, ask: true, print: true, gave: gave, below: below, again: false, still: p.may_answer !== true, who: whoRow(true) }) + all(), Q.name(q), quiet);
+      mount(Q.page(q, { day: day, back: null, sample: o.sample, ask: true, print: true, gave: gave, told: !!state.note, below: below, again: false, still: p.may_answer !== true, who: whoRow(true) }) + all(), Q.name(q), quiet);
       var one = $('.qp-one', view), end = $('.qp-end', one), rate = $('.qp-do', one), d = taken && Q.details(q, 950);      // a message here holds 1,000 letters
       end.insertAdjacentHTML('beforebegin', '<div class="lk-in">' + message({ what: 'message', h: 'Ask about this quote', label: 'Your message', text: state.draft, open: !!state.draft }) + saidHtml(p) + '</div>'); one.insertAdjacentHTML('beforeend', asOf(p));
       if (d) rate.insertAdjacentHTML('afterend', '<section class="lk-sec" id="lk-det"' + (gave ? ' hidden' : '') + '><h3 tabindex="-1">Shipment details</h3>' + (gave ? '<p>Fill them in again to change them.</p>' : q.have ? '<p>What we have already is filled in.</p>' : '') + d.html + '</section>');
-      if (d) d.bind($('[data-details]', view), function (w) { return w.reduce(function (a, x) { return a.then(function (bad) { return bad || send({ do: 'say', what: 'message', words: x }).then(function (r) { return r && r.ok ? '' : r && stop(r.why) ? true : why(r); }, function () { return FAULT; }); }); }, Promise.resolve('')).then(function (bad) { if (!bad) setTimeout(function () { again('Luke has your shipment details.'); }, 0); return bad; }); });
+      if (d) d.bind($('[data-details]', view), function (w) { return w.reduce(function (a, x) { return a.then(function (bad) { return bad || send({ do: 'say', what: 'message', words: x }).then(function (r) { return r && r.ok ? '' : r && stop(r.why) ? true : why(r); }, function () { return FAULT; }); }); }, Promise.resolve('')).then(function (bad) { if (!bad) setTimeout(function () { again(o.sample ? 'This is the sample, so nothing was sent. On your own portal, Luke has them now.' : 'Sent. Luke has your shipment details.'); }, 0); return bad; }); });
       Q.acts({ view: view, live: same(), keys: keys, me: function () { return me; }, asks: p.name ? null : function (n) { state.name = n; }, fresh: function () { /* it is read anew each time */ }, stop: stop,
         say: function (w) { var r = q.rates && q.rates.filter(function (x) { return x.pos === w.rate; })[0], x = { do: 'answer', said: w.said, version: +w.version, key: w.key }; if (w.reason) x.reason = w.reason; if (w.note || r) x.note = [r ? 'Trailer: ' + r.trailer + '.' : '', w.note].filter(Boolean).join(' '); return o.ask(x); },
         ask: function (w) { return o.ask({ do: 'say', what: 'message', words: 'Please send an updated rate for ' + Q.name(q).replace(/^Q/, 'q') + '.' + (w.on ? ' New pickup day: ' + dayText(w.on) + '.' : ''), key: w.key }); },
@@ -295,16 +308,13 @@
     }
 
     /* ---- the load, drawn by load-page.js: the same screen as in the portal, then what belongs to this page */
-    function shape(p) {
-      var L = window.EFGLoad, f = L.shown(p.facts); return { id: number(p), number: p.number, ref: p.ref, told: true, status: p.stage, refs: L.refsOf(p.refs), origin: p.from || {}, dest: p.to || {}, equipment: p.trailer || '', commodity: p.freight || '', pieces: p.pieces || '', weightLb: p.weight_lb || 0, facts: f, history: p.facts.history || [], asks: [] };
-    }
     function load(p, quiet) {
       var L = window.EFGLoad, Q = window.EFGQuotes, l = shape(p), d = docs(p), live = same(), pod = d.some(function (x) { return x.type === 'pod'; }), rate = p.pays === true ? money(p.rate_cents) : '', i = p.pays === true && p.invoice, q = p.quote && stands(p.quote);
       l.facts.may_ask = [];      // a change or a problem goes as words from here
       mount(L.page(l, { back: null, who: whoRow(true), docs: L.paperwork(l, rows(d), pod) }) + all(), 'Load ' + l.id, quiet);
-      var side = $('.lt-side', view), who = $('.lk-who', view), rep = $('.lt-side>.lp-rep', view), stops_ = '<dl class="lk-facts">' + fact('Pickup number', esc(p.pickup_no)) + fact('Pickup', esc(street(p.pickup_at, city(p.from)))) + fact('Delivery', esc(street(p.delivery_at, city(p.to)))) + '</dl>', docs_ = $('.lp-docs', side), more = $('.lp-more', side);
+      var side = $('.lt-side', view), who = $('.lk-who', view), rep = $('.lt-side>.lp-rep', view), stops_ = '<dl class="lk-facts">' + fact('Pickup number', esc(p.pickup_no)) + (/ls-stops/.test(window.EFGShow.list(l)) ? '' : fact('Pickup', esc(street(p.pickup_at, city(p.from)))) + fact('Delivery', esc(street(p.delivery_at, city(p.to))))) + '</dl>', more = $('.lp-more', side);
       if (rate) $('.pt-lh', view).insertAdjacentHTML('afterend', '<dl class="lp-first lk-fee">' + fact('Rate', rate, i ? 'Invoice ' + esc([i.number, 'sent ' + dayText(i.on)].filter(Boolean).join(', ')) + '. Pay as printed on it.' : '') + '</dl>');
-      if (/<dd>/.test(stops_)) (docs_ || more.closest('.pt-sec')).insertAdjacentHTML('beforebegin', '<section class="pt-sec"><h3>Addresses and numbers</h3>' + stops_ + '</section>');
+      if (/<dd>/.test(stops_)) more.closest('.pt-sec').insertAdjacentHTML('beforebegin', '<section class="pt-sec"><h3>Numbers</h3>' + stops_ + '</section>');
       who.insertAdjacentHTML('afterend', '<div class="lk-two"><button class="btn line" type="button" data-do="write" aria-expanded="false">Send a message</button>' + (p.may_send_on ? '<button class="btn line" type="button" data-do="on" aria-expanded="false" aria-controls="lk-on">Send this on</button>' : '') + '</div>'); if (rep) $('.lk-two', view).insertAdjacentElement('afterend', rep);
       (rep || $('.lk-two', view)).insertAdjacentHTML('afterend', '<p class="lp-say" role="status" tabindex="-1"></p><div class="lk-in">' + message({ what: 'message', h: 'Send a message', label: 'What do you need?', text: state.draft, open: !!state.draft }) + '<section class="lk-sec" id="lk-on" hidden><h3 tabindex="-1">Send this on</h3><div class="lk-onb"></div></section>' + saidHtml(p) + '</div>');
       if (q && Q.rated(q)) side.insertAdjacentHTML('beforeend', '<section class="pt-sec"><details class="lp-more" id="lk-was"><summary><h3>Your ' + esc(Q.name(q).replace(/^Q/, 'q')) + ', ' + (q.rates ? 'accepted' : money(q.total_cents)) + '</h3></summary>' + Q.deal(q) + '<p class="qp-end"><button class="pt-linkbtn" type="button" data-print>Print or save a copy</button></p></details></section>');
@@ -312,7 +322,9 @@
       L.bind(view, l, { map: o.map, again: function () { again(); }, ask: function () { return Promise.resolve({ ok: false }); }, next: function () { repeat(false); }, back: function () { repeat(true); } });
       function repeat(back) { form('message', 'Please quote this shipment again, ' + (back ? 'back the other way: ' + city(p.to) + ' to ' + city(p.from) : 'the same way: ' + city(p.from) + ' to ' + city(p.to)) + '.\nReady to load: '); }
       window.EFGTrack.photos(view, l, d, function (x) { return o.paper(x.id); });
-      if (p.may_send_on) onward($('.lk-onb', view), { page: p, links: p.links, live: live, stop: stop, press: press, send: function (w) { w.do = 'send_on'; return o.ask(w); }, off: function (id) { return o.ask({ do: 'off', id: id }); }, read: function () { return o.ask({}).then(function (r) { return r && r.ok && r.page.links; }); } });
+      if (p.may_send_on) onward($('.lk-onb', view), { page: p, links: p.links, whole: p.may_send_whole === true, live: live, stop: stop, press: press, send: function (w) { w.do = 'send_on'; return o.ask(w); }, off: function (id) { return o.ask({ do: 'off', id: id }); }, read: function () { return o.ask({}).then(function (r) { return r && r.ok && r.page.links; }); } });
+      if (window.EFGSheet) $('#ls-print', view).outerHTML = '<button class="btn line" id="ls-print" data-do="sheet" type="button">Print</button>';
+      if (p.may_send_on) { $('#ls-on', view).hidden = false; $('#ls-on', view).addEventListener('click', function () { var b = $('[data-do=on]', view); if ($('#lk-on', view).hidden) b.click(); else $('#lk-on', view).scrollIntoView({ block: 'start' }); }); }
       forms(p); told();
     }
     function press() { o.ask({ do: 'press' }).catch(function () { /* it only counts */ }); }
@@ -337,11 +349,21 @@
       var bad = !plant && /^(loaded|delivered)$/.test(p.stage), acts = '<div class="lk-two"><button class="btn line" type="button" data-do="write" aria-expanded="false">Send a message</button>' + (bad ? '<button class="btn line" type="button" data-do="bad" aria-expanded="false">Report short or damaged</button>' : '') + '<button class="btn line" type="button" data-do="print">Print</button></div>';
       mount((plant ? plantHtml(p) : receiverHtml(p)) + '<p class="lp-say" role="status" tabindex="-1"></p>' + asks + acts + '<div class="lk-in">' + message({ what: 'message', h: 'Send a message', label: 'What do you need?', name: true, text: state.draft, open: !!state.draft }) +
         (bad ? message({ what: 'bad', h: 'Report short or damaged freight', label: 'What did you find?', name: true, top: '<div class="qp-why" role="group" aria-label="What is it"><button type="button" data-w="short" aria-pressed="false">Short</button><button type="button" data-w="damage" aria-pressed="false">Damaged</button></div>', end: '<div class="fld"><label for="lk-ph">Photos <span class="req">Optional</span></label><input id="lk-ph" type="file" accept="image/*" multiple></div>' }) : '') + saidHtml(p, z) + '</div>' + whoRow() + asOf(p, z) + '</div>' + all(), plant ? 'Pickup' : 'Delivery', quiet);
-      forms(p); told();
+      forms(p); if (p.time_ok && !other && state.note === THANKS && $('#lk-h-t', view)) { state.note = ''; $('#lk-h-t', view).tabIndex = -1; $('#lk-h-t', view).focus({ preventScroll: true }); } told();      // the card over the buttons says it already
     }
     function bill(p, quiet) {
       mount(billHtml(p) + '<p class="lp-say" role="status" tabindex="-1"></p><div class="lk-two"><button class="btn line" type="button" data-do="write" aria-expanded="false">Send a message</button><button class="btn line" type="button" data-do="print">Print</button></div><div class="lk-in">' + message({ what: 'message', h: 'Send a message', label: 'What do you need?', text: state.draft, open: !!state.draft }) + saidHtml(p) + '</div>' + whoRow(true) + asOf(p) + '</div>' + all(), 'For accounts payable', quiet);
       forms(p); told();
+    }
+
+    /* The whole load, passed on to a coworker: the sheet, and its print. */
+    function whole(p, quiet) {
+      mount('<div class="pp lk-whole"><div class="pp-hide lk-wh"><div><h2 data-focus tabindex="-1">The whole load</h2>' + asOf(p) + '</div><button class="btn" data-do="print" type="button">Print or save as PDF</button></div>' + sheetHtml(p, o.sample) + '</div>' + all(), 'Load ' + number(p), quiet);
+    }
+    /* The same sheet from the customer's own page, one step away and back. */
+    function sheetPage() {
+      try { history.pushState({ lk: 'copy' }, ''); } catch (e) { /* the button leads back too */ } turn++;
+      mount('<div class="pp qp-print"><div class="pp-hide lk-wh"><div><button class="pt-linkbtn pt-back" data-do="back" type="button">Back to the load</button><h2 data-focus tabindex="-1">Load sheet</h2></div><button class="btn" data-do="print" type="button">Print or save as PDF</button></div>' + sheetHtml(P, o.sample, true) + '</div>', 'Load ' + number(P) + ', load sheet');
     }
 
     /* ---- the buttons and the boxes of every page */
@@ -373,15 +395,15 @@
       function photos(word, files) { var lost = 0; return files.reduce(function (a, f) { return a.then(function () { return shrink(f).then(function (d) { return o.ask({ do: 'photo', word: word, data: d }); }).then(function (r) { if (!r || !r.ok) lost++; }, function () { lost++; }); }); }, Promise.resolve()).then(function () { return lost; }); }
     }
     view.addEventListener('click', function (e) {
-      if (!P && !e.target.closest('[data-do=again]') || !$('.lk-lock,.lk-dock,.lk-who,.qp-print', view)) return; var b = e.target.closest('[data-do],[data-doc],[data-ask],[data-print]'), live = same(); if (!b || !view.contains(b) || b.closest('[inert]')) return; var w = b.getAttribute('data-do');
+      if (!P && !e.target.closest('[data-do=again]') || !$('.lk-lock,.lk-dock,.lk-who,.qp-print,.lk-whole', view)) return; var b = e.target.closest('[data-do],[data-doc],[data-ask],[data-print]'), live = same(); if (!b || !view.contains(b) || b.closest('[inert]')) return; var w = b.getAttribute('data-do');
       if (b.hasAttribute('data-ask')) { var det = $('#lk-det', view); if (!det) { form('message'); return; } det.hidden = false; $('h3', det).focus({ preventScroll: true }); det.scrollIntoView({ block: 'start' }); return; } if (b.hasAttribute('data-print')) { copyPage(); return; }
       if (b.hasAttribute('data-doc')) {
         var d = docs(P).filter(function (x) { return x.id === b.getAttribute('data-doc'); })[0], n = b.parentNode.querySelector('.pt-derr'); b.disabled = true; n.hidden = true;
         o.paper(d.id).then(function (f) { b.disabled = false; var u = URL.createObjectURL(f.blob), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }).catch(function () { b.disabled = false; n.hidden = false; }); return;
       }
       if (w === 'again') { b.disabled = true; again(); } else if (w === 'lock') { o.drop(); state.asked = false; open(); } else if (w === 'print') { press(); window.print(); } else if (w === 'back') { if (history.state && history.state.lk) history.back(); else again(); }
-      else if (w === 'write') toggle(b, 'message'); else if (w === 'on') toggle(b, '#lk-on'); else if (w === 'other') toggle(b, 'time_other'); else if (w === 'bad') toggle(b, 'bad');
-      else if (w === 'ok') { b.disabled = true; var x = P.delivery || {}, y = { do: 'say', what: 'time_ok', about: { date: x.date || null, from: x.from || null, to: x.to || null } }; if (P.time_ok && asked(P)) y.words = 'Yes, it works.'; /* a second yes to the same time: without words the office keeps only the first one */ send(y).then(function (r) { if (!live()) return; if (r && r.ok) { again('Thank you. We have it.'); return; } if (r && r.why === 'changed') { again(why(r)); return; } if (r && stop(r.why)) return; b.disabled = false; $('.lp-say', view).textContent = why(r); }, function () { if (live()) { b.disabled = false; $('.lp-say', view).textContent = FAULT; } }); }
+      else if (w === 'sheet') sheetPage(); else if (w === 'write') toggle(b, 'message'); else if (w === 'on') toggle(b, '#lk-on'); else if (w === 'other') toggle(b, 'time_other'); else if (w === 'bad') toggle(b, 'bad');
+      else if (w === 'ok') { b.disabled = true; var x = P.delivery || {}, y = { do: 'say', what: 'time_ok', about: { date: x.date || null, from: x.from || null, to: x.to || null } }; if (P.time_ok && asked(P)) y.words = 'Yes, it works.'; /* a second yes to the same time: without words the office keeps only the first one */ send(y).then(function (r) { if (!live()) return; if (r && r.ok) { again(THANKS); return; } if (r && r.why === 'changed') { again(why(r)); return; } if (r && stop(r.why)) return; b.disabled = false; $('.lp-say', view).textContent = why(r); }, function () { if (live()) { b.disabled = false; $('.lp-say', view).textContent = FAULT; } }); }
     });
     window.addEventListener('popstate', function () { if (P && $('.qp-print', view) && !(history.state && history.state.lk)) open(); });
     return { open: function () { state = { note: '', draft: '', asked: false, name: state.name }; keys = {}; return open(); }, forget: function () { turn++; P = null; } };

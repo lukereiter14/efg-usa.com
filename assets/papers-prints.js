@@ -78,7 +78,7 @@
     var enc = new TextEncoder(), parts = [], dir = [], off = 0;
     function n(v, w) { var o = [], i; for (i = 0; i < w; i++) o.push(v >>> 8 * i & 255); return o; }
     files.forEach(function (f) {
-      var name = enc.encode(f[0]), b = enc.encode(f[1]), h = [].concat(n(20, 2), n(0x800, 2), n(0, 2), n(0, 2), n(33, 2), n(crc(b), 4), n(b.length, 4), n(b.length, 4), n(name.length, 2), n(0, 2));
+      var name = enc.encode(f[0]), b = typeof f[1] === 'string' ? enc.encode(f[1]) : f[1], h = [].concat(n(20, 2), n(0x800, 2), n(0, 2), n(0, 2), n(33, 2), n(crc(b), 4), n(b.length, 4), n(b.length, 4), n(name.length, 2), n(0, 2));
       parts.push(new Uint8Array([80, 75, 3, 4].concat(h)), name, b); dir.push([h, name, off]); off += 30 + name.length + b.length;
     });
     var start = off; dir.forEach(function (d) { parts.push(new Uint8Array([80, 75, 1, 2].concat(n(20, 2), d[0], n(0, 2), n(0, 2), n(0, 2), n(0, 4), n(d[2], 4))), d[1]); off += 46 + d[1].length; });
@@ -113,7 +113,7 @@
   function few(a, most) { var out = [], n = 0; a.some(function (x) { if (out.length && (out.length === 3 || n + x.length + 2 > most)) return true; out.push(cut(x, most)); n += x.length + 2; return false; }); return out.join(', ') + (a.length > out.length ? ' and ' + (a.length - out.length) + ' more' : ''); }
 
   /* ================================================================ names of files */
-  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', securement_photo: 'Photo', packing: 'Packing list', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
+  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', signed_quote: 'Signed quote', securement_photo: 'Photo', packing: 'Packing list', sheet: 'Load sheet', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
   /* More than one paper of a kind on a load: each gets a number, the oldest first, so a later one does not change the number of the ones before. */
   function numbered(docs) {
     var by = {}; docs.forEach(function (d) { var k = (KIND[d.type] || 'Paper') + '|' + (d.taken || ''); (by[k] = by[k] || []).push(d); });
@@ -239,9 +239,11 @@
 
   function save(data, name, type) { var url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type })), a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); }
   function saveTable(t, name, kind) { if (kind === 'csv') save(csv(t), name + '.csv', 'text/csv;charset=utf-8'); else save(xlsx(t), name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
-  function fileName(doc, l, was) {
+  /* many: it goes into a file with others. Without a setting of their own it is named by PO, load and paper there, so each one says what it is. */
+  function fileName(doc, l, was, many) {
+    var own = get(SET + 'name'), set = many && !(own && own.parts && own.parts.length) ? { parts: ['po', 'load', 'paper'], by: ' ' } : own;
     var d = doc.date && !isNaN(Date.parse(doc.date)) ? /^\d{4}-\d\d-\d\d$/.test(doc.date) ? doc.date : L.dayIso(doc.date) : dayOf(l, doc.type === 'pod' ? 'delivery' : 'pickup'), po = ref(l, 'po')[0] || '', bol = ref(l, 'bol')[0] || '';
-    return nameOf(get(SET + 'name'), { po: po && (/^PO(?![a-z])/i.test(po) ? po : 'PO ' + po), bol: bol && (/^BOL(?![a-z])/i.test(bol) ? bol : 'BOL ' + bol), load: l.id, date: d, lane: [city(l.origin), city(l.dest)].filter(Boolean).join(' to ').replace(/,/g, ''), paper: paperWord(doc) }, was);
+    return nameOf(set, { po: po && (/^PO(?![a-z])/i.test(po) ? po : 'PO ' + po), bol: bol && (/^BOL(?![a-z])/i.test(bol) ? bol : 'BOL ' + bol), load: l.id, date: d, lane: [city(l.origin), city(l.dest)].filter(Boolean).join(' to ').replace(/,/g, ''), paper: paperWord(doc) }, was);
   }
 
   /* ================================================================ the screens
@@ -249,10 +251,10 @@
    * a doc: {id, type, name, date, taken}. docs.lost: nobody answered. */
   function make(o) {
     var view = o.view;      // o.app is put there after this: the frame needs this first
-    var WHAT = { ap: 'For accounts payable', gate: 'Gate pass', tags: 'Piece tags', packing: 'Packing list', photos: 'Photos, before and after' };
+    var WHAT = { sheet: 'Load sheet', ap: 'For accounts payable', gate: 'Gate pass', tags: 'Piece tags', packing: 'Packing list', photos: 'Photos, before and after' };
     function to(l, w) { return '#/load/' + encodeURIComponent(key(l)) + (w ? '/' + w : ''); }
-    function can(l, w, docs) { var s = stageOf(l); return w === 'ap' ? s === 'delivered' : w === 'gate' ? L.ahead(l).length > 0 : w === 'tags' ? !/^(delivered|cancelled|quote)$/.test(s) : w === 'packing' ? !/^(cancelled|quote)$/.test(s) : pairs(docs).length > 0; }
-    var SAY = { ap: 'The POD, your PO and the dates on one page.', gate: 'One page for the guard.', tags: 'One tag for each piece.', packing: 'Paste rows from Excel, print a clean list.', photos: 'At the pickup and at the delivery, side by side.' };
+    function can(l, w, docs) { var s = stageOf(l); return w === 'sheet' ? !!(root.EFGSheet && l.facts) && s !== 'quote' : w === 'ap' ? s === 'delivered' : w === 'gate' ? L.ahead(l).length > 0 : w === 'tags' ? !/^(delivered|cancelled|quote)$/.test(s) : w === 'packing' ? !/^(cancelled|quote)$/.test(s) : pairs(docs).length > 0; }
+    var SAY = { sheet: 'Everything about the load on one page.', ap: 'The POD, your PO and the dates on one page.', gate: 'One page for the guard.', tags: 'One tag for each piece.', packing: 'Paste rows from Excel, print a clean list.', photos: 'At the pickup and at the delivery, side by side.' };
 
     /* ---- on the load page: called once it is drawn. papers: the same answer the page itself waits for */
     function load(l, papers) {
@@ -267,9 +269,9 @@
       function paint() { var on = follows(l); b.textContent = on ? 'Stop following' : 'Follow this load'; }
       var s = document.createElement('section'), secs = $$('.pt-card > .pt-sec,.lt-side > .pt-sec', view), last = secs[secs.length - 1]; s.className = 'pt-sec'; s.innerHTML = '<details class="lp-more" id="pp-box"><summary><h3>Papers and prints</h3></summary><div id="pp-in"></div></details>';
       if (last && $('.lp-hist,.lp-more', last)) last.insertAdjacentElement('beforebegin', s); else $('.pt-card', view).appendChild(s);
-      fill([], true);
+      fill([], true); if (can(l, 'sheet')) { var pr = $('#ls-print', view); if (pr) { pr.href = to(l, 'sheet'); pr.hidden = false; } }
       papers.then(function (docs) {
-        if (!live()) return; fill(docs); if (docs.lost) return; if (root.EFGTrack) root.EFGTrack.photos(view, l, docs, o.open);
+        if (!live()) return; fill(docs); if (docs.lost) return; if (root.EFGShow) root.EFGShow.pod(view); if (root.EFGTrack) root.EFGTrack.photos(view, l, docs, o.open);
         var fresh = lookPapers(l, docs), by = {}; fresh.forEach(function (d) { by[d.name] = (by[d.name] || 0) + 1; var t = $$('.pt-dl', view).filter(function (z) { return z.getAttribute('data-doc') === String(d.id); })[0], li = t && t.closest('li'); if (li) $('.pt-dn b', li).insertAdjacentHTML('afterend', ' <span class="pp-tag">New</span>'); });
         newBox(view, l, seen.at, Object.keys(by).map(function (k) { return k + ' added' + (by[k] > 1 ? ' (' + by[k] + ')' : ''); }));
       });
@@ -296,6 +298,8 @@
       var err = $('#pp-err', view); b.addEventListener('click', function () { b.disabled = true; if (err) err.hidden = true; var live = o.app.now(); o.open(d).then(function (f) { b.disabled = false; if (live()) save(f.blob, fileName(d, l, f.name)); }).catch(function () { b.disabled = false; if (!live()) return; var e = err || b.parentNode.appendChild(Object.assign(document.createElement('span'), { className: 'err' })); e.setAttribute('role', 'alert'); e.textContent = 'That did not open. Try again in a minute.'; e.hidden = false; }); });
     }
 
+    function sheet(l, docs) { frame(l, 'sheet', (docs.lost ? lost() : '') + acts() + root.EFGSheet.html(l, docs, { logo: logo(), tel: phone(), sample: o.sample })); }
+
     function ap(l, docs) {
       var files = docs.filter(function (d) { return d.type === 'pod'; }).concat(docs.filter(function (d) { return d.type === 'bol'; })).sort(function (a, b) { return (b.type === 'pod') - (a.type === 'pod') || a.nth - b.nth; }), pod = files.filter(function (d) { return d.type === 'pod'; }), got = stepAt(l, 'picked_up'), del = stepAt(l, 'delivered'), a = L.stops(l), g = l.facts && l.facts.agreed, c = g && +g.total_cents > 0 && +g.total_cents % 1 === 0 ? +g.total_cents : 0, po = ref(l, 'po');
       var rate = c ? '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',') : o.sample ? 'Sample: the rate you agreed to stands here' : '';
@@ -309,7 +313,7 @@
       var at = L.ahead(l), i = 0, c = carrier(l), t = truckNo(l);
       function pass(s) {
         var all = L.stops(l), st = all && all.filter(function (x) { return (x.id || x.n) === s.id; })[0], when = s.from ? L.win(s.from, s.to) : s.day ? L.fdate(s.day) : '', po = ref(l, 'po'), bol = ref(l, 'bol');
-        return top('Gate pass', l) + '<dl class="pp-dl pp-big">' + row(s.kind === 'pickup' ? 'Pickup' : 'Delivery', '<b>' + esc([s.site, s.city].filter(Boolean).join(', ')) + '</b>') + row('When', esc(when)) + row('PO', esc(po.join(', '))) + row('BOL number', esc(bol.join(', '))) + row('Freight', st && st.pieces ? esc(st.pieces + (st.pieces === 1 ? ' piece' : ' pieces') + (trim(st.what) ? ', ' + trim(st.what) : '')) : '') + row('Trailer', esc(l.equipment)) +
+        return top('Gate pass', l) + '<dl class="pp-dl pp-big">' + row(s.kind === 'pickup' ? 'Pickup' : 'Delivery', '<b>' + esc([s.site, s.city].filter(Boolean).join(', ')) + '</b>') + row('When', esc(when)) + row('PO', esc(po.join(', '))) + row('BOL number', esc(bol.join(', '))) + row('Freight', st && st.pieces ? esc(commas(st.pieces) + (st.pieces === 1 ? ' piece' : ' pieces') + (trim(st.what) ? ', ' + trim(st.what) : '')) : '') + row('Trailer', esc(l.equipment)) +
           row('Carrier', c ? '<b>' + esc(c.name) + '</b>' + (c.usdot ? ', USDOT ' + c.usdot : '') : '') + row('Truck number', t ? '<b>' + esc(t) + '</b>' : '') + '</dl><h4>Write in at the gate</h4><div class="pp-lines">' + (c ? [] : ['Carrier']).concat(t ? [] : ['Truck number'], ['Trailer number', 'Time in', 'Time out', 'Guard']).map(function (x) { return '<p><span>' + x + '</span></p>'; }).join('') + '</div>' + foot();
       }
       if (!at.length) { frame(l, 'gate', '<p class="pt-none">No pickup or delivery is ahead on this load.</p>'); return; }
@@ -371,29 +375,16 @@
     }
 
     function screen(w, l) {
-      var live = o.app.now(), f = { ap: ap, gate: gate, tags: tags, packing: packs, photos: photos }[w];
+      var live = o.app.now(), f = { sheet: sheet, ap: ap, gate: gate, tags: tags, packing: packs, photos: photos }[w];
       if (w !== 'photos' && !can(l, w, [])) { location.replace(to(l)); return; }
-      if (w === 'ap' || w === 'photos') o.papers(l).then(function (docs) { if (live()) f(l, numbered(docs)); }); else f(l);
+      if (w === 'ap' || w === 'photos' || w === 'sheet') o.papers(l).then(function (docs) { if (live()) f(l, numbered(docs)); }); else f(l);
     }
 
-    /* ---- Paperwork, all loads: what is missing, and what is here */
-    var FIRST = 20;
-    function paperwork() {
-      var live = o.app.now(); o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Papers</h2></div><div id="pp-all"><p class="ap-wait">Getting your paperwork.</p></div>', 'paperwork', 'Papers');
-      o.every().catch(function () { return null; }).then(function (rows) {
-        if (!live()) return; var box = $('#pp-all', view), miss, have, set = '<p class="ap-all"><a href="#/settings/prints">File names and export columns</a></p>';
-        if (!rows) { box.innerHTML = '<section class="ap-p ap-note"><h3>We can\u2019t show your paperwork right now</h3><p>Something went wrong on the way to our office. Try again in a minute.</p><button class="btn line" type="button">Try again</button></section>'; $('button', box).addEventListener('click', paperwork); return; }
-        if (rows.linked === false) { box.innerHTML = '<section class="ap-p ap-note" id="pp-unlinked"><h3>We are connecting your loads.</h3><p>Until then we send updates by email. You can ask for a quote right now.</p><a class="btn" href="#/quotes/new">Get a quote</a></section>'; return; }      // no company yet: the same words as on Loads
-        rows.forEach(function (r) { numbered(r.docs); }); miss = rows.map(function (r) { return { l: r.load, m: r.load.told === false ? [] : missing(r.load, r.docs) }; }).filter(function (r) { return r.m.length; }); have = rows.filter(function (r) { return r.docs.length; });
-        function name(l) { var r = L.refs(l); return '<a href="' + to(l) + '"><b>' + esc(l.id) + '</b></a> ' + r + (L.lane(l) ? '<span>' + esc(L.lane(l)) + '</span>' : ''); }
-        function mores(n) { return n > FIRST ? '<button class="pt-linkbtn pp-rest" type="button">Show all ' + n + '</button>' : ''; }
-        function hide(i) { return i >= FIRST ? ' hidden' : ''; }
-        box.innerHTML = '<section class="ap-p"><h3>Papers still missing</h3>' + (miss.length ? '<ul class="pp-rows">' + miss.map(function (r, i) { return '<li' + hide(i) + '><div>' + name(r.l) + '</div><p class="pp-m">' + r.m.join(', ') + '</p></li>'; }).join('') + '</ul>' + mores(miss.length) + '<p class="pt-none">We add each one as soon as we have it. A BOL counts from the time it is loaded, a proof of delivery (POD) from the delivery.</p>' : '<p class="pt-none">Nothing is missing on the loads we have here.</p>') + '</section>' +
-          '<section class="ap-p"><h3>Papers by load</h3>' + (have.length ? '<ul class="pp-rows">' + have.map(function (r, i) { return '<li' + hide(i) + '><div>' + name(r.load) + '</div><div class="pp-btns">' + r.docs.map(function (d, k) { var t = paperWord(d); return '<button class="btn line" type="button" data-r="' + i + '" data-d="' + k + '"><span class="pt-sr">Download </span>' + esc(t) + '<span class="pt-sr"> for ' + esc(r.load.id) + '</span></button>'; }).join('') + '</div></li>'; }).join('') + '</ul>' + mores(have.length) : '<p class="pt-none">No paperwork yet. It shows here as your loads move.</p>') + set + '</section>';
-        $$('.pp-btns .btn', box).forEach(function (b) { var r = have[+b.getAttribute('data-r')]; down(b, r.docs[+b.getAttribute('data-d')], r.load); });
-        $$('.pp-rest', box).forEach(function (b) { b.addEventListener('click', function () { $$('li[hidden]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); });
-      });
-    }
+    /* ---- the papers of all loads (papers-room.js) and the monthly report (month-report.js): they draw, and get what they need from here */
+    var kit = { to: to, missing: missing, word: paperWord, dayOf: dayOf, stageOf: stageOf, stepAt: stepAt, ref: ref, fileName: fileName, save: save, saveTable: saveTable, zip: zip, numbered: numbered,
+      unlinked: '<section class="ap-p ap-note" id="pp-unlinked"><h3>We are connecting your loads.</h3><p>Until then we send updates by email. You can ask for a quote right now.</p><a class="btn" href="#/quotes/new">Get a quote</a></section>' };      // no company yet: the same words as on Loads
+    function paperwork() { root.EFGRoom.show(o, kit); }
+    function report(month) { root.EFGReport.show(o, kit, month); }
 
     /* ---- under the list of loads. now(): the loads that are in view */
     function under(box, now) {
@@ -425,7 +416,7 @@
       ul.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.parentNode.getAttribute('data-i'), m = +b.getAttribute('data-m'), c = list.splice(i, 1)[0], n = i + m; list.splice(n, 0, c); draw(); keep(c.name + ' is column ' + (n + 1) + ' now.'); var x = $('li[data-i="' + n + '"] [data-m="' + m + '"]', ul); if (x.disabled) x = $('li[data-i="' + n + '"] [data-m="' + -m + '"]', ul); x.focus(); });
       $('#pp-std', view).addEventListener('click', function () { put(SET + 'cols', { list: [] }); list = columns(); draw(); say.textContent = 'Back to standard.'; }); draw();
     }
-    return { load: load, screen: screen, has: function (w) { return Object.prototype.hasOwnProperty.call(WHAT, w); }, paperwork: paperwork, under: under, settings: settings, bindSettings: bindSettings, fileName: fileName, follows: follows, words: function (l) { var p = pack(l); return p ? marksOf(p) : []; }, seed: function (l, s, at) { var all = get(FACT + 'look') || {}, n = snap(l), k; for (k in s) n[k] = s[k]; all[key(l)] = { at: at, s: n, papers: s.papers || null }; put(FACT + 'look', all); } };
+    return { load: load, screen: screen, has: function (w) { return Object.prototype.hasOwnProperty.call(WHAT, w); }, paperwork: paperwork, report: report, reports: function (loads) { return !!root.EFGReport && root.EFGReport.months(loads).length > 0; }, under: under, settings: settings, bindSettings: bindSettings, fileName: fileName, follows: follows, words: function (l) { var p = pack(l); return p ? marksOf(p) : []; }, seed: function (l, s, at) { var all = get(FACT + 'look') || {}, n = snap(l), k; for (k in s) n[k] = s[k]; all[key(l)] = { at: at, s: n, papers: s.papers || null }; put(FACT + 'look', all); } };
   }
   root.EFGPapers = { make: make, owner: owner, wipe: wipe, inPage: function () { mem = mem || {}; }, numbered: numbered, tonight: tonight, pure: pure };
 })(typeof window === 'object' ? window : this);

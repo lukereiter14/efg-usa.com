@@ -1,0 +1,59 @@
+/* Papers of all loads (papers-room.js) and the monthly report (month-report.js). Colors come from portal-app.css; the report is ink on white, in the look of our quote paper (.qs in quote-page.css). */
+#pr-rep a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;font-weight:700;color:var(--head);text-underline-offset:4px}
+.msgf.pr-find{max-width:none}
+.pr-find{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:10px}
+.pr-find .fld{min-width:0;margin:0}
+.pr-find .fld:first-child{grid-column:1/-1}
+.pr-find select{width:100%}
+@media (min-width:800px){.pr-find{grid-template-columns:minmax(0,1fr) 13rem 12rem}.pr-find .fld:first-child{grid-column:auto}}
+.pr-say{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;min-height:44px}
+.pr-say p{font-weight:700;color:var(--head)}
+.pr-get{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:16px}
+.pr-get:empty{display:none}
+.pr-msg:empty{display:none}
+.pr-msg{flex:1 1 14rem;color:var(--text)}
+.pr-msg.err{color:var(--deep)}
+#pr-foot{padding-top:16px;border-top:1px solid var(--line)}
+/* a list of loads: as wide as the list on Loads */
+.pt-view[data-view=paperwork]:has(#pp-all)>*{max-width:none}
+.pr-rows>li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;margin:0 calc(var(--gut)*-1);padding:10px var(--gut) 8px calc(var(--gut) - 10px);border-top:1px solid var(--line)}
+.pr-rows>li.on{background:var(--sub)}
+.pr-t{align-self:start}
+.pr-t label{display:grid;place-items:center;width:44px;height:44px;margin-top:-9px;cursor:pointer}
+.pr-t input{width:22px;height:22px;margin:0;accent-color:var(--on);cursor:pointer}
+.pr-l{grid-column:2;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.pr-l a{display:inline-block;margin:-10px 6px -10px 0;padding:10px 0;color:var(--head);text-underline-offset:4px}
+.pr-w{display:flex;flex-wrap:wrap;gap:0 18px;color:var(--text)}
+.pr-w .nb{color:var(--steel)}
+.pr-d{grid-column:2;display:flex;flex-wrap:wrap;gap:0 22px}
+.pr-d :is(button,a){display:inline-flex;align-items:center;min-height:44px;color:var(--head);font-weight:700;text-underline-offset:4px}
+.pr-d a{font-weight:400;color:var(--text)}
+.pr-d .err{flex-basis:100%}
+.pr-miss{grid-column:2;padding-bottom:6px;font-weight:700;color:var(--deep)}
+#pr-more{min-height:44px;margin-top:8px}
+@media (min-width:800px){.pr-rows>li{grid-template-columns:44px minmax(0,1fr) auto;column-gap:0}.pr-d{grid-column:3;justify-content:flex-end;max-width:27rem;padding-left:20px}.pr-miss{grid-column:2/-1}}
+
+.mr{max-width:51rem}
+.mr-go{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:0 0 16px}
+.mr-go .fld{flex:0 1 15rem;margin:0}
+.mr-go .pt-linkbtn{min-height:44px}
+.mr-s :is(table,tbody,thead,tr,th,td){color:inherit}
+.mr-s table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mr-top{padding:16px 0 6px}
+.mr-say{font:800 1.3125rem/1.3 var(--disp)}
+.mr-s :is(th,td){padding:9px 0 7px 16px;border-bottom:1px solid #E6EAEE;text-align:right;vertical-align:baseline;overflow-wrap:anywhere}
+.mr-s :is(th,td):first-child{padding-left:0;text-align:left}
+.mr-s thead :is(th,td){padding-block:4px;border-bottom-color:#C9D1D9;font-weight:700}
+.mr-t th[scope=row]{font-weight:400;color:#56636F}
+.mr-t td{color:#56636F}
+.mr-t td:nth-child(2){color:#1F2328}
+.mr-t td span{display:inline-block;margin-left:5px;white-space:nowrap}
+.mr-t td b{white-space:nowrap;font:800 1.3125rem/1.25 var(--disp)}
+.mr-t tr>:nth-child(2){width:31%}.mr-t tr>:nth-child(3){width:29%}
+.mr-l td:nth-child(n+2){width:6.5rem;white-space:nowrap}
+.mr-hold{margin-top:8px;color:#56636F}
+.mr-p{display:flex;flex-wrap:wrap;gap:4px 28px;padding:9px 0}
+.mr-c li{padding:8px 0 6px;border-bottom:1px solid #E6EAEE}
+@media (max-width:599px){.mr-go .btn,.mr-go .fld{flex:1 1 100%}.mr-s :is(th,td){padding-left:10px}.mr-l td:nth-child(n+2){width:4.6rem}.mr-t td b{font-size:1.125rem}}
+/* One letter page, also with every lane, trailer and claim it can hold. */
+@media print{.mr{max-width:none}.mr-s{font-size:10pt;line-height:1.35}.mr-s tr{break-inside:avoid}.mr-s :is(th,td){padding-block:4px 3px}.mr-s .qs-band{min-height:52px;padding-block:8px}.mr-s .qs-h{padding:12px 0 8px}.mr-s .qs-h h3{font-size:1.375rem}.mr-top{padding:10px 0 4px}.mr-say,.mr-t td b{font-size:1.125rem}.mr-s h4{margin-top:11px;padding-bottom:2px}.mr-p{padding:5px 0}.mr-c li{padding:4px 0 3px}.mr-hold{margin-top:6px}.mr-s .qs-f{margin-top:12px;padding-top:8px}.mr-s .qs-s{margin-top:4px}}
