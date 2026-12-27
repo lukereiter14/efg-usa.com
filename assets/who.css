@@ -35,6 +35,11 @@
 .who .rec dd a{display:block;width:max-content;max-width:100%;padding-block:10px;margin-bottom:-10px;color:var(--graphite);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .who .rec dd a:hover{text-decoration-thickness:3px}
 
+/* beside the photos the first column is narrow: the name is two lines and the heading breaks where it is read */
+@media (min-width:1001px){
+.pl.who main .us h1{font-size:clamp(2.75rem,1rem + 3.05vw,4rem)}
+.pl.who main .us h2{font-size:clamp(1.625rem,.55rem + 1.85vw,2.75rem)}
+}
 @media (max-width:1000px){
 /* tablets and phones: the company name across the top, the two photos under it */
 .who .us{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}

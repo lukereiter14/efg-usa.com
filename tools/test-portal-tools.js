@@ -197,7 +197,10 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- messages from anywhere else are not heard */
   await g.evaluate(() => { window.postMessage({ efgTool: 'load-plan', do: 'carry', fields: { commodity: 'Planted' } }, location.origin); }); await g.waitForTimeout(100); ok(!/quote/.test(g.url()), 'a message that is not from the open tool does nothing');
-  const cleaned = await g.evaluate(() => EFGTools.clean({ commodity: 'A\u0000B', email: 'x@y.zz', access_key: 'k', subject: 's', pieces: '1234567890123456', pickup_date: 'soon', description: 5 })); same(cleaned, { commodity: 'A B', pieces: '123456789012' }, 'only the known boxes, cut to size'); await g.context().close();
+  const cleaned = await g.evaluate(() => EFGTools.clean({ commodity: 'A\u0000B', email: 'x@y.zz', access_key: 'k', subject: 's', pieces: '1234567890123456', pickup_date: 'soon', description: 5 })); same(cleaned, { commodity: 'A B', pieces: '123456789012' }, 'only the known boxes, cut to size');
+  // a crane day of 40 trucks is longer than the notes: whole lines only, and the first line says what is missing
+  const long = Array.from({ length: 90 }, (_, i) => 'Truck: ' + (i + 1) + ', ' + 'wall panels '.repeat(5).trim()), put = await g.evaluate(d => EFGTools.clean({ description: d }).description, long.join('\n')), left = +(/^The last (\d+) lines of this plan do not fit in this box\./.exec(put) || [])[1], kept = put.split('\n').slice(2);
+  ok(put.length <= 4000 && left > 0 && kept.length + left === 90 && kept.every((l, i) => l === long[i]), 'long notes say how many lines are missing: ' + put.slice(0, 80)); same(await g.evaluate(d => EFGTools.clean({ description: d }).description, long.slice(0, 20).join('\n')), long.slice(0, 20).join('\n'), 'notes that fit are left alone'); await g.context().close();
 
   /* ---- a tool that does not load */
   g = await fresh(); await g.route(/portal-tool-metric\.html/, r => r.abort()); await g.clock.install(); await signIn(g); await g.evaluate(() => { location.hash = '#/tools/metric'; }); await g.waitForSelector('.pt-toolframe', { state: 'attached' }); await g.clock.fastForward(13000); await g.waitForSelector('.pt-toolwait button'); ok(/did not open/.test(await g.locator('.pt-toolwait').textContent()), 'it says so and offers to try again'); await shot(g, 'did-not-open'); await g.context().close();
