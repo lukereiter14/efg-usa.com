@@ -260,7 +260,7 @@
       var live = o.app.now(), x = $('.lp-x', view), seen = look(l), n = tonight(l), p = phone(), over = /^(delivered|cancelled|quote)$/.test(stageOf(l)); if (!x) return;
       newBox(view, l, seen.at, seen.list.map(function (c) { return c[1]; }));
       if (seen.list.some(function (c) { return c[0] === 'stage'; })) { var now = $('.pt-steps [data-state=now] .pt-sn', view) || $('.pt-steps li:last-child[data-state=done] .pt-sn', view); if (now) now.insertAdjacentHTML('beforeend', ' <span class="pp-tag">New</span>'); }
-      if (n) x.insertAdjacentHTML('beforebegin', '<p class="pp-night"><b>Moving tonight.</b> Your freight is loaded and on its way.' + (n.next ? ' <span>Next: ' + esc(n.next) + '.</span>' : '') + ($('a[href^="tel:"]', view) ? ' Our direct line is at the top of this page.' : p ? ' Direct line ' + tel(p) + '.' : '') + (n.back ? ' We are back at <span class="nb">7:30 AM CT</span>.' : '') + (l.night ? ' <small>In the sample this shows at any hour. On a real load, from 5 PM to 7:30 AM Central.</small>' : '') + '</p>');
+      if (n) ($('.lp-now', view) || x).insertAdjacentHTML($('.lp-now', view) ? 'beforeend' : 'beforebegin', '<p class="pp-night"><b>Moving tonight.</b> Your freight is loaded and on its way.' + (n.next ? ' <span>Next: ' + esc(n.next) + '.</span>' : '') + ' Contact the direct line any time' + (!$('a[href^="tel:"]', view) && p ? ': ' + tel(p) : '') + '.' + (l.night ? ' <small>In the sample this shows at any hour. On a real load, from 5 PM to 7:30 AM Central.</small>' : '') + '</p>');
       if (!over || follows(l)) {
         var b = document.createElement('button'); b.className = 'pt-linkbtn'; b.id = 'pp-follow'; b.type = 'button'; paint(); x.insertBefore(b, $('#lp-xs', x));
         b.addEventListener('click', function () { var on = !follows(l), kept = follow(l, on); paint(); $('#lp-xs', x).textContent = !kept ? 'This browser does not let us keep it. Check its privacy settings.' : on ? 'You follow this load. It is under Following in Loads. ' + keeps() : 'You no longer follow this load.'; });
@@ -277,7 +277,7 @@
       function fill(docs, wait) {
         var m = wait || docs.lost ? [] : missing(l, docs), h = m.length ? '<p class="pp-miss"><b>Papers still missing:</b> ' + m.join(', ') + '. We add each one as soon as we have it.</p>' : '';
         h += '<ul class="pp-list">' + Object.keys(WHAT).filter(function (w) { return can(l, w, docs); }).map(function (w) { return '<li><a href="' + to(l, w) + '"><b>' + WHAT[w] + '</b><span>' + SAY[w] + '</span></a></li>'; }).join('') + '</ul>';
-        $('#pp-in', view).innerHTML = h + '<p class="ap-all"><a href="#/paperwork">Paperwork for all loads</a></p>';
+        $('#pp-in', view).innerHTML = h + '<p class="ap-all"><a href="#/paperwork">Papers for all loads</a></p>';
       }
     }
 
@@ -380,9 +380,9 @@
     /* ---- Paperwork, all loads: what is missing, and what is here */
     var FIRST = 20;
     function paperwork() {
-      var live = o.app.now(); o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Paperwork</h2></div><div id="pp-all"><p class="ap-wait">Getting your paperwork.</p></div>', 'paperwork', 'Paperwork');
+      var live = o.app.now(); o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Papers</h2></div><div id="pp-all"><p class="ap-wait">Getting your paperwork.</p></div>', 'paperwork', 'Papers');
       o.every().catch(function () { return null; }).then(function (rows) {
-        if (!live()) return; var box = $('#pp-all', view), miss, have, set = '<p class="ap-all"><a href="#/account/prints">File names and export columns</a></p>';
+        if (!live()) return; var box = $('#pp-all', view), miss, have, set = '<p class="ap-all"><a href="#/settings/prints">File names and export columns</a></p>';
         if (!rows) { box.innerHTML = '<section class="ap-p ap-note"><h3>We can\u2019t show your paperwork right now</h3><p>Something went wrong on the way to our office. Try again in a minute.</p><button class="btn line" type="button">Try again</button></section>'; $('button', box).addEventListener('click', paperwork); return; }
         rows.forEach(function (r) { numbered(r.docs); }); miss = rows.map(function (r) { return { l: r.load, m: r.load.told === false ? [] : missing(r.load, r.docs) }; }).filter(function (r) { return r.m.length; }); have = rows.filter(function (r) { return r.docs.length; });
         function name(l) { var r = L.refs(l); return '<a href="' + to(l) + '"><b>' + esc(l.id) + '</b></a> ' + r + (L.lane(l) ? '<span>' + esc(L.lane(l)) + '</span>' : ''); }
@@ -397,7 +397,7 @@
 
     /* ---- under the list of loads. now(): the loads that are in view */
     function under(box, now) {
-      box.innerHTML = '<div class="lp-x"><span>Download this list</span><button class="pt-linkbtn" id="pp-lx" type="button">Excel</button><button class="pt-linkbtn" id="pp-lc" type="button">CSV</button><a href="#/account/prints">Pick the columns</a><a href="#/paperwork">Paperwork</a></div>';
+      box.innerHTML = '<div class="lp-x"><span>Download this list</span><button class="pt-linkbtn" id="pp-lx" type="button">Excel</button><button class="pt-linkbtn" id="pp-lc" type="button">CSV</button><a href="#/settings/prints">Pick the columns</a><a href="#/paperwork">Papers</a></div>';
       function go(kind) { return function () { saveTable(table(now()), 'EFG loads ' + L.today(), kind); o.app.say('Downloaded.'); }; } $('#pp-lx', box).addEventListener('click', go('xlsx')); $('#pp-lc', box).addEventListener('click', go('csv'));
     }
 

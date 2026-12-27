@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Request a freight quote | Engineered Freight Group</title>
-<meta name="description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. A reply within the hour during business hours. Overnight, a reply by 7:30 AM.">
+<meta name="description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. Quotes by 7:30 AM Central the next business day.">
 <link rel="canonical" href="https://efg-usa.com/send-a-load.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Engineered Freight Group">
 <meta property="og:title" content="Request a freight quote | Engineered Freight Group">
-<meta property="og:description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. A reply within the hour during business hours. Overnight, a reply by 7:30 AM.">
+<meta property="og:description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. Quotes by 7:30 AM Central the next business day.">
 <meta property="og:url" content="https://efg-usa.com/send-a-load.html">
 <meta property="og:image" content="https://efg-usa.com/assets/og/send-a-load.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Engineered Freight Group. Request a quote. Contact us at (616) 272-5369.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Request a freight quote | Engineered Freight Group">
-<meta name="twitter:description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. A reply within the hour during business hours. Overnight, a reply by 7:30 AM.">
+<meta name="twitter:description" content="Request a freight quote in one short form: pickup city, delivery city and the trailer. Quotes by 7:30 AM Central the next business day.">
 <meta name="twitter:image" content="https://efg-usa.com/assets/og/send-a-load.png">
 <meta name="twitter:image:alt" content="Engineered Freight Group. Request a quote. Contact us at (616) 272-5369.">
 <meta name="theme-color" content="#1F2328">
@@ -29,9 +29,9 @@
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=101">
-<link rel="stylesheet" href="assets/look.css?v=46"><link rel="stylesheet" href="assets/quote-tools.css?v=6"><link rel="stylesheet" href="assets/quote-short.css?v=4"><link rel="stylesheet" href="assets/stops.css?v=2">
+<link rel="stylesheet" href="assets/look.css?v=46"><link rel="stylesheet" href="assets/quote-tools.css?v=6"><link rel="stylesheet" href="assets/quote-short.css?v=5"><link rel="stylesheet" href="assets/urgent.css?v=1"><link rel="stylesheet" href="assets/city-fill.css?v=1"><link rel="stylesheet" href="assets/stops.css?v=2">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Request a quote", "item": "https://efg-usa.com/send-a-load.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
-<link rel="stylesheet" href="assets/machine-sizes.css?v=4"><link rel="stylesheet" href="assets/plain.css?v=12">
+<link rel="stylesheet" href="assets/machine-sizes.css?v=4"><link rel="stylesheet" href="assets/plain.css?v=13">
 </head>
 <body class="pl sal">
 <a class="skip" href="#main">Skip to the page</a>
@@ -90,11 +90,19 @@
           <input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120" required aria-describedby="f-send-delivery_city-e">
         <p class="err" id="f-send-delivery_city-e" hidden></p>
         </div></div>
+    <div class="fr qs-lane qs-days"><div class="fld" data-f="pickup_date">
+          <label for="f-send-pickup_date">Ready to load</label>
+          <input id="f-send-pickup_date" name="pickup_date" type="date" autocomplete="off">
+        </div><div class="fld" data-f="delivery_date">
+          <label for="f-send-delivery_date">Deliver by</label>
+          <input id="f-send-delivery_date" name="delivery_date" type="date" autocomplete="off">
+        </div></div>
     <div class="fld" data-f="trailer" data-need="Choose a trailer. Not sure is fine.">
       <label for="f-send-trailer">Trailer</label>
       <select id="f-send-trailer" name="trailer" required aria-describedby="f-send-trailer-e"><option value="">Choose one</option><option>Not sure</option><optgroup label="Open deck"><option>Flatbed</option><option>Step deck</option><option>RGN</option><option>Conestoga</option><option>Hotshot</option><option>Double drop</option><option>Stretch</option></optgroup><optgroup label="Over legal size or weight"><option>Heavy haul</option></optgroup><option>Other</option></select>
       <p class="err" id="f-send-trailer-e" hidden></p>
     </div>
+    <div class="ug"><input id="f-send-urgent" type="checkbox" name="urgent" value="Truck needed ASAP" data-urgent><label for="f-send-urgent">Urgent<small>Truck needed ASAP</small></label></div>
     <div class="fld" data-f="name">
         <label for="f-send-name">Your name</label>
         <input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required aria-describedby="f-send-name-e">
@@ -115,21 +123,26 @@
     <p class="help pair" id="f-send-pair">One is enough, a phone or an email.</p>
     <noscript><p class="help">Please fill in at least one, or we cannot answer.</p></noscript>
     <p class="qs-why" id="f-send-why">We can quote from the basics. The more we know up front, the fewer surprises at pickup and delivery.</p>
-    <details class="fx"><summary aria-describedby="f-send-why"><span>Add details<small>Optional. Paste your whole email, or fill in what you know.</small></span></summary><div class="fxb">
+    <details class="fx"><summary aria-describedby="f-send-why"><span>Add details<small>Optional. Paste your whole email, attach a file, or fill in what you know.</small></span></summary><div class="fxb">
       <div class="fld" data-f="description">
         <label for="f-send-description">Paste your email, or tell us about the load</label>
-        <textarea id="f-send-description" name="description" rows="7" maxlength="12000" placeholder="Everything you have, in any order: what it is, sizes, weight, stops, dates, site rules." aria-describedby="f-send-files"></textarea>
-        <p class="help files" id="f-send-files">This form cannot take files. Leave your email and you can reply to ours with the drawing, load sheet or photo.</p>
+        <textarea id="f-send-description" name="description" rows="7" maxlength="12000" placeholder="Everything you have, in any order: what it is, sizes, weight, stops, dates, site rules."></textarea>
+      </div>
+      <div class="fld at" data-attach hidden>
+        <div class="at-d">
+          <input id="f-send-file" type="file" multiple data-efg-file accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.heic" aria-describedby="f-send-file-h f-send-file-e">
+          <label for="f-send-file"><b>Attach a drawing, load sheet or photo</b><span class="at-t">Choose files<i>, or drop them here</i></span></label>
+        </div>
+        <ul class="at-l" hidden></ul>
+        <p class="at-e" id="f-send-file-e" role="alert" hidden></p>
+        <p class="help" id="f-send-file-h">Up to 3 files: PDF, Word, Excel or photos, 4 MB each. They are kept private.</p>
+        <input type="hidden" name="attached">
       </div>
       <div class="fld" data-f="commodity">
-          <label for="f-send-commodity">What are you shipping?</label>
+          <label for="f-send-commodity">Commodity</label>
           <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
         </div>
-      <div class="fr qs-when"><div class="fld" data-f="pickup_date">
-            <label for="f-send-pickup_date">Ready date</label>
-            <input id="f-send-pickup_date" name="pickup_date" type="date" autocomplete="off">
-          </div>
-        <div class="ck"><input id="f-send-heavy" type="checkbox" data-heavy><label for="f-send-heavy">Heavy haul, oversize or machinery</label></div>
+      <div class="fr qs-when"><div class="ck"><input id="f-send-heavy" type="checkbox" data-heavy><label for="f-send-heavy">Heavy haul, oversize or machinery</label></div>
       </div>
       <div class="qs-size">
         <div class="fr">
@@ -164,10 +177,6 @@
             <figcaption><span class="ldt" data-empty="Type the size and the piece is drawn on a 53 ft deck, 8 ft 6 in wide.">Type the size and the piece is drawn on a 53 ft deck, 8 ft 6 in wide.</span><span class="ldf" role="status" aria-live="polite"></span><span class="ldn">A typical deck. Trailers vary. We confirm the trailer against your load before pickup.</span></figcaption>
           </figure>
         </div>
-      </div>
-      <div class="fld" data-f="delivery_date">
-        <label for="f-send-delivery_date">Needs to deliver by</label>
-        <input id="f-send-delivery_date" name="delivery_date" type="date" autocomplete="off">
       </div>
       <div class="ck one"><input id="f-send-delivery_flexible" name="delivery_flexible" type="checkbox" value="Yes"><label for="f-send-delivery_flexible">The delivery date is flexible</label></div>
       <div class="fld" data-f="tarps">
@@ -211,13 +220,13 @@
     </div></details>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
-    <p class="help qt-when">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
+    <p class="help qt-when">Quotes by <span class="nb">7:30 AM</span> Central the next business day.</p>
     <div class="fact"><button class="btn send" type="submit">Submit request</button></div>
   </form>
   <div class="done" tabindex="-1" hidden>
     <h2 class="m-post m-preview">Message sent</h2>
     <h2 class="m-mailto">Your email is ready</h2>
-    <p class="m-post m-preview">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
+    <p class="m-post m-preview">Quotes by <span class="nb">7:30 AM</span> Central the next business day.</p>
     <p class="m-mailto">Press Send in your email app to finish. Nothing opened? Copy the message below and email it to <b><span class="nb">quote@efg-usa.com</span></b>.</p>
     <p class="m-mailto m-long" hidden>That is a long message. If your email opened with part of it missing, copy the message below and paste it into a new email.</p>
     <pre class="m-mailto cpy" id="f-send-copy"></pre>
@@ -270,8 +279,8 @@
 <details class="f"><summary><h3>What do you need to quote?</h3></summary><p>The pickup city, the delivery city, the trailer, your name and a phone or an email. For heavy haul, oversize or machinery, it helps to add the size and weight of each piece. The more we know up front, the fewer surprises at pickup and delivery.</p></details>
 <details class="f"><summary><h3>What if we don't know the trailer?</h3></summary><p>Choose "Not sure". We work out the trailer from the freight and confirm it with you.</p></details>
 <details class="f"><summary><h3>What if we don't have exact dimensions?</h3></summary><p>Send what you have: a drawing, a spec sheet, or a photo with a tape measure in it. We ask for the one or two numbers that change the price.</p></details>
-<details class="f"><summary><h3>Can we send a drawing or a load sheet?</h3></summary><p>Yes. The form cannot take files. Leave your email and you can reply to ours with them.</p></details>
-<details class="f"><summary><h3>How fast will we hear back?</h3></summary><p>A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p></details>
+<details class="f"><summary><h3>Can we send a drawing or a load sheet?</h3></summary><p>Yes. Open Add details and attach up to 3 files: PDF, Word, Excel or photos.</p></details>
+<details class="f"><summary><h3>How fast will we hear back?</h3></summary><p>Quotes by <span class="nb">7:30 AM</span> Central the next business day.</p></details>
 <details class="f"><summary><h3>What does a quote include?</h3></summary><p>The trailer, the tarps and one price, in writing, with what it covers, what would change it and how long it holds. If a load needs tarps, permits or escorts, the quote says so.</p></details>
 <details class="f"><summary><h3>Do you only take complex loads?</h3></summary><p>No. Standard flatbed loads and complex projects get the same care and the same clear answer.</p></details>
 <details class="f"><summary><h3>Do you move oversize and overweight loads?</h3></summary><p>Yes. Send the measured size and weight. We plan the trailer, the permits, the escorts and the route with the carrier that hauls it, and you get a number in writing. <a href="heavy-haul.html">How heavy haul runs</a></p></details>
@@ -321,11 +330,14 @@
 </footer>
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182" loading="lazy" decoding="async"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42" loading="lazy" decoding="async"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/site.js?v=16" defer></script>
+<script src="assets/site.js?v=17" defer></script>
+<script src="assets/urgent.js?v=1" defer></script>
 <script src="assets/stops.js?v=3" defer></script>
+<script src="assets/city-fill.js?v=1" defer></script>
 <script src="assets/quote-tools.js?v=16" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/send-request.js?v=4" defer></script>
+<script src="assets/attach.js?v=2" defer></script>
+<script src="assets/send-request.js?v=5" defer></script>
 <script src="assets/machine-sizes.js?v=6" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

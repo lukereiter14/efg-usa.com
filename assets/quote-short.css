@@ -15,3 +15,4 @@
 @media (max-width:380px){.qs-size .r3 input,.qs-size input[name$="_ft"]{padding-left:8px;padding-right:6px;font-size:16px}}
 .sal .qs-why{margin:4px 0 -4px;font-size:16px;line-height:1.5;color:var(--graphite)}
 .sal .fxb .help.files{margin-top:8px}
+@media (max-width:400px){.sal #message .msgf>.qs-days input[type=date]{padding-inline:10px 6px;font-size:16px}}

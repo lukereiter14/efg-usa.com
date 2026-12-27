@@ -110,17 +110,16 @@ body:is(.pl,.q,.ftp) .pbar .pnote{font-family:var(--disp)}
 }
 @media (max-width:700px){
 /* phones: every freight photo is the same width, edge to edge, uncropped, one under the other */
-.how .part>img,.hm .pix .pic img,.ind .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
-.ind .grp{display:flex;flex-wrap:wrap;gap:30px 16px}
+.how .part>img,.hm .pix .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
+/* Industries on a phone: a list. Small photo left, name and one line right, the same for all 27 */
+.ind .grp{display:grid;gap:0;padding-bottom:36px}
 .ind :where(main) .rw,.ind .col{display:contents}
-.ind .grp>.g{flex:0 0 100%;margin-bottom:-6px}
-.ind :where(main) .rw .pic{flex:0 0 100%}
-/* Industries: the first four stay large, every other one is a row with its photo on the left */
-.ind section:not(#industries-list) .grp{row-gap:22px}
-.ind section:not(#industries-list) .pic{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
-.ind section:not(#industries-list) .pic img{grid-row:1/3;width:100%!important;margin-inline:0!important;aspect-ratio:4/3;height:auto;object-fit:cover}
-.ind section:not(#industries-list) .pic h3{margin-top:0;font-size:1.125rem}
-.ind section:not(#industries-list) .pic p{font-size:1rem}
+.ind .grp>.g{margin-bottom:12px}
+.ind .pic{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:14px;padding-block:10px;border-top:1px solid var(--ln,#CDD2D6)}
+.ind .rw:last-child>.pic:last-child{border-bottom:1px solid var(--ln,#CDD2D6)}
+.ind .pic img{grid-row:1/5;width:112px!important;height:76px!important;margin:0!important;aspect-ratio:auto!important;object-fit:cover}
+.ind .pic h3{grid-row:2;margin-top:0;font-size:1.125rem;line-height:1.2}
+.ind .pic p{grid-row:3;margin-top:3px;font-size:.9375rem;line-height:1.3}
 .hm .pix{row-gap:30px}.hm .pix>*{grid-row:auto!important}
 .hm .pix h2{grid-column:1/-1;margin-bottom:-6px}
 .hm .pix .pic{grid-column:1/-1}
@@ -462,3 +461,22 @@ body:is(.pl,.q,.ftp) .ft .fl li a{min-height:44px;padding-block:10px;line-height
 body:is(.pl,.q,.ftp) .fc a{padding-block:11px}
 .ft .legal{align-items:center}.ft .pvl{display:inline-flex;align-items:center;min-height:44px}
 }
+
+/* ---------- attach files to a form (attach.js) ---------- */
+.at[hidden]{display:none}
+.at-d{position:relative;border:2px dashed #7B858E;border-radius:3px;background:#fff}
+.msgf .at-d input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}
+.msgf .at-d label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:0;padding:18px;pointer-events:none}
+.at-d label b{font-size:1.0625rem;color:var(--ink)}
+.at-t{font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.at-t i{font-style:normal}
+.at-d:hover,.at-d.over{border-color:var(--graphite);background:var(--mist)}
+.at-d:focus-within{border-color:var(--graphite);outline:3px solid var(--sig);outline-offset:0}
+.at-l{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid #CDD2D6}
+.at-l li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;margin:0;padding:2px 0;border-bottom:1px solid #CDD2D6;font-size:1.0625rem}
+.at-l span{overflow-wrap:anywhere}.at-l small{font-size:.9375rem;color:#4A545D}
+.at-l button{min-height:44px;padding:0 0 0 6px;border:0;background:none;color:var(--ink);font:700 1rem/1.3 var(--disp);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.at-e{margin-top:8px;font-weight:700;color:var(--deep)}.at-e[hidden]{display:none}
+.at .at-e~.help{margin-top:12px}
+@media (hover:none){.at-t i{display:none}}
+.efg-earlier{margin:14px 0 18px;padding:12px 14px;border-left:4px solid #B8430A;background:#FFF1E8;color:#16191C;font-weight:700}

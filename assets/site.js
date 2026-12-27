@@ -65,7 +65,7 @@ window.addEventListener('load', function () { document.documentElement.classList
   if (!cards.length) return;
   // every field the form can send, in the order the email lists them (the message box, "description", goes last under its own heading)
   var FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['reply_by', 'Best way to reach'], ['pickup_city', 'Pickup'], ['pickup_date', 'Ready to load'],
-    ['delivery_city', 'Delivery'], ['delivery_date', 'Needs to deliver by'], ['delivery_flexible', 'Delivery date is flexible'], ['dock_hours', 'Dock hours or appointments'], ['commodity', 'What is it'],
+    ['delivery_city', 'Delivery'], ['delivery_date', 'Deliver by'], ['delivery_flexible', 'Delivery date is flexible'], ['dock_hours', 'Dock hours or appointments'], ['commodity', 'Commodity'],
     ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'], ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'],
     ['load_method', 'How it loads'], ['frequency', 'How often it ships'], ['target', 'Target rate']];
   var TRAP = 'botcheck';   // the hidden trap field (the form service's own name for it); it never leaves the page

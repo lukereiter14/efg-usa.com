@@ -42,8 +42,6 @@
 #home-lanes .slot{margin-top:var(--blk)}
 
 /* trailers */
-#home-equipment .eqa{margin-top:16px}
-@media (max-width:860px){#home-equipment .tsp td:is([data-k="Deck length"],[data-k="Deck height"]){display:none}}
 
 /* check us: facts a stranger can look up */
 .proof{border-bottom:1px solid var(--line)}

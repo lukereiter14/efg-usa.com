@@ -90,8 +90,7 @@
 
     function list() {
       host.hidden = true;
-      o.mount('<div class="pt-card pt-wide pt-tools"><div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
-        '<a class="pt-tool pt-late" href="' + RUSH + '"><b>The truck didn\u2019t show</b><span>Ask for another truck now. It goes in marked as a canceled truck.</span></a>' +
+      o.mount('<div class="pt-card pt-wide pt-tools"><a class="more pt-back" href="#/quotes">Get a quote</a><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
         GROUPS.map(function (g) { return '<h3>' + g.name + '</h3><ul class="pt-tl">' + g.items.map(function (t) { return '<li><a class="pt-tool" href="#/tools/' + t.key + '"><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span></a></li>'; }).join('') + '</ul>'; }).join('') + '</div>', 'tools', 'Tools');
     }
     function drop() { clearTimeout(timer); if (frame) { frame.remove(); frame = null; } now = ''; host.textContent = ''; }
@@ -139,5 +138,19 @@
       route: function (hash) { var m = /^#\/tools\/([a-z-]+)(?:\/(plan=[\w.~=-]{1,20000}))?$/.exec(hash); if (m) open(m[1], m[1] === 'load-plan' ? m[2] : ''); else list(); }
     };
   }
-  window.EFGTools = { make: make, clean: clean, owner: owner, wipe: wipe, aside: aside, back: back, groups: GROUPS, rush: RUSH };
+  /* One tool inside another screen, under the box that asked for it (the quote request). It has its own frame and its own ears, so the tools screen is not touched.
+   * o.carry(fields): its numbers.  o.close(): the person closes it. */
+  function place(host, key, o) {
+    var t = find(key), f = document.createElement('iframe'), head = document.createElement('div'), timer; if (!t) return { close: function () {} };
+    head.className = 'pt-inhd'; head.innerHTML = '<b>' + esc(t.name) + '</b><button class="pt-linkbtn" type="button">Close</button>'; head.querySelector('button').addEventListener('click', o.close);
+    f.className = 'pt-toolframe'; if (o.sample) f.name = 'efg-sample'; f.title = t.name; f.setAttribute('data-wait', ''); f.src = 'portal-tool-' + key + '.html'; host.appendChild(head); host.appendChild(f);
+    timer = setTimeout(function () { f.remove(); head.insertAdjacentHTML('afterend', '<p class="pt-none">This tool did not open. You can send the request without it.</p>'); }, WAIT);
+    function hear(e) {
+      if (e.source !== f.contentWindow || e.origin !== location.origin || !e.data || e.data.efgTool !== key) return; var d = e.data;
+      if (d.do === 'ready') { clearTimeout(timer); f.removeAttribute('data-wait'); } else if (d.do === 'height') { if (d.px > 0 && d.px < 60000) f.style.height = Math.ceil(d.px) + 'px'; } else if (d.do === 'open') { if (find(d.key)) location.hash = '#/tools/' + d.key; } else if (d.do === 'carry') o.carry(clean(d.fields));
+    }
+    window.addEventListener('message', hear);
+    return { close: function () { clearTimeout(timer); window.removeEventListener('message', hear); f.remove(); } };
+  }
+  window.EFGTools = { make: make, place: place, clean: clean, owner: owner, wipe: wipe, aside: aside, back: back, groups: GROUPS, rush: RUSH };
 })();

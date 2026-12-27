@@ -41,8 +41,8 @@
 }
 @media (max-width:700px){
 .hm .one .fine{padding-top:24px}
-.ind .ind-top{padding-bottom:36px}.eq .cmp svg.tr{margin-bottom:10px}
-.ind .ind-top>img,.eq #which-trailer .c1 img,.who .top>.city,.ven .vpic{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
+.ind .ind-top{padding-bottom:22px}.ind .ind-top>img{display:none}.eq .cmp svg.tr{margin-bottom:10px}
+.eq #which-trailer .c1 img,.who .top>.city,.ven .vpic{width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut))}
 }
 /* large screens: the portrait file is 1024 wide, so it is kept to four columns */
 @media (min-width:1600px){.who .top>.me,.who .top>.city{grid-column:1/5}.who .top>div{grid-column:5/13}}
