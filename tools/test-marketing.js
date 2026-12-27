@@ -49,8 +49,17 @@ for (const f in MOVED) {
   ok(s.includes('<meta name="robots" content="noindex">') && s.includes('<link rel="canonical" href="https://efg-usa.com/' + to + '">') && s.includes('http-equiv="refresh" content="0; url=' + to + '"') && s.includes('<a href="' + to + '">'), f + ': forward parts');
   ok(!map.includes('/' + f), f + ' is in the sitemap'); ok(!index.includes('"' + f), f + ' is in the search');
 }
-// Set up credit: a footer line on every page, one way to Resolve's own form, and no form here
-for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/approved-vendor\.html">Set us up as an approved vendor<\/a><br><a href="\/?credit\.html">Set up credit<\/a>/.test(s), f + ': no credit line in the footer'); }
+// Set up credit: first in the footer of every page, one way to Resolve's own form, and no form here
+for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/<a href="(\/?)credit\.html">Set up credit<\/a><br><a href="\1approved-vendor\.html">Send us your vendor form<\/a>/.test(s), f + ': credit, then the vendor form, in the footer'); }
+// Luke, December 27, 2026: credit is the ONE setup step. Vendor setup is our work: never a step for the customer, and credit is never an extra
+{ const EXTRA = /\b(?:other|second|next|last|another|extra|additional|both|two|three|2|3) (?:set ?up )?steps?\b[^.]{0,60}\b(?:credit|vendor)|\b(?:credit|vendor)\b[^.]{0,60}\b(?:other|second|next|another|extra|additional|both|two|three) (?:set ?up )?steps?\b|\bother set ?up step|set(?:ting)? up credit,? too|\bvendor (?:set ?up|form|paperwork)[^.]{0,20} is (?:a|the|one|your) (?:\w+ )?step|also (?:set up credit|need credit)|\b(?:optional|extra)\b[^.]{0,30}\bcredit\b|nothing else (?:is )?(?:ever|needed)/i;
+  for (const x of ['The other setup step Add us to your vendor list.', 'Setting up credit too?', 'Two steps: credit and your vendor form']) ok(EXTRA.test(x), 'the check misses: ' + x);
+  const text = f => /\.js$/.test(f) ? read(f) : H.text(H.parse(read(f))).replace(/\s+/g, ' ');
+  for (const f of live.concat(INSIDE, over, 'assets/portal-app.js', 'assets/portal-sample.js', 'assets/portal.js', 'assets/send-request.js', 'assets/knowledge-index.json')) { const m = EXTRA.exec(/\.json$/.test(f) ? read(f) : text(f)); ok(!m, f + ': vendor setup as a step, or credit as an extra: ' + (m && m[0])); }
+  const main = f => { const s = read(f); return H.text(H.parse(s.slice(s.indexOf('<main'), s.indexOf('<footer')))).replace(/\s+/g, ' '); }, c = main('credit.html'), v = main('approved-vendor.html');
+  ok(/One step to get set up: credit/.test(c) && /only thing we need from you to get set up/.test(c) && /vendor paperwork is our part/.test(c) && !/<ol|<h3>\d/.test(read('credit.html').split('<main')[1].split('<footer')[0]), 'credit.html: reads as one step');
+  ok(/This part is our work/.test(v) && /The one setup step we need from you is the credit application/.test(v), 'approved-vendor.html: our work, and credit is the one step');
+  ok(/One step to get set up: credit/.test(read('assets/portal-app.js')) && /one step from you, the credit application/.test(main('how-we-work.html')), 'the portal and How we work say one step'); }
 { const c = read('credit.html'); ok((c.match(/<a class="btn dark" href="https:\/\/shiprelo\.com\/credit" target="_blank" rel="noopener"/g) || []).length === 1 && (c.match(/shiprelo\.com\/credit/g) || []).length === 1, 'credit.html: one button to the form at Resolve'); ok(map.includes('/credit.html<') && index.includes('"credit.html"'), 'credit.html: in the sitemap and the search'); }
 // Industries, in the order of December 27, 2026: 27, each once, no photo twice
 { const list = H.all(H.parse(read('industries.html')), a => a.tag === 'a' && /\bpic\b/.test(a.attrs.class || '')), pics = list.flatMap(a => H.all(a, 'img')).map(i => i.attrs.src);
