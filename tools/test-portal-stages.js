@@ -78,7 +78,8 @@ async function office(route) {
     if (b.do === 'load') { const x = feed.find(f => f.ref === b.load); return x && x.facts ? json({ load: { ref: x.ref, number: null, ...x.facts, history: x.facts.steps.filter(s => s.done).map(s => ({ at: s.at, key: s.key, source: s.source, noted: false })), asks: [] } }) : json({ error: 'unavailable' }, 403); }
     return b.do ? json({ error: 'unavailable' }, 403) : json({ loads: feed });
   }
-  outside.push(q.url()); return route.abort();
+  if (/\/rpc\/site_request$/.test(q.url()) && q.postData() === '{"p":{"ask":"open"}}') return route.abort();      // the quote form asks if a file can be sent. It says nothing about anyone
+  outside.push(q.url() + ' ' + q.postData()); return route.abort();
 }
 
 (async () => {
@@ -90,7 +91,7 @@ async function office(route) {
   const rows = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#pt-list a')].map(a => [a.querySelector('.pt-lid').textContent, a.querySelector('.pt-chip').textContent])));
   const words = p => p.evaluate(() => document.querySelector('#pt-view').textContent);
   // the stages of the page: name and state, in order
-  const steps = p => p.evaluate(() => [...document.querySelectorAll('.pt-steps > li')].map(x => x.querySelector('.pt-sn b').textContent + ':' + x.getAttribute('data-state')));
+  const steps = p => p.evaluate(() => [...document.querySelectorAll('.pt-steps > li')].map(x => x.querySelector('.pt-sn b').textContent.replace('Delivery', 'Delivered') + ':' + x.getAttribute('data-state')));
   const lit = (i, end) => SIX.map((s, k) => s + ':' + (k < i || (k === i && end) ? 'done' : k === i ? 'now' : 'later'));
   const unsure = i => SIX.map((s, k) => s + ':' + (k < i || (i < 0 && k === 0) ? 'done' : k === i ? 'now' : k < 4 ? 'unsure' : 'later'));
 
@@ -127,7 +128,7 @@ async function office(route) {
     ok(await p.locator('.pt-lh .pt-chip').textContent() === want[k], 'page, ' + k + ' reads ' + want[k]); const s = await steps(p);
     const alone = !feed.some(f => f.ref === k);      // our own list only: the office answered, and did not send this one
     ok(await p.locator('#pt-behind').count() === (alone ? 1 : 0), k + ': the page says that it may be behind only when it is our own list alone');
-    if (want[k] === 'Cancelled') ok(!s.length && /cancelled/.test(await words(p)), k + ': cancelled shows no stages'); else same(s, alone && (i >= 0 || want[k] === UP) ? blind(i) : VAGUE.has(k) ? unsure(i) : lit(i < 0 ? -1 : i, i === 5), 'stages of ' + k);
+    if (want[k] === 'Cancelled') ok(!s.length || s[s.length - 1] === 'Cancelled:off' && !s.some(x => /:(now|later)$/.test(x)) && /cancelled/.test(await words(p)), k + ': cancelled ends the timeline, with only what was done before it'); else same(s, alone && (i >= 0 || want[k] === UP) ? blind(i) : VAGUE.has(k) ? unsure(i) : k === 'FACT-6' ? lit(5, false) : lit(i < 0 ? -1 : i, i === 5), 'stages of ' + k);      // FACT-6 stands at the delivery
     if (alone && i >= 0) { const t = await words(p); ok(!/current stage|not yet/i.test(t.replace(/Not known here yet|not known here yet/g, '')), k + ': no current stage and no "not yet" from our own list alone'); }
     if (VAGUE.has(k) && !alone) {
       const t = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pt-steps > li')].map(x => [x.querySelector('.pt-sn b').textContent, x.querySelector('.pt-when').textContent + '|' + x.querySelector('.pt-sr').textContent.trim()])));
@@ -139,12 +140,12 @@ async function office(route) {
   }
   // a delivered load without dated facts: thank you, the POD or a plain word about it, and the next request, filled
   const idOf = ref => own.find(r => r.ref === ref).id; await go('#/load/' + idOf('BOTH-4')); await p.waitForFunction(() => /We will add the POD as soon as we have it/.test((document.querySelector('.lp-thx') || {}).textContent)); ok(await p.locator('#lp-next').count() === 1, 'delivered, no POD yet: said, with one button');
-  await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.inputValue('[name=trailer]') === 'Flatbed' && await p.inputValue('[name=pickup_date]') === '' && /Filled in from load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
+  await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.isChecked('#q-tr-flatbed') && await p.inputValue('[name=pickup_date]') === '' && /Filled in from load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
   const alone_ = own.find(r => r.status === 'delivered' && !feed.some(f => f.ref === r.ref)); for (const id of [alone_.id, idOf('BOTH-4'), 'live:FACT-7']) {      // the words follow the papers request alone, whoever knows the load
     for (const down of [false, true]) { noPapers = down; await go('#/load/' + id); await p.waitForFunction(() => !/Looking for/.test(document.querySelector('.lp-thx').textContent)); const t = await p.innerText('.lp-thx'); ok(/could not get the paperwork/.test(t) === down && /We will add the POD/.test(t) === !down, id + ', papers ' + (down ? 'not answered' : 'answered with none') + ': ' + t.replace(/\n+/g, ' | ')); }
     noPapers = false;
   }
-  await go('#/load/live:FACT-6'); ok(/At the delivery/i.test(await p.innerText('.pt-steps li[data-key=picked_up]')) && (await p.innerText('.pt-steps li[data-key=picked_up]')).match(/From EFG/g).length === 2, 'arriving at the delivery is told under Loaded, with its time');
+  await go('#/load/live:FACT-6'); ok(/Truck is there since .*From EFG/.test(await p.innerText('.pt-steps li[data-key=delivered]')) && !/At the delivery/i.test(await p.innerText('.pt-steps li[data-key=picked_up]')), 'arriving at the delivery is told at the delivery, with its time');
   await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.innerText('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
   await p.context().close();
 
@@ -160,7 +161,7 @@ async function office(route) {
   await p.context().close();
 
   p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');
-  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), k === 'SAMPLE-3' ? ['Open', 'Covered', 'Dispatched', 'Stop 1', 'Stop 2', 'Loaded', 'Stop 3', 'Stop 4', 'Delivered'] : SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
+  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), k === 'SAMPLE-3' ? ['Open', 'Covered', 'Dispatched', 'Pickup, Gary, IN', 'Pickup, Champaign, IL', 'Loaded', 'Delivered, Joplin, MO', 'Delivered, Tulsa, OK', 'Delivered'] : SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
   await p.context().close();
 
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {

@@ -202,8 +202,8 @@
   }
   function newBox(view, l, at, list) {
     var b = $('#pp-new', view), ul; if (!list.length) return;
-    if (!b) { b = document.createElement('div'); b.id = 'pp-new'; b.innerHTML = '<p><b>New since you looked</b> <span>' + esc(L.at(new Date(at).toISOString())) + '</span></p><ul></ul>'; (($('.lp-now', view) || $('.lp-x', view))).insertAdjacentElement('beforebegin', b); }
-    ul = $('ul', b); list.forEach(function (x) { ul.insertAdjacentHTML('beforeend', '<li>' + esc(x) + '</li>'); });
+    if (!b) { var slot = $('.lt-new', view); b = document.createElement(slot ? 'details' : 'div'); b.id = 'pp-new'; b.innerHTML = (slot ? '<summary>' : '<p>') + '<b>New since you looked</b> <span>' + esc(L.at(new Date(at).toISOString())) + '</span>' + (slot ? '</summary>' : '</p>') + '<ul></ul>'; if (slot) slot.appendChild(b); else $('.lp-x', view).insertAdjacentElement('beforebegin', b); }
+    ul = $('ul', b); list.forEach(function (x) { ul.insertAdjacentHTML('beforeend', '<li>' + esc(x) + '</li>'); }); if (b.localName === 'details') $('span', b).textContent = L.at(new Date(at).toISOString()) + ', ' + ul.children.length + (ul.children.length === 1 ? ' update' : ' updates');
   }
 
   function follows(l) { return (get(FACT + 'follow') || { list: [] }).list.indexOf(key(l)) >= 0; }
@@ -259,17 +259,17 @@
       var live = o.app.now(), x = $('.lp-x', view), seen = look(l), n = tonight(l), p = phone(), over = /^(delivered|cancelled|quote)$/.test(stageOf(l)); if (!x) return;
       newBox(view, l, seen.at, seen.list.map(function (c) { return c[1]; }));
       if (seen.list.some(function (c) { return c[0] === 'stage'; })) { var now = $('.pt-steps [data-state=now] .pt-sn', view) || $('.pt-steps li:last-child[data-state=done] .pt-sn', view); if (now) now.insertAdjacentHTML('beforeend', ' <span class="pp-tag">New</span>'); }
-      if (n) x.insertAdjacentHTML('beforebegin', '<p class="pp-night"><b>Moving tonight.</b> Your freight is loaded and on its way.' + (n.next ? ' <span>Next: ' + esc(n.next) + '.</span>' : '') + ($('a[href^="tel:"]', view) ? ' Our direct line is at the top of this page.' : p ? ' Direct line ' + tel(p) + '.' : '') + ' Contact Luke any time.' + (l.night ? ' <small>In the sample this always shows. On a real load, it shows in the evening and overnight.</small>' : '') + '</p>');
+      if (n) x.insertAdjacentHTML('beforebegin', '<p class="pp-night"><b>Moving tonight.</b>' + ($('a[href^="tel:"]', view) ? ' Our direct line is on this page.' : p ? ' Direct line ' + tel(p) + '.' : '') + ' Contact Luke any time.' + (l.night ? ' <small>In the sample this always shows. On a real load, it shows in the evening and overnight.</small>' : '') + '</p>');
       if (!over || follows(l)) {
         var b = document.createElement('button'); b.className = 'pt-linkbtn'; b.id = 'pp-follow'; b.type = 'button'; paint(); x.insertBefore(b, $('#lp-xs', x));
         b.addEventListener('click', function () { var on = !follows(l), kept = follow(l, on); paint(); $('#lp-xs', x).textContent = !kept ? 'This browser does not let us keep it. Check its privacy settings.' : on ? 'You follow this load. It is under Following in Loads. ' + keeps() : 'You no longer follow this load.'; });
       }
       function paint() { var on = follows(l); b.textContent = on ? 'Stop following' : 'Follow this load'; }
-      var s = document.createElement('section'), secs = $$('.pt-card > .pt-sec', view), last = secs[secs.length - 1]; s.className = 'pt-sec'; s.innerHTML = '<details class="lp-more" id="pp-box"><summary><h3>Papers and prints</h3></summary><div id="pp-in"></div></details>';
+      var s = document.createElement('section'), secs = $$('.pt-card > .pt-sec,.lt-side > .pt-sec', view), last = secs[secs.length - 1]; s.className = 'pt-sec'; s.innerHTML = '<details class="lp-more" id="pp-box"><summary><h3>Papers and prints</h3></summary><div id="pp-in"></div></details>';
       if (last && $('.lp-hist,.lp-more', last)) last.insertAdjacentElement('beforebegin', s); else $('.pt-card', view).appendChild(s);
       fill([], true);
       papers.then(function (docs) {
-        if (!live()) return; fill(docs); if (docs.lost) return;
+        if (!live()) return; fill(docs); if (docs.lost) return; if (root.EFGTrack) root.EFGTrack.photos(view, l, docs, o.open);
         var fresh = lookPapers(l, docs), by = {}; fresh.forEach(function (d) { by[d.name] = (by[d.name] || 0) + 1; var t = $$('.pt-dl', view).filter(function (z) { return z.getAttribute('data-doc') === String(d.id); })[0], li = t && t.closest('li'); if (li) $('.pt-dn b', li).insertAdjacentHTML('afterend', ' <span class="pp-tag">New</span>'); });
         newBox(view, l, seen.at, Object.keys(by).map(function (k) { return k + ' added' + (by[k] > 1 ? ' (' + by[k] + ')' : ''); }));
       });

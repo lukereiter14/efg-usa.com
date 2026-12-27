@@ -327,6 +327,8 @@
     return Promise.all([get('freight/first.json'), get('freight/group-open.json')]).then(function (r) { net(r[0], r[1]); }); }).catch(function () { if (!LAND) box.classList.add('lc-nomap'); });
 
   /* ---- the list from last time */
+  /* from a state on the freight map of Home (front-map.js): lane-check.html#from=OH&freight=Lumber. The pickup box asks for a city in that state, and the freight is picked already */
+  var start = /^#from=([A-Z]{2})(?:&freight=([^&]+))?$/.exec(location.hash); if (start) { from.placeholder = 'City, ' + start[1]; try { freight.value = start[2] ? decodeURIComponent(start[2]) : ''; } catch (e) { freight.value = ''; } if (freight.selectedIndex < 0) freight.value = ''; }
   mode(-1); try { var kept = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(kept) && kept.length) load().then(function () { if (lanes.length) return; kept.slice(0, MAX).forEach(function (r) { var a = read(String(r[0])), b = read(String(r[1])); if (a && a.e && b && b.e) lanes.push(lane(a.e, b.e, r[2], D.freight.some(function (f) { return f[0] === r[3]; }) ? r[3] : '')); }); if (lanes.length) { opened[lanes[0].id] = true; lit = 0; show(false); say('Your list from last time.'); } }).catch(function () {}); } catch (e) { /* none, or not readable */ }
   /* a button that was tapped before this file was here (the small script in the page kept it) */
   var tap = box.efgTap && box.efgTap(); if (tap) { say(''); tap.click(); }

@@ -1,43 +1,260 @@
 {
-  "_example": "TEST EXAMPLE. Every reading here is made up and every link goes to example.com. The site never loads this file. It shows the shape of assets/market-updates.json and feeds tools/test-portal-market.js.",
+  "_example": "TEST EXAMPLE. The reports here are made up and every link goes to example.com. The site never loads this file. It shows the shape of assets/market-updates.json, whose _how explains each field, and feeds tools/test-portal-market.js.",
   "next": "2027-01-11",
   "updates": [
     {
       "date": "2027-01-04",
-      "word": "tighter",
-      "text": "Test example. More open deck freight was posted than the week before, and fewer trucks. Most of the change was in the Great Lakes and the South.",
-      "changed": "Test example. Mills and job sites reopened after the holidays, so freight came back before all the trucks did.",
-      "src": ["one", "two"],
-      "suggest": [
-        { "do": "Send firm orders early", "why": "Test example. More days before pickup gives you more trucks to choose from." },
-        { "do": "Open the pickup window", "why": "Test example. Two days fit more trucks than one fixed hour." }
+      "head": "Test report: mills reopen before the trucks do",
+      "proof": "Test example. 58 loads were posted for every flatbed truck in the first week of January. A year ago it was 41.",
+      "src": [
+        "one"
       ],
-      "regions": [
-        { "region": "great-lakes", "dir": "tighter", "text": "Test example. More loads posted, fewer trucks.", "src": ["one"] },
-        { "region": "northeast", "dir": "flat", "text": "Test example. Little moved from the week before.", "src": ["one"] },
-        { "region": "southeast", "dir": "up", "text": "Test example. Posted loads rose.", "src": ["one"] },
-        { "region": "south-central", "dir": "tight", "text": "Test example. Still short of trucks.", "src": ["two"] },
-        { "region": "west-coast", "dir": "looser", "text": "Test example. More trucks than the week before.", "src": ["two"] }
+      "readings": [
+        {
+          "name": "Loads posted",
+          "unit": "against a year ago",
+          "big": "+18.2%",
+          "line": "Test example",
+          "when": "Week to Jan 1, 2027",
+          "src": [
+            "one"
+          ]
+        },
+        {
+          "name": "Trucks posted",
+          "unit": "against a year ago",
+          "big": "−7.4%",
+          "line": "Test example",
+          "when": "Week to Jan 1, 2027",
+          "src": [
+            "one"
+          ]
+        },
+        {
+          "name": "Steel output",
+          "unit": "against a year ago",
+          "big": "+11.1%",
+          "line": "Highest since August 2008",
+          "when": "Nov 2026",
+          "src": [
+            "two"
+          ]
+        },
+        {
+          "name": "Diesel",
+          "unit": "a gallon",
+          "big": "$4.79",
+          "line": "Down eight weeks in a row",
+          "when": "Dec 21, 2026",
+          "src": [
+            "two"
+          ]
+        }
       ],
-      "trailers": [
-        { "trailer": "flatbed", "dir": "tighter", "text": "Test example. The same picture as the market as a whole.", "src": ["one"] },
-        { "trailer": "step-deck", "dir": "flat", "text": "Test example. No clear move.", "src": ["two"] },
-        { "trailer": "rgn", "dir": "down", "text": "Test example. Fewer loads posted.", "src": ["two"] }
+      "charts": [
+        {
+          "id": "gap",
+          "through": "2026-11",
+          "title": "Test chart: steel output and specialized trucking",
+          "text": ""
+        },
+        {
+          "id": "pair",
+          "title": "Test chart: two stated figures",
+          "sub": "Test example. Postings against a year ago.",
+          "rows": [
+            [
+              "Loads posted",
+              18.2
+            ],
+            [
+              "Trucks posted",
+              -7.4
+            ]
+          ]
+        },
+        {
+          "id": "building",
+          "through": "2026-10",
+          "title": "Test chart: building work",
+          "text": "Test example. Nonresidential building runs at $1.34 trillion a year."
+        },
+        {
+          "id": "diesel",
+          "through": "2026-12-21",
+          "title": "Test chart: diesel",
+          "text": "Test example. Diesel is 35.0% above a year ago."
+        }
+      ],
+      "changed": {
+        "text": "Test example. Mills and job sites reopened on Monday and freight came back first. Loads posted rose 18.2% on the year while trucks posted fell 7.4%. Rates went up in most regions, and the Great Lakes moved first. The rest of the country followed by the end of the week.",
+        "src": [
+          "one"
+        ]
+      },
+      "why": {
+        "text": "Test example. Steel output is up 11.1% on the year, and machinery orders ran at $46.0 billion in November. Specialized trucking had 10,900 fewer people in October than a year before. More freight met fewer trucks, and the holiday kept many of them home until the second week.",
+        "src": [
+          "two"
+        ]
+      },
+      "next": {
+        "text": "Test example. Jobs for November come out on January 8 and housing starts on January 20. A second month of rising orders would say the freight is still coming. Snow in the Great Lakes is the thing to watch until then.",
+        "src": [
+          "two"
+        ]
+      },
+      "takeaway": "Test example. Freight came back before the trucks did.",
+      "next_report": "2027-01-11",
+      "figures": [
+        {
+          "say": "58",
+          "src": "one",
+          "what": "made up for the tests"
+        },
+        {
+          "say": "41",
+          "src": "one",
+          "what": "made up for the tests"
+        },
+        {
+          "say": "18.2%",
+          "src": "one",
+          "what": "made up for the tests"
+        },
+        {
+          "say": "7.4%",
+          "src": "one",
+          "what": "made up for the tests"
+        },
+        {
+          "say": "11.1%",
+          "from": "steel",
+          "how": "year",
+          "month": "2026-11"
+        },
+        {
+          "say": "$46.0 billion",
+          "from": "orders",
+          "how": "value",
+          "month": "2026-11"
+        },
+        {
+          "say": "10,900",
+          "from": "jobs",
+          "how": "change",
+          "month": "2026-10"
+        },
+        {
+          "say": "$1.34 trillion",
+          "from": "nonres",
+          "how": "value",
+          "month": "2026-10"
+        },
+        {
+          "say": "$4.79",
+          "from": "diesel",
+          "how": "value",
+          "month": "2026-12-21"
+        },
+        {
+          "say": "35.0%",
+          "from": "diesel",
+          "how": "year",
+          "month": "2026-12-21"
+        }
       ],
       "sources": {
-        "one": { "name": "Test source one", "when": "Jan 4, 2027", "url": "https://example.com/one" },
-        "two": { "name": "Test source two", "when": "Jan 3, 2027", "url": "https://example.com/two" }
+        "one": {
+          "name": "Test source one",
+          "when": "Jan 4, 2027",
+          "url": "https://example.com/one"
+        },
+        "two": {
+          "name": "Test source two",
+          "when": "Jan 3, 2027",
+          "url": "https://example.com/two"
+        }
       }
     },
     {
       "date": "2026-12-28",
-      "word": "loose",
-      "text": "Test example. Shutdowns took freight off the road for the week.",
-      "src": ["one"],
-      "suggest": [{ "do": "Confirm both ends are open", "why": "Test example. Many sites close for the week." }],
-      "regions": [{ "region": "great-lakes", "dir": "loose", "text": "Test example. Fewer loads posted.", "src": ["one"] }],
-      "trailers": [{ "trailer": "flatbed", "dir": "loose", "src": ["one"] }],
-      "sources": { "one": { "name": "Test source one", "when": "Dec 28, 2026", "url": "https://example.com/older" } }
+      "head": "Test report: a quiet week, as shutdowns take freight off the road",
+      "proof": "Test example. Fewer loads were posted than the week before.",
+      "src": [
+        "one"
+      ],
+      "readings": [
+        {
+          "name": "Loads posted",
+          "big": "Down",
+          "line": "Test example",
+          "when": "Dec 25, 2026",
+          "src": [
+            "one"
+          ]
+        },
+        {
+          "name": "Trucks posted",
+          "big": "Level",
+          "line": "Test example",
+          "when": "Dec 25, 2026",
+          "src": [
+            "one"
+          ]
+        },
+        {
+          "name": "Trucking prices",
+          "big": "Up",
+          "line": "Test example",
+          "when": "Nov 2026",
+          "src": [
+            "one"
+          ]
+        }
+      ],
+      "charts": [
+        {
+          "id": "price",
+          "years": 5,
+          "title": "Test chart: direction only",
+          "text": ""
+        },
+        {
+          "id": "jobs",
+          "through": "2026-10",
+          "title": "Test chart: people",
+          "text": ""
+        }
+      ],
+      "changed": {
+        "text": "Test example. Many sites closed for the week.",
+        "src": [
+          "one"
+        ]
+      },
+      "why": {
+        "text": "Test example. The holiday fell on a Friday.",
+        "src": [
+          "one"
+        ]
+      },
+      "next": {
+        "text": "Test example. Mills reopen on Monday.",
+        "src": [
+          "one"
+        ]
+      },
+      "takeaway": "Test example. The quiet is the calendar, not the market.",
+      "next_report": "2027-01-04",
+      "figures": [],
+      "sources": {
+        "one": {
+          "name": "Test source one",
+          "when": "Jan 4, 2027",
+          "url": "https://example.com/one"
+        }
+      }
     }
   ]
 }

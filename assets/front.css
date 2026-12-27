@@ -47,6 +47,35 @@
 .fm-wait{position:absolute;inset:4px 5px;width:calc(100% - 10px);height:calc(100% - 8px);fill:#3A444D}.fm-up .fm-wait{visibility:hidden;transition:visibility 0s .5s}
 .fm-cap{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;min-height:60px;padding-block:8px}
 .fp .fm-cap p{text-wrap:balance;font-size:.9375rem;line-height:1.35;color:var(--fog)}
+/* the state picker, where the map ends; on a computer it stands under the industry picker */
+.fm-your{position:relative;flex:none;display:flex;min-width:138px;min-height:46px;border:1px solid #6B7882}
+.fm-your label{position:relative;flex:1;display:flex;align-items:center;padding:0 34px 0 14px}
+.fm-your b{font-size:1rem;line-height:1.1}.fm-your:hover{border-color:#fff}
+.fm-your label::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-7px;border:solid var(--hot);border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}
+.fm-your label:has(select:focus-visible){outline:3px solid var(--sig);outline-offset:3px}
+.fp .fm .st-x{display:none;position:relative;flex:none;width:52px;min-height:44px;padding:0;border:0;border-left:1px solid #6B7882;background:none;color:#fff}.fp .fm-one .st-x{display:block}
+.st-x::before{content:"";position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px;background:linear-gradient(#fff,#fff) 50%/100% 3px no-repeat,linear-gradient(#fff,#fff) 50%/3px 100% no-repeat;transform:rotate(45deg)}
+/* on a phone the year stands in the bar with the state's name, because the full note is under the panel */
+.st-yr{display:none;color:var(--fog);font-size:.8125rem;line-height:1.2}.fm-one .st-yr{display:block}.fm-one .fm-your label{flex-direction:column;align-items:flex-start;justify-content:center}
+.fm-one .fm-your{min-height:52px}.fm-one .fm-your b{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.fm:not(.fm-up) .fm-your{visibility:hidden}.fm:not(.fm-up) .fm-tap{display:none}
+.fm-cap{position:relative;z-index:1}.fm-nt{min-width:0}
+/* one state: what leaves, what comes in, the usual trailer */
+.fm-st{position:relative;z-index:1;margin-top:12px}
+@media (max-width:999px){.fm-one .fm-cap{display:contents}.fm-one .fm-your{order:1;z-index:1;margin-top:calc(8px - var(--lift,0px))}.fm-st{order:2}.fm-one .fm-nt{order:3;position:relative;z-index:1;padding-bottom:14px}.fm-one .fm-tr{display:none}}
+.st-io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}
+.st-io>div{border-top:3px solid var(--hot);padding-top:7px}.st-io>.st-i{border-color:#EEF2F4}
+.fp .fm .st-io h3{color:#fff;font-size:1rem;font-weight:800;line-height:1.2}.fp .st-io p{font-size:.9375rem;line-height:1.3;color:var(--fog)}
+.st-io ol{list-style:none;margin:4px 0 0;padding:0;min-height:81px}
+.st-io li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px;color:#fff;font-size:.9375rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.st-io .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-io .t{font-weight:700}
+.st-io i{position:absolute;left:0;bottom:0;width:100%;height:2px;background:#434D56}.st-io i::after{content:"";position:absolute;inset:0;background:var(--hot);transform:scaleX(var(--w));transform-origin:0 0}.st-i i::after{background:#EEF2F4}
+.fp .st-io .st-no{color:var(--fog);line-height:1.3;padding-top:4px}
+.fp .fm-st>p{margin-top:9px;font-size:1rem;line-height:1.35;color:var(--fog)}.fm-st>p b{margin-right:3px}
+@media (max-width:999px){.st-io li:nth-child(n+4){display:none}}
+.st-go{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:.3em}
+.st-load{animation:stl 0s .3s both}@keyframes stl{from{visibility:hidden}to{visibility:visible}}
+@media (prefers-reduced-motion:no-preference){.st-io i::after{animation:stw .5s cubic-bezier(.2,.7,.2,1) both}@keyframes stw{from{transform:scaleX(0)}}}
 .fp .fm-list h3{font-size:1.1875rem;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 .fm-group{position:relative}.fm-group.many b{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:.25em}
 .fm-group.many::after{display:inline-block;margin:0 4px 3px 9px}
@@ -94,8 +123,8 @@
 .fp .fm-more p{max-width:62rem;padding-bottom:8px}
 .fm-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fp .fm [hidden]{display:none}
-.fm-off .fm-map{display:none}
-@media (scripting:none){.fm :is(.fm-map,.fm-key,.fm-of){display:none}.fm .fm-cover{min-height:0}}
+.fm-off .fm-map,.fm-off .fm-your{display:none}
+@media (scripting:none){.fm :is(.fm-map,.fm-key,.fm-of,.fm-your){display:none}.fm .fm-cover{min-height:0}}
 .fm-off .fm-cover{min-height:0}.fm-off :is(.fm-key,.fm-of){display:none}
 @media (scripting:enabled){.fm:not(.fm-off) .fm-name{display:flex;align-items:center;height:56px;margin-top:10px;padding-inline:14px;border:1px solid #6B7882;font-size:1.125rem}}
 /* the 27 industries as plain links: shown without a script, and when the map or its figures do not come */
@@ -125,6 +154,10 @@
 .fm-ask{margin-top:9px}.fp .fm-ask h2{font-size:1.125rem}.fm-pick{margin-top:6px}.fp .fm-pick button{min-height:46px}
 .fm-sel{padding-block:0}.fm-map{min-height:61.5vw;margin-top:4px}.fm-cap{min-height:48px;padding-block:2px}
 }
+/* one state on such a phone: the panel closes up too, so the link under it is not cut. What stays inside the state is left for taller screens */
+@media (max-width:639px) and (max-height:720px){.fm-one .fm-your{min-height:48px;margin-top:calc(4px - var(--lift,0px))}.fm-st{margin-top:7px}.st-io>div{padding-top:5px}.st-io ol{margin-top:2px;min-height:75px}.st-io li{min-height:25px}.fp .fm-st>p{margin-top:6px;line-height:1.3}.fp .fm-st>.st-stay{display:none}
+/* the line about a state left out makes the panel longer: the rest draws in, so the link under it is still whole */
+.fm-one:has(.st-gap:not([hidden])) .fm-your{min-height:44px}.fm-st:has(.st-gap:not([hidden])) .st-io li{min-height:23px}.fm-st:has(.st-gap:not([hidden])) .st-io ol{min-height:69px}.fp .fm-st>.st-gap{margin-top:4px;font-size:.8125rem;line-height:1.25}.fp .fm-st>.st-gap:not([hidden])~.st-tr{margin-top:4px;font-size:.9375rem;line-height:1.25}}
 @media (max-width:639px) and (max-height:720px) and (scripting:enabled){.fm:not(.fm-off) .fm-name{height:48px;margin-top:6px}}
 /* words on the left, map on the right: every computer, and a phone held sideways */
 @media (min-width:1000px),(min-width:560px) and (max-height:500px) and (orientation:landscape){
@@ -135,19 +168,22 @@
 .fp .fm-top p{margin-top:clamp(12px,1.2vw,26px);font-size:clamp(1.0625rem,.86rem + .34vw,1.5rem)}
 .fm-ask{margin-block:clamp(20px,min(2.6vw,4svh/var(--z,1)),56px) auto}
 .fm-map{position:absolute;inset:0;min-height:0;max-height:none;margin:0}.fm-wait{inset:14px 8px auto auto;width:calc(62% - 16px - var(--gut));height:calc(100% - 104px)}
-.fm-cap{position:relative;z-index:1;min-height:80px}.fp .fm-cap p{max-width:38%}
+.fm-cap{display:contents}.fm-nt{position:relative;z-index:1;order:3;display:flex;align-items:center;width:var(--col);min-height:80px;margin-top:auto}
+.fm-one .st-yr{display:none}.fm-tap{display:none}.fm-your{order:1;z-index:1;width:var(--col);min-height:56px}.fm-your b{font-size:1.125rem}.fm-st{order:2;width:var(--col);margin-top:14px}
+@media (min-width:1000px) and (min-height:840px){.st-io ol{min-height:150px}.st-io li{min-height:30px;font-size:1rem}}
+@media (max-height:839px){.st-io li:nth-child(n+4){display:none}}
 /* no map, no empty half: the words take the width */
 .fm-off .fm-cover .in{--col:100%}.fp .fm-off .fm-top p,.fm-off.fm .fm-top p{max-width:46rem}.fm-off .fm-top{padding-top:56px}
 }
 @media (min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){
 .fm-cover{min-height:max(250px,calc(100svh - 82px))}.fm-cover .in{--col:44%}.fm-top{padding-top:6px}
 .fp .fm h1{font-size:min(1.875rem,9.6cqi);line-height:1.06}.fp .fm-top p{margin-top:6px;font-size:.9375rem;line-height:1.35}
-.fm-ask{margin-block:8px auto;padding-bottom:8px}.fp .fm-ask h2{font-size:1.0625rem}.fm-pick{margin-top:5px;grid-template-columns:48px minmax(0,1fr) 48px}.fp .fm-pick button{min-height:44px}
+.fm-ask{margin-block:8px 0;padding-bottom:0}.fp .fm-ask h2{font-size:1.0625rem}.fm-pick{margin-top:5px;grid-template-columns:48px minmax(0,1fr) 48px}.fp .fm-pick button{min-height:44px}
 .fm-wait{inset:6px 8px auto auto;width:calc(56% - 16px);height:calc(100% - 70px)}
-.fm-cap{position:absolute;right:var(--gut);bottom:0;width:calc(56% - 2*var(--gut));min-height:58px;padding-block:2px}.fp .fm-cap p{max-width:none}.fm-sel{padding-inline:12px 28px}.fm-sel b{font-size:1rem}
+.fm-nt{position:absolute;right:var(--gut);bottom:0;width:calc(56% - 2*var(--gut));min-height:58px;padding-block:2px}.fm-your{min-height:44px;margin-top:-1px}.fm-your b{font-size:1rem}.fm-one .fm-top{display:none}.fm-one .fm-ask{margin-top:8px}.fm-one .fm-your{min-height:44px;margin-top:-1px}.fm-one .st-yr{display:block}.fm-one .fm-your b{line-height:1}.fp .st-gap:not([hidden])~.st-stay{display:none}.fm-one .fm-nt{position:absolute;padding-bottom:2px}.st-io>div{padding-top:4px}.fp .st-io p{font-size:.8125rem;line-height:1.1}.st-io ol{margin-top:1px}.fp .fm-st>p{margin-top:5px;font-size:.9375rem}.fm-st{margin-top:2px}.st-io li{min-height:23px}.st-io ol{min-height:69px}.fp .fm-cap p{max-width:none}.fm-sel{padding-inline:12px 28px}.fm-sel b{font-size:1rem}
 }
 @media (min-width:560px) and (max-width:999px) and (max-height:350px) and (orientation:landscape){.fp .fm-top p{margin-top:3px;font-size:.875rem;line-height:1.3}.fm-top{padding-top:2px}.fm-ask{margin-top:5px;padding-bottom:4px}.fp .fm-ask h2{font-size:1rem}.fm-pick{margin-top:3px}}
-@media (min-width:1000px) and (max-width:1120px){.fm-cap{min-height:98px}}
+@media (min-width:1000px) and (max-width:1120px){.fm-nt{min-height:98px}}
 @media (min-width:1000px) and (scripting:none){.fm-cover .in{--col:100%}.fp .fm .fm-top p{max-width:46rem}.fm-top{padding-top:56px}.fp .fm h1{font-size:clamp(3rem,4.6vw,5rem);text-wrap:balance}}
 @media (min-width:1000px){.fp .fm-off h1,.fp .fm-off.fm h1{font-size:clamp(3rem,4.6vw,5rem);text-wrap:balance}}
 @media (min-width:1000px){

@@ -397,14 +397,14 @@
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
         (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         window.EFGLoad.extras(l) +
-        '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
+        '<div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div><div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
         row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('Rate', 'We send it to you in writing') + '</div></section>' +
-        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
+        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' +
         app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
-      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) });
+      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
@@ -414,103 +414,44 @@
     }).catch(function () { if (live()) loadFail(); });
   }
 
-  /* ---- the quote form. It mirrors the site's own message form (src/site.js): same field names, same checks, and the same Web3Forms post (only the filled fields, plus a subject).
-   * It posts to the form service named on the form (data-endpoint, from form-service.json),
-   * and with no service it opens the visitor's email app, exactly like the site form's mailto mode. Hidden fields: source = "portal quote request", portal_email = the signed-in email. */
-  var Q_FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['pickup_city', 'Pickup'], ['pickup_zip', 'Pickup zip'], ['pickup_date', 'Ready to load'],
-    ['delivery_city', 'Delivery'], ['delivery_zip', 'Delivery zip'], ['delivery_date', 'Deliver by'], ['commodity', 'What is it'], ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'],
-    ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'], ['urgent', 'Urgent'], ['portal_email', 'Signed in as'], ['source', 'Source']];
-  var STATE_AB = /[\s,](A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY]|AB|BC|MB|N[BLSTU]|ON|PE|QC|SK|YT)$/i;
-  var STATE_NAME = /[\s,](alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming|district of columbia|ontario|quebec|manitoba|saskatchewan|alberta|british columbia|new brunswick|nova scotia|newfoundland|canada|mexico)$/i;
-  function hasState(t) {      // a zip, a state or province at the end, or anything after a comma
-    t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
-    return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
-  }
-  function fillCarried(card, f) {
-    var c = state.carry; if (!c) return;
-    Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
-    if (c.load && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
-    if (c.fields.stops && window.EFGStops) window.EFGStops.fill(f, c.fields.stops, true);
-    if (c.more && window.EFGMore) window.EFGMore.set(f, c.more);
+  /* ---- the quote form: the same one as on the public page (tools/quote-form.template.html). Its boxes, its checks and its words are in quote-more.js; here is who is asking, what was carried in, and how it is sent.
+   * It posts to the form service named on the form (data-endpoint, from form-service.json), with only the filled fields and a subject, and with no service it opens the visitor's email app.
+   * Hidden fields: source = "portal quote request", portal_email = the signed-in email. */
+  function carried(f, c) {      // a load or a tool filled it in: it says so, and there is a way back
     var box = document.createElement('div'); box.className = 'pt-carried';
-    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
+    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b> Check it and add what is missing. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
-    $('button', box).addEventListener('click', function () { state.carry = null; if (window.EFGMore) window.EFGMore.leave(f); viewQuote(); });
-    f.addEventListener('input', function (e) {
-      if (state.carry !== c) return; var n = e.target === f ? '' : e.target.name, d = window.EFGStops && window.EFGStops.draft(f); if (n && n !== 'botcheck') c.fields[n] = e.target.value;
-      if (d) c.fields.stops = d; else delete c.fields.stops; if (window.EFGMore) c.more = window.EFGMore.get(f);
-      if (e.target === f) ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'delivery_date', 'description'].forEach(function (k) { c.fields[k] = f.elements[k].value; });      // the stops wrote these
-    });
+    $('button', box).addEventListener('click', function () { state.carry = null; window.EFGMore.leave(f); viewQuote(); });
   }
   function viewQuote(urgent) {      // urgent: an old link to the rush request opens this one with Urgent on
-    mount(tpl('tpl-quote'), 'quote', 'Request a quote');
-    var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
-    $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
-    f.elements.portal_email.value = state.session ? state.session.email : '';
-    if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
-    function today() { var now = new Date(); return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2); }      // asked again when it is sent: a page can stay open over night
-    f.elements.pickup_date.min = today();
-    if (window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
-    var U = window.EFGUrgent; if (U) U.mount(f);
-    var more = window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
-    if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
-    fillCarried(card, f);
-    if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(); } });
-    if (U) { U.sync(f); if (urgent) { U.set(f, true); history.replaceState(null, '', '#/quotes'); } }
-    function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
-    function mark(n, msg) {
-      var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;
-      w.classList.toggle('bad', !!msg); if (el) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }
-      if (e) { e.textContent = msg || ''; e.hidden = !msg; }
-    }
-    function check() {
-      var first = '', phone = val('phone'), email = val('email');
-      ['name', 'pickup_city', 'delivery_city'].forEach(function (n) {
-        var bad = !val(n); mark(n, bad ? { name: 'Add your name.', pickup_city: 'Add the pickup city and state.', delivery_city: 'Add the delivery city and state.' }[n] : ''); if (bad && !first) first = n;
-      });
-      ['pickup', 'delivery'].forEach(function (n) {
-        var c = val(n + '_city'); if (!c || val(n + '_zip') || hasState(c)) return;
-        mark(n + '_city', 'Add the state too, like Grand Rapids, MI.'); if (!first || first === 'name' || (n === 'pickup' && first === 'delivery_city')) first = n + '_city';
-      });
-      var d = val('pickup_date'), de = d && d < today() ? 'Pick today or a later date.' : '';
-      mark('pickup_date', de); if (de && (!first || first === 'name')) first = 'pickup_date';
-      var te = !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
-      mark('trailer', te); if (te && (!first || first === 'name')) first = 'trailer';
-      var pe = phone && phone.replace(/\D/g, '').length < 7 ? 'Check that phone number. Include the area code.' : '';
-      var ee = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check that email. It should look like name@company.com.' : '';
-      mark('phone', pe); mark('email', ee);
-      var neither = !phone && !email, pair = $('.pair', f); if (pair) pair.classList.toggle('bad', neither);
-      if (neither) { ['phone', 'email'].forEach(function (n) { f.elements[n].setAttribute('aria-invalid', 'true'); }); if (!first) first = 'phone'; }
-      if (!first && pe) first = 'phone'; if (!first && ee) first = 'email';
-      return first;
-    }
-    function compose(screen) {      // on the screen: what the customer wrote, without the two lines that only the office needs
-      var L = [], st = window.EFGStops ? window.EFGStops.words(f) : '', op = more ? more.words(f) : '';
-      Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source' || (st && /^(pickup|delivery)_/.test(p[0]))) ? '' : val(p[0]); if (x && screen && /_date$/.test(p[0])) x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
-      var m = val('description'); return (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
-    }
-    function finish(mode) {
-      $('#pt-sum').textContent = compose(true); state.carry = null; if (more) more.sent(f);
-      say(window.EFGApp.received(card, mode));
-    }
+    mount(tpl('tpl-quote'), 'quote', 'Get a quote');
+    var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent, more = window.EFGMore, U = window.EFGUrgent, s = state.session, c = state.carry, co = s && s.account;
+    if (!more || !window.EFGStops) { f.addEventListener('submit', function (e) { e.preventDefault(); }); btn.disabled = true; fail.hidden = false; return; }      // a script of ours did not arrive: the page says how to reach us, and nothing looks sent
+    f.insertAdjacentHTML('afterend', window.EFGApp.who());
+    if (s) { f.elements.portal_email.value = s.email; f.querySelector('[data-m="reach"]').value = s.email; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
+    window.EFGStops.mount(f, { saved: function () { return Data.saved(); } }); if (U) U.mount(f);
+    more.mount(f, { page: 'portal', map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); }, repeat: function (l) { state.carry = { fields: window.EFGLoad.again(l), load: l }; viewQuote(); } });
+    if (c) { if (!c.kept) { if (c.load && !c.fields.trailer) c.fields.trailer = 'Not sure'; f.efgMore.carry(c.fields); } carried(f, c); }      // an older load with no trailer is still one press away
+    more.wait(f, { carry: c, open: function () { state.carry = null; viewQuote(); } });
+    if (U) { U.sync(f); if (urgent) { f.efgMore.write('urgent', true); f.dispatchEvent(new Event('input', { bubbles: true })); history.replaceState(null, '', '#/quotes'); } }
+    function val(n) { var e = f.elements[n]; return e ? trim(e.value) : ''; }
+    function finish(mode) { if (window.EFGPaper) window.EFGPaper.show($('#pt-sum'), f.efgMore.sheet()); state.carry = null; more.sent(f); say(window.EFGApp.received(card, mode)); }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); fail.hidden = true;
-      var bad = check(); if (bad) { if (/^(pickup|delivery)_/.test(bad) && window.EFGStops && window.EFGStops.on(f)) window.EFGStops.open(f, bad); else f.elements[bad].focus(); return; }
-      if (val('botcheck')) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
-      if (more && more.hold(f)) return;      // a day that is gone, or a PO we have seen: it is asked once
-      var subject = (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : '');
+      if (!f.efgMore.ready()) return;
+      if (f.elements.botcheck.checked) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
+      var subject = (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + (val('name') || val('email') || val('phone')) + (val('company') ? ' at ' + val('company') : '');
       var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
       if (endpoint) {
         busy(true);
-        var fd;
+        var fd, seen = {};
         if (w3f) {                                           // the site form's exact method: only what was typed goes out, with Web3Forms' own subject field; the trap field stays home
-          fd = new FormData(); var seen = {}; if (more && window.EFGStops && window.EFGStops.on(f)) seen.delivery_date = 1;      // the stops say it themselves
-          [].forEach.call(f.elements, function (el) { var n = el.name; if (!n || n === 'botcheck' || el.type === 'submit' || seen[n]) return; seen[n] = 1; var v = val(n); if (v) fd.append(n, v); });
+          fd = new FormData();
+          [].forEach.call(f.elements, function (el) { var n = el.name; if (!n || n === 'botcheck' || el.type === 'submit' || el.type === 'file' || seen[n]) return; seen[n] = 1; var v = val(n); if (v) fd.append(n, v); });
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
-        if (more) more.put(fd, f);
-        if (window.EFGStops) window.EFGStops.put(fd, f);
+        f.efgMore.put(fd);
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
         fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) { clearTimeout(timer); if (!w3f) return r.ok; return r.json().then(function (j) { return r.ok && !!j && j.success === true; }, function () { return false; }); })
@@ -518,14 +459,9 @@
           .catch(function () { clearTimeout(timer); busy(false); fail.hidden = false; fail.focus(); });
       } else {                                               // no form service: the visitor's email app, like the site form's mailto mode
         var a = document.createElement('a');
-        a.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(compose()).replace(/%0A/g, '%0D%0A');
+        a.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(f.efgMore.compose()).replace(/%0A/g, '%0D%0A');
         a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); finish('mail');
       }
-    });
-    f.addEventListener('input', function (e) {
-      var w = e.target.closest ? e.target.closest('[data-f]') : null; if (w && w.classList.contains('bad')) mark(w.getAttribute('data-f'), '');
-      if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
-      if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
     });
     $('.again', done).addEventListener('click', function () { viewQuote(); });
   }

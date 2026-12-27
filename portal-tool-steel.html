@@ -9,11 +9,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Steel weights | EFG portal</title>
-<link rel="stylesheet" href="assets/site.css?v=101">
+<link rel="stylesheet" href="assets/site.css?v=102">
 <link rel="stylesheet" href="assets/look.css?v=46">
-<link rel="stylesheet" href="assets/quote-tools.css?v=6">
+<link rel="stylesheet" href="assets/quote-tools.css?v=7">
 <link rel="stylesheet" href="assets/steel-calc.css?v=4">
-<link rel="stylesheet" href="assets/portal-tool.css?v=4">
+<link rel="stylesheet" href="assets/city-fill.css?v=1">
+<link rel="stylesheet" href="assets/portal-tool.css?v=5">
 </head>
 <body>
 <main id="main">
@@ -34,6 +35,7 @@
         <p id="sl-empty">Nothing yet. Add a beam, plate, pipe or coil.</p>
         <ol id="sl-rows"></ol>
         <div id="sl-sum" aria-live="polite"></div>
+        <div class="tool-lane"><div><label for="sl-from">Pickup city</label><input id="sl-from" name="sl_pickup_city" type="text" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="City, state"></div><div><label for="sl-to">Delivery city</label><input id="sl-to" name="sl_delivery_city" type="text" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="City, state"></div><p>Optional. They go in the quote request with the list.</p></div>
         <div id="sl-send"></div>
         <p class="fine">An estimate from the sizes typed, not a price and not a promise. Flatbed payload, deck heights and the 40,000 lb figure for one piece are trade practice from our freight library (carrier guides and maker sheets). We confirm the trailer before we price it.</p>
       </div>
@@ -48,8 +50,10 @@
   </div></div>
 </section>
 </main>
-<script src="assets/quote-tools.js?v=16" defer></script>
-<script src="assets/steel-calc.js?v=4" defer></script>
-<script src="assets/portal-tool.js?v=6" defer></script>
+<script src="assets/quote-tools.js?v=17" defer></script>
+<script src="assets/steel-calc.js?v=5" defer></script>
+<script src="assets/stops.js?v=4" defer></script>
+<script src="assets/city-fill.js?v=3" defer></script>
+<script src="assets/portal-tool.js?v=8" defer></script>
 </body>
 </html>

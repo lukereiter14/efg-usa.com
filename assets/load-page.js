@@ -141,17 +141,6 @@
     var way = s.kind === 'pickup' ? ' on' : ' off', p = +s.pieces > 0 ? pcs(+s.pieces) + way : '', real = s.pieces_done != null && +s.pieces_done >= 0 && +s.pieces_done !== +s.pieces ? pcs(+s.pieces_done) + (s.kind === 'pickup' ? ' went on' : ' came off') : '';
     return [p && real ? p + ' planned' : p, real, trim(s.what)].filter(Boolean).join(', ');
   }
-  /* The road, stop by stop. What is done takes one line and opens; the rest is written out, the next one marked. extra(first, last): what was asked about the two ends. */
-  function road(l, extra) {
-    var a = stops(l), nx = nextStop(l), f = l.facts;
-    return '<ol class="lp-road" aria-label="Stops, in order">' + a.map(function (s, i) {
-      var head = '<span class="lp-rn" aria-hidden="true">' + s.n + '</span><span class="lp-rt"><span class="pt-sr">Stop ' + s.n + ', </span>' + kindName(s) + ', ' + esc(city(s)) + '</span>', mark = '<span class="lp-sure" data-k="' + (s.status === 'planned' ? 'plan' : 'yes') + '">' + esc(stopSay(s)) + '</span>', load = stopLoad(s),
-        more = (nx && s.n === nx.n && s.status === 'planned' ? '<span class="lp-val"><b>Next stop</b></span>' : '') + (trim(s.site) ? '<span class="lp-val">' + esc(trim(s.site)) + '</span>' : '') + '<span class="lp-val">' + esc(stopWhen(s)) + '</span>' + (load ? '<span class="lp-val">' + esc(load) + '</span>' : '') + (trim(s.say) ? '<span class="lp-val">EFG: ' + esc(trim(s.say)) + '</span>' : '') +
-          (s.status !== 'planned' ? '<span class="lp-src">' + (s.at ? esc(said(s.at, s.source)) : 'We don\u2019t have a time for this') + '</span>' : ''), ask = extra(i === 0, i === a.length - 1);
-      return '<li data-s="' + s.status + '"' + (nx && s.n === nx.n ? ' data-next' : '') + '>' + (s.status === 'done' ? '<details><summary>' + head + mark + '</summary><div class="lp-rm">' + more + '</div></details>' : '<div class="lp-rh">' + head + mark + '</div><div class="lp-rm">' + more + '</div>') + ask + '</li>';
-    }).join('') + '</ol>' + (f.stops_as_of ? '<p class="lp-src">Stops as of ' + esc(at(f.stops_as_of)) + '</p>' : '');
-  }
-
   /* What is going on now, and what happens next. */
   function status(l) {
     var f = l.facts, to = city(l.dest) || 'delivery', from = city(l.origin) || 'pickup';
@@ -167,15 +156,6 @@
       next = nx.status === 'there' ? 'your freight gets ' + (nx.kind === 'pickup' ? 'loaded' : 'unloaded') + ' there.' : 'the truck gets to ' + city(nx) + ', ' + nthSay(l, nx) + '.';
     }
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
-  }
-  /* "What happens next", in one plain sentence: the next step, and the appointment or the planned day it has when that is still ahead. Nothing is worked out: no hour is guessed and nothing is promised. */
-  function nextSay(l) {
-    var f = l.facts, t = status(l)[1], k = f.next === 'at_delivery' ? 'delivery' : /^(truck|dispatched|at_pickup)$/.test(f.next) ? 'pickup' : '', s = k && f[k], nx = nextStop(l);
-    if (!/^Next: /.test(t)) return esc(t); t = 'What happens next: <b>' + esc(t.slice(6)) + '</b>';
-    if (nx && /^at_/.test(f.next)) { k = nx.kind; s = nx.status === 'planned' ? { from: nx.from, to: nx.to, how: nx.how, date: nx.day } : null; }
-    if (!s || f.late) return t;
-    if (s.how === 'appointment' && Date.parse(s.to || s.from) > Date.now()) return t + ' The ' + k + ' appointment is ' + esc(win(s.from, s.to)) + '.';
-    return s.how !== 'appointment' && s.date >= today() ? t + ' The ' + k + ' is planned for ' + esc(fdate(s.date)) + '.' : t;
   }
   /* The status in one line, for an email of the customer's own. Only what stands on the page, with its times. */
   function lineOf(l) {
@@ -262,73 +242,6 @@
   }
 
   /* ---------------------------------------------------------------- the parts of the page */
-  function sure(l) {      // confirmed, planned, expected, or waiting on a carrier
-    var f = l.facts, dead = f.milestone === 'cancelled', rows = [], w = waiting(l);
-    function tag(k, t) { return '<span class="lp-sure" data-k="' + k + '">' + t + '</span>'; }
-    function step(k) { return f.steps.filter(function (s) { return s.key === k; })[0] || {}; }
-    function pend(which) {
-      return w.filter(function (a) { return a.what.indexOf(which) === 0; }).map(function (a) { return '<span class="lp-pend">You asked for ' + esc(a.what === which + '_date' ? fdate(a.wanted_on) : city(a)) + '.</span>'; }).join('');
-    }
-    function line(name, mark, text, small, extra) { rows.push('<li><b>' + name + '</b>' + mark + '<span class="lp-val">' + text + '</span>' + (small ? '<span class="lp-src">' + small + '</span>' : '') + (extra || '') + '</li>'); }
-    var b = step('booked'), t = step('truck');
-    line('Booking', dead ? tag('off', 'Cancelled') : tag('yes', 'Confirmed'), dead ? 'Cancelled' : 'This load is with EFG', esc(dead ? said(f.cancelled_at, 'efg') : said(b.at, b.source, b.noted)));
-    if (dead) return '<ul class="lp-list">' + rows.join('') + '</ul>';
-    if (t.done) line('Truck', tag('yes', 'Confirmed'), 'A carrier accepted the load', esc(said(t.at, t.source, t.noted)));
-    else line('Truck', tag('wait', 'Waiting on a carrier'), 'No truck is confirmed yet', 'As of ' + esc(at(f.as_of)));
-    var many = stops(l), way = many ? road(l, function (first, last) { return (first ? pend('pickup') : '') + (last ? pend('delivery') : ''); }) : '', half = '';
-    if (many) { half = '<ul class="lp-list">' + rows.join('') + '</ul>' + way; rows = []; }
-    else [['pickup', 'Pickup', 'picked_up'], ['delivery', 'Delivery', 'delivered']].forEach(function (p) {
-      var s = f[p[0]] || {}, d = step(p[2]), place = city(p[0] === 'pickup' ? l.origin : l.dest);
-      if (d.done) line(p[1], tag('yes', 'Done'), esc(place), esc(said(d.at, d.source, d.noted)), pend(p[0]));
-      else if (s.how === 'appointment') line(p[1], tag('yes', 'Confirmed'), esc(win(s.from, s.to)) + '<br>' + esc(place), 'Appointment set' + (s.said_at ? ' ' + esc(said(s.said_at, s.source)) : ''), pend(p[0]));
-      else if (s.date) line(p[1], tag('plan', 'Planned'), esc(fdate(s.date)) + ', no set time yet<br>' + esc(place), s.said_at ? esc(said(s.said_at, s.source)) : '', pend(p[0]));
-      else line(p[1], tag('wait', 'No day yet'), esc(place), 'As of ' + esc(at(f.as_of)), pend(p[0]));
-    });
-    if (f.eta) line('Arrival', tag('est', 'Estimated'), esc(at(f.eta.at)), f.eta.said_at ? 'Said ' + esc(said(f.eta.said_at, f.eta.source)) : 'We don\u2019t have the time this was said');
-    return half + (rows.length ? '<ul class="lp-list">' + rows.join('') + '</ul>' : '');
-  }
-  function steps(l) {
-    var f = l.facts, last = -1, sure = known(stage(f.milestone));      // a stage we do not know lights nothing: what is on record keeps its time
-    function fact(k) { return f.steps.filter(function (s) { return s.key === k; })[0] || { key: k, done: false }; }
-    if (sure) STAGES.forEach(function (g, i) { if (fact(g.fact).done) last = i; });
-    if (f.milestone === 'cancelled') return '<p class="pt-none">This load was cancelled' + (f.cancelled_at ? ', ' + esc(at(f.cancelled_at)) : '') + '.</p>';
-    if (stops(l)) return stopSteps(l, fact, sure);
-    return '<ol class="pt-steps">' + STAGES.map(function (g, i) {
-      var s = fact(g.fact), x = g.also && fact(g.also), st = !sure || !s.done ? 'later' : i === last && g.key !== 'delivered' ? 'now' : 'done', next = sure && !s.done && i === last + 1;
-      return '<li data-state="' + st + '" data-key="' + g.fact + '"><span class="pt-hex" aria-hidden="true"></span><span class="pt-sn"><b>' + g.label + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? 'current stage' : s.done ? 'done' : next ? 'next' : 'not yet') + ')</span></span>' +
-        '<span class="pt-when">' + esc(s.done ? said(s.at, s.source, s.noted) : !sure ? 'Not known' : i < last ? 'No word on this step' : next ? 'Next' : 'Not yet') + '</span>' +
-        (x && x.done ? '<span class="pt-when">' + esc(ALSO[g.also] + ': ' + said(x.at, x.source, x.noted)) + '</span>' : '') + '</li>';
-    }).join('') + '</ol>';
-  }
-  /* The same list for a load with more than two stops: every stop is a step of its own, with the number it has on the map. The stops stand in for the stage Pickup, and Loaded
-   * comes after the last pickup before the first delivery, which is when the office calls a load loaded. The marked one is the last step reached; a stop passed over stays the next one. */
-  function stopSteps(l, fact, sure) {
-    var a = stops(l), nx = nextStop(l), drop = a.map(function (s) { return s.kind; }).indexOf('delivery'), rows = [], last = -1, here = -1, over, next;
-    function came(s) { return (l.history || []).filter(function (h) { return s.id && h.stop_id === s.id && (h.key === 'at_pickup' || h.key === 'at_delivery') && h.at; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; })[0]; }      // the line of the history, with who said it and if it was only marked
-    function plan(s, first) { var set = s.from && s.how === 'appointment'; return !s.from && !s.day ? first ? 'Next' : 'Planned' : (first ? 'Next, ' : '') + (set ? first ? 'appointment ' : 'Appointment ' : first ? 'planned ' : 'Planned ') + stopWhen(s).replace(/, planned$/, ''); }
-    if (drop < 0) drop = a.length;
-    STAGES.forEach(function (g) {
-      if (g.key === 'pickup') a.slice(0, drop).forEach(function (s) { rows.push({ stop: s, on: s.status !== 'planned' }); });
-      else rows.push({ g: g, s: fact(g.fact), on: fact(g.fact).done });
-      if (g.key === 'loaded') a.slice(drop).forEach(function (s) { rows.push({ stop: s, on: s.status !== 'planned' }); });
-    });
-    if (sure) rows.forEach(function (r, i) { if (r.on) last = i; if (r.stop && r.stop.status === 'there') here = i; }); over = fact('delivered').done; if (here < 0 || over) here = over ? -1 : last;
-    next = over ? -1 : last + 1; if (nx && !over) rows.forEach(function (r, i) { if (r.stop && r.stop.n === nx.n && !r.on && i < last) next = i; });
-    return '<ol class="pt-steps">' + rows.map(function (r, i) {
-      var s = r.stop, end = r.g && r.g.key === 'delivered', st = !sure || !r.on ? 'later' : i === here && !end ? 'now' : 'done', isNext = sure && !r.on && i === next, words = [], c, x;
-      if (s) {
-        c = came(s);
-        if (r.on) { if (s.status === 'done') { if (c && c.at !== s.at) words.push(c.noted ? 'Arrival: ' + said(c.at, c.source, true) : 'Arrived ' + at(c.at)); words.push('Done' + (s.at ? ' ' + said(s.at, s.source) : '')); } else words.push('Truck is there' + (s.at ? ' since ' + said(s.at, s.source) : c ? c.noted ? '. ' + said(c.at, c.source, true) : ' since ' + said(c.at, c.source) : '')); }
-        else words.push(over ? 'No word on this step' : plan(s, isNext));
-      } else {
-        words.push(r.on ? said(r.s.at, r.s.source, r.s.noted) : !sure ? 'Not known' : isNext ? 'Next' : i < last ? 'No word on this step' : 'Not yet');
-        x = end && fact('pod'); if (x && x.done) words.push(ALSO.pod + ': ' + said(x.at, x.source, x.noted));
-      }
-      return '<li data-state="' + st + '" data-key="' + (s ? 'stop' : r.g.fact) + '">' + (s ? '<span class="lp-sn" aria-hidden="true">' + s.n + '</span>' : '<span class="pt-hex" aria-hidden="true"></span>') +
-        '<span class="pt-sn"><b>' + (s ? 'Stop ' + s.n + ': ' + kindName(s) + ', ' + esc(city(s)) : r.g.label) + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? s && s.status === 'there' ? 'the truck is here' : 'last step reached' : r.on ? 'done' : isNext ? 'next' : 'not yet') + ')</span></span>' +
-        words.map(function (w) { return '<span class="pt-when">' + esc(w) + '</span>'; }).join('') + '</li>';
-    }).join('') + '</ol>';
-  }
   function history(l) {
     if (!l.history) return '<p class="pt-none">We could not get the history just now. Press Check again.</p>';
     if (!l.history.length) return '<p class="pt-none">Nothing to show yet. It fills in as the load moves.</p>';
@@ -381,62 +294,6 @@
     return h + '<p class="lp-say" id="lp-said" role="status" tabindex="-1"></p>';
   }
 
-  /* ---------------------------------------------------------------- the map: a picture of the points we have, on our own state lines */
-  var data = null;
-  function mapData(src) {
-    if (window.EFGMapData) return Promise.resolve(window.EFGMapData);
-    if (!data) data = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = function () { if (window.EFGMapData) ok(window.EFGMapData); else bad(new Error('no map')); }; s.onerror = function () { data = null; bad(new Error('no map')); }; document.head.appendChild(s); });
-    return data;
-  }
-  function point(m, p) {
-    if (!p || !p.city || !m.towns[p.state]) return null;
-    var want = function (s) { return s.toLowerCase().replace(/[^a-z]/g, '').replace(/^saint/, 'st').replace(/^mount/, 'mt'); }, w = want(p.city), list = m.towns[p.state].split('|');
-    for (var i = 0; i < list.length; i++) { var t = list[i], n = t.length - 6; if (want(t.slice(0, n)) === w) return { x: parseInt(t.slice(n, n + 3), 36), y: parseInt(t.slice(n + 3), 36) }; }
-    return null;
-  }
-  function drawMap(box, l, m) {
-    if (stops(l)) return drawRoad(box, l, m);
-    var f = l.facts, a = point(m, l.origin), z = point(m, l.dest), lost = [], way = [];
-    if (!a && city(l.origin)) lost.push(city(l.origin)); if (!z && city(l.dest)) lost.push(city(l.dest));
-    (l.history || []).filter(function (h) { return h.key === 'place'; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (h) { var p = point(m, h); if (p) way.push(p); });
-    var here = f.place ? point(m, f.place) : null, all = [a, z, here].concat(way).filter(Boolean);
-    if (all.length < 2) return false;
-    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-    var w = Math.max((x1 - x0) * 1.7, (y1 - y0) * 1.7 * 1.6, 420), h = w / 1.6, vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2;
-    function line(ps, c) { return ps.length > 1 ? '<polyline class="' + c + '" points="' + ps.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : ''; }
-    function pin(p, c, t, low) { if (!p) return ''; var px = (p.x - vx) / w * 100, py = (p.y - vy) / h * 100; return '<span class="lp-pin" data-k="' + c + '"' + (low ? ' data-low' : '') + ' style="left:' + px.toFixed(2) + '%;top:' + py.toFixed(2) + '%"><i></i><b>' + esc(t) + '</b></span>'; }
-    var gone = [a].concat(way, here ? [here] : []).filter(Boolean), now = gone[gone.length - 1], over = done(f, 'delivered');
-    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map: ' + (lane(l) || 'load ' + l.id) + (here ? ', last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
-      (over && a && z ? line([a, z], 'lp-gone') : line(gone, 'lp-gone') + (now && z ? line([now, z], 'lp-togo') : '')) + '</svg>' + pin(a, 'end', city(l.origin), !!z && a && a.y > z.y) + pin(z, 'end', city(l.dest), !!a && z && z.y >= a.y) + (here ? pin(here, 'here', '') : '') + '</div>' +
-      '<p class="lp-src">' + (here ? 'Truck near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '. From truck tracking.' : done(f, 'picked_up') && !over ? 'No place from the truck yet.' : '') + ' Straight lines, not the road the truck takes.' +
-      (lost.length ? ' Not on the map: ' + esc(lost.join(' and ')) + '.' : '') + ' Towns: GeoNames.</p>';
-    return true;
-  }
-
-  /* The same picture with every stop on it, numbered. The names of the first and the last stand there, the others are in the list beside it. A town we do not know is left off. */
-  function drawRoad(box, l, m) {
-    var f = l.facts, a = stops(l), lost = [], pins = [], went = [], here = f.place ? point(m, f.place) : null, over = done(f, 'delivered');
-    a.forEach(function (s) {
-      var p = point(m, s), same; if (!p) { if (lost.indexOf(city(s)) < 0) lost.push(city(s)); return; } s.p = p;
-      same = pins.filter(function (x) { return x.p.x === p.x && x.p.y === p.y; })[0]; if (same) same.n += ', ' + s.n; else pins.push({ p: p, n: String(s.n), t: city(s) });
-      if (s.status !== 'planned' && s.at) went.push({ at: s.at, p: p });
-    });
-    (l.history || []).forEach(function (h) { var p = h.key === 'place' && point(m, h); if (p) went.push({ at: h.at, p: p }); });
-    went.sort(function (x, y) { return x.at < y.at ? -1 : 1; }); went = went.map(function (x) { return x.p; }); if (here) went.push(here);
-    var togo = a.filter(function (s) { return s.p && s.status === 'planned'; }).map(function (s) { return s.p; }), all = pins.map(function (x) { return x.p; }).concat(went); if (all.length < 2 || !pins.length) return false;
-    if (went.length) togo.unshift(went[went.length - 1]);
-    var xs = all.map(function (p) { return p.x; }), ys = all.map(function (p) { return p.y; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-    var w = Math.max((x1 - x0) * 1.7, (y1 - y0) * 1.7 * 1.6, 420), h = w / 1.6, vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2, mid = (y0 + y1) / 2;
-    function line(ps, c) { return ps.length > 1 ? '<polyline class="' + c + '" points="' + ps.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : ''; }
-    function spot(p) { return ' style="left:' + ((p.x - vx) / w * 100).toFixed(2) + '%;top:' + ((p.y - vy) / h * 100).toFixed(2) + '%"'; }
-    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map, stops in order: ' + a.filter(function (s) { return s.p; }).map(function (s) { return s.n + ', ' + city(s); }).join('; ') + (here ? '. Last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
-      line(went, 'lp-gone') + (over ? '' : line(togo, 'lp-togo')) + '</svg>' + (here ? '<span class="lp-pin" data-k="' + ('here') + '"' + spot(here) + '><i></i></span>' : '') +
-      pins.map(function (x, i) { var end = i === 0 || i === pins.length - 1; return '<span class="lp-pin" data-k="stop"' + (x.p.y > mid ? ' data-low' : '') + spot(x.p) + '><i>' + x.n + '</i>' + (end ? '<b>' + esc(x.t) + '</b>' : '') + '</span>'; }).join('') + '</div>' +
-      '<p class="lp-src">' + (here ? 'Truck near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '. From truck tracking.' : done(f, 'picked_up') && !over ? 'No place from the truck yet.' : '') + ' Straight lines, not the road the truck takes.' +
-      (lost.length ? ' Not on the map: ' + esc(lost.join(' and ')) + '.' : '') + ' Towns: GeoNames.</p>';
-    return true;
-  }
-
   /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
   function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
   function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<div class="lp-two"><button class="btn" id="lp-next" type="button">Book the next one</button><button class="btn line" id="lp-back" type="button">Send it back</button></div></section>'; }
@@ -454,19 +311,16 @@
   /* ---------------------------------------------------------------- the page itself
    * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  */
   function page(l, o) {
-    var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l);
+    var f = l.facts, T = window.EFGTrack, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l);      // the map, the answer and the timeline: load-track.js
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
-      '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + also(l) + '</div>' + chip(l) + '</div>' + (o.who || '') +
-      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
-      (thank ? thanks(o.docs) : '') +
-      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Updated ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
-      '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p>' + extras(l) + '</div>' +
-      '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
-      '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
-      '<section aria-labelledby="lp-h-sure"><h3 id="lp-h-sure">What is confirmed</h3>' + sure(l) + '</section></div>' +
+      '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + also(l) + '</div>' + chip(l) + '</div>' +
+      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span>' + esc(status(l)[1]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
+      '<div class="lt-top"><div class="lt-photos" hidden></div>' + (thank ? thanks(o.docs) : '') + '</div>' +
+      '<div class="lt"><section class="lp-mapbox" aria-label="Map" hidden></section><section class="lp-now" aria-label="Where it is">' + T.answer(l) + extras(l) + '</section></div><div class="lt-new"></div>' +
+      '<div class="lt-cols"><section aria-labelledby="lp-h-steps"><div class="lt-hh"><h3 id="lp-h-steps">Timeline</h3>' + (count ? '<span class="lp-count">' + esc(count) + '</span>' : '') + '</div>' + T.steps(l) + '</section><div class="lt-side">' + (o.who || '') +
       (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') +
       (thank ? '' : '<section class="pt-sec" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + o.docs + '</section>') +
-      '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section></div>';
+      '<section class="pt-sec"><details class="lp-more"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section></div></div></div>';
   }
   function key() {      // one per request: the same request sent twice is one request
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -478,7 +332,7 @@
     $('#lp-again', box).addEventListener('click', function () { this.disabled = true; o.again(''); });
     quiet(box, l, o);
     var mb = $('.lp-mapbox', box);
-    if (o.map && l.facts.milestone !== 'cancelled') mapData(o.map).then(function (m) { if (box.contains(mb)) mb.hidden = !drawMap(mb, l, m); }).catch(function () { /* the page says it all without a picture */ });
+    if (o.map) window.EFGTrack.draw(mb, l, o.map).catch(function () { /* the page says it all without a picture */ });
     $$('[data-open]', box).forEach(function (b) {
       b.addEventListener('click', function () {
         var on = b.getAttribute('aria-expanded') !== 'true';
@@ -563,5 +417,7 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  /* what load-track.js needs of the readings above */
+  var parts = { said: said, done: done, status: status, known: known, waiting: waiting, stopLoad: stopLoad, kindName: kindName, also: ALSO };
+  window.EFGLoad = { parts: parts, page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

@@ -22,10 +22,10 @@
     ['Papers and prints', [['Papers and prints on a load', 'A gate pass for the guard, a tag for each piece, and a page for accounts payable with the POD and your PO.'], ['Packing list from Excel', 'Paste the rows from your spreadsheet and get a clean list to print or download.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'],
       ['Papers still missing', 'One short list for all your loads, under Paperwork.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Account.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Paperwork'],
     ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
-    ['When you ask for a quote', [['Type it in one line', 'Type \u201cGrand Rapids to Dallas, flatbed, Thursday\u201d and we fill in the form. It lists what it filled, and the rest goes in your notes.'], ['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
-      ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
-    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads'],
-    ['The market', [['Market updates', 'Which way the open deck market is moving, by region and by trailer, and what we suggest. We plan one each Monday.']], '#/market', 'Market']
+    ['When you ask for a quote', [['Paste the email you have', 'Put it under \u201cTell us about the load\u201d. We fill in the cities, the days and the trailer we find, and your own words go along whole.'], ['More than one trailer', 'Pick every trailer that works. Ask for one rate for any of them, or a rate for each.'], ['Pickup today', 'One button sets the pickup to today and marks the request urgent.'],
+      ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
+    ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads'],
+    ['The market', [['The market report', 'Steel, machinery, building, trucks and diesel in charts, with a short report on Mondays.']], '#/market', 'Market']
   ];
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -128,11 +128,11 @@
     return h ? metas([SEEK[h.kind] + ' ' + h.value]) : w ? metas(['Mark ' + w + ', on your packing list']) : '';
   }
   function finds(l, q) {
-    q = plain(q); if (!q) return true;
+    var both = String(q || '').toLowerCase().replace(/^\s*from\s+/, '').split(/\s*(?:&|\bto\b|\band\b|->|\u2192)\s*/).map(plain).filter(Boolean); q = plain(q); if (!q || !both.length) return true;
     var words = [l.id, l.ref, l.number, L.stageName(l.status), l.commodity, l.equipment, city(l.origin) + ' to ' + city(l.dest), l.origin.city + ' to ' + l.dest.city];
     (l.refs || []).forEach(function (r) { words.push(r.value, r.kind + r.value); }); (l.words || []).forEach(function (w) { words.push(w); });
     (L.stops(l) || []).forEach(function (s) { words.push(city(s), s.site); }); if (stopsN(l)) words.push(stopsN(l) + ' stops');
-    return words.some(function (w) { return plain(w).indexOf(q) >= 0; });
+    function has(q) { return words.some(function (w) { return plain(w).indexOf(q) >= 0; }); } return has(q) || both.every(has);
   }
 
   /* ================================================================ the frame
@@ -300,6 +300,8 @@
     }
     view.addEventListener('change', function (e) { if (e.target.id === 'pw-day' || e.target.id === 'pw-hour') L.whenSet(view, e.target); });
     window.addEventListener('hashchange', route);
+    /* The request is in, and its address is still the one of the form: a press on Quotes changes no address, so the new form is drawn here. A form that is being filled in stays as it is. */
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('.pt-done:not([hidden])', view)) { e.preventDefault(); route(); } });
     var skip = $('.skip'); if (skip) skip.addEventListener('click', function (e) {      // an address of its own would open another screen
       e.preventDefault(); var to = document.body.classList.contains('in') ? $('[data-focus]', view) || view : $('#pt-signin'); if (to) to.focus();
     });

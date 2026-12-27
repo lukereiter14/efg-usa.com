@@ -25,11 +25,15 @@ const NOT_A_PHONE = [/\b(?:often|service|is|are) called\b/i, /\bcall(?:s|ed)? fo
 
 // [rule, file (or part of its name), a piece of the sentence, why it stands]. Short on purpose. A line nobody needs any more fails the test.
 const ALLOW = [
+  ['first', 'assets/quote-more.js', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'send-a-load.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'portal.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'portal-sample.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
   ['first', 'assets/portal-app.js', 'Contact me about this', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Please contact me', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Contact me at', 'the customer says when we should contact them'],
   ['first', 'assets/portal.js', 'Please contact me about this load', 'the customer asks us to contact them'],
-  ['first', 'assets/knowledge.js', 'does for from how i if in is it my of', 'small words the search skips when a visitor types them'],
+  ['first', 'assets/knowledge.js', 'does for from how i if in into is it my of', 'small words the search skips when a visitor types them'],
   ['first', 'assets/knowledge-index.json', 'louisiana me maine', 'state codes, in small letters for the search'],
   ['first', 'size-weight-limits-west-virginia.html', 'A mine conveyor frame', 'a coal mine'],
   ['call', 'how-to-check-its-us.html', 'Call or text', 'the exact words the owner approved, Dec 27'],
@@ -120,7 +124,7 @@ function files() {
   (function go(d) {
     for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
       const p = d ? d + '/' + f.name : f.name;
-      if (f.name[0] === '.' || p === 'tools' || p === 'node_modules' || /^google[0-9a-f]+\.html$/.test(p) || /supabase-|city-list\.js$/.test(p)) continue;   // city-list.js is names of towns
+      if (f.name[0] === '.' || p === 'tools' || p === 'node_modules' || /^google[0-9a-f]+\.html$/.test(p) || /supabase-|city-list\.js$|load-track-data\.js$/.test(p)) continue;   // city-list.js is names of towns, load-track-data.js packed roads
       if (f.isDirectory()) go(p); else if (/\.(?:html|js|json)$/.test(f.name)) out.push(p);
     }
   })('');

@@ -1,0 +1,94 @@
+/* The one quote form (tools/quote-form.template.html), on send-a-load.html, in the portal and in its sample. It loads after the style of the page.
+   The colors come from the page it stands on: the portal has its own names for them, light and dark, the public page has its own. */
+.qf{--q-head:var(--head,var(--graphite));--q-face:var(--panel,#fff);--q-soft:var(--sub,var(--galv));--q-on:var(--on,var(--graphite));--q-ink:var(--on-ink,#fff);--q-edge:var(--field,#7A858E)}
+.msgf.qf{display:grid;gap:16px;min-width:0;max-width:46rem;margin-top:0}
+.pt-card .msgf.qf{margin-top:14px}
+.qf>*,.qf .fld{min-width:0}
+.qf [hidden]{display:none!important}
+.qf-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-items:start}
+.qf .fld>label,.qf .qf-l{display:block;margin:0 0 6px;padding:0;font:700 1rem/1.3 var(--disp);letter-spacing:0;text-transform:none;color:var(--q-head)}
+.qf-l small{font-weight:400;font-size:1rem;color:var(--steel)}
+.qf-must{margin-left:3px;color:var(--deep)}
+.msgf .qf-h,.qf-h{margin:0;font:400 1rem/1.45 var(--disp);color:var(--steel)}
+.qf .fld>.qf-h{margin:-2px 0 8px}
+.msgf.qf>.qf-under{margin-top:-8px}
+.msgf.qf :is(input[type=text],input[type=date],select,textarea){width:100%;min-width:0;min-height:52px;padding:10px 12px;border:1px solid var(--q-edge);border-radius:4px;font-size:max(16px,1rem)}
+.msgf.qf select{padding-right:36px;background-position:right 12px center}
+.msgf.qf textarea{min-height:148px}
+.msgf.qf .bad :is(input[type=text],input[type=date],select,textarea){border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+@media (max-width:400px){.msgf.qf input[type=date]{padding-inline:8px 5px}}
+.msgf.qf .qf-err{display:block;margin:6px 0 0;font:700 1rem/1.35 var(--disp);color:var(--deep)}
+.msgf.qf .qf-err::before{content:none}
+
+/* today, the trailers, one or more, and the two answers on tarps: real boxes under their labels, so a keyboard and a screen reader work them */
+.qf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.qf-chips>span,.qf-seg>span,.qf-now{position:relative;display:block}
+.msgf.qf :is(.qf-chips,.qf-seg,.qf-now) input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.msgf.qf :is(.qf-chips,.qf-seg,.qf-now) label{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:3px 12px 0;border:1px solid var(--q-edge);border-radius:4px;background:var(--q-face);color:var(--q-head);font:700 1rem/1.2 var(--disp);letter-spacing:0;text-align:center;text-transform:none}
+.msgf.qf :is(.qf-chips,.qf-seg,.qf-now) input:hover+label{border-color:var(--q-head)}
+.msgf.qf :is(.qf-chips,.qf-seg,.qf-now) input:checked+label{border-color:var(--q-on);background:var(--q-on);color:var(--q-ink)}
+.msgf.qf :is(.qf-chips,.qf-seg,.qf-now) input:focus-visible+label{outline:3px solid var(--sig);outline-offset:2px}
+.msgf.qf .bad :is(.qf-chips,.qf-seg) label{border-color:var(--deep)}
+.qf-seg{display:grid;grid-template-columns:1fr 1fr}
+.msgf.qf .qf-now label{min-height:52px;border-width:2px;font-size:1.0625rem}
+.msgf.qf .qf-now input:checked+label{border-color:var(--sig);background:var(--sig);color:#16191C}
+.qf-seg>span+span{margin-left:-1px}
+.msgf.qf .qf-seg label{border-radius:0;padding-inline:6px}
+.msgf.qf .qf-seg>:first-child label{border-radius:4px 0 0 4px}.msgf.qf .qf-seg>:last-child label{border-radius:0 4px 4px 0}
+@media (forced-colors:active){.qf :is(.qf-chips,.qf-seg,.qf-now) input:checked+label{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+
+/* a word from the form: what it filled in, a question, a doubt */
+.qf-note,.qf-got:not(:empty){margin-top:10px;padding:11px 14px;border-left:4px solid var(--q-head);background:var(--quiet,var(--q-soft));font:400 1rem/1.45 var(--disp);color:var(--ink)}
+.qf>.qf-note{margin-top:0}
+.msgf .qf-note p,.msgf .qf-got p{margin:0;font-size:1rem;color:var(--ink)}
+.qf-got:not(:empty):not(:has(b)){padding:0;border:0;background:none}
+.msgf .qf-got .qf-read{color:var(--steel)}
+.qf-q{display:block;margin-top:8px}
+.qf-q select{display:block;max-width:10rem;margin-top:6px}
+.qf-pick{min-width:48px;min-height:44px;margin:8px 6px 0 0;padding:6px 14px 4px;border:1px solid var(--q-edge);border-radius:4px;background:var(--q-face);color:var(--q-head);font:700 1rem/1.2 var(--disp);cursor:pointer}
+.qf-pick:hover{border-color:var(--q-head)}
+.qf-link{display:inline-flex;min-width:44px;align-items:center;min-height:44px;margin:0;padding:3px 0 0;border:0;background:none;color:var(--head,var(--graphite));font:700 1rem/1.3 var(--disp);text-align:left;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.msgf.qf .st-add{padding:3px 0 0;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:5px}
+.msgf.qf .st[data-off]{margin-block:2px -8px}
+.qf-rep{margin-block:-6px}
+.qf-rep .fld{margin:4px 0 12px}
+.qf-pick:focus-visible,.qf-link:focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:3px}
+.qf-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the files */
+.qf .at-d{position:relative;border:1px dashed var(--q-edge);border-radius:4px;background:var(--q-face)}
+.msgf.qf .at-d input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.msgf.qf .at-d label{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0;padding:3px 12px 0;color:var(--q-head);font:700 1rem/1.25 var(--disp);text-align:center;pointer-events:none}
+.qf .at-d:hover,.qf .at-d.over{border-color:var(--q-head);background:var(--q-soft)}
+.qf .at-d:focus-within{outline:3px solid var(--sig);outline-offset:0}
+.qf .at-l{margin:8px 0 0;padding:0;border:0;list-style:none}
+.qf .at-l li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;margin:0;padding:2px 0;border-bottom:1px solid var(--line);font-size:1rem;color:var(--ink)}
+.qf .at-l li::before{content:none}
+.qf .at-l span{overflow-wrap:anywhere}.qf .at-l small{font-size:1rem;color:var(--steel)}
+.qf .at-l button{min-width:44px;min-height:44px;padding:0 0 0 6px;border:0;background:none;color:var(--q-head);font:700 1rem/1.3 var(--disp);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.msgf.qf .at-e{margin:8px 0 0;font-weight:700;color:var(--deep)}
+
+/* who is asking, the tick, and the end */
+.qf-from{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;border-radius:4px;background:var(--q-soft)}
+.qf-from .qf-link{flex:none}
+.msgf .qf-from p{min-width:0;margin:0;font-size:1rem;color:var(--ink);overflow-wrap:anywhere}
+.qf-you{display:grid;gap:16px}
+.qf-ticks{display:grid;gap:0}
+.qf-ticks>span{position:relative;display:block}
+.msgf.qf .qf-ticks input{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.msgf.qf .qf-ticks label{position:relative;display:flex;align-items:center;min-height:44px;margin:0;padding:3px 0 0 42px;font:700 1rem/1.3 var(--disp);letter-spacing:0;text-transform:none;color:var(--q-head)}
+.qf-ticks label::before{content:"";position:absolute;left:0;top:50%;width:28px;height:28px;margin-top:-14px;border:1px solid var(--q-edge);border-radius:4px;background:var(--q-face);box-sizing:border-box}
+.qf-ticks label::after{content:"";position:absolute;left:10px;top:50%;width:8px;height:14px;margin-top:-10px;border:solid var(--q-ink);border-width:0 3px 3px 0;transform:rotate(45deg);opacity:0;box-sizing:border-box}
+.qf-ticks input:hover+label::before{border-color:var(--q-head)}
+.qf-ticks input:checked+label::before{border-color:var(--q-on);background:var(--q-on)}
+.qf-ticks input:checked+label::after{opacity:1}
+.qf-ticks input:focus-visible+label::before{outline:3px solid var(--sig);outline-offset:2px}
+@media (forced-colors:active){.qf-ticks input:checked+label::before,.qf-ticks input:checked+label::after{forced-color-adjust:none}}
+.msgf .qf-left{margin:0;font-weight:700;color:var(--deep)}
+.qf-go .btn.send{width:100%;min-height:56px;margin:0;font-size:1.125rem}
+.msgf .qf-go .qf-h{margin-top:10px}
+.msgf .qf-saved{margin:-8px 0 0;font-size:1rem;color:var(--steel)}
+.qf-saved:empty{display:none}
+.qf-kept{margin:0 0 12px;font-size:1rem;line-height:1.5;color:var(--text,var(--ink))}
+.qf-kept span{display:block}
+.pt-card form.qf+.pw{margin-top:22px}

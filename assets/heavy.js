@@ -98,7 +98,8 @@
       var one = w < 620 && h < 380;
       var s = { D: 8 + 2 * sm(1.08, 1.6, v) + 4 * sm(3.05, 3.5, v), k: sm(2.1, 2.65, v), sg: sm(1.4, 1.65, v), ec: one ? sm(3.52, 3.68, v) : sm(3.4, 3.85, v), L: 26 + 20 * sm(4.24, 4.84, v), W: 28.5 + 19.5 * sm(4.24, 4.84, v), a3: sm(5.12, 5.3, v), ab: sm(5.34, 5.56, v), aj: sm(5.66, 5.86, v), br: sm(6.24, 6.6, v) }; s.h = 5 - 3 * s.k;
       var a = drawRear(s), b = drawSide(s), ph = w < 620, z = sm(3.98, 4.22, v) * (1 - sm(5.98, 6.26, v)), sv = one ? sm(3.44, 3.62, v) * (1 - sm(6, 6.22, v)) : 1, full = w + (bleed || 0);
-      var A = one ? { r: Math.min((w / 2 - 88) / 6.5, (h - 50) / 18.3) } : ph ? { r: Math.min(w / 23.2, h * .755 / 20.4), rx: w / 2, ry: 0 } : { r: Math.min(w * .7 / 28, h * .73 / 20.6), rx: w * .36, ry: 0 }; A.ry = 18.6 * A.r; var small = one ? 1 : Math.min(1, Math.max(.62, 11.4 / A.r)), rs = A.r * mix(1, small, z), ry = one ? h - 30 : 18.6 * rs + (ph ? 2 : 4) * (1 - z), rx = one ? w / 2 : A.rx;
+      var A = one ? { r: Math.min((w / 2 - 88) / 6.5, (h - 50) / 18.3) } : ph ? { r: Math.min(w / 23.2, h * .755 / 20.4), rx: w / 2, ry: 0 } : { r: Math.min(w * .7 / 28, h * .73 / 20.6), rx: w * .36, ry: 0 }; if (one) A.r = mix(Math.max(A.r, Math.min((w / 2 - 88) / 4.6, (h - 50) / 15.6)), A.r, sm(1.08, 1.6, v)); // the legal load is small, so it starts closer and backs off as it grows
+      A.ry = 18.6 * A.r; var small = one ? 1 : Math.min(1, Math.max(.62, 11.4 / A.r)), rs = A.r * mix(1, small, z), ry = one ? h - 30 : 18.6 * rs + (ph ? 2 : 4) * (1 - z), rx = one ? w / 2 : A.rx;
       var low = ph ? 14 : 34, sa = Math.min(w / (b.g - b.l), (h - A.ry - Math.max(1.4 * A.r, 27) - low - (ph ? 0 : 14)) / 17.4), sb = Math.min((h - 18.6 * A.r * small - 1.6 * A.r * small - 40) / 18.2, w / (ph ? 41 : 84), list ? (h - 48 - list) / 17.4 : 99), ss = Math.exp(mix(Math.log(sa), Math.log(sb), z)), half = w / sb / 2;
       var c0 = -12 + half, cE = Math.max(c0, 63 - half), cR = -28 + half, cF = 84 - half, cam = v < 5 ? mix(c0, cE, sm(4.3, 4.82, v)) : v < 5.6 ? mix(cE, cR, sm(4.98, 5.14, v)) : mix(cR, cF, sm(5.6, 5.74, v)), cx = mix((b.l + b.g) / 2, cam, z), foot = 38;
       if (one) { // the convoy at one readable size: past the front escort, along the load, to the one behind
@@ -110,7 +111,7 @@
       var f = (ph ? 14 : 16) / rs; R.tx.forEach(function (e) { at(e, { 'font-size': f }); }); at(R.ln, { x: 4.9, y: .75 + f * .9 }); at(R.wl, { y: .75 + f * .9 }); var lx = Math.max(-13.6, -(rx - 14) / rs); at(R.cl, { transform: 'translate(' + r3(-lx - 3.9) + ' 0)' }); at(R.hl, { x: lx, y: -13.5 - f * .35 }); at(R.h2, { x: lx, y: -13.5 + f * 1.05 }); at(R.ext, { d: 'M' + r3(lx) + ' -13.5H-4.25' }); var lt = 1 - z * 1.6; op(R.h2, lt); op(R.ext, lt); op(R.hl, lt);
       var g = 15 / ss; at(S.bt, { 'font-size': g, y: 2.1 + g * .36 }); at(S.bb, { x: 15 - g * 1.25, y: 2.1 - g * .6, width: g * 2.5, height: g * 1.2 }); op(S.brk, z * 1.4 * (1 - sm(4.98, 5.1, v)));
       at(F.cl, { width: full }); at(F.fade, { height: h + 40 }); op(F.fade, ph ? 0 : z);
-      return { wide: Math.max(8.5, s.D), tall: s.h + .4 + s.D, len: b.len, ax: b.ax, cx: rx, cy: ry + a.cy * rs, r: a.r * rs };
+      return { wide: Math.max(8.5, s.D), tall: s.h + .4 + s.D, len: b.len, ax: b.ax, cx: rx, cy: ry + a.cy * rs, r: a.r * rs, esc: s.ec * 1.4 * (1 - z) * (one ? sv * 2 - 1 : 1) };
     };
     this.R = R;
   }
@@ -140,9 +141,10 @@
   var still = matchMedia('(prefers-reduced-motion:reduce)'), low = matchMedia('(max-height:599px)'); if (still.matches || low.matches) return;
 
   /* ---- motion ---- */
-  var head = doc.querySelector('.hd'), grow = $('.grow'), stg = $('.stg'), big = $('#hv-live'), steps = all('.gst>li'), num = all('.num dd'), led = all('.led li'), way = $('.way'), rd = $('.way svg'), six = $('.six6'), marks = all('[data-q]'), D, V = null, Y = null, due = 0, size = {};
-  all('.fin', stg).forEach(function (e) { e.remove(); }); m.classList.add('mo'); D = new stage(big);
-  function lay() { m.style.setProperty('--hs', head.offsetHeight + 'px'); var w = big.clientWidth || big.parentNode.clientWidth, h = big.clientHeight, l = $('.led'); size = { w: w, h: h, list: l.offsetHeight ? (l.getBoundingClientRect().bottom - big.getBoundingClientRect().top) * h / (big.getBoundingClientRect().height || 1) : 0 }; big.setAttribute('viewBox', '0 0 ' + w + ' ' + h); }
+  var head = doc.querySelector('.hd'), grow = $('.grow'), stg = $('.stg'), big = $('#hv-live'), steps = all('.gst>li'), num = all('.num dd'), led = all('.led li'), way = $('.way'), rd = $('.way svg'), six = $('.six6'), marks = all('[data-q]'), smp = $('.smp'), esc = doc.createElement('span'), over = false, D, V = null, Y = null, due = 0, size = {};
+  all('.fin', stg).forEach(function (e) { e.remove(); }); esc.className = 'esc'; esc.textContent = '. Escorts are shown closer than they run.'; smp.appendChild(esc); m.classList.add('mo'); D = new stage(big);
+  function lay() { over = getComputedStyle(smp).position === 'absolute'; m.style.setProperty('--hs', head.offsetHeight + 'px'); var w = big.clientWidth || big.parentNode.clientWidth, h = big.clientHeight, l = $('.led'); size = { w: w, h: h, list: l.offsetHeight ? (l.getBoundingClientRect().bottom - big.getBoundingClientRect().top) * h / (big.getBoundingClientRect().height || 1) : 0 }; big.setAttribute('viewBox', '0 0 ' + w + ' ' + h); }
+  function zoom() { return big.getBoundingClientRect().width / size.w || 1; }
   function say(e, t, o) { if (e.$t !== t) { e.$t = t; e.textContent = t; } on(e.parentNode, 'ovr', o); }
   function frame() {
     due = 0; if (!m) return; var vh = innerHeight, y0 = scrollY, tb = stg.getBoundingClientRect(), box = big.getBoundingClientRect(), Z = box.width / size.w || 1, ph = size.w < 620, hs = head.getBoundingClientRect().height;
@@ -154,8 +156,9 @@
       var o = D.at(V, size.w, size.h, Math.max(0, (innerWidth - box.right) / Z), size.list);
       say(num[0], feet(o.wide), o.wide > 8.51); say(num[1], feet(o.tall), o.tall > 13.51); say(num[2], Math.round(o.len) + "'"); say(num[3], '' + o.ax);
       [1.3, 1.5, 2.45, 3.6, 5.8, 9].forEach(function (a, j) { on(led[j], 'on', V >= a); }); on(led[5], 'stop', V > 6.6); steps.forEach(function (e, j) { on(e, 'on', Math.floor(Math.min(6.99, v)) === j); });
-      // the tank is set down in the legal box as the drawing comes up
-      var p = clip((vh * .96 - tb.top) / (vh * .96 - hs)); op(D.R.pc, (p - .45) * 5); op(D.R.cn, (p - .55) * 5); op(D.R.sad, (p - .45) * 5);
+      css(esc, 'opacity', clip(o.esc)); css(smp, 'opacity', over ? 1 - sm(5.96, 6.14, V) : 1); // on a short phone these words lie on the drawing, so they go before the bridge comes down there
+      // the tank is set down in the legal box as the drawing comes up; on a phone it is there from the start
+      var p = under ? 1 : clip((vh * .96 - tb.top) / (vh * .96 - hs)); op(D.R.pc, (p - .1) * 5); op(D.R.cn, (p - .2) * 5); op(D.R.sad, (p - .1) * 5);
     }
     marks.forEach(function (e) { var b = e.getBoundingClientRect(), n = clip((Y - y0 - b.top) / b.height); css(e, '--q', n); on(e, 'on', n >= .5); });
     var a = six.children, b = six.getBoundingClientRect(), s = innerWidth > 899 ? clip((Y - y0 - b.top + vh * .06) / (vh * .3)) : clip((Y - y0 - b.top) / b.height); css(six, '--q', s); for (i = 0; i < 6; i++) on(a[i], 'on', s > 0 && s >= i / 6);
@@ -164,6 +167,13 @@
   }
   function ask() { if (!due && m) due = requestAnimationFrame(frame); }
   lay(); frame(); addEventListener('scroll', ask, { passive: true }); addEventListener('load', function () { lay(); ask(); }); addEventListener('resize', function () { lay(); ask(); }); if (doc.fonts) doc.fonts.ready.then(function () { lay(); ask(); });
+  // by keyboard: the held drawing would cover a step's link, so go to the place where that step's words wait
+  m.addEventListener('focusin', function (e) {
+    var li = e.target.closest('.gst>li'), b, r, top; if (!li || !e.target.matches(':focus-visible')) return;
+    r = e.target.getBoundingClientRect(); b = li.getBoundingClientRect(); top = innerWidth < 900 ? stg.getBoundingClientRect().bottom : head.getBoundingClientRect().bottom;
+    if (r.top >= top && r.bottom <= innerHeight && li.classList.contains('on')) return;
+    var Z = zoom(), at = parseFloat(getComputedStyle(li.firstElementChild).top) * Z; scrollTo({ top: scrollY + b.top - at + Math.max(0, b.height - li.firstElementChild.getBoundingClientRect().height) * .5, behavior: 'instant' });
+  });
   // asked for less motion, or turned a phone on its side, part way through: start again with the finished page
   [still, low].forEach(function (x) { if (x.addEventListener) x.addEventListener('change', function () { if (x.matches) location.reload(); }); });
 })();

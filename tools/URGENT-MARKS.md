@@ -1,6 +1,6 @@
 # Marks of an urgent request
 
-Every quote request has one Urgent button (`assets/urgent.js`): `send-a-load.html`, the request in the portal, and the sample. There is no separate rush form.
+Every quote request has one button, "Need this picked up today" (a tick box named `urgent`; `assets/urgent.js`, and its days in `assets/quote-more.js`): `send-a-load.html`, the request in the portal, and the sample. It sets the pickup day to today and carries the marks below. There is no other urgent tick and no separate rush form.
 Treat a request as urgent when ANY of these marks is there. Change a mark here, in urgent.js and in HQ together.
 
 | Where | Public form | Portal |

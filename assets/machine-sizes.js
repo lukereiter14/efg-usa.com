@@ -53,7 +53,6 @@
   function up(i) { return Math.ceil(i * 4 - 0.02) / 4; }
   function piece(m) { return { l: up(m.length_in), w: up(m.width_in), h: up(m.height_in), wt: m.weight_lb }; }
   function feet(i) { var ft = Math.floor(i / 12), r = i - ft * 12; return r ? (ft ? ft + "' " + r + '"' : r + ' in') : String(ft); }
-  function boxes(m, Q) { var p = piece(m); return { length_ft: feet(p.l), width_ft: feet(p.w), height_ft: feet(p.h), weight_lb: Q.commas(p.wt) }; }
   function sizeLine(m, Q) { var p = piece(m); return Q.say(p.l) + ' long, ' + Q.say(p.w) + ' wide, ' + Q.say(p.h) + ' tall, ' + Q.commas(p.wt) + ' lb'; }
   // the part the maker's width leaves out, 'bucket' or 'blade', or nothing
   function widthLess(m) { return /width|blade/.test(m.left_out) ? m.left_out.split(/ |,/)[0] : ''; }
@@ -74,17 +73,10 @@
   function note(m, Q) {
     return HEAD + full(m) + ' (' + m.id + ')\nMaker\u2019s numbers: ' + sizeLine(m, Q) + '\nBuilt as: ' + m.measured_as + (m.left_out ? '\nNot in the numbers: ' + m.left_out + '.' : '') + '\n' + TAIL + (LESS[['bucket', 'blade'].indexOf(widthLess(m))] || SHIPS);
   }
-  function strip(text) {
-    var a = text.indexOf(HEAD), b = a < 0 ? -1 : text.indexOf(TAIL, a);
-    if (b < 0) return text;
-    b += TAIL.length;
-    [SHIPS].concat(LESS).some(function (x) { if (text.indexOf(x, b) !== b) return false; b += x.length; return true; });
-    return (text.slice(0, a).trim() + '\n\n' + text.slice(b).trim()).trim();
-  }
-  var api = { KIND: KIND, norm: norm, name: name, full: full, search: search, exact: exact, piece: piece, feet: feet, boxes: boxes, sizeLine: sizeLine, checks: checks, measureIt: measureIt, note: note, strip: strip };
+  var api = { KIND: KIND, norm: norm, name: name, full: full, search: search, exact: exact, piece: piece, feet: feet, sizeLine: sizeLine, checks: checks, measureIt: measureIt, note: note };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
-  /* ---------- 2. the picker, the same one on both pages ---------- */
+  /* ---------- 2. the picker ---------- */
   var doc = root.document, Q = root.EFGQuote, MKEY = 'efg-machine', DATA = 'assets/machine-sizes.json?v=4', loading = null;
   if (!Q) return;
   function el(tag, attrs, kids) {
@@ -184,7 +176,7 @@
       r.calls.filter(function (x) { return !/^(Height|Weight) is close/.test(x); }).forEach(function (x) { card.appendChild(el('p', { text: x })); });
       card.appendChild(el('p', { 'class': 'mz-fine' }, ['General limits, on paper. ', el('a', { href: 'size-weight-limits-by-state.html', text: 'States differ' }), '. We confirm the trailer before we price it.']));
       var after = el('p', { 'class': 'mz-after', role: 'status' });
-      var yes = Q.handLink(function () { var p = piece(m); return [p.l, p.w, p.h, p.wt].join(','); }, 'Yes, use these numbers in a quote', function () { try { root.sessionStorage.setItem(MKEY, m.id); } catch (e) {} });
+      var yes = Q.handLink(function () { var p = piece(m); return [p.l, p.w, p.h, p.wt].join(','); }, 'Yes, use these numbers in a quote', function () { var p = piece(m); try { root.sessionStorage.setItem(MKEY, [p.l, p.w, p.h, p.wt].join(',') + '\n' + full(m) + '\n' + note(m, Q)); } catch (e) {} });      // the quote form takes the name when the numbers are still the same
       var no = button('No, it is different', function () {
         after.textContent = ''; after.appendChild(doc.createTextNode('Then measure yours as it will ship: longest, widest and tallest points, and the weight. '));
         after.appendChild(el('a', { href: 'send-a-load.html#message', text: 'Type your own numbers' }));
@@ -198,84 +190,5 @@
     root.addEventListener('hashchange', fromHash); fromHash();
     // the same row clicked twice changes no address, so it is picked here
     doc.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#m="]'); if (a && a.getAttribute('href') === root.location.hash) { e.preventDefault(); fromHash(); } });
-  }
-
-  /* ---------- 4. the helper on the quote form ---------- */
-  var f = doc.querySelector('.msg[data-fp="send"] form');
-  if (f && f.elements.length_ft) {
-    var mine = null, last = null, wrote = '', BOX = ['length_ft', 'width_ft', 'height_ft', 'weight_lb'];
-    var val = function (n) { return f.elements[n].value.trim(); };
-    var put = function (e, x) { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); };
-    var tell = function () { f.elements.weight_lb.dispatchEvent(new Event('change', { bubbles: true })); };   // the form asks its next question
-    var same = function (b) { return !!b && BOX.every(function (n) { return val(n) === b[n]; }); };
-    var words = function (m) {
-      if (!val('commodity') || val('commodity') === wrote) { put(f.elements.commodity, full(m)); wrote = full(m); }
-      var was = strip(f.elements.description.value).trim();
-      put(f.elements.description, (was ? was + '\n\n' : '') + note(m, Q));
-    };
-    // take back only what the picker filled, and only while nobody has changed it
-    var unfill = function () {
-      if (!mine) return;
-      var m = mine; mine = null;
-      if (same(m.box)) BOX.forEach(function (n) { put(f.elements[n], ''); });
-      put(f.elements.description, strip(f.elements.description.value));
-      if (val('commodity') === m.name) put(f.elements.commodity, '');
-    };
-    // several pieces are listed: the machine goes in a row of its own
-    var rows = function () { return [].slice.call(f.querySelectorAll('.qt-prow')); };
-    var cells = function (row) { return [].slice.call(row.querySelectorAll('[data-d]')); };
-    var listed = function () { return rows().some(function (r) { return cells(r).some(function (i) { return i.value.trim(); }); }); };
-    var intoRow = function (m) {
-      var free = function () { return rows().filter(function (r) { return cells(r).every(function (i) { return !i.value.trim(); }); })[0]; };
-      var add = f.querySelector('.qt-ptable + .qt-mini'), row = free();
-      if (!row && add && !add.hidden) { add.click(); row = free(); }
-      if (!row) return false;
-      var b = boxes(m, Q), at = { l: 'length_ft', w: 'width_ft', h: 'height_ft', wt: 'weight_lb' };
-      cells(row).forEach(function (i) { put(i, b[at[i.getAttribute('data-d')]]); });
-      return true;
-    };
-    var body = el('div', { 'class': 'mz-in' }), help = el('details', { 'class': 'mz-help' }, [el('summary', { text: 'Moving a machine? Fill in its size from the model' }), body]);
-    var H = picker(body, { id: 'mzq', label: 'Make and model', unknown: 'That one is not on the list. The boxes stay as they are. Type the size and weight below.', show: function (m, card) {
-      var after = el('p', { 'class': 'mz-after', tabindex: '-1' }), many = listed(), typed = !many && BOX.some(val) && !(mine && same(mine.box));
-      var less = el('p', { 'class': 'mz-less', text: measureIt(m) });
-      if (measureIt(m)) card.appendChild(less);
-      var ask = confirmBox(m, button(many ? 'Yes, add it to the pieces' : typed ? 'Yes, replace the typed sizes' : 'Yes, fill in the boxes', function () {
-        var done;
-        if (listed()) {
-          done = intoRow(m);
-          if (done) put(f.elements.description, (f.elements.description.value.trim() + '\n\n' + note(m, Q)).trim());
-        } else {
-          unfill();
-          var b = boxes(m, Q);
-          BOX.forEach(function (n) { put(f.elements[n], b[n]); });
-          words(m); mine = { box: b, name: full(m) }; last = m; done = true;
-        }
-        ask.remove(); less.remove(); tell();
-        after.textContent = done ? 'Done. The size and weight are in. ' + (measureIt(m) || 'Change any box if yours measures different.') : 'All ten piece rows are in use. Put this one in the first box under Add details.';
-        after.focus();
-      }), button('No, it is different', function () {
-        unfill(); tell(); ask.remove(); less.remove();
-        after.textContent = 'Then these are not your numbers, and nothing is filled in. Type yours below, as it will ship.';
-        after.focus();
-      }));
-      card.appendChild(ask); card.appendChild(after);
-    } });
-    var pieces = f.querySelector('[data-f="pieces"]').closest('.fr');
-    pieces.parentNode.insertBefore(help, pieces);
-    // a box changed by hand is no longer the maker's number, so the note about it goes
-    f.addEventListener('input', function (e) {
-      if (mine && BOX.indexOf(e.target.name) > -1 && !same(mine.box)) { mine = null; put(f.elements.description, strip(f.elements.description.value)); }
-    });
-    // machinery box unticked and ticked again: the same sizes come back, so the note about them does too
-    f.addEventListener('change', function (e) {
-      if (last && !mine && e.target.hasAttribute && e.target.hasAttribute('data-heavy') && e.target.checked && same(boxes(last, Q))) { words(last); mine = { box: boxes(last, Q), name: full(last) }; }
-    });
-    f.addEventListener('reset', function () { mine = last = null; wrote = ''; H.reset(); help.open = false; });
-    // carried from the lookup page, where it was already confirmed. Used only if its numbers are the ones in the boxes.
-    var id = null; try { id = root.sessionStorage.getItem(MKEY); root.sessionStorage.removeItem(MKEY); } catch (e) {}
-    if (id) load().then(function (d) {
-      var m = d.filter(function (x) { return x.id === id; })[0];
-      if (m && same(boxes(m, Q))) { words(m); mine = { box: boxes(m, Q), name: full(m) }; last = m; tell(); }
-    }, function () {});
   }
 })(this);
