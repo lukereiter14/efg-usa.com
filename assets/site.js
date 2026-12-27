@@ -9,6 +9,13 @@
   [].slice.call(document.images).forEach(function (i) { if (i.complete && !i.naturalWidth) drop(i); });   // those that failed before this ran
 })();
 
+// The soft change between pages needs both pages to ask for it (look.css). The portal and the moved addresses don't, and the browser then logs an error, so it is not started for those.
+window.addEventListener('pageswap', function (e) {
+  var t = e.viewTransition, to = e.activation && e.activation.entry && e.activation.entry.url; if (!t) return;
+  [t.ready, t.finished].forEach(function (p) { if (p) p.catch(function () {}); });
+  if (!to || /\/portal(?:[-.\/?#]|$)/.test(to)) t.skipTransition();
+});
+
 // Escape closes the phone menu and puts the focus back on its button.
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
@@ -64,8 +71,9 @@ window.addEventListener('load', function () { document.documentElement.classList
   var cards = [].slice.call(document.querySelectorAll('.msg'));
   if (!cards.length) return;
   // every field the form can send, in the order the email lists them (the message box, "description", goes last under its own heading)
+  // The quote form writes its own words (quote-more.js)
   var FIELDS = [['name', 'Name'], ['company', 'Company'], ['phone', 'Phone'], ['email', 'Email'], ['reply_by', 'Best way to reach'], ['pickup_city', 'Pickup'], ['pickup_date', 'Ready to load'],
-    ['delivery_city', 'Delivery'], ['delivery_date', 'Needs to deliver by'], ['delivery_flexible', 'Delivery date is flexible'], ['dock_hours', 'Dock hours or appointments'], ['commodity', 'What is it'],
+    ['delivery_city', 'Delivery'], ['delivery_date', 'Deliver by'], ['delivery_flexible', 'Delivery date is flexible'], ['dock_hours', 'Dock hours or appointments'], ['commodity', 'Commodity'],
     ['pieces', 'Pieces'], ['length_ft', 'Length (ft)'], ['width_ft', 'Width (ft)'], ['height_ft', 'Height (ft)'], ['weight_lb', 'Weight (lb)'], ['trailer', 'Trailer'], ['tarps', 'Tarps'],
     ['load_method', 'How it loads'], ['frequency', 'How often it ships'], ['target', 'Target rate']];
   var TRAP = 'botcheck';   // the hidden trap field (the form service's own name for it); it never leaves the page
@@ -105,24 +113,16 @@ window.addEventListener('load', function () { document.documentElement.classList
     return first;
   }
   function compose(f) {
+    if (f.efgMore) return f.efgMore.compose();
     var L = [];
     FIELDS.forEach(function (p) { var x = val(f, p[0]); if (x) L.push(p[1] + ': ' + x); });
     var m = val(f, 'description');
-    var st = window.EFGStops ? window.EFGStops.words(f) : '';      // a load with more than two stops: they come first
-    return (st ? st + '\n\n' : '') + L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
+    return L.join('\n') + (m ? (L.length ? '\n\n' : '') + 'Message:\n' + m : '');
   }
   function subjectOf(f) { var c = val(f, 'company'), k = f.closest('.msg') && f.closest('.msg').getAttribute('data-subject'); return (k || 'Website RFQ') + ': ' + val(f, 'name') + (c ? ' at ' + c : ''); }
   function mailUrl(to, subject, body) {
     return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body).replace(/%0A/g, '%0D%0A');
   }
-  // "40", "40.5", "40 ft", "40' 6\"", "40 ft 6 in" and "102 in" all read as feet; anything else reads as nothing
-  function feet(x) {
-    var m = /^(\d+(?:\.\d+)?)\s*(?:'|ft\.?|feet|foot)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|''|in\.?|inch|inches)?)?$/i.exec(x), i = /^(\d+(?:\.\d+)?)\s*(?:"|''|in\.?|inch|inches)$/i.exec(x);
-    var v = i ? parseFloat(i[1]) / 12 : m ? parseFloat(m[1]) + (m[2] ? parseFloat(m[2]) / 12 : 0) : 0;
-    return v > 0 && v < 1000 ? v : 0;
-  }
-  function say(v) { var ft = Math.floor(v + 1e-9), inch = Math.round((v - ft) * 12); if (inch === 12) { ft++; inch = 0; } return ft + ' ft' + (inch ? ' ' + inch + ' in' : ''); }
-  function set(el, a) { for (var k in a) el.setAttribute(k, a[k]); }
   function openMail(url) {
     var a = document.createElement('a');
     a.href = url;
@@ -131,48 +131,19 @@ window.addEventListener('load', function () { document.documentElement.classList
   cards.forEach(function (card) {
     var f = card.querySelector('form'), done = card.querySelector('.done'), head = card.querySelector('.mhead'), fail = card.querySelector('.fail'), btn = f.querySelector('button[type=submit]');
     var mode = card.getAttribute('data-mode'), label = btn.textContent;
-    // The piece on the deck (the load details): two plain drawings, from the side and from above, at 10 units to the foot on a 53 ft by 8 ft 6 in deck.
-    // The words under the drawing are page text, never text inside the drawing, so they stay readable on a phone. Nothing here can stop a send: a size it cannot read is left undrawn.
-    var fig = card.querySelector('[data-ldraw]');
-    function draw() {
-      if (!fig) return;
-      var L = feet(val(f, 'length_ft')), W = feet(val(f, 'width_ft')), H = feet(val(f, 'height_ft')), lb = parseFloat(val(f, 'weight_lb').replace(/[^0-9.]/g, ''));
-      var side = fig.querySelector('.ld-side'), sp = side.querySelector('.pc'), pp = fig.querySelector('.ld-plan .pc'), t = fig.querySelector('.ldt'), fl = fig.querySelector('.ldf');
-      var l = L ? Math.min(L, 54.4) * 10 : 0, top = H ? 110 - Math.min(H, 20) * 10 : 110, w = W ? Math.min(W, 10.3) * 10 : 0;
-      set(sp, { x: 15, y: top, width: l && H ? l : 0, height: l && H ? 110 - top : 0 });
-      set(pp, { x: 15, y: 52.5 - w / 2, width: l && W ? l : 0, height: l && W ? w : 0 });
-      var minY = Math.min(40, top - 8);
-      side.setAttribute('viewBox', '0 ' + minY + ' 560 ' + (170 - minY));
-      sp.classList.toggle('over', L > 53); pp.classList.toggle('over', L > 53 || W > 8.5);
-      var parts = [];
-      if (L) parts.push(say(L) + ' long');
-      if (W) parts.push(say(W) + ' wide');
-      if (H) parts.push(say(H) + ' tall');
-      t.textContent = parts.length ? 'Your piece: ' + parts.join(', ') + '.' : t.getAttribute('data-empty');
-      var flags = [];
-      if (L > 53) flags.push('Longer than a 53 ft deck. We work out the trailer.');
-      if (W > 8.5) flags.push('Wider than 8 ft 6 in, the legal width. That means permits, and we work out what it takes.');
-      if (lb > 48000) flags.push('Past about 48,000 lb, more than a flatbed typically carries.');
-      // height: each state sets its own limit for the whole load and the figure is never printed here, so the note is in words. About 11 ft 6 in is the tallest freight the well of an RGN carries (the Equipment page's typical figure).
-      if (H > 11.5) flags.push('Taller than about 11 ft 6 in, more than fits under the state height limit on the lowest standard trailer. That means a permit and a checked route, and we work out what it takes.');
-      // the flags are a live region (role=status in _form.html): they are rewritten only when they change, so a screen reader hears each new one once
-      var key = flags.join('|');
-      if (fl.getAttribute('data-k') !== key) {
-        fl.setAttribute('data-k', key); fl.textContent = '';
-        flags.forEach(function (x) { var s = document.createElement('span'); s.textContent = x; fl.appendChild(s); });
-      }
-    }
-    if (fig) ['length_ft', 'width_ft', 'height_ft', 'weight_lb'].forEach(function (n) { if (f.elements[n]) f.elements[n].addEventListener('input', draw); });
     function finish() {
+      var paper = done.querySelector('[data-paper]'); if (f.efgMore && paper && window.EFGPaper) window.EFGPaper.show(paper, f.efgMore.sheet());
+      if (f.efgMore) window.EFGMore.sent(f);
       f.hidden = true; if (head) head.hidden = true; done.hidden = false;
-      done.focus({ preventScroll: true }); card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      done.focus({ preventScroll: true }); card.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
     function failed() { busy(false); fail.hidden = false; fail.focus(); }
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       fail.hidden = true;
-      var bad = check(f);
+      var M = f.efgMore, bad = '';
+      if (M) { if (!M.ready()) return; } else if (!f.elements.email) { if (!f.reportValidity()) return; } else bad = check(f);      // the quote form checks itself. Its own script did not come: the browser checks it
       if (bad) { f.elements[bad].focus(); return; }
       if (val(f, TRAP)) { finish(); return; }          // a robot filled the hidden field: look like it worked, send nothing
       var subject = subjectOf(f), text = compose(f), to = card.getAttribute('data-to');
@@ -197,7 +168,7 @@ window.addEventListener('load', function () { document.documentElement.classList
           var cf = cameFrom(); if (cf) fd.append('came_from', cf);
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
-        if (window.EFGStops) window.EFGStops.put(fd, f);
+        if (M) M.put(fd);      // the options, the stops and his own words, all in the notes
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
         fetch(card.getAttribute('data-endpoint'), { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) {
@@ -211,6 +182,7 @@ window.addEventListener('load', function () { document.documentElement.classList
     });
     // a field that was marked stops being marked as soon as the visitor edits it
     f.addEventListener('input', function (e) {
+      if (f.efgMore || !f.elements.email) return;
       var w = e.target.closest ? e.target.closest('[data-f]') : null;
       if (w && w.classList.contains('bad')) mark(f, w.getAttribute('data-f'), '');
       if (e.target.name === 'phone' || e.target.name === 'email') {
@@ -219,10 +191,10 @@ window.addEventListener('load', function () { document.documentElement.classList
       }
     });
     done.querySelector('.again').addEventListener('click', function () {
-      f.reset(); ['name', 'phone', 'email'].forEach(function (n) { mark(f, n, ''); }); draw();
+      if (f.efgMore) f.efgMore.again(); else { f.reset(); ['name', 'phone', 'email'].forEach(function (n) { mark(f, n, ''); }); }
       var p = f.querySelector('.pair'); if (p) p.classList.remove('bad');
       fail.hidden = true; done.hidden = true; f.hidden = false; if (head) head.hidden = false;
-      f.elements.name.focus();
+      (f.elements.pickup_city || f.elements.name).focus();
     });
   });
 })();

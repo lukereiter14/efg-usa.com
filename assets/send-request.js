@@ -225,7 +225,7 @@
     if (mailOk) {
       var done = card.querySelector('.done');
       if (!done) return;
-      if (ref) done.appendChild(line('ok', 'Your reference is ' + ref + '.' + reads(form)));
+      if (ref) { done.appendChild(line('ok', 'Your reference is ' + ref + '.' + reads(form))); var no = done.querySelector('.qpaper-no'); if (no) no.textContent = ref + ', '; }      // on the customer's copy too (quote-paper.js)
       if (files) done.appendChild(files);
     } else if (hqOk) {
       var fail = form.querySelector('.fail') || card.querySelector('.fail');

@@ -1,6 +1,6 @@
 /* Loads with more than two stops: the list of stops, its checks, its words, and the cards a person fills. Plain JavaScript, no libraries, no server.
  *
- * Used by the quote request in the portal (portal.js), the same request in the sample (portal-sample.js), the public one (send-a-load.html, with site.js and quote-tools.js) and "Add or drop a stop" on a load (load-page.js).
+ * Used by the one quote request (quote-more.js) in the portal, in the sample and on the public page and "Add or drop a stop" on a load (load-page.js).
  * A load with a pickup and a delivery is not touched by this file: its form looks, checks and sends as if the file were not there, but for one quiet button.
  *
  * THE LIST   [{ seq, kind, city, state, zip, site, contact, phone, day, from, to, pieces, what, note, saved, id }]. Only kind and city are needed, an empty key is left out. Our office reads the same list; tools/stops.cases.json holds the cases both sides are tested on.
@@ -133,7 +133,7 @@
   /* board(host, o): the cards in host.  o.changed()  something about the list is different.  o.min  the fewest cards (2).  o.pair()  two cards that make a plain load are left.  o.ask  the stops of a load that runs: what is on it already is not asked about.  o.more()  what stands in place of the button at six. */
   function board(host, o) {
     var uid = 'st' + (++count), cards = [], saved = [], asked = {}, made = 0;
-    var ol = el('ol', { 'class': 'st-list' }), live = el('p', { 'class': 'st-live', role: 'status', 'aria-live': 'polite' }), full = el('p', { 'class': 'st-full', text: 'More than 6 stops? Tell us in the notes.', hidden: '' });
+    var ol = el('ol', { 'class': 'st-list' }), live = el('p', { 'class': 'st-live', role: 'status', 'aria-live': 'polite' }), full = el('p', { 'class': 'st-full', text: 'More than 6 stops? Tell us in your own words.', hidden: '' });
     var add = button('st-add', 'Add a stop', function () { addOne(); });
     host.appendChild(ol); host.appendChild(add); host.appendChild(full); host.appendChild(live);
 
@@ -308,17 +308,17 @@
   }
 
   /* ================================================================ the cards on a quote request */
-  var PLAIN = ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'delivery_date'];
+  var PLAIN = ['pickup_city', 'pickup_date', 'pickup_latest', 'delivery_city', 'delivery_earliest', 'delivery_date'];
   /* mount(form, o): puts "Add a stop" under the delivery line.  o.saved() -> Promise of the customer's saved addresses, asked once, when the cards first open. */
   function mount(f, o) {
     if (!f || f.efgBoard) return; o = o || {};
     var row = find('[data-f="delivery_city"]', f), host = el('div', { 'class': 'st', 'data-off': '' }), box = el('div', { 'class': 'st-box', role: 'group', 'aria-label': 'Stops', hidden: '' }), word = el('p', { 'class': 'st-word', role: 'status' }), B = null, kept = null, told = false;
-    if (!row) return; while (row.parentNode !== f) row = row.parentNode;      // the whole delivery line
-    var first = button('st-add', 'Add a stop', start); host.appendChild(box); host.appendChild(first); host.appendChild(word); f.insertBefore(host, row.nextSibling);
+    if (!row) return; while (row.parentNode !== f && !row.parentNode.hasAttribute('data-stops')) row = row.parentNode;      // the whole delivery line
+    var first = button('st-add', '+ Add a stop', start); host.appendChild(box); host.appendChild(first); host.appendChild(word); row.parentNode.insertBefore(host, row.nextSibling);
     function el_(n) { return f.elements[n]; } function val(n) { return el_(n) ? line(el_(n).value) : ''; }
     function hide(on) {
       PLAIN.forEach(function (n) { var w = find('[data-f="' + n + '"]', f); if (w) w.hidden = on; });
-      [].forEach.call(f.querySelectorAll('.fr'), function (r) { if (PLAIN.some(function (n) { return find('[data-f="' + n + '"]', r); })) r.hidden = [].every.call(r.children, function (x) { return x.hidden; }); });
+      [].forEach.call(f.querySelectorAll('.qf-2'), function (r) { if (PLAIN.some(function (n) { return find('[data-f="' + n + '"]', r); })) r.hidden = [].every.call(r.children, function (x) { return x.hidden; }); });
       first.hidden = on; box.hidden = !on; if (on) host.removeAttribute('data-off'); else host.setAttribute('data-off', '');
     }
     function on() { return !box.hidden; }
@@ -351,7 +351,7 @@
     }
     function toNotes(a) {
       var n = el_('description'), t = a.map(function (s, i) { var x = tidy(s); if (el_(s.kind + '_date')) delete x.day; var w = facts(x); return w ? name(s) + (s.city ? ', ' + town(s) : '') + ': ' + w : ''; }).filter(Boolean).join('\n');
-      if (t && n) { if (('\n' + n.value).slice(-t.length - 1) !== '\n' + t) n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + t; kept = { t: t, a: a }; word.textContent = 'We put the stop details in your notes.'; if (n.closest('details')) n.closest('details').open = true; }
+      if (t && n) { if (('\n' + n.value).slice(-t.length - 1) !== '\n' + t) n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + t; kept = { t: t, a: a }; word.textContent = 'We put the stop details under \u201cTell us about the load\u201d.'; }
     }
     f.efgBoard = {
       on: on, list: function () { return on() ? B.list() : null; },

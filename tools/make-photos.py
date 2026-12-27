@@ -27,7 +27,7 @@ SIZES = [('b-precast-yard', '100vw'), ('b-lumber', '100vw'),
          ('h-', '(max-width:900px) 100vw, 64vw'), ('p-lumber', '(max-width:900px) 100vw, 64vw'),
          ('s-precast', '(max-width:900px) 100vw, 90vw'), ('s-', '(max-width:900px) 100vw, 77vw'),
          ('u-steel2', '(max-width:900px) 120vw, 89vw'), ('u-pipe2', '(max-width:900px) 120vw, 89vw'), ('u-', '(max-width:900px) 120vw, 107vw'), ('heavy2b', '(max-width:900px) 120vw, 105vw'), 
-         ('w-freight', '(max-width:900px) 100vw, 56vw'), ('w-pickup', '(max-width:900px) 100vw, 92vw'), ('w-tarped-load', '(max-width:900px) 100vw, 54vw'),
+         ('w-crane-site', '(max-width:900px) 100vw, 50vw'), ('w-red-conventional', '(max-width:900px) 100vw, 54vw'),
          ('i-solar', '(max-width:700px) 40vw, 92vw'), ('i-rail', '(max-width:700px) 40vw, 72vw'), ('i-brick', '(max-width:700px) 40vw, 65vw'), ('i-container-office', '(max-width:700px) 100vw, 43vw'), ('i-farm', '(max-width:700px) 100vw, 63vw'), ('i-lumber', '(max-width:700px) 40vw, 52vw'), ('i-boats', '(max-width:700px) 40vw, 52vw'), ('i-crusher', '(max-width:700px) 40vw, 52vw'),
          ('i-steel', '(max-width:700px) 40vw, 40vw'), ('i-vessels', '(max-width:700px) 100vw, 29vw'), ('i-excavator', '(max-width:700px) 40vw, 40vw'), ('i-truck-body', '(max-width:700px) 40vw, 40vw'), ('i-joists', '(max-width:700px) 100vw, 46vw'), ('i-machinery', '(max-width:700px) 40vw, 36vw'), ('i-substation', '(max-width:700px) 40vw, 36vw'),
          ('i-conveyors', '(max-width:700px) 40vw, 26vw'), ('i-wind', '(max-width:700px) 40vw, 36vw'), ('i-hvac', '(max-width:700px) 40vw, 26vw'), ('i-timber', '(max-width:700px) 40vw, 26vw'), ('i-precast', '(max-width:700px) 40vw, 28vw'), ('i-pipe', '(max-width:700px) 40vw, 28vw'), ('i-', '(max-width:700px) 40vw, 22vw'), ('', '100vw')]
@@ -80,7 +80,7 @@ def main():
         old = open(page, encoding='utf-8').read()
         def fix(m):
             tag = m[0]; src = re.search(r' src="(assets/img/[^"]+\.jpg(?:\?v=\d+)?)"', tag)
-            if not src or re.search(r'/(fp|t)-', src[1]): return tag                     # not one of ours, or one of the four on Home (fp-) or a page opening (t-), whose copies are cut by hand: PHOTO-SOURCES.md
+            if not src or re.search(r'/(fp|t|home-flatbed)-', src[1]): return tag                     # not one of ours, or one of the four on Home (fp-) or a page opening (t-), whose copies are cut by hand: PHOTO-SOURCES.md
             s = stem(src[1].split('?')[0])
             full = masters[s][1][0]
             for w in widths(full): copy(s, w)

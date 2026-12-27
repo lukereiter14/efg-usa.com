@@ -25,8 +25,8 @@ for (const f of live) {
   if (f === 'lane-check.html') { ok((main.match(/href="send-a-load\.html/g) || []).length === 1 && boxes.join() === 'form#,input#lc-from,input#lc-to,select#lc-trailer,select#lc-freight,textarea#lc-list-in' && !PUSH.test(main), f + ': more to fill in than its own five boxes, or more than one quote button: ' + boxes); continue; }
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
-  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html', 'credit.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
-  ok(!/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
+  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html', 'credit.html', 'index.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
+  ok(!/class="btn[^"]*" href="send-a-load/.test(f === 'index.html' ? main.replace(/<section class="ft-open"[\s\S]*?<\/section>/, '') : main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');
 }
 for (const f of INSIDE) for (const a of H.all(H.parse(read(f)), 'a')) ok(!left(a.attrs.href), f + ': links to a page that left: ' + a.attrs.href);

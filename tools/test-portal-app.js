@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : '') + ',assets/portal-market.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/city-fill.css,assets/quote-form.css,assets/quote-paper.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : '') + ',assets/portal-market.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -82,7 +82,8 @@ async function office(route) {
     if (b.do === 'load') { const x = all.find(l => l.ref === b.load); return x && x.facts ? json({ load: { ref: x.ref, number: x.number, ...x.facts } }) : json({ error: 'unavailable' }, 403); }
     return json({ loads: all });
   }
-  outside.push(q.url()); return route.abort();
+  if (/\/rpc\/site_request$/.test(q.url()) && q.postData() === '{"p":{"ask":"open"}}') return route.abort();      // the quote form asks if a file can be sent. It says nothing about anyone
+  outside.push(q.url() + ' ' + q.postData()); return route.abort();
 }
 
 (async () => {
@@ -245,7 +246,7 @@ async function office(route) {
   ok(await p.$$eval('#pt-view .ap-p', a => a.map(x => x.id).join()) === 'ap-needs,ap-today,ap-next,ap-quotes', 'and the same Home'); ok((await text(p, '.sp-strip')) === 'Sample loads. No load below is real, and nothing you enter is sent.', 'the notice, in the agreed words');
   await p.evaluate(() => scrollTo(0, 9999)); ok(await p.evaluate(() => { const r = document.querySelector('.sp-strip').getBoundingClientRect(); return r.top === 0 && r.height > 20; }), 'the notice stays in view');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE'); await go(p, '#/home');
-  ok(await p.$$eval('#ap-needs .pt-lid', a => a.map(x => x.textContent).join()) === 'SAMPLE-4' && await p.$$eval('#ap-needs .pt-load', a => a.map(x => (x.textContent.match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length).join()) === '1' && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'the sample shows how trouble is told: a late load with the time EFG shared it, and nothing else'); await go(p, '#/quotes'); ok(await p.isVisible('.btn.send') && /nothing is sent/.test(await text(p, '#q-off')), 'Send says that nothing is sent');
+  ok(await p.$$eval('#ap-needs .pt-lid', a => a.map(x => x.textContent).join()) === 'SAMPLE-4' && await p.$$eval('#ap-needs .pt-load', a => a.map(x => (x.textContent.match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length).join()) === '1' && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'the sample shows how trouble is told: a late load with the time EFG shared it, and nothing else'); await go(p, '#/quotes'); ok(await p.isVisible('.btn.send') && /nothing you enter is sent/.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');
   for (const h of ['#/quote', '#/quote/rush', '#/contact', '#/password', '#/load/SAMPLE-1', '#/tools']) { await go(p, h); ok(!!await cur(p) && await p.isVisible('#pt-view h2, .pt-toolhost'), 'sample, old address ' + h); }
   ok(!outside.length && !calls.length, 'the sample asked nobody for anything'); await p.context().close();
   for (const w of [360, 393, 768, 1366, 3440]) { p = await page({ viewport: { width: w, height: 850 } }, '/portal-sample.html'); for (const h of ['#/home', '#/loads', '#/load/SAMPLE-2', '#/quotes', '#/account']) { await go(p, h); ok(await wide(p) <= 0, 'sample, ' + w + ' wide, ' + h + ': no sideways scroll'); } await p.context().close(); }

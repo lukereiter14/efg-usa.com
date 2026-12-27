@@ -47,10 +47,6 @@
 .fm-wait{position:absolute;inset:4px 5px;width:calc(100% - 10px);height:calc(100% - 8px);fill:#3A444D}.fm-up .fm-wait{visibility:hidden;transition:visibility 0s .5s}
 .fm-cap{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;min-height:60px;padding-block:8px}
 .fp .fm-cap p{text-wrap:balance;font-size:.9375rem;line-height:1.35;color:var(--fog)}
-.fp .fm-zoom{flex:none;display:inline-flex;align-items:center;gap:10px;min-width:122px;min-height:44px;padding:0 14px;border:1px solid #6B7882;border-radius:0;background:var(--ink);color:#fff;font:700 1rem/1 var(--disp);white-space:nowrap}
-.fp .fm-zoom:hover{border-color:#fff}
-.fm-zoom::before{content:"";width:13px;height:13px;background:linear-gradient(currentColor,currentColor) 50%/100% 3px no-repeat,linear-gradient(currentColor,currentColor) 50%/3px 100% no-repeat}
-.fm-zoom.out::before{background:linear-gradient(currentColor,currentColor) 50%/100% 3px no-repeat}
 .fp .fm-list h3{font-size:1.1875rem;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 .fm-group{position:relative}.fm-group.many b{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:.25em}
 .fm-group.many::after{display:inline-block;margin:0 4px 3px 9px}
@@ -98,7 +94,7 @@
 .fp .fm-more p{max-width:62rem;padding-bottom:8px}
 .fm-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fp .fm [hidden]{display:none}
-.fm-off .fm-map,.fm:not(.fm-up) .fm-zoom{display:none}
+.fm-off .fm-map{display:none}
 @media (scripting:none){.fm :is(.fm-map,.fm-key,.fm-of){display:none}.fm .fm-cover{min-height:0}}
 .fm-off .fm-cover{min-height:0}.fm-off :is(.fm-key,.fm-of){display:none}
 @media (scripting:enabled){.fm:not(.fm-off) .fm-name{display:flex;align-items:center;height:56px;margin-top:10px;padding-inline:14px;border:1px solid #6B7882;font-size:1.125rem}}
@@ -119,7 +115,7 @@
 @media (max-width:999px){.fm-all{display:none}.fp main :is(.fv-say,.fc1,.over,.fd-note,.ff4 ul+p) a{padding-block:13px}}
 .fm-sm{display:none}
 /* a phone, upright or on its side: the note still says what is orange and for which freight, in fewer words. A tall phone keeps room for the longest name, so the map stays one size */
-@media (max-width:639px),(min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){.fm-lg{display:none}.fm-sm{display:inline}.fm-cap{column-gap:10px}.fp .fm-cap p{font-size:.875rem;line-height:1.25}.fp .fm-zoom{min-width:106px;gap:8px;padding:0 10px;font-size:.9375rem}}
+@media (max-width:639px),(min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){.fm-lg{display:none}.fm-sm{display:inline}.fm-cap{column-gap:10px}.fp .fm-cap p{font-size:.875rem;line-height:1.25}}
 @media (min-width:560px) and (max-width:740px) and (max-height:500px) and (orientation:landscape){.fm-key{display:none}}
 @media (max-width:639px) and (min-height:721px){.fm-cap{min-height:82px;padding-block:6px}}
 @media (min-width:640px) and (max-width:999px){.fp .fm h1{font-size:clamp(2.125rem,1.35rem + 2.45vw,4.75rem)}.fm-map{min-height:60vw;max-height:76vw}.fp .fm-top p{max-width:42rem}.fm-pick{max-width:560px}.fm-rows{display:grid;grid:repeat(3,auto)/auto-flow minmax(0,1fr);column-gap:32px}.fm-many .fm-rows{grid-template-rows:repeat(9,auto)}}

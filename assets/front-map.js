@@ -101,7 +101,7 @@
     if (off27) return; clearTimeout(late);
     var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; }); info[ALL] = { from: ['open'], trailers: first.open.trailers };
     var at = 0, group, list, byTab = false, BOOK = null, goal = [], US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
-    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-cap'), zoomB = $('.fm-zoom'), status = $('.fm-status');
+    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-cap'), status = $('.fm-status');
 
     // after a click the page may move under a mouse that lies still: what comes to lie under it was not pointed at
     var rest = null; function moved(e) { if (rest && Math.hypot(e.clientX - rest[0], e.clientY - rest[1]) < 6) return false; rest = null; return true; }
@@ -196,13 +196,11 @@
       [['x', V.r - V.l, 10, 958], ['y', V.b - V.t, 8, 594]].forEach(function (k) { var half = k[1] / 2 / c.s, e = 26 / c.s, lo = k[2] - e + half, hi = k[3] + e - half; c[k[0]] = lo > hi ? (k[2] + k[3]) / 2 : Math.max(lo, Math.min(hi, c[k[0]])); }); return c;
     }
     // a freight comes closer by itself only when every listed lane still shows
-    function aim(byHand) {
-      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!byHand) near = !opening && can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < (V.r - V.l) / 2 - 14 && Math.abs(p[1] - c.y) * c.s < (V.b - V.t) / 2 - 14; }); }).length === lanes.length;
-      zoomB.hidden = !can; zoomB.textContent = near ? 'Zoom out' : 'Zoom in'; zoomB.classList.toggle('out', near);
+    function aim(keep) {
+      if (!W || !lanes.length) return; var w = country(), c = close(), can = c.s > w.s * 1.18; if (!keep) near = !opening && can && lanes.filter(function (l) { return [l.a, l.b].every(function (p) { return Math.abs(p[0] - c.x) * c.s < (V.r - V.l) / 2 - 14 && Math.abs(p[1] - c.y) * c.s < (V.b - V.t) / 2 - 14; }); }).length === lanes.length;
       var go = near && can ? c : w; if (cam && to && Math.abs(go.s / to.s - 1) < .01 && Math.hypot(go.x - to.x, go.y - to.y) * go.s < 4) return kick();
       from = cam || w; to = go; camAt = still.matches ? -1e5 : performance.now(); kick();
     }
-    zoomB.addEventListener('click', function () { near = !near; aim(true); });
     // a big screen is drawn with fewer pixels while the map moves, and sharp again as soon as it rests
     function pixels(sharp) {
       var d = Math.min(2.5, (devicePixelRatio || 1) * Z, Math.sqrt((sharp ? 9e6 : 5e6) / (W * H || 1))); if (d === dpr) return;

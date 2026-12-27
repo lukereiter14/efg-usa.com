@@ -61,4 +61,11 @@ eq(all(/^DTSTART:(.*)\r$/gm), ['064000', '075000', '090000', '101000', '112000',
 eq([all(/^BEGIN:VEVENT(\r)$/gm).length, all(/^END:VEVENT(\r)$/gm).length, new Set(all(/^UID:(.*)\r$/gm)).size], [6, 6, 6], 'six events, six ids');
 ok(!/TZID|VTIMEZONE|DTSTART:\S+Z/.test(flat) && flat.includes('SUMMARY:A\\, b\\; c\\\\d\\, Panel é\\nEND:VEVENT ' + 'é'.repeat(80)) && flat.includes('LOCATION:Gate 2\\, Main St\\nEntrance pin 1\\, 2'), 'no zone, all escaped');
 ok(!/@|616/.test(text), 'no phone or email');
+
+// from where to where
+eq([C.lane(' Gary,  IN ', 'Tulsa, OK'), C.lane('', 'Tulsa, OK'), C.lane('Gary, IN', ''), C.lane()], ['Pickup: Gary, IN. Delivery: Tulsa, OK.', 'Delivery: Tulsa, OK.', 'Pickup: Gary, IN.', ''], 'the two cities in words');
+eq([C.spot('1 Main St', 'Tulsa, OK 74103', '1, 2'), C.spot('1 Main St, tulsa, ok', 'Tulsa, OK 74103', ''), C.spot('1 Tulsa Rd', 'Tulsa, OK', ''), C.spot('', 'Tulsa, OK', ''), C.spot('', '', '')], ['1 Main St\nTulsa, OK 74103\nEntrance pin 1, 2', '1 Main St, tulsa, ok', '1 Tulsa Rd\nTulsa, OK', 'Tulsa, OK', ''], 'where a truck goes, the town once');
+const two = C.plan(base({ trucks: [{ id: 'a', name: '', load: 'Beams', picks: 1, from: 'Gary, IN' }, { id: 'b', name: '', load: '', picks: 1, from: 'Toledo, OH', other: true }] })).rows; eq(two.map(r => [r.from, r.other]), [['Gary, IN', false], ['Toledo, OH', true]], 'a truck keeps its pickup'); eq(rows[1].from, '', 'no city, nothing said');
+const cal = C.ics({ date: '2027-03-04', rows: two, where: 'Tulsa, OK', to: 'Tulsa, OK', now: new Date(0) }).replace(/\r\n /g, '');
+ok(cal.includes('SUMMARY:Truck 1\\, Beams\\, from Gary\\, IN\r') && cal.includes('SUMMARY:Truck 2\\, from Toledo\\, OH\r') && cal.includes('LOCATION:Tulsa\\, OK\r') && cal.includes('\\nLoads in Toledo\\, OH\\nDelivers to Tulsa\\, OK\\n'), 'the calendar says where from and where to'); ok(!/, from |Loads in|Delivers/.test(flat), 'and nothing of it without cities');
 console.log((n - fail) + ' of ' + n + ' checks passed'); process.exit(fail ? 1 : 0);

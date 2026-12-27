@@ -5,6 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
 const D = JSON.parse(fs.readFileSync(path.join(root, 'assets/market-note.json'), 'utf8'));
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
+const PRICE = require('../assets/portal-market.js').price;      // one pattern for both market pages
 const WORDS = ['up', 'down', 'flat', 'tight', 'loose', 'tighter', 'looser'];
 
 (function walk(v, at) {
@@ -16,7 +17,7 @@ const WORDS = ['up', 'down', 'flat', 'tight', 'loose', 'tighter', 'looser'];
     if (k === 'src') return v[k].forEach(s => ok(D.sources[s] && /^https:/.test(D.sources[s].url) && /20\d\d/.test(D.sources[s].when), at + ' source ' + s + ' needs a name, a dated when and an https link'));
     walk(v[k], at + '.' + k);
   });
-  if (typeof v === 'string') { ok(!/[$%]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\/mi\b/i.test(v), at + ' reads as a price or a percent: ' + v); ok(!/\u2014|\bbroker|\bpartner|\bfounder/i.test(v), at + ' uses a word the site does not use: ' + v); }
+  if (typeof v === 'string') { ok(!PRICE(v), at + ' reads as a price or a percent: ' + v); ok(!/\u2014|\bbroker|\bpartner|\bfounder/i.test(v), at + ' uses a word the site does not use: ' + v); }
 })(D, 'note');
 D.signals.forEach(s => ok(s.src && s.src.length, s.name + ' has no source')); D.behind.rows.forEach(s => ok(s.src && s.src.length, s.name + ' has no source'));
 ok(/^\d{4}-\d\d-\d\d$/.test(D.updated), 'updated must look like 2027-01-20');

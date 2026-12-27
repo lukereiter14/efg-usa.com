@@ -12,7 +12,16 @@
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function label(t, i) { return (t.name || '').trim() || 'Truck ' + (i + 1); }
 
-  // d: first, perPick, between, early, trucks [{name, load, picks}]; may be null: open, close, breakStart, breakEnd, hold
+  /* ---- from where to where. All of it is optional ---- */
+  function tidy(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function lane(from, to) { from = tidy(from); to = tidy(to); return [from && 'Pickup: ' + from + '.', to && 'Delivery: ' + to + '.'].filter(Boolean).join(' '); }
+  // where a truck goes, one line each: the address, the town when the address does not have it already, the pin
+  function spot(address, city, pin) {
+    address = String(address || '').trim(); city = tidy(city); var has = tidy(address).toLowerCase().indexOf(city.replace(/ \d{5}$/, '').toLowerCase()) >= 0;
+    return [address, city && !has ? city : '', pin ? 'Entrance pin ' + pin : ''].filter(Boolean).join('\n');
+  }
+
+  // d: first, perPick, between, early, trucks [{name, load, picks, from, other}]; may be null: open, close, breakStart, breakEnd, hold
   function plan(d) {
     var bs = d.breakStart, be = d.breakEnd, brk = bs != null && be != null && be > bs, rows = [], t = d.first, i;
     for (i = 0; i < d.trucks.length; i++) {
@@ -20,7 +29,7 @@
       if (brk && start < bs && end > bs) end += be - bs;
       if (end >= DAY) return { error: name + ' would not be clear before midnight. A plan has to fit in one day. Move the last trucks to another day.' };
       if (start - d.early < 0) return { error: name + ' would have to be there before midnight, the day before. A plan has to fit in one day. Start later or bring the truck in less early.' };
-      rows.push({ name: name, load: (k.load || '').trim(), picks: k.picks, id: k.id, arrive: start - d.early, start: start, clear: end });
+      rows.push({ name: name, load: (k.load || '').trim(), picks: k.picks, id: k.id, from: tidy(k.from), other: !!k.other, arrive: start - d.early, start: start, clear: end });
       t = end + d.between;
     }
     return { rows: rows, gaps: gaps(rows, brk ? bs : null, be), flags: flags(d, rows), moved: brk && rows.length && rows[0].start !== d.first };
@@ -99,14 +108,14 @@
     Array.from(line).forEach(function (c) { var b = bytes(c); if (n + b > 75) { out += '\r\n '; n = 1; } out += c; n += b; });
     return out;
   }
-  // o: date 'YYYY-MM-DD', rows from plan(), where (text), seq, now (Date), example
+  // o: date 'YYYY-MM-DD', rows from plan(), where (text), to (the delivery city), seq, now (Date), example
   function ics(o) {
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, day = o.date.replace(/-/g, ''), at = function (m) { return day + 'T' + two(Math.floor(m / 60)) + two(m % 60) + '00'; };
     var stamp = o.now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Engineered Freight Group//Crane day planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     o.rows.forEach(function (r) {
       L.push('BEGIN:VEVENT', 'UID:' + r.id + '.crane-day.efg-usa.com', 'DTSTAMP:' + stamp, 'SEQUENCE:' + (o.seq || 0), 'DTSTART:' + at(r.arrive), 'DTEND:' + at(r.clear),
-        'SUMMARY:' + esc((o.example ? 'Example, not a real job: ' : '') + r.name + (r.load ? ', ' + r.load : '')),
-        'DESCRIPTION:' + esc('Be there at ' + clock(r.arrive) + '\nUnload from ' + clock(r.start) + '\nClear by ' + clock(r.clear) + '\n' + many(r.picks, 'pick') + '\nTimes are local to the jobsite. A plan, not a promise.'));
+        'SUMMARY:' + esc((o.example ? 'Example, not a real job: ' : '') + r.name + (r.load ? ', ' + r.load : '') + (r.from ? ', from ' + r.from : '')),
+        'DESCRIPTION:' + esc('Be there at ' + clock(r.arrive) + '\nUnload from ' + clock(r.start) + '\nClear by ' + clock(r.clear) + '\n' + many(r.picks, 'pick') + (r.from ? '\nLoads in ' + r.from : '') + (tidy(o.to) ? '\nDelivers to ' + tidy(o.to) : '') + '\nTimes are local to the jobsite. A plan, not a promise.'));
       if (o.where) L.push('LOCATION:' + esc(o.where));
       L.push('END:VEVENT');
     });
@@ -114,39 +123,44 @@
     return L.map(fold).join('\r\n') + '\r\n';
   }
 
-  var api = { plan: plan, waiting: waiting, idle: idle, clock: clock, mins: mins, whole: whole, pin: pin, day: day, ics: ics, fold: fold };
+  var api = { plan: plan, waiting: waiting, idle: idle, clock: clock, mins: mins, whole: whole, pin: pin, day: day, ics: ics, fold: fold, lane: lane, spot: spot };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---- the page ---- */
   var box = document.getElementById('cd'); if (!box) return;
   var $ = function (id) { return document.getElementById(id); }, KEY = 'efg-crane-day', MAX = 40;
   var DAYF = ['date', 'open', 'close', 'first', 'perPick', 'between', 'early', 'breakStart', 'breakEnd', 'hold'];
+  var LANE = ['pickup', 'delivery'];      // the cities
   var SITE = [['address', 'Site address'], ['pin', 'Entrance pin'], ['gate', 'Gate and hours'], ['wires', 'Overhead wires'], ['turn', 'Room to turn'], ['ground', 'Ground'], ['wait', 'Where trucks wait'], ['gear', 'Protective gear'], ['crane', 'Who runs the crane'], ['contact', 'Site contact']];
   var st, now = null, sayT = 0;
 
   function uid() { var a = new Uint32Array(3); crypto.getRandomValues(a); return Array.from(a, function (n) { return n.toString(36); }).join(''); }
-  function row(n, l, p) { return { id: uid(), name: n || '', load: l || '', picks: p || '' }; }
-  function blank() { return { day: {}, site: {}, trucks: [row(), row(), row()], seq: 0, example: false, edited: false }; }
+  function row(n, l, p, from) { return { id: uid(), name: n || '', load: l || '', picks: p || '', from: from || '' }; }      // from: only when it loads somewhere else
+  function blank() { return { lane: {}, day: {}, site: {}, trucks: [row(), row(), row()], seq: 0, example: false, edited: false }; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function typed() { return [st.day, st.site].some(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); }) || st.trucks.some(used); }
-  function used(t) { return !!(t.name.trim() || t.load.trim() || String(t.picks).trim()); }
+  function typed() { return [st.lane, st.day, st.site].some(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); }) || st.trucks.some(used); }
+  function used(t) { return !!(t.name.trim() || t.load.trim() || String(t.picks).trim() || t.from.trim()); }
+  function other(t) { var a = tidy(t.from); return !!a && a.toLowerCase() !== tidy(st.lane.pickup).toLowerCase(); }
+  function others() { return st.trucks.map(function (t, i) { return other(t) ? label(t, i) + ': ' + tidy(t.from) : ''; }).filter(Boolean); }
 
   function save() { try { if (typed()) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY); $('cd-kept').hidden = true; } catch (e) { $('cd-kept').hidden = false; } }
   function load() {
     var s = null, out = blank(), str = function (v) { return typeof v === 'string' ? v.slice(0, 400) : ''; };
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!s || typeof s !== 'object') return out;
+    LANE.forEach(function (k) { out.lane[k] = str((s.lane || {})[k]); });      // a plan saved before there were cities has none
     DAYF.forEach(function (k) { out.day[k] = str((s.day || {})[k]); });
     SITE.forEach(function (f) { out.site[f[0]] = str((s.site || {})[f[0]]); });
-    if (Array.isArray(s.trucks) && s.trucks.length) out.trucks = s.trucks.slice(0, MAX).map(function (t) { t = t || {}; var r = row(str(t.name), str(t.load), str(t.picks)); if (/^[a-z0-9]{6,30}$/.test(t.id)) r.id = t.id; return r; });
+    if (Array.isArray(s.trucks) && s.trucks.length) out.trucks = s.trucks.slice(0, MAX).map(function (t) { t = t || {}; var r = row(str(t.name), str(t.load), str(t.picks), str(t.from)); if (/^[a-z0-9]{6,30}$/.test(t.id)) r.id = t.id; return r; });
     out.seq = whole(s.seq) || 0; out.example = s.example === true; out.edited = out.example && s.edited === true;
     return out;
   }
   function sample() {
     var d = new Date(); d.setDate(d.getDate() + 7);
     var s = blank(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    s.lane = { pickup: 'Grand Rapids, MI', delivery: 'Lansing, MI' };
     s.day = { date: d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), open: '06:30', close: '15:30', first: '07:00', perPick: '15', between: '10', early: '20', breakStart: '12:00', breakEnd: '12:30', hold: '1' };
-    s.trucks = ['Wall panels 1 to 4', 'Wall panels 5 to 8', 'Wall panels 9 to 12', 'Wall panels 13 to 16', 'Stairs and landings', 'Roof planks'].map(function (l, i) { return row('Truck ' + (i + 1), l, '4'); });
+    s.trucks = ['Wall panels 1 to 4', 'Wall panels 5 to 8', 'Wall panels 9 to 12', 'Wall panels 13 to 16', 'Stairs and landings', 'Roof planks'].map(function (l, i) { return row('Truck ' + (i + 1), l, '4', i === 4 ? 'Toledo, OH' : ''); });
     s.site = { address: 'Example site, north entrance', gate: 'North gate, opens 6:30 AM', wires: 'One line over the south drive. Stay out of it.', turn: 'Loop around the building. No backing.', ground: 'Packed gravel, soft at the edges', wait: 'One truck inside the gate, on the right', gear: 'Hard hat, vest, boots, glasses' };
     s.example = true; return s;
   }
@@ -172,6 +186,7 @@
         if (f[0] === 'picks') { var er = el('p', 'cd-err'); er.id = id + '-e'; er.hidden = true; li.err = er; }
         li.appendChild(w);
       });
+      li.appendChild(elsewhere(t, i));
       var b = el('div', 'cd-b');
       [['up', 'Up', 'Move ' + who + ' up', i === 0, function () { move(i, i - 1, 'up'); }], ['down', 'Down', 'Move ' + who + ' down', i === last, function () { move(i, i + 1, 'down'); }], ['rm', 'Remove', 'Remove ' + who, false, function () { drop(i); }]].forEach(function (x) {
         var k = el('button', 'qt-mini', x[1]); k.type = 'button'; k.dataset.k = x[0]; k.setAttribute('aria-label', x[2]); k.disabled = x[3]; k.addEventListener('click', x[4]); b.appendChild(k);
@@ -180,6 +195,16 @@
     });
     $('cd-add').disabled = st.trucks.length >= MAX;
     if (focus) { var r = ol.children[focus[0]], f = r && (r.querySelector(focus[1] + ':not(:disabled)') || r.querySelector('button:not(:disabled)')); if (f) f.focus(); }
+  }
+  // a quiet link on the row. Tapped, it is one city box for this truck alone; tapped again, the truck loads with the others
+  function elsewhere(t, i) {
+    var w = el('div', 'cd-own'), f = el('div', 'cd-f'), l = el('label', '', 'Pickup city for truck ' + (i + 1)), n = el('input'), b = el('button', 'cd-link'), open = !!t.from.trim();
+    l.htmlFor = n.id = 'cd-t-' + t.id + '-from'; n.name = 'cd_truck_city'; n.type = 'text'; n.autocomplete = 'off'; n.setAttribute('autocapitalize', 'words'); n.maxLength = 120; n.placeholder = 'City, state'; n.value = t.from;
+    b.type = 'button'; b.setAttribute('aria-controls', n.id);
+    function draw_() { f.hidden = !open; b.textContent = open ? 'Loads with the others' : 'Loads somewhere else'; b.setAttribute('aria-label', b.textContent + ', truck ' + (i + 1)); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    n.addEventListener('input', function () { t.from = n.value; changed(); });
+    b.addEventListener('click', function () { open = !open; if (!open && t.from) { t.from = n.value = ''; changed(); } draw_(); if (open) n.focus(); });
+    f.appendChild(l); f.appendChild(n); w.appendChild(f); w.appendChild(b); draw_(); return w;
   }
   var drag = -1;
   function move(a, b, k) {
@@ -214,7 +239,7 @@
       if (!used(t)) return;
       some++;
       if (!p) need.push('picks for ' + label(t, i));
-      d.trucks.push({ id: t.id, name: label(t, i), load: t.load, picks: n });
+      d.trucks.push({ id: t.id, name: label(t, i), load: t.load, picks: n, from: tidy(t.from) || st.lane.pickup, other: other(t) });
     });
     if (!some) need.push('at least one truck with its picks');
     return { d: d, need: need, wrong: wrong };
@@ -242,9 +267,9 @@
   function table(p) {
     var b = $('cd-tb'); b.textContent = '';
     p.rows.forEach(function (r) {
-      var tr = el('tr'); tr.setAttribute('role', 'row');
+      var tr = el('tr'); tr.setAttribute('role', 'row'); if (r.other) { tr.dataset.from = r.name + ': ' + r.from; tr.dataset.city = r.from; }
       [['Truck', r.name], ['What is on it', r.load || 'Not filled in'], ['Be there at', clock(r.arrive)], ['Unload from', clock(r.start)], ['Clear by', clock(r.clear)]].forEach(function (c, i) {
-        var td = el(i ? 'td' : 'th', '', c[1]); td.setAttribute('role', i ? 'cell' : 'rowheader'); if (!i) td.scope = 'row'; else td.dataset.k = c[0]; tr.appendChild(td);
+        var td = el(i ? 'td' : 'th', '', c[1]); td.setAttribute('role', i ? 'cell' : 'rowheader'); if (!i) td.scope = 'row'; else td.dataset.k = c[0]; if (i === 1 && r.other) td.appendChild(el('span', 'cd-from', 'Loads in ' + r.from)); tr.appendChild(td);
       });
       b.appendChild(tr);
     });
@@ -255,6 +280,9 @@
     bad('cd-s-pin', pn && pn.error);
     var m = $('cd-map'); m.textContent = ''; m.hidden = !pn || !!pn.error;
     if (pn && !pn.error) { var a = el('a', '', 'Check the pin on a map'); a.href = pn.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; m.appendChild(a); m.appendChild(document.createTextNode(' Opens Google Maps, which then gets the pin and nothing else you typed.' + (pn.note ? ' ' + pn.note : ''))); }
+    [['Loads in', [tidy(st.lane.pickup)].concat(others()).filter(Boolean).join('\n')], ['Delivery city', tidy(st.lane.delivery)]].forEach(function (f) {      // no city, no line
+      if (!f[1]) return; var w = el('div'); w.dataset.lane = ''; w.appendChild(el('dt', '', f[0])); w.appendChild(el('dd', '', f[1])); dl.appendChild(w);
+    });
     SITE.forEach(function (f) {
       var w = el('div'), v = (st.site[f[0]] || '').trim(), dd = el('dd');
       if (f[0] === 'pin') v = pn && !pn.error ? pn.text : '';
@@ -282,6 +310,7 @@
     }
     $('cd-pd').textContent = dateText() || 'Date: ____________________';
     $('cd-pd2').textContent = $('cd-pd').textContent;
+    $('cd-way').textContent = lane(st.lane.pickup, st.lane.delivery); $('cd-way').hidden = !$('cd-way').textContent;
     sheet();
     $('cd-ics').disabled = !now || !on;
     $('cd-icsw').textContent = !now ? 'The calendar file is ready once the times are.' : odd ? 'Fix the year in the date at the top to get the calendar file.' : !on ? 'Pick a date at the top to get the calendar file.' : 'One event for each truck, starting when it should be there. The file holds local times with no time zone, so open it on a device set to the jobsite\'s time.';
@@ -296,6 +325,7 @@
   }
   function say(t) { clearTimeout(sayT); $('cd-say').textContent = t; }
   function fill() {
+    LANE.forEach(function (k) { $('cd-' + k).value = st.lane[k] || ''; });
     DAYF.forEach(function (k) { $('cd-' + k).value = st.day[k] || ''; });
     SITE.forEach(function (f) { $('cd-s-' + f[0]).value = st.site[f[0]] || ''; });
     rowsUp(); draw();
@@ -317,6 +347,7 @@
   $('cd-date').addEventListener('blur', draw);
 
   $('cd-add').addEventListener('click', function () { if (st.trucks.length < MAX) { st.trucks.push(row()); rowsUp([st.trucks.length - 1, 'input']); changed(); } });
+  LANE.forEach(function (k) { $('cd-' + k).addEventListener('input', function () { st.lane[k] = this.value; changed(); }); });
   DAYF.forEach(function (k) { $('cd-' + k).addEventListener('input', function () { st.day[k] = this.value; changed(); }); });
   SITE.forEach(function (f) { $('cd-s-' + f[0]).addEventListener('input', function () { st.site[f[0]] = this.value; keep(); draw(); }); });
   [].forEach.call(document.querySelectorAll('#cd form,#cd-site form'), function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); }); });
@@ -324,8 +355,8 @@
   $('cd-ics').addEventListener('click', function () {
     if (!now || !day(st.day.date)) return;
     st.seq++; save();
-    var pn = pin(st.site.pin), where = [(st.site.address || '').trim(), pn && !pn.error ? 'Entrance pin ' + pn.text : ''].filter(Boolean).join('\n');
-    var url = URL.createObjectURL(new Blob([ics({ date: st.day.date, rows: now.rows, where: where, seq: st.seq, now: new Date(), example: st.example })], { type: 'text/calendar;charset=utf-8' })), a = el('a');
+    var pn = pin(st.site.pin), where = spot(st.site.address, st.lane.delivery, pn && !pn.error ? pn.text : '');
+    var url = URL.createObjectURL(new Blob([ics({ date: st.day.date, rows: now.rows, where: where, to: st.lane.delivery, seq: st.seq, now: new Date(), example: st.example })], { type: 'text/calendar;charset=utf-8' })), a = el('a');
     a.href = url; a.download = 'crane-day-' + st.day.date + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
     say('The calendar file is made.');
   });

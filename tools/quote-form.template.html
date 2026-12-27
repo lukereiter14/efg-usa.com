@@ -1,0 +1,100 @@
+<!-- THE ONE QUOTE FORM. The source of the form on send-a-load.html (site), portal.html (portal) and portal-sample.html (sample).
+     Change it here, then run: node tools/make-quote-form.js   tools/test-one-form.js fails when a page differs.
+     {P} is the start of every id on that page. "@only site" ... "@end" is for the named pages only: who is asking, and Repeat. Nothing in these pages is changed by hand between the two markers.
+     A box with data-m has no field of its own at our office: quote-more.js sends it as a line in the notes. Its name is for a page without scripts. -->
+@only portal sample
+<div class="qf-rep" data-repeat hidden>
+  <button class="qf-link" type="button" aria-expanded="false" aria-controls="{P}-rep">Repeat a past shipment</button>
+  <div class="fld" id="{P}-rep" hidden><label for="{P}-rep-s">Which one?</label><select id="{P}-rep-s"><option value="">Pick a shipment</option></select></div>
+</div>
+@end
+<div data-stops>
+  <div class="qf-2">
+    <div class="fld" data-f="pickup_city"><label for="{P}-pickup_city">Pickup city<span class="qf-must" aria-hidden="true">*</span></label><input id="{P}-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City or ZIP" maxlength="120" required></div>
+    <div class="fld" data-f="delivery_city"><label for="{P}-delivery_city">Delivery city<span class="qf-must" aria-hidden="true">*</span></label><input id="{P}-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City or ZIP" maxlength="120" required></div>
+  </div>
+</div>
+<div class="qf-now"><input id="{P}-urgent" type="checkbox" name="urgent" value="Truck needed ASAP" data-urgent><label for="{P}-urgent">Need this picked up today</label></div>
+<div class="qf-2">
+  <div class="fld" data-f="pickup_date"><label for="{P}-pickup_date">Earliest pickup</label><input id="{P}-pickup_date" name="pickup_date" type="date" autocomplete="off"></div>
+  <div class="fld" data-f="pickup_latest"><label for="{P}-pickup_latest">Latest pickup</label><input id="{P}-pickup_latest" name="pickup_latest" data-m="pickup_latest" type="date" autocomplete="off"></div>
+  <div class="fld" data-f="delivery_earliest"><label for="{P}-delivery_earliest">Earliest delivery</label><input id="{P}-delivery_earliest" name="delivery_earliest" data-m="delivery_earliest" type="date" autocomplete="off"></div>
+  <div class="fld" data-f="delivery_date"><label for="{P}-delivery_date">Latest delivery</label><input id="{P}-delivery_date" name="delivery_date" type="date" autocomplete="off"></div>
+</div>
+<p class="qf-h qf-under" data-windows>Wider pickup and delivery windows open up more truck capacity and sharpen your spot rate.</p>
+<p class="qf-note" role="status" data-k="tight" hidden></p>
+<div data-f="trailer">
+  <p class="qf-l" id="{P}-trailer-l">Trailer<span class="qf-must" aria-hidden="true">*</span> <small>Pick one or more</small></p>
+  <div class="qf-chips" role="group" aria-labelledby="{P}-trailer-l" aria-describedby="{P}-trailer-h">
+    <span><input id="{P}-tr-flatbed" type="checkbox" name="trailer" value="Flatbed" data-tr><label for="{P}-tr-flatbed">Flatbed</label></span>
+    <span><input id="{P}-tr-step" type="checkbox" name="trailer" value="Step deck" data-tr><label for="{P}-tr-step">Step deck</label></span>
+    <span><input id="{P}-tr-conestoga" type="checkbox" name="trailer" value="Conestoga" data-tr><label for="{P}-tr-conestoga">Conestoga</label></span>
+    <span><input id="{P}-tr-hotshot" type="checkbox" name="trailer" value="Hotshot" data-tr><label for="{P}-tr-hotshot">Hotshot</label></span>
+    <span><input id="{P}-tr-double" type="checkbox" name="trailer" value="Double drop" data-tr><label for="{P}-tr-double">Double drop</label></span>
+    <span><input id="{P}-tr-rgn" type="checkbox" name="trailer" value="RGN" data-tr><label for="{P}-tr-rgn">RGN / lowboy</label></span>
+    <span><input id="{P}-tr-stretch" type="checkbox" name="trailer" value="Stretch" data-tr><label for="{P}-tr-stretch">Stretch</label></span>
+    <span><input id="{P}-tr-unsure" type="checkbox" name="trailer" value="Not sure" data-tr><label for="{P}-tr-unsure">Not sure</label></span>
+  </div>
+</div>
+<div data-f="mode" hidden>
+  <p class="qf-l" id="{P}-mode-l">How should we quote these?<span class="qf-must" aria-hidden="true">*</span></p>
+  <div class="qf-seg" role="radiogroup" aria-labelledby="{P}-mode-l" aria-describedby="{P}-trailer-h">
+    <span><input id="{P}-mode-1" type="radio" name="quote_as" value="One rate, any of these works"><label for="{P}-mode-1">One rate, any of these works</label></span>
+    <span><input id="{P}-mode-2" type="radio" name="quote_as" value="A rate for each"><label for="{P}-mode-2">A rate for each</label></span>
+  </div>
+</div>
+<p class="qf-h qf-under" id="{P}-trailer-h" role="status">We quote every equipment type you pick, and you can book any of the options.</p>
+<div data-f="tarps">
+  <p class="qf-l" id="{P}-tarps-l">Tarps</p>
+  <div class="qf-seg" role="radiogroup" aria-labelledby="{P}-tarps-l">
+    <span><input id="{P}-tarps-1" type="radio" name="tarps" value="Yes"><label for="{P}-tarps-1">Yes</label></span>
+    <span><input id="{P}-tarps-2" type="radio" name="tarps" value="No"><label for="{P}-tarps-2">No</label></span>
+  </div>
+</div>
+<div class="fld" data-f="description">
+  <label for="{P}-description">Tell us about the load</label>
+  <p class="qf-h" id="{P}-description-h">What it is, weight, size and how it loads. Or just paste the email you already have. The more we know up front, the fewer surprises at pickup and delivery.</p>
+  <textarea id="{P}-description" name="description" rows="6" maxlength="24000" aria-describedby="{P}-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+  <p class="qf-note" role="status" data-k="long" hidden></p>
+  <p class="qf-note" role="status" data-k="today" hidden></p>
+  <div class="qf-got" role="status"></div>
+</div>
+<div class="fld at" data-attach hidden>
+  <div class="at-d"><input id="{P}-files" type="file" multiple data-efg-file accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.heic" aria-describedby="{P}-files-e"><label for="{P}-files">Attach a load sheet, drawing or photo</label></div>
+  <ul class="at-l" hidden></ul>
+  <p class="at-e" id="{P}-files-e" role="alert" hidden></p>
+  <input type="hidden" name="attached">
+</div>
+<div class="qf-2">
+  <div class="fld" data-f="rate_by"><label for="{P}-rate_by">Need the rate by</label><select id="{P}-rate_by" name="rate_by" data-m="by"><option value="">Pick one</option><option>ASAP</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>No rush</option></select></div>
+  <div class="fld" data-f="rate_valid"><label for="{P}-rate_valid">Rate valid through</label><input id="{P}-rate_valid" name="rate_valid_through" data-m="valid" type="date" autocomplete="off" aria-describedby="{P}-rate-h"></div>
+</div>
+<p class="qf-h qf-under" id="{P}-rate-h" role="status">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
+@only portal sample
+<div class="qf-from"><p data-from></p><button class="qf-link" type="button" data-change aria-expanded="false" aria-controls="{P}-you">Change</button></div>
+<div class="qf-you" id="{P}-you" hidden>
+@end
+<div class="qf-2">
+  <div class="fld" data-f="name"><label for="{P}-name">Name<span class="qf-must" aria-hidden="true">*</span></label><input id="{P}-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required></div>
+  <div class="fld" data-f="company"><label for="{P}-company">Company</label><input id="{P}-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120"></div>
+</div>
+<div class="fld" data-f="reach"><label for="{P}-reach">Phone or email<span class="qf-must" aria-hidden="true">*</span></label><input id="{P}-reach" name="phone_or_email" data-m="reach" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required></div>
+@only portal sample
+</div>
+@end
+<div class="qf-ticks">
+  <span><input id="{P}-check" type="checkbox" name="price_check" value="Yes" data-m="check"><label for="{P}-check">Just a price check for now</label></span>
+</div>
+<div class="qf-note" role="alert" data-k="po" hidden></div>
+@only site portal
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+@end
+@only site
+<p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
+@end
+@only portal
+<p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>. What you typed is still here.</p>
+@end
+<p class="qf-left" role="status" hidden></p>
+<div class="qf-go"><button class="btn send" type="submit">Get my quote</button><p class="qf-h">Nothing is booked until you accept it.</p></div>
+<p class="qf-saved" role="status"></p>

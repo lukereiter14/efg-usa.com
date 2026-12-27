@@ -35,7 +35,7 @@
   }
 
   /* ---- what stays on the device */
-  var LOCAL = ['efg-load-plan', 'efg-crane-day', 'efg-shutdown-plan', 'efg-project-draft', 'efg-load-ready', 'efg-machine-draft', 'efg-machine-linked'], TAB = ['efg-steel-list', 'efg-load', 'efg-machine', 'efg-industry'];
+  var LOCAL = ['efg-load-plan', 'efg-crane-day', 'efg-shutdown-plan', 'efg-project-draft', 'efg-load-ready', 'efg-machine-draft', 'efg-machine-linked'], TAB = ['efg-steel-list', 'efg-steel-lane', 'efg-load', 'efg-machine', 'efg-industry'];
   var OWNER = 'efg-tools-owner', SHELF = 'efg-tools-kept:', HELD = 'efg-tools-held';
   function safe(f) { try { return f(); } catch (e) { return null; } }      // no storage: the tools still work, they just forget
   function pack() {
@@ -71,6 +71,15 @@
   function back() { safe(function () { var h = localStorage.getItem(HELD); if (h !== null) { unpack(h); localStorage.removeItem(HELD); } }); }
 
   /* ---- numbers handed over by a tool: only these fields, only text, never longer than the box they go in */
+  // notes longer than their box stop at the end of a line, and the first line says how much is missing
+  function fit(v, most) {
+    if (v.length <= most) return v;
+    var all = v.split('\n'), kept = [], room = most - 160;
+    while (all.length && all[0].length + 1 <= room) { room -= all[0].length + 1; kept.push(all.shift()); }
+    if (!kept.length) { kept.push(all[0].slice(0, room)); all[0] = all[0].slice(room); }
+    var n = all.filter(function (l) { return l.trim(); }).length;
+    return 'The last ' + (n === 1 ? 'line of this plan does' : n + ' lines of this plan do') + ' not fit in this box. Print the plan and email it to us with this request.\n\n' + kept.join('\n').trim();
+  }
   function clean(d) {
     var out = {}, any = false;
     Object.keys(CARRY).forEach(function (k) {
@@ -78,7 +87,7 @@
       if (k !== 'description') v = v.replace(/\s+/g, ' ');
       if (k === 'pickup_date' && !/^\d{4}-\d\d-\d\d$/.test(v)) v = '';
       if (k === 'stops' && v.length > CARRY.stops) v = '';      // a list that is cut is no list. The form checks what is in it
-      if (v) { out[k] = v.slice(0, CARRY[k]); any = true; }
+      if (v) { out[k] = k === 'description' ? fit(v, CARRY[k]) : v.slice(0, CARRY[k]); any = true; }
     });
     return any ? out : null;
   }
@@ -89,7 +98,7 @@
 
     function list() {
       host.hidden = true;
-      o.mount('<div class="pt-card pt-wide pt-tools"><div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you press Send there.</p>' +
+      o.mount('<div class="pt-card pt-wide pt-tools"><div class="label">Tools</div><h2 data-focus tabindex="-1">What do you need to do?</h2><p class="pt-lede">Print what you work out, or put it in a quote request with the details filled in. Nothing is sent until you send it there.</p>' +
         GROUPS.map(function (g) { return '<h3>' + g.name + '</h3><ul class="pt-tl">' + g.items.map(function (t) { return '<li><a class="pt-tool" href="#/tools/' + t.key + '"><b>' + esc(t.name) + '</b><span>' + esc(t.line) + '</span></a></li>'; }).join('') + '</ul>'; }).join('') + '</div>', 'tools', 'Tools');
     }
     function drop() { clearTimeout(timer); if (frame) { frame.remove(); frame = null; } now = ''; host.textContent = ''; }
