@@ -24,7 +24,8 @@ for (const f of live) {
   // lane-check.html is the one public tool page, asked for by Luke on December 27, 2026 (6:01 AM ET): it sends nothing itself and ends in one quote button. Its own checks: tools/test-lane-check.js and test-lane-check-page.js
   if (f === 'lane-check.html') { ok((main.match(/href="send-a-load\.html/g) || []).length === 1 && boxes.join() === 'form#,input#lc-from,input#lc-to,select#lc-trailer,select#lc-freight,textarea#lc-list-in' && !PUSH.test(main), f + ': more to fill in than its own five boxes, or more than one quote button: ' + boxes); continue; }
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
-  ok(boxes.join() === ({ 'resources.html': 'form#kn-form,input#kn-q', 'size-weight-limits-by-state.html': 'select#st' }[f] || ''), f + ': something to fill in: ' + boxes);
+  // the load sheets and the vendor file are filled in to be printed: in no form, nothing is kept or sent. Their own checks: tools/test-dock-sheets.js
+  if (f === 'dock-load-sheets.html' || f === 'vendor-file.html') { ok(!H.all(doc, x => x.tag === 'form').length, f + ': a form'); } else ok(boxes.join() === ({ 'resources.html': 'form#kn-form,input#kn-q', 'size-weight-limits-by-state.html': 'select#st' }[f] || ''), f + ': something to fill in: ' + boxes);
   const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= 0, f + ': ' + asks + ' quote links in the page, the one button is in the header');
   ok(!/class="btn[^"]*" href="send-a-load/.test(f === 'index.html' ? main.replace(/<section class="ft-open"[\s\S]*?<\/section>/, '') : main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');
@@ -52,14 +53,14 @@ for (const f in MOVED) {
   ok(!map.includes('/' + f), f + ' is in the sitemap'); ok(!index.includes('"' + f), f + ' is in the search');
 }
 // Set up credit: first in the footer of every page, one way to Resolve's own form, and no form here
-for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/<a href="(\/?)credit\.html">Set up credit<\/a><br><a href="\1approved-vendor\.html">Send us your vendor form<\/a>/.test(s), f + ': credit, then the vendor form, in the footer'); }
+for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/<a href="(\/?)credit\.html">Set up credit<\/a><br><a href="(?:\1approved-vendor\.html|#vendor-form-send)">Send us your vendor form<\/a>/.test(s), f + ': credit, then the vendor form, in the footer'); }
 // Luke, December 27, 2026: credit is the ONE setup step. Vendor setup is our work: never a step for the customer, and credit is never an extra
 { const EXTRA = /\b(?:other|second|next|last|another|extra|additional|both|two|three|2|3) (?:set ?up )?steps?\b[^.]{0,60}\b(?:credit|vendor)|\b(?:credit|vendor)\b[^.]{0,60}\b(?:other|second|next|another|extra|additional|both|two|three) (?:set ?up )?steps?\b|\bother set ?up step|set(?:ting)? up credit,? too|\bvendor (?:set ?up|form|paperwork)[^.]{0,20} is (?:a|the|one|your) (?:\w+ )?step|also (?:set up credit|need credit)|\b(?:optional|extra)\b[^.]{0,30}\bcredit\b|nothing else (?:is )?(?:ever|needed)/i;
   for (const x of ['The other setup step Add us to your vendor list.', 'Setting up credit too?', 'Two steps: credit and your vendor form']) ok(EXTRA.test(x), 'the check misses: ' + x);
   const text = f => /\.js$/.test(f) ? read(f) : H.text(H.parse(read(f))).replace(/\s+/g, ' ');
   for (const f of live.concat(INSIDE, over, 'assets/portal-app.js', 'assets/portal-sample.js', 'assets/portal.js', 'assets/send-request.js', 'assets/knowledge-index.json')) { const m = EXTRA.exec(/\.json$/.test(f) ? read(f) : text(f)); ok(!m, f + ': vendor setup as a step, or credit as an extra: ' + (m && m[0])); }
   const main = f => { const s = read(f); return H.text(H.parse(s.slice(s.indexOf('<main'), s.indexOf('<footer')))).replace(/\s+/g, ' '); }, c = main('credit.html'), v = main('approved-vendor.html');
-  ok(/One step to get set up: credit/.test(c) && /only thing we need from you to get set up/.test(c) && /vendor paperwork is our part/.test(c) && !/<ol|<h3>\d/.test(read('credit.html').split('<main')[1].split('<footer')[0]), 'credit.html: reads as one step');
+  ok(/The one setup step\. Your first load moves after it is approved\./.test(c) && /only thing we need from you to get set up/.test(c) && /vendor paperwork is our part/.test(c) && !/<ol|<h3>\d/.test(read('credit.html').split('<main')[1].split('<footer')[0]), 'credit.html: reads as one step');
   ok(/We fill it out and send it back/.test(v) && /Your one setup step\s*Set up credit/.test(v), 'approved-vendor.html: our work, and credit is the one step');
   ok(/One step to get set up: credit/.test(read('assets/portal-app.js')) && /one step from you, the credit application/.test(main('how-we-work.html')), 'the portal and How we work say one step'); }
 { const c = read('credit.html'); ok((c.match(/<a class="btn dark" href="https:\/\/shiprelo\.com\/credit" target="_blank" rel="noopener"/g) || []).length === 1 && (c.match(/shiprelo\.com\/credit/g) || []).length === 1, 'credit.html: one button to the form at Resolve'); ok(map.includes('/credit.html<') && index.includes('"credit.html"'), 'credit.html: in the sitemap and the search'); }

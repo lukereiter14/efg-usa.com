@@ -36,7 +36,7 @@ for (const p of PAGES) {
 // no two pages say the same sentence, apart from the map's note, the tiedown strength and the headings they share
 { const seen = {}; for (const [k, t] of Object.entries(said)) for (const x of new Set(t.split(/(?<=\.) /).map(x => x.trim()))) if (x.length > 45 && !/All shippers|The source counts|It has no figure|Lanes over|Freight Analysis|half (the|its|their) weight|Thousand tons/.test(x)) { ok(!seen[x], k + ' repeats ' + seen[x] + ': ' + x); seen[x] = k; } }
 // HVAC: the tallest unit on each deck leaves 2" under 13'6"; decks as in the freight library, tallest usual one
-{ const fig = [...PAGES[1].s.matchAll(/<dt>(\d+'\d+")<\/dt><dd><a href="(\w+)/g)].map(m => [m[2], inches(m[1])]); ok(JSON.stringify(fig) === '[["conestoga",96],["flatbed",98],["step",118],["rgn",136]]', 'HVAC heights'); for (const [d, deck] of [[1, 62], [2, 42], [3, 24]]) ok(fig[d][1] + deck + 2 === 162, 'HVAC ' + fig[d][0] + ' adds up'); }
+{ const fig = [...PAGES[1].s.matchAll(/<dt>(\d+'\d+")<\/dt><dd><a href="(\w+)/g)].map(m => [m[2], inches(m[1])]); ok(JSON.stringify(fig) === '[["conestoga",96],["flatbed",100],["step",118],["rgn",136]]', 'HVAC heights'); for (const [d, deck] of [[1, 60], [2, 42], [3, 24]]) ok(fig[d][1] + deck + 2 === 162, 'HVAC ' + fig[d][0] + ' adds up'); }
 // solar: 20 ft at 15 lb a foot, the W6x15 of the photo, and how many of them make the load
 { const f = [...PAGES[4].s.matchAll(/<dt>([\d,]+)( lb)?<\/dt>/g)].map(m => +m[1].replace(',', '')); ok(f[0] === 20 * 15 && f[1] === 46000 && f[2] === Math.floor(f[1] / f[0]), 'solar sum'); }
 try { execFileSync('node', [path.join(__dirname, 'make-lead-power.js'), '--check'], { stdio: 'pipe' }); ok(true); } catch (e) { ok(false, 'run node tools/make-lead-power.js: ' + e.stdout); }
