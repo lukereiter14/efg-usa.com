@@ -10,7 +10,7 @@ const T = require('../assets/state-limits.json'), R = require('../assets/state-l
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
 const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css'), tops: 1 };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css'), tops: 2 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -165,9 +165,11 @@ function statePage(c) {
   const near = NEXT[c].split(' ').filter(x => FULL.includes(x));
   // The four legal numbers again, large. Each has a condition, so the line under them sends the reader to it.
   const big = [['width', 'Width'], ['height', 'Height'], l.trailer ? ['trailer', l.trailer.apart ? 'Kingpin to rear' : 'Trailer length'] : ['overall', KIND.overall], ['gross', 'Gross weight']];
+  // a lower Interstate weight stands right under the big number
+  const road = (k, x) => k === 'gross' && x.lower && x.lower.max < x.max && /^Interstates\b/.test(x.lower.condition) ? `<span>${R.say(k, x.lower.max)} on Interstates</span>` : '';
   return page({
     art: `<div class="tp-art tp-map">${ART.state(c)}</div>`,
-    under: `<dl class="tp-k">${big.map(([k, n]) => `<div><dt>${n}</dt><dd>${R.say(k, l[k].max)}</dd></div>`).join('')}</dl>
+    under: `<dl class="tp-k">${big.map(([k, n]) => `<div><dt>${n}</dt><dd>${R.say(k, l[k].max)}${road(k, l[k])}</dd></div>`).join('')}</dl>
     <p class="tp-n">Legal without a permit, on the roads and trucks each number covers. The conditions are in the table below.</p>`,
     file: slug(c), title: `${n} Legal Truck Size and Weight Limits | EFG`,
     desc: `Legal width, height, length and weight in ${n} without a permit. Every number links to the official page it came from.`,
