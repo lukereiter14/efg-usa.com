@@ -476,6 +476,7 @@
         '<p class="err" id="pt-chg-e" role="alert" hidden></p><p class="fine" id="pt-chg-ok" role="status" hidden></p><div class="fact"><button class="btn line" type="submit">Save password</button></div></form>'],
       ['contact', 'Contact us', '<div class="pt-spec">' + row('Phone', '<a href="tel:' + esc(SITE.tel) + '">' + esc(SITE.phone) + '</a>') + row('Email', '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>') + '</div>' +
         '<div class="msgf" id="pt-msg" hidden><div class="fld"><label for="pt-about">Email us about a load</label><select id="pt-about"></select></div><div class="fact"><a class="btn line" id="pt-about-go" href="#">Write the email</a></div><p class="fine">This opens your email app with the load number filled in.</p></div>'],
+      window.EFGApp.creditPart,
       ['phone', 'On your phone', '<p>Put EFG Portal on your home screen. iPhone: Share, then Add to Home Screen. Android: the browser menu, then Install or Add to Home screen.</p>']
     ].concat(papers ? [papers.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (papers) papers.bindSettings(at === 'prints');
     var f = $('#pt-chg'), i = $('#pt-chg-pw'), e1 = $('#pt-chg-e'), ok = $('#pt-chg-ok');

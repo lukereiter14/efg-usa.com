@@ -38,6 +38,12 @@ const GROUPS = [
 // The five core groups added together, for totals.all and every list called all.
 const ALL = { id: 'all', name: 'The five main groups together', label: 'Metals, metal goods, wood products, machinery, and concrete, cement, glass and stone products',
   holds: 'Five federal groups added together. They include ready-mix concrete and bulk cement, which do not ride on open decks, so this is not a figure for open deck freight. Gravel and crushed stone are not counted.' };
+// The first view on Home: all open deck freight together. Of the groups the industries use, the five whose goods mostly ride an open deck, each counted once however many industries share it.
+// Left out, because so much of what they count moves another way: concrete (ready-mix and bulk cement), nursery (farm produce), poles (saw logs), plastics (resin, packaging and tires), vehicles (cars and parts), electrical (computers and appliances) and buildings (toys and other small goods).
+// Concrete alone weighs 1.46 billion tons against 0.84 billion for these five. The page says all of this under What these figures count.
+const OPEN = { id: 'open', groups: ['steel', 'fabricated', 'wood', 'machinery', 'boats'], name: 'Metals, lumber, machinery, boats and containers', label: 'Metals, metal goods, wood products, machinery, boats, rail equipment, aircraft and shipping containers',
+  holds: 'Five federal groups added together, each counted once. They also hold some goods that ride in closed trailers, such as hand tools, wood pallets and home appliances. Seven groups our industries are counted in are left out, because so much of their weight moves another way: concrete with ready-mix and bulk cement, electrical equipment with computers, vehicles with cars, prefabricated buildings with toys and small goods, poles with saw logs, plastic pipe with resin and tires, and nursery stock with farm produce.',
+  trailers: ['Flatbed', 'Step deck', 'Conestoga', 'RGN', 'Stretch'] };
 // Every industry page and data center equipment. from: the groups its freight is counted in, first the one to show. part: where inside that code it sits. trailers: from the industry's own page.
 const F = 'Flatbed', S = 'Step deck', C = 'Conestoga', R = 'RGN', H = 'Hotshot', V = 'Heavy haul', X = 'Stretch', D = 'Double drop';
 const INDUSTRIES = [
@@ -88,4 +94,4 @@ const METROS = {
 };
 // Zones whose borders were redrawn between the 2017 and 2022 surveys so much that a road distance from the older file does not hold: new in 2022, less than 60 percent the same ground, or, for Remainder of Ohio (399), the old zone with a whole metro area, Toledo, taken out of it.
 const NO_MILES = ['191', '199', '395', '399', '423'];
-module.exports = { GROUPS, ALL, INDUSTRIES, METROS, NO_MILES };
+module.exports = { GROUPS, ALL, OPEN, INDUSTRIES, METROS, NO_MILES };

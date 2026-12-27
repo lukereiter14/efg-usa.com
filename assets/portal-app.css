@@ -239,6 +239,9 @@ p .pt-linkbtn{margin-block:-10px}
 .pw-t>span{display:block;font-size:.9375rem;color:var(--steel)}
 .pw a:not(.btn){display:inline-block;padding:12px 0;margin:-12px 0;font-weight:700;color:var(--head);text-underline-offset:4px}
 .pw .btn{min-height:44px;padding-inline:16px;font-size:.9375rem;font-weight:700}
+.pw-cr{flex:1 0 100%;margin:0;font-size:.9375rem;color:var(--steel)}
+.ap-cr{margin-top:14px;color:var(--text)}
+.ap-cr a{display:inline-block;margin:-10px 0;padding:10px 0;font-weight:700;color:var(--head);text-underline-offset:4px}
 .pw-ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .pw-when{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pw-when label:not(.pt-sr){font-size:.9375rem;color:var(--steel)}

@@ -34,7 +34,7 @@ const OFFICIAL = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:gov|mil|us|law\.cornell\.edu|e
 // Example loads and "typical" figures are not rules. The page already says what they are. Unless the sentence also speaks of the law: then "usually" is no excuse.
 const EXEMPT = /\b(?:typical(?:ly)?|about|sample|example|not a real load|usually)\b/i, FIRM = /\b(?:laws?|(?:il)?legal(?:ly)?|CFR|must|limits?)\b/i;
 
-const CONTACT_OK = new Set(['luke.html', 'privacy.html']);  // his contact card, and a legal contact
+const CONTACT_OK = new Set(['luke.html', 'privacy.html', 'credit.html']);  // his contact card, a legal contact, and the credit page, which leads to the vendor form
 
 function jpegWidth(b) {
   for (let i = 2; i + 9 < b.length && b[i] === 0xff;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return b.readUInt16BE(i + 7); i += 2 + b.readUInt16BE(i + 2); }
