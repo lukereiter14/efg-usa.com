@@ -1,0 +1,17 @@
+{
+  "_how": [
+    "The Market section of the portal is drawn from this file. A new week is a change here and nowhere else. This file is public: an update goes in only after Luke's yes on its exact text.",
+    "Each week: put the new update first in updates, set next to the following Monday, then run node tools/test-portal-market.js. A full example, made up for tests, is tools/market-update-example.json.",
+    "next: the day of the next planned update, like 2026-12-28. It shows until that day is over, then goes by itself.",
+    "date: the day of the update. It shows from that day on (Central time) and is its address: #/market/2026-12-28.",
+    "word: the reading in one word. Direction words only, here and in dir: up, down, flat, tight, loose, tighter, looser.",
+    "text: two or three sentences. src: the sources behind text and changed. changed: what moved since the last update; leave it out of the first one.",
+    "suggest: what we suggest this week, each with do and why. It is advice, so it needs no source.",
+    "regions: region, dir, text, src. region is great-lakes, northeast, mid-atlantic, southeast, plains, south-central, mountain or west-coast. These are our own groups of states: name the source's own region in text. No reading for a region: leave it out.",
+    "trailers: trailer, dir, text, src. trailer is flatbed, step-deck, conestoga, hotshot or rgn. No reading for a trailer: leave it out.",
+    "sources: name, when (with the year) and an https link, the same shape as in market-note.json.",
+    "Never a rate, a dollar figure, a percent or anything that reads as a price. An update that has one, or a fact without a source, is not shown at all."
+  ],
+  "next": "2026-12-28",
+  "updates": []
+}

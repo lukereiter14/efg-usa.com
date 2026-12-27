@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : ''), f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : '') + ',assets/portal-market.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -124,7 +124,7 @@ async function office(route) {
 
   // ================================================================ the menu, the bar, the addresses
   p = await inside({ loads: { [A[0]]: full() } });
-  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account,What\u2019s new', 'the menu: only screens that work, in the fixed order');
+  ok((await menu(p)).join() === 'Home,Loads,Quotes,Market,Tools,Account,What\u2019s new', 'the menu: only screens that work, in the fixed order');
   ok(await cur(p) === 'Home' && await p.title() === 'Home | EFG Portal' && (await text(p, '#pt-acct')) === A[1] && await p.isHidden('#pt-co-box'), 'Home first, and the name of the company in the bar');
   for (const [h, name, view, title] of [['#/loads', 'Loads', 'loads', 'Loads'], ['#/quotes', 'Quotes', '', ''], ['#/tools', 'Tools', '', 'Tools'], ['#/account', 'Account', '', 'Account'], ['#/home', 'Home', 'home', 'Home'],
     ['#/quote', 'Quotes'], ['#/quote/rush', 'Quotes'], ['#/contact', 'Account'], ['#/password', 'Account'], ['#/load/live:T-2041', 'Loads', 'load', 'Load T-2041'], ['#/load', 'Loads', 'loads'], ['#/tools/crane-day', 'Tools'], ['#/quotes/88213', 'Quotes'], ['#/paperwork', 'Loads', 'paperwork'], ['#/nonsense', 'Home', 'home'], ['#/load/%E0%A4%A', 'Loads', 'load']]) {
@@ -235,13 +235,13 @@ async function office(route) {
 
   // ================================================================ keyboard only
   p = await inside({ loads: { [A[0]]: full() } }); await p.focus('.skip');
-  const at_ = () => p.evaluate(() => { const a = document.activeElement; return a.id || a.className || a.textContent; }), seen = []; for (let i = 0; i < 9; i++) { if (i) await p.keyboard.press('Tab'); seen.push(await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return (a.textContent.trim() || a.getAttribute('aria-label') || a.className).slice(0, 18) + (s.outlineStyle === 'solid' ? '' : ' NO-RING'); })); }
+  const at_ = () => p.evaluate(() => { const a = document.activeElement; return a.id || a.className || a.textContent; }), seen = []; for (let i = 0; i < 10; i++) { if (i) await p.keyboard.press('Tab'); seen.push(await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return (a.textContent.trim() || a.getAttribute('aria-label') || a.className).slice(0, 18) + (s.outlineStyle === 'solid' ? '' : ' NO-RING'); })); }
   ok(/Skip/.test(seen[0]) && seen.includes('Home') && seen.includes('Account') && !seen.slice(1).some(s => /NO-RING/.test(s)), 'Tab goes skip link, bar, menu, and each stop can be seen: ' + seen.join(' > '));
   await p.focus('#pt-nav [data-v=loads]'); await p.keyboard.press('Enter'); await p.waitForSelector('#pt-list'); ok(await p.evaluate(() => document.activeElement.textContent) === 'Loads', 'Enter opens Loads and the focus is on its heading'); for (let i = 0; i < 3 && await at_() !== 'pt-q'; i++) await p.keyboard.press('Tab'); ok(await at_() === 'pt-q', 'the search is the next stop'); await p.keyboard.type('45118203'); for (let i = 0; i < 12 && !/pt-load/.test(await at_()); i++) await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelector('#pt-view').getAttribute('data-view') === 'load'); await ready(p); ok(/T-2041/.test(await text(p, '#pt-view')), 'and Enter opens the load'); await p.context().close();
 
   // ================================================================ the sample: the same frame
   set({}); p = await page({}, '/portal-sample.html'); await ready(p);
-  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account,What\u2019s new' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && await p.title() === 'Sample: Home | EFG Portal', 'the sample has the same menu, and a made-up company');
+  ok((await menu(p)).join() === 'Home,Loads,Quotes,Market,Tools,Account,What\u2019s new' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && await p.title() === 'Sample: Home | EFG Portal', 'the sample has the same menu, and a made-up company');
   ok(await p.$$eval('#pt-view .ap-p', a => a.map(x => x.id).join()) === 'ap-needs,ap-today,ap-next,ap-quotes', 'and the same Home'); ok((await text(p, '.sp-strip')) === 'Sample loads. No load below is real, and nothing you enter is sent.', 'the notice, in the agreed words');
   await p.evaluate(() => scrollTo(0, 9999)); ok(await p.evaluate(() => { const r = document.querySelector('.sp-strip').getBoundingClientRect(); return r.top === 0 && r.height > 20; }), 'the notice stays in view');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE'); await go(p, '#/home');

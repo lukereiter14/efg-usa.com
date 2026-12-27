@@ -14,7 +14,7 @@
   'use strict';
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
-  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
+  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['market', 'Market'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
   var OLD = { '': 'home', load: 'loads', paperwork: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
   var NEXT = 5, QUOTES = 10;
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
@@ -24,7 +24,8 @@
     ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
     ['When you ask for a quote', [['Type it in one line', 'Type \u201cGrand Rapids to Dallas, flatbed, Thursday\u201d and we fill in the form. It lists what it filled, and the rest goes in your notes.'], ['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
       ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
-    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
+    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads'],
+    ['The market', [['Market updates', 'Which way the open deck market is moving, by region and by trailer, and what we suggest. We plan one each Monday.']], '#/market', 'Market']
   ];
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -163,7 +164,7 @@
   }
 
   function make(o) {
-    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, entries = MENU.filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
+    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, market = window.EFGMarket && window.EFGMarket.make({ view: view, mount: mount, now: now, say: say, source: o.source }), entries = (market && (o.screens.market = market.screen), MENU).filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
     nav.innerHTML = entries.map(function (m) { return '<a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a>'; }).join('');
     function has(k) { return entries.some(function (m) { return m[0] === k; }); }
 
@@ -204,7 +205,7 @@
 
     /* ---- Home */
     function home() {
-      mount(head('Home', '<p class="ap-as" id="ap-as"></p>') + '<div id="ap-home"><p class="ap-wait">Getting your loads.</p></div>', 'home', 'Home', state.first); state.first = false;
+      mount(head('Home', '<p class="ap-as" id="ap-as"></p>') + '<div id="ap-home"><p class="ap-wait">Getting your loads.</p></div>', 'home', 'Home', state.first); state.first = false; if (market) market.line();
       read(function (r, live) {
         var loads = r.loads, open = loads.filter(function (l) { return !over(l); }), box = $('#ap-home');
         function block(id, h, body) { return '<section class="ap-p" id="' + id + '" aria-labelledby="' + id + '-h"><h3 id="' + id + '-h">' + h + '</h3>' + body + '</section>'; }
@@ -306,7 +307,7 @@
     /* ---- the bar: whose portal this is. One company: its name. Two: a picker. None: the email. Always as text. */
     function person(p) {
       var name = $('#pt-acct'), box = $('#pt-co-box'), pick = $('#pt-co'), list = (p && p.companies) || [], two = list.length > 1, t = p ? (list.length === 1 ? list[0].name : p.account) || p.email || '' : '';
-      document.body.classList.toggle('in', !!p);
+      document.body.classList.toggle('in', !!p); if (market) market.person(p);
       name.textContent = two ? '' : t; name.title = two ? '' : t; name.hidden = two || !p; box.hidden = !two; pick.textContent = '';
       if (two) list.forEach(function (c) { var x = document.createElement('option'); x.value = c.id; x.textContent = c.name; pick.appendChild(x); });
     }
