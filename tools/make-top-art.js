@@ -2,7 +2,7 @@
 // node tools/make-top-art.js          writes the trailer drawings into their pages, between <!--art--> marks
 // node tools/make-top-art.js --check  exits 1 if one is behind
 // tools/make-state-pages.js calls state() and country() for the state pages.
-// To scale. The side views are the ones on equipment.html. The end views use the deck heights and sizes printed on each page.
+// To scale. The side views are in tools/data/side-views.html. The end views use the deck heights and sizes printed on each page.
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -42,10 +42,10 @@ function country(names) {
 }
 
 /* ---- trailers ---- */
-const EQ = read('equipment.html');
-function side(name, more, place) {                                      // the drawing beside this name on equipment.html, in the colours of the band
+const EQ = read('tools/data/side-views.html');
+function side(name, more, place) {                                      // the drawing beside this name in tools/data/side-views.html, in the colours of the band
   const i = EQ.search(new RegExp('<th[^>]*>\\s*(?:<a[^>]*>)?' + name)), s = EQ.slice(i).match(/<svg class="tr"[^>]*>([\s\S]*?)<\/svg>/);
-  if (i < 0 || !s) throw Error('equipment.html no longer draws ' + name);
+  if (i < 0 || !s) throw Error('tools/data/side-views.html has no ' + name);
   const C = { '#FFFFFF': '#16191C', '#1F2328': '#FFFFFF', '#9AA3AA': '#8A949B', '#EEF1F2': '#262C31', '#C5CBCF': '#59636B' };
   let t = s[1].replace(/#[0-9A-F]{6}/g, h => C[h] || h);
   if (more) t = t.replace(/<rect [^>]*stroke="#F2641B"[^>]*\/>/, '').replace(/(<path d="M4 66\.5H244)/, more + '$1');
@@ -68,11 +68,6 @@ const O = 'class="o"';
 // a crate from the side: boards, rails and skids
 const crate = (x0, y0, x1, y1, n) => { const w = (x1 - x0) / n; let d = ''; for (let i = 1; i < n; i++) d += `M${+(x0 + i * w).toFixed(1)} ${y0}V${y1 - 2}`; return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${+(y1 - 2 - y0).toFixed(1)}" fill="#262C31" stroke="#fff" stroke-width="1"/><path d="${d}M${x0} ${y0 + 5}H${x1}M${x0} ${y1 - 7}H${x1}" fill="none" stroke="#59636B" stroke-width=".7"/><path d="M${x0 + 3} ${y1 - 1}H${x1 - 3}" stroke="#fff" stroke-width="2" stroke-dasharray="6 ${+((x1 - x0 - 6 - 6 * 5) / 4).toFixed(1)}"/>`; };
 const ART = {
-  'conestoga-freight.html': () => svg('A conestoga from the side and from behind, to scale: about 8 feet by 8 feet of room under the cover, on a deck about 5 feet high', side('Conestoga')
-    + tail(60) + line(`M${X(-51)} ${Y(60)}V${Y(154)}q0-18 18-18H${X(51) - 18}q18 0 18 18V${Y(60)}`, 'class="c"') + rect(-48, 60, 48, 156, O)
-    + across(Y(108) + 4, -48, 48, "About 8' wide") + up(452, 60, 156, "About 8' tall", 'under the cover') + up(452, 0, 60, "About 5'", 'deck height')),
-  'hotshot-freight.html': () => svg('A hotshot from the side and from behind, to scale: a pickup and a 40 foot gooseneck, with room for freight about 10 feet tall on a deck about 3 feet 6 inches high', side('Hotshot')
-    + tail(42) + rect(-51, 42, 51, 162, O) + across(Y(102) + 4, -51, 51, "8'6\" wide") + up(452, 42, 162, "About 10' tall", 'freight') + up(452, 0, 42, "About 3'6\"", 'deck height')),
   'forwarders.html': () => svg('An oversize crate in the well of an RGN, from the side and from behind, to scale: 12 feet wide on a trailer that is legal at 8 feet 6 inches, 13 feet tall on the road', side('RGN',
     crate(65, 20.3, 151, 58, 7) + '<path d="M72 20.3V60M94 20.3V60M122 20.3V60M144 20.3V60" fill="none" stroke="#F2641B" stroke-width="1.3"/>')
     + [-66, 66].map(x => rect(x - 6, 24, x + 6, 30, 'fill="#fff"')).join('') + rect(-72, 30, 72, 156, 'class="c"') + line(`M${X(-72)} ${Y(138)}H${X(72)}M${X(-72)} ${Y(48)}H${X(72)}M${X(-54)} ${Y(156)}V${Y(30)}M${X(54)} ${Y(156)}V${Y(30)}`, 'class="n"')

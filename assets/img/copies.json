@@ -189,26 +189,6 @@
 44,
 0.949
 ],
-"b-flatbed-poles-1100.webp": [
-"0ecc1b82852e",
-50,
-0.941
-],
-"b-flatbed-poles-1600.webp": [
-"0ecc1b82852e",
-44,
-0.942
-],
-"b-flatbed-poles-480.webp": [
-"0ecc1b82852e",
-44,
-0.942
-],
-"b-flatbed-poles-800.webp": [
-"0ecc1b82852e",
-50,
-0.94
-],
 "b-grand-rapids-1100.webp": [
 "ce3db226b4f8",
 44,
@@ -484,26 +464,6 @@
 50,
 0.949
 ],
-"b-step-deck-1100.webp": [
-"e7558ebdb220",
-44,
-0.942
-],
-"b-step-deck-1600.webp": [
-"e7558ebdb220",
-44,
-0.95
-],
-"b-step-deck-480.webp": [
-"e7558ebdb220",
-50,
-0.943
-],
-"b-step-deck-800.webp": [
-"e7558ebdb220",
-50,
-0.943
-],
 "b-timber-1100.webp": [
 "22cffb613135",
 62,
@@ -563,6 +523,31 @@
 "90afbc8dea06",
 44,
 0.961
+],
+"equipment-rig-1100.webp": [
+"f79397cb1e17",
+44,
+0.941
+],
+"equipment-rig-1500.webp": [
+"f79397cb1e17",
+50,
+0.943
+],
+"equipment-rig-2400.webp": [
+"f79397cb1e17",
+44,
+0.942
+],
+"equipment-rig-480.webp": [
+"f79397cb1e17",
+44,
+0.951
+],
+"equipment-rig-800.webp": [
+"f79397cb1e17",
+44,
+0.944
 ],
 "guide-data-center-1100.webp": [
 "4e482c633472",
@@ -1673,6 +1658,81 @@
 "75475a5ea2bb",
 74,
 0.893
+],
+"trailer-conestoga-1100.webp": [
+"403ae4a43095",
+62,
+0.944
+],
+"trailer-conestoga-1500.webp": [
+"403ae4a43095",
+62,
+0.938
+],
+"trailer-conestoga-2400.webp": [
+"403ae4a43095",
+74,
+0.942
+],
+"trailer-conestoga-480.webp": [
+"403ae4a43095",
+50,
+0.945
+],
+"trailer-conestoga-800.webp": [
+"403ae4a43095",
+50,
+0.938
+],
+"trailer-flatbed-1100.webp": [
+"bdd13523c7e5",
+50,
+0.933
+],
+"trailer-flatbed-1500.webp": [
+"bdd13523c7e5",
+50,
+0.938
+],
+"trailer-flatbed-2400.webp": [
+"bdd13523c7e5",
+44,
+0.941
+],
+"trailer-flatbed-480.webp": [
+"bdd13523c7e5",
+50,
+0.935
+],
+"trailer-flatbed-800.webp": [
+"bdd13523c7e5",
+62,
+0.944
+],
+"trailer-hotshot-1100.webp": [
+"46c023145502",
+50,
+0.939
+],
+"trailer-hotshot-1500.webp": [
+"46c023145502",
+50,
+0.934
+],
+"trailer-hotshot-2400.webp": [
+"46c023145502",
+50,
+0.93
+],
+"trailer-hotshot-480.webp": [
+"46c023145502",
+50,
+0.947
+],
+"trailer-hotshot-800.webp": [
+"46c023145502",
+50,
+0.942
 ],
 "w-crane-site-1100.webp": [
 "cc14e8d3a32c",

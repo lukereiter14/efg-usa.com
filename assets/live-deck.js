@@ -239,9 +239,9 @@
 		var over=['height','width','weight'].filter(function(k){ return r[k]==='permit';}),near=['height','width','weight','length'].filter(function(k){ return r[k]==='close';}),s;
 		if(!r.key) s='No standard trailer covers it on paper. We work out the trailer from the piece.';
 		else if(r.key==='conestoga') s='The cover closes over the freight, so no tarp touches it.';
-		else if(r.key==='step_deck') s=(f.h>T.flatbed.h[1]?'Too tall for a flatbed.':'Close on a flatbed.')+' The lower deck takes freight up to about 10\'.';
+		else if(r.key==='step_deck') s=(f.h>T.flatbed.h[1]?'Too tall for a flatbed.':f.h<=100?'A flatbed takes it too, on a deck 5\' high or lower. A step deck leaves more room.':'Close on a flatbed.')+' The lower deck takes freight up to about 9\'10".';
 		else if(r.key==='rgn') s=f.h>T.step_deck.h[1]||r.height!=='legal'?'Too tall for a step deck. The well sits about 2\' off the road.':f.wt>HEAVY?'Too heavy for a flatbed. An RGN can take more axles.':'The well sits about 2\' off the road.';
-		else s='Under 8\'6" tall, so it rides a flatbed and loads from the side or overhead.';
+		else s='Under 8\'4" tall, so it rides a flatbed and loads from the side or overhead.';
 		if(r.key==='flatbed'&&f.h>T.flatbed.h[0]) s='It rides a flatbed if the measured deck is low enough.';
 		if(want&&r.key&&!r.covered) s+=' It does not fit a conestoga, so it rides under tarps.';
 		if(over.length) s+=' Over legal '+listed(over)+'. A permit is usually needed.';

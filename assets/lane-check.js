@@ -88,14 +88,14 @@
 
   /* ================================================================ the trailer. The figures are those of equipment.html and the trailer pages. All are typical */
   var FIT = {
-    'Flatbed': 'Right for freight up to about 8\u20326\u2033 tall, loaded from the side or from above. If no piece is longer than about 37\u2032, allow a step deck too. More trucks can take it.',
-    'Step deck': 'Right for freight up to about 10\u2032 tall. If yours is under about 8\u20326\u2033, allow a flatbed too. More trucks can take it.',
+    'Flatbed': 'Right for freight up to about 8\u20324\u2033 tall, loaded from the side or from above. If no piece is longer than about 37\u2032, allow a step deck too. More trucks can take it.',
+    'Step deck': 'Right for freight up to about 9\u203210\u2033 tall. If yours is under about 8\u20324\u2033, allow a flatbed too. More trucks can take it.',
     'Conestoga': 'Right for freight a tarp would mark, up to about 8\u2032 tall and 8\u2032 wide. If a tarp is fine, allow a tarped flatbed too. More trucks can take it.',
     'Hotshot': 'Right for small loads, about 8,000 lb on a rig that needs no CDL. If a full-size trailer can get in, allow a flatbed too. More trucks can take it.',
-    'Double drop': 'Right for freight up to about 11\u20326\u2033 tall that a crane or forklift sets in the well. Allow an RGN too: it does the same job. Under about 10\u2032 tall, a step deck may do.',
-    'RGN': 'Right for machines that drive on, and freight up to about 11\u20326\u2033 tall. If yours is under about 10\u2032 and can climb ramps, allow a step deck too. More trucks can take it.',
+    'Double drop': 'Right for freight up to about 11\u20324\u2033 tall that a crane or forklift sets in the well. Allow an RGN too: it does the same job. Under about 9\u203210\u2033 tall, a step deck may do.',
+    'RGN': 'Right for machines that drive on, and freight up to about 11\u20324\u2033 tall. If yours is under about 9\u203210\u2033 and can climb ramps, allow a step deck too. More trucks can take it.',
     'Stretch': 'Right for one piece longer than 53\u2032. If the longest piece is 53\u2032 or less, a standard flatbed does it, and more trucks can take it.',
-    'Not sure': 'Height decides first. Up to about 8\u20326\u2033 is a flatbed, up to about 10\u2032 a step deck, taller than that an RGN or a double drop.'
+    'Not sure': 'Height decides first. Up to about 8\u20324\u2033 is a flatbed, up to about 9\u203210\u2033 a step deck, taller than that an RGN or a double drop.'
   };
   function low(t) { return t === 'RGN' ? t : t.toLowerCase(); }
   function fits(D, trailer, freight) {
