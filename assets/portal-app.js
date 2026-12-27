@@ -190,7 +190,7 @@
     var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all', all: false }, F = window.EFGFront, market = window.EFGMarket && window.EFGMarket.make({ view: view, mount: mount, now: now, say: say, source: o.source }), entries;
     if (market) o.screens.market = market.screen;
     /* Week, map, lanes, the status note and the wall screen: portal-views.js, when the page has it. They belong to Loads in the menu. */
-    var ways = window.EFGViews && o.carry ? window.EFGViews.make({ view: view, mount: mount, now: now, say: say, source: o.source, map: o.map, carry: o.carry, company: function () { return whose; }, route: function () { route(); } }) : null, whose = '';
+    var ways = window.EFGViews && o.carry ? window.EFGViews.make({ view: view, mount: mount, now: now, say: say, source: o.source, map: o.map, carry: o.carry, company: function () { var c = $('#pt-co'); return document.body.classList.contains('two') && c && c.selectedIndex >= 0 ? c.options[c.selectedIndex].text : whose; }, route: function () { route(); } }) : null, whose = '';
     if (ways) Object.keys(ways.screens).forEach(function (k) { o.screens[k] = ways.screens[k]; });
     entries = MENU.filter(function (m) { return m[0] !== 'market' || market; });
     nav.innerHTML = entries.map(function (m) { return '<a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a>'; }).join('');
@@ -327,7 +327,7 @@
     /* ---- the bar: whose portal this is. One company: its name. Two: a picker. None: the email. Always as text. Under the name of the person: who is signed in, and the way out. */
     function person(p) {
       var name = $('#pt-acct'), box = $('#pt-co-box'), pick = $('#pt-co'), list = (p && p.companies) || [], two = list.length > 1, t = p ? (list.length === 1 ? list[0].name : p.account) || p.email || '' : '', n = p ? trim(p.name) : '', w = (n || (p && p.email) || '').split(/[\s@.]+/).filter(Boolean);
-      whose = list.length === 1 ? list[0].name : ''; document.body.classList.toggle('in', !!p); if (market) market.person(p); document.body.classList.toggle('two', two); menu(false);
+      whose = two ? '' : list.length ? list[0].name : p && p.account && !/^\S+[.@]\S+$/.test(p.account) ? p.account : ''; document.body.classList.toggle('in', !!p); if (market) market.person(p); document.body.classList.toggle('two', two); menu(false);
       name.textContent = two ? '' : t; name.title = two ? '' : t; name.hidden = two || !p; box.hidden = !two; pick.textContent = '';
       if (two) list.forEach(function (c) { var x = document.createElement('option'); x.value = c.id; x.textContent = c.name; pick.appendChild(x); });
       if (me) { $('i', me).textContent = (n ? w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '') : (w[0] || '').charAt(0)).toUpperCase(); $('#pt-me-n').textContent = n || 'Your account'; $('#pt-me-w').textContent = n; $('#pt-me-w').hidden = !n; $('#pt-me-c').textContent = two || t === (p && p.email) ? '' : t; $('#pt-me-c').hidden = !$('#pt-me-c').textContent; $('#pt-me-e').textContent = p ? p.email : ''; }

@@ -32,7 +32,7 @@
     var d = new Date(iso || ''), w; if (!iso || isNaN(d.getTime()) || +d <= Date.now()) return ''; w = clock(d).replace(':00', '') + ' CT';
     return 'Next update here by ' + (dayIso(iso) === today() ? w : d.toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' }) + ', ' + dayOf(d) + ', ' + w);
   }
-  function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return ISO.format(d); }
+  function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return isNaN(d.getTime()) ? 'Invalid Date' : ISO.format(d); }
   function dayIso(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? 'Invalid Date' : ISO.format(d); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
   /* From and to in one line. Neither is known: nothing, never a lone "to". */
@@ -322,9 +322,9 @@
   function podFirst(kinds) { return function (a, b) { return (kinds(b) === 'pod') - (kinds(a) === 'pod'); }; }
   /* What a quote request takes over from a load. The dates stay empty: they are the next load's own. */
   function again(l, back) {      // back: the way home, with the ends and the stops turned round
-    var e = trim(l.equipment), n = { pickup_city: city(back ? l.dest : l.origin), delivery_city: city(back ? l.origin : l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity, pieces: l.pieces, weight_lb: l.weightLb || '', description: (back ? 'Return of load ' : 'Like load ') + l.id + '.' }, o = {}, k;
+    var x = freight(l), many = stops(l), e = trim(l.equipment), n = { pickup_city: city(back ? l.dest : l.origin), delivery_city: city(back ? l.origin : l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity || x.what, pieces: l.pieces || !many && x.n || '', weight_lb: l.weightLb || x.w || '', description: (back ? 'Return of load ' : 'Like load ') + l.id + '.' }, o = {}, k;
     for (k in n) if (n[k]) o[k] = String(n[k]);
-    var a = stops(l); if (a && back) a.reverse(); if (a) o.stops = a.map(function (s) { return { kind: back ? s.kind === 'pickup' ? 'delivery' : 'pickup' : s.kind, city: s.city, state: s.state, site: s.site, pieces: s.pieces, what: s.what }; });
+    var a = many; if (a && back) a.reverse(); if (a) o.stops = a.map(function (s) { return { kind: back ? s.kind === 'pickup' ? 'delivery' : 'pickup' : s.kind, city: s.city, state: s.state, site: s.site, pieces: s.pieces, what: s.what }; });
     return o;
   }
 
