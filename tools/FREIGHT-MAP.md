@@ -14,12 +14,32 @@ Files, addresses and checksums: `tools/freight-sources.json`. `assets/lane-map-d
 
 These are the country's truck freight in 2022, from the federal Freight Analysis Framework 6.0. They are not EFG's loads. The source does not record the trailer.
 
+## The first view on Home: all open deck freight together
+
+Home opens on `open`, five of the twelve federal groups added together: steel, fabricated, wood, machinery and boats (boats, rail equipment, aircraft and containers). Each is counted once, however many industries share it. 840 million tons in 2022. The lanes follow the same rules as every other view: a pair of places once in its busier direction, city lanes of 250 miles or more, and no lane `jumps` marks. The marks are worked out on the five groups added together.
+
+Seven groups the industries use are left out, because so much of what they count moves another way:
+
+| Group | Million tons | What fills it |
+|---|---|---|
+| concrete | 1,463 | ready-mix and bulk cement. With it in, New Jersey to New York leads the country on ready-mix and cement |
+| nursery | 541 | vegetables, fruit, soybeans |
+| poles | 379 | saw logs and pulpwood on log trucks |
+| vehicles | 204 | cars and parts |
+| plastics | 194 | resin, packaging, tires |
+| electrical | 128 | computers, televisions, appliances |
+| buildings | 112 | toys and other small goods |
+
+So precast, brick, transformers, truck bodies, modular buildings and nursery stock are not in the total. The page says so beside the list and, with the reasons, under What these figures count. The heading over the figures names what is in them (`open.name`), not "all open deck freight". The words and the list of groups are `OPEN` in `tools/freight-map-groups.js`.
+
+It lists and lights 18 lanes and draws 1,000 pale ones, where an industry has 6 and 650. It has no section of its own (`How it ships` is hidden) and no page: the list of industries is right under it. `tools/make-front-guide.js` writes its lanes into `index.html`.
+
 ## Rules for printing a number
 
 1. Every printed number carries its group's `label`. Never `name`, and never an industry's name. `name` is for buttons and menus with no figure on them. `EFGFreight.what(first, id)` gives both, for `all` too. Not "farm equipment: 123 million tons". Yes: "Machinery, not counting tractors and generators: 123.2 million tons. Combines, planters and other farm machines are counted in here." Home (assets/front-map.js) shortens this for a heading: it names the whole group over the figures, says in a sentence what the industry is counted with, and prints the full `label` and `holds` under What these figures count.
 2. `holds` says what the code counts. `industries[].part` says where that industry sits inside it. Show one of them wherever the number is shown.
 3. `core: false` groups also count a lot of freight that never rides an open deck (cars, computers, saw logs, soybeans). They are not in `all`. Show them with `holds` beside them. Nursery is the weakest: live trees are a small part of 540 million tons of farm products. Naming the industry without a figure is a fair choice there.
-4. `all` is steel, fabricated, wood, concrete and machinery. Never caption it as open deck freight: concrete is 64 percent of it, and that code includes ready-mix and bulk cement. It has its own `label` and `holds` in `first.json`, under `all`. Gravel and crushed stone are in no group. A first view on `steel` or `machinery` tells an open deck story better than one on `all`.
+4. `all` is steel, fabricated, wood, concrete and machinery. Never caption it as open deck freight: concrete is 64 percent of it, and that code includes ready-mix and bulk cement. It has its own `label` and `holds` in `first.json`, under `all`. Gravel and crushed stone are in no group. Home's first view is `open`, not `all`.
 5. `jumps` marks lanes where the 2022 survey is more than four times what the older edition gave for the same year, and lanes where the older edition had no tons at all, such as Phoenix to Kansas City concrete. West Virginia to Kentucky machinery is 2.0 million tons in one and 67,000 in the other. The figure is official and stays in the data. Do not use a marked lane as a headline, in a sentence or as an example. The marks are in `first.json` for its lists and in every place file for its lanes, and `.lanes()` and `.of()` hand them over as `jump`: `true` is marked, `null` means one end is an area in `notCompared` (the five without miles), so nobody can tell; treat `null` like `true`. Group files carry no marks: do not pick a lane to name from them. Home lists busy lanes without the marked ones, says so beside the list, and leaves a pair of places out whole when its busier direction is marked.
 6. A lane under 1,000 tons reads "under 1,000 tons" or is not shown. Use `EFGFreight.tons()`. A 0 in the files is none at all or less than 50 tons, because figures are rounded to 100 tons: leave it out, or print what `tons()` gives, "none, or less than 50 tons". Group files hold state lanes from 500 tons, and `.of()` returns lanes from 500 tons, so both can give one.
 7. Imports and exports count for the part of the trip inside the country, so Savannah to Atlanta holds goods that came by ship.
@@ -31,25 +51,25 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 | File | Gzipped | Load it |
 |---|---|---|
-| `first.json` | 38 KB | at once |
-| `group-<id>.json`, 13 files with `group-all` | 3 to 61 KB | when a group is picked and every lane is wanted |
+| `first.json` | 40 KB | at once |
+| `group-<id>.json`, 14 files with `group-all` and `group-open` | 3 to 61 KB | when a group is picked and every lane is wanted |
 | `place-<id>.json`, 172 files | 2 KB or less | when a place is picked |
 | `border.json` | 19 KB | for the Canada, Mexico and ports view |
 | `shapes.json` | 27 KB | to draw area outlines |
 
 **first.json**
 - `about`: source, version, year, unit, milesFrom, files with checksums, made
-- `groups[]`: `id, name, label, codes, official, core, holds`. `all`: `id, name, label, holds` for the five core groups together
+- `groups[]`: `id, name, label, codes, official, core, holds`. `all`: `id, name, label, holds` for the five core groups together. `open`: the same for the first view on Home, with its `groups` and `trailers`
 - `industries[]`: `page, name, from` (group ids, the one to show first), `part, trailers` (as on the industry's own page)
-- `totals[group]`, also `all`
+- `totals[group]`, also `all` and `open`
 - `states[]`: `[code, name, x, y]`. `areas[]`: `[id, name, state or states, kind, x, y]`, kind is `metro`, `rest` or `state`. x and y sit on the 975 by 610 picture of `assets/us-states.json`. Metro dots are on the main city. Latitude and longitude are in `tools/freight-areas.json`.
 - `sums[layer].leaves | arrives | stays [group][row]`: what goes to other places, what comes from them, what never leaves. Add the core groups for `all`.
-- `lanes[group].states | areas | metros | long`: busiest lanes, `[from, to, tons, miles]`. 80 for `all`, 30 for the others. `areas` is any two areas, `metros` is metro to metro, `long` is metro to metro at least 250 miles apart in a straight line. Rows in `all` have a fifth cell: tons in each core group, in the order of `groups`.
+- `lanes[group].states | areas | metros | long`: busiest lanes, `[from, to, tons, miles]`. 80 for `all` and `open`, 30 for the others. `areas` is any two areas, `metros` is metro to metro, `long` is metro to metro at least 250 miles apart in a straight line. Rows in `all` have a fifth cell: tons in each core group, in the order of `groups`.
 - `jumps[group].states | areas`: `[from, to]`, and `notCompared`: area rows, see rule 5
 
 `areas` is mostly short trips out of a city. For lines that read across the country use `long` or `states`.
 
-**group-\<id\>.json**: `{id, year, total, states, areas}`. Each layer has `from[row]`, a flat list `to, tons, miles, to, tons, miles...`, busiest first; `small` (how many lanes were left out, and their tons); `stays`. States keep lanes of 500 tons and up, areas 1,000 and up.
+**group-\<id\>.json**: `{id, year, total, states, areas}`. Each layer has `from[row]`, a flat list `to, tons, miles, to, tons, miles...`, busiest first; `small` (how many lanes were left out, and their tons); `stays`. States keep lanes of 500 tons and up, areas 1,000 and up. `group-open` loads with the page, so it keeps only state lanes of 100,000 tons and up and area lanes of 40,000 and up (17 KB gzipped).
 
 **place-\<id\>.json**: `<id>` is a state code in small letters (`pa`) or an area id (`pittsburgh`, `rest-pa`, `all-ar`). `groups` gives the order of the twelve figures in every row. `leaves, arrives, stays` are twelve figures. `to` and `from` are lanes: `[place row, miles, then twelve tons]`, so a lane's share by commodity is in the row. They hold the 12 busiest for the core groups and the 5 busiest for each group. Read them with `EFGFreight.of()`, which never shows more than that. `jumps.to` and `jumps.from` give, by group and for `all`, the place rows of marked lanes (rule 5).
 
@@ -67,7 +87,7 @@ Tons are thousands of tons by truck, to one decimal. A place is a row number in 
 
 ## The 27 sections under the map, and places of their own
 
-`assets/front-guide.json` (16 KB gzipped) holds one section per industry: the freight, the trailer, what decides it, loading, securing, cover, permits, what to send, busiest states. Home fetches it when a finger or a pointer reaches the picker, never before. The first industry's section is written in `index.html`, closed. The words are in `tools/front-guide-words.js`. The line "Sizes and weights are typical" stands only where the section gives one (`sized` in `assets/front-map.js`). Sizes and weights there come from the freight library or from the rule linked beside them.
+`assets/front-guide.json` (16 KB gzipped) holds one section per industry: the freight, the trailer, what decides it, loading, securing, cover, permits, what to send, busiest states. Home fetches it when a finger or a pointer reaches the picker, never before. The first view has none, so none is written in `index.html`. The words are in `tools/front-guide-words.js`. The line "Sizes and weights are typical" stands only where the section gives one (`sized` in `assets/front-map.js`). Sizes and weights there come from the freight library or from the rule linked beside them.
 
 Several industries share one federal group, so they used to draw one map. Where an official page says where that freight is used, the industry now lists **the group's own lanes into those states**: the busiest into each, then the next busiest, six in all. The page says so over the list and links the source. The lanes and tons are still the federal group's, so the printed name is the group's. They never mean that the industry alone moved those tons, and they are not our loads. Lanes that `jumps` marks, and lanes under 1,000 tons, stay out here too.
 

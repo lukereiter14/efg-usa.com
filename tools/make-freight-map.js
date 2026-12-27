@@ -13,7 +13,9 @@ const YEAR = 2022, MIN = .5, TRUCK = '1', WATER = '3', CANADA = '801', MEXICO = 
 const STATES = Object.values(FIPS).map(s => s[0]).sort(), G = W.GROUPS.map(g => g.id), NG = G.length, CORE = W.GROUPS.map((g, i) => g.core ? i : -1).filter(i => i >= 0);
 const groupOf = {}; W.GROUPS.forEach((g, i) => g.codes.forEach(c => { groupOf[c] = i; }));
 const areaOf = {}, stateOf = {}; AREAS.forEach((a, i) => a.zones.forEach(z => { areaOf[z] = i; stateOf[z] = STATES.indexOf(FIPS[z.slice(0, 2)][0]); }));
-const t1 = v => Math.round(v * 10) / 10, core = r => CORE.reduce((s, i) => s + r[i], 0);
+const t1 = v => Math.round(v * 10) / 10, core = r => CORE.reduce((s, i) => s + r[i], 0), OPEN = W.OPEN.groups.map(id => G.indexOf(id)), open = r => OPEN.reduce((s, i) => s + r[i], 0);
+// the smallest lane, in thousand tons, that a group file keeps. The first view on Home loads group-open with the page, so it keeps only what the map can draw
+const LEAST = { open: { states: 100, areas: 40 } };
 
 async function rows(zip, need, each) {
   const p = spawn('unzip', ['-p', zip, '*.csv'], { stdio: ['ignore', 'pipe', 'inherit'] }), done = new Promise((ok, no) => p.on('close', c => c ? no(new Error('unzip stopped with ' + c)) : ok()));
@@ -78,16 +80,16 @@ function sums(M, n) {
   return { leaves: L, arrives: I, stays: H };
 }
 const pack = s => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Object.fromEntries(G.map((g, i) => [g, v[i].map(t1)]))]));
-const words = () => ({ groups: W.GROUPS.map(g => ({ id: g.id, name: g.name, label: g.label, codes: g.codes, official: g.official, core: g.core, holds: g.holds })), all: W.ALL, industries: W.INDUSTRIES });
+const words = () => ({ groups: W.GROUPS.map(g => ({ id: g.id, name: g.name, label: g.label, codes: g.codes, official: g.official, core: g.core, holds: g.holds })), all: W.ALL, open: W.OPEN, industries: W.INDUSTRIES });
 
 function make(f, mi, made) {
   const files = {}, na = AREAS.length, ns = STATES.length, SL = lanes(f.S, ns, mi.states), AL = lanes(f.A, na, mi.areas), metro = i => AREAS[i].kind === 'metro';
   AL.forEach(l => { l.far = straight(AREAS[l.o], AREAS[l.d]); });
-  const V = [['all', core]].concat(G.map((id, i) => [id, r => r[i]])), totals = {}; V.forEach(([id, k]) => { totals[id] = t1(f.S.reduce((s, r) => s + k(r), 0)); });
+  const PLACE = [['all', core]].concat(G.map((id, i) => [id, r => r[i]])), V = PLACE.concat([['open', open]]), totals = {}; V.forEach(([id, k]) => { totals[id] = t1(f.S.reduce((s, r) => s + k(r), 0)); });
   const about = { source: 'Freight Analysis Framework, Bureau of Transportation Statistics', version: '6.0', year: YEAR, survey: true, unit: 'thousand tons, truck', milesFrom: 'Freight Analysis Framework 5.7.1, ton-miles divided by tons, truck, ' + YEAR, files: ['flows', 'miles'].map(k => ({ url: SOURCES[k].url, sha256: SOURCES[k].sha256 })), made };
   // ---- first.json: the first view, every group's busiest lanes, every place's totals
   const top = (list, k, n, share) => sorted(list.filter(l => k(l.r) >= MIN), l => k(l.r)).slice(0, n).map(l => [l.o, l.d, t1(k(l.r)), l.mi].concat(share ? [CORE.map(i => t1(l.r[i]))] : []));
-  const first = {}; V.forEach(([id, k]) => { const n = id === 'all' ? 80 : 30, s = id === 'all'; first[id] = { states: top(SL, k, n, s), areas: top(AL, k, n, s), metros: top(AL.filter(l => metro(l.o) && metro(l.d)), k, n, s), long: top(AL.filter(l => metro(l.o) && metro(l.d) && l.far >= 250), k, n, s) }; });
+  const first = {}; V.forEach(([id, k]) => { const n = id === 'all' || id === 'open' ? 80 : 30, s = id === 'all'; first[id] = { states: top(SL, k, n, s), areas: top(AL, k, n, s), metros: top(AL.filter(l => metro(l.o) && metro(l.d)), k, n, s), long: top(AL.filter(l => metro(l.o) && metro(l.d) && l.far >= 250), k, n, s) }; });
   // lanes where the 2022 survey shows more than four times what the older edition gave for the same year, or where the older edition had none. null: the areas cannot be compared, see notCompared
   const jump = (was, o, d, k, v) => { const w = was(o, d); return !!w && v > 4 * k(w); };
   const jumps = {}; V.forEach(([id, k]) => { const f1 = (rows, was) => rows.filter(r => jump(was, r[0], r[1], k, r[2])).map(r => [r[0], r[1]]), L = first[id], seen = new Set(); jumps[id] = { states: f1(L.states, mi.was.states), areas: f1(L.areas.concat(L.metros, L.long), mi.was.areas).filter(r => !seen.has(r.join()) && seen.add(r.join())) }; });
@@ -99,7 +101,7 @@ function make(f, mi, made) {
   V.forEach(([id, k]) => {
     const part = (list, n, min) => { const by = Array.from({ length: n }, () => []); let small = 0, count = 0; list.forEach(l => { const v = k(l.r); if (v >= min) by[l.o].push(l); else if (v > 0) { small += v; count++; } }); return { from: by.map(x => sorted(x, l => k(l.r)).flatMap(l => [l.d, t1(k(l.r)), l.mi])), small: { lanes: count, tons: t1(small) } }; };
     const stays = (M, n) => t1(STATES.length && Array.from({ length: n }, (_, i) => k(M[i * n + i])).reduce((a, b) => a + b, 0));
-    files['group-' + id + '.json'] = { id, year: YEAR, total: totals[id], states: Object.assign(part(SL, ns, MIN), { stays: stays(f.S, ns) }), areas: Object.assign(part(AL, na, MIN * 2), { stays: stays(f.A, na) }) };
+    files['group-' + id + '.json'] = { id, year: YEAR, total: totals[id], states: Object.assign(part(SL, ns, LEAST[id] ? LEAST[id].states : MIN), { stays: stays(f.S, ns) }), areas: Object.assign(part(AL, na, LEAST[id] ? LEAST[id].areas : MIN * 2), { stays: stays(f.A, na) }) };
   });
   // ---- place-<id>.json: one state or one area
   const place = (list, M, n, i, id, layer) => {
@@ -107,7 +109,7 @@ function make(f, mi, made) {
     const out = list.filter(l => l.o === i), into = list.filter(l => l.d === i), tot = x => G.map((_, g) => t1(x.reduce((s, l) => s + l.r[g], 0)));
     files['place-' + id + '.json'] = { id, layer, year: YEAR, groups: G, leaves: tot(out), arrives: tot(into), stays: Array.from(M[i * n + i], t1), to: pick(out, 'd'), from: pick(into, 'o') };
     // the marked lanes of this place, by group: rows of the other place
-    const p = files['place-' + id + '.json'], mark = (mine, other, rows) => { const has = new Set(rows.map(r => r[0])), by = {}; V.forEach(([g, k]) => { const m = mine.filter(l => has.has(l[other]) && k(l.r) >= MIN && jump(mi.was[layer], l.o, l.d, k, t1(k(l.r)))).map(l => l[other]); if (m.length) by[g] = m; }); return by; };
+    const p = files['place-' + id + '.json'], mark = (mine, other, rows) => { const has = new Set(rows.map(r => r[0])), by = {}; PLACE.forEach(([g, k]) => { const m = mine.filter(l => has.has(l[other]) && k(l.r) >= MIN && jump(mi.was[layer], l.o, l.d, k, t1(k(l.r)))).map(l => l[other]); if (m.length) by[g] = m; }); return by; };
     p.jumps = { to: mark(out, 'd', p.to), from: mark(into, 'o', p.from) };
   };
   STATES.forEach((s, i) => place(SL, f.S, ns, i, s.toLowerCase(), 'states')); AREAS.forEach((a, i) => place(AL, f.A, na, i, a.id, 'areas'));
@@ -129,7 +131,7 @@ async function source(dir, k, get) {
 module.exports = { rows, flows, miles, STATES, AREAS, G, CORE, OUT, YEAR, groupOf, areaOf, stateOf, SOURCES, source, straight, core };
 
 async function main(args) {
-  if (args[0] === '--words') { const p = path.join(OUT, 'first.json'), d = JSON.parse(fs.readFileSync(p)); if (JSON.stringify(d.groups.map(g => [g.id, g.codes, g.core])) !== JSON.stringify(words().groups.map(g => [g.id, g.codes, g.core]))) throw new Error('groups or codes changed, the numbers have to be made again'); fs.writeFileSync(p, text(Object.assign(d, words()))); return console.log('words written'); }
+  if (args[0] === '--words') { const p = path.join(OUT, 'first.json'), d = JSON.parse(fs.readFileSync(p)); if (JSON.stringify(d.groups.map(g => [g.id, g.codes, g.core])) !== JSON.stringify(words().groups.map(g => [g.id, g.codes, g.core])) || JSON.stringify(d.open.groups) !== JSON.stringify(W.OPEN.groups)) throw new Error('groups or codes changed, the numbers have to be made again'); fs.writeFileSync(p, text(Object.assign(d, words()))); return console.log('words written'); }
   const dir = args.find(a => !a.startsWith('--')); if (!dir) throw new Error('say which folder holds the source files');
   const get = args.includes('--get'), p = { flows: await source(dir, 'flows', get), check: await source(dir, 'check', get), miles: await source(dir, 'miles', get) };
   const f = await flows(p.flows), off = await against(p.check, f.S), mi = await miles(p.miles), check = args.includes('--check'), old = path.join(OUT, 'first.json');

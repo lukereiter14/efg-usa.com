@@ -1,5 +1,5 @@
 // Makes assets/front-guide.json, the 27 sections under the map on Home: the words of tools/front-guide-words.js, and the lanes of the industries that have places of their own.
-// It also writes the first industry's section into index.html, between <!--guide--> and <!--/guide-->, so the page reads without a script and nothing waits for this file.
+// It also writes the lanes of the first view, all open deck freight, into index.html, between <!--lanes--> and <!--/lanes-->, so the page reads without a script. That view has no section of its own.
 //   node tools/make-front-guide.js <folder>           the folder with the source files of tools/make-freight-map.js (see there)
 //   node tools/make-front-guide.js <folder> --check   exits 1 if the files on the site differ
 //   node tools/make-front-guide.js --words            after a change of words only: keeps the lanes
@@ -50,12 +50,16 @@ function busy(k, I, e) {
   return G + ': the most leaves ' + list(e[0]) + '. The most arrives in ' + list(e[1]) + '.';
 }
 function build(lanes) {
-  const by = {}; H.ORDER.forEach(k => {
+  const by = {}; H.ORDER.filter(k => k !== H.ALL).forEach(k => {
     const w = W[k], I = first.industries.find(i => i.page === k + '-freight.html'), [c, e] = lanes(k, I), o = { rows: w.rows, parts: [w.change, w.load, w.secure, w.cover, w.permit, w.send] };
     o.parts.push(busy(k, I, e)); o.ends = e; if (w.into) { const i = w.into; o.into = { st: i.st, who: i.who, by: i.by, url: i.url }; if (i.out) o.into.out = 1; if (i.cities) { o.into.whoCities = i.whoCities; o.into.cities = i.cities.length; } o.lanes = c; }
     by[k] = o;
   });
   return by;
+}
+function opening() {
+  const l = H.opens('open'), L = H.rows(E, first, 'open', l);
+  return L.map((r, i) => '\n        <li><button type="button"><span class="n">' + H.ends(first, l, r).join(' to ') + '</span><span class="t">' + H.tons(r.tons) + ' tons</span><i style="--w:' + (r.tons / L[0].tons).toFixed(3) + '"></i></button></li>').join('') + '\n      ';
 }
 async function main(args) {
   const check = args.includes('--check'), dir = args.find(a => !a.startsWith('--')); let lanes;
@@ -64,10 +68,10 @@ async function main(args) {
     if (!dir) throw new Error('say which folder holds the source files'); const flows = await M.source(dir, 'flows'), older = await M.source(dir, 'miles'), f = await M.flows(flows), mi = await M.miles(older);
     lanes = (k, I) => { const w = W[k].into, e = ends(f, mi, I.from[0], w); if (!w) return [null, e]; const o = {}; I.from.filter(g => !w.groups || w.groups.includes(g)).forEach(g => { o[g] = cut(f, mi, w, g); }); return [o, e]; };
   }
-  const by = build(lanes), left = args.includes('--words') ? null : '{\n' + Object.keys(LEFT_OUT).sort().map(g => JSON.stringify(g) + ':' + JSON.stringify(LEFT_OUT[g])).join(',\n') + '\n}\n', text = JSON.stringify(by) + '\n', src = fs.readFileSync(PAGE, 'utf8'), a = src.indexOf('<!--guide-->'), z = src.indexOf('<!--/guide-->'); if (a < 0 || z < a) throw new Error('index.html has no place for the guide');
-  const page = src.slice(0, a) + '<!--guide-->' + H.guide(by[H.ORDER[0]]) + src.slice(z);
+  const by = build(lanes), left = args.includes('--words') ? null : '{\n' + Object.keys(LEFT_OUT).sort().map(g => JSON.stringify(g) + ':' + JSON.stringify(LEFT_OUT[g])).join(',\n') + '\n}\n', text = JSON.stringify(by) + '\n', src = fs.readFileSync(PAGE, 'utf8'), a = src.indexOf('<!--lanes-->'), z = src.indexOf('<!--/lanes-->'); if (a < 0 || z < a) throw new Error('index.html has no place for the lanes');
+  const page = src.slice(0, a) + '<!--lanes-->' + opening() + src.slice(z);
   if (check) { if (text !== fs.readFileSync(OUT, 'utf8') || page !== src || left && left !== fs.readFileSync(LEFT, 'utf8')) throw new Error('front-guide.json, front-guide-left-out.json or index.html is not what the source and the words give'); return console.log('matches'); }
-  fs.writeFileSync(OUT, text); fs.writeFileSync(PAGE, page); if (left) fs.writeFileSync(LEFT, left); console.log(H.ORDER.length + ' sections, ' + text.length + ' bytes, ' + require('zlib').gzipSync(text).length + ' gzipped');
+  fs.writeFileSync(OUT, text); fs.writeFileSync(PAGE, page); if (left) fs.writeFileSync(LEFT, left); console.log(H.ORDER.length - 1 + ' sections, ' + text.length + ' bytes, ' + require('zlib').gzipSync(text).length + ' gzipped');
 }
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
 module.exports = { busy };
