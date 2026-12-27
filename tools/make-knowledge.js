@@ -5,6 +5,7 @@
 // The guides take their head, header and footer from resources.html, so a new version number or menu line there reaches them on the next run.
 'use strict';
 const fs = require('fs'), path = require('path');
+const { ART } = require('./make-top-art.js');   // the drawing on the tank guide
 const H = require('./page-parse.js'), T = require('../assets/state-limits.json');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -89,7 +90,7 @@ const siteFiles = () => fs.readdirSync(root).filter(f => /\.html$/.test(f) && !(
 
 function block(groups) {
   const li = x => `<li><a href="${esc(x[0])}">${esc(x[1])}</a><span>${esc(x[2])}</span></li>`;
-  let s = `<section id="know-search">
+  let s = `<section id="know-search" class="tp-on">
   <div class="pad"><div class="in sec">
     <form class="knf" id="kn-form" role="search" data-index="assets/knowledge-index.json?v=${stamp}" hidden>
       <label for="kn-q">Search the guides</label>
@@ -147,6 +148,7 @@ function labels(html) {
     return t.replace(/<tr><th scope="row">.*?<\/tr>/g, r => { let i = 0; return r.replace(/<td>/g, () => `<td data-h="${h[++i]}">`); });
   });
 }
+const MARK = '<svg class="tp-mark" viewBox="0 0 40 56.5" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M20 56.5L3.27 30.959A20 20 0 1 1 36.73 30.959ZM31 20L25.5 10.474L14.5 10.474L9 20L14.5 29.526L25.5 29.526Z"/></svg>';
 function shell(res, p) {
   const url = 'https://efg-usa.com/' + p.file, image = 'https://efg-usa.com/assets/og.png', alt = 'Engineered Freight Group';
   const ld = o => `<script type="application/ld+json" data-pb>${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -167,12 +169,13 @@ function shell(res, p) {
   head = head.replace('</head>', () => lds + '\n</head>');
   const foot = res.slice(res.indexOf('</main>') + 7).replace(/<script src="assets\/knowledge\.js[^>]*><\/script>\n?/, '');
   return labels(`${head}<main id="main" tabindex="-1">
-<section><div class="pad"><div class="in open">
+<section class="tp${p.art ? '' : ' tp-list'}">
+${p.art || MARK}
+<div class="pad"><div class="in">
 <p class="up"><a href="resources.html">Resources</a></p>
 <h1>${esc(p.h1)}</h1>
-<p class="say1">${esc(p.sub)}</p>
-</div></div>
-</section>
+<p>${esc(p.sub)}</p>${p.list || ''}
+</div></div></section>
 ${p.body}
 </main>${foot}`);
 }
@@ -312,7 +315,8 @@ function tank() {
   </div></div>
 </section>
 `;
-  return { file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank', h1: 'How to ship a tank', sub: 'The diameter sets the width, the height and the trailer. Do these sums before the saddles are built.', body };
+  return { art: `<div class="tp-art">${ART[TANK]()}</div>`, list: `
+<p class="tp-n">The drawing is the worked example below, not a real load.</p>`, file: TANK, title: 'How to Ship a Tank: Diameter, Saddles, Permits | EFG', desc: 'Will a tank clear on a flatbed, step deck or RGN? Largest diameter by trailer, legal height by state, saddles, tiedown count and permits, with every rule linked.', label: 'Guide: tanks and vessels', crumb: 'How to ship a tank', h1: 'How to ship a tank', sub: 'The diameter sets the width, the height and the trailer. Do these sums before the saddles are built.', body };
 }
 
 // Twelve questions, answer first. "a" and "more" are plain text, so the page and the search data say the same thing.
@@ -335,7 +339,6 @@ function answers() {
   const body = `
 <section id="oa-list">
   <div class="pad"><div class="in sec">
-    <nav class="jump" aria-label="The questions"><ul>${FAQ.map(f => `<li><a href="#${f.id}">${esc(f.q)}</a></li>`).join('')}</ul></nav>
     <div class="rows">
       ${FAQ.map(f => `<article id="${f.id}"><h2 class="q3">${esc(f.q)}</h2><div><p>${esc(f.a)}</p>${(f.more || []).map(m => `<p>${esc(m)}</p>`).join('')}<p class="src">${f.src.map(s => `<a href="${s[0]}"${/^https/.test(s[0]) ? ' rel="noopener"' : ''}>${esc(s[1])}</a>`).join(' ')}</p></div></article>`).join('\n      ')}
     </div>
@@ -344,7 +347,8 @@ function answers() {
   </div></div>
 </section>
 `;
-  return { file: ANSWERS, title: 'Open Deck Shipping Questions, Answered Plainly | EFG', desc: 'Conestoga or tarps, who pays wait time, how wide and how tall without a permit, how many tiedowns. Twelve short answers for shippers, each with its source.', label: 'Plain answers', crumb: 'Plain answers', h1: 'Twelve questions, answered plainly', sub: 'The answer first, then the reason, then where it comes from.', body, faq: FAQ };
+  return { list: `
+<nav class="jump" aria-label="The questions"><ul>${FAQ.map(f => `<li><a href="#${f.id}">${esc(f.q)}</a></li>`).join('')}</ul></nav>`, file: ANSWERS, title: 'Open Deck Shipping Questions, Answered Plainly | EFG', desc: 'Conestoga or tarps, who pays wait time, how wide and how tall without a permit, how many tiedowns. Twelve short answers for shippers, each with its source.', label: 'Plain answers', crumb: 'Plain answers', h1: 'Twelve questions, answered plainly', sub: 'The answer first, then the reason, then where it comes from.', body, faq: FAQ };
 }
 
 function build() {

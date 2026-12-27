@@ -6,11 +6,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js');
+const T = require('../assets/state-limits.json'), R = require('../assets/state-limits-check.js'), ART = require('./make-top-art.js');
 // the shared files carry the version Home carries, so raising one (vers.py) never leaves this builder behind
 const HOME = fs.readFileSync(path.join(root, 'equipment.html'), 'utf8');   // a page with the full set of shared files
 const ver = f => { const m = HOME.match(new RegExp('assets/' + f.replace('.', '\\.') + '\\?v=(\\d+)')); if (!m) throw Error('equipment.html does not load ' + f); return m[1]; };
-const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css') };
+const V = { site: ver('site.css'), look: ver('look.css'), own: 5, siteJs: ver('site.js'), plain: ver('plain.css'), tops: 1 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const date = d => { const [y, m, n] = d.split('-').map(Number); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + n + ', ' + y; };
@@ -107,16 +107,18 @@ function page(o) {
 <link rel="stylesheet" href="assets/site.css?v=${V.site}">
 <link rel="stylesheet" href="assets/look.css?v=${V.look}">
 ${TRACK.trim()}
-<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}"><link rel="stylesheet" href="assets/plain.css?v=${V.plain}">
+<link rel="stylesheet" href="assets/state-limits.css?v=${V.own}"><link rel="stylesheet" href="assets/plain.css?v=${V.plain}"><link rel="stylesheet" href="assets/tops.css?v=${V.tops}">
 <script type="application/ld+json" data-pb>${JSON.stringify(ld)}</script>
 </head>
 <body class="q">
 ${TOP}<main id="main" tabindex="-1">
-<section class="phd">
+<section class="tp">
+  ${o.art}
   <div class="pad"><div class="in">
     <p class="up"><a href="${crumbs[crumbs.length - 2][1].replace('https://efg-usa.com/', '')}">${txt(crumbs[crumbs.length - 2][0])}</a></p>
     <h1>${txt(o.h1)}</h1>
-    <p class="sub">${txt(o.sub)}</p>
+    <p>${txt(o.sub)}</p>
+    ${o.under}
   </div></div>
 </section>
 
@@ -161,7 +163,12 @@ function statePage(c) {
   const notes = s.notes.map(f => `<li>${note(f)}<p class="from">${cite(f, refs)}</p></li>`).join('');
   const sources = refs.map(k => { const x = T.sources[k]; return `<li>${link(x.url, x.title)}<span class="at">${txt(x.publisher)}${x.dated ? ' · ' + txt(x.dated) : ''}${copy(x)}</span></li>`; }).join('');
   const near = NEXT[c].split(' ').filter(x => FULL.includes(x));
+  // The four legal numbers again, large. Each has a condition, so the line under them sends the reader to it.
+  const big = [['width', 'Width'], ['height', 'Height'], l.trailer ? ['trailer', l.trailer.apart ? 'Kingpin to rear' : 'Trailer length'] : ['overall', KIND.overall], ['gross', 'Gross weight']];
   return page({
+    art: `<div class="tp-art tp-map">${ART.state(c)}</div>`,
+    under: `<dl class="tp-k">${big.map(([k, n]) => `<div><dt>${n}</dt><dd>${R.say(k, l[k].max)}</dd></div>`).join('')}</dl>
+    <p class="tp-n">Legal without a permit, on the roads and trucks each number covers. The conditions are in the table below.</p>`,
     file: slug(c), title: `${n} Legal Truck Size and Weight Limits | EFG`,
     desc: `Legal width, height, length and weight in ${n} without a permit. Every number links to the official page it came from.`,
     label: `Limits by state: ${n}`, h1: `${n} legal size and weight`, sub: WORDS[c], crumb: n, up: [['Limits by state', 'https://efg-usa.com/size-weight-limits-by-state.html']],
@@ -205,7 +212,13 @@ function chooser() {
     for (const x of s.notes) f.push(`<li>${note(x)}<p class="from">${from(x)}</p></li>`);
     return `<details id="s-${c}"><summary>${s.name}</summary>${miss.length ? `<p class="srmiss"><b>Not verified, ${ask(c)}:</b> ${list(miss)}.</p>` : ''}<ul class="srf">${f.join('')}</ul><p class="srmiss esc">${escort(c)}</p></details>`;
   }).join('\n      ');
+  const HIGH = [['h1', "13'6\"", h => h === 162], ['h2', "14'0\"", h => h === 168], ['h3', "14'6\" and up", h => h > 168]];
+  const tier = c => { const h = T.states[c].limits.height; if (!h || h.max == null) return 'h0'; const t = HIGH.find(x => x[2](h.max)); if (!t) throw Error('no shade for the height in ' + c); return t[0]; };
   return page({
+    art: `<div class="tp-art tp-us">${ART.country(tier, 'The states shaded by legal height without a permit')}</div>`,
+    under: `<p class="tp-n">Legal height without a permit</p>
+    <ul class="tp-key">${HIGH.map(x => `<li><i class="${x[0]}"></i>${x[1]}</li>`).join('')}<li><i class="h0"></i>Not verified</li></ul>
+    <p class="tp-n">Some states set a lower limit off their main highways. The conditions are in the table below.</p>`,
     file: 'size-weight-limits-by-state.html', title: 'Legal Truck Size and Weight Limits by State | EFG',
     desc: 'Legal width, height, length and weight by state without a permit. Every number links to the official page it came from.',
     label: 'Limits by state', h1: 'Legal size and weight, state by state', crumb: 'Limits by state',

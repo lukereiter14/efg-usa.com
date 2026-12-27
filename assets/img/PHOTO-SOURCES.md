@@ -389,3 +389,15 @@ Out Dec 27, and gone from the folder: b-grader-lowboy (Pexels 5961982). Luke sai
 ## Dec 27, Home "Freight by industry": Machinery takes the place of Containers (industry order of Dec 27)
 - fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
 Out, and gone from the folder: fp-containers (git has it).
+
+## Dec 27: the openings of the inside pages (t-)
+Copies are cut by hand: t-<name>-900, 1400 and 1600 webp for a computer, each under 200 KB, t-<name>-phone-480, 800 and 1200 webp for a phone, and a 900 jpg for browsers without webp. tools/make-photos.py leaves t- alone. Each was looked at in full size before use.
+- t-press: https://www.pexels.com/photo/18569745/ (Pexels licence), Machinery. The photo that stood lower on the page as b-press, cut again from the 6000 wide original. Cropped and resized only
+- t-harbor: https://www.pexels.com/photo/39358458/ (Pexels licence), Forwarders. Was b-harbor. Painted out: the port operator's letters on the cranes
+- t-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers. Was b-carriers. Three plates blanked
+- t-red-flatbed: https://images.unsplash.com/photo-1576538024608-799c500c37c0 (Unsplash licence), Vendor setup. Was b-red-flatbed, cut again from the 6000 wide original so the whole rig fills the width, under the sky, exposure lifted a little. Painted out: the carrier's name on the door, the words on the sleeper and the trailer rail, the unit number, the name on the crate and a road sign. The trailer maker's badge stays
+- t-forklift: https://images.unsplash.com/photo-1774291635042-e1854c834f88 (Unsplash licence), Load prep. New. A yard forklift loading rolls of sod on an open deck trailer. The cut stays clear of the carrier's name on the truck's door. Painted out: an equipment dealer's sticker on the hood. The forklift maker's badge stays
+Out, and gone from the folder: b-press, b-harbor, b-carriers and b-red-flatbed, the same four photos in their old cuts.
+No free photo was good enough for Conestoga, Hotshot, Securement or Tank shipping, so those open on a drawing to scale, made by tools/make-top-art.js from the trailer drawings on equipment.html. The best tank photos are already in use on other pages.
+Looked at and left: Unsplash 1763515188616 (a real pickup and gooseneck with logs: loosely tied, a plate that can be read, a filtered look), Pexels 31570314 (a closed van at night), Pexels 36122959 (a shop in Australia, names), Pexels 38095094, Pexels 17325391, Unsplash 1656988826404 (a tanker).
+The state outlines at the top of the size and weight pages come from assets/front-land.json and assets/us-states.json, US Census Bureau, public domain.
