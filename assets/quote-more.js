@@ -115,7 +115,8 @@
   var READY = /^(?:ready|pick-?up|pick up|loads?|available)$/, DROP = /^(?:deliver|delivery|due|del|arrive)$/;
   var WEIGHT = /^(?:total )?(?:weight )?(?:(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(k)? ?(?:lbs?|pounds)(?: total)?|(\d{1,3}(?:\.\d)?)(k))$/;      // "45k" is a weight in freight. A price in thousands is no piece here
   /* What a short line can be about, all of it: a word for the freight, with a count and the metal before it. Then "steel gary to tulsa" has nothing in front of the town that we do not know. */
-  var FREIGHT = /^(?:(\d{1,3}) )?((?:(?:steel|aluminum|concrete|precast|structural|copper|wood|poly) )?(?:steel|aluminum|coils?|beams?|plates?|sheets?|rebar|pipes?|tubing|tubes|bars?|angle|joists?|lumber|plywood|timbers?|trusses|poles?|machine|machinery|equipment|excavator|skid ?steers?|forklifts?|tractors?|dozer|generators?|transformers?|precast|pavers|bricks?|blocks?|shingles|roofing|drywall|insulation|crates?|pallets?|skids?|bundles?|glass|tanks?|panels?))$/, TARP = /^(?:(?:(?:must be|needs? to be|to be) )?tarped|(?:needs? |with |full )?tarps?(?: (?:needed|required))?|(no tarps?|not tarped|untarped|no tarps? (?:needed|required)))$/;
+  var FREIGHT = /^(?:(\d{1,3}) )?((?:(?:steel|aluminum|concrete|precast|structural|copper|wood|poly) )?(?:steel|aluminum|coils?|beams?|plates?|sheets?|rebar|pipes?|tubing|tubes|bars?|angle|joists?|lumber|plywood|timbers?|trusses|poles?|machine|machinery|equipment|excavator|skid ?steers?|forklifts?|tractors?|dozer|generators?|transformers?|precast|pavers|bricks?|blocks?|shingles|roofing|drywall|insulation|crates?|pallets?|skids?|bundles?|glass|tanks?|panels?))$/, TARP = /^(?:(?:(?:must be|needs? to be|to be) )?tarped|(?:needs? |with |w\/ |full )?tarps?(?: (?:needed|required))?|(no tarps?|not tarped|un-?tarped|non[- ]tarp(?:s|ed)?|(?:without|w\/o) tarps?|no tarps? (?:needed|required)))$/;
+  function tarp(x) { var m = TARP.exec(x), k; if (m || !/ tarps?\b/.test(x)) return m; k = /^((?:no|needs?|with|w\/|full|without|w\/o) )?(.+) (tarps?(?: (?:needed|required))?)$/.exec(x); return k && FREIGHT.test(k[2]) && !/^\d/.test(k[2]) ? TARP.exec((k[1] || '') + k[3]) : null; }      // "lumber tarps" and "steel tarps" are kinds of tarp, not the freight
   var POLITE = /^(?:please|pls|thanks|thank you|hi|hello|asap)$/, OPEN = /^(?:quote|(?:(?:i|we) )?need an? (?:quote|rate|truck)|(?:need )?(?:a )?(?:price|rate))(?: please)?(?: for| on)?$/;      // how a request can open. It asks for nothing the form does not
   var TAIL = /^(?:heights?|cent(?:er|re)|grove|city|park|springs?|falls|beach|hills?|valley|village|lakes?|creek|point|ridge|township|twp|county|junction|station|harbor|bay|island|mills?|river|north|south|east|west|area)$/;      // "Dallas Center" is not Dallas
   /* What can stand in front of one more stop. LOADAT and DROPAT also say which end it is, over the small words SMALL. */
@@ -158,7 +159,11 @@
       var j, k, a, b, x, on, m;      // m is its own: day() and the call for the next word use the one outside
       for (k = 2; k > 0; k--) if (READY.test(x = said(i, k)) || DROP.test(x)) { j = i + k; on = !sep[j] && /^(on|by)$/.test(w[j]); if (on) j++; a = !sep[j] && day(j); return a && (on || !a.num || !/^load/.test(x)) ? { n: a.n, put: !READY.test(x) ? 'by' : w[i + k] === 'by' && /^(pick|load)/.test(x) ? 'dayTo' : 'day', is: a.is, name: a.name } : null; }      // "load 1/2" can be half a load
       if ((a = day(w[i] === 'on' && !sep[i + 1] ? i + 1 : i))) return a.num ? null : { n: a.n, put: 'bare', is: a.is };
-      for (k = 7; k > 0; k--) { x = said(i, k); if (OPEN.test(x)) return { n: i + k, put: 'open' }; if (POLITE.test(x)) return { n: i + k, put: '' }; if ((m = TARP.exec(x)) && !(k === 1 && i && /^\d+$/.test(w[i - 1]))) return x === 'tarped' && !sep[i + 1] && (b = piece_(i + 1)) && b.or ? null : { n: i + k, put: 'tarps', is: m[1] ? 'No' : 'Yes' }; if ((m = FREIGHT.exec(x)) && !town(i)) return { n: i + k, put: 'what', is: m[2], count: m[1] || '' }; if ((m = WEIGHT.exec(x))) { x = Math.round(+(m[1] || m[3]).replace(/,/g, '') * (m[2] || m[4] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; } }
+      for (k = 7; k > 0; k--) { x = said(i, k); if (OPEN.test(x)) return { n: i + k, put: 'open' }; if (POLITE.test(x)) return { n: i + k, put: '' }; if ((m = tarp(x)) && !(k === 1 && i && /^\d+$/.test(w[i - 1]))) return x === 'tarped' && !sep[i + 1] && (b = piece_(i + 1)) && b.or || (a = kindAt(i + k)) < 0 ? null : { n: i + k + a, put: 'tarps', is: m[1] ? 'No' : 'Yes' }; if ((m = FREIGHT.exec(x)) && !sep[i + k] && /^tarp(?:s|ing)?$/.test(w[i + k])) return null; if (m && !town(i)) return { n: i + k, put: 'what', is: m[2], count: m[1] || '' }; if ((m = WEIGHT.exec(x))) { x = Math.round(+(m[1] || m[3]).replace(/,/g, '') * (m[2] || m[4] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; } }
+      function kindAt(j) {      // "Tarps: lumber" and "tarps - lumber": 1, a kind of tarp. "Tarps: steel beams": -1, we do not know
+        var colon = raw.charAt(to[j - 1]) === ':', two_; if (j >= n || !/^(?:tarps?|needed|required)$/.test(w[j - 1]) || !colon && sep[j] !== '-') return 0; two_ = FREIGHT.test(said(j, 2)) || FREIGHT.test(said(j, 3));
+        return !two_ && /^(?:lumber|steel|coils?|machine(?:ry)?|equipment|pipe)$/.test(w[j]) ? 1 : colon && (two_ || FREIGHT.test(w[j])) ? -1 : 0;
+      }
       function trailer(i) { if (/^(on|in)$/.test(w[i])) i++; if (/^an?$/.test(w[i])) i++; for (var k = 2, v; k > 0; k--) { v = said(i, k).replace(/[ -]/g, ''); if (has(TRAILERS, v) && !town(i)) return { n: i + k + (/^(trailer|truck)$/.test(w[i + k]) && !sep[i + k] ? 1 : 0), is: TRAILERS[v] }; } return null; }
       j = /^(i|we) need$/.test(said(i, 2)) ? i + 2 : w[i] === 'need' ? i + 1 : i; if (sep[j] && j > i || !(a = trailer(j))) return null;
       b = w[a.n] === 'or' && !sep[a.n] && trailer(a.n + 1); return { n: b ? b.n : a.n, put: 'trailer', is: a.is, or: b && b.is !== a.is ? b.is : '' };
@@ -356,7 +361,7 @@
     /* These go as a line in the notes (lines() above) or in a field of another name, so the box gives up its own. The names are for a page without scripts. */
     all('[data-m],[data-tr]').forEach(function (e) { e.removeAttribute('name'); });
     var H = {}; ['trailer', 'phone', 'email'].concat(READ.map(function (x) { return x[0]; })).forEach(function (n) { var e = H[n] = doc.createElement('input'); e.type = 'hidden'; e.name = n; f.appendChild(e); });
-    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, towned = '', told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
+    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, held = false, later = false, towned = '', told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
    
     if (root.EFGTrailers) root.EFGTrailers.mount(f, picked, function (v) { chips.forEach(function (c) { if (c.value === v) c.click(); }); });      // "Which trailer fits?": the portal and its sample load it, the public page does not
     var files_ = o.files !== false && !!root.EFGAttach && !!q('[data-attach]');
@@ -440,12 +445,22 @@
     function free(k) { return !now_(k) && !his[k]; }
     function now_(k) { return k === 'trailers' ? picked().join('|') : k === 'tarps' ? (f.elements.tarps.value || '') : k === 'mode' ? mode() : control(k).value; }
     function work(fill) {      // -> Promise, when it is read
-      var t = desc.value, on_ = S().on(f); if (seen && seen.t === t && seen.on === on_ && (seen.fill || !fill)) return Promise.resolve(); if (!line(t)) { take({}, fill, t, on_); return Promise.resolve(); }
-      return getMap(o.map).then(function (map) { if (f.isConnected && desc.value === t) scan(map, fill); });
+      var t = desc.value, on_ = S().on(f); if (seen && seen.t === t && seen.on === on_ && (seen.fill || !fill)) return Promise.resolve(); if (fill && held) { later = true; return Promise.resolve(); } if (!line(t)) { take({}, fill, t, on_); return Promise.resolve(); }
+      return getMap(o.map).then(function (map) { if (!f.isConnected || desc.value !== t) return; if (fill && held) later = true; else scan(map, fill); });
     }
     function scan(map, fill) { var t = desc.value, on_ = S().on(f), r = {}; try { if (root.EFGRead && line(t)) r = root.EFGRead.read(t, { today: now(), map: map, stops: on_ }); } catch (e) { r = { broke: true }; if (root.console) root.console.error(e); } take(r, fill, t, on_); }
     function take(r, fill, t, on_) { seen = { t: t, on: on_, fill: fill }; facts = r; tick(); if (fill) put(r); else say('', ''); draw(); if (fill) fresh(); }
-    function pending() { return !!line(desc.value) && !(seen && seen.t === desc.value && seen.on === S().on(f)); }
+    function pending() { return seen ? !(seen.t === desc.value && seen.on === S().on(f)) : !!line(desc.value); }      // also when the box was just emptied: what it filled in has to go first
+    /* A press on Get my quote takes the cursor out of the box he was in. What that fills in would move the button away under his finger, and the press would be lost. So the big box waits until the press is over.
+     * Anything else that moves the button in that moment (a city that is set): a press that went down on the button and up on the same spot is a press on it. */
+    var send_ = q('button[type=submit]'), down = null, up = 0;
+    function letGo() { clearTimeout(up); down = null; held = false; if (later) { later = false; if (f.isConnected && pending()) work(true); } }
+    send_.addEventListener('pointerdown', function (e) { if (e.button) return; clearTimeout(up); down = { x: e.clientX, y: e.clientY }; held = true; });
+    doc.addEventListener('pointerup', function () { if (held) { clearTimeout(up); up = setTimeout(letGo, 400); } }, true);      // on a phone the click comes a moment after the finger is up
+    doc.addEventListener('pointercancel', function () { if (held) letGo(); }, true);
+    doc.addEventListener('click', function (e) {
+      if (!down || !e.detail) return; var d = down, lost = !send_.contains(e.target) && Math.abs(e.clientX - d.x) < 12 && Math.abs(e.clientY - d.y) < 12; down = null; if (lost && f.isConnected && !f.hidden) send_.click(); clearTimeout(up); up = setTimeout(letGo, 0);
+    }, true);
     function put(r) {
       var out = [], quest = '', a, b, days, was = made; made = {}; Object.keys(was).forEach(function (k) { if (now_(k) === was[k]) write(k, ''); });
       function set(k, v, say) { if (!v || !free(k)) return; write(k, v); if (now_(k)) { made[k] = now_(k); out.push(say); } }
@@ -529,6 +544,8 @@
     function ready() { var a = check(); show(left, a.length > 1 ? a.length + ' things to fix. Each one is marked above.' + (soft ? ' Or press Get my quote again to send it as it is.' : '') : soft && a.length ? 'Or press Get my quote again to send it as it is.' : ''); if (a.length) { go(a[0]); return false; } return !askTown() && !askAgain(); }
     /* A town that could be in more states is asked once more at Send. The press after that sends it as it stands. */
     function askTown() {
+      var c = ['pickup_city', 'delivery_city'].filter(function (n) { var e = f.elements[n]; return !S().on(f) && line(e.value) && e.efgAsk === e.value; }), w = c.map(function (n) { return n + f.elements[n].value; }).join('|');
+      if (c.length && w !== towned) { towned = w; show(left, 'Which ' + (c.length > 1 ? 'towns' : 'town') + '? The ZIP code belongs to another town. Pick one above, or press Get my quote again to send it as it is.'); go(c[0]); return true; } if (c.length) return false;
       var a = [].slice.call(got.querySelectorAll('.qf-q')), k = a.map(function (x) { return x.getAttribute('data-k') + f.elements[x.getAttribute('data-k')].value; }).join('|'), b; if (!a.length || k === towned) return false; towned = k;
       show(left, 'Which ' + (a.length > 1 ? 'towns' : 'town') + '? Pick the state above, or press Get my quote again to send it as it is.'); b = a[0].querySelector('button,select'); b.focus(); if (b.scrollIntoView) b.scrollIntoView({ block: 'center' }); return true;
     }
@@ -597,7 +614,7 @@
   root.addEventListener && root.addEventListener('submit', function (e) {
     var f = e.target, M = on(f), over = false; if (!M || !M.pending()) return; e.preventDefault(); e.stopImmediatePropagation(); if (f.efgHold) return; f.efgHold = true;
     function send(map) { if (over) return; over = true; f.efgHold = false; if (!f.isConnected || f.hidden) return; M.scan(map, true); if (f.requestSubmit) f.requestSubmit(); else f.querySelector('button[type=submit]').click(); }
-    setTimeout(function () { send(root.EFGMapData || null); }, 2500); M.map().then(send);
+    setTimeout(function () { send(root.EFGMapData || null); }, 2500); M.map().then(function (map) { setTimeout(function () { send(map); }, 0); });      // not inside this submit: a browser drops a second one that starts before the first is over
   }, true);
 
   /* The half-filled request. grab: everything typed. back: it goes into an empty form. A day that has passed stays out, and so do files: a page cannot keep them. */
