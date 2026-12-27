@@ -31,7 +31,7 @@ for (const [re, file, says] of NUMBERS) {
 if (!fs.existsSync(LIB)) console.log('note: the freight library is not on this machine, so its lines were not read');
 ok(!/\d/.test(left), 'a number with no source: ' + (left.match(/.{0,40}\d.{0,40}/) || [''])[0]);
 /* the library has no inside width for a conestoga: this site's own conestoga page is where it stands */
-ok(fs.readFileSync(path.join(root, 'conestoga-freight.html'), 'utf8').includes("<dt>Freight width</dt><dd class="n">8'</dd><dd>inside the frame</dd>"), 'conestoga-freight.html does not give the inside width');
+ok(fs.readFileSync(path.join(root, 'conestoga-freight.html'), 'utf8').includes(`<dt>Freight width</dt><dd class="n">8'</dd><dd>inside the frame</dd>`), 'conestoga-freight.html does not give the inside width');
 ok(/<th scope="row">Trailers<\/th>.*href="conestoga-freight\.html"/.test(src), 'the Trailers source row does not link the conestoga page');
 /* freight named beside the lumber tarp: each one has a lumber tarp line in the library */
 ok(src.includes('Finished lumber, plywood, drywall and roofing. Freight'), 'the lumber tarp row changed: check each kind of freight against the library, then this test');
