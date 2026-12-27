@@ -1,6 +1,6 @@
 /* Carrier vetting and Technology. One reading line sits about two thirds down the window; every [data-q] learns how far it has passed that line (--q, 0 to 1), gets .now while it is passing and .on past its middle.
    The line follows the scroll with a short glide, both ways. It reads the scroll and never changes it. On Technology the same line drives a truck along the drawn road.
-   Without this file, or when the reader asks for less motion, assets/sys.css shows everything finished. */
+   Without this file, or when the reader asks for less motion, assets/sys.css and assets/systems.css show everything finished. */
 (function () {
   var m = document.querySelector('main.sy'), still = matchMedia('(prefers-reduced-motion:reduce)');
   if (!m || still.matches || !('IntersectionObserver' in window)) return;
@@ -14,7 +14,7 @@
   }, { rootMargin: '0px 0px -22% 0px', threshold: .12 });
   all('[data-in]').forEach(function (x) { if (x.matches('.zg,.zm')) x.classList.add('go'); else see.observe(x); });
 
-  var marks = all('[data-q]').map(function (e) { return { e: e, kids: all('[style*="--k"]', e) }; }), stages = m.querySelector('.zs'), open = m.querySelector('.zf'), sys = all('.sy1'), checks = m.querySelector('.zc'), scan, trip = m.querySelector('.zr'), T;
+  var marks = all('[data-q]').map(function (e) { return { e: e, kids: all('[style*="--k"]', e) }; }), stages = m.querySelector('.zs'), checks = m.querySelector('.vk'), vd = m.querySelector('.vk .yes'), stop = m.querySelector('.vk .st'), scan, trip = m.querySelector('.zr'), T;
   if (checks) { scan = document.createElement('i'); scan.className = 'scan'; scan.setAttribute('aria-hidden', 'true'); checks.appendChild(scan); }
 
   if (trip) {
@@ -51,7 +51,7 @@
     var left = document.documentElement.scrollHeight - innerHeight - y0; if (left < goal * .5) want += (goal * .5 - left) * .6;
     if (Y === null || Math.abs(want - Y) > innerHeight * 2.5) Y = want; else Y += (want - Y) * .17;
     if (Math.abs(want - Y) < .4) Y = want;
-    var line = Y - y0, reads = marks.map(function (k) { return k.e.getBoundingClientRect(); }), z = checks && checks.getBoundingClientRect(), rec = z && innerWidth > 700 && checks.querySelector('table.rec').getBoundingClientRect(), s = stages && stages.getBoundingClientRect(), t = T && T.box.getBoundingClientRect();
+    var line = Y - y0, reads = marks.map(function (k) { return k.e.getBoundingClientRect(); }), z = checks && checks.getBoundingClientRect(), rec = z && innerWidth > 1180 && checks.querySelector('table').getBoundingClientRect(), s = stages && stages.getBoundingClientRect(), t = T && T.box.getBoundingClientRect();
     marks.forEach(function (k, i) {
       var b = reads[i], q = b.height ? clip((line - b.top) / b.height) : +(line > b.top); set(k.e, '--q', q); on(k.e, 'on', q >= .5); on(k.e, 'now', q > 0 && q < 1);
       if (k.e.parentNode.classList.contains('zi')) {
@@ -60,7 +60,8 @@
         if (k.e.classList.contains('i4')) { var u = 0; [.2, .4, .6, .8].forEach(function (a) { u += clip((q - a + .06) / .06); }); set(k.e, '--left', 4 - u < 0 ? 0 : 4 - u); }
       }
     });
-    if (open) { var got = 0; sys.forEach(function (e) { got += clip((+e.style.getPropertyValue('--q') - .5) * 4); }); set(open, '--left', 4 - got); }
+    // the count of checks still open falls to nothing as the answer comes up, and the reason lights with the stop
+    if (vd) { set(vd, '--left', 6 * (1 - clip((+vd.style.getPropertyValue('--q')) * 1.7))); on(stop.closest('.ck'), 'bad', stop.classList.contains('on')); }
     if (scan) { var y = line - z.top; if (rec) { scan.style.left = rec.left - z.left + 'px'; scan.style.transform = 'translateY(' + y.toFixed(1) + 'px)'; } on(scan, 'in', !!rec && Y !== want && y > 60 && y < z.height - 150); }
     if (s) {
       var across = getComputedStyle(stages).display === 'grid', p = across ? clip((line - s.top + innerHeight * .1) / (innerHeight * .34)) : clip((line - s.top) / s.height); set(stages, '--p', p);

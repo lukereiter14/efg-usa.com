@@ -1,0 +1,149 @@
+/* Carrier vetting and Technology. Loads after sys.css, which holds the ground, the first charts and the motion these two pages began with; this file holds what is laid out tighter since Dec 27.
+   Same rules: everything reads and is finished without script, nothing holds the scroll, orange is for a stop. assets/sys.js gives [data-q] its --q and .on. */
+.pl main.sy .sec{padding-block:clamp(44px,4.6vw,88px)}
+.pl main.sy :is(#tech-load,#tech-stack,#tech-portal,#tech-questions,#vet-checks,#vet-dock,#vet-questions) h2{font-weight:900;font-size:clamp(1.875rem,1rem + 2.4vw,3.75rem);line-height:1.02;letter-spacing:-.035em}
+.pl main.sy h2+p{margin-top:12px}
+.pl main.sy .sm{font-size:16px}
+.pl main.sy .sm a{color:#fff;white-space:nowrap}.pl main.sy p{text-wrap:pretty}
+.zg,.zm{padding-bottom:clamp(40px,4vw,76px)}
+
+/* the six checks: one row each, two sample carriers running down through all of them */
+.vk{--rh:clamp(44px,3.1vw,60px);--p:clamp(12px,1.2vw,22px);--x:7px;--in:32px;--c:minmax(0,3.4fr) minmax(0,2fr) minmax(0,1.75fr) minmax(0,1.75fr) minmax(0,3.2fr);position:relative;margin-top:clamp(12px,1.4vw,26px)!important}
+.vk>li{display:grid;grid-template-columns:var(--c);border-top:1px solid var(--ln)}
+.vk>.hd3{position:sticky;z-index:3;top:var(--hs,110px);background:var(--g1);border-top:0;box-shadow:0 1px 0 var(--ln)}
+.hd3 span{padding:12px 0 11px;font:700 16px/1.25 var(--disp);color:#fff}.hd3 span:nth-child(3),.hd3 span:nth-child(4){padding-left:var(--in)}
+.vk .tx{padding:calc(var(--p) + 6px) 20px var(--p) 0}
+.pl main.sy .vk h3{font-weight:900;font-size:clamp(1.625rem,1.1rem + 1.35vw,2.75rem);line-height:1;letter-spacing:-.035em}
+.pl main.sy .vk .src{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;min-height:26px;margin:clamp(8px,.8vw,14px) 0 0;font-size:16px;line-height:1.2}
+.vk .src .tl{--t:clamp(24px,1.75vw,32px)}.pl main.sy .vk .fd{font-weight:700;color:var(--dim)}
+.pl main.sy .vk .src+p{margin-top:12px;font-size:var(--small);line-height:1.4}
+.vk table{grid-column:2/5;display:grid;grid-template-columns:2fr 1.75fr 1.75fr;align-content:start;width:100%;margin:0;padding-block:var(--p)}
+.pl main.sy .vk :is(tbody,tr){display:contents}.pl main.sy .vk table{display:grid;margin:0;overflow-x:clip}.vk thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pl main.sy .vk :is(table,thead,tbody,tr,th,td){border:0!important;background:none;box-shadow:none;text-transform:none;letter-spacing:0}
+.pl main.sy .vk tbody :is(th,td){display:flex;align-items:center;height:var(--rh);min-width:0;padding:0 10px 0 0;text-align:left;font:400 var(--small)/1.2 var(--disp);color:var(--dim)}
+.pl main.sy .vk tbody .v{position:relative;padding-left:var(--in);font-weight:700;color:#fff;white-space:nowrap}
+.vk .v::before,.vk .v::after{content:"";position:absolute;left:var(--x);top:0;height:100%;width:2px;background:#3E4851}
+.vk .v::after{height:calc(var(--q,1)*100%);background:#fff}
+/* the line runs on through the space between two checks */
+.vk tbody tr:first-child .v::before{top:calc(-1*var(--p) - 1px);height:calc(100% + var(--p) + 1px)}.vk tbody tr:first-child .v::after{top:calc(-1*var(--p) - 1px);height:calc(var(--q,1)*(100% + var(--p) + 1px))}
+.vk tbody tr:last-child .v::before{height:calc(100% + var(--p))}.vk tbody tr:last-child .v::after{height:calc(var(--q,1)*(100% + var(--p)))}
+.vk tbody tr:only-child .v::before{height:calc(100% + 2*var(--p) + 1px)}.vk tbody tr:only-child .v::after{height:calc(var(--q,1)*(100% + 2*var(--p) + 1px))}
+.vk .v>span{position:relative}
+.vk .v>span::before{content:"";position:absolute;z-index:1;left:calc(-1*var(--in));top:calc(50% - 8px);width:16px;height:16px;background:#fff;box-shadow:0 0 0 3px var(--g1)}
+.vk .un{word-spacing:-.1em}.vk .un>*{padding:2px 4px 0}.vk .un>:first-child{margin-left:-4px}.vk .un span{font-weight:400;color:var(--dim)}.pl main.sy .vk .un b{background:#fff;color:var(--graphite);font-weight:800}
+.vk .why{position:relative;padding-block:var(--p)}.vk .why p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vk .why ul{display:grid;grid-template-rows:repeat(var(--n),var(--rh))}
+.pl main.sy .vk .why li{position:relative;grid-row:var(--r);align-self:center;padding-left:24px;font-size:var(--small);line-height:1.22}
+.vk .why li::first-letter{text-transform:uppercase}
+.vk .why li::before{content:"";position:absolute;left:0;top:calc(50% - 11px);width:5px;height:22px;background:#59646E}
+.pl main.sy .vk .why .hot{color:#fff;font-weight:700}.vk .why .hot::before{background:var(--sig);height:44px;top:calc(50% - 22px)}
+/* the stop: sample B's line ends here, and a bar runs from the reading to the reason */
+.pl main.sy .vk .st>span{padding:.14em .4em .04em;margin-left:-.4em;background:var(--sig);color:var(--graphite)}
+.vk .st>span::before{left:calc(-1*var(--in) + .4em);background:var(--sig)}
+.vk .st>span::after{content:"";position:absolute;left:100%;top:calc(50% - 1px);width:40vw;height:3px;background:var(--sig);transform-origin:0 50%}
+.vk tbody tr:last-child .st::before{content:none}.vk tbody tr:last-child .st::after{height:calc(var(--q,1)*50%)}
+/* the answer */
+.vk>.all{border-top:0;align-items:start}.vk .all .tx{padding-top:14px}
+.vk .ans{grid-column:2/6;display:grid;grid-template-columns:minmax(0,3.75fr) minmax(0,4.95fr);gap:clamp(10px,1vw,18px)}
+.pl main.sy .vk .ans p{margin:0;max-width:none;font-size:var(--small);line-height:1.32;color:var(--graphite)}
+.vk .yes{display:flex;align-items:center;gap:clamp(14px,1.5vw,26px);background:#fff}.vk :is(.yes,.nay){padding:clamp(14px,1.3vw,24px) clamp(16px,1.5vw,28px)!important}.vk .nay{background:var(--sig)}
+.pl main.sy .vk .ans b{display:block;margin-bottom:6px;font-weight:900;font-size:clamp(1.5rem,.9rem + 1.35vw,2.5rem);line-height:1;letter-spacing:-.035em;color:var(--graphite)}
+.pl main.sy .vk .ans .nm{font-size:clamp(4.5rem,3rem + 3.6vw,7.5rem);line-height:1}
+.vk .od{transform:translateY(calc(var(--left,0)*1em - 6em))}
+.vk+.sm{margin-top:clamp(20px,2vw,36px)!important}
+.vk .scan{position:absolute;z-index:1;right:0;top:0;height:1px;background:#8A959E;opacity:0;pointer-events:none;transition:opacity .3s}.vk .scan.in{opacity:.55}
+
+/* your dock, and the questions */
+.dq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,104px);align-items:start}
+.dq dl{margin:clamp(14px,1.4vw,24px) 0 0;border-bottom:1px solid var(--ln)}
+.dq dl>div{display:grid;grid-template-columns:minmax(0,8.6em) minmax(0,1fr);gap:16px;padding:13px 0 12px;border-top:1px solid var(--ln)}
+.pl main.sy .dq :is(dt,dd){margin:0;font-size:var(--small);line-height:1.4}.pl main.sy .dq dt{font-weight:700}
+.pl main.sy .dq dd a{color:var(--fog);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;white-space:nowrap;display:inline-block;padding-block:6px;margin-block:-6px}
+.dq .fold+.sm{margin-top:18px}
+
+/* Technology */
+.zw{margin-top:clamp(10px,1.2vw,22px)!important}
+.zw>div{padding-block:clamp(10px,1vw,20px)}
+.pl main.sy .zw dd{font-size:var(--big);line-height:1.4}
+/* four systems, two and two, each with the reading it comes back with */
+.zi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(40px,6vw,128px);margin-top:clamp(18px,2vw,36px)}
+.zi>div{display:flex;flex-direction:column;padding-block:clamp(20px,2vw,38px)}
+.pl main.sy .zi>div>p{max-width:none;margin-top:8px;font-size:var(--small);line-height:1.4}
+.zi .ix{align-self:stretch;margin-top:clamp(14px,1.4vw,26px)}
+.i1 li b{font-size:clamp(3rem,2rem + 2.6vw,5.5rem)}.i1 .sw{height:100%}
+.pl main.sy .br{height:clamp(38px,2.9vw,52px);margin-bottom:8px}.pl main.sy .mo1{margin-bottom:8px}.i2 .ix{padding-bottom:34px}
+.i3 ol{height:clamp(92px,8vw,136px)}.tk1{left:max(58px,calc(var(--q,1)*100%))}
+.op .nm{font-size:clamp(4.5rem,3rem + 3.4vw,7rem)}
+.pl main.sy .i4 li{padding:9px 0 8px}
+/* the map carries the picture; the words and the updates stand beside it */
+.zr{grid-template-columns:minmax(0,6fr) minmax(0,5.4fr);grid-template-rows:auto 1fr;column-gap:clamp(32px,4.4vw,88px);margin-top:0}
+.zr .mp{grid-column:1;grid-row:1/3}.zr .hx{grid-column:2;grid-row:1}.zr .lg1{grid-column:2;grid-row:2;padding-top:clamp(22px,2.4vw,46px)}
+.pl main.sy .lg1 .sm{margin-bottom:16px}
+.pl main.sy .lg1 li{padding:0 0 clamp(16px,2vw,36px) 34px}.pl main.sy .lg1 li:last-child{padding-bottom:0}
+.zs{margin-top:clamp(16px,1.6vw,28px)!important}.pl main.sy .zsh{margin-top:clamp(34px,3.2vw,56px)}
+.zs>div{padding-top:30px}.zs dt{font-size:clamp(1.25rem,.8rem + .8vw,1.75rem)}.zs dd{margin-top:5px}
+.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(28px,4vw,76px);margin:clamp(14px,1.6vw,28px) 0 0}
+.pl main.sy .q3 dt{font-weight:700;font-size:var(--big);line-height:1.3}.pl main.sy .q3 dd{margin:6px 0 0;font-size:var(--small);line-height:1.45}
+.q3+.sm{margin-top:clamp(18px,2vw,34px)}
+
+/* ---- motion, only while .mo is on ---- */
+.mo .vk h3{color:var(--dim)!important;transition:color .35s}.mo .vk h3.on{color:#fff!important}
+.pl main.sy.mo .vk tbody .v{color:var(--dim)}.pl main.sy.mo .vk tbody .v.on{color:#fff}
+.mo .vk .v>span::before{background:var(--g1);box-shadow:inset 0 0 0 2px #7B8791,0 0 0 3px var(--g1);transition:background-color .15s,box-shadow .15s}
+.mo .vk .v.on>span::before{background:#fff;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px var(--g1);animation:sy-hit .5s var(--e)}
+.mo .vk .v.on:not(.st)>span:not(.un){animation:sy-flash .55s linear}
+.pl main.sy.mo .vk .un b{background:none;color:inherit;font-weight:400}
+.mo .vk .on .un>*{animation:sy-seek .2s linear both}.mo .vk .on .un>:nth-child(2){animation-delay:.2s}.mo .vk .on .un>:nth-child(3){animation-delay:.4s}
+.mo .vk .on .un b{animation:sy-lock .2s linear .6s both!important}
+.pl main.sy.mo .vk .st>span{background:none;color:var(--dim)}.pl main.sy.mo .vk .st.on>span{background:var(--sig);color:var(--graphite)}
+.mo .vk .st.on>span::before{background:var(--sig);box-shadow:0 0 0 3px var(--g1)}
+.mo .vk .st>span::after{transform:scaleX(0);transition:transform .5s var(--e) .1s}.mo .vk .st.on>span::after{transform:none}
+.pl main.sy.mo .vk .hot{color:var(--fog);transition:color .2s .35s}.mo .vk .hot::before{background:#59646E;height:22px;top:calc(50% - 11px);transition:.25s var(--e) .4s}
+.pl main.sy.mo .vk .bad .hot{color:#fff}.mo .vk .bad .hot::before{background:var(--sig);height:44px;top:calc(50% - 22px)}
+.mo .vk .ans>*{background:linear-gradient(var(--k),var(--k)) 0 0/100% 0% no-repeat #232B31;transition:background-size .5s var(--e)}.mo .vk .yes{--k:#fff}.mo .vk .nay{--k:var(--sig)}.mo .vk .ans>.on{background-size:100% 100%}
+.pl main.sy.mo .vk .ans :is(p,b,span){transition:color .25s}.pl main.sy.mo .vk .ans>:not(.on),.pl main.sy.mo .vk .ans>:not(.on) :is(p,b){color:var(--dim)}.pl main.sy.mo .vk .ans>:not(.on) .nm{color:#fff}
+
+@media (max-width:1180px){
+/* tablets: the check and where it is looked up on one line, the readings under it, the reasons beside them */
+.vk{--c:minmax(0,2fr) minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,3fr)}
+.hd3 span:first-child{display:none}.hd3 span:nth-child(3),.hd3 span:nth-child(4){padding-left:var(--in)}
+.vk .tx{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 0}.pl main.sy .vk .src{margin:0}
+.vk table{grid-column:1/4;grid-template-columns:2fr 1.6fr 1.6fr}.vk{--p:8px}
+.vk .all .tx{display:block;padding-bottom:14px}.pl main.sy .vk .all .src{margin-top:10px}.vk .ans{grid-column:1/-1}
+}
+@media (max-width:900px){
+.vk{--in:26px}.vk .un{font-size:15px;letter-spacing:-.02em;word-spacing:-.15em}.vk .un>*{padding-inline:2px}.vk .un>:first-child{margin-left:-2px}
+.dq .in{display:block}.dq .in>div+div{margin-top:40px}
+.zg>div{grid-template-rows:44px repeat(6,40px) auto}.zg .n{height:40px}
+.zi{grid-template-columns:minmax(0,1fr)}.zi .ix{margin-top:12px}.i2 .ix{padding-bottom:40px}
+.zr{display:block}.zr .mp{margin-top:18px}.zr .lg1{margin-top:0;padding-top:16px}
+.zw>div{row-gap:6px}
+.zs::before,.zs::after{bottom:0}.zs>div:last-child::after{content:"";position:absolute;z-index:1;left:0;top:20px;bottom:0;width:16px;background:var(--g1)}
+.zs>div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;padding:0 0 14px 34px}.zs>div:last-child{padding-bottom:0}.zs dd{margin:1px 0 0}
+.q3{display:block}.q3>div{padding-block:10px;border-top:1px solid var(--ln)}
+}
+@media (max-width:700px){
+.pl main.sy .sec{padding-block:36px}
+.pl main.sy .open{padding-block:26px 20px}
+/* phones: the readings in three lined up columns; the reasons become one sentence */
+.vk{--rh:37px;--p:6px;--x:6px;--in:23px;--c:minmax(0,.92fr) minmax(0,1fr) minmax(0,1fr)}
+/* the answer slides over the column heads, which have nothing more to head */
+.vk>.all{position:relative;z-index:4;background:var(--g1);border-top:1px solid var(--ln)}
+.hd3 span:nth-child(5){display:none}.hd3 span{padding:9px 0 8px}
+.vk .tx{padding:14px 0 0}.vk h3{white-space:nowrap}
+.pl main.sy .vk h3{font-size:1.625rem}
+.vk .src .tl{--t:21px}.pl main.sy .vk .src{gap:4px 16px;flex-wrap:nowrap}
+.vk .why{grid-column:1/-1;grid-row:2;padding:7px 0 5px}
+.pl main.sy .vk .why :is(p,ul,li){position:static;display:inline;width:auto;height:auto;clip-path:none;overflow:visible;padding:0;margin:0;font-size:17px;line-height:1.36;color:var(--fog)}.pl main.sy .vk .why p{color:var(--dim)}.vk .why p::after{content:" "}
+.pl main.sy .vk .why li::before{content:none}.pl main.sy .vk .why li:not(:last-child)::after{content:", "}.pl main.sy .vk .why li:last-child:not(:first-child)::before{content:"or ";position:static;background:none;color:var(--fog);font-weight:400}.pl main.sy .vk .why li:last-child::after{content:"."}
+.pl main.sy .vk .why .hot{color:#fff;font-weight:700}
+.vk table{grid-column:1/-1;grid-template-columns:minmax(0,.92fr) minmax(0,1fr) minmax(0,1fr);padding-bottom:12px}
+.pl main.sy .vk tbody :is(th,td){font-size:16px;padding-right:2px}.vk .v>span::before{width:14px;height:14px;top:calc(50% - 7px)}.vk .st>span::after{content:none}
+.vk .ans{grid-template-columns:minmax(0,1fr)}
+.pl main.sy .vk .ans .nm{font-size:4.75rem}
+.dq dl>div{grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:12px}
+.tk1{left:max(46px,calc(var(--q,1)*100%))}.i1 li b{font-size:3rem;margin-bottom:2px}.pl main.sy .i1 li{padding:9px 6px 9px 12px}
+.pl main.sy .i4 li{padding:7px 0 6px}
+.pl main.sy .lg1 li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px;align-items:baseline;padding:0 0 13px 30px;font-size:17px}.pl main.sy .lg1 li b{margin:0;font-size:17px}
+}
+@media (max-width:380px){.pl main.sy .vk tbody :is(th,td){font-size:15px;letter-spacing:-.012em}.vk{--in:20px}.vk .src .tl{--t:17px}.pl main.sy .vk .src{gap:4px 12px}.vk .un{font-size:14px}.pl main.sy .lg1 li{font-size:16px}.pl main.sy .lg1 li b{font-size:16px}}
