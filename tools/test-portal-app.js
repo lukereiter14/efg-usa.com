@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/papers-prints.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -127,7 +127,7 @@ async function office(route) {
   ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account,What\u2019s new', 'the menu: only screens that work, in the fixed order');
   ok(await cur(p) === 'Home' && await p.title() === 'Home | EFG Portal' && (await text(p, '#pt-acct')) === A[1] && await p.isHidden('#pt-co-box'), 'Home first, and the name of the company in the bar');
   for (const [h, name, view, title] of [['#/loads', 'Loads', 'loads', 'Loads'], ['#/quotes', 'Quotes', '', ''], ['#/tools', 'Tools', '', 'Tools'], ['#/account', 'Account', '', 'Account'], ['#/home', 'Home', 'home', 'Home'],
-    ['#/quote', 'Quotes'], ['#/quote/rush', 'Quotes'], ['#/contact', 'Account'], ['#/password', 'Account'], ['#/load/live:T-2041', 'Loads', 'load', 'Load T-2041'], ['#/load', 'Loads', 'loads'], ['#/tools/crane-day', 'Tools'], ['#/quotes/88213', 'Quotes'], ['#/paperwork', 'Home', 'home'], ['#/nonsense', 'Home', 'home'], ['#/load/%E0%A4%A', 'Loads', 'load']]) {
+    ['#/quote', 'Quotes'], ['#/quote/rush', 'Quotes'], ['#/contact', 'Account'], ['#/password', 'Account'], ['#/load/live:T-2041', 'Loads', 'load', 'Load T-2041'], ['#/load', 'Loads', 'loads'], ['#/tools/crane-day', 'Tools'], ['#/quotes/88213', 'Quotes'], ['#/paperwork', 'Loads', 'paperwork'], ['#/nonsense', 'Home', 'home'], ['#/load/%E0%A4%A', 'Loads', 'load']]) {
     await go(p, h); const v = await p.getAttribute('#pt-view', 'data-view');
     ok(await cur(p) === name && (!view || v === view) && (!title || await p.title() === title + ' | EFG Portal'), h + ' opens ' + name + ': ' + await cur(p) + ', ' + v + ', ' + await p.title());
     ok(await p.evaluate(() => { const a = document.activeElement; return /^H[23]$/.test(a.tagName) || a.closest('#pt-view,.pt-toolhost'); }), h + ': the focus is on the new screen');

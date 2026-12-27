@@ -26,12 +26,25 @@
   function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function dayIso(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONE }); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
+  /* From and to in one line. Neither is known: nothing, never a lone "to". */
+  function lane(l) { var a = city(l.origin), b = city(l.dest); return a || b ? (a || 'Pickup not set yet') + ' to ' + (b || 'delivery not set yet') : ''; }
+  /* The top line of a load: from and to, or only its number when neither is known. */
+  function title(l) {
+    var a = city(l.origin), b = city(l.dest), id = 'Load <span class="pt-lid">' + esc(l.id) + '</span>', h = '<h2 data-focus tabindex="-1">';
+    return a || b ? '<div class="label">' + id + '</div>' + h + esc(a || 'Pickup not set yet') + ' <i>to</i> ' + esc(b || 'delivery not set yet') + '</h2>' : h + id + '</h2>';
+  }
   /* The customer's own numbers on a load: [{kind: 'po' or 'bol', value}]. An office that does not send them, or sends something else, gives an empty list. */
-  var REFS = { po: 'PO', bol: 'BOL' };
+  var REFS = { po: 'PO', bol: 'BOL', serial: 'Serial', container: 'Container', mark: 'Mark' };
   function refsOf(v) {
     return (Array.isArray(v) ? v : []).filter(function (r) { return r && Object.prototype.hasOwnProperty.call(REFS, r.kind) && typeof r.value === 'string' && trim(r.value); }).map(function (r) { return { kind: r.kind, value: trim(r.value) }; });
   }
-  function refs(l) { return refsOf(l.refs).map(function (r) { return '<span class="pt-ref">' + (new RegExp('^' + REFS[r.kind] + '(?![a-z])', 'i').test(r.value) ? '' : REFS[r.kind] + ' ') + esc(r.value) + '</span>'; }).join(' '); }      // a number that already says PO is not told so twice
+  function refs(l) { return refsOf(l.refs).filter(function (r) { return r.kind === 'po' || r.kind === 'bol'; }).map(function (r) { return '<span class="pt-ref">' + (new RegExp('^' + REFS[r.kind] + '(?![a-z])', 'i').test(r.value) ? '' : REFS[r.kind] + ' ') + esc(r.value) + '</span>'; }).join(' '); }      // a number that already says PO is not told so twice
+
+  /* Serial numbers, containers and piece marks: one small line on the load, never in a list of loads. There can be many, so it names a few. */
+  function also(l) {
+    var o = ['serial', 'container', 'mark'].map(function (k) { var a = refsOf(l.refs).filter(function (r) { return r.kind === k; }).map(function (r) { return r.value; }); return a.length ? REFS[k] + (a.length > 1 ? 's' : '') + ' ' + esc(a.slice(0, 4).join(', ')) + (a.length > 4 ? ' and ' + (a.length - 4) + ' more' : '') : ''; }).filter(Boolean);
+    return o.length ? '<p class="lp-src lp-also">' + o.join('. ') + '</p>' : '';
+  }
 
   /* ---------------------------------------------------------------- the words */
   var WHO = { tracking: 'truck tracking', carrier: 'the carrier', efg: 'EFG' };
@@ -70,6 +83,7 @@
     for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(w + d.slice(4)) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
     return out;
   }
+  function workday(d) { var w = new Date(d + 'T12:00:00Z').getUTCDay(); return !!w && w < 6 && !OFF.test(w + d.slice(4)); }
   function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option>' + hourName(h) + '</option>'; }).join(''); }
   function when() {
     return '<div class="pw-when" data-say="now"><label for="pw-day">Contact me at</label><select id="pw-day"><option value="">Now</option>' + workdays().map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select>' +
@@ -99,7 +113,7 @@
   function shown(f) {
     var m = f.shown && typeof f.shown === 'object' ? f.shown : {}, o = {}, k;
     function yes(w) { return typeof m[w] === 'string' && !isNaN(Date.parse(m[w])); }
-    for (k in f) o[k] = f[k];
+    for (k in f) o[k] = f[k]; o.steady = !f.late && !f.quiet_since && !f.problem && f.next !== 'check_truck' && !(f.eta && after(f.eta.at, f.delivery));      // nothing is said about it: papers-prints.js then stays quiet too
     if (!yes('late')) { o.late = null; if (f.late || f.eta && after(f.eta.at, f.delivery)) o.eta = null; }
     if (!yes('problem')) o.problem = false;
     if (!yes('quiet')) {
@@ -170,7 +184,7 @@
   }
   /* The status in one line, for an email of the customer's own. Only what stands on the page, with its times. */
   function lineOf(l) {
-    var f = l.facts, r = refsOf(l.refs).filter(function (x) { return x.kind === 'po'; })[0], out = ['Load ' + l.id + (r ? ', ' + (/^PO(?![a-z])/i.test(r.value) ? '' : 'PO ') + r.value : '') + ', ' + (city(l.origin) || 'pickup not set yet') + ' to ' + (city(l.dest) || 'delivery not set yet')], seen = f ? f.place : l.last, eta = f ? f.eta && f.eta.at : l.expectedAt, k = f ? stage(f.milestone) : l.status;
+    var f = l.facts, r = refsOf(l.refs).filter(function (x) { return x.kind === 'po'; })[0], out = ['Load ' + l.id + (r ? ', ' + (/^PO(?![a-z])/i.test(r.value) ? '' : 'PO ') + r.value : '') + (lane(l) ? ', ' + lane(l).replace(/^P(?=ickup not)/, 'p') : '')], seen = f ? f.place : l.last, eta = f ? f.eta && f.eta.at : l.expectedAt, k = f ? stage(f.milestone) : l.status;
     out.push(k === 'unpicked' ? 'Not picked up yet' : 'Stage: ' + stageName(k)); if (f && doneSay(l)) out.push(doneSay(l));
     if (f) alerts(l).forEach(function (a) { out.push(a[1]); }); if (f && there(l)) out.push(thereSay(there(l)));
     if (k !== 'delivered' && k !== 'cancelled') { if (seen && seen.city && at(seen.at) && !(f && there(l))) out.push('Last seen near ' + city(seen) + ', ' + at(seen.at)); if (eta && Date.parse(eta) > Date.now() && !(f && there(l))) out.push('Expected ' + at(eta)); }
@@ -193,7 +207,7 @@
     ahead(l).forEach(function (s) {
       var to = s.to && Date.parse(s.to) > Date.parse(s.from) ? s.to : s.from && new Date(Date.parse(s.from) + 36e5).toISOString();
       L.push('BEGIN:VEVENT', 'UID:' + (l.id + '-' + s.id).replace(/[^\w-]+/g, '-') + '@efg-usa.com', 'DTSTAMP:' + now, s.from ? 'DTSTART:' + utc(s.from) : 'DTSTART;VALUE=DATE:' + s.day.replace(/-/g, ''), s.from ? 'DTEND:' + utc(to) : 'DTEND;VALUE=DATE:' + new Date(Date.parse(s.day + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''),
-        'SUMMARY:' + t(kindName(s) + ', ' + s.city + ', load ' + l.id), 'LOCATION:' + t([s.site, s.city].filter(Boolean).join(', ')), 'DESCRIPTION:' + t('Load ' + l.id + ', ' + city(l.origin) + ' to ' + city(l.dest) + '.\n' + (s.from ? '' : 'No set time yet.\n') + 'As of ' + at(new Date().toISOString()) + '. This entry does not change by itself. EFG Portal has the latest.'), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+        'SUMMARY:' + t(kindName(s) + ', ' + s.city + ', load ' + l.id), 'LOCATION:' + t([s.site, s.city].filter(Boolean).join(', ')), 'DESCRIPTION:' + t('Load ' + l.id + (lane(l) ? ', ' + lane(l) : '') + '.\n' + (s.from ? '' : 'No set time yet.\n') + 'As of ' + at(new Date().toISOString()) + '. This entry does not change by itself. EFG Portal has the latest.'), 'TRANSP:TRANSPARENT', 'END:VEVENT');
     });
     return L.concat('END:VCALENDAR').map(fold).join('\r\n') + '\r\n';
   }
@@ -370,7 +384,7 @@
     function line(ps, c) { return ps.length > 1 ? '<polyline class="' + c + '" points="' + ps.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/>' : ''; }
     function pin(p, c, t, low) { if (!p) return ''; var px = (p.x - vx) / w * 100, py = (p.y - vy) / h * 100; return '<span class="lp-pin" data-k="' + c + '"' + (low ? ' data-low' : '') + ' style="left:' + px.toFixed(2) + '%;top:' + py.toFixed(2) + '%"><i></i><b>' + esc(t) + '</b></span>'; }
     var gone = [a].concat(way, here ? [here] : []).filter(Boolean), now = gone[gone.length - 1], over = done(f, 'delivered');
-    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map: ' + city(l.origin) + ' to ' + city(l.dest) + (here ? ', last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
+    box.innerHTML = '<div class="lp-map"><svg viewBox="' + [vx, vy, w, h].map(Math.round).join(' ') + '" role="img" aria-label="' + esc('Map: ' + (lane(l) || 'load ' + l.id) + (here ? ', last seen near ' + city(f.place) + ', ' + at(f.place.at) : '')) + '"><path class="lp-land" d="' + m.land + '"/><path class="lp-lines" d="' + m.lines + '"/>' +
       (over && a && z ? line([a, z], 'lp-gone') : line(gone, 'lp-gone') + (now && z ? line([now, z], 'lp-togo') : '')) + '</svg>' + pin(a, 'end', city(l.origin), !!z && a && a.y > z.y) + pin(z, 'end', city(l.dest), !!a && z && z.y >= a.y) + (here ? pin(here, f.quiet_since ? 'quiet' : 'here', '') : '') + '</div>' +
       '<p class="lp-src">' + (here ? (f.quiet_since ? 'Last seen near ' : 'Truck near ') + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '. From truck tracking.' : done(f, 'picked_up') && !over ? 'No place from the truck yet.' : '') + ' Straight lines, not the road the truck takes.' +
       (lost.length ? ' Not on the map: ' + esc(lost.join(' and ')) + '.' : '') + ' Towns: GeoNames.</p>';
@@ -420,7 +434,7 @@
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l);
     return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">All loads</a>' +
-      '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
+      '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + also(l) + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       (thank ? thanks(o.docs) : '') +
       '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
@@ -527,5 +541,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, workday: workday, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();
