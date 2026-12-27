@@ -14,9 +14,14 @@
   'use strict';
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
-  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account']];      // the order never changes
+  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
   var OLD = { '': 'home', load: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
   var NEXT = 5, QUOTES = 10;
+  var NEWS = [
+    ['When you ask for a quote', [['Type it in one line', 'Type \u201cGrand Rapids to Dallas, flatbed, Thursday\u201d and the form fills itself. It shows what it understood, so you can check it.'], ['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
+      ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
+    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
+  ];
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
   function $$(sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); }
@@ -143,7 +148,7 @@
   }
 
   function make(o) {
-    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, entries = MENU.filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || o.screens[m[0]]; });
+    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, entries = MENU.filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
     nav.innerHTML = entries.map(function (m) { return '<a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a>'; }).join('');
     function has(k) { return entries.some(function (m) { return m[0] === k; }); }
 
@@ -254,6 +259,11 @@
       var h = at && $('#ac-' + at + '-h'); if (h) { h.focus(); h.parentNode.scrollIntoView({ block: 'nearest' }); }      // an old address that named one part
     }
 
+    /* ---- What's new: a page to look at when somebody wants to. No mark in the menu, no date, nothing that asks to be read. A new part of the portal gets a line here. */
+    function news() {
+      mount(head('What\u2019s new') + '<div class="ap-secs">' + NEWS.map(function (g) { return '<section class="ap-p"><h3>' + g[0] + '</h3><dl class="ap-news">' + g[1].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl><p class="ap-all"><a href="' + g[2] + '">' + g[3] + '</a></p></section>'; }).join('') + '</div>', 'news', 'What\u2019s new');
+    }
+
     /* ---------------------------------------------------------------- which screen */
     function route() {
       turn++;
@@ -267,7 +277,7 @@
         var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ }
         var live = now(); wait(); setTimeout(function () { if (live() && view.getAttribute('aria-busy')) view.innerHTML = '<p class="ap-wait" role="status">Getting this load.</p>'; }, 400);
         o.screens.load(id);
-      } else if (cur === 'home') home(); else if (cur === 'loads') loads(); else o.screens[cur](parts);
+      } else if (cur === 'home') home(); else if (cur === 'loads') loads(); else if (cur === 'news') news(); else o.screens[cur](parts);
     }
     view.addEventListener('change', function (e) { if (e.target.id === 'pw-day' || e.target.id === 'pw-hour') L.whenSet(view, e.target); });
     window.addEventListener('hashchange', route);
@@ -285,7 +295,7 @@
     /* Nothing of the last person, or of the other company, stays in the page. */
     function forget() { turn++; state.q = ''; state.filter = 'all'; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
 
-    return { route: route, mount: mount, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
+    return { newsLink: ['news', 'What\u2019s new', '<p>See what was added to EFG Portal.</p><p class="ap-all"><a href="#/news">What\u2019s new</a></p>'], route: route, mount: mount, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }
 
   window.EFGApp = { make: make, who: who, received: received, finds: finds, needs: needs };

@@ -124,7 +124,7 @@ async function office(route) {
 
   // ================================================================ the menu, the bar, the addresses
   p = await inside({ loads: { [A[0]]: full() } });
-  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account', 'the menu: only screens that work, in the fixed order');
+  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account,What\u2019s new', 'the menu: only screens that work, in the fixed order');
   ok(await cur(p) === 'Home' && await p.title() === 'Home | EFG Portal' && (await text(p, '#pt-acct')) === A[1] && await p.isHidden('#pt-co-box'), 'Home first, and the name of the company in the bar');
   for (const [h, name, view, title] of [['#/loads', 'Loads', 'loads', 'Loads'], ['#/quotes', 'Quotes', '', ''], ['#/tools', 'Tools', '', 'Tools'], ['#/account', 'Account', '', 'Account'], ['#/home', 'Home', 'home', 'Home'],
     ['#/quote', 'Quotes'], ['#/quote/rush', 'Quotes'], ['#/contact', 'Account'], ['#/password', 'Account'], ['#/load/live:T-2041', 'Loads', 'load', 'Load T-2041'], ['#/load', 'Loads', 'loads'], ['#/tools/crane-day', 'Tools'], ['#/quotes/88213', 'Quotes'], ['#/paperwork', 'Home', 'home'], ['#/nonsense', 'Home', 'home'], ['#/load/%E0%A4%A', 'Loads', 'load']]) {
@@ -177,7 +177,7 @@ async function office(route) {
     ok(/T-2042[\s\S]*near Texarkana, AR, \w+ \d+, [\d:]+ [AP]M CT/i.test(await text(p, '#ap-today')) && /near Louisville, KY, \w+ \d+/i.test(await text(p, '#ap-today')), 'held, ' + name + ': the last confirmed place stays, with its time');
     const later = ago(-26); ok(!seen.includes(await p.evaluate(x => EFGLoad.at(x), later)), 'held, ' + name + ': the later arrival time is not on Home');
     await go(p, '#/loads'); seen = await text(p, '#pt-list'); ok(!TELLS.test(seen) && !await p.$('.lp-flag') && !seen.includes(await p.evaluate(x => EFGLoad.at(x), later)), 'held, ' + name + ': nor does the list: ' + (TELLS.exec(seen) || [''])[0]);
-    for (const id of ['T-2042', 'T-2043', 'T-2031']) { await go(p, '#/load/live:' + id); seen = await p.evaluate(() => document.querySelector('#pt-view').textContent).then(s => s.replace(/It is late/g, '')); ok(!TELLS.test(seen) && !await p.$('.lp-alert') && !/Estimated/.test(seen), 'held, ' + name + ': nor the page of ' + id + ': ' + (TELLS.exec(seen) || [''])[0]); if (id === 'T-2043') ok(/Next: the truck gets to Nashville, TN/.test(seen), 'held: the next step is the plain one'); }
+    for (const id of ['T-2042', 'T-2043', 'T-2031']) { await go(p, '#/load/live:' + id); seen = await p.evaluate(() => document.querySelector('#pt-view').textContent).then(s => s.replace(/It is late/g, '')); ok(!TELLS.test(seen) && !await p.$('.lp-alert') && !/Estimated/.test(seen), 'held, ' + name + ': nor the page of ' + id + ': ' + (TELLS.exec(seen) || [''])[0]); if (id === 'T-2043') ok(/What happens next: the truck gets to Nashville, TN/.test(seen), 'held: the next step is the plain one'); }
     await p.context().close();
   }
   // one mark opens one thing only
@@ -241,7 +241,7 @@ async function office(route) {
 
   // ================================================================ the sample: the same frame
   set({}); p = await page({}, '/portal-sample.html'); await ready(p);
-  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && await p.title() === 'Sample: Home | EFG Portal', 'the sample has the same menu, and a made-up company');
+  ok((await menu(p)).join() === 'Home,Loads,Quotes,Tools,Account,What\u2019s new' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && await p.title() === 'Sample: Home | EFG Portal', 'the sample has the same menu, and a made-up company');
   ok(await p.$$eval('#pt-view .ap-p', a => a.map(x => x.id).join()) === 'ap-needs,ap-today,ap-next,ap-quotes', 'and the same Home'); ok((await text(p, '.sp-strip')) === 'Sample loads. No load below is real, and nothing you enter is sent.', 'the notice, in the agreed words');
   await p.evaluate(() => scrollTo(0, 9999)); ok(await p.evaluate(() => { const r = document.querySelector('.sp-strip').getBoundingClientRect(); return r.top === 0 && r.height > 20; }), 'the notice stays in view');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE'); await go(p, '#/home');

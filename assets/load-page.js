@@ -159,6 +159,63 @@
     }
     return [now, next ? 'Next: ' + next : 'Nothing is left to do on this load.'];
   }
+  /* "What happens next", in one plain sentence: the next step, and the appointment or the planned day it has when that is still ahead. Nothing is worked out: no hour is guessed and nothing is promised. */
+  function nextSay(l) {
+    var f = l.facts, t = status(l)[1], k = f.next === 'at_delivery' ? 'delivery' : /^(truck|dispatched|at_pickup)$/.test(f.next) ? 'pickup' : '', s = k && f[k], nx = nextStop(l);
+    if (!/^Next: /.test(t)) return esc(t); t = 'What happens next: <b>' + esc(t.slice(6)) + '</b>';
+    if (nx && /^at_/.test(f.next)) { k = nx.kind; s = nx.status === 'planned' ? { from: nx.from, to: nx.to, how: nx.how, date: nx.day } : null; }
+    if (!s || f.late) return t;
+    if (s.how === 'appointment' && Date.parse(s.to || s.from) > Date.now()) return t + ' The ' + k + ' appointment is ' + esc(win(s.from, s.to)) + '.';
+    return s.how !== 'appointment' && s.date >= today() ? t + ' The ' + k + ' is planned for ' + esc(fdate(s.date)) + '.' : t;
+  }
+  /* The status in one line, for an email of the customer's own. Only what stands on the page, with its times. */
+  function lineOf(l) {
+    var f = l.facts, r = refsOf(l.refs).filter(function (x) { return x.kind === 'po'; })[0], out = ['Load ' + l.id + (r ? ', ' + (/^PO(?![a-z])/i.test(r.value) ? '' : 'PO ') + r.value : '') + ', ' + (city(l.origin) || 'pickup not set yet') + ' to ' + (city(l.dest) || 'delivery not set yet')], seen = f ? f.place : l.last, eta = f ? f.eta && f.eta.at : l.expectedAt, k = f ? stage(f.milestone) : l.status;
+    out.push(k === 'unpicked' ? 'Not picked up yet' : 'Stage: ' + stageName(k)); if (f && doneSay(l)) out.push(doneSay(l));
+    if (f) alerts(l).forEach(function (a) { out.push(a[1]); }); if (f && there(l)) out.push(thereSay(there(l)));
+    if (k !== 'delivered' && k !== 'cancelled') { if (seen && seen.city && at(seen.at) && !(f && there(l))) out.push('Last seen near ' + city(seen) + ', ' + at(seen.at)); if (eta && Date.parse(eta) > Date.now() && !(f && there(l))) out.push('Expected ' + at(eta)); }
+    if (f || l.told) out.push('As of ' + at(f ? f.as_of : new Date().toISOString()));
+    return out.join('. ') + '.';
+  }
+  /* The stops that are still ahead: [{id, kind, city, from, to, day}]. With an hour it is an hour, with a day only it is the whole day. */
+  function ahead(l) {
+    var f = l.facts, k = f ? stage(f.milestone) : l.status, a = stops(l); if (k === 'delivered' || k === 'cancelled' || k === 'quote') return [];
+    if (a) a = a.filter(function (s) { return s.status === 'planned'; }).map(function (s) { return { id: s.id || s.n, kind: s.kind, city: city(s), site: trim(s.site), from: s.from, to: s.to, day: s.day }; });
+    else a = [['pickup', l.origin, 'at_pickup'], ['delivery', l.dest, 'at_delivery']].map(function (p) { var s = (f ? f[p[0]] : l[p[0]]) || {}, gone = f ? done(f, p[2]) || p[0] === 'pickup' && done(f, 'picked_up') : p[0] === 'pickup' && /^(pickup|loaded)$/.test(k); return gone ? null : { id: p[0], kind: p[0], city: city(p[1]), from: f && s.from, to: f && s.to, day: s.date }; }).filter(Boolean);
+    return a.filter(function (s) { return s.city && (s.from ? Date.parse(s.to || s.from) > Date.now() : !!s.day && s.day >= today()); });
+  }
+  /* A calendar file (RFC 5545). It is made here from what stands on the page, and it does not change by itself: it says so inside too. The same stop keeps its id, so a newer file takes the place of the older one where the calendar does that. */
+  function ics(l) {
+    function t(x) { return String(x).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'); }
+    function utc(x) { return new Date(x).toISOString().replace(/[-:]|\.\d+/g, ''); }
+    function fold(x) { var out = '', n = 0; Array.from(x).forEach(function (c) { var b = unescape(encodeURIComponent(c)).length; if (n + b > 74) { out += '\r\n '; n = 1; } out += c; n += b; }); return out; }
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EFG//EFG Portal//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'], now = utc(Date.now());
+    ahead(l).forEach(function (s) {
+      var to = s.to && Date.parse(s.to) > Date.parse(s.from) ? s.to : s.from && new Date(Date.parse(s.from) + 36e5).toISOString();
+      L.push('BEGIN:VEVENT', 'UID:' + (l.id + '-' + s.id).replace(/[^\w-]+/g, '-') + '@efg-usa.com', 'DTSTAMP:' + now, s.from ? 'DTSTART:' + utc(s.from) : 'DTSTART;VALUE=DATE:' + s.day.replace(/-/g, ''), s.from ? 'DTEND:' + utc(to) : 'DTEND;VALUE=DATE:' + new Date(Date.parse(s.day + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''),
+        'SUMMARY:' + t(kindName(s) + ', ' + s.city + ', load ' + l.id), 'LOCATION:' + t([s.site, s.city].filter(Boolean).join(', ')), 'DESCRIPTION:' + t('Load ' + l.id + ', ' + city(l.origin) + ' to ' + city(l.dest) + '.\n' + (s.from ? '' : 'No set time yet.\n') + 'As of ' + at(new Date().toISOString()) + '. This entry does not change by itself. EFG Portal has the latest.'), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+    });
+    return L.concat('END:VCALENDAR').map(fold).join('\r\n') + '\r\n';
+  }
+  /* The quiet row under the status. Send it back stands here only when the thank you above is not there. */
+  function extras(l) {
+    var cal = ahead(l).length, k = stage(l.facts ? l.facts.milestone : l.status);
+    return '<div class="lp-x"><button class="pt-linkbtn" id="lp-copy" type="button">Copy the status</button>' + (cal ? '<button class="pt-linkbtn" id="lp-cal" type="button">Add to your calendar</button>' : '') + (k === 'delivered' && !calm(l) ? '<button class="pt-linkbtn" id="lp-back" type="button">Send it back</button>' : '') + '<p class="lp-src" id="lp-xs" role="status"></p></div>';
+  }
+  function copy(t) {      // the clipboard, or the old way where a browser has none
+    function old() { var a = document.createElement('textarea'), was = document.activeElement, ok = false; a.value = t; a.setAttribute('readonly', ''); a.className = 'pt-sr'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) { /* the line stands on the page */ } document.body.removeChild(a); if (was) was.focus(); return ok; }
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(function () { return true; }, old) : Promise.resolve(old());
+  }
+  /* The buttons that are on every load page, the short one too. */
+  function quiet(box, l, o) {
+    function on(id, fn) { var b = $(id, box); if (b) b.addEventListener('click', fn); } function tell_(h) { $('#lp-xs', box).innerHTML = h; }
+    on('#lp-next', function () { o.next(); }); on('#lp-back', function () { o.back(); });
+    on('#lp-copy', function () { var t = lineOf(l); copy(t).then(function (ok) { if (box.contains($('#lp-xs', box))) tell_((ok ? 'Copied: ' : 'Copy this line: ') + '<span class="lp-line">' + esc(t) + '</span>'); }); });
+    on('#lp-cal', function () {
+      var url = URL.createObjectURL(new Blob([ics(l)], { type: 'text/calendar' })), a = document.createElement('a'); a.href = url; a.download = 'load-' + String(l.id).replace(/[^\w-]+/g, '-') + '.ics'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      tell_('Open the file to add it. Your calendar does not change by itself: if a time moves, add it again from here.');
+    });
+  }
   /* What EFG has shown about a load that is not going to plan, said first, each with the time it was shared: [kind, heading, words, shared]. */
   function alerts(l) {
     var f = l.facts, out = [];
@@ -346,15 +403,15 @@
 
   /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
   function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
-  function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<button class="btn" id="lp-next" type="button">Book the next one</button></section>'; }
+  function thanks(docs) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + '<div class="lp-two"><button class="btn" id="lp-next" type="button">Book the next one</button><button class="btn line" id="lp-back" type="button">Send it back</button></div></section>'; }
   /* The paperwork, or what stands in its place. pod: the signed POD is among the rows. lost: nobody answered when we asked for the papers. */
   function paperwork(l, rows, pod, lost) { return lost ? '<p class="pt-none">We could not get the paperwork just now.</p>' : (stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !pod ? '<p class="pt-none">We will add the POD as soon as we have it.</p>' : '') + rows || '<p class="pt-none">No paperwork yet.</p>'; }
   function podFirst(kinds) { return function (a, b) { return (kinds(b) === 'pod') - (kinds(a) === 'pod'); }; }
   /* What a quote request takes over from a load. The dates stay empty: they are the next load's own. */
-  function again(l) {
-    var e = trim(l.equipment), n = { pickup_city: city(l.origin), delivery_city: city(l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity, pieces: l.pieces, weight_lb: l.weightLb || '', description: 'Like load ' + l.id + '.' }, o = {}, k;
+  function again(l, back) {      // back: the way home, with the ends and the stops turned round
+    var e = trim(l.equipment), n = { pickup_city: city(back ? l.dest : l.origin), delivery_city: city(back ? l.origin : l.dest), trailer: /^rgn$/i.test(e) ? 'RGN' : e.charAt(0).toUpperCase() + e.slice(1).toLowerCase(), commodity: l.commodity, pieces: l.pieces, weight_lb: l.weightLb || '', description: (back ? 'Return of load ' : 'Like load ') + l.id + '.' }, o = {}, k;
     for (k in n) if (n[k]) o[k] = String(n[k]);
-    var a = stops(l); if (a) o.stops = a.map(function (s) { return { kind: s.kind, city: s.city, state: s.state, site: s.site, pieces: s.pieces, what: s.what }; });
+    var a = stops(l); if (a && back) a.reverse(); if (a) o.stops = a.map(function (s) { return { kind: back ? s.kind === 'pickup' ? 'delivery' : 'pickup' : s.kind, city: s.city, state: s.state, site: s.site, pieces: s.pieces, what: s.what }; });
     return o;
   }
 
@@ -366,8 +423,8 @@
       '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + (o.who || '') +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       (thank ? thanks(o.docs) : '') +
-      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b> ' : '') + esc(s[1]) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
-      '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p></div>' +
+      '<div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p><p class="lp-nx">' + nextSay(l) + '</p>' + (f.word ? '<p class="lp-src">Last word on the truck: ' + esc(said(f.word.at, f.word.source)) + '</p>' : '') +
+      '<p class="lp-src">As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p>' + extras(l) + '</div>' +
       '<section class="lp-mapbox" aria-label="Map" hidden></section>' +
       '<div class="pt-cols"><section aria-labelledby="lp-h-steps"><h3 id="lp-h-steps">Step by step</h3>' + steps(l) + '</section>' +
       '<section aria-labelledby="lp-h-sure"><h3 id="lp-h-sure">What is confirmed</h3>' + sure(l) + '</section></div>' +
@@ -383,7 +440,7 @@
   /* bind(box, l, o): the buttons.  o.ask(words) -> Promise<{ok, why}>.  o.again(message) draws the load anew and says the message.  o.map: address of the map file.  o.next(): the customer wants the next load like this one. */
   function bind(box, l, o) {
     $('#lp-again', box).addEventListener('click', function () { this.disabled = true; o.again(''); });
-    if ($('#lp-next', box)) $('#lp-next', box).addEventListener('click', function () { o.next(); });
+    quiet(box, l, o);
     var mb = $('.lp-mapbox', box);
     if (o.map && l.facts.milestone !== 'cancelled') mapData(o.map).then(function (m) { if (box.contains(mb)) mb.hidden = !drawMap(mb, l, m); }).catch(function () { /* the page says it all without a picture */ });
     $$('[data-open]', box).forEach(function (b) {
@@ -470,5 +527,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

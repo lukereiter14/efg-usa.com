@@ -70,7 +70,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the menu and the list */
   let p = await fresh(); p.setDefaultTimeout(8000); await signIn(p);
-  same(await p.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account'], 'Tools has its place in the menu');
+  same(await p.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account', 'What\u2019s new'], 'Tools has its place in the menu');
   ok(!p.loaded.some(u => /portal-tool-|load-plan|crane-day|machine-sizes/.test(u)), 'nothing of a tool is loaded before one is opened');
   await p.click('#pt-nav a[data-v=tools]'); await p.waitForSelector('.pt-tools');
   same(await p.locator('#pt-nav [aria-current]').allTextContents(), ['Tools'], 'Tools is marked in the menu');
@@ -180,7 +180,7 @@ const field = (body, name) => (new RegExp('name="' + name + '"\\r\\n\\r\\n([\\s\
 
   /* ---- the demo */
   g = await fresh(); await g.goto(base + '/robots.txt'); await g.evaluate(() => localStorage.setItem('efg-load-plan', '{"t":' + Date.now() + ',"name":"Mine","rows":[]}')); g.loaded.length = 0;
-  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
+  await g.goto(base + '/portal-sample.html'); same(await g.locator('#pt-nav a').allTextContents(), ['Home', 'Loads', 'Quotes', 'Tools', 'Account', 'What\u2019s new'], 'the demo has the menu'); await g.click('#pt-nav a[data-v=tools]'); await g.waitForSelector('.pt-tools'); await shot(g, 'sample-list');
   for (const k of KEYS) { t = await openTool(g, k); await t.locator(MARK[k]).first().waitFor({ state: 'visible' }); ok(await g.locator('.sp-strip').isVisible(), 'the demo opens ' + k + ', under the sample notice'); const said = await t.locator('body').innerText(); ok(!/sign(ed)? out/i.test(said), 'the demo says nothing of signing out: ' + k); if (/sign out/.test(read(doc(k))) && k !== 'load-ready') ok(/What you type is not sent to us\./.test(said), 'the demo says what is typed is not sent: ' + k); }
   t = await openTool(g, 'load-plan'); same(await t.locator('#lp-name').inputValue(), '', 'the demo shows nothing real that is on the device');
   t = await openTool(g, 'how-many'); await t.locator('#tf-go').click(); await g.waitForSelector('.pt-carried'); ok(/^\d+$/.test(await g.locator('#pt-qf [name=pieces]').inputValue()) && await g.locator('#pt-qf [name=pickup_city]').inputValue() === '' && /nothing is sent/.test(await g.locator('#q-off').innerText()), 'the demo puts the numbers in the request, and says nothing is sent'); await shot(g, 'sample-carried');

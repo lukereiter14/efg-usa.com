@@ -337,3 +337,41 @@ p .pt-linkbtn{margin-block:-10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.ab,.ap-nav,.af,.sp-strip,.skip,.pw .btn,.pw-when,.pw img,.pt-back{display:none!important}.ap{display:block}.ap-main{padding:0}body{background:#fff}}
 @media (forced-colors:active){.pt-hex,.ap-n{forced-color-adjust:none}}
+
+/* the quiet part of the quote request (assets/quote-more.js) */
+.qm-one{margin-bottom:-6px}
+.qm-b{min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--head);font:700 1rem/1.3 var(--disp);text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#qm-one:not([hidden]){display:grid;gap:14px;padding:6px 0 10px}
+.qm-go{display:grid;gap:10px}
+@media (min-width:600px){.qm-go{grid-template-columns:minmax(0,1fr) auto}}
+.qm-got:empty{display:none}
+.qm-got{padding:12px 14px;border-left:4px solid var(--head);background:var(--sub)}
+.qm-got p{font-size:1rem;line-height:1.5}
+.qm-got .pt-spec{margin-top:6px}
+.qm-got i{font-style:normal}
+.qm-got small{display:block;font-size:.9375rem;color:var(--steel)}
+.qm-q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;font-weight:700}
+.qm-q>b{flex-basis:100%;font:inherit}
+.qm-w{min-width:48px;min-height:44px;padding:6px 12px 4px;border:1px solid var(--field);border-radius:3px;background:var(--panel);color:var(--head);font:700 1rem/1.2 var(--disp);cursor:pointer}
+.qm-q select{width:auto;min-height:44px}
+.qm>summary{display:flex;align-items:center;gap:10px;min-height:44px;list-style:none;font:700 1rem/1.3 var(--disp);color:var(--head);cursor:pointer}
+.qm>summary::-webkit-details-marker{display:none}
+.qm>summary::before{content:"+";width:14px;font-size:1.25rem;line-height:1;text-align:center}
+.qm[open]>summary::before{content:"\2212"}
+.qm-n{margin-left:-6px;font-weight:400;color:var(--steel)}
+.qm-in{display:grid;gap:18px;padding:8px 0 6px}
+.qm-two .fr{margin-top:12px}
+.qm-ticks{display:grid;gap:0 18px}
+@media (min-width:600px){.qm-ticks{grid-template-columns:repeat(2,minmax(0,1fr))}.qm-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qm-t{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:center;min-height:56px;cursor:pointer}
+.msgf .qm-t input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;border:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--on)}
+.qm-t b{display:block;font:700 1rem/1.3 var(--disp);color:var(--head)}
+.qm-t small{display:block;font-size:.9375rem;line-height:1.35;color:var(--steel)}
+.qm-note{padding:10px 14px;border-left:4px solid var(--head);background:var(--quiet);font-size:1rem;line-height:1.5;color:var(--ink)}
+.qm-note[hidden]{display:none}
+.qm-saved:empty{display:none}
+.qm-kept{margin:0 0 16px;font-size:1rem;line-height:1.5;color:var(--text)}
+.ap-news dt{margin-top:12px;font:700 1rem/1.3 var(--disp);color:var(--head)}
+.ap-news dd{margin:2px 0 0;max-width:62ch}
+/* on a phone the bar is full: the way there is at the foot of Account */
+@media (max-width:599px){.ap-nav a[data-v=news]{display:none}}

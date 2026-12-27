@@ -79,7 +79,7 @@
         a.href = url; a.download = l.id + '-' + k.toUpperCase() + '-sample.pdf'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       });
     });
-    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : ''); } });
+    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes'; }, map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : ''); } });
     if (message) L.tell(view, message);
   }
   function keep(l, q) {      // the same rules a real request meets, kept in this tab only
@@ -102,20 +102,22 @@
     length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
   var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
+  var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
   function quote(rush) {
     var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
     app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
     if (!rush && window.EFGStops) window.EFGStops.mount(f);
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
+    if (!rush && M) M.mount(f, { map: 'assets/load-map-data.js?v=1', loads: function () { return Promise.resolve(loads); } });
     if (!rush && all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
     var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
     view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
     f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
-      e.preventDefault(); if (!f.reportValidity()) return;
-      var st = window.EFGStops ? window.EFGStops.words(f) : '';
-      document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
-      if (!rush) carried = null;
+      e.preventDefault(); if (!f.reportValidity() || !rush && M && M.hold(f)) return;
+      var st = window.EFGStops ? window.EFGStops.words(f) : '', op = !rush && M ? M.words(f) : '';
+      document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
+      if (!rush) { carried = null; if (M) M.sent(f); }
       app.say(window.EFGApp.received(card, 'real'));
     });
     done.querySelector('.again').addEventListener('click', function () { quote(rush); });
@@ -126,14 +128,16 @@
       ['pickup_city', 'delivery_city', 'trailer'].forEach(function (n) { var el = f.elements[n]; el.required = false; el.parentNode.querySelector('.req').remove(); });
       window.EFGDays(f.elements.pickup_date); view.querySelector('.tc-day').click();      // the truck was due today
     }
-    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
+    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
+    if (!rush && M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
   }
 
   function account(at) {
     app.sections('Account', [
       ['who', 'Your sign-in', '<div class="pt-spec"><div class="row"><b>Company</b><span>' + WHO.company + '</span></div><div class="row"><b>Email</b><span>' + WHO.email + '</span></div></div>'],
       ['password', 'Change your password', '<p>You change your password here. In the sample there is none.</p>'],
-      ['contact', 'Contact us', '<p>Our phone number is at the top of this page, and our email is at the bottom.</p>']
+      ['contact', 'Contact us', '<p>Our phone number is at the top of this page, and our email is at the bottom.</p>'],
+      app.newsLink
     ], at === 'contact' || at === 'password' ? at : '');
   }
 

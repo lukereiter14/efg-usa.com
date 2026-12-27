@@ -93,3 +93,11 @@
 .lp-mapbox .lp-src{margin-top:8px}
 
 @media (max-width:640px){ .lp-two .btn{flex:1 1 100%} .lp-pin b{font-size:12px} }
+
+/* the quiet row under the status */
+.lp-x{display:flex;flex-wrap:wrap;gap:0 24px}
+.lp-x .lp-src{flex-basis:100%;margin:0}
+.lp-x .lp-src:empty{display:none}
+.lp-line{color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.lp-nx b{color:var(--ink)}
+.lp-thx .lp-two{margin-top:16px}
