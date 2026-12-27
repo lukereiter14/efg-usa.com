@@ -87,3 +87,4 @@
 .who .bh-t li .tl{height:calc(30px*var(--k))}
 .who .bh-r{grid-template-columns:minmax(0,1fr)}
 }
+@media (min-width:801px) and (max-width:1279px){.who .bh-t{grid-template-columns:minmax(0,1fr) auto}.who .bh-t ul{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:14px 44px}.who .bh-t li .tl{height:calc(28px*var(--k))}}

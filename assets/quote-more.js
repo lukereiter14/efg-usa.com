@@ -555,7 +555,7 @@
       if (/^(pickup|delivery)_/.test(n) && S().on(f)) { S().open(f, n); return; } if (you && you.contains(spot(n))) openYou(true);
       var e = n === 'trailer' ? chips[0] : spot(n).querySelector('input,select,textarea'); e.focus(); if (e.scrollIntoView) e.scrollIntoView({ block: 'center' });
     }
-    function ready() { var a = check(); show(left, a.length > 1 ? a.length + ' things to fix. Each one is marked above.' + (soft ? ' Or press Get my quote again to send it as it is.' : '') : soft && a.length ? 'Or press Get my quote again to send it as it is.' : ''); if (a.length) { go(a[0]); return false; } return !askTown() && !askAgain(); }
+    function ready() { rates(); var a = check(); show(left, a.length > 1 ? a.length + ' things to fix. Each one is marked above.' + (soft ? ' Or press Get my quote again to send it as it is.' : '') : soft && a.length ? 'Or press Get my quote again to send it as it is.' : ''); if (a.length) { go(a[0]); return false; } return !askTown() && !askAgain(); }
     /* A town that could be in more states is asked once more at Send. The press after that sends it as it stands. */
     function askTown() {
       var c = ['pickup_city', 'delivery_city'].filter(function (n) { var e = f.elements[n]; return !S().on(f) && line(e.value) && e.efgAsk === e.value; }), w = c.map(function (n) { return n + f.elements[n].value; }).join('|');

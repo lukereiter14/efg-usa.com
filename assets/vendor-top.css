@@ -39,7 +39,7 @@
 .vt .in{grid-template-columns:minmax(0,1fr);padding-top:28px}
 .vt h1{max-width:none;font-size:clamp(2.25rem,9.6vw,3.25rem)}
 .pl main .vt .vt-w>p{margin-top:14px}
-.pl main .vt .vt-go{margin-top:20px!important;gap:6px 24px}
+.pl main .vt .vt-go{margin-top:20px!important;gap:22px 24px}
 .pl main .vt .vt-b{width:100%;text-align:center}
 .pl main .vt .vt-s{height:min(84vw,560px);margin-top:18px}
 .pl main .vt .vt-s img{width:62%}
@@ -47,3 +47,4 @@
 .pl main .vt .vt-k>div:last-child{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.vt-s img{transition:none}}
+@media (hover:none){.vq~.at .at-t i{display:none}}

@@ -82,6 +82,7 @@ window.addEventListener('load', function () { document.documentElement.classList
   function val(f, n) {
     var el = f.elements[n];
     if (!el) return '';
+    if (n === 'certificate_holder' && !/^Certificate/.test(val(f, 'papers'))) return '';      // the certificate was unticked again: its line is hidden and stays home
     var list = el.tagName ? [el] : [].slice.call(el);
     if (list[0] && list[0].type === 'checkbox') return list.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }).join(', ');
     return trim(el.value);
@@ -105,7 +106,7 @@ window.addEventListener('load', function () { document.documentElement.classList
     mark(f, 'phone', pe); mark(f, 'email', ee);
     if (neither) {
       ['phone', 'email'].forEach(function (n) { f.elements[n].setAttribute('aria-invalid', 'true'); });
-      if (!first) first = 'phone';
+      if (!first) first = f.elements.email.compareDocumentPosition(f.elements.phone) & 4 ? 'email' : 'phone';      // the one that stands first on the page
     }
     if (pair) pair.classList.toggle('bad', neither);
     if (!first && pe) first = 'phone';
