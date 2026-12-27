@@ -448,13 +448,14 @@
   }
   function send(f, x) {
     var fd = new FormData(), w3f = f.getAttribute('data-service') === 'web3forms';
-    var c = state.carry, from = c && /^quote /.test(c.named || '') ? 'Same freight as ' + c.named + '.' : '';      // the office's door writes this line itself
+    var s = state.session, co = state.co, c = state.carry, from = c && /^quote /.test(c.named || '') ? 'Same freight as ' + c.named + '.' : '';      // the office's door writes this line itself
     if (!f.getAttribute('data-endpoint')) { byMail(x.subject, x.text() + (from ? '\n\n' + from : '')); return settle('mail'); }
     x.fields(fd); function old() { if (from) fd.set('description', [fd.get('description'), from].filter(Boolean).join('\n\n')); fd.append(w3f ? 'subject' : '_subject', x.subject); return post(f, fd, w3f).then(function (good) { return good ? 'real' : false; }); }
     if (!quotes) return old();
     /* One request, one way. The office's door when the quotes are on, and the form service in every other case: off, not known, something the door does not take, or the office does not have it for sure. */
     return Promise.race([quotes.load().catch(function () { return null; }), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () {      // no answer in three seconds: not known
-      var w = forDoor(f, fd); return w && (quotes.isOn() || quotes.tried(w)) ? quotes.file(w) : { how: 'no' };      // tried: it may be in already, so it does not go another way
+      var w = forDoor(f, fd); if (!w || !quotes.isOn() && !quotes.tried(w)) return { how: 'no' };      // tried: it may be in already, so it does not go another way
+      if (window.EFGMore && state.session === s && state.co === co) window.EFGMore.stay(f); return quotes.file(w);
     }).then(function (r) { return r.how === 'in' ? { how: 'real', ref: r.ref } : r.how === 'no' ? old() : { how: 'lost' }; });
   }
   /* What the office's door takes, and what it knows from the sign-in. Any other box with something in it (urgent, trucks, files): the whole request goes the way it always went, so nothing on it is lost. -> the words for the door, or null */

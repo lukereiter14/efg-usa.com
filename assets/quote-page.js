@@ -48,6 +48,7 @@
   function stops(q) { return Array.isArray(q.stops) && q.stops.length > 2 ? q.stops : null; }
   function rates(q) { var a = (Array.isArray(q.rates) ? q.rates : []).filter(function (r) { return r && r.pos && r.trailer; }); return a.length > 1 ? a : null; }      // a rate for each trailer
   function rated(q) { var r = rates(q); return !!money(q.total_cents) || !!r && r.some(function (x) { return money(x.total_cents); }); }      // there is a rate to read
+  function priced(q) { var r = rates(q); return r && r.some(function (x) { return money(x.total_cents); }) ? r : null; }      // the trailers are listed with their rates only when one of them has a rate. Without any it reads like one quote without a rate
   function took(q) { return q.accepted && q.accepted.trailer || said(q, 'yes') && q.said.trailer || ''; }
   function past(q, day) { return !!q.valid_until && q.valid_until < day; }
   /* {g: the filter it is under, n: its name, k: the look of the chip, say: one line on its own page} */
@@ -112,8 +113,8 @@
   /* ---------------------------------------------------------------- one quote, from the rate to the answer. x: {day, back: [address, words], me: {name, company}, pair, sample, ask: address of the question, print: address of the copy, who: the contact row} */
   function each(q) { return q.trucks > 1 && q.per_truck ? ' for each of the ' + +q.trucks + ' trucks' : ''; }
   function rateHtml(q, x, s) {
-    var all = rates(q), rate = money(q.total_cents), g = good(q, x.day), can = canTake(q, x.day), yes = took(q), nx = nextBy(q, x.day), a = said(q, 'no'), last = q.stands === 'taken' || q.stands === 'won' ? FINAL : '',
-      act = '<div class="qv-go">' + (can && !all ? '<button class="btn" id="qv-yes" type="button">Accept this quote' + (a ? ' after all' : '') + '</button>' : '') + (s.n === 'Expired' ? '' : x.ask ? '<a class="btn line" href="' + esc(x.ask) + '">' + (s.n === 'Details needed' || s.n === 'Accepted' ? 'Send the shipment details' : 'Ask about this') + '</a>' : '') + (can && !a ? '<button class="pt-linkbtn" id="qv-pass" type="button">Not this time</button>' : '') + '</div>';
+    var all = priced(q), rate = money(q.total_cents), g = good(q, x.day), can = canTake(q, x.day), yes = took(q), nx = nextBy(q, x.day), a = said(q, 'no'), last = q.stands === 'taken' || q.stands === 'won' ? FINAL : '',
+      act = '<div class="qv-go">' + (can && !rates(q) ? '<button class="btn" id="qv-yes" type="button">Accept this quote' + (a ? ' after all' : '') + '</button>' : '') + (s.n === 'Expired' ? '' : x.ask ? '<a class="btn line" href="' + esc(x.ask) + '">' + (s.n === 'Details needed' || s.n === 'Accepted' ? 'Send the shipment details' : 'Ask about this') + '</a>' : '') + (can && !a ? '<button class="pt-linkbtn" id="qv-pass" type="button">Not this time</button>' : '') + '</div>';
     return (all ? '<ul class="qp-rates">' + all.map(function (r) { var mine = yes && r.trailer === yes, shut = yes ? !mine : r.closed; return '<li' + (mine ? ' data-k="on"' : shut ? ' data-k="off"' : '') + '><span>' + esc(r.trailer) + (mine ? '<em>You accepted this one</em>' : '') + '</span><b>' + (money(r.total_cents) || '<small>' + (mine ? FINAL : NONE) + '</small>') + '</b>' + (can && !shut && money(r.total_cents) ? '<button class="btn" type="button" data-rate="' + esc(r.pos) + '">Accept<span class="pt-sr"> the ' + esc(low(r.trailer)) + '</span></button>' : '') + '</li>'; }).join('') + '</ul>' + (g ? '<p class="qp-good">' + esc(g) + '.</p>' : '')
       : !rate && !last && !g ? '' : '<p class="qv-rate">' + (rate ? '<b>' + rate + '</b>' : '') + '<span>' + (rate ? (x.sample ? 'A made-up rate' : 'All in') + (each(q) || ' for this load') + '.' : last) + (g ? ' <span class="nb">' + esc(g).replace(/\. /, '.</span> <span class="nb">') + '.</span>' : '') + '</span></p>') +
       (s.say ? '<p class="qv-say">' + esc(s.say) + '</p>' : '') + (s.n === 'Accepted' && !q.mail && x.ask ? '<p class="qp-need">Next, we need the addresses, a contact and the hours for the pickup and the delivery. Send them here, or by email.</p>' : '') + (nx ? '<p class="qp-next">' + esc(nx) + '</p>' : '') + '<p class="lp-say" role="status" tabindex="-1"></p>' + act +
@@ -124,7 +125,7 @@
     return '<form class="msgf qp-ask" id="qp-ask" novalidate>' + (late ? '<div class="fld"><label for="qp-on">New pickup day</label><input id="qp-on" type="date" min="' + esc(L.today()) + '" aria-describedby="qp-on-e"></div>' : '') + '<button class="btn" type="submit">Ask for an updated rate</button><p class="err" id="qp-on-e" role="alert" hidden></p></form>';
   }
   function versionList(q) { return (Array.isArray(q.versions) ? q.versions : []).slice().sort(function (a, b) { return b.version - a.version; }); }
-  var DIFF = [['Rate', function (v) { var r = rates(v); return r ? r.map(function (x) { return x.trailer + ' ' + (money(x.total_cents) || 'not quoted'); }).join(', ') : money(v.total_cents); }], ['Good through', function (v) { return long(v.valid_until); }]].concat(['Pickup', 'Delivery', 'Trailer', 'Load', 'Tarps'].map(function (k) { return [k, function (v) { return (facts(v).filter(function (r) { return r[0] === k; })[0] || [])[1] || ''; }]; }), [['What it covers', function (v) { return trim(v.included); }]]);
+  var DIFF = [['Rate', function (v) { var r = priced(v); return r ? r.map(function (x) { return x.trailer + ' ' + (money(x.total_cents) || 'not quoted'); }).join(', ') : money(v.total_cents); }], ['Good through', function (v) { return long(v.valid_until); }]].concat(['Pickup', 'Delivery', 'Trailer', 'Load', 'Tarps'].map(function (k) { return [k, function (v) { return (facts(v).filter(function (r) { return r[0] === k; })[0] || [])[1] || ''; }]; }), [['What it covers', function (v) { return trim(v.included); }]]);
   function versionsHtml(q) {
     var v = versionList(q); if (v.length < 2) return '';
     return '<details class="lp-more" id="qp-vers"><summary><h3>Older versions of this quote</h3></summary><div class="qp-scroll">' + v.slice(0, -1).map(function (n, i) {
@@ -154,7 +155,7 @@
 
   /* ---------------------------------------------------------------- one page for their files, with the rows and the order of our own quote paper. x: {day, me, tel, mail, sample} */
   function paper(q, x) {
-    var s = state(q, x.day), yes = s.n === 'Accepted' || s.n === 'Details needed' || s.n === 'Booked', all = rates(q), t = took(q), shown = all && yes && t ? all.filter(function (r) { return r.trailer === t; }) : all, logo = $('.ab-logo svg'), open = canTake(q, x.day);
+    var s = state(q, x.day), yes = s.n === 'Accepted' || s.n === 'Details needed' || s.n === 'Booked', all = priced(q), t = took(q), shown = all && yes && t ? all.filter(function (r) { return r.trailer === t; }) : all, logo = $('.ab-logo svg'), open = canTake(q, x.day);
     function full(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : ''; }
     function table(a) { return '<dl>' + a.filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>'; }
     var fs = facts(q).filter(function (r) { return !/^(Pickup|Delivery)$/.test(r[0]); }), a = said(q, 'yes');

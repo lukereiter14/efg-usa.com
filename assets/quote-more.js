@@ -625,6 +625,8 @@
       if (JSON.stringify([g.fields, g.more, g.stops]) === first) { keep.drop(n); f.efgMore.saved(''); return; }
       n = n || keep.free(); if (c) c.place = n; f.efgMore.saved(!keep.save(n, g) ? '' : mem ? 'Kept in this page while you look around. In the real portal it waits on your device.' : 'Saved on this device as you type. You can finish it later.');
     }
+    /* Send was pressed and the office's door is asked: this one waits here until an answer comes, also when nothing was typed (it was filled in from a quote or a load). */
+    f.efgMore.stay = function () { first = 'sent'; if (c) c.first = first; n = n || keep.free(); if (c) c.place = n; keep.save(n, grab(f)); };
     f.efgMore.leave = function () { keep.drop(n); pick_ = 0; };
     f.efgMore.gone = function () {      // sent: this one waits no more. Another one that waits is offered again
       keep.drop(n); if (p.parentNode) p.parentNode.removeChild(p); p = doc.createElement('p'); p.className = 'qm-kept'; offer(p, keep.all(), o.open); var b = f.parentNode.querySelector('.pt-done .again'); if (p.firstChild && b) { b.parentNode.insertBefore(p, b); b.addEventListener('click', function () { pick_ = 0; }, true); }
@@ -634,6 +636,6 @@
   function sent(f) { if (!on(f)) return; keep.sent(f.efgMore.po()); if (f.efgMore.gone) f.efgMore.gone(); }
   function leave(f) { if (on(f) && f.efgMore.leave) f.efgMore.leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
-  root.EFGMore = { mount: mount, ready: function (f) { return on(f) ? f.efgMore.ready() : null; }, words: words, put: putIn, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, tries: keep.tries, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
+  root.EFGMore = { mount: mount, ready: function (f) { return on(f) ? f.efgMore.ready() : null; }, words: words, put: putIn, wait: wait, sent: sent, stay: function (f) { if (on(f) && f.efgMore.stay) f.efgMore.stay(); }, leave: leave, owner: keep.owner, wipe: keep.wipe, tries: keep.tries, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);
