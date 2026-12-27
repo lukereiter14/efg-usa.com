@@ -195,8 +195,8 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - Tried and taken out the same day: 18699603 (forklift: CAT, CATERPILLAR and the coil maker's name could be read) and 36003982 (steel bundles: read as the same yard as the How we work page head). Looked at and left: 8972008 (coil on a hook: a company name is written on the coil).
 
 ## Dec 25, How we work and Industries rebuilt. All Pexels License (free commercial use, no attribution required). Cropped and resized only, cut again from the full size originals, each looked at before use
-- w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
-- w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
+- (out Dec 27, 2026) was w-freight: https://www.pexels.com/photo/36003991/ (How we work; banded beams in a yard. Same photo as the old h-how-we-work, now whole)
+- (out Dec 27, 2026) was w-pickup: https://www.pexels.com/photo/29224599/ (How we work; a worker and a strapped pipe bundle on a crane)
 (no longer used, it was the same container as home-container) i-containers: https://www.pexels.com/photo/14890007/ (Industries)
 (no longer used under this name) i-tanks: https://www.pexels.com/photo/30527340/ (Industries; same photo as the old card)
 - i-farm: https://www.pexels.com/photo/28930277/ (Industries; same photo as the old card, cut below the road and its car. The maker's badge on the combine stays)
@@ -321,7 +321,7 @@ Out, and gone from the folder: home-flatbed, home-lowboy-load, i-roof-tile, i-ta
 Rule on names (from here on): the name of a carrier, a shipper, a store or a person must not be readable, and no plate. The maker's own badge on a truck, trailer or machine (Kenworth, KW, Peterbilt, Freightliner, CAT, John Deere, Trail King) may stay and is not painted out any more. Where an earlier line says a maker's mark was painted out, that was done before this rule and is still true of the file. "No name" in an earlier line means no carrier, shipper or person's name; it does not promise there is no maker's badge.
 
 - b-excavator-rgn: https://images.unsplash.com/photo-1709687854491-c6f8df59606f (Unsplash licence), RGN. A real loaded RGN: an excavator on the well, the whole rig from the last axle to the bumper, 2400 wide from an original 4444 wide. This one is retouched more than any other photo here. Taken out: a restaurant's sign behind the cab (filled with the sky, branches and tree beside it) and its small sign on a building. Painted blank: the yard sign in front of the trailer, a second restaurant's sign and its letter board at the left, a shop sign at the right edge, a street sign's edge at the left. Painted out on the rig: the carrier's letters on the trailer and the door, two unit numbers, the plate. The truck, the trailer and the load are otherwise as they were. Badges left: Kenworth, Trail King, John Deere
-- w-tarped-load: https://www.pexels.com/photo/37124290/ (Pexels licence), How we work. Whole truck and flatbed with a tarped load, taken in El Salvador. Painted out: plate, unit number, small lettering on the door. Badge left: Freightliner
+- (out Dec 27, 2026) was w-tarped-load: https://www.pexels.com/photo/37124290/ (Pexels licence), How we work. Whole truck and flatbed with a tarped load, taken in El Salvador. Painted out: plate, unit number, small lettering on the door. Badge left: Freightliner
 - home-container: https://www.pexels.com/photo/13965891/ (Pexels licence), Home, Containers tile. One whole container, level, empty, doors open. It stands in a field, not on a trailer: the free photos of a container on a truck either cut the rig off or carry a shipping line's name. Nothing painted out; the container's own number can be read inside the door
 - b-containers: https://www.pexels.com/photo/16244327/ (Pexels licence), Containers. Same photo; the faint start of a shipping line's old name on the right hand box is now painted out in every size
 
@@ -389,3 +389,10 @@ Out Dec 27, and gone from the folder: b-grader-lowboy (Pexels 5961982). Luke sai
 ## Dec 27, Home "Freight by industry": Machinery takes the place of Containers (industry order of Dec 27)
 - fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
 Out, and gone from the folder: fp-containers (git has it).
+
+## Dec 27, How we work: three new pictures, the three before them are out
+Luke said the pictures on this page had to be better. All three keep their natural colour; what was changed is written here.
+- w-crane-site: https://unsplash.com/photos/construction-workers-observe-a-crane-lifting-materials-iwx30aGxO8E (photo-1751054720514-067105f538d4, John Kakuk, Unsplash License, read from a stored copy of its page), How we work, the opening. Cut above the cardboard box at the bottom. Painted out: the stickers on the right man's helmet. Left: the Genie badge on the lift, out of focus
+- w-driver: https://www.pexels.com/photo/40334672/ (Pexels License), How we work, the carrier. The same photo as the old h-carrier-vetting, which is on no page. Cut to the cab, the yellow of the leaves turned down. Painted out: the mark on the cap and on the shirt. No trailer in it, so it is not called a flatbed
+- w-flatbed-delivery: https://images.unsplash.com/photo-1784354156146-824ba4214d39 (served by Unsplash, so taken as Unsplash License; its own page and photographer were not found), How we work, the delivery. Cut above the carrier's name, the plate and the trailer dealer's name, a little lighter. Painted out: the stickers on both helmets. The uncut picture has a British Columbia plate. The freight is loose because it is being unloaded, so it must not be used to show securement
+Out, and gone from the folder (git has them): w-freight, w-pickup and w-tarped-load.
