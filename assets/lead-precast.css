@@ -1,0 +1,76 @@
+/* Precast concrete only, after sys.css. Two photographs, short rows and the lane map; no script. The map is written in by tools/make-lead-precast.js */
+.ld{--vh:100svh;--sg:clamp(44px,3.3vw,70px)}@media (min-width:1600px){.ld{--vh:calc(100svh/var(--z,1))}}
+.pl main.ld .sec{padding-block:var(--sg)}
+.pl main.ld a{text-underline-offset:5px}
+.pl main.ld .bh{font-weight:900;font-size:clamp(2.125rem,1rem + 3.1vw,5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+.ld svg{display:block;overflow:visible}
+.ld svg *{vector-effect:non-scaling-stroke}
+.ld svg text{font-family:var(--disp);font-weight:700}
+
+/* first screen: the words, then the photo. Wide windows put the words at the left and the photo out to the right edge */
+.pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:64ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
+.ld .cv .tx{padding-block:clamp(24px,2.6vw,48px) clamp(20px,2.2vw,40px)}
+.ld .cov{overflow:hidden}
+.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:100% 60%}
+@media (min-width:900px){
+.ld .cv{position:relative}.ld .cv .tx{display:flex;flex-direction:column;justify-content:center;width:36%;min-height:var(--ch);padding-block:0}
+.ld .cv{--ch:clamp(400px,calc(var(--vh) - var(--hs,118px) - 40px),calc(55vw/var(--z,1)/1.31))}
+.ld .cov{position:absolute;top:0;right:0;bottom:0;width:55%}.pl main.ld .cov img{height:100%}
+.pl main.ld .cv h1{font-size:clamp(2.25rem,.55rem + 3.05vw,4.1rem)}
+}
+
+/* planned around the crane: the photo from the left edge of a wide window, two rows beside it */
+.pl main.ld .ofp{margin:0}.pl main.ld .ofp img{display:block;width:100%;height:auto}
+.rows{margin:clamp(22px,2vw,36px) 0 0}.rows>div{padding-block:clamp(14px,1.2vw,24px);border-top:1px solid var(--ln)}
+.pl main.ld .rows dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .9vw,2.125rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rows dt::after{content:none}
+.pl main.ld .rows dd{margin:6px 0 0;max-width:46ch;font-size:var(--big);line-height:1.42}
+.pl main.ld dd .q{white-space:nowrap;font-size:16px;color:var(--dim);font-weight:400}
+@media (min-width:900px){.off{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center}.off .ofp{grid-area:1/1;align-self:stretch;position:relative;min-height:460px}.pl main.ld .off .ofp img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 50%}.off>.pad{grid-area:1/2;padding-left:clamp(28px,3.6vw,72px)!important;padding-right:max(var(--gut),calc(50vw/var(--z,1) - var(--max)/2))!important}.off .in{width:100%;max-width:none}}
+
+/* what it rides on: one ruled list */
+.rid{margin:clamp(26px,3vw,52px) 0 0}
+.rid>div{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding-block:clamp(12px,1vw,20px) clamp(9px,.75vw,16px);border-top:1px solid var(--ln)}
+.pl main.ld .rid dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .7vw,1.875rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rid dt::after{content:none}
+.pl main.ld .rid dd{margin:0;font-size:var(--big);line-height:1.42}
+/* how tall a piece can be */
+.pl main.ld .tall{display:table;width:100%!important;margin:0;border:0;border-top:1px solid var(--ln);border-collapse:collapse;table-layout:fixed}
+.pl main.ld .tall thead{display:table-header-group;position:static;width:auto;height:auto;clip-path:none;clip:auto}.pl main.ld .tall tbody{display:table-row-group}.pl main.ld .tall tr{display:table-row}
+.pl main.ld .tall :is(tr,th,td){background:none;border:0;padding:0;text-transform:none;letter-spacing:0;text-align:left}.pl main.ld .tall td::before{content:none}
+.pl main.ld .tall caption{display:table-caption;caption-side:top;text-align:left;padding:clamp(16px,1.6vw,28px) 0 0;border-top:1px solid var(--ln);font:400 16px/1.4 var(--disp);color:var(--dim)}
+.pl main.ld .tall th{display:table-cell;padding-top:14px;font:400 var(--small)/1.2 var(--disp);color:var(--fog)}
+.pl main.ld .tall td{display:table-cell;padding-top:4px;font:900 clamp(2rem,1rem + 2.1vw,3.75rem)/1 var(--disp);letter-spacing:-.04em;color:#fff}.pl main.ld .tall{border-top:0}
+/* where it moves */
+.mpg{display:grid;grid-template-columns:minmax(0,7.4fr) minmax(0,4.6fr);column-gap:clamp(28px,3.6vw,72px);align-items:start;margin-top:clamp(20px,2.4vw,40px)}
+.mpg>:nth-child(2){grid-column:2;grid-row:1/3}.pl main.ld .mpg p.nts{padding-top:16px}.mpg{grid-template-rows:auto 1fr}.mpg svg{width:100%;height:auto}.ld svg .s0{fill:#1D2429;stroke:#48545E;stroke-width:1}.ld svg .s1{fill:#53616D;stroke:#98A3AC;stroke-width:1}
+.ld svg .arc{fill:none;stroke-linecap:round;stroke:#fff;stroke-width:2.5}
+.ld svg .en{fill:#fff;stroke:#121518;stroke-width:1.5}.ld svg .hd1{fill:#fff;stroke:#121518;stroke-width:1.5}
+.ld svg .nm1{fill:#fff;font-size:19px;letter-spacing:-.01em;paint-order:stroke;stroke:#121518;stroke-width:4px;stroke-linejoin:round}.ld svg .nm1.e{text-anchor:end}.ld svg .nm1.m{text-anchor:middle}
+.pl main.ld .mpg p{max-width:44ch}.pl main.ld .mpg p+p{margin-top:12px}
+.pl main.ld .lns{margin:20px 0 0}.pl main.ld .lns li{display:flex;justify-content:space-between;gap:14px;padding:8px 0 7px;border-top:1px solid var(--ln);font-size:var(--small);line-height:1.3;color:#fff}.pl main.ld .lns li span{color:var(--fog);white-space:nowrap}
+.pl main.ld .lns+p{margin-top:14px!important}.pl main.ld .mpg .sm{font-size:16px;line-height:1.42;max-width:62ch}.pl main.ld .mpg .sm a{font-size:inherit;font-weight:400;color:inherit}
+/* what we need, and the questions */
+.aq{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:start}
+.pl main.ld .aq li{position:relative;padding:14px 0 13px 32px;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.aq li::before{content:"";position:absolute;left:0;top:calc(14px + .3em);width:14px;height:14px;background:#fff}
+.aq ul{margin-top:24px!important}
+.pl main.ld .aq h2{font-weight:900;font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem);line-height:1;letter-spacing:-.04em}
+.pl main.ld .aq .fold{margin-top:24px}
+
+@media (min-width:1100px){.side3{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,8.5fr);column-gap:clamp(28px,3.6vw,80px);align-items:start}.side3>div{grid-column:2;grid-row:1/3}.side3 .rid{margin-top:0}.side3 .tall{align-self:end}.pl main.ld .side3 .tall td{font-size:clamp(1.75rem,2.35vw,3.25rem)}.pl main.ld .side3 .bh{font-size:clamp(2.125rem,.7rem + 2.7vw,4.25rem)}}
+@media (max-width:899px){
+.pl main.ld .ofp img{aspect-ratio:1.45;object-fit:cover;object-position:50% 50%}
+.ld .cv .tx{padding-block:24px 20px}.pl main.ld .cv .say1{margin-top:12px;max-width:44ch}
+.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
+.pl main.ld .sec{padding-block:34px}
+.rows{margin-top:14px}.rows>div{padding-block:12px 11px}.pl main.ld .rows dd{margin-top:3px;max-width:none;font-size:1.0625rem;line-height:1.38}
+.rid>div{display:block;padding-block:12px 11px}.pl main.ld .rid dt{font-size:1.3125rem}.pl main.ld .rid dd{margin-top:3px;font-size:1.0625rem;line-height:1.38}
+.mpg{display:block;margin-top:14px}.pl main.ld .mpg p.nts{padding-top:14px}.mpg svg{margin-inline:calc(-1*var(--gut) + 6px);width:calc(100% + 2*var(--gut) - 12px);margin-bottom:14px}.pl main.ld .mpg p{font-size:1.0625rem;line-height:1.4}.pl main.ld .mpg .sm{font-size:15px}.pl main.ld .lns{margin-top:14px}.pl main.ld .lns li{padding-block:7px 6px;font-size:16px}
+.aq{display:block}.aq>div+div{margin-top:36px}.pl main.ld .aq li{padding-block:10px 9px;font-size:1.0625rem}.aq li::before{top:calc(10px + .3em)}.aq ul{margin-top:18px!important}.pl main.ld .aq .fold{margin-top:18px}
+}
+@media (max-width:699px){.ld svg .nm1{display:none}}
+/* a phone on its side: words at the left, the photo at the right */
+@media (max-width:999px) and (max-height:599px) and (orientation:landscape){
+.ld .cv{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,5.8fr);align-items:center}.ld .cv .pad{padding-right:20px}
+.pl main.ld .cv h1{font-size:clamp(1.75rem,4.3vw,2.75rem)}.pl main.ld .cv .say1{font-size:1.0625rem;line-height:1.35}
+.ld .cov{position:static;width:auto;height:min(calc(var(--vh) - var(--hs,108px)),38.6vw);min-height:230px}.pl main.ld .cov img{height:100%}.ld .cv .tx{display:block;width:auto;min-height:0}
+}

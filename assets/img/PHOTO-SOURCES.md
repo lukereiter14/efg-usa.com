@@ -127,7 +127,7 @@ Pexels License or Unsplash License (free commercial use, no attribution required
 - s-nursery-landscape: unsplash photo-1776437210658-e490b4b4e586
 - s-pipe-tube: https://www.pexels.com/photo/39686932/
 - s-playground-site-furnishings: unsplash photo-1729147947344-865151ce9abf
-- s-precast: https://www.pexels.com/photo/35678263/
+- s-precast: https://www.pexels.com/photo/35678263/ (old name, no page uses it; the photo is now lead-precast-yard)
 - s-solar-racking: https://www.pexels.com/photo/36003984/
 - s-steel-metals: https://www.pexels.com/photo/11891953/
 - s-tanks-vessels: unsplash photo-1783247007596-cca4a61a16f5
@@ -449,3 +449,8 @@ Taken off the page: lead-building-trusses (Pexels photo 534220). A building more
 Neither shows the freight on a truck. About 200 pictures were looked at on Pexels and Unsplash, from search pages read as stored copies: no free, honest photo of building materials on a US flatbed was found that is not already on the site. Best lead, not seen: two files on Wikimedia Commons whose titles say a flatbed truck carrying its own forklift, File:Flatbed truck with Hitchhiker forklift.jpg and File:Moffett forklift on flatbed truck.webp. Commons turned every request away (too many requests).
 Out, and gone from the folder: b-framing (git has it): a finished job more than freight, and the lumber lay loose.
 Looked at and left: Pexels 37175977, 38210391 and 38210392 (roof tile and siding on pallets at a curb in Elk Grove, makers' names on every wrap), 41167516 (hollow clay brick, not a US brick), 38179174 (a EUR pallet), 18699603, 18699604 and 18699606 (European truck); Unsplash 1763752194641 (Turkish trailer), 1703130931625 (tarped trailer in Tacoma, wheels only), 1797979850703 (a cab-over in the snow).
+## Dec 27, Precast concrete, the redesign
+No free photo of precast on a US truck on the road was found: the Unsplash and Pexels searches for precast, girders, concrete beams, barriers, culverts, pipe, flatbed, heavy haul and oversize load were read, and Wikimedia Commons answered "too many requests". The page's own plant photo turned out to hold one better than that: a loaded trailer.
+- lead-precast-yard: https://www.pexels.com/photo/35678263/ (Giant Asparagus, Pexels licence), Precast cover. The page's old plant photo, cut close from the 4000 wide original (x 79 to 100%, y 32 to 53%) so the step deck trailer with manhole sections on it is large. Enlarged from 840 to 1600 wide. Nothing painted, colour as photographed. No name or number can be read. Taken July 4, 2019, place not stated; one keyword tag on its page reads "Dubai Construction". The trailers look North American by eye: wood deck, two level step decks. The phone cut (lead-precast-yard-phone-480, -800 and -1200.webp) is made by hand from the same original, x 81 to 100%, y 34 to 52%.
+- lead-precast-pipe: https://www.pexels.com/photo/19784084/ (Giant Asparagus, Pexels licence), Precast, Planned around the crane. Stacked concrete pipe, a separate photo of the same yard as the cover, taken the same day (July 4, 2019), place not stated, same "Dubai Construction" keyword tag. Cut: x 31 to 61%, y 71 to 100%. Enlarged from 1200 to 1500 wide. Nothing painted, colour as photographed. Taken out for it: a tilt-up wall panel lift (Unsplash xRByZIkEqDw), which is cast at the site and never rides a truck.
+Out, and gone from the folder (git has them): b-precast-yard (the wide cut of the same plant photo) and b-precast-pipe (HDR look, and the setting did not look American).
