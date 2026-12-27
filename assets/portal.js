@@ -442,8 +442,8 @@
     $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
-    var now = new Date(), today = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
-    f.elements.pickup_date.min = today;
+    function today() { var now = new Date(); return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2); }      // asked again when it is sent: a page can stay open over night
+    f.elements.pickup_date.min = today();
     if (!rush && window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
     var more = !rush && window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
     if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
@@ -464,7 +464,7 @@
         var c = val(n + '_city'); if (rush || !c || val(n + '_zip') || hasState(c)) return;
         mark(n + '_city', 'Add the state too, like Grand Rapids, MI.'); if (!first || first === 'name' || (n === 'pickup' && first === 'delivery_city')) first = n + '_city';
       });
-      var d = val('pickup_date'), de = d && d < today ? 'Pick today or a later date.' : '';
+      var d = val('pickup_date'), de = d && d < today() ? 'Pick today or a later date.' : '';
       mark('pickup_date', de); if (de && (!first || first === 'name')) first = 'pickup_date';
       var te = !rush && !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
       mark('trailer', te); if (te && (!first || first === 'name')) first = 'trailer';
