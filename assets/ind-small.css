@@ -85,7 +85,7 @@
 .ld .tal{display:flex;flex-direction:column}.tal>.pad,.tal>.pad>.in{display:contents}.tal :is(.tx,.nx){padding-inline:var(--gut)}.tal .cov{order:1}.tal .nx{order:2;padding-block:30px}
 .pl main.ld .duo,.tw2,.kin,.lmp{display:block}.duo>div+div,.tw2>div+div{margin-top:18px}.tw2>div+div.nw2{margin-top:30px}
 .pl main.ld :is(p,dt,dd,li):not(.say1,.sm){font-size:1.0625rem;line-height:1.4}.pl main.ld .ht dt{font-size:1.75rem;line-height:1.1}
-.pl main.ld .wrd{table-layout:auto}.pl main.ld .wrd tbody td{font-size:1.0625rem;width:39%}.rw>div{padding-block:9px 7px}.kin{margin-top:16px!important}.pl main.ld .kin li{padding:12px 0 14px}.pl main.ld .kin li:last-child{padding-bottom:0}.pl main.ld .kin p{margin-top:4px}
+.pl main.ld .wrd{table-layout:auto}.pl main.ld .wrd tbody th{white-space:nowrap}.pl main.ld .wrd tbody td{font-size:1.0625rem;width:39%}.rw>div{padding-block:9px 7px}.kin{margin-top:16px!important}.pl main.ld .kin li{padding:12px 0 14px}.pl main.ld .kin li:last-child{padding-bottom:0}.pl main.ld .kin p{margin-top:4px}
 .lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
 .pl main.ld .ask ul{columns:auto}.pl main.ld .ask li{padding-block:9px 8px}.pl main.ld .ask li:last-child{border-bottom:1px solid var(--ln)}.ask li::before{top:calc(9px + .36em)}
 }
