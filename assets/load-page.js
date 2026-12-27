@@ -306,28 +306,29 @@
   /* The same list for a load with more than two stops: every stop is a step of its own, with the number it has on the map. The stops stand in for the stage Pickup, and Loaded
    * comes after the last pickup before the first delivery, which is when the office calls a load loaded. The marked one is the last step reached; a stop passed over stays the next one. */
   function stopSteps(l, fact, sure) {
-    var a = stops(l), nx = nextStop(l), drop = a.map(function (s) { return s.kind; }).indexOf('delivery'), rows = [], last = -1, next;
-    function came(s) { return (l.history || []).filter(function (h) { return s.id && h.stop_id === s.id && (h.key === 'at_pickup' || h.key === 'at_delivery') && h.at; }).map(function (h) { return h.at; }).sort()[0]; }
+    var a = stops(l), nx = nextStop(l), drop = a.map(function (s) { return s.kind; }).indexOf('delivery'), rows = [], last = -1, here = -1, over, next;
+    function came(s) { return (l.history || []).filter(function (h) { return s.id && h.stop_id === s.id && (h.key === 'at_pickup' || h.key === 'at_delivery') && h.at; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; })[0]; }      // the line of the history, with who said it and if it was only marked
+    function plan(s, first) { var set = s.from && s.how === 'appointment'; return !s.from && !s.day ? first ? 'Next' : 'Planned' : (first ? 'Next, ' : '') + (set ? first ? 'appointment ' : 'Appointment ' : first ? 'planned ' : 'Planned ') + stopWhen(s).replace(/, planned$/, ''); }
     if (drop < 0) drop = a.length;
     STAGES.forEach(function (g) {
       if (g.key === 'pickup') a.slice(0, drop).forEach(function (s) { rows.push({ stop: s, on: s.status !== 'planned' }); });
       else rows.push({ g: g, s: fact(g.fact), on: fact(g.fact).done });
       if (g.key === 'loaded') a.slice(drop).forEach(function (s) { rows.push({ stop: s, on: s.status !== 'planned' }); });
     });
-    if (sure) rows.forEach(function (r, i) { if (r.on) last = i; });
-    next = last + 1; if (nx) rows.forEach(function (r, i) { if (r.stop && r.stop.n === nx.n && !r.on && i < last) next = i; });
+    if (sure) rows.forEach(function (r, i) { if (r.on) last = i; if (r.stop && r.stop.status === 'there') here = i; }); over = fact('delivered').done; if (here < 0 || over) here = over ? -1 : last;
+    next = over ? -1 : last + 1; if (nx && !over) rows.forEach(function (r, i) { if (r.stop && r.stop.n === nx.n && !r.on && i < last) next = i; });
     return '<ol class="pt-steps">' + rows.map(function (r, i) {
-      var s = r.stop, end = r.g && r.g.key === 'delivered', st = !sure || !r.on ? 'later' : i === last && !end || s && s.status === 'there' ? 'now' : 'done', isNext = sure && !r.on && i === next, words = [], c, x;
+      var s = r.stop, end = r.g && r.g.key === 'delivered', st = !sure || !r.on ? 'later' : i === here && !end ? 'now' : 'done', isNext = sure && !r.on && i === next, words = [], c, x;
       if (s) {
         c = came(s);
-        if (r.on) { if (s.status === 'done') { if (c && c !== s.at) words.push('Arrived ' + at(c)); words.push('Done' + (s.at ? ' ' + said(s.at, s.source) : '')); } else words.push('Truck is there' + (s.at || c ? ' since ' + said(s.at || c, s.source) : '')); }
-        else words.push((isNext ? 'Next' : 'Planned') + (s.from || s.day ? ', ' + stopWhen(s).replace(/, planned$/, '') : ''));
+        if (r.on) { if (s.status === 'done') { if (c && c.at !== s.at) words.push(c.noted ? 'Arrival: ' + said(c.at, c.source, true) : 'Arrived ' + at(c.at)); words.push('Done' + (s.at ? ' ' + said(s.at, s.source) : '')); } else words.push('Truck is there' + (s.at ? ' since ' + said(s.at, s.source) : c ? c.noted ? '. ' + said(c.at, c.source, true) : ' since ' + said(c.at, c.source) : '')); }
+        else words.push(over ? 'No word on this step' : plan(s, isNext));
       } else {
         words.push(r.on ? said(r.s.at, r.s.source, r.s.noted) : !sure ? 'Not known' : isNext ? 'Next' : i < last ? 'No word on this step' : 'Not yet');
         x = end && fact('pod'); if (x && x.done) words.push(ALSO.pod + ': ' + said(x.at, x.source, x.noted));
       }
       return '<li data-state="' + st + '" data-key="' + (s ? 'stop' : r.g.fact) + '">' + (s ? '<span class="lp-sn" aria-hidden="true">' + s.n + '</span>' : '<span class="pt-hex" aria-hidden="true"></span>') +
-        '<span class="pt-sn"><b>' + (s ? 'Stop ' + s.n + ': ' + kindName(s) + ', ' + esc(city(s)) : r.g.label) + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? 'current step' : r.on ? 'done' : isNext ? 'next' : 'not yet') + ')</span></span>' +
+        '<span class="pt-sn"><b>' + (s ? 'Stop ' + s.n + ': ' + kindName(s) + ', ' + esc(city(s)) : r.g.label) + '</b><span class="pt-sr"> (' + (!sure ? 'not known' : st === 'now' ? s && s.status === 'there' ? 'the truck is here' : 'last step reached' : r.on ? 'done' : isNext ? 'next' : 'not yet') + ')</span></span>' +
         words.map(function (w) { return '<span class="pt-when">' + esc(w) + '</span>'; }).join('') + '</li>';
     }).join('') + '</ol>';
   }
