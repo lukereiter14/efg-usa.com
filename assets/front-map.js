@@ -275,7 +275,7 @@
     // how badly a name sits on a phone, where the lanes run close together: every few pixels of a listed lane under it, and standing within 8 of the edge of the screen
     var paths = [], tight = false;
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
-    // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is. near: its line may start right beside another dot, for a small state and its busiest lane
+    // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is. near: its line may start right beside another dot, for a small state and its busiest lane, and for a listed state that has only room for its letters
     // a name does not stand on the thin line of another, or close by it
     function onLine(q) { return names.some(function (o) { return o[7] && strikes([o[5], o[6]], o[7], q[0], q[1], q[2], q[3]); }); }
     function tag(words, p, px, color, weight, must, away, clear, dry, full, near) {
@@ -290,7 +290,7 @@
       // a listed end with no room beside it is named from a little way off too, over a pale stretch of a lane if there is no other place (Cleveland, between Chicago, Buffalo and New York)
       var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
       // on the narrowest phones, and on every phone with everything together, a crowded state goes by its letters beside its dot, before a line is drawn to its name. With everything together the line, where one is needed, goes to the letters too, so it is short, and it never crosses another
-      var brief = hint && !full && (W < 380 || packed()) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full && !packed()) return false;
+      var brief = hint && !full && (W < 380 || packed()) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full && !packed() && !near) return false;
       var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && (leader(p, w, px, clear, 0, 0) || (AIR = 2) && leader(p, w, px, clear, 0, false, 2) || (AIR = .5) && leader(p, w, px, clear, 0, 0, 2)))) || hint && !r && (leader(p, w, px, null, 6) || !packed() && leader(p, w, px, null, 6, true)) || near && !r && leader(p, w, px, null, 2.5, true); AIR = 4; if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
       taken.push(r); names.push([full || words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
@@ -305,7 +305,7 @@
     }
     function outline(c, color, w) { if (!c) return; onMap(10); cx.globalAlpha = 1; cx.lineJoin = 'round'; cx.strokeStyle = color; cx.lineWidth = w * 10 / cam.s; cx.stroke(land[c]); }
     /* ---- one state: it lights up, its lanes grow out of it and into it, a few bright points run along them, and then all is still */
-    var st = '', hov = '', TAP = null, st0 = 0, stL = [], fan = [], froze = 0, rowsIn = 0, hereAt = '', ahead = false;
+    var st = '', hov = '', TAP = null, st0 = 0, stL = [], fan = [], froze = 0, rowsIn = 0, hereAt = '', ahead = false, order = [];
     function drawState(T, calmed, key) {
       if (calmed && landKey !== key) { on(under, ground); on(over, function () { wipe(); edges(); }); landKey = key; }
       if (calmed) lay(under); else ground();
@@ -324,11 +324,15 @@
       // its own name first, then the listed states from the busiest down. Where its own name would leave the busiest one without a place (Rhode Island beside Massachusetts), the busiest is placed before it
       var told = quick ? 1 : clamp((T - st0 - 420) / 260), here = [st, group, list, stL.length, W, H, V.b, cam.s, cam.y, document.fonts && document.fonts.status].join();
       function mine0(dry) { cx.globalAlpha = lit1; tag(NAME(st), c0, bigPx, '#fff', 800, true, [-mean[0] / far, -mean[1] / far], paths, dry, '', true); }
-      function other(d, dry) { cx.globalAlpha = told; var c = codeOf(d[2]); return tag(d[2], d, midPx, '#E6EAEC', 750, false, [d[0] - c0[0], d[1] - c0[1]].map(function (v) { return v / 40; }), null, dry) || tag(c, d, midPx, '#E6EAEC', 750, false, null, null, dry, d[2]) || tag(d[2], d, midPx, '#E6EAEC', 700, false, null, null, dry, '', d === dots[1]); }
+      function other(d, dry) { cx.globalAlpha = told; var c = codeOf(d[2]); return tag(d[2], d, midPx, '#E6EAEC', 750, false, [d[0] - c0[0], d[1] - c0[1]].map(function (v) { return v / 40; }), null, dry) || tag(c, d, midPx, '#E6EAEC', 750, false, null, null, dry, d[2]) || tag(d[2], d, midPx, '#E6EAEC', 700, false, null, null, dry, '', d === dots[1]) || tag(c, d, midPx, '#E6EAEC', 700, false, null, null, dry, d[2], true); }
       function bare() { names = []; taken = dots.map(function (q) { return [q[0] - 3, q[1] - 3, q[0] + 3, q[1] + 3]; }); }
-      if (dots[1] && hereAt !== here) { hereAt = here; bare(); mine0(true); ahead = !other(dots[1], true); }
+      function without(o) { bare(); if (ahead) { other(dots[1], true); mine0(true); } else mine0(true); return o.filter(function (d) { return !(ahead && d === dots[1]) && !other(d, true); }); }
+      if (dots[1] && hereAt !== here) { hereAt = here; bare(); mine0(true); ahead = !other(dots[1], true); order = dots.slice(1);
+        // a listed state left without a name is tried before the others, and that order is kept only where it leaves fewer out and the busiest still has its name
+        var lost = without(order), o = order, n; for (n = 0; lost.length && n < 2; n++) { o = lost.concat(o.filter(function (d) { return lost.indexOf(d) < 0; })); var l2 = without(o); if (l2.length < lost.length && l2.indexOf(dots[1]) < 0) { order = o; lost = l2; } else break; }
+        order = order.map(function (d) { return d[2]; }); }
       bare(); var early = dots[1] && ahead; if (early) { early = other(dots[1], !told); mine0(); names.unshift(names.pop()); } else mine0(); if (told) {
-        dots.slice(early ? 2 : 1).forEach(function (d) { other(d); }); cx.globalAlpha = told;
+        order.forEach(function (n) { var d = dots.slice(1).find(function (d) { return d[2] === n; }); if (d && !(early && d === dots[1])) other(d); }); cx.globalAlpha = told;
         quiet(paths, function (c) { return c === st || stL.some(function (l) { return l.c === c; }); });
       }
       cx.globalAlpha = 1; return !calmed || !quick && T - st0 < end + 3000;
