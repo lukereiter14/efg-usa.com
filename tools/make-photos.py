@@ -32,6 +32,7 @@ SIZES = [('guide-', '(max-width:899px) 100vw, 64vw'), ('lead-tanks-shell', '(max
          ('i-machinery', '(max-width:700px) 112px, 44vw'), ('i-pole-line', '(max-width:700px) 112px, 17vw'), ('i-scaffold', '(max-width:700px) 112px, 38vw'), ('i-crusher', '(max-width:700px) 112px, 32vw'), ('i-modular', '(max-width:700px) 112px, 32vw'), ('i-nursery', '(max-width:700px) 112px, 18vw'), ('i-precast', '(max-width:700px) 112px, 46vw'),
          ('i-vessels', '(max-width:700px) 112px, 21vw'), ('i-joists', '(max-width:700px) 112px, 47vw'), ('i-lumber', '(max-width:700px) 112px, 49vw'), ('i-timber', '(max-width:700px) 112px, 34vw'), ('i-boats', '(max-width:700px) 112px, 37vw'), ('i-brick', '(max-width:700px) 112px, 33vw'), ('i-solar', '(max-width:700px) 112px, 48vw'),
          ('i-steel', '(max-width:700px) 112px, 46vw'), ('i-farm', '(max-width:700px) 112px, 54vw'), ('i-pipe', '(max-width:700px) 112px, 47vw'), ('i-rail', '(max-width:700px) 112px, 59vw'), ('i-wind', '(max-width:700px) 112px, 46vw'),
+         ('vendor-truck', '(max-width:899px) 100vw, 68vw'),
          ('i-', '(max-width:700px) 112px, 47vw'), ('', '100vw')]
 LUKE = {'who-we-are.html': '(max-width:700px) 50vw, (max-width:1000px) 46vw, 32vw'}
 
