@@ -27,6 +27,8 @@
   var realFetch = window.fetch.bind(window);
   var lastForm = null, sameHere = {}, going = 0;      // going: requests whose files are still on their way
 
+  /* Where an email goes: the portal names Luke's own address on its frame, the website uses quote@ (Luke, Dec 27 2026). */
+  function mailbox() { var a = document.getElementById('pt-dash'); return (a && a.getAttribute('data-email')) || 'quote@efg-usa.com'; }
   function quietly(fn) { try { return fn(); } catch (e) { return undefined; } }
   function newKey() {
     var a = new Array(32), r = window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(32)) : null, i;
@@ -213,7 +215,7 @@
     if (!names.length) return null;
     if (wait) return line('files', 'Sending ' + (names.length === 1 ? 'your file' : 'your ' + names.length + ' files') + '. Please keep this page open.');
     if (!lost.length) return line('files', 'We have your ' + (names.length === 1 ? 'file' : names.length + ' files') + ': ' + names.join(', ') + '.');
-    return line('files bad', 'Not received: ' + lost.join(', ') + '. Please email ' + (lost.length === 1 ? 'it' : 'them') + ' to quote@efg-usa.com' + (ref ? ' with your reference.' : '.'));
+    return line('files bad', 'Not received: ' + lost.join(', ') + '. Please email ' + (lost.length === 1 ? 'it' : 'them') + ' to ' + mailbox() + (ref ? ' with your reference.' : '.'));
   }
   function show(form, ref, mailOk, hqOk, lost, kept, names, wait) {
     var card = cardOf(form), files;
@@ -233,7 +235,7 @@
       if (files) p.parentNode.insertBefore(files, p.nextSibling);
     } else if (!kept) {
       var box = form.querySelector('.fail') || card.querySelector('.fail');
-      var q = line('nocopy', 'This device could not keep a copy. Please contact us at (616) 272-5369 or quote@efg-usa.com.');
+      var q = line('nocopy', 'This device could not keep a copy. Please contact us at (616) 272-5369 or ' + mailbox() + '.');
       if (box && box.parentNode) box.parentNode.insertBefore(q, box.nextSibling); else form.appendChild(q);
     }
   }
