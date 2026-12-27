@@ -253,8 +253,8 @@ Most are the photos the pages already had, cut again from the originals so the w
 (no longer used, the trailer is empty) b-rgn: https://www.pexels.com/photo/40840366/ (Pexels licence), RGN
 - b-carriers: https://www.pexels.com/photo/4320464/ (Pexels licence), Carriers; three plates blanked
 (b-port, pexels 14020705, stood here for Forwarders. The line said it was cut above the readable container names. It was not: carrier names could be read. The photo is out and gone from the folder; see the third pass.)
-- b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), Steel, second photo, small; cut left of the cab
-- b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, opening photo. The crane maker's own name (Konecranes) is on the crane at the back and stays
+- b-coils: https://images.unsplash.com/photo-1709244596179-0a9d4d913788 (Unsplash licence), not used, gone from the folder
+- b-coil-plant: https://www.pexels.com/photo/8940222/ (Pexels licence), Steel, Covered or open, edge to edge. The crane maker's name is on the crane at the back, so the page starts its cut below it: never show the top 45%
 - b-lumber: https://www.pexels.com/photo/12278570/ (Pexels licence), Lumber
 - b-press: https://www.pexels.com/photo/18569745/ (Pexels licence), Machinery
 - b-lowboy: https://images.unsplash.com/photo-1773415314118-0dfdfb36ce36 (Unsplash licence), Machinery, second photo; plate cleaned, the maker name and model on the excavator painted out

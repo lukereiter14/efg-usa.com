@@ -40,17 +40,20 @@
     var y = -LIFT - R0, i, s = C(0, y, R0, o ? 'ovc' : 'cl'); for (i = 0; i < 6; i++) s += C(0, y, 1.02 + i * .17, o ? 'orl' : 'tf rg');
     return s + C(0, y, EYE, 'ey') + P([30, 150, 270].map(function (a) { a *= Math.PI / 180; return 'M' + r3(EYE * Math.cos(a)) + ' ' + r3(y + EYE * Math.sin(a)) + 'L' + r3(R0 * Math.cos(a)) + ' ' + r3(y + R0 * Math.sin(a)); }).join(''), o ? 'orl b' : 'th');
   }
-  var cradle = function () { return P('M-2 0V-.14H2V0Z', 'tk') + P('M-1.75 -.14V-.62H-1.42L-.86 -.14ZM1.75 -.14V-.62H1.42L.86 -.14Z', 'wd'); };
+  // the wedges: each face touches the coil once, at 1.0' out and .61' up, 2.0' from the coil's center
+  var WEDGE = 'M-1.75 -.14V-.841H-1.4L-.187 -.14ZM1.75 -.14V-.841H1.4L.187 -.14Z';
+  var cradle = function () { return P('M-2 0V-.14H2V0Z', 'tk') + P(WEDGE, 'wd'); };
   // the C-hook, seen end on: its lower arm is in the eye
   var hook = function (o) { var y = -LIFT - R0, c = o ? 'hko' : 'hk'; return P('M-.17 ' + r3(y + .4) + 'V' + r3(y - R0 - 1.1) + 'L-.5 ' + r3(y - R0 - 1.6) + 'V' + r3(y - R0 - 2) + 'H.5V' + r3(y - R0 - 1.6) + 'L.17 ' + r3(y - R0 - 1.1) + 'V' + r3(y + .4) + 'Z', c) + B(-.34, y + .28, .68, .42, c) + P('M-.3 ' + r3(y - R0 - 2) + 'L0 ' + r3(y - R0 - 2.7) + 'L.3 ' + r3(y - R0 - 2) + 'M0 ' + r3(y - R0 - 2.7) + 'V-200', 'th'); };
   var chains = 'M.5 ' + r3(-LIFT - R0 + .55) + 'L3.3 .1M-.5 ' + r3(-LIFT - R0 + .55) + 'L-3.3 .1';
-  function coilTop() { return B(-1.75, -1.95, .4, 3.9, 'wd') + B(1.35, -1.95, .4, 3.9, 'wd') + B(-2, -1.5, 4, 3, 'cl') + P('M-.83 -1.5V1.5M.83 -1.5V1.5', 'hid') + P('M-2 -.9H2M-2 .9H2', 'tf') + G('ct', P('M.5 1.5L3.3 4.1M-.5 1.5L-3.3 4.1M.5 -1.5L3.3 -4.1M-.5 -1.5L-3.3 -4.1', 'cn')); }
+  function coilTop() { return B(-1.75, -1.95, 1.563, 3.9, 'wd') + B(.187, -1.95, 1.563, 3.9, 'wd') + B(-2, -1.5, 4, 3, 'cl') + P('M-.83 -1.5V1.5M.83 -1.5V1.5', 'hid') + P('M-2 -.9H2M-2 .9H2', 'tf') + G('ct', P('M.5 1.5L3.3 4.1M-.5 1.5L-3.3 4.1M.5 -1.5L3.3 -4.1M-.5 -1.5L-3.3 -4.1', 'cn')); }
   var SHEET = .5 / 12, DUN = .33, BEAM = 12.1 / 12, PX = [3.6, 24.4], BX = 4;
   function plate() { var s = '', i; [1.5, 7.2, 12.8, 18.2].forEach(function (x) { s += B(x, -DUN, .33, DUN, 'wd'); }); s += B(0, -DUN - 7 * SHEET, 20, 7 * SHEET, 'stl'); return s; }
   function beams() { var s = '', i, y; for (i = 0; i < 2; i++) { y = -DUN - i * BEAM; s += B(0, y - BEAM, 40, BEAM, 'cl') + P('M0 ' + r3(y - .05) + 'H40M0 ' + r3(y - BEAM + .05) + 'H40', 'th'); } [2, 13.5, 26, 37.5].forEach(function (x) { s += B(x, -DUN, .33, DUN, 'wd'); }); return s; }
-  // sixteen W12x65 from the end: 12" flanges 0.605" thick, 12.1" deep, web 0.39"
-  function ends() { var d = '', i, j, f = .605 / 12, w = .39 / 24, x, y; for (j = 0; j < 2; j++) for (i = 0; i < 8; i++) { x = -3.5 + i; y = -DUN - j * BEAM; d += 'M' + r3(x - .485) + ' ' + r3(y) + 'h.97v' + r3(-f) + 'H' + r3(x + w) + 'V' + r3(y - BEAM + f) + 'H' + r3(x + .485) + 'v' + r3(-f) + 'h-.97v' + r3(f) + 'H' + r3(x - w) + 'V' + r3(y - f) + 'H' + r3(x - .485) + 'Z'; }
-    return B(-4, -DUN, 8, DUN, 'wd') + P(d, 'dt') + B(-W2, 0, 8.5, .8, 'de') + P('M-4.25 .4H4.25', 'th') + P('M-4 1.25V1.75M4 1.25V1.75M-4 1.5H4', 'h2'); }
+  // W12x65 from the end: 12" flanges 0.605" thick, 12.1" deep, web 0.39". Each is its own light shape with a dark gap round it
+  function ibeam(x, y, tight) { var f = .605 / 12, w = .39 / 24, a = tight ? .5 : .47, g = tight ? 0 : .012; return P('M' + r3(x - a) + ' ' + r3(y - g) + 'H' + r3(x + a) + 'V' + r3(y - f - g) + 'H' + r3(x + w) + 'V' + r3(y - BEAM + f + g) + 'H' + r3(x + a) + 'V' + r3(y - BEAM + g) + 'H' + r3(x - a) + 'V' + r3(y - BEAM + f + g) + 'H' + r3(x - w) + 'V' + r3(y - f - g) + 'H' + r3(x - a) + 'Z', 'ib'); }
+  function ends() { var d = '', i, j; for (j = 0; j < 2; j++) for (i = 0; i < 8; i++) d += ibeam(-3.5 + i, -DUN - j * BEAM);
+    return B(-4, -DUN, 8, DUN, 'wd') + d + B(-W2, 0, 8.5, .8, 'de') + P('M-4.25 .4H4.25', 'th') + P('M-4 1.25V1.75M4 1.25V1.75M-4 1.5H4', 'h2'); }
   // the corner of one stack, twelve times the size: seven sheets on a timber. Units are inches
   function close() { var s = '', i; for (i = 0; i < 7; i++) s += B(0, -3.5 - .5 * (i + 1), 27, .5, 'sh7'); return B(4, -3.5, 3.5, 3.5, 'wd') + B(18, -3.5, 3.5, 3.5, 'wd') + s + P('M-5 0H27', 'h2') + P('M-1.6 -3.5H-3.2M-1.6 -7H-3.2M-2.4 -3.5V-7', 'h2'); }
 
@@ -58,22 +61,22 @@
   var LB = 15266, PLATE = 45733, BEAMS = 41600;
   function stage(svg) {
     var id = svg.id, E = {}, q = function (s) { return $(s, svg); };
-    svg.innerHTML = '<defs><clipPath id="' + id + 'c"><rect class="clp" x="0" y="-8" height="2000"/></clipPath><linearGradient id="' + id + 'g"><stop stop-color="#121518"/><stop offset="1" stop-color="#121518" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#' + id + 'c)">'
+    svg.innerHTML = '<defs><clipPath id="' + id + 'c"><rect class="clp" x="0" y="-8"/></clipPath><linearGradient id="' + id + 'g"><stop stop-color="#121518"/><stop offset="1" stop-color="#121518" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#' + id + 'c)">'
       + G('side', P('M-400 0H500', 'gr') + G('', tractor(), ' transform="translate(' + KP + ' 0)"') + flatbed()
         + CX.map(function (x, i) { return G('c' + i, G('cr', cradle()) + G('up', coil()) + P(chains, 'cn') + G('hh', hook())); }).join('') + G('c3', coil(1) + hook(1))
         + PX.map(function (x, i) { return G('p' + i, plate()); }).join('') + G('bm', beams())
         + G('gap', ['M0 0H12', 'M16 0H22', 'M26 0H32', 'M36 0H48'].map(function () { return P('', 'h1'); }).join('')))
       + G('plan', G('', tractorTop(), ' transform="translate(' + KP + ' 0) rotate(-90)"') + deckTop() + '<rect class="lit" x="0" y="-4.25" width="12" height="8.5"/><rect class="lit" x="16" y="-4.25" width="6" height="8.5"/><rect class="lit" x="26" y="-4.25" width="6" height="8.5"/><rect class="lit" x="36" y="-4.25" width="12" height="8.5"/>'
         + CX.map(function (x, i) { return G('t' + i, coilTop(), ' transform="translate(' + x + ' 0)"'); }).join('') + PX.map(function (x, i) { return G('q' + i, B(x, -4, 20, 8, 'stl2')); }).join('') + G('bt', B(BX, -4, 40, 8, 'cl') + P([-3, -2, -1, 0, 1, 2, 3].map(function (y) { return 'M' + BX + ' ' + y + 'h40'; }).join(''), 'h2') + P([-3.5, -2.5, -1.5, -.5, .5, 1.5, 2.5, 3.5].map(function (y) { return 'M' + BX + ' ' + y + 'h40'; }).join(''), 'hid')))
-      + '</g><rect class="fade" x="0" y="-8" width="60" fill="url(#' + id + 'g)"/>'
+      + '</g><rect class="fade" x="0" y="-8" width="90" style="fill:url(#' + id + 'g)"/>'
       + G('says', '<text class="big"><tspan class="n">36\'</tspan><tspan class="o" dx=".22em">of deck still open</tspan></text>') + '<text class="lab la">From the side</text><text class="lab lb">From above</text>'
-      + G('ic', close()) + '<text class="lab l1">One stack, up close</text><text class="dim d1">3 1/2"</text>' + G('ie', ends()) + '<text class="lab l2">From behind</text><text class="dim d2">8\'</text>';
-    ['side', 'plan', 'c0', 'c1', 'c2', 'c3', 'p0', 'p1', 'bm', 'gap', 't0', 't1', 't2', 'q0', 'q1', 'bt', 'says', 'big', 'n', 'la', 'lb', 'ic', 'ie', 'l1', 'l2', 'd1', 'd2', 'clp', 'fade'].forEach(function (k) { E[k] = q('.' + k); });
+      + G('ic', close()) + '<text class="lab l1">One stack, up close</text><text class="dim d1">3 1/2"</text>' + G('ie', ends()) + '<text class="lab l2">From behind</text><text class="dim d2">8\'</text>' + G('i1', ibeam(0, 0, 1)) + '<text class="lab l3">One beam, up close</text>';
+    ['side', 'plan', 'c0', 'c1', 'c2', 'c3', 'p0', 'p1', 'bm', 'gap', 't0', 't1', 't2', 'q0', 'q1', 'bt', 'says', 'big', 'n', 'la', 'lb', 'ic', 'ie', 'l1', 'l2', 'd1', 'd2', 'i1', 'l3', 'clp', 'fade'].forEach(function (k) { E[k] = q('.' + k); });
     var sub = [0, 1, 2].map(function (i) { return { up: q('.c' + i + ' .up'), cr: q('.c' + i + ' .cr'), cn: q('.c' + i + '>.cn'), hh: q('.c' + i + ' .hh'), ct: q('.t' + i + ' .ct') }; }), gaps = all('.gap path', svg), lit = all('.lit', svg);
     E.p = [E.p0, E.p1]; E.q = [E.q0, E.q1]; E.t = [E.t0, E.t1, E.t2]; E.c = [E.c0, E.c1, E.c2];
 
     this.at = function (v, w, h, bleed) {
-      var ph = w < 620, full = w + (bleed || 0), z = sm(1.0, 1.3, v);
+      var ph = w < 620, full = w + (bleed || 0), z = sm(.98, 1.24, v);
       // close: about 45 px a foot on one coil. Whole: deck and tractor from edge to edge, the view from above under it
       var s0 = Math.min(ph ? 42 : 47, h / 10.4), s1 = ph ? w / 70.4 : Math.min(w / 69.6, (h - 110) / 31), u, s, gy = ph ? Math.min(h * .66, h - 11.6 * s1 - 22) : h - 12.2 * s1 - 34;
       s = Math.exp(mix(Math.log(s0), Math.log(s1), z)); u = (1 / s - 1 / s0) / (1 / s1 - 1 / s0);
@@ -81,26 +84,28 @@
       at(E.side, { transform: 'translate(' + r3(sx) + ' ' + r3(sy) + ') scale(' + r3(s) + ')' }); on(E.side, 'tiny', s < 8); on(E.side, 'mid', s >= 8 && s < 22); on(E.plan, 'tiny', s1 < 8); on(E.plan, 'mid', s1 >= 8);
       var py = gy + (ph ? 6.9 : 7.6) * s1; at(E.plan, { transform: 'translate(' + r3(sx) + ' ' + r3(py) + ') scale(' + r3(s) + ')' }); op(E.plan, (far - .75) * 4);
       // coils: down on the hook, hook away, chains on. Then up again before the plate
-      var land = [sm(-.1, .3, v), sm(1.24, 1.44, v), sm(1.36, 1.56, v)], tie = [sm(.46, .66, v), sm(1.5, 1.62, v), sm(1.6, 1.72, v)], gone = [sm(3.02, 3.2, v), sm(3.05, 3.23, v), sm(3.08, 3.26, v)], high = 15, i;
-      for (i = 0; i < 3; i++) { var up = (1 - land[i]) * (i ? 26 : 6.4) + gone[i] * 40, rel = i ? sm(1.46 + .1 * i, 1.6 + .1 * i, v) : sm(.36, .54, v), k = land[i] * (1 - gone[i]);
-        at(E.c[i], { transform: 'translate(' + CX[i] + ' ' + -DECK + ')' }); at(sub[i].up, { transform: 'translate(0 ' + r3(-up) + ')' }); op(sub[i].up, up > 24 ? 0 : 1); op(sub[i].cr, i ? sm(1.05, 1.2, v) * (1 - gone[i] * 3) : 1 - gone[i] * 3); op(sub[i].cn, tie[i] * (1 - gone[i] * 6)); at(sub[i].hh, { transform: 'translate(0 ' + r3(-up - rel * (1 - gone[i]) * 34) + ')' }); op(sub[i].hh, rel >= .98 || up > 24 ? 0 : 1);
+      var land = [sm(-.1, .3, v), sm(1.14, 1.3, v), sm(1.2, 1.36, v)], tie = [sm(.46, .66, v), sm(1.34, 1.44, v), sm(1.38, 1.48, v)], gone = [sm(3.02, 3.2, v), sm(3.05, 3.23, v), sm(3.08, 3.26, v)], high = 15, i;
+      for (i = 0; i < 3; i++) { var up = (1 - land[i]) * (i ? 26 : 6.4) + gone[i] * 40, rel = i ? sm(1.23 + .05 * i, 1.35 + .05 * i, v) : sm(.36, .54, v), k = land[i] * (1 - gone[i]);
+        at(E.c[i], { transform: 'translate(' + CX[i] + ' ' + -DECK + ')' }); at(sub[i].up, { transform: 'translate(0 ' + r3(-up) + ')' }); op(sub[i].up, up > 24 ? 0 : 1); op(sub[i].cr, i ? sm(1, 1.12, v) * (1 - gone[i] * 3) : 1 - gone[i] * 3); op(sub[i].cn, tie[i] * (1 - gone[i] * 6)); at(sub[i].hh, { transform: 'translate(0 ' + r3(-up - rel * (1 - gone[i]) * 34) + ')' }); op(sub[i].hh, rel >= .98 || up > 24 ? 0 : 1);
         op(E.t[i], clip((land[i] - .8) * 5) * (1 - gone[i] * 4)); op(sub[i].ct, tie[i]); }
       // the fourth: down, held over the deck, taken away
-      var c4 = sm(2.08, 2.34, v), a4 = sm(2.76, 2.94, v), y4 = mix(24, 1.7, c4) + a4 * 26; at(E.c3, { transform: 'translate(' + CX4 + ' ' + r3(-DECK - y4) + ')' }); op(E.c3, y4 > 23.5 ? 0 : 1); var four = v > 2.2 && v < 2.84;
+      var c4 = sm(2.18, 2.42, v), a4 = sm(2.76, 2.94, v), y4 = mix(24, 1.7, c4) + a4 * 26; at(E.c3, { transform: 'translate(' + CX4 + ' ' + r3(-DECK - y4) + ')' }); op(E.c3, y4 > 23.5 ? 0 : 1); var four = v > 2.3 && v < 2.84;
       // plate, then beams
       var pl = [sm(3.1, 3.28, v), sm(3.18, 3.36, v)], pg = sm(4, 4.14, v), b = sm(4.08, 4.3, v); for (i = 0; i < 2; i++) { var yp = (1 - pl[i]) * 22 + pg * 24; at(E.p[i], { transform: 'translate(' + PX[i] + ' ' + r3(-DECK - yp) + ')' }); op(E.p[i], yp > 21 ? 0 : 1); op(E.q[i], clip((pl[i] - .8) * 5) * (1 - pg * 5)); }
       at(E.bm, { transform: 'translate(' + BX + ' ' + r3(-DECK - (1 - b) * 22) + ')' }); op(E.bm, b < .04 ? 0 : 1); op(E.bt, (b - .8) * 5);
       // the bare deck: 12 + 6 + 6 + 12 feet of it
-      var g = sm(1.62, 1.88, v), gf = 1 - sm(2.02, 2.1, v), y = -DECK - (ph ? 1.7 : 1.25), t = ph ? .95 : .5, run = 36 * g, segs = [[0, 12], [16, 22], [26, 32], [36, 48]], pad = ph ? .5 : .3;
+      var g = sm(1.42, 1.58, v), gf = 1 - sm(2.1, 2.18, v), y = -DECK - (ph ? 1.7 : 1.25), t = ph ? .95 : .5, run = 36 * g, segs = [[0, 12], [16, 22], [26, 32], [36, 48]], pad = ph ? .5 : .3;
       segs.forEach(function (a, j) { var n = Math.min(a[1] - a[0], Math.max(0, run)); run -= n; at(gaps[j], { d: n > .2 ? 'M' + r3(a[0] + pad) + ' ' + r3(y - t) + 'V' + r3(y + t) + 'M' + r3(a[0] + pad) + ' ' + y + 'H' + r3(a[0] + n - pad) + 'M' + r3(a[0] + n - pad) + ' ' + r3(y - t) + 'V' + r3(y + t) : '' }); at(lit[j], { width: n }); op(lit[j], n > .1 ? gf : 0); }); op(E.gap, gf);
-      var fs = ph ? 54 : Math.min(92, Math.max(56, w * .09)), tx = ph ? 14 : sx, tyy = gy - 13.4 * s1 - (ph ? 34 : 24); if (!ph) tyy = Math.max(fs * .8, tyy); at(E.big, { x: tx, y: tyy, 'font-size': fs }); op(E.says, (v - 1.6) * 12 * gf); var n36 = Math.round(36 * g) + "'"; if (E.n.$t !== n36) { E.n.$t = n36; E.n.textContent = n36; }
+      var fs = ph ? 54 : Math.min(92, Math.max(56, w * .09)), tx = ph ? 14 : sx, tyy = gy - 13.4 * s1 - (ph ? 34 : 24); if (!ph) tyy = Math.max(fs * .8, tyy); at(E.big, { x: tx, y: tyy, 'font-size': fs }); op(E.says, (v - 1.41) * 12 * gf); var n36 = Math.round(36 * g) + "'"; if (E.n.$t !== n36) { E.n.$t = n36; E.n.textContent = n36; }
       var ls = ph ? 14 : 16; at(E.la, { x: tx, y: gy + ls * 1.25 + 4, 'font-size': ls }); at(E.lb, { x: tx, y: py + 4.25 * s1 + ls * 1.3 + 2, 'font-size': ls }); op(E.la, ph ? 0 : (far - .8) * 5); op(E.lb, (far - .8) * 5);
       // up close over the truck: a stack of plate, then the beams end on
-      var room = gy - 13.6 * s1, ki = Math.min(ph ? 9 : 11, room / 13), ix = ph ? 92 : sx + 96, iy = room - (ph ? 26 : 30) , o1 = clip((v - 3.34) * 9) * (1 - clip((v - 4) * 12)), o2 = clip((v - 4.28) * 9), kb = Math.min(ph ? 34 : 46, (room - 30) / 4.6), by = room - 1.9 * kb - (ph ? 6 : 0);
+      var room = gy - 13.6 * s1, ki = Math.min(ph ? 9 : 11, room / 13), ix = ph ? 92 : sx + 96, iy = room - (ph ? 26 : 30) , o1 = clip((v - 3.34) * 9) * (1 - clip((v - 4) * 12)), o2 = clip((v - 4.28) * 9), kb = Math.min(ph ? (w - 60) / 12.2 : 54, (room - 30) / 4.6), by = room - 1.9 * kb - (ph ? 6 : 0);
       if (by < 2.6 * kb + ls * 1.6) by = 2.6 * kb + ls * 1.6;
       at(E.ic, { transform: 'translate(' + r3(ix) + ' ' + r3(iy) + ') scale(' + r3(ki) + ')' }); op(E.ic, o1); at(E.l1, { x: ix, y: iy - 7 * ki - 14, 'font-size': ls }); op(E.l1, o1); at(E.d1, { x: ix - 3.9 * ki, y: iy - 5.25 * ki + ls * .4, 'font-size': ls + 2 }); op(E.d1, o1);
       var bx = ph ? 14 + 4.25 * kb : sx + 4.25 * kb; at(E.ie, { transform: 'translate(' + r3(bx) + ' ' + r3(by) + ') scale(' + r3(kb) + ')' }); op(E.ie, o2); at(E.l2, { x: bx - 4.25 * kb, y: by - 2.36 * kb - 12, 'font-size': ls }); op(E.l2, o2); at(E.d2, { x: bx, y: by + 1.5 * kb + ls * 1.4, 'font-size': ls + 2 }); op(E.d2, o2);
-      at(E.clp, { width: full }); at(E.fade, { height: h + 20 }); op(E.fade, ph ? 0 : 1 - far);
+      // one of them beside the rows, big enough to read as a beam
+      var k1 = kb * (ph ? 3.4 : 2.35), x1 = bx + 4.25 * kb + (ph ? 28 : 64); at(E.i1, { transform: 'translate(' + r3(x1 + k1 / 2) + ' ' + r3(by + .8 * kb) + ') scale(' + r3(k1) + ')' }); op(E.i1, o2); at(E.l3, { x: x1, y: by + .8 * kb + ls * 1.4 + 6, 'font-size': ls }); op(E.l3, o2); var l3 = ph ? 'One beam' : 'One beam, up close'; if (E.l3.$t !== l3) { E.l3.$t = l3; E.l3.textContent = l3; }
+      at(E.clp, { width: full, height: h + 8 }); at(E.fade, { height: h + 20 }); op(E.fade, ph ? 0 : 1 - far);
       var dn = function (a) { return a >= .93 ? 1 : 0; }, L = [0, 1, 2].map(function (i) { return dn(land[i]) * (gone[i] > .12 ? 0 : 1); }), nc = L[0] + L[1] + L[2], np = (dn(pl[0]) + dn(pl[1])) / 2 * (pg > .12 ? 0 : 1), nb = dn(b);
       return { lb: four ? 4 * LB : nc * LB + np * PLATE + nb * BEAMS, used: nc * 4 + np * 40 + nb * 40, tall: nb > .5 ? "2'0\"" : np > .4 ? '3 1/2"' : nc > .5 ? "4'0\"" : "0'0\"", over: four };
     };
@@ -118,17 +123,19 @@
     return s + P(ln(ring(f1, EYE)) + 'Z', 'ey') + '<clipPath id="' + id + '">' + P(ln(ring(f1, EYE)) + 'Z', '') + '</clipPath><g clip-path="url(#' + id + ')">' + P(ln(ring(f0, EYE)) + 'Z', 'th') + '</g>'; }
   // a chain draws on with the page's --q: a plain line in a mask runs along it
   function tie(list, id) { return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-5" y="-20" width="60" height="30">' + list.map(function (a) { return '<path class="mk" pathLength="1" d="' + ln(a[0]) + '" style="--a:' + a[1] + ';--b:' + a[2] + '"/>'; }).join('') + '</mask><g mask="url(#' + id + ')">' + P(list.map(function (a) { return ln(a[0]); }).join(''), 'cn') + '</g>'; }
+  // a bar .5' high touches the coil with its inner top corner, this far out from under the center
+  var TOUCH = Math.sqrt(R0 * R0 - Math.pow(LIFT + R0 - .5, 2));
   var views = {
-    sky: function () { var z0 = .08, z1 = z0 + WIDE, f = function (z) { return function (a, b) { return [X0 + a, Y0 + b, z]; }; }, near = [], far = [], top = [], L = Math.hypot(3.5, Y0), c = 3.5 / L * 2, d = Y0 / L * 2;
+    sky: function () { var z0 = 0, z1 = z0 + WIDE, f = function (z) { return function (a, b) { return [X0 + a, Y0 + b, z]; }; }, near = [], far = [], top = [], L = Math.hypot(3.5, Y0), c = 3.5 / L * 2, d = Y0 / L * 2;
       [[-1, 0], [1, .22]].forEach(function (k) { var x = k[0], q = k[1]; near.push([[[X0 + x * 3.5, 0, 0], [X0 + x * c, Y0 - d, z1]], q, .16]); top.push([[[X0 + x * c, Y0 - d, z1], [X0 - x * c, Y0 + d, z1]], q + .16, .16]); far.push([[[X0 - x * c, Y0 + d, z1], [X0 - x * 3.5, 8.5, 0]], q + .32, .12]); });
       near.push([[[X0, 0, 0], [X0, Y0 - 2, z1]], .5, .16]); top.push([[[X0, Y0 - 2, z1], [X0, Y0 + 2, z1]], .66, .16]); far.push([[[X0, Y0 + 2, z1], [X0, 8.5, 0]], .82, .12]);
-      return bed() + tie(far, 'esf') + roll(f(z0), f(z1), 'ese') + box(X0 + 2.05, Y0 - 1.6, 0, .35, 3.2, .35, 'wd') + tie(top.concat(near), 'esn'); },
-    side: function () { var z = LIFT + R0, f = function (y) { return function (a, b) { return [X0 + a, y, z + b]; }; }, n = Y0 - WIDE / 2, r = n + WIDE, tim = function (x, w) { return P(ln([[x, n - .7, 0], [x + w, n - .7, 0], [x + (w > 0 ? .3 : -.3), n - .7, .55], [x, n - .7, .55]]) + 'Z', 'wd'); };
+      return bed() + tie(far, 'esf') + roll(f(z0), f(z1), 'ese') + box(X0 + 2, Y0 - 1.6, 0, .35, 3.2, .35, 'wd') + tie(top.concat(near), 'esn'); },
+    side: function () { var z = LIFT + R0, f = function (y) { return function (a, b) { return [X0 + a, y, z + b]; }; }, n = Y0 - WIDE / 2, r = n + WIDE;
       var bar = function (x) { return box(x, n - .7, 0, .4, WIDE + 1.4, .5, 'wd'); };
-      return bed() + tie([[[[X0 + .45, r, z - .6], [X0 + 3.4, 8.5, 0]], .5, .22], [[[X0 - .45, r, z - .6], [X0 - 3.4, 8.5, 0]], .72, .22]], 'edf') + bar(X0 - 1.75) + bar(X0 + 1.35) + roll(f(r), f(n), 'ede') + box(X0 - 2.1, n - .45, 0, 4.2, .16, .2, 'tk') + tie([[[[X0 + .45, n, z - .58], [X0 + 3.4, 0, 0]], .06, .26], [[[X0 - .45, n, z - .58], [X0 - 3.4, 0, 0]], .3, .26]], 'edn'); },
+      return bed() + tie([[[[X0 + .45, r, z - .6], [X0 + 3.4, 8.5, 0]], .5, .22], [[[X0 - .45, r, z - .6], [X0 - 3.4, 8.5, 0]], .72, .22]], 'edf') + bar(X0 - TOUCH - .4) + bar(X0 + TOUCH) + roll(f(r), f(n), 'ede') + box(X0 - 2.1, n - .45, 0, 4.2, .16, .2, 'tk') + tie([[[[X0 + .45, n, z - .58], [X0 + 3.4, 0, 0]], .06, .26], [[[X0 - .45, n, z - .58], [X0 - 3.4, 0, 0]], .3, .26]], 'edn'); },
     front: function () { var z = LIFT + R0, f = function (x) { return function (a, b) { return [x, Y0 + a, z + b]; }; }, a = X0 - WIDE / 2, b = a + WIDE, D = Math.hypot(Y0, z), g = Math.atan2(-z, -Y0), k = Math.acos(R0 / D), t0 = g - k + 2 * Math.PI, sil = Math.atan2(1, KY), far = [], near = [];
       [a + .55, b - .55].forEach(function (x, i) { var F = function (p, q) { return [x, Y0 + p, z + q]; }; near.push([[[x, 0, 0]].concat(ring(F, R0 + .03, t0, sil)), .06 + i * .4, .34]); far.push([[[x, 8.5, 0]].concat(ring(F, R0 + .03, Math.PI - t0, sil)).reverse(), .4 + i * .4, .14]); });
-      return bed() + tie(far, 'eff') + box(a - .5, Y0 + 1.3, 0, WIDE + 1, .4, .5, 'wd') + roll(f(a), f(b), 'efe') + box(a - .5, Y0 - 1.7, 0, WIDE + 1, .4, .5, 'wd') + box(b + .55, Y0 - 1.75, 0, .35, 3.5, .35, 'wd') + tie(near, 'efn'); }
+      return bed() + tie(far, 'eff') + box(a - .5, Y0 + TOUCH, 0, WIDE + .5, .4, .5, 'wd') + roll(f(a), f(b), 'efe') + box(a - .5, Y0 - TOUCH - .4, 0, WIDE + .5, .4, .5, 'wd') + box(b, Y0 - 1.75, 0, .35, 3.5, .75, 'wd') + tie(near, 'efn'); }
   };
 
   if (window.__bake) { window.LS = { stage: stage, views: views, P: P, B: B, C: C, T: T, G: G }; return; }
