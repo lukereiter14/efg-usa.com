@@ -61,16 +61,16 @@
       + '<g clip-path="url(#' + id + 'c)"><g class="side">' + P('M-400 0H500', 'gr') + G('tk1', P('', 'ov') + P('', 'fi', ' clip-path="url(#' + id + 'b)"') + P('', 'th seam') + P('', 'h1 line')) + P('', 'sad') + P('M-400 -13.5H500', 'box') + P('', 'cn')
       + G('bo', booster()) + P('', 'de dk') + P('', 'th rib') + wheel(-3) + wheel(-7.3) + wheel(-11.6, 'w3') + P('', 'h2 leg') + G('je', jeep()) + G('tr', tractor()) + G('e1', pickup(1)) + G('e2', pickup(0))
       + G('brk', P('M-9 1V3.2M39 1V3.2M-9 2.1H39', 'h2') + '<rect class="lbb"/>' + T(15, 2.1, "48'", 'tl')) + '</g></g><rect class="fade" x="0" y="0" width="54" fill="url(#' + id + 'g)"/>'
-      + '<g class="rear">' + P('M-14 0H14', 'gr') + P('M-6 0V.55M6 0V.55M-6 .35H6', 'dm') + T(0, 0, "12' lane", 'tx ln')
+      + '<g class="rear">' + P('M-14 0H14', 'gr') + P('M-6 .1V.75M6 .1V.75M-6 .42H-4.25M4.25 .42H6', 'dm') + P('M-4.25 .1V.75M4.25 .1V.75M-4.25 .42H4.25', 'h2')
       + G('pc', C(0, 0, 1, 'ov') + '<g clip-path="url(#' + id + 'a)">' + C(0, 0, 1, 'fi') + '</g>' + C(0, 0, 1, 'th kn') + C(0, 0, 1, 'th kn') + P('', 'th se') + G('mw', C(0, 0, 1.05, 'h2') + C(0, 0, .78, 'th') + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return C(.92 * Math.cos(i * .785), .92 * Math.sin(i * .785), .07, 'dt'); }).join('')) + P('', 'h2 lug') + C(0, 0, 1, 'h1 rim')) + P('', 'cn') + P('', 'sad')
       + G('', [-4.2, -3.25, 2.4, 3.35].map(function (x) { return B(x, -3.4, .85, 3.4, 'ty', .2); }).join('') + P('M-2.4 -1.7H2.4', 'h2') + G('fr', P('M-4.25 .95V2.6H-2.4V.95M4.25 .95V2.6H2.4V.95', 'bd') + B(-4.25, 0, 8.5, .95, 'de') + [-3.8, -3.35, -2.9, 2.9, 3.35, 3.8].map(function (x) { return C(x, .5, .16, 'dt'); }).join('') + P('M-.8 .5H.8', 'h2')))
-      + G('sg', B(-3.5, -.75, 7, 1.5, 'sgn') + '<text class="sgt" y=".32" font-size=".92" textLength="6.3">OVERSIZE LOAD</text>') + B(0, 0, 1.5, 1.5, 'fl') + B(0, 0, 1.5, 1.5, 'fl')
-      + P('M-4.25 0V-13.5H4.25V0', 'box') + P('M-13.6 -13.5H-4.25', 'ext') + T(4.2, 0, "8'6\"", 'tl wl') + T(-13.6, 0, "13'6\"", 'tl hl') + T(-13.6, 0, 'Most states', 'tx h2l')
-      + G('br', B(-14, -2.5, 28, 1.1, 'bs') + P('M-14 -2.5H14M-14 -1.4H14M-14 0H14M-14 -.22H14M-14 -1.18H14', 'h2') + P('M-12 -1.18V-.22M-8.5 -1.18V-.22M-5.1 -1.18V-.22M-1.7 -1.18V-.22M1.7 -1.18V-.22M5.1 -1.18V-.22M8.5 -1.18V-.22M12 -1.18V-.22', 'th') + G('cl2', B(0, -1.95, 3.9, 1.6, 'sgn') + '<text class="sgt" x="1.95" y="-.72" font-size="1.2">15\'6"</text>')) + B(-3.4, -16.4, 6.8, .9, 'hit') + '</g>' + '<circle class="fly" r="1"/>';
+      + G('sg', B(-3.5, -.75, 7, 1.5, 'sgn') + '<text class="sgt" y=".43" font-size="1.25" textLength="6.5" lengthAdjust="spacingAndGlyphs">OVERSIZE LOAD</text>') + B(0, 0, 1.5, 1.5, 'fl') + B(0, 0, 1.5, 1.5, 'fl')
+      + P('M-4.25 0V-13.5H4.25V0', 'box') + P('M-13.6 -13.5H-4.25', 'ext') + T(0, 0, "8'6\"", 'tl wl') + T(6, 0, "12' lane", 'tx ln') + T(-13.6, 0, "13'6\"", 'tl hl') + T(-13.6, 0, 'Most states', 'tx h2l')
+      + G('br', B(-14, -2.5, 28, 1.1, 'bs') + P('M-14 -2.5H14M-14 -1.4H14M-14 0H14M-14 -.22H14M-14 -1.18H14', 'h2') + P('M-12 -1.18V-.22M-8.5 -1.18V-.22M-5.1 -1.18V-.22M-1.7 -1.18V-.22M1.7 -1.18V-.22M5.1 -1.18V-.22M8.5 -1.18V-.22M12 -1.18V-.22', 'th') + G('cl2', B(0, -1.95, 3.9, 1.6, 'sgn') + '<text class="sgt" x="1.95" y="-.72" font-size="1.2">15\'6"</text>')) + B(-3.4, -16.4, 6.8, .9, 'hit') + '</g>';
     var side = $('.side', svg), rear = $('.rear', svg), q = function (s, r) { return $(s, r); };
     S = { ov: q('.ov', side), fi: q('.fi', side), li: q('.line', side), se: q('.seam', side), sad: q('.sad', side), cn: q('.cn', side), dk: q('.dk', side), rib: q('.rib', side), bo: q('.bo', side), je: q('.je', side), tr: q('.tr', side), w3: q('.w3', side), leg: q('.leg', side), e1: q('.e1', side), e2: q('.e2', side), pole: q('.pole', side), brk: q('.brk', side), bt: q('.brk text', side), bb: q('.lbb', side) };
     R = { ov: q('.ov', rear), fi: q('.fi', rear), kn: all('.kn', rear), se: q('.se', rear), mw: q('.mw', rear), lug: q('.lug', rear), rim: q('.rim', rear), pc: q('.pc', rear), cn: q('.cn', rear), sad: q('.sad', rear), fr: q('.fr', rear), sg: q('.sg', rear), fl: all('.fl', rear), br: q('.br', rear), hit: q('.hit', rear), cl: q('.cl2', rear), tx: all('text:not(.sgt)', rear), ln: q('.ln', rear), wl: q('.wl', rear), hl: q('.hl', rear), h2: q('.h2l', rear), ext: q('.ext', rear) };
-    F = { cl: q('.cl', svg), fade: q('.fade', svg), fly: q('.fly', svg) };
+    F = { cl: q('.cl', svg), fade: q('.fade', svg) };
 
     function drawRear(s) {
       var r = s.D / 2, cy = -(s.h + .4 + r), hb = mix(5, 3.9, s.k), n = r * .9, w = function (a, k) { return r3(k * Math.cos(a)) + ' ' + r3(cy + k * Math.sin(a)); };
@@ -93,19 +93,26 @@
       return { len: front - rearX, ax: 5 + (a3 > .5) + 2 * (s.ab > .5) + 2 * (s.aj > .5), l: mix(rearX - 1.5, e2 - 2, s.ec), g: mix(front + 1.5, ex + 20.5, s.ec), front: front };
     }
     // v runs 0 to 7, one unit a step. Everything the drawing shows is worked out from it, so it runs back the same way
+    // A phone in a short window (a browser's bars showing) gets one view at a time, large: from behind for width, height and the bridge, from the side for escorts, length and axles
     this.at = function (v, w, h, bleed, list) {
-      var s = { D: 8 + 2 * sm(1.08, 1.6, v) + 4 * sm(3.05, 3.5, v), k: sm(2.1, 2.65, v), sg: sm(1.4, 1.65, v), ec: sm(3.4, 3.85, v), L: 26 + 20 * sm(4.24, 4.84, v), W: 28.5 + 19.5 * sm(4.24, 4.84, v), a3: sm(5.12, 5.3, v), ab: sm(5.34, 5.56, v), aj: sm(5.66, 5.86, v), br: sm(6.24, 6.6, v) }; s.h = 5 - 3 * s.k;
-      var a = drawRear(s), b = drawSide(s), ph = w < 620, z = sm(3.98, 4.22, v) * (1 - sm(5.98, 6.26, v)), full = w + (bleed || 0);
-      var A = ph ? { r: Math.min(w / 23.2, h * .755 / 20.4), rx: w / 2, ry: 0 } : { r: Math.min(w * .7 / 28, h * .73 / 20.6), rx: w * .36, ry: 0 }; A.ry = 18.6 * A.r; var small = ph ? .5 : .62, rs = A.r * mix(1, small, z), ry = 18.6 * rs + (ph ? 2 : 4) * (1 - z), rx = A.rx;
+      var one = w < 620 && h < 380;
+      var s = { D: 8 + 2 * sm(1.08, 1.6, v) + 4 * sm(3.05, 3.5, v), k: sm(2.1, 2.65, v), sg: sm(1.4, 1.65, v), ec: one ? sm(3.52, 3.68, v) : sm(3.4, 3.85, v), L: 26 + 20 * sm(4.24, 4.84, v), W: 28.5 + 19.5 * sm(4.24, 4.84, v), a3: sm(5.12, 5.3, v), ab: sm(5.34, 5.56, v), aj: sm(5.66, 5.86, v), br: sm(6.24, 6.6, v) }; s.h = 5 - 3 * s.k;
+      var a = drawRear(s), b = drawSide(s), ph = w < 620, z = sm(3.98, 4.22, v) * (1 - sm(5.98, 6.26, v)), sv = one ? sm(3.44, 3.62, v) * (1 - sm(6, 6.22, v)) : 1, full = w + (bleed || 0);
+      var A = one ? { r: Math.min((w / 2 - 88) / 6.5, (h - 50) / 18.3) } : ph ? { r: Math.min(w / 23.2, h * .755 / 20.4), rx: w / 2, ry: 0 } : { r: Math.min(w * .7 / 28, h * .73 / 20.6), rx: w * .36, ry: 0 }; A.ry = 18.6 * A.r; var small = one ? 1 : Math.min(1, Math.max(.62, 11.4 / A.r)), rs = A.r * mix(1, small, z), ry = one ? h - 30 : 18.6 * rs + (ph ? 2 : 4) * (1 - z), rx = one ? w / 2 : A.rx;
       var low = ph ? 14 : 34, sa = Math.min(w / (b.g - b.l), (h - A.ry - Math.max(1.4 * A.r, 27) - low - (ph ? 0 : 14)) / 17.4), sb = Math.min((h - 18.6 * A.r * small - 1.6 * A.r * small - 40) / 18.2, w / (ph ? 41 : 84), list ? (h - 48 - list) / 17.4 : 99), ss = Math.exp(mix(Math.log(sa), Math.log(sb), z)), half = w / sb / 2;
-      var c0 = -12 + half, cE = Math.max(c0, 63 - half), cR = -28 + half, cF = 84 - half, cam = v < 5 ? mix(c0, cE, sm(4.3, 4.82, v)) : v < 5.6 ? mix(cE, cR, sm(4.98, 5.14, v)) : mix(cR, cF, sm(5.6, 5.74, v)), cx = mix((b.l + b.g) / 2, cam, z), sx = w / 2 - cx * ss, sy = h - mix(low, 38, z);
+      var c0 = -12 + half, cE = Math.max(c0, 63 - half), cR = -28 + half, cF = 84 - half, cam = v < 5 ? mix(c0, cE, sm(4.3, 4.82, v)) : v < 5.6 ? mix(cE, cR, sm(4.98, 5.14, v)) : mix(cR, cF, sm(5.6, 5.74, v)), cx = mix((b.l + b.g) / 2, cam, z), foot = 38;
+      if (one) { // the convoy at one readable size: past the front escort, along the load, to the one behind
+        var sc = w / 62; sb = Math.min((h - 70) / 18.2, w / 42); half = w / sb / 2; c0 = -12 + half; cam = v < 5 ? mix(c0, Math.max(c0, 63 - half), sm(4.3, 4.82, v)) : v < 5.6 ? mix(Math.max(c0, 63 - half), -28 + half, sm(4.98, 5.14, v)) : mix(-28 + half, 84 - half, sm(5.6, 5.74, v));
+        ss = Math.exp(mix(Math.log(sc), Math.log(sb), z)); cx = mix(mix(b.g - 28.5, b.l + 29, sm(3.68, 3.96, v)), cam, z); low = foot = Math.max(38, (h - 17 * ss) / 2); at(side.parentNode, { opacity: clip(sv * 2 - 1) }); at(rear, { opacity: clip(1 - sv * 2) });
+      } else { at(side.parentNode, { opacity: 1 }); at(rear, { opacity: 1 }); }
+      var sx = w / 2 - cx * ss, sy = h - mix(low, foot, z);
       op(S.e1, s.ec * 1.4 * (1 - z)); op(S.e2, s.ec * 1.4 * (1 - z)); at(rear, { transform: 'translate(' + r3(rx) + ' ' + r3(ry) + ') scale(' + r3(rs) + ')' }); at(side, { transform: 'translate(' + r3(sx) + ' ' + r3(sy) + ') scale(' + r3(ss) + ')' }); on(side, 'tiny', ss < 4); on(side, 'mid', ss >= 4 && ss < 7); on(rear, 'tiny', rs < 7);
-      var f = (ph ? 13 : 16) / rs; R.tx.forEach(function (e) { at(e, { 'font-size': f }); }); at(R.ln, { y: .55 + f * .95 }); at(R.wl, { y: -13.5 - f * .35 }); var lx = Math.max(-13.6, -(rx - 14) / rs); at(R.cl, { transform: 'translate(' + r3(lx) + ' 0)' }); at(R.hl, { x: lx, y: -13.5 - f * .35 }); at(R.h2, { x: lx, y: -13.5 + f * 1.05 }); at(R.ext, { d: 'M' + r3(lx) + ' -13.5H-4.25' }); var lt = 1 - z * 1.6; op(R.h2, lt); op(R.wl, ph ? lt : 1); op(R.ln, ph ? lt : 1); op(R.ext, lt); op(R.hl, lt);
+      var f = (ph ? 14 : 16) / rs; R.tx.forEach(function (e) { at(e, { 'font-size': f }); }); at(R.ln, { x: 4.9, y: .75 + f * .9 }); at(R.wl, { y: .75 + f * .9 }); var lx = Math.max(-13.6, -(rx - 14) / rs); at(R.cl, { transform: 'translate(' + r3(-lx - 3.9) + ' 0)' }); at(R.hl, { x: lx, y: -13.5 - f * .35 }); at(R.h2, { x: lx, y: -13.5 + f * 1.05 }); at(R.ext, { d: 'M' + r3(lx) + ' -13.5H-4.25' }); var lt = 1 - z * 1.6; op(R.h2, lt); op(R.ext, lt); op(R.hl, lt);
       var g = 15 / ss; at(S.bt, { 'font-size': g, y: 2.1 + g * .36 }); at(S.bb, { x: 15 - g * 1.25, y: 2.1 - g * .6, width: g * 2.5, height: g * 1.2 }); op(S.brk, z * 1.4 * (1 - sm(4.98, 5.1, v)));
       at(F.cl, { width: full }); at(F.fade, { height: h + 40 }); op(F.fade, ph ? 0 : z);
       return { wide: Math.max(8.5, s.D), tall: s.h + .4 + s.D, len: b.len, ax: b.ax, cx: rx, cy: ry + a.cy * rs, r: a.r * rs };
     };
-    this.R = R; this.fly = F.fly;
+    this.R = R;
   }
 
   /* ---- the road from above. x 0 is the middle of the road, y runs down the page, the load drives toward you ---- */
@@ -133,7 +140,7 @@
   var still = matchMedia('(prefers-reduced-motion:reduce)'), low = matchMedia('(max-height:599px)'); if (still.matches || low.matches) return;
 
   /* ---- motion ---- */
-  var head = doc.querySelector('.hd'), grow = $('.grow'), stg = $('.stg'), big = $('#hv-live'), steps = all('.gst>li'), num = all('.num dd'), led = all('.led li'), cov = $('.cov'), way = $('.way'), rd = $('.way svg'), six = $('.six6'), marks = all('[data-q]'), D, V = null, Y = null, due = 0, size = {};
+  var head = doc.querySelector('.hd'), grow = $('.grow'), stg = $('.stg'), big = $('#hv-live'), steps = all('.gst>li'), num = all('.num dd'), led = all('.led li'), way = $('.way'), rd = $('.way svg'), six = $('.six6'), marks = all('[data-q]'), D, V = null, Y = null, due = 0, size = {};
   all('.fin', stg).forEach(function (e) { e.remove(); }); m.classList.add('mo'); D = new stage(big);
   function lay() { m.style.setProperty('--hs', head.offsetHeight + 'px'); var w = big.clientWidth || big.parentNode.clientWidth, h = big.clientHeight, l = $('.led'); size = { w: w, h: h, list: l.offsetHeight ? (l.getBoundingClientRect().bottom - big.getBoundingClientRect().top) * h / (big.getBoundingClientRect().height || 1) : 0 }; big.setAttribute('viewBox', '0 0 ' + w + ' ' + h); }
   function say(e, t, o) { if (e.$t !== t) { e.$t = t; e.textContent = t; } on(e.parentNode, 'ovr', o); }
@@ -147,9 +154,8 @@
       var o = D.at(V, size.w, size.h, Math.max(0, (innerWidth - box.right) / Z), size.list);
       say(num[0], feet(o.wide), o.wide > 8.51); say(num[1], feet(o.tall), o.tall > 13.51); say(num[2], Math.round(o.len) + "'"); say(num[3], '' + o.ax);
       [1.3, 1.5, 2.45, 3.6, 5.8, 9].forEach(function (a, j) { on(led[j], 'on', V >= a); }); on(led[5], 'stop', V > 6.6); steps.forEach(function (e, j) { on(e, 'on', Math.floor(Math.min(6.99, v)) === j); });
-      // the outline of the tank lifts off the photograph and comes down to be the drawing
-      var c = cov.getBoundingClientRect(), I = innerWidth < 600 ? { w: 980, h: 1160, x: 488, y: 525, r: 425, fx: .5, fy: .5 } : { w: 2100, h: 1560, x: 480, y: 630, r: 425, fx: .06, fy: .3 }, k = Math.max(c.width / I.w, c.height / I.h), px = (c.left + (c.width - I.w * k) * I.fx + I.x * k - box.left) / Z, py = (c.top + (c.height - I.h * k) * I.fy + I.y * k - box.top) / Z, p = clip((vh * .96 - tb.top) / (vh * .96 - hs) * 1.06), q = ease((p - .06) / .88);
-      at(D.fly, { cx: mix(px, o.cx, q), cy: mix(py, o.cy, q), r: mix(I.r * k / Z, o.r, q) }); op(D.fly, p >= 1 ? 0 : p * 8); op(D.R.pc, (p - .86) * 8); op(D.R.cn, (p - .86) * 8); op(D.R.sad, (p - .8) * 6);
+      // the tank is set down in the legal box as the drawing comes up
+      var p = clip((vh * .96 - tb.top) / (vh * .96 - hs)); op(D.R.pc, (p - .45) * 5); op(D.R.cn, (p - .55) * 5); op(D.R.sad, (p - .45) * 5);
     }
     marks.forEach(function (e) { var b = e.getBoundingClientRect(), n = clip((Y - y0 - b.top) / b.height); css(e, '--q', n); on(e, 'on', n >= .5); });
     var a = six.children, b = six.getBoundingClientRect(), s = innerWidth > 899 ? clip((Y - y0 - b.top + vh * .06) / (vh * .3)) : clip((Y - y0 - b.top) / b.height); css(six, '--q', s); for (i = 0; i < 6; i++) on(a[i], 'on', s > 0 && s >= i / 6);

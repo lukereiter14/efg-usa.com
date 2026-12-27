@@ -277,7 +277,7 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-playground: https://images.unsplash.com/photo-1729147947344-865151ce9abf (Unsplash licence), Playground
 - b-pole: https://www.pexels.com/photo/27433337/ (Pexels licence), Utility poles
 - b-solar: https://www.pexels.com/photo/6961122/ (Pexels licence), Solar
-(no longer used, the same photo is now the cover of Heavy haul) b-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5
+- b-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5
 - b-transformers: https://www.pexels.com/photo/41112160/ (Pexels licence), Transformers
 (no longer used under this name) b-campers: https://images.unsplash.com/photo-1766607119088-9248b00440a4 (Unsplash licence), Truck bodies and trailers, new
 - b-tower: https://www.pexels.com/photo/33708756/ (Pexels licence), Wind
@@ -390,5 +390,7 @@ Out Dec 27, and gone from the folder: b-grader-lowboy (Pexels 5961982). Luke sai
 - fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
 Out, and gone from the folder: fp-containers (git has it).
 ## Dec 27, Heavy haul, the redesign
-- b-oversize-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5 (Unsplash licence, page e3Lb6KlDXgw), Heavy haul cover. A steel tank on US highway, OVERSIZE LOAD sign, flags, chains. Cut from the 5067 wide original so the box trailer in the next lane is out. Painted out: lettering on the mud flaps, the trailer maker's name, the words on a roadside sign. Colour untouched. Soft up close: the original is from a small camera. The phone cut (b-oversize-tank-phone-480 and -980.webp, 980 x 1160) is made by hand from the same file.
-Tanks and vessels gave this photo up and shows a drawing instead, written by tools/make-heavy.js. Out, and gone from the folder: b-heavy, b-tank (git has them).
+- b-heavy-rig: https://images.unsplash.com/photo-1709687854460-5302b969d599 (Unsplash licence, by fr0ggy5), Heavy haul cover. A red US heavy haul tractor and lowboy with an excavator, chained, orange flags, in Tacoma, Washington. 2560 wide from the 5930 wide original. The same rig as b-excavator-rgn on RGN, another photo of it. Painted out on the rig: the carrier's letters on the door, two unit numbers, the plate, a dealer's sticker and a small label on the excavator. Painted out behind it: a soft drink badge and a rental sticker on a box truck, the lettering and picture on a delivery trailer (its green turned down to grey), the names on stores, on a tall sign and on a street sign. Colour, light and everything else as photographed. Badges left: Kenworth, Trail King, 200G. The phone cut (b-heavy-rig-phone-480, -800 and -1200.webp) is made by hand from the same cleaned file.
+- b-heavy-axles: https://images.unsplash.com/photo-1709687854484-1a82157d3391 (Unsplash licence, by fr0ggy5, https://unsplash.com/photos/zPIYZA-vf18), Heavy haul, More weight, more axles. The four axles of the same tractor, 2560 wide from the 6000 wide original. A cut only, nothing painted.
+(looked at and not taken, it is live on Home as home-scraper) 1697847726197-bc8bd6cc6e4d, by Preston A Larimer, Unsplash licence, I-80 in Nebraska: the best heavy haul photo found. One photo, one place: to use it here Home has to give it up first.
+Tanks and vessels keeps its own photo, b-tank. Out, and gone from the folder: the older b-heavy (git has it).

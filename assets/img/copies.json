@@ -394,6 +394,56 @@
 44,
 0.954
 ],
+"b-heavy-axles-1100.webp": [
+"ffaf2f9d63c4",
+74,
+0.929
+],
+"b-heavy-axles-1500.webp": [
+"ffaf2f9d63c4",
+74,
+0.93
+],
+"b-heavy-axles-2560.webp": [
+"ffaf2f9d63c4",
+74,
+0.944
+],
+"b-heavy-axles-480.webp": [
+"ffaf2f9d63c4",
+74,
+0.945
+],
+"b-heavy-axles-800.webp": [
+"ffaf2f9d63c4",
+74,
+0.931
+],
+"b-heavy-rig-1100.webp": [
+"6d6131c02b92",
+50,
+0.944
+],
+"b-heavy-rig-1500.webp": [
+"6d6131c02b92",
+50,
+0.941
+],
+"b-heavy-rig-2560.webp": [
+"6d6131c02b92",
+44,
+0.944
+],
+"b-heavy-rig-480.webp": [
+"6d6131c02b92",
+44,
+0.952
+],
+"b-heavy-rig-800.webp": [
+"6d6131c02b92",
+44,
+0.943
+],
 "b-loader-lowboy-1100.webp": [
 "3731beb1d895",
 62,
@@ -518,31 +568,6 @@
 "d901d2eef23b",
 50,
 0.943
-],
-"b-oversize-tank-1100.webp": [
-"fa0b70deb53f",
-62,
-0.937
-],
-"b-oversize-tank-1500.webp": [
-"fa0b70deb53f",
-62,
-0.943
-],
-"b-oversize-tank-2100.webp": [
-"fa0b70deb53f",
-44,
-0.941
-],
-"b-oversize-tank-480.webp": [
-"fa0b70deb53f",
-62,
-0.94
-],
-"b-oversize-tank-800.webp": [
-"fa0b70deb53f",
-62,
-0.935
 ],
 "b-pipe-yard-1100.webp": [
 "b62aabe94b9a",
@@ -772,6 +797,26 @@
 "b-step-deck-800.webp": [
 "e7558ebdb220",
 50,
+0.943
+],
+"b-tank-1100.webp": [
+"9eb26d031590",
+62,
+0.936
+],
+"b-tank-1500.webp": [
+"9eb26d031590",
+50,
+0.935
+],
+"b-tank-480.webp": [
+"9eb26d031590",
+74,
+0.942
+],
+"b-tank-800.webp": [
+"9eb26d031590",
+74,
 0.943
 ],
 "b-timber-1100.webp": [

@@ -15,22 +15,18 @@
 .hv svg .gr{stroke:#98A3AC;stroke-width:2}.hv svg .dm{stroke:#98A3AC;stroke-width:1.25}
 .hv svg .box{stroke:#fff;stroke-width:1.75;stroke-dasharray:8 6;stroke-linecap:butt}.hv svg .ext{stroke:#98A3AC;stroke-width:1;stroke-dasharray:3 4}
 .hv svg .sgn{fill:#fff;stroke:none}.hv svg .sgt{fill:#1F2328;font-weight:900;text-anchor:middle}.hv svg .fl{fill:var(--sig);stroke:#121518;stroke-width:1.5}.hv svg .hit{fill:var(--sig);stroke:none}.hv svg .bs{fill:#39434C;stroke:none}
-.hv svg .tx{fill:#98A3AC;font-weight:400}.hv svg .ln{text-anchor:middle}.hv svg .wl{text-anchor:end}.hv svg .tl{fill:#fff}.hv svg .brk text{text-anchor:middle}.hv svg .lbb{fill:var(--g0);stroke:none}
+.hv svg .tx{fill:#98A3AC;font-weight:400}.hv svg .wl{text-anchor:middle}.hv svg .tl{fill:#fff}.hv svg .brk text{text-anchor:middle}.hv svg .lbb{fill:var(--g0);stroke:none}
 .hv svg .fade{stroke:none}
 .hv svg .mid :is(.bd,.de){stroke-width:1.5}
 .hv svg .tiny :is(.th,.dt,.tf,.ri){stroke-width:.6}.hv svg .tiny :is(.bd,.de,.ty,.h2,.sad,.cn){stroke-width:1}.hv svg .tiny .h1{stroke-width:1.5}.hv svg .tiny .wh .ri~*{display:none}
-.hv svg .fly{stroke:#fff;stroke-width:2.5}
 .pl main.hv a{text-underline-offset:5px}
 
-/* first screen. A phone: the words, then the photograph fills the rest. A computer: words at the left, photograph to the edge of the window */
+/* first screen: the words, then the whole rig, edge to edge. It is cut wide, so truck, deck, load and wheels stay in every window */
 .pl main.hv .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em;text-wrap:balance}
-.pl main.hv .cv .say1{margin-top:clamp(18px,2vw,34px);max-width:29ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
-.hv .cv{position:relative}
-.hv .cov{position:absolute;right:0;top:0;bottom:0;width:62%;max-width:1500px;overflow:hidden}
-.pl main.hv .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 30%}
-.hv .cv .in{display:flex;flex-direction:column;justify-content:center;min-height:clamp(440px,calc(var(--vh) - 118px),1000px)}
-.hv .cv .tx{width:33%;padding-block:32px}
-@media (min-width:1900px){.hv .cov{width:58%}}
+.pl main.hv .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:64ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
+.hv .cv .tx{padding-block:clamp(24px,2.6vw,48px) clamp(20px,2.2vw,40px)}
+.hv .cov{overflow:hidden;height:clamp(340px,calc(var(--vh) - 372px),38vw)}
+.pl main.hv .cov img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 62%}
 
 /* the piece grows */
 .pl main.hv .grow{border-top:0;background:var(--g0)}
@@ -107,13 +103,14 @@
 
 /* three decks under one line */
 .tri{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(28px,3vw,52px)}
-.tri svg{width:100%;height:auto;overflow:hidden}
+.tri svg{width:100%;height:auto;overflow:hidden}.tri>div{position:relative;padding-top:26px}.lm{position:absolute;left:0;top:0;font:700 16px/1.2 var(--disp);color:#fff}
 .tri .up{transform:scaleY(var(--q,1));transform-box:fill-box;transform-origin:50% 100%}
 .hv svg .blk{fill:#fff;stroke:none}.hv svg .blt{fill:var(--graphite);font-weight:900;text-anchor:middle;letter-spacing:-.05em;opacity:clamp(0,(var(--q,1) - .72)*5,1)}
 .pl main.hv .tri h3{margin-top:16px;font-weight:900;font-size:clamp(1.375rem,.9rem + 1.3vw,2.375rem);line-height:1.05;letter-spacing:-.03em}.pl main.hv .tri p{margin-top:4px;padding-right:12px;font-size:var(--small);line-height:1.35}
-.hv svg .lim{fill:#fff}
 .pl main.hv .ax4h{margin-top:clamp(56px,5.6vw,104px);font-weight:900;font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem);line-height:1;letter-spacing:-.04em}
 .pl main.hv .ax4h+p{margin-top:12px}
+.axp{margin:clamp(22px,2.6vw,44px) calc(50% - 50vw/var(--zz)) 0;overflow:hidden}.pl main.hv .axp img{display:block;width:100%;height:auto}
+.pl main.hv .axc{margin-top:12px}
 .ax4{margin-top:clamp(20px,2.2vw,38px)!important}
 .ax4>li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,3.4fr) minmax(0,7.1fr);column-gap:clamp(18px,2.2vw,42px);align-items:center;padding-block:clamp(16px,1.6vw,28px);border-top:1px solid var(--ln)}
 .pl main.hv .ax4 b{font-weight:900;font-size:clamp(2.25rem,.9rem + 3vw,4.5rem);line-height:1;letter-spacing:-.05em}.pl main.hv .ax4 p{margin:0;font-size:var(--small);line-height:1.4}.pl main.hv .ax4 p span{display:block;font-weight:800;color:#fff}
@@ -135,9 +132,9 @@
 .hv:not(.mo) .gg{display:block}.hv:not(.mo) .gst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--gutc);padding-top:0}.pl main.hv:not(.mo) .gst>li{border-top:1px solid var(--ln);padding-block:20px 26px}.pl main.hv:not(.mo) .gst h2{font-size:clamp(1.375rem,.9rem + 1.2vw,2.25rem)}.pl main.hv:not(.mo) .gst p{font-size:var(--small)}.pl main.hv:not(.mo) .gst .src{font-size:16px}
 }
 @media (max-width:899px){
-.hv .cv .in{display:block;min-height:0}.hv .cv .tx{width:auto;padding-block:20px 22px}.pl main.hv .cv .say1{margin-top:14px;max-width:36ch}
-.pl main.hv .cv h1{font-size:clamp(2.625rem,11.6vw,5rem)}
-.hv .cov{position:relative;width:auto;max-width:none;height:clamp(330px,calc(var(--vh) - 344px),760px)}
+.hv .cv .tx{padding-block:18px 18px}.pl main.hv .cv .say1{margin-top:12px;max-width:44ch}
+.pl main.hv .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
+.hv .cov{height:auto}.pl main.hv .cov img{height:auto}
 .grow .gg{display:block}.stw{display:contents}.pl main.hv .sec{padding-block:50px}
 .stg{margin-inline:calc(-1*var(--gut));padding:0 0 12px}.led{display:none}
 .mo .stg{height:calc(var(--vh) - var(--hs,108px) - var(--wd,208px));padding:0 0 12px;border-bottom:1px solid var(--ln);background:var(--g0)}
@@ -158,13 +155,24 @@
 }
 @media (max-width:699px){
 .fin.w{display:none}.stg .fin.t{display:block}
-.tri{display:block}.tri>div+div{margin-top:30px}.pl main.hv .tri h3{margin-top:12px}
+.tri{display:block}.tri>div+div{margin-top:30px;padding-top:0}.pl main.hv .tri h3{margin-top:12px}
 .qsh{margin-inline:calc(-1*var(--gut));padding:30px var(--gut)}
 }
 @media (min-width:900px) and (max-height:760px){.pl main.hv .num dd{font-size:2.25rem}.pl main.hv .cv h1{font-size:clamp(2.5rem,.6rem + 3.7vw,5rem)}.pl main.hv .nt{margin-top:6px}.pl main.hv .led li{padding-block:7px}.pl main.hv .gst h2{font-size:clamp(1.75rem,.9rem + 1.7vw,3rem)}}
 @media (max-width:385px){.hv{--wd:234px}}
 @media (min-width:600px) and (max-width:899px){.hv{--wd:290px}.way{--S:7.4px}.way>svg{left:auto;right:0;width:calc(var(--S)*75)}.way .tx{width:calc(100vw - var(--S)*42)}}
-/* the tank from behind, standing still on the tanks page */
-.frt .top.pr>.tkd{--g0:#121518;grid-column:6/13;background:var(--g0);padding:clamp(14px,2vw,34px)}.tkd svg{width:100%;height:auto;overflow:hidden}
-@media (max-width:900px){.frt .top.pr>.tkd{grid-column:1/-1;margin:22px calc(-1*var(--gut)) 0;padding:18px 0 10px}}
+/* a phone in a short window: smaller words, so the drawing keeps most of the screen, one view at a time */
+@media (max-width:619px) and (max-height:760px){
+.hv{--wd:182px}.mo .stg{position:sticky;padding-bottom:8px}.pl main.hv.mo .smp{position:absolute;left:0;top:6px}
+.num{padding-top:6px}.pl main.hv .num dt{font-size:14px}.pl main.hv .num dd{font-size:1.4375rem;margin-top:1px}
+.mo .gst>li>div{padding-top:12px}.pl main.hv .gst h2{font-size:clamp(1.625rem,7vw,1.875rem)}.pl main.hv .gst p{margin-top:6px;font-size:16px;line-height:1.36}.pl main.hv .gst .src{margin-top:5px;font-size:15px}
+.mo .gst>li:nth-child(4){height:calc(var(--vh)*.62)}
+}
+@media (max-width:385px) and (max-height:760px){.hv{--wd:200px}}
+/* a phone on its side: words at the left, the rig at the right */
+@media (max-width:999px) and (max-height:599px) and (orientation:landscape){
+.hv .cv{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,5.8fr);align-items:center}.hv .cv .pad{padding-right:20px}
+.pl main.hv .cv h1{font-size:clamp(1.75rem,4.3vw,2.75rem)}.pl main.hv .cv .say1{font-size:1.0625rem;line-height:1.35}
+.hv .cov{height:calc(var(--vh) - var(--hs,108px));min-height:230px}.pl main.hv .cov img{height:100%;object-fit:cover;object-position:0 60%}
+}
 @media print{.hv .stg{position:static!important;height:auto!important}}
