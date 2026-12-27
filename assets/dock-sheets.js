@@ -9,6 +9,8 @@
     if (pdf) pdf.href = 'assets/sheets/load-sheet-' + at.id + '.pdf';
   }
   if (pick.length) {
+    // a link from a trailer page names its sheet: the browser then jumps to it, sooner or later than this runs. With this margin that jump ends at the top of the page too
+    sheets.forEach(function (s) { s.style.scrollMarginTop = '9999px'; });
     // a choice changes the sheet in place: the page does not jump
     pick.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', a.hash); show(); }); });
     addEventListener('hashchange', function () { show(); scrollTo(0, 0); });

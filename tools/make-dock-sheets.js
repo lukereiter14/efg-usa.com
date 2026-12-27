@@ -5,7 +5,7 @@
 // Deck figures are the ones on equipment.html. Rules are the ones on securement-guide.html. Nothing typed into a sheet is sent or saved.
 'use strict';
 const fs = require('fs'), path = require('path'), S = require('./page-shell.js');
-const V = { css: 'dock-sheets.css?v=1', js: 'dock-sheets.js?v=1' };
+const V = { css: 'dock-sheets.css?v=2', js: 'dock-sheets.js?v=2' };
 const cfr = s => `<a href="https://www.ecfr.gov/current/title-49/section-${s}" rel="noopener">49 CFR ${s}</a>`;
 const LOGO = fs.readFileSync(path.join(S.root, 'index.html'), 'utf8').match(/<svg class="lg"[\s\S]*?<\/svg>/)[0].replace(/#FFFFFF/g, '#1F2328');
 const head = (title, right) => `<header><div class="lo">${LOGO}</div><div class="ti"><h2>${title}</h2>${right ? `<p>${right}</p>` : ''}</div></header>`;
@@ -34,7 +34,7 @@ const SHEETS = [
 ];
 const sheet = s => { const k = s.id; return `<article class="sh" id="${k}" aria-label="${s.name} load sheet">
 ${head(s.name + ' load sheet')}
-<section class="ld1"><h3>This load</h3><div class="lns">${line('Load or PO number', 'po')}${line('Pickup date and time', 'date')}${line('Dock or door', 'door')}${line('Going to', 'to')}${line('Carrier on the truck door', 'carrier')}${line('USDOT number on the door', 'dot')}${line('Driver', 'driver')}${line('Truck and trailer numbers', 'truck')}${s.ask}</div></section>
+<section class="ld1"><h3>This load</h3><div class="lns">${line('Load or PO number', 'po')}${line('Pickup date and time', 'date')}${line('Dock or door', 'door')}${line('USDOT number on the door', 'dot')}${line('Driver', 'driver')}${line('Truck and trailer numbers', 'truck')}${s.ask}${line('Going to', 'to', 'full')}${line('Carrier on the truck door', 'carrier', 'full')}</div></section>
 <div class="tw"><section><h3>The trailer</h3><dl>${s.deck.map(d => `<div><dt>${d[0]}</dt><dd>${d[1]}</dd></div>`).join('')}</dl><p class="fn">Typical sizes. Trailers vary.</p></section>
 <section><h3>Ready before the truck is</h3><ul class="bx">${s.ready.map(box).join('')}</ul></section></div>
 <section><h3>The freight</h3><table class="fr"><thead><tr><th scope="col">Piece</th><th scope="col">Length</th><th scope="col">Width</th><th scope="col">Height</th><th scope="col">Weight, lb</th></tr></thead><tbody>${[1, 2, 3, 4].map(i => `<tr>${[['Piece', 'p'], ['Length', 'l'], ['Width', 'w'], ['Height', 'h'], ['Weight, lb', 'k']].map(c => cell(c[0] + ', line ' + i, c[1] + i)).join('')}</tr>`).join('')}</tbody></table></section>
@@ -59,7 +59,7 @@ const vendor = `<section class="dh"><div class="pad"><div class="in"><h1>One pag
 <section class="dk"><div class="pad"><div class="in">
 <article class="sh vf" id="vendor-file" aria-label="Vendor file page">
 ${head('Vendor file', 'Powered by <b>Resolve Logistics</b>')}
-<section><h3>Who we are</h3>${kv([['Company', 'Engineered Freight Group, an independent open deck freight agency in Grand Rapids, Michigan'], ['Authority', 'Operating under Resolve Logistics Inc, <b>MC-486031</b>, <b>USDOT 4448286</b>. <a href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&amp;query_type=queryCarrierSnapshot&amp;query_param=USDOT&amp;query_string=4448286" rel="noopener">See the federal record</a>'], ['What we do', 'Arrange flatbed, step deck, conestoga, hotshot, RGN and heavy haul freight in the USA and Canada'], ['Trucks owned', 'None. Independent motor carriers haul the loads'], ['NAICS', '488510, freight transportation arrangement'], ['Insurance', 'Certificate on request, in the name of Resolve Logistics Inc, with your company as certificate holder'], ['W-9', 'On request']])}</section>
+<section><h3>Who we are</h3>${kv([['Company', 'Engineered Freight Group, an independent open deck freight agency in Grand Rapids, Michigan'], ['Authority', 'Operating under Resolve Logistics Inc, <b>MC-486031</b>, <b>USDOT 4448286</b>. Federal record: <a href="https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&amp;query_type=queryCarrierSnapshot&amp;query_param=USDOT&amp;query_string=4448286" rel="noopener">safer.fmcsa.dot.gov</a>'], ['What we do', 'Arrange flatbed, step deck, conestoga, hotshot, RGN and heavy haul freight in the USA and Canada'], ['Trucks owned', 'None. Independent motor carriers haul the loads'], ['NAICS', '488510, freight transportation arrangement'], ['Insurance', 'Certificate on request, in the name of Resolve Logistics Inc, with your company as certificate holder'], ['W-9', 'On request']])}</section>
 <section><h3>How a carrier is checked</h3><p>Resolve's back office vets every carrier before it is booked. One that does not clear is not used.</p>
 <table class="ck"><thead><tr><th scope="col">Check</th><th scope="col">Turned away for</th></tr></thead><tbody>
 <tr><th scope="row">Authority</th><td>Inactive authority, authority that is too new, an out-of-service order</td></tr>
@@ -69,7 +69,7 @@ ${head('Vendor file', 'Powered by <b>Resolve Logistics</b>')}
 <tr><th scope="row">Identity</th><td>A warning about its identity that does not clear</td></tr>
 <tr><th scope="row">Track record</th><td>TRACK</td></tr></tbody></table>
 <p>The carrier we book may not hand your load to another. Ask us for its name and USDOT number before pickup. Both should match the truck.</p></section>
-<section><h3>Setup is one step</h3><p>Fill out the credit application at <a class="nb" href="credit.html"><b>efg-usa.com/credit</b></a>. Resolve Logistics handles credit and billing, and lists 24 to 48 hours for an answer. Your vendor forms are our part: send them and we fill them out.</p></section>
+<section><h3>Setup is one step</h3><p>Fill out the credit application at <b class="nb">efg-usa.com/credit</b>. Resolve Logistics handles credit and billing, and lists 24 to 48 hours for an answer. Your vendor forms are our part: send them and we fill them out.</p></section>
 <section><h3>What you get for each load</h3><ol class="pp"><li><b>A rate in writing.</b> Fuel is in it. Permits and escorts are on their own line.</li><li><b>Updates twice a day,</b> and right away when something changes.</li><li><b>The signed proof of delivery (POD).</b></li><li><b>An invoice</b> from Resolve Logistics at the agreed rate.</li></ol></section>
 <section class="out"><h3>For your office</h3><div class="lns">${line('Vendor number', 'vn')}${line('Approved by', 'ab')}${line('Date', 'dt')}</div></section>
 <footer><span class="po">Luke Reiter, President. (616) 272-5369, luke.reiter@efg-usa.com</span><b>efg-usa.com/vendor-file</b></footer>

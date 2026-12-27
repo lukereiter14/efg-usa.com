@@ -31,6 +31,14 @@
    "dated": "05/2024",
    "opened": "2026-12-23"
   },
+  "MI2": {
+   "title": "Annual spring weight restrictions begin",
+   "publisher": "Michigan DOT",
+   "url": "https://www.michigan.gov/mdot/news-outreach/pressreleases/2026/02/12/annual-spring-weight-restrictions-begin-tuesday-to-protect-michigans-roads",
+   "dated": "2/12/2026",
+   "opened": "2026-12-27",
+   "savedCopy": "2026-12-26"
+  },
   "OH8": {
    "title": "OS-8, Legal Dimension and Weight Limits for Highway Vehicles",
    "publisher": "Ohio DOT",
@@ -1643,9 +1651,9 @@
      "at": "Page 1, Maximum Overall Dimensions"
     },
     {
-     "text": "During spring thaw the axle weights drop, and no overweight permits are issued.",
-     "src": "MI1",
-     "at": "Pages 3 to 5, seasonal load limitations"
+     "text": "In spring the axle weights drop on seasonal routes, and no single trip overweight permits are issued for them. All-season routes keep full weight.",
+     "src": "MI2",
+     "at": "Spring weight restrictions, Feb 12, 2026"
     }
    ]
   },

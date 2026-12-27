@@ -47,7 +47,7 @@ const PAGES = {};
   need(lu.leaves > 2 * lu.arrives, 'twice as much lumber leaves Michigan'); need(st.leaves / st.arrives > .7 && st.arrives / st.leaves > .7, 'steel both ways');
   need(a.out[0].to === 'OH' && a.out[1].to === 'IN' && a.into[0].from === 'IN' && a.into[1].from === 'OH', 'Ohio and Indiana are the two biggest both ways');
   need(st.out[0].to === 'OH' && st.into[0].from === 'IN', 'Ohio takes the most steel, Indiana sends the most'); need(rank('machinery', 'arrives', c) === 2 && rank('machinery', 'arrives', 'TX') === 1, 'only Texas takes in more machinery'); need(lu.out[0].to === 'IN', 'Indiana takes the most lumber');
-  need(l.width.max === 102 && l.width.lower.max === 96 && l.trailer.max === 636 && l.trailer.lower.max === 600 && l.height.max === 162 && /no overweight permits/.test(T.states[c].notes[3].text), 'the Michigan limits');
+  need(l.width.max === 102 && l.width.lower.max === 96 && l.trailer.max === 636 && l.trailer.lower.max === 600 && l.height.max === 162 && /no single trip overweight permits/.test(T.states[c].notes[3].text), 'the Michigan limits');
   PAGES[c] = { title: 'Flatbed Freight in Michigan: What Moves, and Which Roads | EFG', desc: 'What leaves and arrives in Michigan by truck: steel, lumber, machinery and concrete, with federal figures. And how the legal truck shrinks off the designated highways.', main: `<section class="hr h-mi"><div class="pad"><div class="in"><h1>Flatbed freight in Michigan</h1><p class="say1">Steel moves both ways. More than twice as much lumber leaves as arrives.</p></div></div>
 <figure class="rd">${photo('road-mackinac', 2400, 1547, 'The Mackinac Bridge from the air, with traffic on it and the Upper Peninsula ahead')}<figcaption>The Mackinac Bridge, Interstate 75</figcaption></figure></section>
 
@@ -63,8 +63,8 @@ ${goods(c, ['steel', 'lumber', 'machinery', 'concrete'], { steel: 'Ohio takes th
 <p>A full size truck is legal on Michigan's designated highways. On other roads the legal truck is narrower and shorter.</p>
 <div class="dk"><table class="led cmp"><thead><tr><th scope="col">Without a permit</th><th scope="col">Designated</th><th scope="col">Other roads</th></tr></thead><tbody>
 <tr><th scope="row">Width</th><td>${ft(l.width.max)}</td><td>${ft(l.width.lower.max)}</td></tr><tr><th scope="row">Trailer length</th><td>${ft(l.trailer.max)}</td><td>${ft(l.trailer.lower.max)}</td></tr><tr><th scope="row">Height</th><td>${ft(l.height.max)}</td><td>${ft(l.height.max)}</td></tr></tbody></table>
-<div><p class="nxt"><b>Spring thaw.</b> The legal axle weights drop, and no overweight permits are issued. Plan heavy pieces around it.</p>
-<p class="sm">Source: ${src('MI1', 'Michigan DOT form T-1')}, pages 1 and 3 to 5.</p>
+<div><p class="nxt"><b>Spring thaw.</b> On the state's seasonal routes the legal axle weights drop, and no single trip overweight permits are issued. All-season routes keep full weight.</p>
+<p class="sm">Sources: ${src('MI1', 'Michigan DOT form T-1')}, page 1, and its ${src('MI2', '2026 spring notice')}.</p>
 <p class="nxt">We line up permits and escorts with the carrier. The state's permit office is ${office(c)}.</p>
 <p class="lnk"><a href="size-weight-limits-michigan.html">All Michigan size and weight limits</a></p></div></div></div></div></section>
 ${next(c)}` };
@@ -102,8 +102,7 @@ ${next(c)}` };
   need(s.out[0].to === 'OH' && s.out[1].to === 'IL' && t('steel', 'IN', 'OH') === t('steel', 'IN', 'IL'), 'Ohio and Illinois take the same'); need(M.state('machinery', c).out[0].to === 'NY' && ['IL', 'OH'].includes(M.state('concrete', c).out[0].to), 'the Indiana rows');
   need(near.concat(c).every(x => lim(x).height.max === 162 && lim(x).width.max === 102 && lim(x).trailer.max === 636), 'four states with one height, width and trailer'); need(lim('KY').width.lower.max === 96 && lim('KY').gross.lower.max === 44000 && lim('MI').width.lower.max === 96 && /40'6"/.test(l.trailer.condition), 'the small road limits');
   const road = { IN: ["53' trailer, if it is 40'6\" or less from the kingpin to the last axle", 'FHWA_L'], OH: ["Some roads are closed to 8'6\" loads and 53' trailers", 'OH8'], MI: ["8' wide and a 50' trailer off the designated highways", 'MI1'], KY: ["8' wide on other state roads, and as little as 44,000 lb", lim('KY').width.src] };
-  PAGES[c] = { title: 'Flatbed Freight in Indiana: Steel Out, Lumber In | EFG', desc: 'No state sends more steel to other states by truck than Indiana. Where it goes, where the lumber comes from, and what changes when the truck crosses into Ohio, Michigan or Kentucky.', main: `<section class="hr h-in"><figure class="rd">${photo('road-louisville', 2400, 1267, 'Interstate 65 crossing the Ohio River into Indiana, with signs for Jeffersonville and Clarksville')}<figcaption>Interstate 65 into Indiana, over the Ohio River</figcaption></figure>
-<div class="pad"><div class="in"><h1>Flatbed freight in Indiana</h1><p class="say1">No state sends more steel and metals to other states by truck. Lumber comes the other way.</p></div></div></section>
+  PAGES[c] = { title: 'Flatbed Freight in Indiana: Steel Out, Lumber In | EFG', desc: 'No state sends more steel to other states by truck than Indiana. Where it goes, where the lumber comes from, and what changes when the truck crosses into Ohio, Michigan or Kentucky.', main: `<section class="hr h-in"><div class="pad"><div class="in"><h1>Flatbed freight in Indiana</h1><p class="say1">No state sends more steel and metals to other states by truck. Lumber comes the other way.</p></div></div></section>
 
 <section id="lanes"><div class="pad"><div class="in sec"><h2 class="bh">Steel out, lumber in</h2>
 ${pair(c, { f: 'steel', way: 'out', h: 'Steel and metals leave', p: tons(s.leaves) + ' in all' }, { f: 'lumber', way: 'into', h: 'Lumber and wood arrive', p: tons(w.arrives) + ' in all' }, [470, 95, 330, 330])}
@@ -112,7 +111,7 @@ ${pair(c, { f: 'steel', way: 'out', h: 'Steel and metals leave', p: tons(s.leave
 <section id="limits"><div class="pad"><div class="in sec"><h2 class="bh">What changes at the state line</h2>
 <p>Indiana and three of its neighbors allow the same truck on their main roads: ${ft(l.width.max)} wide, ${ft(l.height.max)} high, a 53' trailer and 80,000 lb. The last few miles are where they differ.</p>
 <dl class="nb">${[c].concat(near).map(x => `<div><dt>${name(x)}</dt><dd>${S.esc(road[x][0])}. <small>${src(road[x][1], 'Source')}</small></dd></div>`).join('')}</dl>
-<p class="nxt">Over any of these, the load needs a permit in each state it crosses. We line them up with the carrier. In Indiana the office is ${office(c)}.</p>
+<p class="nxt">A load over a state's limit needs a permit from that state. We line permits up with the carrier. In Indiana the office is ${office(c)}.</p>
 <p class="lnk"><a href="size-weight-limits-by-state.html#s-IN">All Indiana limits</a><a href="size-weight-limits-by-state.html">Every state, Illinois included</a></p></div></div></section>
 
 <section id="freight"><div class="pad"><div class="in sec"><h2 class="bh">Every kind, both ways</h2>
@@ -121,6 +120,6 @@ ${next(c)}` };
   need(t('concrete', 'IN', 'IL') === t('concrete', 'IN', 'OH') && w.out[0].to === 'IL', 'Illinois and Ohio take the same concrete');
 }
 const out = {};
-for (const c in PAGES) { const p = PAGES[c]; out[slug(c)] = S.page({ by: 'make-state-freight.js', file: slug(c), title: p.title, desc: p.desc, css: ['state-freight.css?v=1'], body: 'pl sfr', mainClass: 'sy sf', crumbs: [['Flatbed freight', 'flatbed-freight.html'], [name(c), slug(c)]], main: p.main }); }
+for (const c in PAGES) { const p = PAGES[c]; out[slug(c)] = S.page({ by: 'make-state-freight.js', file: slug(c), title: p.title, desc: p.desc, css: ['state-freight.css?v=2'], body: 'pl sfr', mainClass: 'sy sf', crumbs: [['Flatbed freight', 'flatbed-freight.html'], [name(c), slug(c)]], main: p.main }); }
 if (require.main === module) S.finish(out);
 module.exports = { slug, PAGES: out };
