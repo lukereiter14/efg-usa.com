@@ -48,7 +48,7 @@ const dim = (x, y, u, v, e = .45) => P(x === u ? `M${x} ${y}V${v}M${r(x - e)} ${
 function fold(w, ph) {
   const x0 = ph ? -3 : -9.2, x1 = ph ? 43.9 : 71.4, s = w / (x1 - x0), road = 26.6 * s, big = ph ? 25 : 62, tx = x => r((x - x0) * s), ty = y => r(road + y * s), h = r(road + (ph ? 43 : 82)), nose = r(CX - LONG + TAIL), tail = CX + TAIL, hx = -1.6;
   return `<svg class="${ph ? 'fin t' : 'fin w'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">` + G(P('M-200 0H300', 'gr') + G(arm(WORK, 1), put2(CX, -WELL)) + G(tractor(), put(KP, 0)) + rgn() + G(machine(), put2(CX, -WELL)) + P(`M${hx + .6} ${-TOP}H${r(CX - 9.3)}`, 'hid') + G(dim(hx, 0, hx, -TOP) + dim(nose, ph ? 2.1 : 1.6, tail, ph ? 2.1 : 1.6), ' class="dm"'), ` class="${ph ? 'tiny' : 'mid'}"` + put(-x0 * s, road, s))
-    + `<text class="big" x="${tx(ph ? -2.6 : -8.6)}" y="${ty(-TOP - (ph ? .9 : 1))}" font-size="${big}">11'9"</text><text class="big m" x="${tx((nose + tail) / 2)}" y="${r(h - 3)}" font-size="${big}">${feet(LONG)}</text><text class="nt" x="${tx(25.4)}" y="${ty(-19)}" font-size="${ph ? 15 : 20}">Boom up, at work</text></svg>`;
+    + `<text class="big" x="${tx(ph ? -2.6 : -8.6)}" y="${ty(-TOP - (ph ? .9 : 1))}" font-size="${big}">11'9"</text><text class="big m" x="${tx((nose + tail) / 2)}" y="${r(h - 3)}" font-size="${big}">${feet(LONG)}</text><text class="nt" x="${tx(25.4)}" y="${ty(-19)}" font-size="${ph ? 18 : 20}">Boom up, at work</text></svg>`;
 }
 /* from behind, cut through the well. The tracks reach past the legal width on both sides: that part is orange */
 function behind() {
@@ -59,7 +59,7 @@ function behind() {
     + P(`M-.95 ${D - 4.6}V${D - 9.2}Q-.95 ${D - 9.6} -.6 ${D - 9.6}H.6Q.95 ${D - 9.6} .95 ${D - 9.2}V${D - 4.6}Z`, 'bd') + P(`M-.95 ${D - 8.7}H.95`, 'th') + P(`M-1.75 ${D - .1}V${D - 5}L-1.4 ${D - 5.6}L-1.1 ${D - 5}H-.8L-.45 ${D - 5.6}L-.15 ${D - 5}H.15L.45 ${D - 5.6}L.8 ${D - 5}H1.1L1.4 ${D - 5.6}L1.75 ${D - 5}V${D - .1}Z`, 'de') + P(`M-.62 ${D - .7}V${D - 6.1}Q-.62 ${D - 6.6} 0 ${D - 6.6}Q.62 ${D - 6.6} .62 ${D - 6.1}V${D - .7}Z`, 'bd') + P(`M-.95 ${D - 5.4}H.95`, 'rd') + C(0, D - 3.2, .3, 'pvt');
   g += [-1, 1].map(k => P(`M${k * L} .1V${-TOP - 1.2}`, 'law')).join('') + G(dim(-L, -TOP - 1.2, L, -TOP - 1.2, .3) + dim(-W, .9, W, .9, .3), ' class="dm"');
   const m = r(-x0 * s), y = v => r((13.9 + v) * s);
-  return `<svg viewBox="0 0 ${r(w)} ${r(h + 30)}" aria-hidden="true">` + G(g, ' class="mid"' + put(m, 13.9 * s, s)) + `<text class="nt m" x="${m}" y="${y(-TOP - 1.65)}" font-size="21">Legal width ${feet(LEGAL)}</text><text class="big m" x="${m}" y="${y(2.55)}" font-size="50">${feet(WIDE)}</text></svg>`;
+  return `<svg viewBox="0 -14 ${r(w)} ${r(h + 44)}" aria-hidden="true">` + G(g, ' class="mid"' + put(m, 13.9 * s, s)) + `<text class="nt m" x="${m}" y="${y(-TOP - 1.85)}" font-size="21">Legal width ${feet(LEGAL)}</text><text class="big m" x="${m}" y="${y(2.55)}" font-size="50">${feet(WIDE)}</text></svg>`;
 }
 // the map: the five states assets/front-guide.json names for this page are lighter, and the six busiest state lanes into them the rules in tools/FREIGHT-MAP.md let a page name
 function map() {

@@ -69,12 +69,17 @@
 .pl main.ld .aq .bh{font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem)}.pl main.ld .aq :is(ul,.fold){margin-top:clamp(16px,1.6vw,30px)}
 .pl main.ld .aq li{position:relative;padding:11px 0 10px 30px;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.aq li:last-child{border-bottom:1px solid var(--ln)}.aq li::before{content:"";position:absolute;left:0;top:calc(11px + .36em);width:12px;height:12px;background:#fff}
 
+/* labels are sized in the drawing's own units, so they grow as the drawing shrinks: 15px or more on the screen from 360 wide up */
+@media (max-width:374px){.ld .bhd svg .nt{font-size:34px}.ld .fin.t .nt{font-size:20px}}
+@media (min-width:700px) and (max-width:1199px){.ld .fin.w .nt{font-size:31px}.ld .lmm svg text{font-size:23px}}
+@media (min-width:900px) and (max-width:1199px){.ld .lmm svg text{display:none}.ld .bhd .nt{font-size:28px}}
+@media (min-width:1200px){.ld .lmm svg text{font-size:24px}}@media (min-width:1200px) and (max-width:1439px){.ld .lmm svg text{font-size:29px}}
 @media (min-width:900px){.ld svg .rx{display:none}.pl main.ld .sec{padding-block:clamp(32px,2.8vw,72px)}}
 @media (max-width:899px){
 .pl main.ld .sec{padding-block:25px}.pl main.ld .hdr,.wd8 .sec,.oab,.sml,.lmp,.aq{display:block}.pl main.ld .hdr p{margin-top:10px;max-width:46ch}
 .pl main.ld .cov img{aspect-ratio:2}.pl main.ld .cv .hdr{padding-block:16px 20px}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
 .fld{margin-top:14px}.pl main.ld :is(.thr p,.wdt :is(dt,dd),.sml :is(dt,dd,p)){font-size:1.0625rem;line-height:1.4}.pl main.ld .thr p{margin-top:4px}
-.bhd svg{max-width:min(74vw,420px)}.wdt{margin-top:18px}.pl main.ld .wdt .lead{font-size:1.125rem;margin-top:10px}.pl main.ld .wdt dl{margin-top:16px}.wdt dl>div{padding-block:10px 8px}
+.bhd svg{max-width:min(74vw,420px)}.wdt{margin-top:28px}.pl main.ld .wdt .lead{font-size:1.125rem;margin-top:10px}.pl main.ld .wdt dl{margin-top:16px}.wdt dl>div{padding-block:10px 8px}
 .pl main.ld .low img{height:auto;aspect-ratio:2;object-position:50% 80%}.pl main.ld .oab .pad{padding-inline:var(--gut)}.pl main.ld .two{margin-top:12px}.pl main.ld .two thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;clip:auto}.pl main.ld .two thead th{padding-bottom:7px;font-size:1.375rem}.pl main.ld .two tbody :is(th,td){padding:9px 12px 7px 0;font-size:1.0625rem;line-height:1.3}
 .pl main.ld .sml dl{margin-top:16px}.sml dl>div{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-block:9px 7px}
 .lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
@@ -82,4 +87,4 @@
 }
 @media (max-width:699px){
 .pl main.ld .cov img{aspect-ratio:auto}.ld .fin.w{display:none}.ld .fin.t{display:block}.thr{display:block;margin-top:16px!important}.pl main.ld .thr li{padding-block:9px 9px}
-.wdt dl>div{display:block}.ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
+.wdt dl>div{display:block}.ld .lmm svg text{display:none}.ld .bhd .nt{font-size:30px}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
