@@ -321,7 +321,7 @@
     ready: function () { return !!state.session; },
     source: {
       loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = r.loads.length ? true : s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
-      quotes: function () { return quotes ? quotes.load() : Data.getQuotes(); },
+      quotes: function () { if (!quotes) return Data.getQuotes(); quotes.fresh(); return quotes.load(); },      // Loads asks anew each time it opens, so a new rate is there at once
       again: function () { Data.fresh(); if (quotes) quotes.fresh(); }
     },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },

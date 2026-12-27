@@ -358,7 +358,8 @@
       var t = JSON.stringify(w), x = keyed(w), had = null; if (away[t]) return Promise.resolve({ how: 'no', why: 'away' });
       function refs() { return S.requests().then(function (g) { return g && g.on === true && Array.isArray(g.requests) ? g.requests : null; }); }
       function in_(ref) { done(w); asks = null; return { how: 'in', ref: ref || '' }; }
-      function heard(r) { if (r && r.ok) return in_(r.ref); if (r && r.ok === false) { away[t] = 1; if (r.why === 'off') { on = false; first = null; } return { how: 'no', why: r.why || '' }; } throw new Error('no answer'); }
+      function heard(r) {      // an answer without an ok comes from an office that has no such door yet
+        if (r && r.ok) return in_(r.ref); if (r && r.ok === false) { away[t] = 1; if (r.why === 'off') { on = false; first = null; } return { how: 'no', why: r.why || '' }; } if (r && typeof r === 'object' && !('ok' in r)) { away[t] = 1; return { how: 'no', why: 'none' }; } throw new Error('no answer'); }
       return refs().then(function (a) { had = a && a.map(function (r) { return r.ref; }); }, function () { /* the last look below then proves nothing */ }).then(function () {
         return S.ask(x).then(heard).catch(function () {
           return S.ask(x).then(heard).catch(function (e) {

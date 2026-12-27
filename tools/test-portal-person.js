@@ -108,7 +108,7 @@ async function office(route) {
   // ---- a customer with no loads
   for (const [o, title, extra] of [[{}, 'Welcome, ' + NAME, 0], [{ company: 'acme-example.com' }, 'Loads', 0], [{ company: '<img src=x>Ltd & Co' }, 'Welcome, <img src=x>Ltd & Co', 0], [{ quotes: { on: true, quotes: [] } }, 'Welcome, ' + NAME, 0], [{ quotes: { on: true, quotes: [{ quote: '7', pickup: 'Gary, IN', delivery: 'Mobile, AL', stands: 'open', said: null }] } }, 'Welcome, ' + NAME, 1]]) {
     p = await inside(o, 393); await p.waitForTimeout(250); await snap(p, 'new'); ok(await text(p, '.ap-h h2') === title && !await p.$('.ap-h img'), 'no loads: ' + await text(p, '.ap-h h2'));
-    ok(await p.locator('#pt-view .ap-p:visible').count() === (extra ? 3 : 1 + (o.quotes ? 0 : 0)) && await p.locator('#ap-none a.btn[href="#/quotes"]').count() === 1 && await p.locator('#pt-view .btn:visible').count() === 1 && await p.locator('#ap-none a, #ap-none button').count() === 1 && await wide(p) <= 0, 'no loads: one thing to do, and a waiting quote only when there is one'); await end(p);
+    ok(await p.locator('#pt-view .ap-p:visible').count() === (extra ? 3 : 1 + (o.quotes ? 0 : 0)) && await p.locator('#ap-none a.btn[href="#/quotes/new"]').count() === 1 && await p.locator('#pt-view .btn:visible').count() === 1 && await p.locator('#ap-none a, #ap-none button').count() === 1 && await wide(p) <= 0, 'no loads: one thing to do, and a waiting quote only when there is one'); await end(p);
   }
 
   // ---- the sample shows the same
@@ -116,7 +116,7 @@ async function office(route) {
     reset(); p = await open(w, '/portal-sample.html'); await go(p, '#/load/SAMPLE-3', '.pw'); ok(await once(p) && await wide(p) <= 0, 'sample, ' + w + ': who to contact, once');
     await p.click('#pw-go'); await p.click('#lp-problem [type=submit]'); await p.waitForSelector('#lp-said:not(:empty)'); await p.waitForTimeout(1100); ok(/Nothing was sent/.test(await text(p, '#lp-said')) && /You asked us to contact you/.test(await text(p, '.lp-asked')), 'sample, ' + w + ': the contact choice');
     const at = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), n = r('#lp-said'), s = r('.sp-strip'); return { top: n.top, bottom: n.bottom, strip: s.bottom, screen: innerHeight, focus: document.activeElement.id }; }); ok(at.top >= 0 && at.bottom <= at.screen && at.focus === 'lp-said', 'sample, ' + w + ': the answer is in full view, under the strip: ' + JSON.stringify(at)); await snap(p, 'said');
-    await go(p, '#/quotes', '#pt-qf'); await p.click('.qk-who button'); ok(await p.isVisible('#q-name') && await p.inputValue('#q-name') === 'Sample Name', 'sample, ' + w + ': the name is filled in and can be changed');
+    await go(p, '#/quotes/new', '#pt-qf'); await p.click('.qk-who button'); ok(await p.isVisible('#q-name') && await p.inputValue('#q-name') === 'Sample Name', 'sample, ' + w + ': the name is filled in and can be changed');
     for (const [k, v] of [['name', 'Ann'], ['pickup_city', 'Gary, IN'], ['delivery_city', 'Tulsa, OK']]) await p.fill('[name=' + k + ']', v); await p.selectOption('[name=trailer]', 'Flatbed'); await p.click('#pt-qf .send'); await p.waitForSelector('.pt-done:visible'); t = await text(p, '#pt-view'); ok(/In the sample nothing was sent\./.test(t) && /Your sample rate is here/.test(t) && /Name: Ann/.test(t) && await once(p) && await wide(p) <= 0, 'sample, ' + w + ': the words after a request, marked as a sample');
     ok(!posts.length && !asks.length, 'sample, ' + w + ': nothing went out'); await end(p);
   }

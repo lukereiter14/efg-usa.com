@@ -48,8 +48,8 @@ ok(!/[\u2013\u2014]|\b(broker|partner|desk|dry van|reefer|automatic|optimi[sz]e)
     const c = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: o.motion || 'reduce', colorScheme: o.dark ? 'dark' : 'light' }); await c.route(u => !u.href.startsWith(base), office);
     if (o.off) await c.route(/assets\/stops\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' })); if (o.list) await c.route(/assets\/stops\.js/, r => r.fulfill({ contentType: 'text/javascript', body: read('assets/stops.js').replace('var SEND_LIST = false;', 'var SEND_LIST = true;') }));
     const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e));
-    if (page === 'portal') { await p.goto(base + '/portal.html'); await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); await p.evaluate(() => { location.hash = '#/quotes'; }); }
-    else await p.goto(base + (page === 'sample' ? '/portal-sample.html#/quotes' : '/send-a-load.html'));
+    if (page === 'portal') { await p.goto(base + '/portal.html'); await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); await p.evaluate(() => { location.hash = '#/quotes/new'; }); }
+    else await p.goto(base + (page === 'sample' ? '/portal-sample.html#/quotes/new' : '/send-a-load.html'));
     p.form = PAGES[page]; p.page_ = page; await p.waitForSelector(p.form + ' [name=pickup_city]'); await unfold(p); if (!o.off) await p.waitForSelector('.st>.st-add'); return p;
   };
   const wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), end = p => p.context().close();

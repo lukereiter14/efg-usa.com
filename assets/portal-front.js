@@ -248,28 +248,14 @@
   function mailed(app) {
     app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your quote is in our email to you</h2><p class="pt-lede">We send each quote by email, and you can say yes by answering it. Can\u2019t find it? Send us a message and we send it again.</p><div class="lp-two"><a class="btn" href="#/messages">Send a message</a><a class="btn line" href="#/quotes/new">Get a new quote</a></div>' + window.EFGApp.who() + '</div>', 'quote', 'Quote');
   }
-  /* one(app, q, o)   o.say(q, 'yes') -> Promise<{ok}>.  o.again(q): ask for it again. */
-  function one(app, q, o) {
-    var k = stand(q), s = STANDS[k], open = k === 'open', rate = money(q.total_cents), n = +q.trucks > 1 ? +q.trucks : 0, each = n && q.per_truck, size = [q.pieces ? many(+q.pieces, 'piece', 'pieces') : '', q.weight_lb ? commas(q.weight_lb) + ' lb' : '', q.size].filter(Boolean).join(', ');
-    app.mount('<div class="pt-card pt-wide qv"><a class="more pt-back" href="#/loads">Loads</a><div class="pt-lh"><div><h2 data-focus tabindex="-1">' + lane(q) + '</h2><p class="pt-refs"><span class="pt-ref">Quote ' + esc(q.quote) + '</span></p></div><span class="pt-chip" data-s="' + (open ? 'you' : k) + '">' + s[0] + '</span></div>' +
-      (rate ? '<p class="qv-rate"><b>' + rate + '</b><span>' + (o.sample ? 'A made-up rate. ' : '') + (each ? 'For each of the ' + n + ' trucks' : 'For this load') + (q.valid_until && open ? '. Good until ' + esc(L.fdate(q.valid_until)) : '') + '.</span></p>' : '') +
-      (s[1] ? '<p class="qv-say" role="status">' + s[1] + '</p>' : '') +
-      (open ? '<div class="lp-two qv-go"><button class="btn" id="qv-yes" type="button">Accept this quote</button><a class="btn line" href="#/messages/quote-' + esc(q.quote) + '">Ask about this</a></div><div class="qv-sure" id="qv-sure" hidden><p><b>Accept ' + (rate || 'this quote') + (each ? ' for each of the ' + n + ' trucks' : '') + '?</b> We confirm the truck in writing. Nothing is booked until then.</p><div class="lp-two"><button class="btn" id="qv-send" type="button">Yes, accept</button><button class="btn line" id="qv-no" type="button">Not yet</button></div><p class="err" role="alert" hidden></p></div>' :
-        '<div class="lp-two qv-go"><button class="btn line" id="qv-again" type="button">Get this quoted again</button></div>') +
-      '<div class="pt-spec qv-spec">' + row('Trailer', esc(q.trailer)) + row('Trucks', n ? String(n) : '') + row('Commodity', esc(q.freight)) + row('Size', esc(size)) + row('Pickup', q.pickup_on ? esc(L.fdate(q.pickup_on)) : '') + row('Delivery', q.delivery_on ? esc(L.fdate(q.delivery_on)) : '') + row('Tarps', esc(q.tarp)) + row('Included', esc(q.included)) + '</div>' +
-      window.EFGApp.who() + '</div>', 'quote', 'Quote ' + q.quote);
-    var sure = $('#qv-sure'), yes = $('#qv-yes');
-    if (yes) { yes.addEventListener('click', function () { $('.qv-go').hidden = true; sure.hidden = false; $('#qv-send').focus(); }); $('#qv-no').addEventListener('click', function () { sure.hidden = true; $('.qv-go').hidden = false; yes.focus(); });
-      $('#qv-send').addEventListener('click', function () { var b = this, e = $('.err', sure); b.disabled = true; e.hidden = true; o.say(q, 'yes').then(function (r) { if (!r || !r.ok) throw r; q.said = { said: 'yes' }; one(app, q, o); }).catch(function () { b.disabled = false; e.textContent = 'That did not go through. Press it again, or contact us. It goes only once.'; e.hidden = false; }); }); }
-    if ($('#qv-again')) $('#qv-again').addEventListener('click', function () { o.again(q); });
-  }
   /* Everything they asked for, newest first: the quotes the office shows, and the requests sent from this device. */
   function history(app, q) {
     var made = q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote; }) : [], asked = all().filter(function (r) { return r.kind !== 'note'; }), wait = sent.waiting(q).map(function (r) { return r.id; });
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Your requests and quotes</h2></div><section class="ap-p">' + (made.length || asked.length ? '<ul class="ap-ql">' + made.map(function (x) { return quoteLine(x); }).join('') + asked.filter(function (r) { return !r.quote; }).map(function (r) { return line(r, wait.indexOf(r.id) >= 0); }).join('') + '</ul>' : '<p class="pt-none">Nothing here yet. A request you send from this device shows here.</p>') +
       '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes/new">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
   }
-  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (x.trailer ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(x.trailer) + '</span>' : '') + '</a></li>'; }
+  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (kind(x) ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(kind(x)) + '</span>' : '') + '</a></li>'; }
+  function kind(x) { return window.EFGQuotes ? window.EFGQuotes.trailer(x) : x.trailer || ''; }
 
   function quoteName(n) { return 'Quote ' + (/^\d+$/.test(n) ? 'Q-' : '') + n; }
   /* What we need to run a load that was accepted. The office has no boxes for it yet, so it goes as a message with the lines ready to fill in. */
@@ -312,5 +298,5 @@
     $('#hi-no').addEventListener('click', function () { o.done(null); });
   }
 
-  window.EFGFront = { sent: sent, mailedBy: mailedBy, when: when, line: line, quoteLine: quoteLine, ask: ask, request: request, one: one, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
+  window.EFGFront = { sent: sent, mailedBy: mailedBy, when: when, line: line, quoteLine: quoteLine, ask: ask, request: request, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
 })();
