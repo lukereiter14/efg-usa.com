@@ -1,0 +1,162 @@
+<!-- THE ONE QUOTE FORM. The source of the form on send-a-load.html (site), portal.html (portal) and portal-sample.html (sample).
+     Change it here, then run: node tools/make-quote-form.js   tools/test-one-form.js fails when a page differs.
+     {P} is the start of every id on that page. "@only site" ... "@end" is for the named pages only. Nothing in these pages is changed by hand between the two markers. -->
+<section class="qf-top" aria-labelledby="{P}-toph">
+  <h3 id="{P}-toph">Already have it in an email or a load sheet?</h3>
+  <p>Paste it or attach the file. We'll read it and quote it, no need to fill in the boxes.</p>
+  <div class="qf-ways">
+    <button class="qf-way" type="button" data-paste aria-expanded="false" aria-controls="{P}-paste">Paste an email</button>
+    <div class="fld at" data-attach hidden>
+      <div class="at-d"><input id="{P}-files" type="file" multiple data-efg-file accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.heic" aria-describedby="{P}-files-h {P}-files-e"><label for="{P}-files">Attach a file</label></div>
+      <p class="help" id="{P}-files-h">PDF, Word, Excel or photos. Up to 3 files, 4 MB each.</p>
+      <ul class="at-l" hidden></ul>
+      <p class="at-e" id="{P}-files-e" role="alert" hidden></p>
+      <input type="hidden" name="attached">
+    </div>
+  </div>
+  <div class="qf-paste" id="{P}-paste" hidden>
+    <div class="fld" data-f="pasted">
+      <label for="{P}-pasted">Paste the whole email or load sheet, or type the load in one line</label>
+      <textarea id="{P}-pasted" name="pasted" data-m="pasted" rows="6" maxlength="15000" placeholder="Gary, IN to Tulsa, OK, flatbed, ready Friday"></textarea>
+      <p class="help" data-full role="status" hidden></p>
+    </div>
+    <button class="btn line" type="button" data-read>Fill in the boxes</button>
+  </div>
+  <div class="qm-got" role="status"></div>
+</section>
+<section class="qf-s" data-stops aria-labelledby="{P}-h1">
+  <h3 id="{P}-h1">Where</h3>
+  <div class="fr">
+    <div class="fld" data-f="pickup_city"><label for="{P}-pickup_city">Pickup city <span class="req">Required</span></label><input id="{P}-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state or ZIP" maxlength="120" aria-required="true"></div>
+    <div class="fld" data-f="delivery_city"><label for="{P}-delivery_city">Delivery city <span class="req">Required</span></label><input id="{P}-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state or ZIP" maxlength="120" aria-required="true"></div>
+  </div>
+</section>
+<section class="qf-s" aria-labelledby="{P}-h2">
+  <h3 id="{P}-h2">When</h3>
+  <div class="fr">
+    <div class="fld" data-f="pickup_date"><label for="{P}-pickup_date">Ready to load</label><input id="{P}-pickup_date" name="pickup_date" type="date" autocomplete="off"></div>
+    <div class="fld" data-f="delivery_date"><label for="{P}-delivery_date">Deliver by</label><input id="{P}-delivery_date" name="delivery_date" type="date" autocomplete="off"></div>
+  </div>
+  <p class="qm-note" role="status" data-k="tight" hidden></p>
+  <div class="qf-t"><input id="{P}-flexible" type="checkbox" name="flexible" value="Yes" data-m="flex" aria-describedby="{P}-flexible-h"><label for="{P}-flexible">My dates are flexible</label><small id="{P}-flexible-h">A few days to work with opens up more trucks, and that usually means a sharper rate on spot freight.</small></div>
+  <div class="qf-room" data-room role="radiogroup" aria-labelledby="{P}-roomh">
+    <p class="grph" id="{P}-roomh">How much room do we have?</p>
+    <div class="qf-seg qf-seg3">
+      <div><input id="{P}-room-1" type="radio" name="flexible_by" value="1 day"><label for="{P}-room-1">1 day</label></div>
+      <div><input id="{P}-room-2" type="radio" name="flexible_by" value="2 to 3 days"><label for="{P}-room-2">2 to 3 days</label></div>
+      <div><input id="{P}-room-3" type="radio" name="flexible_by" value="Any day that week"><label for="{P}-room-3">Any day that week</label></div>
+    </div>
+  </div>
+</section>
+<section class="qf-s" data-f="trailer" aria-labelledby="{P}-h3">
+  <h3 id="{P}-h3">Trailer <span class="req">Required</span></h3>
+  <p class="help" id="{P}-trailer-h">Tap one or more. We'll quote each one.</p>
+  <div class="qf-chips" role="group" aria-labelledby="{P}-h3" aria-describedby="{P}-trailer-h">
+    <div><input id="{P}-tr-flatbed" type="checkbox" name="trailer" value="Flatbed" data-tr><label for="{P}-tr-flatbed">Flatbed</label></div>
+    <div><input id="{P}-tr-step" type="checkbox" name="trailer" value="Step deck" data-tr><label for="{P}-tr-step">Step deck</label></div>
+    <div><input id="{P}-tr-conestoga" type="checkbox" name="trailer" value="Conestoga" data-tr><label for="{P}-tr-conestoga">Conestoga</label></div>
+    <div><input id="{P}-tr-double" type="checkbox" name="trailer" value="Double drop" data-tr><label for="{P}-tr-double">Double drop</label></div>
+    <div><input id="{P}-tr-rgn" type="checkbox" name="trailer" value="RGN" data-tr><label for="{P}-tr-rgn">RGN / lowboy</label></div>
+    <div><input id="{P}-tr-hotshot" type="checkbox" name="trailer" value="Hotshot" data-tr><label for="{P}-tr-hotshot">Hotshot</label></div>
+    <div><input id="{P}-tr-stretch" type="checkbox" name="trailer" value="Stretch" data-tr><label for="{P}-tr-stretch">Stretch</label></div>
+    <div class="qf-w2"><input id="{P}-tr-any" type="checkbox" name="trailer" value="Any open deck trailer" data-tr><label for="{P}-tr-any">Any open deck trailer</label></div>
+    <div class="qf-w3"><input id="{P}-tr-unsure" type="checkbox" name="trailer" value="Not sure" data-tr><label for="{P}-tr-unsure">Not sure, help me pick</label></div>
+  </div>
+  <p class="qm-note" role="status" data-k="fit" hidden></p>
+  <div class="qf-pick" data-pick hidden><p>Tell us what it is and how big it is. We'll tell you the trailer.</p></div>
+</section>
+<section class="qf-s" aria-labelledby="{P}-h4">
+  <h3 id="{P}-h4">Freight</h3>
+  <div class="fr">
+    <div class="fld" data-f="commodity"><label for="{P}-commodity">Commodity <span class="req" data-req hidden>Required</span></label><input id="{P}-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160"></div>
+    <div class="fld" data-f="tarps"><label for="{P}-tarps">Tarps</label><select id="{P}-tarps" name="tarps"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Conestoga only</option><option>Not sure</option></select></div>
+  </div>
+  <div class="qf-t"><input id="{P}-share" type="checkbox" name="share_trailer" value="Yes" data-m="share" aria-describedby="{P}-share-h"><label for="{P}-share">Okay to share the trailer</label><small id="{P}-share-h">Riding with other freight can lower the rate on a smaller load.</small></div>
+</section>
+<section class="qf-s" aria-labelledby="{P}-h5">
+  <h3 id="{P}-h5">Loading</h3>
+  <div class="fr">
+    <div class="fld" data-f="loads_how"><label for="{P}-loads_how">How it loads</label><select id="{P}-loads_how" name="loads_how" data-m="pu"><option value="">Choose one</option><option>Forklift</option><option>Crane</option><option>Forklift and crane</option><option>Dock</option><option>It drives on</option><option>Neither, need help</option><option>Not sure</option></select></div>
+    <div class="fld" data-f="unloads_how"><label for="{P}-unloads_how">How it unloads</label><select id="{P}-unloads_how" name="unloads_how" data-m="de"><option value="">Choose one</option><option>Forklift</option><option>Crane</option><option>Forklift and crane</option><option>Dock</option><option>It drives off</option><option>Neither, need help</option><option>Not sure</option></select></div>
+  </div>
+  <div class="fld" data-f="dock_hours"><label for="{P}-dock_hours">Dock hours or appointments</label><input id="{P}-dock_hours" name="dock_hours" type="text" autocomplete="off" placeholder="Ships 6 AM to 2 PM, receiver by appointment" maxlength="160"></div>
+</section>
+<section class="qf-s" aria-labelledby="{P}-h6">
+  <h3 id="{P}-h6">The quote</h3>
+  <div class="fr">
+    <div class="qf-kind" role="radiogroup" aria-labelledby="{P}-kindh">
+      <p class="grph" id="{P}-kindh">Live load or price check?</p>
+      <div class="qf-seg">
+        <div><input id="{P}-kind-1" type="radio" name="load_kind" value="Live load" checked><label for="{P}-kind-1">Live load</label></div>
+        <div><input id="{P}-kind-2" type="radio" name="load_kind" value="Price check"><label for="{P}-kind-2">Price check</label></div>
+      </div>
+    </div>
+    <div class="fld" data-f="rate_by"><label for="{P}-rate_by">Need the rate by</label><select id="{P}-rate_by" name="rate_by" data-m="by"><option value="">No set time</option></select></div>
+  </div>
+  <div class="ug"><input id="{P}-urgent" type="checkbox" name="urgent" value="Truck needed ASAP" data-urgent><label for="{P}-urgent">Urgent<small>Truck needed ASAP</small></label></div>
+</section>
+@only site sample
+<section class="qf-s" aria-labelledby="{P}-h7">
+  <h3 id="{P}-h7">You</h3>
+  <div class="fr">
+    <div class="fld" data-f="name"><label for="{P}-name">Your name <span class="req">Required</span></label><input id="{P}-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required></div>
+    <div class="fld" data-f="company"><label for="{P}-company">Company</label><input id="{P}-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120"></div>
+  </div>
+  <div class="fr">
+    <div class="fld" data-f="phone"><label for="{P}-phone">Phone</label><input id="{P}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="{P}-pair"></div>
+    <div class="fld" data-f="email"><label for="{P}-email">Email</label><input id="{P}-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="{P}-pair"></div>
+  </div>
+  <p class="help pair" id="{P}-pair">A phone or an email is required. One is enough.</p>
+</section>
+@end
+<details class="qm"><summary>More options<span class="qm-n"></span></summary><div class="qm-in">
+  <div class="fr">
+    <div class="fld" data-f="weight_lb"><label for="{P}-weight_lb">Weight, in pounds</label><input id="{P}-weight_lb" name="weight_lb" type="text" inputmode="decimal" autocomplete="off" placeholder="42,000" maxlength="24"></div>
+    <div class="fld" data-f="pieces"><label for="{P}-pieces">Pieces</label><input id="{P}-pieces" name="pieces" type="text" inputmode="numeric" autocomplete="off" placeholder="3" maxlength="12"></div>
+  </div>
+  <div class="dims" role="group" aria-labelledby="{P}-dimh">
+    <p class="grph" id="{P}-dimh">Size of the longest, widest and tallest piece<small>In feet. 40, 40.5 or 40' 6" all work.</small></p>
+    <div class="fr f3">
+      <div class="fld" data-f="length_ft"><label for="{P}-length_ft">Length, ft</label><input id="{P}-length_ft" name="length_ft" type="text" autocomplete="off" placeholder="40" maxlength="24"></div>
+      <div class="fld" data-f="width_ft"><label for="{P}-width_ft">Width, ft</label><input id="{P}-width_ft" name="width_ft" type="text" autocomplete="off" placeholder="8.5" maxlength="24"></div>
+      <div class="fld" data-f="height_ft"><label for="{P}-height_ft">Height, ft</label><input id="{P}-height_ft" name="height_ft" type="text" autocomplete="off" placeholder="9" maxlength="24"></div>
+    </div>
+    <p class="qm-note" role="status" data-k="unit" hidden></p>
+  </div>
+  <div class="fld" data-f="description"><label for="{P}-description">Notes</label><textarea id="{P}-description" name="description" rows="3" maxlength="4000" placeholder="Anything else we should know, like rules at the site."></textarea></div>
+  <div class="fr">
+    <div class="fld" data-f="po"><label for="{P}-po">PO number</label><input id="{P}-po" name="po" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"></div>
+    <div class="fld" data-f="target"><label for="{P}-target">Target rate</label><input id="{P}-target" name="target" type="text" autocomplete="off" maxlength="60"></div>
+  </div>
+  <div class="fr qf-end">
+    <div class="fld" data-f="truck_count"><label for="{P}-truck_count">How many trucks</label><input id="{P}-truck_count" name="truck_count" data-m="trucks" type="text" inputmode="numeric" autocomplete="off" placeholder="1" maxlength="4"></div>
+    <div class="qf-t"><input id="{P}-round" type="checkbox" name="round_trip" value="Yes" data-m="round" aria-describedby="{P}-round-h"><label for="{P}-round">Round trip</label><small id="{P}-round-h">Quote the way back too.</small></div>
+  </div>
+@only portal
+  <div class="qf-you" data-you role="group" aria-labelledby="{P}-h7">
+    <p class="grph" id="{P}-h7">You<small>Filled in from your sign-in. Change it if somebody else should hear from us.</small></p>
+    <div class="fr">
+      <div class="fld" data-f="name"><label for="{P}-name">Your name</label><input id="{P}-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120"></div>
+      <div class="fld" data-f="company"><label for="{P}-company">Company</label><input id="{P}-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120"></div>
+    </div>
+    <div class="fr">
+      <div class="fld" data-f="phone"><label for="{P}-phone">Phone</label><input id="{P}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="{P}-pair"></div>
+      <div class="fld" data-f="email"><label for="{P}-email">Email</label><input id="{P}-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="{P}-pair"></div>
+    </div>
+    <p class="help pair" id="{P}-pair">A phone or an email is required. One is enough.</p>
+  </div>
+@end
+</div></details>
+<p class="qm-note" role="alert" data-k="po" hidden></p>
+@only site portal
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+<p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
+@end
+@only site
+<p class="help qt-when">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
+@end
+<div class="fact"><button class="btn send" type="submit">Send the request</button></div>
+<p class="fine qm-saved" role="status"></p>
+@only sample
+<p class="fine" id="{P}-off">In the sample, nothing is sent. You see what comes next.</p>
+@end
