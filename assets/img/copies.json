@@ -1595,29 +1595,54 @@
 0.963
 ],
 "power-crusher-1100.webp": [
-"5871d20ce902",
-74,
-0.947
+"e7cabc44395b",
+62,
+0.931
 ],
 "power-crusher-1500.webp": [
-"5871d20ce902",
-50,
-0.912
+"e7cabc44395b",
+56,
+0.924
 ],
 "power-crusher-2200.webp": [
-"5871d20ce902",
-44,
-0.906
+"e7cabc44395b",
+50,
+0.921
 ],
 "power-crusher-480.webp": [
-"5871d20ce902",
+"e7cabc44395b",
 62,
 0.934
 ],
 "power-crusher-800.webp": [
-"5871d20ce902",
+"e7cabc44395b",
 62,
-0.932
+0.933
+],
+"power-piles-1100.webp": [
+"ce19404a277c",
+74,
+0.937
+],
+"power-piles-1500.webp": [
+"ce19404a277c",
+74,
+0.938
+],
+"power-piles-2200.webp": [
+"ce19404a277c",
+62,
+0.936
+],
+"power-piles-480.webp": [
+"ce19404a277c",
+74,
+0.944
+],
+"power-piles-800.webp": [
+"ce19404a277c",
+74,
+0.939
 ],
 "power-poles-1100.webp": [
 "3287f10ae11f",
@@ -1643,56 +1668,6 @@
 "3287f10ae11f",
 62,
 0.933
-],
-"power-rooftop-1100.webp": [
-"6d8b0c243737",
-74,
-0.939
-],
-"power-rooftop-1500.webp": [
-"6d8b0c243737",
-74,
-0.921
-],
-"power-rooftop-2400.webp": [
-"6d8b0c243737",
-68,
-0.916
-],
-"power-rooftop-480.webp": [
-"6d8b0c243737",
-44,
-0.952
-],
-"power-rooftop-800.webp": [
-"6d8b0c243737",
-50,
-0.94
-],
-"power-tracker-1100.webp": [
-"52892813a343",
-50,
-0.94
-],
-"power-tracker-1500.webp": [
-"52892813a343",
-50,
-0.937
-],
-"power-tracker-2200.webp": [
-"52892813a343",
-42,
-0.925
-],
-"power-tracker-480.webp": [
-"52892813a343",
-50,
-0.945
-],
-"power-tracker-800.webp": [
-"52892813a343",
-50,
-0.943
 ],
 "power-transformer-1100.webp": [
 "61c79a07ccc2",

@@ -100,3 +100,5 @@
 @media (min-width:900px){.pl main.ld .cv h1{font-size:clamp(2.25rem,.55rem + 2.75vw,3.9rem)}}
 @media (max-width:899px){.bgf.wrd{display:block}.bgf.wrd>div+div{margin-top:14px}.bgf{--n:2!important}}
 @media (max-width:359px){.pl main.ld .cmp :is(th,td){padding-right:8px;overflow-wrap:anywhere}.pl main.ld .cmp .ct{white-space:normal}.pl main.ld .rw dt{overflow-wrap:anywhere;hyphens:auto}.pl main.ld .bgf dt{font-size:1.75rem}}
+/* a first screen with words only; the map at the left */
+@media (max-width:899px){.ld .cv.wo .tx{padding-bottom:26px}}@media (min-width:900px){.lmp.lfm{grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr)}.lmp.lfm .lmm{order:0}}

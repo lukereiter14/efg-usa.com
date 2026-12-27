@@ -18,10 +18,10 @@ const PAGES = [
     phone: { Arizona: [-19, 11, 'e'], California: [19, -11, ''], Illinois: [-19, 11, 'e'], Indiana: [19, 32, ''], Michigan: [0, -19, 'm'], Ohio: [19, -11, ''], Texas: [19, 11, ''] } },
   { key: 'conveyors-material-handling', group: 'machinery',
     side: { California: [0, 29, 'm'], Georgia: [12, 7, ''], Kansas: [0, 29, 'm'], Kentucky: [12, 7, ''], Michigan: [12, 7, ''], Ohio: [12, 7, ''], Texas: [-12, 7, 'e'] },
-    phone: { California: [75, -47, 'm'], Georgia: [19, 11, ''], Kansas: [-19, 32, 'e'], Kentucky: [19, 11, ''], Michigan: [19, 11, ''], Ohio: [19, 11, ''], Texas: [0, 48, 'm'] } },
+    phone: { California: [2, 39, 'm'], Georgia: [19, 11, ''], Kansas: [-19, 32, 'e'], Kentucky: [19, 11, ''], Michigan: [19, 11, ''], Ohio: [19, 11, ''], Texas: [0, 48, 'm'] } },
   { key: 'aggregates-crushing-equipment', group: 'machinery',
     side: { California: [0, -12, 'm'], Florida: [12, 7, ''], Georgia: [-12, 7, 'e'], Michigan: [-12, -7, 'e'], Missouri: [-17, -10, 'e'], 'New Jersey': [0, 29, 'm'], Ohio: [12, 7, ''], Pennsylvania: [0, -12, 'm'], Texas: [12, 7, ''] },
-    phone: { California: [19, -11, ''], Florida: [19, 11, ''], Georgia: [-19, 11, 'e'], Michigan: [-19, -11, 'e'], Missouri: [-19, -11, 'e'], 'New Jersey': [0, 48, 'm'], Ohio: [0, 76, 'm'], Pennsylvania: [42, -26, 'm'], Texas: [19, 11, ''] } }];
+    phone: { California: [19, -11, ''], Florida: [19, 11, ''], Georgia: [-19, 11, 'e'], Michigan: [-19, -11, 'e'], Missouri: [-19, -11, 'e'], 'New Jersey': [0, 48, 'm'], Ohio: [2, 37, 'm'], Pennsylvania: [42, -26, 'm'], Texas: [19, 11, ''] } }];
 function draw(p) {
   const E = G[p.key], jump = new Set(F.jumps[p.group].states.map(String)), on = E.into.st, code = i => F.states[i][0], lanes = E.lanes[p.group].states.filter(([, b]) => on.includes(code(b))).filter(([a, b]) => !jump.has(String([a, b])));
   if (lanes.length !== 6) throw Error(p.key + ': six lanes');
