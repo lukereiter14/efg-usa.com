@@ -124,7 +124,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
   {
     const page = await open(390), t0 = Date.now();
     await tabTo(page, 'pickup_city');
-    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); if (v === 'Grand Haven, MI') await page.keyboard.press('Tab'); }      // past "Add a stop"
+    for (const v of ['South Haven, MI', 'Grand Haven, MI', 'Flatbed', 'Test Person', '555 010 0199']) { await page.keyboard.type(v, { delay: PER_KEY * 1000 }); await page.waitForTimeout(PER_FIELD * 1000); await page.keyboard.press('Tab'); if (v === 'Grand Haven, MI' || v === 'Flatbed') await page.keyboard.press('Tab'); }      // past "Add a stop" and Urgent
     await page.focus('button[type=submit]'); await page.keyboard.press('Enter');
     await page.waitForSelector('.done:not([hidden])');
     const secs = (Date.now() - t0) / 1000;
