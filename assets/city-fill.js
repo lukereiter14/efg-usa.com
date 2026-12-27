@@ -25,7 +25,9 @@
   function zips(e) { var at = 0; return e.zips || (e.zips = e.raw ? e.raw.split('.').map(function (d) { at += parseInt(d, 36); return ('0000' + at).slice(-5); }) : []); }
   function zip_(X, z) { if (!X.codes) { X.codes = {}; X.all.forEach(function (e) { zips(e).forEach(function (c) { if (!X.codes[c]) X.codes[c] = e; }); }); } return X.codes[z]; }
   function named(e) { return e.city + ', ' + e.st; }
-  function exact(X, city) { return X.key['.' + key(city)] || []; }
+  var ALSO = { newyorkcity: 'newyork', nyc: 'newyork', quebeccity: 'quebec', sudbury: 'greatersudbury' };      // what people call them
+  function isState(t) { return NAMES.some(function (n) { return n[1] === low(t); }) && !/^(new york|washington)$/i.test(t); }
+  function exact(X, city) { var k = key(city), a = X.key['.' + k] || []; return ALSO[k] ? (X.key['.' + ALSO[k]] || []).concat(a) : a; }
   function states(t) {      // the states a half-typed word can mean: "m", "mi", "mich", "new j"
     t = low(line(t)).replace(/\./g, ''); if (!t) return null; var a = NAMES.filter(function (n) { return n[0].toLowerCase() === t; }); if (t.length === 2 && a.length) return a.map(function (n) { return n[0]; });
     return NAMES.filter(function (n) { return n[1].indexOf(t) === 0 || n[0].toLowerCase().indexOf(t) === 0; }).map(function (n) { return n[0]; });
@@ -36,7 +38,7 @@
     function add(e, zip) { if (out.length < max && !out.some(function (o) { return o.e === e; })) out.push({ e: e, zip: zip || '' }); }
     if (m) { if (zip_(X, t)) add(zip_(X, t), t); return out; }
     m = /^(.*\S)[,\s]+(\d{5})$/.exec(t); if (m) { if (zip_(X, m[2])) add(zip_(X, m[2]), m[2]); return out; }
-    function find(name, st) { var k = key(name), a; if (k.length < 2) return; a = X.key['.' + k] || []; a.forEach(function (e) { if (!st || st.indexOf(e.st) >= 0) add(e); }); for (var n = 0; n < X.all.length && out.length < max; n++) { var e = X.all[n]; if (e.k.indexOf(k) === 0 && (!st || st.indexOf(e.st) >= 0)) add(e); } }
+    function find(name, st) { var k = key(name), a; if (k.length < 2) return; a = exact(X, name); a.forEach(function (e) { if (!st || st.indexOf(e.st) >= 0) add(e); }); for (var n = 0; n < X.all.length && out.length < max; n++) { var e = X.all[n]; if (e.k.indexOf(k) === 0 && (!st || st.indexOf(e.st) >= 0)) add(e); } }
     c = t.indexOf(','); if (c >= 0) { find(t.slice(0, c), states(t.slice(c + 1))); return out; }
     words = t.split(' '); for (i = Math.max(1, words.length - 3); i < words.length; i++) { var st = states(words.slice(i).join(' ')); if (st && st.length) { var had = out.length; exact(X, words.slice(0, i).join(' ')).forEach(function (e) { if (st.indexOf(e.st) >= 0) add(e); }); if (out.length > had) break; } }
     find(t, null); return out;
@@ -46,13 +48,16 @@
     var t = line(text), p, a, e; if (!t) return null;
     if (/^\d{5}$/.test(t)) return zip_(X, t) ? { e: zip_(X, t), zip: t } : null;
     p = place(t); if (/[^A-Za-z\u00c0-\u024f .,'\u2019()-]/.test(p.city || '')) return null; a = exact(X, p.city);
+    function sure(e) { var o = p.zip && !fits(X, e, p.zip, true) && zip_(X, p.zip); return o ? { ask: [e, o], why: 'which' } : { e: e, zip: p.zip || '' }; }      // "Dallas 60601": two places, so it is asked
     if (p.state) {
-      e = a.filter(function (x) { return x.st === p.state; })[0]; if (e) return { e: e, zip: p.zip || '' };
+      e = a.filter(function (x) { return x.st === p.state; })[0]; if (e) return sure(e);
       a = a.filter(function (x) { return x.size >= 9; }).slice(0, 1).concat(near(X, p.city, p.state)).slice(0, 3); return a.length ? { ask: a, why: 'near' } : null;
     }
-    if (NAMES.some(function (n) { return n[1] === low(t); }) && !/^(new york|washington)$/i.test(t)) return null;      // a state by itself is not a town we would guess
+    if (isState(t)) return null;      // a state by itself is not a town we would guess
     if (p.zip) { e = a.filter(function (x) { return zips(x).indexOf(p.zip) >= 0; })[0]; if (e) return { e: e, zip: p.zip }; }
-    if (a.length === 1 || a.length && a[0].size >= 9 && a[0].size - a[1].size >= (a[1].size > 7 ? 5 : 4)) return { e: a[0], zip: p.zip || '' };
+    /* Without a state only a real city is taken: a village that happens to have the name (Toluca, IL) is asked. So is a Canadian city with a namesake in the States. */
+    if (a.length && a[0].size >= 9 && (a.length === 1 || a[0].size - a[1].size >= (a[1].size > 7 ? 5 : 4) && US.indexOf(a[0].st) >= 0)) return sure(a[0]);
+    if (a.length === 1) return { ask: a, why: 'near' };
     if (a.length) return { ask: a.slice(0, 3), why: 'which', more: a.length > 3 };
     a = key(p.city).length < 3 ? [] : suggest(X, p.city, 3).map(function (o) { return o.e; }); if (!a.length) a = near(X, p.city, ''); return a.length ? { ask: a, why: 'near' } : null;
   }
@@ -62,10 +67,11 @@
     if (Math.abs(a.length - b.length) > 1 || a === b) return false; var i = 0, x, y; while (i < a.length && a.charAt(i) === b.charAt(i)) i++;
     x = a.slice(i); y = b.slice(i); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || x.length === y.length && x.charAt(0) === y.charAt(1) && x.charAt(1) === y.charAt(0) && x.slice(2) === y.slice(2);
   }
-  /* Can this ZIP code be right for this city? A neighbor in the same area is fine: many plants say the bigger town. A code we do not know is fine too. */
-  function fits(X, e, zip) {
+  /* Can this ZIP code be right for this city? A neighbor in the same area is fine: many plants say the bigger town. A code we do not know is fine too.
+   * wide: he gave both, so the suburbs around a big city count (Ada is 493, Grand Rapids 495). Not wide: the code came with another city. */
+  function fits(X, e, zip, wide) {
     var z = /^\d{5}/.exec(zip || ''), o; if (!z) return true; z = z[0]; if (zips(e).indexOf(z) >= 0) return true; o = zip_(X, z); if (!o) return true;
-    return o.st === e.st && (!zips(e).length || zips(e).some(function (x) { return x.slice(0, 3) === z.slice(0, 3); }));
+    return o.st === e.st && (!zips(e).length || zips(e).some(function (x) { return x.slice(0, wide ? 2 : 3) === z.slice(0, wide ? 2 : 3); }));
   }
   var API = { US: US, key: key, index: index, suggest: suggest, read: read, fits: fits, named: named, zips: zips };
   if (typeof module === 'object' && module.exports) { module.exports = API; return; }
@@ -90,24 +96,31 @@
   function noteOf(e) { var w = e.parentNode, n = w.querySelector('.cf-note'); if (!n) { n = el('p', 'cf-note'); n.setAttribute('role', 'status'); n.hidden = true; w.appendChild(n); } return n; }
   function hush(e) { clearTimeout(e.efgNote); var n = e.parentNode && e.parentNode.querySelector('.cf-note'); if (n) { n.hidden = true; n.textContent = ''; } }
   function note(e, text, picks) {      // a moment later, so a press on Send does not move away under the finger
-    clearTimeout(e.efgNote); e.efgNote = setTimeout(function () {
-      if (!e.isConnected || doc.activeElement === e) return; var n = noteOf(e); n.textContent = text + (picks && picks.length ? ' ' : '');
-      (picks || []).forEach(function (p) { var b = el('button', 'cf-w', (p.zip ? 'Use ' : '') + named(p.e)); b.type = 'button'; b.addEventListener('click', function () { choose(e, p.e, p.zip); var z = zipOf(e); (z && z.offsetParent && !z.value ? z : e).focus(); }); n.appendChild(b); }); n.hidden = false;
+    clearTimeout(e.efgNote); var was = e.value; e.efgNote = setTimeout(function () {
+      if (!e.isConnected || doc.activeElement === e || e.value !== was) return; var n = noteOf(e); n.efgBox = e; n.efgFor = was; n.textContent = text + (picks && picks.length ? ' ' : '');
+      (picks || []).forEach(function (p) { var b = el('button', 'cf-w', (p.zip ? 'Use ' : '') + named(p.e)); b.type = 'button'; b.addEventListener('click', function () { if (e.value !== was) { hush(e); return; } choose(e, p.e, p.zip); var z = zipOf(e); (z && z.offsetParent && !z.value ? z : e).focus(); }); n.appendChild(b); }); n.hidden = false;
     }, 250);
   }
 
+  /* Something else filled or emptied the box (the one line, Start over, a saved address): the question under it is about words that are gone. */
+  function stale() { setTimeout(function () { [].forEach.call(doc.querySelectorAll('.cf-note:not([hidden])'), function (n) { if (n.efgBox && n.efgBox.value !== n.efgFor) hush(n.efgBox); }); }, 0); }
+  ['click', 'change', 'input', 'reset'].forEach(function (k) { doc.addEventListener(k, stale); });
+
   /* ---- one place is set: the city as "City, ST", and its ZIP code */
   function choose(e, c, zip) {
-    var z = zipOf(e), s = stateOf(e), old, o; shut(); hush(e);
-    put(e, s ? c.city : named(c) + (zip && !z ? ' ' + zip : '')); if (s) put(s, c.st); e.efgWas = e.value; if (!z) return;
+    var z = zipOf(e), s = stateOf(e), wide = !!z && (!line(e.efgHad) || line(e.efgHad) === line(e.efgZip)), old, o; shut(); hush(e);      // wide: the ZIP code was there first
+    put(e, s ? c.city : named(c) + (zip && !z ? ' ' + zip : '')); if (s) put(s, c.st); e.efgWas = e.efgHad = e.value; if (!z) return;
     old = line(z.value); if (zip) { put(z, zip); return; }
-    if (old && fits(X, c, old)) return;
+    if (old && fits(X, c, old, wide)) return;
     o = old && zip_(X, old.slice(0, 5)); put(z, zips(c).length === 1 ? zips(c)[0] : '');
     if (o && z.efgTyped) note(e, 'We took out ' + old + '. It is in ' + named(o) + '.'); z.efgTyped = false;
   }
+  /* The ZIP code we filled in for the city before this one goes with that city, also when we do not know the new one. One he typed himself stays. */
+  function drop(e) { var z = zipOf(e), had = z && line(z.value) && line(e.efgHad) && line(e.efgHad) !== line(e.value) && read(X, e.efgHad, place); e.efgHad = e.value; if (had && had.e && !z.efgTyped && zips(had.e).length === 1 && zips(had.e)[0] === line(z.value)) put(z, ''); }
   function settle(e) {      // he left the box, or he sends
-    if (!X || !e.isConnected) return; var v = line(e.value); if (v === line(e.efgWas)) return; e.efgWas = e.value; if (!v) return;
-    var r = stateOf(e) ? null : read(X, v, place); if (!r) return; if (r.e) { choose(e, r.e, r.zip); return; }
+    if (!X || !e.isConnected) return; var v = line(e.value); if (v === line(e.efgWas) || e.offsetParent === null || e.form && e.form.efgSent === v) return; e.efgWas = e.value; if (!v) return;
+    var r = stateOf(e) ? null : read(X, v, place); if (r && r.e) { choose(e, r.e, r.zip); return; }
+    drop(e); if (!r) return;
     note(e, r.why === 'which' ? 'Which one?' : 'Did you mean', r.ask.map(function (c) { return { e: c }; }));
   }
 
@@ -119,14 +132,15 @@
     if (now && now.box !== e) shut();
     if (!now) { ul = el('ul', 'cf-list'); id = 'cf-' + ++made; ul.id = id; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Cities'); now = { box: e, ul: ul, i: -1 }; e.setAttribute('aria-controls', id); e.parentNode.classList.add('cf'); e.parentNode.insertBefore(ul, e.nextSibling); }
     now.a = a; now.ul.textContent = ''; a.forEach(function (o, n) { var li = el('li', '', named(o.e) + (o.zip ? ' ' + o.zip : '')); li.id = now.ul.id + '-' + n; li.setAttribute('role', 'option'); now.ul.appendChild(li); });
-    now.ul.style.top = e.offsetTop + e.offsetHeight + 'px'; e.setAttribute('aria-expanded', 'true'); mark(-1);
+    now.ul.style.top = e.offsetTop + e.offsetHeight + 'px'; if (!now.seen) { now.seen = true; var vv = root.visualViewport; if (now.ul.getBoundingClientRect().bottom > (vv ? vv.height : root.innerHeight)) root.scrollBy(0, Math.max(0, e.getBoundingClientRect().top - 110)); } e.setAttribute('aria-expanded', 'true'); mark(-1);
   }
   function take(i) { var o = now.a[i]; choose(now.box, o.e, o.zip); }
   function first(e) {      // Enter with nothing marked: the first one, when it is clearly the one
-    var a = now.a, r = read(X, e.value, place); if (r && r.e && !stateOf(e)) { choose(e, r.e, r.zip); return; } if (a.length === 1 || key(e.value).length > 2 && a[0].e.size - a[1].e.size >= 2) take(0); else mark(0);
+    var a = now.a, r = read(X, e.value, place); if (r && r.e && !stateOf(e)) { choose(e, r.e, r.zip); return; }
+    if (a[0].zip || !(r && r.why === 'which') && !isState(line(e.value)) && !exact(X, line(e.value)).length && key(e.value).length > 3 && a[0].e.size >= 7 && (a.length === 1 || a[0].e.size - a[1].e.size >= 4)) take(0); else mark(0);
   }
   doc.addEventListener('focusin', function (v) {
-    var e = v.target; if (!isCity(e)) return; e.efgWas = e.value;
+    var e = v.target; if (!isCity(e)) return; e.efgWas = e.efgHad = e.value;
     if (!e.efgCity) { e.efgCity = true; e.setAttribute('role', 'combobox'); e.setAttribute('aria-autocomplete', 'list'); e.setAttribute('aria-expanded', 'false'); e.setAttribute('spellcheck', 'false'); }
     list().then(function () { if (doc.activeElement === e) { if (line(e.value) !== line(e.efgWas)) open(e); } else settle(e); });
   });
@@ -137,7 +151,7 @@
     if (doc.activeElement !== e || !(c = cityOf(e)) || !isCity(c)) return; e.efgTyped = true; hush(c); z = line(e.value); if (!/^\d{5}(-\d{4})?$/.test(z)) return;
     list().then(function () {
       if (!X || line(e.value) !== z || !(o = zip_(X, z.slice(0, 5)))) return; var v_ = line(c.value), r = v_ && read(X, v_, place);
-      if (!v_ || v_ === c.efgZip) { put(c, named(o)); c.efgZip = c.efgWas = c.value; } else if (r && r.ask && r.ask.indexOf(o) >= 0) { put(c, named(o)); c.efgWas = c.value; } else if (r && r.e && !fits(X, r.e, z)) note(c, z + ' is in ' + named(o) + '. Please check it.', [{ e: o, zip: z }]);
+      if (!v_ || v_ === c.efgZip) { put(c, named(o)); c.efgZip = c.efgWas = c.value; } else if (r && r.ask && r.ask.indexOf(o) >= 0) { put(c, named(o)); c.efgWas = c.value; } else if (r && r.e && !fits(X, r.e, z, true)) note(c, z + ' is in ' + named(o) + '. Please check it.', [{ e: o, zip: z }]);
     });
   });
   doc.addEventListener('focusin', function (v) { var c = v.target.matches && v.target.matches('input') && cityOf(v.target); if (c && isCity(c)) list(); });
@@ -150,5 +164,5 @@
   }, true);
   doc.addEventListener('mousedown', function (v) { if (now && now.ul.contains(v.target)) v.preventDefault(); });      // the box keeps the cursor
   doc.addEventListener('click', function (v) { if (!now) return; var li = v.target.closest && v.target.closest('.cf-list li'); if (li && now.ul.contains(li)) take([].indexOf.call(now.ul.children, li)); });
-  root.addEventListener('submit', function (v) { var e = doc.activeElement; if (isCity(e) && v.target.contains(e)) { shut(); settle(e); } }, true);      // before the page reads the form
+  root.addEventListener('submit', function (v) { var e = doc.activeElement; if (isCity(e) && v.target.contains(e)) { shut(); settle(e); if (!X) v.target.efgSent = line(e.value); } }, true);      // before the page reads the form. The list is not here yet: this request goes as typed, and nothing is changed behind it      // before the page reads the form
 })(typeof window === 'object' ? window : this);
