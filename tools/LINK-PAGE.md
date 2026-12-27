@@ -26,7 +26,7 @@ The preview there is drawn from what the portal knows: the facts and the papers 
 
 ## Two small rules
 
-- A time: what the receiver said last stands, a yes or another time (`said` is newest first).
-- Words that are ready (repeat, shipment details) go under what was typed. Typed words are never written over, and both are kept when the code runs out.
+- A time: what the receiver said last stands, a yes or another time (`said` is newest first). When the delivery on the page is what they asked for (the day, and the hours if they gave hours), it says so, answered or not. A declined request asks "Does this day work for you?" again. A second yes to the same time goes with the words "Yes, it works.", because the office keeps only the first yes without words; it is a card in HQ.
+- Words that are ready (repeat, shipment details) go under what was typed. The shipment lines go in when the quote is accepted, once. Typed words are never written over, and both are kept when the code runs out.
 
 Test: `node tools/test-link-page.js`.
