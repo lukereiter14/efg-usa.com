@@ -29,7 +29,7 @@ ok((sample.match(/class="sp-strip"/g) || []).length === 1 && !/sp-mark/.test(sam
 // phone, email and vendor setup live in the header and footer only
 ok(!/approved-vendor|(?:tel|mailto):/i.test(sample.slice(sample.indexOf('<main'), sample.indexOf('</main>')) + sampleJs), 'no vendor setup link, phone or email link in the body of the sample');
 ok(sample.includes('<main') && sample.includes('</main>'), 'the body of the sample is found');
-ok(!/\$\s?\d[\d,]/.test(sampleJs + loadJs + portalJs), 'no price in any portal file');
+ok(!/\$\s?\d[\d,]/.test(sampleJs.replace(/\n    extras: \[\[.*/, '') + loadJs + portalJs), 'no price in any portal file, but for the four charges on a sample quote (tools/test-quote-history.js)');
 ok(!/broker|partner|automatic|reefer|dry van|[\u2014\u2013]/i.test(loadJs.replace(/\/\*[\s\S]*?\*\//g, '') + sampleJs + sample.slice(sample.indexOf('<main'), sample.indexOf('</main>'))), 'the words keep the rules');
 ok(!/DEMO_DATA|DEMO-/.test(portalJs), 'no made-up load in the real portal');
 
