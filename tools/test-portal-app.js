@@ -239,7 +239,7 @@ async function office(route) {
 
   // ================================================================ the sample: the same frame
   set({}); p = await page({}, '/portal-sample.html'); await ready(p);
-  ok((await menu(p)).join() === 'Loads,Get a quote,Messages,Market' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && /^Sample: /.test(await p.title()), 'the sample has the same menu, and a made-up company');
+  ok((await menu(p)).join() === 'Loads,Get a quote,Messages,Market' && (await text(p, '#pt-acct')) === 'Sample Manufacturing' && /^Sample: /.test(await p.title()), 'the sample has the same menu, and a made-up company');
   ok(/^Sample\. Made-up loads\. Nothing is sent\./.test(await text(p, '.sp-strip')), 'the notice, in few words');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-10,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6,SAMPLE-7,SAMPLE-8,SAMPLE-9', 'ten loads, each named SAMPLE');
   ok(await p.$$eval('#pt-list .pt-load', a => a.map(x => /Running late/.test(x.textContent) ? x.innerText.match(/Dec \d+, 9:00 AM|[A-Z][a-z]{2} \d+, 9:00 AM/g).length : 0).join('')).then(x => /^0+10*$/.test(x)) && !/and handled/.test(await text(p, '#pt-list')) && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'one late load, not at the top, and its time stands there once: ' + await text(p, '#pt-list')); await go(p, '#/quotes/new'); ok(await p.isVisible('.btn.send') && /Nothing is sent/i.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');

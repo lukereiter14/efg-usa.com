@@ -18,7 +18,7 @@ Send it in the list of loads (the call with `{}`) and in `{do:'load'}`. In the l
 | `states[].from`, `to` | Days the permit is good, `YYYY-MM-DD` | Under the permit |
 | `states[].road`, `escort`, `travel`, `note` | Short text for this state: roads on the permit, escorts, allowed times, anything else | In its row |
 | `route`, `escorts`, `travel` | The same for the whole trip, when it is not typed by state | Route, escorts, allowed times |
-| `needs[]` | `{what, why, by}`: what we still need from the shipper, why in one short sentence, and the day (`YYYY-MM-DD`) | "We still need this from you", with one button to a message about this load |
+| `needs[]` | `{what, why, by}`: what we still need from the shipper, why in one short sentence, and the day (`YYYY-MM-DD`) | "We still need this from you", with one button to a message about this load. The message lists the same things and takes files |
 
 Rules for the office side:
 
@@ -29,7 +29,21 @@ Rules for the office side:
 5. The older `oversize` (four short lines, `PORTAL-29-LOAD.md`) still works for a load without `heavy`. Do not send both for one load. The page behind an email (`l.html`) shows `oversize` only, never `heavy`.
 6. A new permit state or a new need sends no email by itself.
 
-What the shipper answers comes as a message about the load, as every message does. Nothing new is needed for it.
+## A message with files
+
+Most needs are a drawing, so the Messages screen takes files now: up to 3, each up to 4 MB (PDF, Word, Excel, CSV, photo). A larger photo is made smaller first. This holds for every message, not only for heavy haul.
+
+What the office gets:
+
+1. The mail, as today. `description` ends with `Files: drawing.pdf (212 KB)` and `attached` has the same names. The file itself is never in the mail.
+2. `site_request` with the same fields, `form: "other"`.
+3. `site_request_file` once for each file: `{key, name, data}`, with the key of that request. These are the two calls the quote form already uses.
+
+What must be true at the office **before this goes live**:
+
+- `site.requests_on` is on. While it is off, no file gets in. The customer then reads "Not received", the name of the file and Luke's email address.
+- `site_request_file` takes a file for a request of the form `other`. The code of `core.site_file_take` that was read (migration 006681) looks at the key only, not at the form. No live office was asked, so send one test file.
+- The screen where Luke reads a portal message shows its files. This was not checked.
 
 ## First visit, a customer without loads
 

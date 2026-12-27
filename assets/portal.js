@@ -343,7 +343,7 @@
     screens: {
       load: function (id, print) { viewLoad(id, '', print); },
       quotes: function (parts) { if (quotes) quotes.route(parts); else viewQuotes(parts[1] || '', parts[2] || ''); },
-      messages: function (parts) { F.messages({ app: app, me: me(), loads: function () { return Data.getLoads(); }, write: write }, parts[1] || '', part_(parts[2])); },
+      messages: function (parts) { F.messages({ app: app, me: me(), loads: function () { return Data.getLoads(); }, write: write, files: !!document.getElementById('tpl-quote').content.querySelector('form').getAttribute('data-endpoint') }, parts[1] || '', part_(parts[2])); },
       tools: window.EFGTools && function () { tools.route(location.hash); },
       account: function () { viewAccount(); },
       settings: function (parts) { viewSettings(parts[1] || parts[0]); }
@@ -487,12 +487,12 @@
     if (c && c.from) { w.kind = 'reuse'; w.quote = c.from.quote; w.version = c.from.version; if (!w.stops && !c.from.stops) w.stops = []; }      // with no list the office copies the stops that quote had
     return bad || JSON.stringify(w).length > 11000 ? null : w;
   }
-  /* A message: the same way, with the words, what it is about and who wrote it. */
+  /* A message: the same way, with the words, what it is about and who wrote it. Its files go to our office behind it (send-request.js), and the mail names them. */
   function write(m) {
     var t = document.getElementById('tpl-quote').content.querySelector('form'), fd = new FormData(), w3f = t.getAttribute('data-service') === 'web3forms', w = me(), subject = 'Portal message: ' + (m.about || w.name || w.email);
     if (!t.getAttribute('data-endpoint')) { byMail(subject, m.text); return settle(true); }
     ['access_key', 'from_name'].forEach(function (n) { var i = t.querySelector('[name=' + n + ']'); if (i) fd.append(n, i.value); });
-    var v = { source: 'portal message', name: w.name || w.email, company: w.company, phone: w.phone, email: w.email, about: m.about, description: m.text, portal_email: w.email }, k; for (k in v) if (v[k]) fd.append(k, v[k]);
+    var v = { source: 'portal message', name: w.name || w.email, company: w.company, phone: w.phone, email: w.email, about: m.about, description: m.text, attached: m.files, portal_email: w.email }, k; for (k in v) if (v[k]) fd.append(k, v[k]);
     fd.append(w3f ? 'subject' : '_subject', subject); return post(t, fd, w3f);
   }
   /* Who asks, as far as we know: what the person told us once, and the company EFG linked. A company that is only a web address is not a name. */

@@ -42,6 +42,7 @@ for (const k of Object.keys(F.all)) {
       at(r[2] === 'None' ? !hits.some(q => !q.where) : hits.length > 0, w + r[0] + ' says "' + r[2] + '", the sourced lines say ' + JSON.stringify(hits));
     }
   }
+  for (const i of Object.keys(x.heavy)) { const by = x.heavy[i][8].by; at(by.every(r => r[4]) || !by.some(r => r[4]), 'travel times stand in every state of a trip, or in none'); at(x.heavy[i][8].needs ? by.filter(r => r[3] === 'needed').length === 1 || !JSON.stringify(x.heavy[i][8].needs).includes('last permit') : true, 'one last permit waits'); }
   if (k === 'mixed') at(!x.quotes && !x.words, 'keeps its own quotes'); else {
     at(x.quotes.length === 4 && x.quotes.every(q => town(q[0]) && town(q[1]) && q[6] <= MOST[q[2]] && (!q[3] || MOST[q[3]])) && x.quotes[0][3] && x.quotes[1][3], 'the quotes, the first two with another trailer'); at(x.words.length === 2, 'two messages'); }
   said.push(JSON.stringify(x));
@@ -84,9 +85,15 @@ ok(/assets\/heavy-load\.js/.test(read('portal.html')) && /assets\/heavy-load\.cs
   // the heavy haul page
   await p.evaluate(a => localStorage.setItem(a, 'steel'), F.key); await p.goto('about:blank'); await p.goto(base + '#/load/SAMPLE-10'); await p.waitForSelector('.hv-in');
   ok(/1 of 3 in hand/.test(await p.locator('.hv-in').innerText()), 'the load says how the permits stand'); await p.click('.hv-in a'); await p.waitForSelector('.hv-map svg'); t = await p.main();
-  ok(/1 of 3 in hand/.test(t) && /1 ordered, 1 needed/.test(t) && /Illinois[\s\S]*Ordered[\s\S]*I-80/.test(t) && /We still need this from you/.test(t) && /Daylight/.test(t) && /14 ft/.test(t), 'permits by state, what we need, travel and size');
+  ok(/Loaded, with the truck\s+Length[\s\S]*Width\s+14 ft/.test(t), 'the loaded width: ' + t); ok(/1 of 3 in hand/.test(t) && /1 ordered, 1 needed/.test(t) && /Illinois[\s\S]*Ordered[\s\S]*I-80/.test(t) && /We still need this from you/.test(t) && /Daylight/.test(t) && /14 ft/.test(t), 'permits by state, what we need, travel and size');
   ok(!/Axle weights/.test(t), 'no axle weights given, none shown'); ok(await p.locator('.hv-map [data-k][data-s]').count() === 3, 'three states on the map'); ok(!/we pull|our escorts/i.test(t) && /line up the permits and the escorts with the carrier/.test(t), 'who does what');
   await p.click('.hv-need .btn'); await p.waitForSelector('textarea'); ok(/#\/messages\/SAMPLE-10/.test(p.url()) && await p.locator('main select').first().evaluate(s => /SAMPLE-10/.test(s.selectedOptions[0].textContent)), 'what we need goes in a message about this load: ' + p.url());
+  // the first thing we ask for is a drawing: the message says so and takes the file
+  t = await p.locator('.ms-need').innerText(); ok(/A drawing with the lifting points/.test(t) && /Who unloads it, and their hours/.test(t), 'the message lists what we asked for: ' + t);
+  await p.click('.send'); ok(/attach a file first/.test(await p.locator('#ms-f .err').first().innerText()), 'an empty message does not go');
+  await p.setInputFiles('#ms-files', { name: 'lifting-points.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 made up') }); ok(/lifting-points\.pdf/.test(await p.locator('.at-l').innerText()) && await p.locator('#ms-f .err').first().isHidden(), 'the drawing is on the message');
+  await p.click('.send'); await p.waitForSelector('.ms-ok'); await p.waitForTimeout(50); ok(/lifting-points\.pdf/.test(await p.locator('#ms-sent li').first().innerText()) && await p.locator('.at-l li').count() === 0, 'a file alone is a message'); ok(await wide(p) <= 0, 'no sideways scroll');
+  await p.selectOption('#ms-about', ''); ok(await p.locator('.ms-need').isHidden(), 'about something else: nothing is asked for');
   await p.go('#/load/SAMPLE-1/heavy'); ok(/#\/load\/SAMPLE-1$/.test(p.url()), 'a load that is not heavy haul opens as it is: ' + p.url());
   // only what the office typed is shown, as text
   const odd = await p.evaluate(() => { const H = window.EFGHeavy, l = f => ({ id: 'X-1', refs: [], origin: { city: 'Gary', state: 'IN' }, dest: { city: 'Tulsa', state: 'OK' }, facts: { as_of: new Date().toISOString(), steps: [], heavy: f } });

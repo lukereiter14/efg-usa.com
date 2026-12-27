@@ -45,6 +45,7 @@
   function over(l) { return /^(delivered|cancelled)$/.test(L.stage(l.facts ? l.facts.milestone : l.status)); }
   function needs(l) { var h = !over(l) && of(l); return h ? h.needs.length : 0; }
   function need(l) { var n = needs(l); return n ? 'We need ' + (n === 1 ? 'one thing' : n + ' things') + ' from you' : ''; }
+  function asks(l) { var h = !over(l) && of(l); return h ? h.needs.map(function (n) { return n.what; }) : []; }      // for the message about this load
   function href(l) { return '#/load/' + encodeURIComponent(l.uid || l.id) + '/heavy'; }
 
   function cell(k, v, small) { return v ? '<div><dt>' + k + '</dt><dd>' + v + (small ? '<small>' + small + '</small>' : '') + '</dd></div>' : ''; }
@@ -91,6 +92,11 @@
       for (dy = -72; dy <= 72; dy += 6) for (dx = -96; dx <= 96; dx += 6) if ((!best || dx * dx + dy * dy < best[2]) && ok(b.x + dx, b.y + dy)) best = [dx, dy, dx * dx + dy * dy];
       if (!best) t.remove(); else if (best[2]) t.setAttribute('transform', 'translate(' + best[0] + ' ' + best[1] + ')');
     });
+    /* A neighbor's grey letters go when a town, a letter of this trip or another neighbor stands there. */
+    var full = [].map.call(fig.querySelectorAll('.hv-city, circle, .hv-on'), function (t) { return t.getBoundingClientRect(); });
+    [].forEach.call(fig.querySelectorAll('.hv-off'), function (t) {
+      var b = t.getBoundingClientRect(); if (full.some(function (c) { return b.left < c.right + 5 && b.right > c.left - 5 && b.top < c.bottom + 2 && b.bottom > c.top - 2; })) t.remove(); else full.push(b);
+    });
   }
   function draw(fig, l, towns) {
     var h = of(l), T = window.EFGTrack; if (!fig || !h.states.length) return Promise.resolve();
@@ -115,11 +121,11 @@
     if (!of(l)) return false; o.app.mount(page(l), 'load', 'Heavy haul details, load ' + l.id); $('#hv-print', o.view).addEventListener('click', function () { window.print(); }); draw($('.hv-map', o.view), l, o.map); return true;
   }
   /* One line for a load that waits for the shipper, among what needs them on the first screen. */
-  function line(l) { return '<li><a href="' + href(l) + '"><b>Load ' + esc(l.id) + '</b><span class="ap-ql-l">' + esc(L.lane(l)) + '</span><span class="ap-ql-s">' + esc(need(l)) + ' for the permits</span><span class="ap-ql-k">' + esc(L.freight(l).what) + '</span></a></li>'; }
+  function line(l) { return '<li><a href="' + href(l) + '"><b>Load ' + esc(l.id) + '</b><span class="ap-ql-l">' + esc(L.lane(l)) + '</span><span class="ap-ql-s">' + esc(need(l)) + '</span><span class="ap-ql-k">' + esc(L.freight(l).what) + '</span></a></li>'; }
   /* All of them: what each one is, how its permits stand, and what it waits for. */
   function all(loads) {
     var a = loads.filter(of);
     return '<div class="ap-h"><h2 data-focus tabindex="-1">Heavy haul</h2></div><section class="ap-p">' + (a.length ? '<ul class="ap-ql hv-l">' + a.map(function (l) { var h = of(l); return '<li><a href="' + href(l) + '"><b>Load ' + esc(l.id) + '</b><span class="ap-ql-l">' + esc(L.lane(l)) + '</span><span class="ap-ql-s">' + esc([permitSay(h) && 'Permits: ' + permitSay(h), need(l)].filter(Boolean).join('. ')) + '</span><span class="ap-ql-k">' + esc([L.freight(l).what, sizeSay(h)].filter(Boolean).join(', ')) + '</span></a></li>'; }).join('') + '</ul>' : '<p class="pt-none">No heavy haul load right now. One with permits shows here, state by state.</p>') + '</section>';
   }
-  window.EFGHeavy = { of: of, lines: lines, need: need, needs: needs, permits: function (l) { var h = !over(l) && of(l); return h ? permitSay(h) : ''; }, line: line, href: href, show: show, all: all, draw: draw };
+  window.EFGHeavy = { of: of, lines: lines, need: need, needs: needs, asks: asks, permits: function (l) { var h = !over(l) && of(l); return h ? permitSay(h) : ''; }, line: line, href: href, show: show, all: all, draw: draw };
 })();

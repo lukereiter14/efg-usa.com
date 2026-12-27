@@ -52,7 +52,7 @@ async function office(route) {
     return json({ loads: W.loads });
   }
   if (u.host === 'api.web3forms.com') { posts.push(q.postData() || ''); if (W.wait) await new Promise(r => setTimeout(r, W.wait)); return W.form === 'ok' ? json({ success: true }) : json({ success: false }, 500); }
-  if (/site[_-]request/.test(u.pathname)) { saved.push(q.postData() || ''); return json({ ok: true, ref: 'EFG-TEST-1', number: 'EFG-TEST-1' }); }
+  if (/site[_-]request/.test(u.pathname)) { saved.push(q.postData() || ''); if (W.site === 'off') return json({ ok: false, why: 'off' }); return json({ ok: true, ref: 'EFG-TEST-1', number: 'EFG-TEST-1' }); }
   if (/cloudflareinsights|lfeeder/.test(u.host)) return route.abort();      // the visit counters of the marketing pages
   outside.push(q.method() + ' ' + q.url()); return route.abort();
 }
@@ -144,6 +144,11 @@ async function office(route) {
   await go(p, '#/loads'); await go(p, '#/quotes/new'); W.form = 'down'; await typeLine(p, 'Lima OH to Waco TX, step deck'); await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('#pt-qf .fail:not([hidden])'); ok(/^Lima, OH/.test(await val(p, 'pickup_city')) && !await p.evaluate(() => Object.keys(localStorage).some(k => /efg-sent/.test(k) && /Lima/.test(localStorage[k]))), 'a send that failed is not listed as sent, and what was typed is still there'); W.form = 'ok';
   // a message
   await go(p, '#/messages'); await p.fill('#ms-t', 'Can the driver come after lunch?'); const before = posts.length; await p.click('#ms-f button[type=submit]'); await p.waitForSelector('.ms-ok'); ok(posts.length === before + 1 && /portal message/.test(posts[before]) && /after lunch/.test(posts[before]), 'a message goes the same way');
+  // a message with a drawing: the mail names it, the office gets the file, and the page says so
+  const pdf = n => ({ name: n, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 made up') }); await p.setInputFiles('#ms-files', pdf('drawing.pdf')); await p.fill('#ms-t', 'Here is the drawing.'); saved.length = 0; await p.click('#ms-f .send'); await p.waitForFunction(() => /We have your file: drawing\.pdf/.test(document.querySelector('.ms-done').innerText)).catch(() => {});
+  ok(/Here is the drawing\.[\s\S]*Files: drawing\.pdf/.test(posts[before + 1]) && saved.some(x => /"name":"drawing\.pdf"/.test(x) && /"data":"JVBER/.test(x)), 'the file goes to the office behind the message: ' + saved); ok(/^Sent\./.test(await text(p, '.ms-done')) && /We have your file: drawing\.pdf/.test(await text(p, '.ms-done')), 'and the page says it came in: ' + await text(p, '.ms-done'));
+  if (process.env.SHOTS_MSG) await p.screenshot({ path: process.env.SHOTS_MSG, fullPage: true });
+  W.site = 'off'; await p.setInputFiles('#ms-files', pdf('truss.pdf')); await p.click('#ms-f .send'); await p.waitForFunction(() => /Not received/.test(document.querySelector('.ms-done').innerText)).catch(() => {}); ok(/Not received: truss\.pdf\. Please email it to luke\.reiter@efg-usa\.com/.test(await text(p, '.ms-done')), 'the office takes no files: the page says so and says where to send it: ' + await text(p, '.ms-done')); W.site = '';
   // signed out: the words go, the short line stays for this person and for nobody else
   await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-pw-form:not([hidden])'); let kept = await p.evaluate(() => Object.entries(localStorage).filter(e => /efg-sent/.test(e[0])).map(e => e[1]).join()); ok(/Grand Rapids/.test(kept) && !/back gate|after lunch|Ann Example/.test(kept), 'signed out: no words are left on the device');
   W.uid = 'aaaaaaaa-0000-4000-8000-000000000002'; W.email = 'bob@example.com'; await code(p); kept = await p.evaluate(() => JSON.stringify(localStorage)); ok(!/Grand Rapids/.test(kept) && !/Grand Rapids/.test(await text(p, '#pt-view')), 'somebody else sees nothing of it'); await shut(p);

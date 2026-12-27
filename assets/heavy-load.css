@@ -70,4 +70,16 @@
   .hv-in .ls-d>div{display:block;max-width:24rem;padding:0;border:0}
   .hv-in .btn{grid-row:1/4;grid-column:2;margin:0}
 }
-@media print{.hv-map path{stroke:#fff}.hv .pt-back,.hv-need .btn,.hv .ls-acts{display:none!important}.hv-t tr,.hv-need,.hv-s{break-inside:avoid}}
+.hv .ls-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.hv .ls-acts .btn{flex:none;padding-inline:16px}
+@media print{
+  .hv-map,.hv-map *,.hv-map figcaption span::before,.hv-b,.hv-need li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hv .pt-back,.hv-need .btn,.hv .ls-acts{display:none!important}
+  .hv-t tr,.hv-need,.hv-map{break-inside:avoid}
+  .hv-s h3{break-after:avoid}
+  .hv-c>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;align-items:start}
+  .hv-c>div:last-child .hv-s{margin:0}
+  .hv-b+small{white-space:nowrap}
+  .hv-s:not(:has(.hv-t)){break-inside:avoid}
+}
+@media print and (prefers-color-scheme:dark){.hv{--panel:#fff;--sub:#EEF2F5;--line:#D5DCE3;--field:#7A858E;--head:#14263D;--ink:#1A222B;--text:#323D48;--steel:#56636F;--deep:#A83E08;--on:#14263D;--on-ink:#fff;color:#323D48;color-scheme:light}}
