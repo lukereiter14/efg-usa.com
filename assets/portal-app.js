@@ -146,6 +146,7 @@
   function who(act) {
     var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
+      '<span>Email <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a></span>' +
       '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
       (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
   }
