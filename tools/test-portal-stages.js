@@ -139,8 +139,8 @@ async function office(route) {
     for (const down of [false, true]) { noPapers = down; await go('#/load/' + id); await p.waitForFunction(() => !/Looking for/.test(document.querySelector('.lp-thx').textContent)); const t = await p.innerText('.lp-thx'); ok(/could not get the paperwork/.test(t) === down && /We will add the POD/.test(t) === !down, id + ', papers ' + (down ? 'not answered' : 'answered with none') + ': ' + t.replace(/\n+/g, ' | ')); }
     noPapers = false;
   }
-  await go('#/load/live:FACT-6'); ok(/Truck is there since .*From EFG/.test(await p.innerText('.pt-steps li[data-key=delivered]')) && !/At the delivery/i.test(await p.innerText('.pt-steps li[data-key=picked_up]')), 'arriving at the delivery is told at the delivery, with its time');
-  await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.innerText('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
+  await go('#/load/live:FACT-6'); ok(/Truck is there since .*From EFG/.test(await p.textContent('.pt-steps li[data-key=delivered]')) && !/At the delivery/i.test(await p.textContent('.pt-steps li[data-key=picked_up]')), 'arriving at the delivery is told at the delivery, with its time');
+  await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.textContent('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
   await p.context().close();
 
   // the office is silent: a load opened from a saved link says so, with Try again, and never calls Open the current stage
@@ -155,7 +155,7 @@ async function office(route) {
   await p.context().close();
 
   p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');
-  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), k === 'SAMPLE-5' ? ['Open', 'Covered', 'Dispatched', 'Pickup, Milwaukee, WI', 'Pickup, Joliet, IL', 'Loaded', 'Delivered, Indianapolis, IN', 'Delivered, Louisville, KY', 'Delivered'] : SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
+  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), k === 'SAMPLE-5' ? ['Open', 'Covered', 'Dispatched', 'Pickup, Milwaukee, WI', 'Pickup, Joliet, IL', 'Loaded', 'Delivered, Indianapolis, IN', 'Delivered, Louisville, KY', 'Delivered'] : k === 'SAMPLE-7' ? ['Open', 'Covered', 'Dispatched', 'Pickup, Gary, IN', 'Pickup, Lafayette, IN', 'Loaded', 'Delivered, Louisville, KY', 'Delivered, Knoxville, TN', 'Delivered, Asheville, NC', 'Delivered, Charlotte, NC', 'Delivered'] : SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
   await p.context().close();
 
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {

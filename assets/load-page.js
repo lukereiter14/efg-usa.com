@@ -143,7 +143,7 @@
   function stopSay(s) { var t = near_(s.at); return s.status === 'planned' ? 'Planned' : (s.status === 'done' ? 'Done' : 'Truck is there') + (t ? ', ' + t : ''); }
   function stopWhen(s) { return s.from ? win(s.from, s.to) + (s.how === 'appointment' ? '' : ', planned') : s.day ? fdate(s.day) + ', no set time yet' : 'No day yet'; }
   function kindName(s) { return s.kind === 'pickup' ? 'Pickup' : 'Delivery'; }
-  function pcs(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
+  function pcs(n) { return commas(n) + (n === 1 ? ' piece' : ' pieces'); }
   function stopLoad(s) {
     var way = s.kind === 'pickup' ? ' on' : ' off', p = +s.pieces > 0 ? pcs(+s.pieces) + way : '', real = s.pieces_done != null && +s.pieces_done >= 0 && +s.pieces_done !== +s.pieces ? pcs(+s.pieces_done) + (s.kind === 'pickup' ? ' went on' : ' came off') : '';
     return [p && real ? p + ' planned' : p, real, trim(s.what)].filter(Boolean).join(', ');
@@ -330,12 +330,13 @@
    * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  o.back: null leaves out the way back to the list (the page behind an emailed link has none).  */
   function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function fact(k, v, small) { return v ? '<div><dt>' + k + '</dt><dd>' + v + (small ? '<small>' + small + '</small>' : '') + '</dd></div>' : ''; }
-  /* What is on it, as far as the office says. Without its words: the pieces, or nothing. */
-  function onIt(l) {
+  /* What is on it, as far as the office says: {what, n, w}. When it stands only with the stops, it is added up from the pickups. The load sheet asks here too. */
+  function freight(l) {
     var f = l.facts || {}, fr = f.freight || {}, a = stops(l), what = trim(l.commodity || fr.what), n = +(l.pieces || fr.pieces) || 0, w = +(l.weightLb || fr.weight_lb) || 0;
     if (!what && a) { what = a.filter(function (s) { return s.kind === 'pickup'; }).map(function (s) { return trim(s.what); }).filter(function (x, i, z) { return x && z.indexOf(x) === i; }).join(', '); if (!n) a.forEach(function (s) { if (s.kind === 'pickup') n += +s.pieces || 0; }); }
-    return [what && what.charAt(0).toUpperCase() + what.slice(1), n ? pcs(n) : '', w ? commas(w) + ' lb' : ''].filter(Boolean).join(', ');
+    return { what: what && what.charAt(0).toUpperCase() + what.slice(1), n: n, w: w };
   }
+  function onIt(l) { var x = freight(l); return [x.what, x.n ? pcs(x.n) : '', x.w ? commas(x.w) + ' lb' : ''].filter(Boolean).join(', '); }
   /* What is on it and what it rides on, one line under the numbers. What the office does not send is not there. */
   function onLine(l) {
     var a = [['Commodity', onIt(l)], ['Trailer', trim(l.equipment)]].filter(function (x) { return x[1]; });
@@ -361,24 +362,24 @@
   }
   /* The truck to check at the gate: from Covered until it is loaded, and only when the office sends a carrier at all. What is not known is blank. */
   function gate(l) {
-    var f = l.facts, c = f && f.carrier, d = f && f.driver, a = document.querySelector('.ab-tel'), NOT = '<span class="pt-soft">Not here yet</span>';
+    var f = l.facts, c = f && f.carrier, d = f && f.driver, t = window.EFGShow.truck(l), a = document.querySelector('.ab-tel'), NOT = '<span class="pt-soft">Not here yet</span>';
     if (!f || !('carrier' in f) || !/^(truck|dispatched|at_pickup)$/.test(f.milestone)) return '';
-    return '<section class="lp-gate" aria-labelledby="lp-h-gate"><h3 id="lp-h-gate">Check the truck before you load it</h3><dl class="lp-first">' + fact('Carrier', c && trim(c.name) ? esc(trim(c.name)) : NOT) + fact('USDOT', c && /^\d{1,8}$/.test(trim(c.usdot)) ? esc(trim(c.usdot)) : NOT) + fact('Truck number', d && trim(d.truck) ? esc(trim(d.truck)) : NOT) +
+    return '<section class="lp-gate" aria-labelledby="lp-h-gate"><h3 id="lp-h-gate">Check the truck before you load it</h3><dl class="lp-first">' + fact('Carrier', c && trim(c.name) ? esc(trim(c.name)) + (t.vetted ? '<small>Vetted</small>' : '') : NOT) + fact('USDOT', c && /^\d{1,8}$/.test(trim(c.usdot)) ? esc(trim(c.usdot)) + (t.mc ? '<small>MC ' + t.mc + '</small>' : '') : NOT) + fact('Truck number', d && trim(d.truck) ? esc(trim(d.truck)) : NOT) + (t.trailer ? fact('Trailer number', esc(t.trailer)) : '') + fact('Driver', window.EFGShow.driver(t)) +
       '</dl><p><b>Doesn\u2019t match? Don\u2019t load it.</b> ' + (a ? '<a href="' + esc(a.getAttribute('href')) + '">Contact us</a>.' : 'Contact us.') + '</p></section>';
   }
   function moves(l) { return l.facts ? /^(picked_up|at_delivery)$/.test(l.facts.milestone) : l.status === 'loaded'; }
 
+  /* The order: what it is, the top (stage, place, time, what is wrong), the truck to check, the papers of a delivered load, the map with the stops, and beside them who to contact and the rest. */
   function page(l, o) {
-    var f = l.facts, T = window.EFGTrack, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l), by = f.milestone === 'booked' ? nextBy(f.next_by) : '';      // the map, the answer and the timeline: load-track.js
+    var f = l.facts, T = window.EFGTrack, S = window.EFGShow, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l), list = S.list(l), pics = '<div class="lt-photos" hidden></div>';      // the map and the timeline: load-track.js. The top, the stops and the truck: load-show.js
     return '<div class="pt-card pt-wide lp">' + (o.back === null ? '' : '<a class="more pt-back" href="#/loads">Loads</a>') +
-      '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + onLine(l) + also(l) + '</div>' + chip(l) + '</div>' +
-      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(f.late === 'eta_late' && a[0] === 'late' && a[4] && a[4].some(function (r) { return r[0] === 'Now expected'; }) ? 'Running late' : a[1]) + '</b>' + (a[4] ? '<dl class="lp-plan">' + a[4].map(function (r) { return fact(r[0], esc(r[1])); }).join('') + '</dl>' : a[2] ? '<span>' + esc(a[2]) + '</span>' : '') + '<span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
-      '<div class="lt-top"><div class="lt-photos" hidden></div>' + (thank ? thanks(o.docs, repeat(l)) : '') + '</div>' + gate(l) +
-      '<div class="lt"><section class="lp-mapbox" aria-label="Map" hidden></section><section class="lp-now" aria-label="Where it is">' + T.answer(l) + (by ? '<p class="lp-by">' + esc(by) + '.</p>' : '') + extras(l) + '</section></div><div class="lt-new"></div>' +
-      '<div class="lt-cols"><section aria-labelledby="lp-h-steps"><div class="lt-hh"><h3 id="lp-h-steps">Timeline</h3>' + (count ? '<span class="lp-count">' + esc(count) + '</span>' : '') + '</div>' + T.steps(l) + '</section><div class="lt-side">' + (o.who || '') + (thank ? '' : repeat(l)) +
-      (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') +
-      (thank ? '' : '<section class="pt-sec lp-docs" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + o.docs + '</section>') +
-      '<section class="pt-sec"><details class="lp-more" id="lp-det"><summary><h3>Every event on this load</h3></summary>' + history(l) + '</details></section></div></div></div>';
+      '<div class="ls-head"><div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + S.acts() + '</div>' +
+      S.top(l, extras(l)) + '<div class="ls-fr">' + onLine(l) + also(l) + '</div>' + '<div class="lt-new"></div>' + gate(l) + '<div class="lt-top">' + (thank ? pics + thanks(o.docs, repeat(l)) : '') + '</div>' +
+      '<div class="lt-cols"><div class="ls-main"><div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div>' +
+      (list ? '<section class="ls-sec" aria-labelledby="lp-h-stops"><div class="lt-hh"><h3 id="lp-h-stops">Stops</h3>' + (count ? '<span class="lp-count">' + esc(count) + '</span>' : '') + '</div>' + list + '</section>' : '') +
+      (thank ? '' : '<section class="pt-sec lp-docs" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + pics + o.docs + '</section>') + '</div><div class="lt-side">' + (o.who || '') + (/lp-gate/.test(gate(l)) ? '' : S.truckBox(l)) + S.wideBox(l) +
+      (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') + (thank ? '' : repeat(l)) +
+      '<section class="pt-sec"><details class="lp-more" id="lp-det"><summary><h3>Full history</h3></summary>' + T.steps(l) + '<h4>Every event</h4>' + history(l) + '</details></section></div></div></div>';
   }
   function key() {      // one per request: the same request sent twice is one request
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -388,7 +389,7 @@
   /* bind(box, l, o): the buttons.  o.ask(words) -> Promise<{ok, why}>.  o.again(message) draws the load anew and says the message.  o.map: address of the map file.  o.next(): the customer wants the next load like this one. */
   function bind(box, l, o) {
     $('#lp-again', box).addEventListener('click', function () { this.disabled = true; o.again(''); });
-    quiet(box, l, o);
+    quiet(box, l, o); window.EFGShow.bind(box);
     var mb = $('.lp-mapbox', box);
     if (o.map) window.EFGTrack.draw(mb, l, o.map).catch(function () { /* the page says it all without a picture */ });
     $$('[data-open]', box).forEach(function (b) {
@@ -476,6 +477,6 @@
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); [0, 300, 900].forEach(function (ms) { setTimeout(function () { if (document.activeElement === n) n.scrollIntoView({ block: 'center', behavior: 'auto' }); }, ms); }); } }      // again when the map above it has come in
 
   /* what load-track.js needs of the readings above */
-  var parts = { said: said, done: done, status: status, known: known, waiting: waiting, stopLoad: stopLoad, kindName: kindName, also: ALSO };
-  window.EFGLoad = { parts: parts, page: page, nextBy: nextBy, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, onLine: onLine, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  var parts = { said: said, done: done, known: known, waiting: waiting, stopLoad: stopLoad, kindName: kindName, also: ALSO };
+  window.EFGLoad = { parts: parts, page: page, nextBy: nextBy, canAsk: canAsk, freight: freight, commas: commas, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, onLine: onLine, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

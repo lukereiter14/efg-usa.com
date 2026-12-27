@@ -113,7 +113,7 @@
   function few(a, most) { var out = [], n = 0; a.some(function (x) { if (out.length && (out.length === 3 || n + x.length + 2 > most)) return true; out.push(cut(x, most)); n += x.length + 2; return false; }); return out.join(', ') + (a.length > out.length ? ' and ' + (a.length - out.length) + ' more' : ''); }
 
   /* ================================================================ names of files */
-  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', securement_photo: 'Photo', packing: 'Packing list', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
+  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', securement_photo: 'Photo', packing: 'Packing list', sheet: 'Load sheet', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
   /* More than one paper of a kind on a load: each gets a number, the oldest first, so a later one does not change the number of the ones before. */
   function numbered(docs) {
     var by = {}; docs.forEach(function (d) { var k = (KIND[d.type] || 'Paper') + '|' + (d.taken || ''); (by[k] = by[k] || []).push(d); });
@@ -249,10 +249,10 @@
    * a doc: {id, type, name, date, taken}. docs.lost: nobody answered. */
   function make(o) {
     var view = o.view;      // o.app is put there after this: the frame needs this first
-    var WHAT = { ap: 'For accounts payable', gate: 'Gate pass', tags: 'Piece tags', packing: 'Packing list', photos: 'Photos, before and after' };
+    var WHAT = { sheet: 'Load sheet', ap: 'For accounts payable', gate: 'Gate pass', tags: 'Piece tags', packing: 'Packing list', photos: 'Photos, before and after' };
     function to(l, w) { return '#/load/' + encodeURIComponent(key(l)) + (w ? '/' + w : ''); }
-    function can(l, w, docs) { var s = stageOf(l); return w === 'ap' ? s === 'delivered' : w === 'gate' ? L.ahead(l).length > 0 : w === 'tags' ? !/^(delivered|cancelled|quote)$/.test(s) : w === 'packing' ? !/^(cancelled|quote)$/.test(s) : pairs(docs).length > 0; }
-    var SAY = { ap: 'The POD, your PO and the dates on one page.', gate: 'One page for the guard.', tags: 'One tag for each piece.', packing: 'Paste rows from Excel, print a clean list.', photos: 'At the pickup and at the delivery, side by side.' };
+    function can(l, w, docs) { var s = stageOf(l); return w === 'sheet' ? !!(root.EFGSheet && l.facts) && s !== 'quote' : w === 'ap' ? s === 'delivered' : w === 'gate' ? L.ahead(l).length > 0 : w === 'tags' ? !/^(delivered|cancelled|quote)$/.test(s) : w === 'packing' ? !/^(cancelled|quote)$/.test(s) : pairs(docs).length > 0; }
+    var SAY = { sheet: 'Everything about the load on one page.', ap: 'The POD, your PO and the dates on one page.', gate: 'One page for the guard.', tags: 'One tag for each piece.', packing: 'Paste rows from Excel, print a clean list.', photos: 'At the pickup and at the delivery, side by side.' };
 
     /* ---- on the load page: called once it is drawn. papers: the same answer the page itself waits for */
     function load(l, papers) {
@@ -267,9 +267,9 @@
       function paint() { var on = follows(l); b.textContent = on ? 'Stop following' : 'Follow this load'; }
       var s = document.createElement('section'), secs = $$('.pt-card > .pt-sec,.lt-side > .pt-sec', view), last = secs[secs.length - 1]; s.className = 'pt-sec'; s.innerHTML = '<details class="lp-more" id="pp-box"><summary><h3>Papers and prints</h3></summary><div id="pp-in"></div></details>';
       if (last && $('.lp-hist,.lp-more', last)) last.insertAdjacentElement('beforebegin', s); else $('.pt-card', view).appendChild(s);
-      fill([], true);
+      fill([], true); if (can(l, 'sheet')) { var pr = $('#ls-print', view); if (pr) { pr.href = to(l, 'sheet'); pr.hidden = false; } }
       papers.then(function (docs) {
-        if (!live()) return; fill(docs); if (docs.lost) return; if (root.EFGTrack) root.EFGTrack.photos(view, l, docs, o.open);
+        if (!live()) return; fill(docs); if (docs.lost) return; if (root.EFGShow) root.EFGShow.pod(view); if (root.EFGTrack) root.EFGTrack.photos(view, l, docs, o.open);
         var fresh = lookPapers(l, docs), by = {}; fresh.forEach(function (d) { by[d.name] = (by[d.name] || 0) + 1; var t = $$('.pt-dl', view).filter(function (z) { return z.getAttribute('data-doc') === String(d.id); })[0], li = t && t.closest('li'); if (li) $('.pt-dn b', li).insertAdjacentHTML('afterend', ' <span class="pp-tag">New</span>'); });
         newBox(view, l, seen.at, Object.keys(by).map(function (k) { return k + ' added' + (by[k] > 1 ? ' (' + by[k] + ')' : ''); }));
       });
@@ -296,6 +296,8 @@
       var err = $('#pp-err', view); b.addEventListener('click', function () { b.disabled = true; if (err) err.hidden = true; var live = o.app.now(); o.open(d).then(function (f) { b.disabled = false; if (live()) save(f.blob, fileName(d, l, f.name)); }).catch(function () { b.disabled = false; if (!live()) return; var e = err || b.parentNode.appendChild(Object.assign(document.createElement('span'), { className: 'err' })); e.setAttribute('role', 'alert'); e.textContent = 'That did not open. Try again in a minute.'; e.hidden = false; }); });
     }
 
+    function sheet(l, docs) { frame(l, 'sheet', (docs.lost ? lost() : '') + acts() + root.EFGSheet.html(l, docs, { logo: logo(), tel: phone(), sample: o.sample })); }
+
     function ap(l, docs) {
       var files = docs.filter(function (d) { return d.type === 'pod'; }).concat(docs.filter(function (d) { return d.type === 'bol'; })).sort(function (a, b) { return (b.type === 'pod') - (a.type === 'pod') || a.nth - b.nth; }), pod = files.filter(function (d) { return d.type === 'pod'; }), got = stepAt(l, 'picked_up'), del = stepAt(l, 'delivered'), a = L.stops(l), g = l.facts && l.facts.agreed, c = g && +g.total_cents > 0 && +g.total_cents % 1 === 0 ? +g.total_cents : 0, po = ref(l, 'po');
       var rate = c ? '$' + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',') : o.sample ? 'Sample: the rate you agreed to stands here' : '';
@@ -309,7 +311,7 @@
       var at = L.ahead(l), i = 0, c = carrier(l), t = truckNo(l);
       function pass(s) {
         var all = L.stops(l), st = all && all.filter(function (x) { return (x.id || x.n) === s.id; })[0], when = s.from ? L.win(s.from, s.to) : s.day ? L.fdate(s.day) : '', po = ref(l, 'po'), bol = ref(l, 'bol');
-        return top('Gate pass', l) + '<dl class="pp-dl pp-big">' + row(s.kind === 'pickup' ? 'Pickup' : 'Delivery', '<b>' + esc([s.site, s.city].filter(Boolean).join(', ')) + '</b>') + row('When', esc(when)) + row('PO', esc(po.join(', '))) + row('BOL number', esc(bol.join(', '))) + row('Freight', st && st.pieces ? esc(st.pieces + (st.pieces === 1 ? ' piece' : ' pieces') + (trim(st.what) ? ', ' + trim(st.what) : '')) : '') + row('Trailer', esc(l.equipment)) +
+        return top('Gate pass', l) + '<dl class="pp-dl pp-big">' + row(s.kind === 'pickup' ? 'Pickup' : 'Delivery', '<b>' + esc([s.site, s.city].filter(Boolean).join(', ')) + '</b>') + row('When', esc(when)) + row('PO', esc(po.join(', '))) + row('BOL number', esc(bol.join(', '))) + row('Freight', st && st.pieces ? esc(commas(st.pieces) + (st.pieces === 1 ? ' piece' : ' pieces') + (trim(st.what) ? ', ' + trim(st.what) : '')) : '') + row('Trailer', esc(l.equipment)) +
           row('Carrier', c ? '<b>' + esc(c.name) + '</b>' + (c.usdot ? ', USDOT ' + c.usdot : '') : '') + row('Truck number', t ? '<b>' + esc(t) + '</b>' : '') + '</dl><h4>Write in at the gate</h4><div class="pp-lines">' + (c ? [] : ['Carrier']).concat(t ? [] : ['Truck number'], ['Trailer number', 'Time in', 'Time out', 'Guard']).map(function (x) { return '<p><span>' + x + '</span></p>'; }).join('') + '</div>' + foot();
       }
       if (!at.length) { frame(l, 'gate', '<p class="pt-none">No pickup or delivery is ahead on this load.</p>'); return; }
@@ -371,9 +373,9 @@
     }
 
     function screen(w, l) {
-      var live = o.app.now(), f = { ap: ap, gate: gate, tags: tags, packing: packs, photos: photos }[w];
+      var live = o.app.now(), f = { sheet: sheet, ap: ap, gate: gate, tags: tags, packing: packs, photos: photos }[w];
       if (w !== 'photos' && !can(l, w, [])) { location.replace(to(l)); return; }
-      if (w === 'ap' || w === 'photos') o.papers(l).then(function (docs) { if (live()) f(l, numbered(docs)); }); else f(l);
+      if (w === 'ap' || w === 'photos' || w === 'sheet') o.papers(l).then(function (docs) { if (live()) f(l, numbered(docs)); }); else f(l);
     }
 
     /* ---- Paperwork, all loads: what is missing, and what is here */

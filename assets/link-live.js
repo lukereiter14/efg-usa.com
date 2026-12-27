@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var DOOR = 'https://axyntpuyafmslzarlgds.supabase.co/functions/v1/load-link', MY = 'efg-link-';
-  var me = document.currentScript, file = me ? { load: me.getAttribute('data-load'), track: me.getAttribute('data-track'), quote: me.getAttribute('data-quote'), map: me.getAttribute('data-map') } : {}, view = document.getElementById('pt-view'), link = '', open = '', slot = '', got = null, first = true; if (!view || !window.EFGLink) return;
+  var me = document.currentScript, file = me ? { load: me.getAttribute('data-load'), track: me.getAttribute('data-track'), show: me.getAttribute('data-show'), sheet: me.getAttribute('data-sheet'), quote: me.getAttribute('data-quote'), map: me.getAttribute('data-map') } : {}, view = document.getElementById('pt-view'), link = '', open = '', slot = '', got = null, first = true; if (!view || !window.EFGLink) return;
 
   /* ---- what stays on this device */
   function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }      // blocked or full: the code is asked for again next time
@@ -33,7 +33,7 @@
   }
   /* The files that draw a load, its tracking and a quote: read once, in this order. */
   function need() {
-    if (!got) got = Promise.all([file.load, file.track, file.quote].map(function (src) { return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); })).catch(function (e) { got = null; throw e; });
+    if (!got) got = Promise.all([file.load, file.track, file.show, file.sheet, file.quote].map(function (src) { return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); })).catch(function (e) { got = null; throw e; });
     return got;
   }
   function mount(html, title, quiet) {

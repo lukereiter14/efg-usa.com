@@ -1,6 +1,6 @@
-/* How one load is tracked: the map, the one answer beside it, and the one timeline. Plain JavaScript, no libraries.
+/* How one load is tracked: the map, the words of where it is, and the one timeline. Plain JavaScript, no libraries.
  *
- * load-page.js builds the page of a load and calls this file for these three parts, in the portal and in the sample. It asks nobody for anything: the town names (load-map-data.js) and
+ * load-page.js builds the page of a load and calls this file for the map and the timeline, and load-show.js for the words of where it is, in the portal and in the sample. It asks nobody for anything: the town names (load-map-data.js) and
  * the highways (load-track-data.js) are files of our own, and they are read only when a load is open.
  *
  * RULES IT KEEPS
@@ -38,11 +38,7 @@
     return { stops: a, here: here, there: there, over: over, dead: k === 'cancelled', stage: k, next: a.filter(function (s) { return s.status !== 'done'; })[0] || null, many: a.length > 2 };
   }
 
-  /* ================================================================ the answer: where it is, and what comes next */
-  function row(k, v, small) { return v ? '<div><dt>' + k + '</dt><dd>' + v.replace(/\d+:\d\d [AP]M(?: [A-Z]?T)?/g, '<span class="nb">$&</span>') + (small ? '<small>' + small + '</small>' : '') + '</dd></div>' : ''; }
-  function due(s) { return s.from ? L.win(s.from, s.to) : s.day ? L.fdate(s.day) : ''; }
-  function dueName(s) { return s.how === 'appointment' || s.from && s.how !== 'planned' ? 'Appointment' : 'Planned day'; }
-  function dueSmall(s) { return s.from || !s.day ? '' : 'No set time yet'; }
+  /* ================================================================ the answer in one line: where it is. load-show.js draws the top of the page with it */
   function where(l, r) {      // [the words, the small line under them]
     var f = l.facts, m = f.milestone, s;
     function src(x) { return x && x.at ? P.said(x.at, x.source, x.noted) : ''; }
@@ -56,22 +52,6 @@
     if (m === 'picked_up') return ['Your freight is loaded', src(fact(f, 'picked_up'))];
     return { booked: ['No truck confirmed yet', ''], truck: ['Covered, truck confirmed', src(fact(f, 'truck'))], dispatched: ['The driver has the load details', src(fact(f, 'dispatched'))], at_pickup: ['The truck is at the pickup', src(fact(f, 'at_pickup'))] }[m] || ['We don\u2019t know the stage of this load right now', ''];
   }
-  function answer(l) {
-    var f = l.facts, r = road(l), w = where(l, r), n = r.next, h = '', eta = f.eta && Date.parse(f.eta.at) > Date.now() && !r.over && !r.dead && !(L.there(l)), to, last = r.stops[r.stops.length - 1], moving = L.stage(f.milestone) === 'loaded' || r.many && r.stops.some(function (s) { return s.status === 'done'; });
-    if (r.dead) h = '';
-    else if (r.over) { h = r.stops.filter(function (s) { return s.kind === 'pickup'; }).slice(0, 1).map(function (s) { return row('Loaded', esc(at(s.at)), esc(city(s))); }).join('') + row('Signed POD', fact(f, 'pod').done ? 'On file' : 'Not in yet', fact(f, 'pod').done ? esc(at(fact(f, 'pod').at)) : ''); }
-    else {
-      to = P.status(l)[1].replace(/^Next: /, '');
-      if (!n || !moving && !/^the truck gets to/.test(to) || n.status === 'there') h += row('Next', esc(big(to.replace(/\.$/, ''))));
-      if (n && n.status !== 'there' && (moving || /^the truck gets to/.test(to))) h += row('Next stop', esc(city(n)), r.many ? 'Stop ' + n.n + ' of ' + L.total(l, r.stops) + ', ' + n.kind : big(n.kind));
-      if (n && n.status !== 'there') h += row(moving || /^the truck gets to/.test(to) ? dueName(n) : n.kind === 'pickup' ? 'Pickup' : 'Delivery', esc(due(n)), dueSmall(n));
-      if (!moving && last && last !== n && last.kind === 'delivery') h += row('Delivery', esc(due(last)), dueSmall(last));
-      if (eta) h += row('Expected arrival', esc(at(f.eta.at)), (r.many && city(l.dest) ? 'At ' + esc(city(l.dest)) : '') + (r.here && f.eta.said_at === r.here.at && f.eta.source === (r.here.source || 'tracking') ? '' : (r.many && city(l.dest) ? '. ' : '') + (f.eta.said_at ? 'Said ' + esc(P.said(f.eta.said_at, f.eta.source)) : 'We don\u2019t have the time this was said')));
-    }
-    return '<p class="lt-h"><b>' + esc(w[0]) + '</b></p>' + (w[1] ? '<p class="lt-sub">' + esc(w[1]) + '</p>' : '') + (h ? '<dl class="lt-dl">' + h + '</dl>' : '') +
-      '<p class="lp-src lt-asof">' + (f.word && !(r.here && r.here.at === f.word.at) && !r.over ? 'Updated ' + esc(P.said(f.word.at, f.word.source)) + '.<br>' : '') + 'As of ' + esc(at(f.as_of)) + '. <button class="pt-linkbtn" id="lp-again" type="button">Check again</button></p>';
-  }
-
   /* ================================================================ the timeline: stages, stops and what is confirmed, each once */
   function steps(l) {
     var f = l.facts, many = L.stops(l), a = many || road(l).stops, sure = P.known(L.stage(f.milestone)), dead = f.milestone === 'cancelled', nx = many ? L.nextStop(l) : null, rows = [], last = -1, here = -1, over = fact(f, 'delivered').done, next, w = P.waiting(l), drop = a.map(function (s) { return s.kind; }).indexOf('delivery');
@@ -328,5 +308,5 @@
     });
   }
 
-  window.EFGTrack = { answer: answer, steps: steps, draw: draw, photos: photos, road: road, trip: trip, roads: roads, path: path, point: point };
+  window.EFGTrack = { where: where, steps: steps, draw: draw, photos: photos, road: road, trip: trip, roads: roads, path: path, point: point };
 })();

@@ -274,6 +274,7 @@
     o.last = f.last && f.last.city && f.last.at ? f.last : null;      // a place with no time is never shown: it would read as current
     o.expectedAt = f.expected_at && !window.EFGLoad.after(f.expected_at, o.delivery) ? f.expected_at : '';      // a time after the delivery day says the load is late: EFG tells that, not this list
     o.refs = window.EFGLoad.refsOf(f.refs);      // the customer's PO and BOL number. An office that does not send them yet: none
+    o.pickup_no = typeof f.pickup_no === 'string' ? f.pickup_no : '';
     o.po = o.refs.filter(function (x) { return x.kind === 'po'; }).map(function (x) { return x.value; })[0] || '';
     if (f.facts && Array.isArray(f.facts.steps) && f.facts.as_of) { o.facts = window.EFGLoad.shown(f.facts); o.status = stage(f.facts.milestone); }      // the dated facts, once EFG has turned them on
     return o;
@@ -425,19 +426,18 @@
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || '', then); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
-      var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', L = window.EFGLoad;
-      var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a>' +
-        '<div class="pt-lh"><div>' + L.title(l) + (l.refs.length ? '<p class="pt-refs">' + L.refs(l) + '</p>' : '') + L.onLine(l) + L.also(l) + '</div>' + chip(l.status) + '</div>' +
+      var calm = window.EFGLoad.calm(l), none = '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', L = window.EFGLoad, S = window.EFGShow, pics = '<div class="lt-photos" hidden></div>';
+      var h = '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">Loads</a>' +
+        '<div class="ls-head"><div class="pt-lh"><div>' + L.title(l) + (l.refs.length ? '<p class="pt-refs">' + L.refs(l) + '</p>' : '') + '</div>' + chip(l.status) + '</div>' + S.acts() + '</div>' +
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
-        '<div class="lt-top"><div class="lt-photos" hidden></div>' + (calm ? L.thanks(none, L.repeat(l)) : '') + '</div>' + (calm ? '' : '<div class="lp-now lt-only-now">' + L.first(l) + '</div>') +
-        '<div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div>' + L.extras(l) +
-        '<div class="lt-cols"><section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' + app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section>' +
-        '<div class="lt-side">' + whoOn(l) + (calm ? '' : L.repeat(l) + '<section class="pt-sec lp-docs" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork</h3>' + none + '</section>') +
+        S.top(l, L.extras(l)) + '<div class="ls-fr">' + L.onLine(l) + L.also(l) + '</div>' + '<div class="lt-new"></div><div class="lt-top">' + (calm ? pics + L.thanks(none, L.repeat(l)) : '') + '</div>' +
+        '<div class="lt-cols"><div class="ls-main"><div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div><section class="ls-sec" aria-labelledby="pt-h-where"><div class="lt-hh"><h3 id="pt-h-where">Where your load is</h3></div>' + timeline(l) + '</section></div>' +
+        '<div class="lt-side">' + whoOn(l) + (calm ? '' : '<section class="pt-sec lp-docs" aria-labelledby="pt-h-docs"><h3 id="pt-h-docs">Paperwork</h3>' + pics + none + '</section>' + L.repeat(l)) +
         '<section class="pt-sec" aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' + row('Trailer', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('Rate', 'We send it to you in writing') + '</div></section></div></div></div>';
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id, '', '', then); });
-      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
+      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); S.bind(view); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);
