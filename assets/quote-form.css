@@ -17,6 +17,8 @@
 .msgf.qf textarea{min-height:148px}
 .msgf.qf .bad :is(input[type=text],input[type=date],select,textarea){border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
 @media (max-width:400px){.msgf.qf input[type=date]{padding-inline:8px 5px}}
+/* an iPhone sets the day at the top of its box; this puts it in the middle, like the box beside it */
+@supports (-webkit-touch-callout:none){.msgf.qf input[type=date]{display:flex;align-items:center}}
 .msgf.qf .qf-err{display:block;margin:6px 0 0;font:700 1rem/1.35 var(--disp);color:var(--deep)}
 .msgf.qf .qf-err::before{content:none}
 

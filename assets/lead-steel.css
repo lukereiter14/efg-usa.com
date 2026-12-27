@@ -1,135 +1,89 @@
-/* Steel and metals only, after sys.css. The ground, type and white line of Heavy haul; a flatbed that is full by weight with its deck bare. Orange is the fourth coil and nothing else. */
+/* Steel and metals only, after sys.css. One flatbed that is full by weight with its deck bare, then one coil turned three ways. Every drawing is written into the page finished; nothing moves and nothing is held. No orange: nothing on this page is past a limit. */
 .pl main.ld{--gap:clamp(48px,5vw,100px)}
-.ld{--zz:1;--vh:100svh}@media (min-width:1600px){.ld{--zz:var(--z,1);--vh:calc(100svh/var(--zz))}}
-.ld svg{display:block;overflow:visible}
-.ld svg *{vector-effect:non-scaling-stroke}
+.ld svg{display:block;overflow:visible}.ld svg *{vector-effect:non-scaling-stroke}
 .ld svg text{font-family:var(--disp);font-weight:700;fill:#fff}
 /* the line set: heavy outside edges, fine detail inside */
 .ld svg :is(path,rect,circle){fill:none;stroke-linejoin:round;stroke-linecap:round}
 .ld svg .h1{stroke:#fff;stroke-width:2.5;stroke-linecap:butt}.ld svg .h2{stroke:#fff;stroke-width:1.4}.ld svg .th{stroke:#8995A0;stroke-width:1}.ld svg .tf{stroke:#4C5863;stroke-width:1}
-.ld svg .bd{fill:#20272D;stroke:#fff;stroke-width:1.75}.ld svg .de{fill:#323D46;stroke:#fff;stroke-width:1.75}.ld svg .gl{fill:#53616D;stroke:#fff;stroke-width:1}.ld svg .tk{fill:#323D46;stroke:#fff;stroke-width:1}
-.ld svg .ty{fill:#0A0C0E;stroke:#fff;stroke-width:1.5}.ld svg .ri{fill:#323D46;stroke:#C9D0D5;stroke-width:1}.ld svg .dt{fill:#fff;stroke:none}
-.ld svg .gr{stroke:#98A3AC;stroke-width:2}.ld svg .cn{stroke:#fff;stroke-width:2.25;stroke-dasharray:4 2.5;stroke-linecap:butt}
-.ld svg .cl{fill:#3A4650;stroke:#fff;stroke-width:2}.ld svg .fc{fill:#46535E;stroke:#fff;stroke-width:1.6}.ld svg .rg{stroke:#67747F}.ld svg .ey{fill:#0A0C0E;stroke:#fff;stroke-width:1.75}.ld svg .wd{fill:#8995A0;stroke:#fff;stroke-width:1}
-.ld svg .hk{fill:#1A1F24;stroke:#fff;stroke-width:1.75}.ld svg .hid{stroke:#98A3AC;stroke-width:1;stroke-dasharray:3 3;stroke-linecap:butt}
-.ld svg .stl{fill:#fff;stroke:#fff;stroke-width:1}.ld svg .stl2{fill:#A9B4BC;stroke:#fff;stroke-width:1.75}.ld svg .sh7{fill:#A9B4BC;stroke:#121518;stroke-width:1.25}.ld svg .ib{fill:#C9D0D5;stroke:none}.ld svg .lit{fill:#fff;fill-opacity:.16;stroke:none}
-.ld svg .ovc{fill:var(--sig);stroke:#fff;stroke-width:2}.ld svg .orl{stroke:#7A2F08;stroke-width:1}.ld svg .hko{fill:#1A1F24;stroke:#fff;stroke-width:1.75}
+.ld svg .bd{fill:#20272D;stroke:#fff;stroke-width:1.5}.ld svg .de{fill:#323D46;stroke:#fff;stroke-width:1.5}.ld svg .gl{fill:#53616D;stroke:#fff;stroke-width:1}.ld svg .tk{fill:#323D46;stroke:#fff;stroke-width:1}.ld svg .dk{fill:#20272D;stroke:#fff;stroke-width:1.75}
+.ld svg .ty{fill:#0A0C0E;stroke:#fff;stroke-width:1.5}.ld svg .ri{fill:#323D46;stroke:#C9D0D5;stroke-width:1}.ld svg .dt{fill:#fff}.ld svg .gr{stroke:#98A3AC;stroke-width:2}
+.ld svg .cl{fill:#3A4650;stroke:#fff;stroke-width:1.75}.ld svg .fc{fill:#46535E;stroke:#fff;stroke-width:1.6}.ld svg .rg{stroke:#67747F;stroke-width:.7}.ld svg .ey{fill:#0A0C0E;stroke:#fff;stroke-width:1.75}.ld svg .wd{fill:#8995A0;stroke:#fff;stroke-width:1}
+.ld svg .cn{stroke:#fff;stroke-width:1.5;stroke-dasharray:3 2;stroke-linecap:butt}.ld svg .hid{stroke:#98A3AC;stroke-width:1;stroke-dasharray:3 3;stroke-linecap:butt}.ld svg .lit{fill:#fff;fill-opacity:.16}
 .ld svg .big{font-weight:900;letter-spacing:-.045em}.ld svg .big .o{font-size:.44em;font-weight:700;letter-spacing:-.02em}
-.ld svg .lab{fill:#98A3AC;font-weight:400}.ld svg .dim{font-weight:800;text-anchor:middle}.ld svg .d1{text-anchor:end}
-.ld svg .fade{stroke:none}
-.ld svg .mid :is(.bd,.de,.cl,.stl2){stroke-width:1.5}.ld svg .mid .rg{stroke-width:.7}.ld svg .mid .cn{stroke-width:1.5;stroke-dasharray:3 2}
-.ld svg .tiny :is(.th,.dt,.tf,.ri){stroke-width:.6}.ld svg .tiny :is(.bd,.de,.ty,.h2,.wd){stroke-width:1}.ld svg .tiny :is(.cl,.ovc,.stl2){stroke-width:1.4}.ld svg .tiny .cn{stroke-width:1;stroke-dasharray:none}.ld svg .tiny :is(.rg,.orl){display:none}.ld svg .tiny .h1{stroke-width:2}.ld svg .tiny .wh .ri~*{display:none}
+.ld svg .tiny :is(.th,.dt,.tf,.ri){stroke-width:.6}.ld svg .tiny :is(.bd,.de,.ty,.h2,.wd,.cn){stroke-width:1}.ld svg .tiny .cn{stroke-dasharray:none}.ld svg .tiny .rg{display:none}.ld svg .tiny .cl{stroke-width:1.4}.ld svg .tiny .h1{stroke-width:2}
 .pl main.ld a{text-underline-offset:5px}
-.pl main.ld .bh{font-weight:900;font-size:clamp(2.125rem,1rem + 3.1vw,5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .bh{font-weight:900;font-size:clamp(1.9375rem,1rem + 2.7vw,4.5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .sm{font-size:16px;line-height:1.45}
+.pl main.ld .st-hd{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:end}.pl main.ld .st-hd p{margin:0}
+.pl main.ld .nxt{margin-top:clamp(18px,1.7vw,30px);max-width:78ch}
 
 /* first screen: the words on one row, then the girders from edge to edge */
 .pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em}
-.pl main.ld .cv .say1{margin:0;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
-.ld .cv .tx{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:end;padding-block:clamp(30px,3.4vw,64px) clamp(26px,2.8vw,52px)}
-.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto}
+.pl main.ld .cv .say1{font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
+.pl main.ld .cv .st-hd{padding-block:clamp(30px,3.4vw,64px) clamp(26px,2.8vw,52px)}
+.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto;aspect-ratio:3.3;object-fit:cover;object-position:50% 100%}
 
-/* the deck fills */
-.pl main.ld .grow{border-top:0;background:var(--g0)}
-.grow .gg{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,8.5fr);column-gap:clamp(28px,3.6vw,80px)}
-.stw{grid-column:2;grid-row:1;min-width:0}.gst{grid-column:1;grid-row:1}
-.stg{position:relative;padding-block:clamp(28px,3vw,52px)}
-.mo .stg{position:sticky;top:var(--hs,118px);z-index:3;height:calc(var(--vh) - var(--hs,118px));padding-block:14px 22px;display:grid;grid-template-rows:minmax(0,1fr) auto}
-#ld-live{display:none;width:100%;height:100%;min-height:0}.mo #ld-live{display:block}
-.fin.t{display:none}.stg .fin{width:100%;height:auto;overflow:hidden}
-.pl main.ld .smp{margin:0 0 6px;max-width:none;font-size:16px;line-height:1.3;color:var(--dim)}
-.num{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:0;border-top:1px solid var(--ln);padding-top:10px}
-.pl main.ld .num dt{font:400 16px/1.2 var(--disp);color:var(--dim)}
-.pl main.ld .num dd{margin:3px 0 0;width:max-content;font:900 clamp(1.625rem,.6rem + 2.5vw,4rem)/1 var(--disp);letter-spacing:-.045em;color:#fff;padding:.09em .16em .01em 0}
-.pl main.ld .num .ovr dd{background:var(--sig);color:var(--graphite);padding-left:.14em}
-.ld .gst{padding-block:clamp(28px,3vw,52px)}
-.gst>li{padding-block:clamp(18px,1.8vw,32px);border-top:1px solid var(--ln)}.gst>li:first-child{border-top:0;padding-top:0}
-.pl main.ld .gst h2{margin:0;font-weight:900;font-size:clamp(1.875rem,1rem + 2.05vw,3.75rem);line-height:1;letter-spacing:-.04em;transition:color .3s;text-wrap:balance}
-.pl main.ld .gst p{margin:14px 0 0;font-size:clamp(1.125rem,1rem + .4vw,1.5rem);line-height:1.42;max-width:27ch}
-.pl main.ld .src{font-size:16px;margin-top:12px}.pl main.ld .src,.pl main.ld .src a{color:var(--dim);font-weight:400}.pl main.ld .gst .src{font-size:16px;margin-top:12px}
-/* each step's words wait at one place while its drawing runs, then the next step carries them off */
-.mo .gst{padding-block:0!important}
-.mo .gst>li{height:calc(var(--vh)*var(--l,.6));border:0;padding:0!important}
-.mo .gst>li:first-child{margin-top:calc((var(--vh) - var(--hs,118px))*.3)}
-.mo .gst>li:last-child{height:calc((var(--vh) - var(--hs,118px))*.7 + var(--vh)*.08)}
-.mo .gst>li>div{position:sticky;top:calc(var(--hs,118px) + (var(--vh) - var(--hs,118px))*.3);padding-bottom:40px}
-.pl main.ld.mo .gst>li:not(.on) h2{color:#74808A}
+/* the truck, and three loads as a ledger */
+#steel-metals-freight-what-moves{overflow-x:clip}
+.flt{margin-top:clamp(20px,2vw,38px)}.flt svg{width:100%;height:auto}.ld .fin.t{display:none}
+.pl main.ld .led{display:table;width:100%!important;margin:clamp(22px,2.2vw,40px) 0 0;border:0;border-collapse:collapse;table-layout:fixed}
+.pl main.ld .led thead{display:table-header-group}.pl main.ld .led tbody{display:table-row-group}.pl main.ld .led tr{display:table-row}
+.pl main.ld .led :is(tr,th,td){background:none;border:0;padding:0;text-transform:none;letter-spacing:0;text-align:left;vertical-align:baseline}
+.pl main.ld .led caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pl main.ld .led thead th{padding:0 12px 8px 0;font:400 16px/1.25 var(--disp);color:var(--dim)}.led thead th:first-child{width:50%}
+.pl main.ld .led tbody tr{border-top:1px solid var(--ln)}.pl main.ld .led tbody tr:last-child{border-bottom:1px solid var(--ln)}
+.pl main.ld .led tbody th{padding:clamp(11px,1vw,18px) 24px clamp(9px,.85vw,15px) 0;font:400 var(--small)/1.3 var(--disp);color:var(--fog)}.pl main.ld .led th b{display:inline-block;margin-right:12px;font-weight:800;font-size:clamp(1.25rem,.95rem + .75vw,1.875rem);line-height:1.15;letter-spacing:-.02em}.led th span{display:inline-block}
+.pl main.ld .led td{font:900 clamp(1.625rem,.9rem + 1.6vw,3rem)/1 var(--disp);letter-spacing:-.04em;color:#fff;white-space:nowrap}.pl main.ld .led td::before{content:none}
+#steel-metals-freight-what-moves .sm{margin-top:8px}
 
-/* one coil, turned three ways on one deck that runs off the page */
-.eye{margin-top:clamp(20px,2.4vw,40px)!important}
-.eye>li{display:grid;grid-template-columns:minmax(0,3.9fr) minmax(0,8.1fr);column-gap:clamp(20px,2.6vw,48px);align-items:end}
-.eye>li+li{margin-top:clamp(12px,1.2vw,26px)}
-.pl main.ld .eye h3{font-weight:900;font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem);line-height:1;letter-spacing:-.04em}
-.pl main.ld .eye p{margin-top:12px;font-size:var(--big);line-height:1.42;max-width:34ch}.pl main.ld .eye .src{margin-top:8px;font-size:16px}
-.ed{min-width:0}.ed svg{width:100%;height:auto}
-.ld svg .dk{fill:#20272D;stroke:#fff;stroke-width:1.75}
-.ld .ed svg .cn{stroke-width:3;stroke-dasharray:6 3}.ld .ed svg .cl{stroke-width:2.25}
-.ld svg .mk{vector-effect:none;stroke:#fff;stroke-width:.5;stroke-dasharray:1 1.2;stroke-dashoffset:clamp(0,1 - (var(--q,1)*1.35 - .25 - var(--a))/var(--b),1);stroke-linecap:butt}
-.lft{margin-top:clamp(30px,3.4vw,60px)}.pl main.ld .lft p{max-width:62ch}
+/* one coil, turned three ways on one deck that runs off both edges of the page */
+.eys{overflow-x:clip}
+.eye{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(14px,1.6vw,30px)!important}
+.ed svg{width:100%;height:auto}.eye>li+li .bed{display:none}.ld .ed svg .cn{stroke-width:3;stroke-dasharray:8 2.5}.ld .ed svg .cl{stroke-width:2.25}
+.pl main.ld .eye h3{margin:clamp(16px,1.6vw,30px) 0 0;font-weight:900;font-size:clamp(1.625rem,1rem + 1.35vw,2.75rem);line-height:1;letter-spacing:-.035em}
+.pl main.ld .eye p{margin:10px 0 0;padding-right:clamp(24px,3vw,64px);max-width:40ch;font-size:var(--big);line-height:1.42}.pl main.ld .eye p a{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}
+.eys .sm{margin-top:8px}
 
 /* the plant floor, and what rides under cover */
-.wid{overflow:hidden;aspect-ratio:3.1}.pl main.ld .wid img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-.pl main.ld .cvo .sec{padding-top:clamp(34px,3.6vw,68px)}
-.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutc);margin:clamp(22px,2.4vw,42px) 0 0}
-.pl main.ld .c3 dt{font-weight:900;font-size:clamp(1.375rem,.9rem + 1.3vw,2.375rem);line-height:1.05;letter-spacing:-.03em}.pl main.ld .c3 dd{margin:8px 0 0;font-size:var(--big);line-height:1.4;max-width:30ch}
-.pl main.ld .c3+.sm{margin-top:18px}
-.pl main.ld .trs{margin-top:clamp(30px,3.2vw,56px);padding-top:clamp(20px,2vw,34px);border-top:1px solid var(--ln);max-width:none;font-size:clamp(1.25rem,1rem + .95vw,2rem);line-height:1.5;letter-spacing:-.012em}.pl main.ld .trs a{color:#fff;font-weight:800}
+/* the words start and end where the right hand column above them does */
+.cvo{--gp:clamp(32px,5vw,104px);--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(50% + .05*var(--cw) - .55*var(--gp)) calc(.45*(var(--cw) - var(--gp)));column-gap:var(--gp)}
+.wid{overflow:hidden;position:relative;min-height:100%}/* the left fifth of the photo is always cut off: a crane maker's name is there */
+.pl main.ld .wid img{position:absolute;right:0;bottom:0;width:125%;height:128%;max-width:none;object-fit:cover;object-position:80% 100%}
+.cvo .cvt{padding-block:clamp(36px,3.4vw,80px)}
+.pl main.ld .cvo dl{margin:clamp(18px,1.8vw,34px) 0 0}.cvo dl>div{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:0 20px;align-items:baseline;padding-block:12px 10px;border-top:1px solid var(--ln)}.cvo dl>div:last-child{border-bottom:1px solid var(--ln)}
+.pl main.ld .cvo dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .cvo dd{margin:0;font-size:var(--big);line-height:1.3}
+.pl main.ld .cvo .sm{margin-top:10px}.pl main.ld .trs{margin-top:clamp(18px,1.8vw,34px)}.pl main.ld .trs li{padding-block:5px;font-size:var(--big);line-height:1.4}.pl main.ld .trs a{color:#fff;font-weight:800}
 
 /* the map */
-.lmp{display:grid;grid-template-columns:minmax(0,7.6fr) minmax(0,4.4fr);column-gap:clamp(28px,3.6vw,72px);align-items:end}
+.lmp{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:center}
 .lmw{grid-column:1/-1}.pl main.ld .lmw p{max-width:none}
-.lmm,.lml{margin-top:clamp(16px,2vw,36px)}.lmm svg{width:100%;height:auto}
-.ld svg .us{fill:#262E35;stroke:#121518;stroke-width:1}.ld svg .on3{fill:#64727D}
-.ld svg .arc{vector-effect:none;stroke:#fff;stroke-width:3;stroke-linecap:butt;stroke-dasharray:1 1.2;stroke-dashoffset:clamp(0,1 - (var(--q,1)*2 - .35 - var(--a))/var(--b),1)}
-.ld svg .sq{fill:#fff;stroke:#121518;stroke-width:1.5}
-.ld .lmm svg text{font-size:17px;font-weight:700;paint-order:stroke;stroke:#121518;stroke-width:4px;stroke-linejoin:round}.ld .lmm svg .e{text-anchor:end}.ld .lmm svg .m{text-anchor:middle}
-.pl main.ld .lml caption{display:table-caption}.pl main.ld .lml tbody{display:table-row-group}.pl main.ld .lml table{display:table;width:100%!important;margin:0;border-collapse:collapse;border:0}.pl main.ld .lml caption{caption-side:top;text-align:left;padding:0 0 12px;font:400 16px/1.4 var(--disp);color:var(--dim)}
+.lmm,.lml{margin-top:clamp(14px,1.4vw,28px)}.lmm svg{width:100%;height:auto}
+.ld svg .us{fill:#262E35;stroke:#121518;stroke-width:1}.ld svg .on3{fill:#64727D}.ld svg .arc{stroke:#fff;stroke-width:2;stroke-linecap:butt}.ld svg .sq{fill:#fff;stroke:#121518;stroke-width:1.5}
+.ld .lmm svg text{font-size:21px;font-weight:700;paint-order:stroke;stroke:#121518;stroke-width:4px;stroke-linejoin:round}.ld .lmm svg .e{text-anchor:end}.ld .lmm svg .m{text-anchor:middle}
+.pl main.ld .lml table{display:table;width:100%!important;margin:0;border-collapse:collapse;border:0}.pl main.ld .lml tbody{display:table-row-group}.pl main.ld .lml caption{display:table-caption;caption-side:top;text-align:left;padding:0 0 10px;font:400 16px/1.4 var(--disp);color:var(--dim)}
 .pl main.ld .lml :is(tr,th,td){background:none;border:0;text-transform:none;letter-spacing:0}.pl main.ld .lml tbody tr{padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ln)}
-.pl main.ld .lml tbody th{padding:11px 0 9px;font:400 var(--small)/1.3 var(--disp);color:var(--fog);text-align:left}.pl main.ld .lml tbody td{padding:11px 0 9px;font:800 var(--big)/1.2 var(--disp);color:#fff;text-align:right}.pl main.ld .lml td::before{content:none}
-.pl main.ld .lml .sm{margin-top:14px;padding-top:14px;border-top:1px solid var(--ln);font-size:16px;line-height:1.45}.pl main.ld .lml .lnk{margin-top:14px}
+.pl main.ld .lml tbody th{padding:8px 0 6px;font:400 var(--small)/1.3 var(--disp);color:var(--fog);text-align:left}.pl main.ld .lml tbody td{padding:8px 0 6px;font:800 var(--big)/1.2 var(--disp);color:#fff;text-align:right}.pl main.ld .lml td::before{content:none}
+.pl main.ld .lml table+.sm{max-width:none;margin-top:0;padding-top:12px;border-top:1px solid var(--ln)}.pl main.ld .lml .lnk{margin-top:10px}
 
 /* what we need */
 .aq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,104px);align-items:start}
-.pl main.ld .aq .bh{font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem)}.pl main.ld .aq :is(ul,.fold){margin-top:clamp(20px,2vw,34px)}
-.pl main.ld .aq li{position:relative;padding:14px 0 13px 32px;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.aq li:last-child{border-bottom:1px solid var(--ln)}.aq li::before{content:"";position:absolute;left:0;top:calc(14px + .3em);width:14px;height:14px;background:#fff}
+.pl main.ld .aq .bh{font-size:clamp(1.875rem,1rem + 2.05vw,3.5rem)}.pl main.ld .aq :is(ul,.fold){margin-top:clamp(16px,1.6vw,30px)}
+.pl main.ld .aq li{position:relative;padding:11px 0 10px 30px;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.aq li:last-child{border-bottom:1px solid var(--ln)}.aq li::before{content:"";position:absolute;left:0;top:calc(11px + .36em);width:12px;height:12px;background:#fff}
 
-@media (min-width:900px){
-.pl main.ld .sec{padding-block:clamp(38px,3.7vw,84px)}
-/* no motion: the finished drawing across the page, the steps in a row under it */
-.ld:not(.mo) .gg{display:block}.ld:not(.mo) .gst{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 var(--gutc);padding-top:0}.pl main.ld:not(.mo) .gst>li{border-top:1px solid var(--ln);padding-block:20px 26px}.pl main.ld:not(.mo) .gst h2{font-size:clamp(1.375rem,.9rem + .9vw,2rem)}.pl main.ld:not(.mo) .gst p{font-size:var(--small)}.pl main.ld:not(.mo) .gst .src{font-size:16px}
-}
+@media (min-width:900px){.ld .phs{display:none}.pl main.ld .sec{padding-block:clamp(36px,3.4vw,80px)}}
 @media (max-width:899px){
-.ld .cv .tx{display:block;padding-block:18px}.pl main.ld .cv .say1{margin-top:12px;max-width:44ch}
-.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
-.grow .gg{display:block}.stw{display:contents}.pl main.ld .sec{padding-block:36px}
-.stg{margin-inline:calc(-1*var(--gut));padding:0 0 12px}
-.mo .stg{height:calc(var(--vh) - var(--hs,108px) - var(--wd,234px));padding:0 0 12px;border-bottom:1px solid var(--ln);background:var(--g0)}
-.pl main.ld .smp{margin:0 var(--gut) 5px;font-size:14px}.num{margin-inline:var(--gut);padding-top:8px;grid-template-columns:1.15fr 1.1fr 1fr}.pl main.ld .num dt{font-size:14px}.pl main.ld .num dd{font-size:clamp(1.5rem,7.4vw,3rem);margin-top:2px}
-.pl main.ld.mo .gst>li:not(.on) h2{color:#9AA5AE}
-.mo .gst>li,.mo .gst>li:first-child{height:calc(var(--vh)*var(--p,.46));margin-top:0}
-.mo .gst>li:last-child{height:calc(var(--vh)*.2 + var(--wd,234px)*.62)}
-.mo .gst>li>div{top:calc(var(--vh) - var(--wd,234px));padding:18px 0 14px}
-.pl main.ld .gst h2{font-size:clamp(1.75rem,7.4vw,3rem)}.pl main.ld .gst p{margin-top:9px;max-width:44ch}.pl main.ld .gst .src{margin-top:8px}
-.eye>li{display:block}.eye>li>.ed{margin:8px calc(-1*var(--gut)) 0}.eye>li+li{margin-top:20px}.ed{overflow:hidden}.ed svg{width:140%;max-width:none;margin-left:-23%}
-.pl main.ld .eye h3{font-size:clamp(1.75rem,7.4vw,3rem)}.pl main.ld .eye p{margin-top:8px;font-size:1.0625rem;max-width:46ch}.pl main.ld .eye .src{margin-top:4px}
-.ld .ed svg .cn{stroke-width:2;stroke-dasharray:4 2.5}
-.c3{display:block}.c3>div{padding-block:9px;border-top:1px solid var(--ln)}.pl main.ld .c3 dd{margin-top:3px;max-width:none;font-size:1.0625rem}.pl main.ld .c3 dt{font-size:1.375rem}
-.pl main.ld .trs{font-size:1.1875rem;line-height:1.55;margin-top:20px;padding-top:18px}
-.lmp,.aq{display:block}.pl main.ld .lml tbody :is(th,td){padding:7px 0 5px!important}.pl main.ld .lml tbody th{font-size:1.0625rem}.pl main.ld .lft .sm{margin-top:10px}.lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:14px}
-.aq>div+div{margin-top:36px}.pl main.ld .aq li{padding-block:11px 10px;font-size:1.0625rem}.aq li::before{top:calc(11px + .3em)}
+.pl main.ld .sec{padding-block:32px}.pl main.ld .cov img{aspect-ratio:auto}.pl main.ld .st-hd{display:block}.pl main.ld .st-hd p{margin-top:12px;max-width:46ch}
+.pl main.ld .cv .st-hd{padding-block:18px}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
+.pl main.ld .nxt{margin-top:14px;font-size:1.0625rem;line-height:1.42}
+.pl main.ld .led{margin-top:16px}.pl main.ld .led thead tr,.pl main.ld .led tbody tr{display:grid;grid-template-columns:1.15fr 1.15fr 1fr}.pl main.ld .led thead th{font-size:15px;padding-bottom:6px}.pl main.ld .led thead th:first-child{display:none}.pl main.ld .led{display:block}.pl main.ld .led :is(thead,tbody){display:block}.pl main.ld .led thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;clip:auto}.pl main.ld .led thead th:not(:first-child){display:block}
+.pl main.ld .led tbody th{grid-column:1/-1;padding:10px 0 5px;font-size:16px}.pl main.ld .led tbody td{padding-bottom:8px}.pl main.ld .led th b{display:block;margin:0}
+.cvo{display:block}.pl main.ld .wid img{height:100%}.wid{aspect-ratio:2;min-height:0}.cvo .cvt{padding:26px var(--gut) 32px}
+.pl main.ld .cvo dl>div{grid-template-columns:minmax(0,4.6fr) minmax(0,7.4fr);gap:0 12px;padding-block:9px 7px}.pl main.ld .cvo :is(dt,dd,.trs li){font-size:1.0625rem}.pl main.ld .trs{margin-top:14px}.pl main.ld .trs li{padding-block:3px}
+.lmp,.aq{display:block}.lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
+.aq>div+div{margin-top:32px}.pl main.ld .aq li{padding-block:9px 8px;font-size:1.0625rem}.aq li::before{top:calc(9px + .36em)}
 }
+@media (min-width:700px) and (max-width:899px){.pl main.ld .eye h3{margin-top:14px}.pl main.ld .eye p{padding-right:20px;font-size:1.0625rem}}
 @media (max-width:699px){
-.fin.w{display:none}.stg .fin.t{display:block}.ld .lmm svg text{display:none}.ld svg .arc{stroke-width:5}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}
-.wid{aspect-ratio:1.5}.pl main.ld .wid img{width:150%;height:auto;margin:-29% 0 0 -50%;max-width:none}
-}
-@media (min-width:900px) and (max-height:760px){.pl main.ld .num dd{font-size:2.25rem}.pl main.ld .gst h2{font-size:clamp(1.75rem,.9rem + 1.7vw,3rem)}}
-@media (max-width:385px){.ld{--wd:256px}}
-@media (min-width:600px) and (max-width:899px){.ld{--wd:300px}}
-/* a phone in a short window: smaller words, so the drawing keeps most of the screen */
-@media (max-width:619px) and (max-height:760px){
-.ld{--wd:204px}.mo .stg{padding-bottom:8px}.num{padding-top:6px}.pl main.ld .num dd{font-size:1.4375rem;margin-top:1px}
-.mo .gst>li>div{padding-top:12px}.pl main.ld .gst h2{font-size:clamp(1.5rem,6.6vw,1.75rem)}.pl main.ld .gst p{margin-top:6px;font-size:16px;line-height:1.36}.pl main.ld .gst .src{margin-top:5px;font-size:15px}
-}
-@media (max-width:385px) and (max-height:760px){.ld{--wd:222px}}
-/* a phone on its side */
-@media (max-width:999px) and (max-height:599px) and (orientation:landscape){.pl main.ld .cv h1{font-size:2.5rem}.pl main.ld .cv .say1{font-size:1.0625rem}}
-@media print{.ld .stg{position:static!important;height:auto!important}}
+.eye{display:block;margin-top:0!important}.eye>li{margin-top:6px}.eye>li+li{margin-top:14px}.eye>li+li .bed{display:inline}.ed{margin-inline:calc(-1*var(--gut));padding-left:var(--gut);overflow:hidden}.ed svg{width:min(66vw,400px)}
+.pl main.ld .eye h3{margin-top:12px;font-size:1.625rem}.pl main.ld .eye p{margin-top:5px;padding:0;max-width:52ch;font-size:1.0625rem;line-height:1.4}.ld .ed svg .cn{stroke-width:2.25;stroke-dasharray:6 2}
+.ld .fin.w{display:none}.ld .fin.t{display:block}.ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
