@@ -172,8 +172,7 @@
 .fm-many .fm-rows{grid-template-rows:repeat(9,auto)}
 .fp .fm-rows button{font-size:clamp(1rem,.8rem + .22vw,1.3125rem)}
 .fp .fm-all h3{font-size:clamp(1.25rem,1.05rem + .5vw,1.75rem);font-weight:800;letter-spacing:-.014em}
-.fm-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(18px,2vw,48px);margin-top:14px}
-.fm-cols>div{display:grid;grid-template-rows:subgrid;grid-row:span 2}.fp .fm-cols h4{align-self:end;margin:0;padding-bottom:10px;border-bottom:1px solid #6B7882;font:400 1rem/1.3 var(--disp);color:#AEB7BD}
+.fm-cols{display:grid;grid:repeat(6,auto)/auto-flow minmax(0,1fr);gap:0 clamp(18px,2vw,48px);margin-top:14px}
 .fp .fm-all button{width:100%;min-height:44px;padding:6px 0;border:0;border-bottom:1px solid #363F47;background:none;color:#fff;font:400 1.0625rem/1.2 var(--disp);text-align:left}
 .fm-all>h3{display:inline-block;margin-right:clamp(24px,2.4vw,56px)!important}.fp .fm-all .fm-every{width:auto;font-weight:700}
 .fp .fm-all button:hover{border-color:#fff}

@@ -386,3 +386,6 @@ About 60 more pictures were looked at, from Unsplash and Pexels search pages rea
 - Building materials: Unsplash 1721072624083 (flatbed with empty pallets, cut off, foreign plate), Unsplash 1645888921404 (tarped load, another firm's name behind it, southern Africa), Unsplash 1678210111520 (hay from behind), Unsplash 1795984621240 (small pickup).
 The two Pixabay pictures noted on Dec 25 are still the best leads. Both need the full-size file from a free Pixabay account.
 Out Dec 27, and gone from the folder: b-grader-lowboy (Pexels 5961982). Luke said the section looked AI generated: a European cab-over with an orange and teal filter. Do not bring it back.
+## Dec 27, Home "Freight by industry": Machinery takes the place of Containers (industry order of Dec 27)
+- fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
+Out, and gone from the folder: fp-containers (git has it).
