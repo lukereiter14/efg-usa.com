@@ -9,10 +9,11 @@ WebP all the same, so assets/site.js takes srcset off a photo that failed. Every
 A copy is made again when its master changes (assets/img/copies.json holds what each was cut from). A master cut again under the same name: raise its V here."""
 import glob, hashlib, io, json, os, re, sys
 IMG = 'assets/img/'; BOOK = IMG + 'copies.json'; CHECK = '--check' in sys.argv
+SMALLER = {'lead-farm-planter': 250 * 1024}   # stem -> the most for its widest copy, for a picture so busy (a field of straw) that the usual measure asks for too much
 GOAL = .94; STEPS = [44, 50, 56, 62, 68, 74]; MOST = 190 * 1024; WIDEST = 340 * 1024
 V = {'b-excavator-rgn': 2, 'home-container': 2, 'b-open-deck': 2, 'b-containers': 2, 'b-dump-trailer': 2, 'home-scraper': 2, 'h-send-a-load': 3, 'h-forwarders': 5, 'h-truck-bodies-trailers': 3, 'h-conveyors-material-handling': 4}   # stem -> number, for a copy whose picture changed under the same address
 # how wide a photo is drawn, by the kind of place it sits in: name start, sizes. Measured at 390 to 2560 with tools/page-weight.js. First match wins.
-SIZES = [('lead-farm-truck', '(max-width:899px) 100vw, 68vw'), ('lead-farm-', '(max-width:899px) 100vw, 52vw'), ('lead-precast-pipe', '(max-width:899px) 100vw, 46vw'), ('lead-precast-yard', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 55vw'), ('lead-construction-', '(max-width:899px) 100vw, 52vw'), ('lead-construction-lowboy', '(max-width:899px) 100vw, 68vw'), ('lead-building-forklift', '(max-width:899px) 100vw, 52vw'), ('lead-building-site', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 68vw'), ('lead-lumber-truck', '(max-width:899px) 100vw, 52vw'), ('lead-steel-beams', '(max-width:899px) 100vw, 68vw'), ('b-lumber', '(max-width:899px) 100vw, 72vw'), ('lead-lumber-line', '(max-width:899px) 100vw, 60vw'), 
+SIZES = [('lead-farm-planter', '(max-width:899px) 100vw, 68vw'), ('lead-farm-', '(max-width:899px) 100vw, 52vw'), ('lead-precast-pipe', '(max-width:899px) 100vw, 46vw'), ('lead-precast-yard', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 55vw'), ('lead-construction-', '(max-width:899px) 100vw, 52vw'), ('lead-construction-lowboy', '(max-width:899px) 100vw, 68vw'), ('lead-building-forklift', '(max-width:899px) 100vw, 52vw'), ('lead-building-site', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 68vw'), ('lead-lumber-truck', '(max-width:899px) 100vw, 52vw'), ('lead-steel-beams', '(max-width:899px) 100vw, 68vw'), ('b-lumber', '(max-width:899px) 100vw, 72vw'), ('lead-lumber-line', '(max-width:899px) 100vw, 60vw'), 
          ('b-open-deck', '100vw'), ('b-dump-trailer', '(max-width:900px) 100vw, 55vw'),
          ('b-coil-plant', '(max-width:899px) 125vw, 75vw'), ('b-step-deck', '(max-width:900px) 100vw, 55vw'), ('b-lowboy', '(max-width:900px) 100vw, 63vw'),
          ('b-heavy-blade', '(max-width:599px) 100vw, (max-width:999px) and (max-height:599px) 58vw, (max-width:899px) 100vw, 68vw'), ('b-heavy-', '100vw'), ('b-grand-rapids', '(max-width:700px) 50vw, (max-width:1000px) 46vw, 32vw'), 
@@ -63,7 +64,7 @@ def main():
         g = grey(im)
         def enc(q):
             b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=4, use_sharp_yuv=True); b = b.getvalue(); return b, q, ssim(g, grey(Image.open(io.BytesIO(b)).convert('RGB')))
-        most = min(MOST if w <= 1500 else WIDEST, os.path.getsize(m) * .9)
+        most = min(MOST if w <= 1500 else SMALLER.get(s, WIDEST), os.path.getsize(m) * .9)
         lo, hi, best = 0, len(STEPS) - 1, None
         while lo <= hi:
             n = (lo + hi) // 2; e = enc(STEPS[n])

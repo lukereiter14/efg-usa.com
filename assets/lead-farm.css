@@ -8,11 +8,11 @@
 .pl main.ld .bh{font-weight:900;font-size:clamp(1.9375rem,1rem + 2.7vw,4.5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
 .pl main.ld .sm{font-size:16px;line-height:1.45}.pl main.ld .sm a{font-size:16px;font-weight:400;color:inherit}
 
-/* first screen: the words, then the whole load on its deck. Wide windows put the words at the left and the photo out to the right edge */
+/* first screen: the words, then the tractor and planter across the width. Wide windows put the words at the left and the photo out to the right edge */
 .pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em;text-wrap:balance}
 .pl main.ld .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:64ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
 .ld .cv .tx{padding-block:clamp(24px,2.6vw,48px) clamp(20px,2.2vw,40px)}
-.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:0 100%}
+.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:50% 96%}
 @media (min-width:900px){
 .ld .cv{position:relative;--ch:clamp(400px,calc(var(--vh) - var(--hs,118px)),calc(68vw/var(--zz)/1.62))}.ld .cv .tx{display:flex;flex-direction:column;justify-content:center;width:27%;min-height:var(--ch);padding-block:0}
 .ld .cov{position:absolute;top:0;right:0;bottom:0;width:68%}.pl main.ld .cov img{height:100%}
@@ -23,19 +23,19 @@
 .cvo{--gp:clamp(32px,5vw,104px);--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(50% + .05*var(--cw) - .55*var(--gp)) calc(.45*(var(--cw) - var(--gp)));column-gap:var(--gp);align-items:center}
 .cvo.rt{grid-template-columns:calc(.45*(var(--cw) - var(--gp))) calc(50% + .05*var(--cw) - .55*var(--gp));justify-content:end}.rt .wid{order:2}
 .wid{overflow:hidden;position:relative;height:100%;min-height:clamp(360px,calc(34vw/var(--zz)),680px)}
-.pl main.ld .wid img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:92% 72%}.pl main.ld .rt .wid img{object-position:50% 40%}
+.pl main.ld .wid img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:92% 72%}.pl main.ld .rt .wid img{object-position:0 50%}
 .cvo .cvt{padding-block:clamp(36px,3.4vw,80px)}
 .pl main.ld .cvo dl{margin:clamp(18px,1.8vw,34px) 0 0}.cvo dl>div{display:grid;grid-template-columns:minmax(0,6.4fr) minmax(0,5.6fr);gap:0 20px;align-items:baseline;padding-block:12px 10px;border-top:1px solid var(--ln)}.cvo dl>div:last-child{border-bottom:1px solid var(--ln)}
 .pl main.ld .cvo dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .cvo dd{margin:0;font-size:var(--big);line-height:1.3}
 .pl main.ld .cvo .sm{margin-top:10px}
 /* a short word, then what it means */
-.pl main.ld .cvo .say>div{grid-template-columns:minmax(0,2.6fr) minmax(0,9.4fr)}.pl main.ld .say dd a{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}.pl main.ld .cvo .lnk{margin-top:14px}
+.pl main.ld .cvo .say>div{grid-template-columns:minmax(4.25rem,2.6fr) minmax(0,9.4fr)}.pl main.ld .say dd a{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}.pl main.ld .cvo .lnk{margin-top:14px}
 
 /* the map */
 .lmp{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:center}
 .lmw{grid-column:1/-1}.pl main.ld .lmw p{max-width:none}
 .lmm,.lml{margin-top:clamp(14px,1.4vw,28px)}.lmm svg{width:100%;height:auto}
-.ld svg .us{fill:#262E35;stroke:#121518;stroke-width:1}.ld svg .on3{fill:#64727D}.ld svg .arc{stroke:#fff;stroke-width:2;stroke-linecap:butt}.ld svg .sq{fill:#fff;stroke:#121518;stroke-width:1.5}
+.ld svg .us{fill:#262E35;stroke:#121518;stroke-width:1}.ld svg .arc{stroke:#fff;stroke-width:2;stroke-linecap:butt}.ld svg .sq{fill:#fff;stroke:#121518;stroke-width:1.5}
 .ld .lmm svg text{font-size:21px;font-weight:700;paint-order:stroke;stroke:#121518;stroke-width:4px;stroke-linejoin:round}.ld .lmm svg .e{text-anchor:end}.ld .lmm svg .m{text-anchor:middle}
 .pl main.ld .lml table{display:table;width:100%!important;margin:0;border-collapse:collapse;border:0}.pl main.ld .lml tbody{display:table-row-group}.pl main.ld .lml caption{display:table-caption;caption-side:top;text-align:left;padding:0 0 10px;font:400 16px/1.4 var(--disp);color:var(--dim)}
 .pl main.ld .lml :is(tr,th,td){background:none;border:0;text-transform:none;letter-spacing:0}.pl main.ld .lml tbody tr{padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ln)}
@@ -51,7 +51,9 @@
 @media (max-width:899px){
 .pl main.ld .sec{padding-block:32px}
 .ld .cv .tx{padding-block:18px}.pl main.ld .cv .say1{margin-top:12px;max-width:46ch}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
-.cvo,.cvo.rt{display:block}.wid{aspect-ratio:1.75;height:auto;min-height:0}.rt .wid{aspect-ratio:1.45}.pl main.ld .cov img{aspect-ratio:1.8;object-position:0 38%}
+.cvo,.cvo.rt{display:block}.wid{aspect-ratio:1.75;height:auto;min-height:0}.rt .wid{aspect-ratio:2.4}.pl main.ld .rt .wid img{object-position:0 34%}
+/* the picture is wider than the screen, so the machine fills it: 13 to 85% across, from just over the cab to under the last row unit */
+.ld .cov{position:relative;aspect-ratio:1.2}.pl main.ld .cov img{position:absolute;left:-18%;bottom:0;width:139%;max-width:none}
 /* on a phone the words come first, so no photo lies on another */
 .cvo,.cvo.rt{display:flex;flex-direction:column;align-items:stretch}.cvo .cvt{order:1}.cvo .wid{order:2;flex:none}.cvo .cvt{padding:26px var(--gut) 32px}
 .cvo dl>div{gap:0 12px;padding-block:9px 7px}.pl main.ld .cvo :is(dt,dd){font-size:1.0625rem}
@@ -60,7 +62,7 @@
 }
 @media (max-width:699px){
 .ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
-@media (max-width:999px) and (max-height:599px) and (orientation:landscape){.pl main.ld .cov img{aspect-ratio:2.6}}
+@media (max-width:999px) and (max-height:599px) and (orientation:landscape){.pl main.ld .cov{aspect-ratio:2.2}.pl main.ld .cov img{left:0;bottom:auto;top:-22%;width:100%}}
 /* the names on the map stay 15px or more; where they would crowd, the list beside it carries them */
 @media (min-width:700px) and (max-width:899px){.ld .lmm svg text{font-size:23px}}
 @media (min-width:900px) and (max-width:1199px){.ld .lmm svg text{display:none}}

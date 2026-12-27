@@ -3,12 +3,12 @@
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), check = process.argv.includes('--check'), json = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const r1 = n => Math.round(n * 10) / 10;
-// the map: the five states assets/front-guide.json names for this page are lighter, and the six busiest state lanes into them the rules in tools/FREIGHT-MAP.md let a page name
+// the map: the six busiest state lanes the rules in tools/FREIGHT-MAP.md let a page name, into the five states assets/front-guide.json names for this page
 function map() {
   const S = json('assets/us-states.json'), F = json('assets/freight/first.json'), E = json('assets/front-guide.json')['agricultural-equipment'], jump = new Set(F.jumps.machinery.states.map(String)), far = E.into.st, lanes = E.lanes.machinery.states.filter(([a, b]) => far.includes(F.states[b][0]) && !jump.has(String([a, b])));
   if (lanes.length !== 6) throw Error('six lanes');
   const out = Object.keys(S).filter(k => k !== 'AK' && k !== 'HI'), at = i => [F.states[i][2], F.states[i][3]], names = [];
-  let s = `<path class="us" d="${out.filter(k => !far.includes(k)).map(k => S[k][3]).join('')}"/><path class="us on3" d="${far.map(k => S[k][3]).join('')}"/>`;
+  let s = `<path class="us" d="${out.map(k => S[k][3]).join('')}"/>`;
   lanes.forEach(([a, b]) => { const [x, y] = at(a), [u, v] = at(b), k = u < x ? -.2 : .2; s += `<path class="arc" d="M${x} ${y}Q${r1((x + u) / 2 + (v - y) * k)} ${r1((y + v) / 2 - (u - x) * k)} ${u} ${v}"/>`; });
   const side = { 'Michigan': [-9, -8, 'e'], 'Texas': [0, 28, 'm'], 'California': [2, 28, 'm'], 'Georgia': [12, 8, ''], 'Kansas': [0, 28, 'm'], 'New Jersey': [6, 27, 'm'], 'Minnesota': [-10, -8, 'e'], 'Illinois': [10, 20, ''], 'Iowa': [-10, 4, 'e'] };
   [...new Set(lanes.flatMap(l => l.slice(0, 2)))].forEach(i => { const [x, y] = at(i), n = F.states[i][1], p = side[n]; if (!p) throw Error('no place for the name ' + n); s += `<rect class="sq" x="${r1(x - 4)}" y="${r1(y - 4)}" width="8" height="8"/><text class="${p[2]}" x="${r1(x + p[0])}" y="${r1(y + p[1])}">${n}</text>`; });
