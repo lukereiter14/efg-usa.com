@@ -37,12 +37,12 @@
   function wday(d) { return new Date(noon(d)).getUTCDay(); }
   function monday(d) { return plus(d, -((wday(d) + 6) % 7)); }
   function big(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-  function stage(l) { return L.stage(l.facts ? l.facts.milestone : l.status); }
+  function stage(l) { return l.facts ? L.stage(l.facts.milestone) : l.status; }      // without dated facts the status is a stage already
   function gone(l) { return /^(cancelled|quote)$/.test(stage(l)); }
   function open(l) { return !gone(l) && stage(l) !== 'delivered'; }
   function po(l) { var r = L.refsOf(l.refs).filter(function (x) { return x.kind === 'po'; })[0]; return r ? (/^PO(?![a-z])/i.test(r.value) ? '' : 'PO ') + r.value : ''; }
-  function what(l) { var x = L.freight(l), w = x.w; return [trim(l.equipment), soft(x.what), w ? String(w).replace(/\B(?=(\d{3})+$)/g, ',') + ' lb' : ''].filter(Boolean).join(', '); }
-  function soft(t) { return /^[A-Z][a-z ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function what(l) { var x = L.freight(l), w = x.w; return [trim(l.equipment), cargo(l), w ? String(w).replace(/\B(?=(\d{3})+$)/g, ',') + ' lb' : ''].filter(Boolean).join(', '); }
+  function cargo(l) { return trim(l.commodity || ((l.facts || {}).freight || {}).what) || L.freight(l).what; }      // as it was written
   /* The hours of a stop. The day stands over it, so it is not said twice. A load of the plain list has only an hour like 08:00. */
   function plainHour(t) { var m = /^(\d\d):(\d\d)/.exec(t || ''); return m ? (+m[1] % 12 || 12) + ':' + m[2] + ' ' + (+m[1] < 12 ? 'AM' : 'PM') : ''; }
   function hours(s) {
@@ -108,7 +108,7 @@
       x.loads.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }); x.quotes.sort(function (a, b) { return (a.made_on || '') < (b.made_on || '') ? 1 : -1; });
       x.last = (x.loads[0] || {}).d || ''; x.next = ''; x.was = '';
       x.loads.forEach(function (y) { if (!y.d || !y.s || y.s.kind !== 'pickup') return; if (y.s.status !== 'planned') { if (y.d > x.was) x.was = y.d; } else if (!past(y.l, y.s) && y.d >= L.today() && (!x.next || y.d < x.next)) x.next = y.d; }); x.quoted = (x.quotes[0] || {}).made_on || ''; x.both = !!by[x.back] && x.back !== x.k; x.rhythm = rhythm(x.loads);
-      x.trailers = uniq(x.loads.map(function (y) { return trim(y.l.equipment); }).concat(x.loads.length ? [] : x.quotes.map(function (q) { return trim(q.trailer); }))); x.freight = uniq(x.loads.map(function (y) { return L.freight(y.l).what; }).concat(x.loads.length ? [] : x.quotes.map(function (q) { return trim(q.freight); })));
+      x.trailers = uniq(x.loads.map(function (y) { return trim(y.l.equipment); }).concat(x.loads.length ? [] : x.quotes.map(function (q) { return trim(q.trailer); }))); x.freight = uniq(x.loads.map(function (y) { return cargo(y.l); }).concat(x.loads.length ? [] : x.quotes.map(function (q) { return trim(q.freight); })));
     });
     return out.sort(function (a, b) { return b.loads.length - a.loads.length || ((a.last || a.quoted) < (b.last || b.quoted) ? 1 : -1); });
   }
@@ -201,7 +201,7 @@
       var today = L.today(), first = isDay(parts[1]) ? monday(parts[1]) : monday(/^[06]$/.test(wday(today)) ? plus(today, wday(today) ? 2 : 1) : today), last = plus(first, 6), now_ = monday(today) === first;
       var t = 'Week of ' + L.fdate(first);
       read('week', t, 'week', function (r) {
-        var all = [].concat.apply([], r.loads.map(events)), mine = all.filter(function (e) { return e.day >= first && e.day <= last && !e.past; }), towns = uniq(mine.map(function (e) { return e.town; })).sort(), loose = all.filter(function (e) { return (!e.day || e.past) && e.s.status === 'planned' && open(e.l); });
+        var all = [].concat.apply([], r.loads.map(events)), mine = all.filter(function (e) { return e.day >= first && e.day <= last && (!e.past || e.day === today); }), towns = uniq(mine.map(function (e) { return e.town; })).sort(), loose = all.filter(function (e) { return (!e.day || e.past && e.day !== today) && e.s.status === 'planned' && open(e.l); });
         if (towns.indexOf(st.place) < 0) st.place = '';
         function opt(v, w, is) { return '<option value="' + esc(v) + '"' + (is ? ' selected' : '') + '>' + esc(w) + '</option>'; }
         view.innerHTML = head(t, asof(r)) + bar('week') + behind(r) + '<section class="ap-p vw-w"><div class="vw-top"><p class="vw-step"><a class="btn line" href="#/week/' + plus(first, -7) + '">Earlier<span class="pt-sr"> week</span></a><a class="btn line" href="#/week/' + (now_ ? plus(first, 7) : today) + '">' + (now_ ? 'Next week' : 'This week') + '</a>' + (now_ ? '' : '<a class="btn line" href="#/week/' + plus(first, 7) + '">Later<span class="pt-sr"> week</span></a>') + '</p>' +
@@ -232,7 +232,7 @@
         var trucks = uniq(g.a.map(function (e) { return key(e.l); })).length;
         return '<div class="vw-town"><h4>' + esc(g.town) + (trucks > 1 ? ' <span>' + trucks + ' trucks</span>' : '') + '</h4><ul>' + g.a.map(function (e) {
           var s = e.s, l = e.l, h = hours(s), done = s.status === 'done', f = done ? [] : flags(l).concat(older(l, r.answered) ? [OLDER] : []), site = trim((L.stops(l) || []).filter(function (x) { return x.n === s.n; }).map(function (x) { return x.site || ''; })[0]);
-          var time = done ? 'Done' + (iso(s.at) ? ', ' + put(s, hourOf(s.at)) : '') : s.status === 'there' ? 'Truck is there' : h || 'No set time yet';
+          var time = done ? 'Done' + (iso(s.at) ? ', ' + put(s, hourOf(s.at)) : '') : s.status === 'there' ? 'Truck is there' : e.past ? 'Today' : h || 'No set time yet';
           return '<li><a href="' + href(l) + '" data-k="' + s.kind + '"' + (done ? ' data-done' : '') + '><b class="vw-t">' + esc(time) + '</b><span class="vw-k">' + big(s.kind) + (s.from && s.how !== 'appointment' && l.facts && !done && s.status !== 'there' ? ', planned' : '') + '</span><span class="vw-id">' + esc([l.id, po(l)].filter(Boolean).join(', ')) + '</span>' + (site ? '<span class="vw-id">' + esc(site) + '</span>' : '') + '<span class="vw-m">' + whole(what(l)) + '</span>' + f.map(function (t) { return '<span class="vw-m lp-flag">' + times(t) + '</span>'; }).join('') + '</a></li>';
         }).join('') + '</ul></div>';
       }).join('') : '<p class="vw-no">Nothing planned</p>') + '</li>';
@@ -331,7 +331,7 @@
           view.innerHTML = head('Your lanes', '<p class="ap-as">' + many(all.length, 'lane') + ' from the loads and quotes in this portal</p>') + bar('lanes') + behind(r) + '<section class="ap-p">' + (find ? '<div class="ap-find msgf"><div class="fld"><label for="vw-lf">Find a town, a trailer or freight</label><input id="vw-lf" type="search" autocomplete="off" spellcheck="false" maxlength="60" value="' + esc(st.find) + '"></div></div>' : '') + '<p class="pt-sr" id="vw-lc" role="status"></p><div id="vw-ll"></div></section>';
           bind(); if (had) back(); if (!find) st.find = '';
           function row(x, i) {
-            var n = x.loads.length, l = n && x.loads[0].l, facts = [x.trailers.slice(0, 3).join(' or ')].concat(x.freight.slice(0, 3).map(soft)).filter(Boolean).join(', '), side = [x.rhythm, x.both ? 'You ship the other way too' : ''].filter(Boolean);
+            var n = x.loads.length, l = n && x.loads[0].l, facts = [x.trailers.slice(0, 3).join(' or ')].concat(x.freight.slice(0, 3)).filter(Boolean).join(', '), side = [x.rhythm, x.both ? 'You ship the other way too' : ''].filter(Boolean);
             return '<li><div class="vw-la"><h3>' + esc(x.from) + ' <i>to</i> ' + esc(x.to) + '</h3>' + (facts ? '<p class="vw-m">' + esc(facts) + '</p>' : '') + (side.length ? '<p class="vw-m">' + esc(side.join('. ')) + '</p>' : '') + '</div>' +
               '<p class="vw-lb"><b>' + (n ? many(n, 'load') : 'Quoted') + '</b><span class="vw-m">' + (n ? x.next ? 'Next pickup ' + L.fdate(x.next) : x.was ? 'Last pickup ' + L.fdate(x.was) : '' : x.quoted ? L.fdate(x.quoted) : '') + '</span></p>' +
               '<p class="vw-lg"><button class="pt-linkbtn" type="button" data-go="' + i + '">New request<span class="pt-sr">, ' + esc(x.from + ' to ' + x.to) + '</span></button>' + (l ? '<button class="pt-linkbtn" type="button" data-back="' + i + '">Back the other way<span class="pt-sr">, ' + esc(x.to + ' to ' + x.from) + '</span></button>' : '') + '</p></li>';
@@ -352,7 +352,7 @@
     /* ---------------------------------------------------------------- one status note for every open load */
     function update() {
       read('update', 'Status note', '', function (r) {
-        var back = L.today(-3), a = sorted(r.loads.filter(function (l) { return open(l) || stage(l) === 'delivered' && (events(l).pop() || {}).day >= back; })), G = [['On the road', a.filter(function (x) { return !x.r.over && rolling(x.r) && !docked(x.r); })], ['At the pickup', a.filter(function (x) { return !x.r.over && docked(x.r); })], ['Picks up next', a.filter(function (x) { return !x.r.over && !rolling(x.r); })], ['Delivered in the last few days', a.filter(function (x) { return x.r.over; })]].filter(function (g) { return g[1].length; }), when = r.answered ? 'Load status, as of ' + L.at(r.as_of || new Date().toISOString()) : 'Load status. The latest was not available on ' + L.at(new Date().toISOString()) + ', so this may be behind';
+        var back = L.today(-3), a = sorted(r.loads.filter(function (l) { return open(l) || stage(l) === 'delivered' && (events(l).pop() || {}).day >= back; })), G = [['On the road', a.filter(function (x) { return !x.r.over && rolling(x.r) && !docked(x.r) && !(x.r.there && x.r.there.kind === 'delivery'); })], ['At the delivery', a.filter(function (x) { return !x.r.over && x.r.there && x.r.there.kind === 'delivery'; })], ['At the pickup', a.filter(function (x) { return !x.r.over && docked(x.r); })], ['Picks up next', a.filter(function (x) { return !x.r.over && !rolling(x.r); })], ['Delivered in the last few days', a.filter(function (x) { return x.r.over; })]].filter(function (g) { return g[1].length; }), when = r.answered ? 'Load status, as of ' + L.at(r.as_of || new Date().toISOString()) : 'Load status. The latest was not available on ' + L.at(new Date().toISOString()) + ', so this may be behind';
         view.innerHTML = '<p class="pt-back"><a href="#/loads">All loads</a></p>' + head('Status note', asof(r)) + behind(r) + (a.length ? '<div class="vw-up"><section class="ap-p vw-who" aria-label="Loads in the note">' + G.map(function (g, i) { return '<fieldset><legend>' + g[0] + '</legend>' + (g[1].length > 1 ? '<button class="pt-linkbtn" type="button" data-all="' + i + '"></button>' : '') + g[1].map(function (x) { return '<label class="vw-ck"><input type="checkbox" data-i="' + a.indexOf(x) + '"' + (st.off[key(x.l)] ? '' : ' checked') + '><span><b>' + esc(x.l.id) + '</b> ' + esc(L.lane(x.l)) + (po(x.l) ? ', <span' + (po(x.l).length < 25 ? ' class="nb"' : '') + '>' + esc(po(x.l)) + '</span>' : '') + '</span></label>'; }).join('') + '</fieldset>'; }).join('') + '</section>' +
           '<section class="ap-p vw-note" aria-label="The note"><p class="vw-na"><button class="btn" id="vw-copy" type="button">Copy the note</button><a class="btn line" id="vw-mail" href="#">Open in your email</a></p><p class="lp-src" id="vw-us" role="status"></p><div class="vw-paper" id="vw-paper" tabindex="0" role="region" aria-label="The note as it will look"></div></section></div>' : '<section class="ap-p"><p>No load is open right now, so there is nothing to put in a note.</p></section>');
         bind(); if (!a.length) return; var text = '', html = '', long = false;
