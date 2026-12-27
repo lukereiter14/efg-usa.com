@@ -52,7 +52,7 @@
 .mo .gst{padding-block:0!important}
 .mo .gst>li{min-height:calc(var(--vh)*var(--l,.62));border:0;padding:0!important}
 .mo .gst>li:first-child{min-height:calc(var(--vh)*(var(--l,.62)));margin-top:calc((var(--vh) - var(--hs,118px))*.3)}
-.mo .gst>li:last-child{height:calc((var(--vh) - var(--hs,118px))*.7 + var(--vh)*.14)}
+.mo .gst>li:last-child{height:calc((var(--vh) - var(--hs,118px))*.7 + var(--vh)*.04)}
 .mo .gst>li>div{position:sticky;top:calc(var(--hs,118px) + (var(--vh) - var(--hs,118px))*.3);padding-bottom:40px}
 .pl main.ld.mo .gst>li:not(.on) h2{color:#74808A}
 /* this sheet: the street, the slab, the loop, the pallets, the forklift lit for a moment. Orange is the parked car and nothing else */
@@ -72,13 +72,13 @@
 .pl main.ld .bh{font-weight:900;font-size:clamp(2.125rem,1rem + 3.1vw,5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
 /* three ways off: three lines, set large */
 .w3f{margin:clamp(26px,3vw,52px) 0 0}
-.w3f>div{display:grid;grid-template-columns:minmax(0,7.1fr) minmax(0,4.9fr);column-gap:clamp(24px,3.4vw,64px);align-items:center;padding-block:clamp(16px,1.7vw,32px) clamp(12px,1.4vw,26px);border-top:1px solid var(--ln)}
+.w3f>div{display:grid;grid-template-columns:minmax(0,7.1fr) minmax(0,4.9fr);column-gap:clamp(24px,3.4vw,64px);align-items:center;padding-block:clamp(14px,1.25vw,28px) clamp(10px,1vw,22px);border-top:1px solid var(--ln)}
 .w3f>div:last-child{border-bottom:1px solid var(--ln)}
 .pl main.ld .w3f dt{font-weight:900;font-size:clamp(2.25rem,.8rem + 2.6vw,4.5rem);line-height:.98;letter-spacing:-.05em}.pl main.ld .w3f dt::after{content:none}
 .pl main.ld .w3f dd{margin:0;max-width:34ch;font-size:var(--big);line-height:1.4}
 /* what it rides on: one ruled list */
 .rid{margin:clamp(26px,3vw,52px) 0 0}
-.rid>div{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding-block:clamp(14px,1.3vw,24px) clamp(11px,1.05vw,20px);border-top:1px solid var(--ln)}
+.rid>div{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding-block:clamp(12px,1vw,20px) clamp(9px,.75vw,16px);border-top:1px solid var(--ln)}
 .pl main.ld .rid dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .7vw,1.875rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rid dt::after{content:none}
 .pl main.ld .rid dd{margin:0;font-size:var(--big);line-height:1.42}.pl main.ld .rid dd .q{white-space:nowrap}.pl main.ld .rid dd .q,.pl main.ld .rid dd .q a{font-size:16px;color:var(--dim);font-weight:400}
 /* where it moves */
@@ -115,7 +115,7 @@
 .pl main.ld .gst h2{font-size:clamp(1.625rem,7.1vw,3rem)}.pl main.ld .gst p{margin-top:9px;max-width:44ch}.pl main.ld .gst .src{margin-top:8px}
 .w3f>div{display:block;padding-block:16px 14px}.pl main.ld .w3f dt{font-size:clamp(2.125rem,9.4vw,4.25rem)}.pl main.ld .w3f dd{margin-top:8px;max-width:48ch;font-size:1.0625rem}
 .rid>div{display:block;padding-block:12px 11px}.pl main.ld .rid dt{font-size:1.3125rem}.pl main.ld .rid dd{margin-top:3px;font-size:1.0625rem;line-height:1.38}
-.mpg{display:block;margin-top:14px}.nts{padding-top:18px}.mpg svg{margin-inline:calc(-1*var(--gut) + 6px);width:calc(100% + 2*var(--gut) - 12px);margin-bottom:14px}.pl main.ld .mpg p{font-size:1.0625rem;line-height:1.4}.pl main.ld .mpg .sm{font-size:15px}.pl main.ld .lns{margin-top:14px}.pl main.ld .lns li{padding-block:7px 6px;font-size:16px}
+.mpg{display:block;margin-top:14px}.nts{padding-top:12px}.mpg svg{margin-inline:calc(-1*var(--gut) + 6px);width:calc(100% + 2*var(--gut) - 12px);margin-bottom:14px}.pl main.ld .mpg p{font-size:1.0625rem;line-height:1.4}.pl main.ld .mpg .sm{font-size:15px}.pl main.ld .lns{margin-top:14px}.pl main.ld .lns li{padding-block:7px 6px;font-size:16px}
 .aq{display:block}.aq>div+div{margin-top:40px}.pl main.ld .aq li{padding-block:10px 9px;font-size:1.0625rem}.aq li::before{top:calc(10px + .3em)}.aq ul{margin-top:18px!important}.pl main.ld .aq .fold{margin-top:18px}
 }
 @media (max-width:699px){.fin.w{display:none}.stg .fin.t{display:block}.ld svg .nm1{display:none}}
