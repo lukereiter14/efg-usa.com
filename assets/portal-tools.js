@@ -35,7 +35,7 @@
   }
 
   /* ---- what stays on the device */
-  var LOCAL = ['efg-load-plan', 'efg-crane-day', 'efg-shutdown-plan', 'efg-project-draft', 'efg-load-ready', 'efg-machine-draft', 'efg-machine-linked'], TAB = ['efg-steel-list', 'efg-load', 'efg-machine'];
+  var LOCAL = ['efg-load-plan', 'efg-crane-day', 'efg-shutdown-plan', 'efg-project-draft', 'efg-load-ready', 'efg-machine-draft', 'efg-machine-linked'], TAB = ['efg-steel-list', 'efg-steel-lane', 'efg-load', 'efg-machine', 'efg-industry'];
   var OWNER = 'efg-tools-owner', SHELF = 'efg-tools-kept:', HELD = 'efg-tools-held';
   function safe(f) { try { return f(); } catch (e) { return null; } }      // no storage: the tools still work, they just forget
   function pack() {

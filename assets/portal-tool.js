@@ -1,6 +1,7 @@
 /* Inside one tool of the portal (portal-tool-<key>.html). The tool's own script does the work; this file only
  *   - tells the portal how tall the tool is,
- *   - hands a finished plan to the portal's quote request, and
+ *   - hands a finished plan to the portal's quote request, with the cities typed in the tool,
+ *   - makes room for the list under a city box (city-fill.js), and
  *   - keeps links to the other tools inside the portal.
  * It sends nothing to a server and the page's content policy would not let it. */
 (function () {
@@ -27,9 +28,10 @@
   }
   function add(o, more) { Object.keys(more).forEach(function (k) { o[k] = more[k]; }); return o; }
   function rows(sel) {      // a plan's table, one line a row: "Truck 1. Wall panels. Be there at: 7:00 AM"
-    return $$(sel + ' tr').map(function (tr) { return [].map.call(tr.children, function (c) { var k = c.getAttribute('data-k'); return (k ? k + ': ' : '') + text(c); }).join(', '); });
+    return $$(sel + ' tr').map(function (tr) { return [].map.call(tr.children, function (c) { var k = c.getAttribute('data-k'), x = c.cloneNode(true), own = $('.cd-from', x); if (own) own.remove(); return (k ? k + ': ' : '') + text(x); }).join(', '); });
   }
-  function sheet() { return $$('#cd-sheet > div').filter(function (d) { return !$('.cd-blank', d); }).map(function (d) { return text($('dt', d)) + ': ' + text($('dd', d)); }); }
+  function lane(f, from, to) { f.pickup_city = val(from); f.delivery_city = val(to); return f; }      // an empty box stays empty in the request
+  function sheet() { return $$('#cd-sheet > div').filter(function (d) { return !$('.cd-blank', d) && !d.hasAttribute('data-lane'); }).map(function (d) { return text($('dt', d)) + ': ' + text($('dd', d)); }); }
   // steel lines as steel-calc.js writes them: [shape, how many, length, width, height, lb each, ...]
   function steel(list) {
     var s = Q.steelLoad(list);
@@ -56,7 +58,7 @@
       var line = text('#tf-line'), n = /^([\d,]+)/.exec(line), all = /([\d,]+) lb in all/.exec(line);
       return !n || $('#tf-go').hidden ? wait('') : { commodity: 'Lumber or other bundles', pieces: n[1], weight_lb: all ? all[1] : '', length_ft: feet(Q.parseSize(val('#tf-l')).inches), trailer: 'Flatbed', description: line };
     },
-    steel: function (load) { return load ? steel(numbers(load)) : wait(''); },
+    steel: function (load) { return load ? lane(steel(numbers(load)), '#sl-from', '#sl-to') : wait(''); },
     machine: function (load) {
       if (!load) return {};
       var a = numbers(load)[0], c = $('.mz-card');
@@ -76,7 +78,12 @@
       if (!$('.cd-ex').hidden) return wait('This is still the example. Type your own trucks over it, then press Use this plan.');
       if ($('#cd-res').hidden) return wait('The truck times are not ready yet. ' + text('#cd-wait'));
       var s = sheet(), t = $$('#cd-tb tr').length, day = text('#cd-pd');
-      return { commodity: 'Crane day, ' + t + (t === 1 ? ' truck' : ' trucks'), description: ['Crane day plan' + (/_/.test(day) ? '' : ', ' + day), text('#cd-lead')].concat(rows('#cd-tb'), s.length ? ['', 'Site sheet'].concat(s) : []).join('\n') };
+      // Each truck is a load of its own, so another pickup is not a stop of this one. It is said in words, near the top where a long plan is never cut
+      var own = $$('#cd-tb tr[data-from]').map(function (r) { return r.getAttribute('data-from'); });
+      var towns = $$('#cd-tb tr').map(function (r) { return r.getAttribute('data-city'); }), all = !val('#cd-pickup') && towns[0] && towns.every(function (c) { return c === towns[0]; }) ? towns[0] : '';      // every truck has the same one, typed on the rows
+      if (all) own = [];
+      var f = lane({ commodity: 'Crane day, ' + t + (t === 1 ? ' truck' : ' trucks'), description: ['Crane day plan' + (/_/.test(day) ? '' : ', ' + day), text('#cd-lead')].concat(own.length ? ['', 'Trucks that load somewhere else'].concat(own, '') : [], rows('#cd-tb'), s.length ? ['', 'Site sheet'].concat(s) : []).join('\n') }, '#cd-pickup', '#cd-delivery');
+      if (all) f.pickup_city = all; return f;
     }
   };
   function carry(fields) { if (fields) tell('carry', { fields: fields }); }
@@ -126,6 +133,7 @@
     d.rows = d.rows.filter(function (r) { return r && (r.name || r.n || r.l || r.w || r.h || r.wt); });
     if (d.rows.length + more.length > 10) { say.textContent = 'The load plan holds 10 lines and has ' + d.rows.length + '. Take some out there first.'; return; }
     d.rows = d.rows.concat(more); d.t = Date.now();
+    if (KEY === 'steel') { d.from = d.from || val('#sl-from').slice(0, 60); d.to = d.to || val('#sl-to').slice(0, 60); }
     try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { say.textContent = 'This browser does not keep what you type, so it cannot be carried over.'; return; }
     tell('open', { key: 'load-plan', fresh: true });
   }
@@ -137,6 +145,11 @@
   }
   function row(name, n, l, w, h, wt) { return { name: name.slice(0, 60), n: String(n), l: l ? Q.say(l) : '', w: w ? Q.say(w) : '', h: h ? Q.say(h) : '', wt: String(Math.round(wt)) }; }
   if (KEY === 'steel') {
+    var LANE = ['#sl-from', '#sl-to'], kept = null; try { kept = JSON.parse(sessionStorage.getItem('efg-steel-lane')); } catch (e) { /* none */ }
+    LANE.forEach(function (s, i) {      // kept as long as the list is: until this tab closes or he signs out
+      if (Array.isArray(kept) && typeof kept[i] === 'string') $(s).value = kept[i].slice(0, 120);
+      $(s).addEventListener('input', function () { try { sessionStorage.setItem('efg-steel-lane', JSON.stringify(LANE.map(val))); } catch (e) { /* no storage: they stay in the boxes */ } });
+    });
     $('#sl-send a').textContent = 'Put this in a quote request';
     button($('#sl-send'), null, function () { return JSON.parse(sessionStorage.getItem('efg-steel-list') || '[]').map(function (a) { return row(Q.steelLine(a).replace(/^\d+ x /, '').replace(/, [\d,.]+ lb each$/, ''), a[1], a[2] || a[3], a[3], a[4], a[5]); }); });
   }
@@ -168,7 +181,21 @@
 
   /* how tall it is */
   var last = 0;
-  function size() { var h = Math.ceil(document.body.getBoundingClientRect().height); if (h && h !== last) { last = h; tell('height', { px: h }); } }
+  function size() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height), l = $('.cf-list');
+    if (l) h = Math.max(h, Math.ceil(l.getBoundingClientRect().bottom + window.pageYOffset + 12));      // the cities under the last box are not cut off
+    if (h && h !== last) { last = h; tell('height', { px: h }); }
+  }
   if (window.ResizeObserver) new ResizeObserver(size).observe(document.body); else setInterval(size, 500);
+  /* The frame is as tall as the tool, so only the page around it can scroll: a list that opens under the edge of the screen, or under the keyboard of a phone, is brought up. */
+  var open_ = false;
+  new MutationObserver(function () {
+    var l = $('.cf-list'), p = window.parent, v, y; if (!l) { if (open_) { open_ = false; size(); } return; }
+    open_ = true; size();
+    try {
+      v = p.visualViewport; y = window.frameElement.getBoundingClientRect().top;
+      if (y + l.getBoundingClientRect().bottom > (v ? v.height + v.offsetTop : p.innerHeight)) p.scrollBy({ top: Math.max(0, y + l.previousElementSibling.getBoundingClientRect().top - 110), behavior: 'instant' });
+    } catch (e) { /* the list is there, a little lower */ }
+  }).observe(document.body, { childList: true, subtree: true });
   size(); tell('ready');
 })();

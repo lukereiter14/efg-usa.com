@@ -342,3 +342,17 @@ p .pt-linkbtn{margin-block:-10px}
 .ap-news dd{margin:2px 0 0;max-width:62ch}
 /* on a phone the bar is full: the way there is at the foot of Account */
 @media (max-width:599px){.ap-nav a[data-v=news]{display:none}}
+
+/* Which trailer fits? (trailer-guide.js) */
+.tg{margin-top:4px}
+.tg>summary{display:inline-flex;align-items:center;min-height:44px;font:700 1rem/1.3 var(--disp);color:var(--head);text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}
+.tg>summary::-webkit-details-marker{display:none}
+.tg ul{margin:2px 0 0;padding:0;list-style:none;border-top:2px solid var(--head)}
+.tg li{margin:0;border-bottom:1px solid var(--field)}
+.tg button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;width:100%;padding:11px 10px 10px;border:0;background:none;color:var(--text);font:400 1rem/1.4 var(--disp);text-align:left;cursor:pointer}
+.tg button>b{font-size:1.125rem;color:var(--head)}.tg-h b{font-size:1.125rem;color:var(--head)}
+.tg-w,.tg-f{grid-column:1/-1}
+.tg button:hover{background:var(--sub)}
+.tg button[aria-pressed=true]{background:var(--sub);box-shadow:inset 4px 0 var(--on)}
+.tg>p{margin:10px 0 4px;font-size:.9375rem;line-height:1.45;color:var(--steel)}
+@media (min-width:760px){.tg button{grid-template-columns:7.5rem 9rem minmax(0,1fr)}.tg-w,.tg-f{grid-column:3}.tg-w{grid-row:2}.tg-f{grid-row:1;color:var(--head)}}

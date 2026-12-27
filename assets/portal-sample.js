@@ -145,20 +145,31 @@
 
   /* ---- quote history (quote-page.js). Every rate is one digit over and over, so nobody reads it as a real one. A yes or a pass stays in this page. */
   function on(d) { return local(T0 + d * D); }
+  /* The standard: a rate is good for 5 business days after the day it was made. Weekends and federal holidays do not count. A rate for a pickup today is good for today only. */
+  function off(d) {
+    var x = new Date(d + 'T12:00:00Z'), w = x.getUTCDay(), m = x.getUTCMonth() + 1, n = x.getUTCDate(), nth = Math.ceil(n / 7), next = new Date(+x + D), prev = new Date(+x - D); function fixed(y) { return /^(1-1|6-19|7-4|11-11|12-25)$/.test((y.getUTCMonth() + 1) + '-' + y.getUTCDate()); }
+    return w === 0 || w === 6 || fixed(x) || w === 5 && fixed(next) || w === 1 && fixed(prev) || w === 1 && (nth === 3 && (m === 1 || m === 2) || m === 5 && n > 24 || m === 9 && nth === 1 || m === 10 && nth === 2) || w === 4 && m === 11 && nth === 4;
+  }
+  function good(d) { for (var n = 0, t = Date.parse(on(d) + 'T12:00:00Z'), x; n < 5;) { t += D; x = new Date(t).toISOString().slice(0, 10); if (!off(x)) n++; } return x; }
   function sampleQuote(n, stands, made_on, from, to, trailer, freight, cents, more) { var q = { quote: n, version: 1, stands: stands, said: null, made_on: on(made_on), pickup: from, delivery: to, trailer: trailer, freight: freight, total_cents: cents }, k; for (k in more) q[k] = more[k]; return q; }
+  var DETAILS = ['street addresses', 'contacts', 'hours of operation', 'first come first served or by appointment'];
   var QUOTES = [
-    sampleQuote(9018, 'open', -1, 'Gary, IN', 'Columbus, OH', 'Flatbed', 'Steel coils', 222200, { pickup_on: on(4), delivery_on: on(5), pieces: 10, weight_lb: 44000, tarp: 'Yes', valid_until: on(3), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] }),
+    sampleQuote(9022, 'requested', 0, 'Akron, OH', 'Charlotte, NC', 'Flatbed', 'Steel tubing', null, { pickup_on: on(5), delivery_on: on(7), pieces: 8, weight_lb: 41000, tarp: 'No' }),
+    sampleQuote(9021, 'open', 0, 'Lansing, MI', 'Peoria, IL', 'Hotshot', 'Machine parts', 333300, { pickup_on: on(0), delivery_on: on(1), pieces: 2, weight_lb: 6500, tarp: 'No', valid_until: on(0) }),
+    sampleQuote(9020, 'taken', -1, 'Erie, PA', 'Richmond, VA', 'Step deck', 'Crated pumps', 444400, { pickup_on: on(4), delivery_on: on(5), pieces: 3, weight_lb: 21000, tarp: 'No', needs: ['delivery contact', 'delivery hours'] }),
+    sampleQuote(9019, 'taken', -1, 'South Bend, IN', 'Des Moines, IA', 'Conestoga', 'Coated coils', 555500, { mail: true, pickup_on: on(3), delivery_on: on(4), pieces: 5, weight_lb: 40000 }),
+    sampleQuote(9018, 'open', -1, 'Gary, IN', 'Columbus, OH', 'Flatbed', 'Steel coils', 222200, { pickup_on: on(4), delivery_on: on(5), pieces: 10, weight_lb: 44000, tarp: 'Yes', valid_until: good(-1), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] }),
     sampleQuote(9017, 'won', -1, 'Grand Rapids, MI', 'Pittsburgh, PA', 'Flatbed', 'Steel beams', 111100, { pickup_on: on(3), delivery_on: on(4), pieces: 6, weight_lb: 38200, tarp: 'No', po: 'PO-10418', load: 'SAMPLE-1' }),
-    sampleQuote(9016, 'open', -2, 'Toledo, OH', 'Kansas City, MO', 'RGN', 'Press frame', 666600, { mail: true, pickup_on: on(6), delivery_on: on(8), pieces: 1, weight_lb: 38200, size: '22 x 8.5 x 9.5 ft', tarp: 'No', valid_until: on(5) }),
+    sampleQuote(9016, 'open', -3, 'Toledo, OH', 'Kansas City, MO', 'RGN', 'Press frame', 666600, { version: 2, updated_on: on(-1), mail: true, pickup_on: on(6), delivery_on: on(8), pieces: 1, weight_lb: 38200, size: '22 x 8.5 x 9.5 ft', tarp: 'No', valid_until: good(-1) }),
     sampleQuote(9015, 'won', -3, 'Cleveland, OH', 'Nashville, TN', 'Step deck', 'Crated machines', 333300, { pickup_on: on(1), delivery_on: on(2), pieces: 2, weight_lb: 26000, po: 'PO-10397', load: 'SAMPLE-2' }),
     sampleQuote(9014, 'won', -7, 'Detroit, MI', 'Louisville, KY', 'Hotshot', 'Steel plate', 111100, { mail: true, weight_lb: 9000, po: 'PO-10341', load: 'SAMPLE-6' }),
     sampleQuote(9013, 'closed', -12, 'Fort Wayne, IN', 'Atlanta, GA', 'Step deck', 'Transformer', 444400, { mail: true, said: { said: 'no', reason: 'timing' }, pieces: 1, weight_lb: 41000 }),
-    sampleQuote(9012, 'expired', -24, 'Milwaukee, WI', 'Memphis, TN', 'Flatbed', 'Lumber', 222200, { weight_lb: 46000, tarp: 'Yes', valid_until: on(-17) }),
-    sampleQuote(9011, 'expired', -41, 'Chicago, IL', 'Denver, CO', 'RGN', 'Excavator', 777700, { mail: true, pieces: 1, weight_lb: 78000, valid_until: on(-34) })
+    sampleQuote(9012, 'expired', -24, 'Milwaukee, WI', 'Memphis, TN', 'Flatbed', 'Lumber', 222200, { weight_lb: 46000, tarp: 'Yes', valid_until: good(-24) }),
+    sampleQuote(9011, 'expired', -41, 'Chicago, IL', 'Denver, CO', 'RGN', 'Excavator', 777700, { mail: true, pieces: 1, weight_lb: 78000, valid_until: good(-41) })
   ];
   var bench = { sample: true, view: view, form: function (urgent) { quote(urgent); }, again: function (q, fields) { carried = { fields: fields, quote: q }; location.hash = '#/quotes'; },
-    extras: [['Detention', '$50 an hour after the third hour'], ['Layover', '$250'], ['Truck ordered not used', '$150'], ['Tarps', '$50']],
-    source: { quotes: function () { return Promise.resolve({ on: true, mail: true, quotes: QUOTES }); }, say: function (w) { QUOTES.forEach(function (q) { if (q.quote === w.quote) q.said = { said: w.said, reason: w.reason }; }); return Promise.resolve({ ok: true }); } } }, quotes = window.EFGQuotes && window.EFGQuotes.make(bench);
+    extras: [['Detention', '$50 an hour after the third hour'], ['Layover', '$250'], ['Truck ordered, not used', '$150']],
+    source: { quotes: function () { return Promise.resolve({ on: true, mail: true, quotes: QUOTES }); }, say: function (w) { QUOTES.forEach(function (q) { if (q.quote === w.quote) { q.said = { said: w.said, reason: w.reason }; if (w.said === 'yes') q.needs = DETAILS; } }); return Promise.resolve({ ok: true }); } } }, quotes = window.EFGQuotes && window.EFGQuotes.make(bench);
 
   /* ---- the frame: the same bar, menu, Home and list as the real portal, with the loads above */
   /* papers and prints: what is set or pasted here stays in this page and is gone when it closes */

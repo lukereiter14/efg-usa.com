@@ -235,5 +235,20 @@ if (process.env.READER) { console.log(n + ' checks of the reader, ' + bad + ' fa
     eq(seen, ['pickup_city', 'delivery_city', '+ Add a stop', 'urgent', 'pickup_date', 'pickup_latest', 'delivery_earliest', 'delivery_date', 'Flatbed', 'Step deck', 'Conestoga', 'Hotshot', 'Double drop', 'RGN', 'Stretch', 'Not sure', 'tarps', 'description', 'file', 'by', 'valid', 'name', 'company', 'reach', 'check', 'send'], 'Tab goes from the top to the button'); await end(p);
   });
 
+  await part('safe', async () => {      // a reader that fails is said, and the words go whole. After sending, Quotes opens a new form. The trailer guide is in the portal and its sample only
+    for (const page of ['site', 'portal', 'sample']) {
+      const p = await open(page), T = 'Gary, IN to Tulsa, OK. Tarped flatbed, 45,000 lb steel coils';
+      if (page === 'sample') await p.evaluate(x => document.querySelector(x).efgMore.clear(), p.F); await paste(p, T); ok(await at(p, 'pickup_city') === 'Gary, IN' && await at(p, 'delivery_city') === 'Tulsa, OK' && (await trailers(p)).join() === 'Flatbed' && await p.isChecked(p.F + ' [name=tarps][value=Yes]'), page + ': tarped flatbed fills cities, trailer and tarps', await got(p));
+      ok(await p.locator(p.F + ' .tg').count() === (page === 'site' ? 0 : 1), page + ': where the trailer guide is');
+      if (page !== 'site') { await p.click('.tg summary'); await p.click('.tg button[value="Step deck"]'); eq(await trailers(p), ['Flatbed', 'Step deck'], page + ': a tap in the guide adds that trailer'); ok(await p.isVisible(p.F + ' [data-f=mode]') && await p.getAttribute('.tg button[value=Flatbed]', 'aria-pressed') === 'true', page + ': and the form asks how to quote the two'); await p.click('.tg button[value="Step deck"]'); await p.click('.tg summary'); }
+      await p.evaluate(() => { window.EFGRead = { read: () => { throw new Error('made up') } }; }); await set(p, 'description', 'other words, 9 crates'); await p.locator(box(p, 'description')).blur(); await p.waitForTimeout(80);
+      ok(/could not read all of this/.test(await got(p)), page + ': a reader that fails is not silent', await got(p)); await set(p, 'pickup_city', 'Gary, IN'); await set(p, 'delivery_city', 'Tulsa, OK'); if (!(await trailers(p)).length) await tap(p, 'Flatbed'); await me(p); await press(p); await sent(p);
+      if (page !== 'sample') ok(W.office[0].fields.description.endsWith('other words, 9 crates'), page + ': and the words go whole');
+      if (page === 'site') { await end(p); continue; }
+      await p.click('#pt-nav a[data-v=quotes]'); await p.waitForFunction(() => document.querySelector('.pt-done').hidden && document.querySelector('#pt-qf').getClientRects().length); ok(true, page + ': Quotes in the menu opens a new form');
+      await set(p, 'description', 'half a request'); await p.click('#pt-nav a[data-v=quotes]'); await p.waitForTimeout(80); ok(await at(p, 'description') === 'half a request', page + ': and leaves one alone that is being filled in'); await end(p);
+    }
+  });
+
   eq(noise, [], 'no script error and nothing the page forbids'); await browser.close(); server.close(); console.log(bad ? bad + ' failed of ' + n : n + ' passed'); process.exit(bad ? 1 : 0);
 })();

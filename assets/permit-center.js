@@ -107,6 +107,8 @@
 
   // something changed in the boxes: the old answer goes, so it is never read, printed or carried with other numbers
   form.addEventListener('input', function (e) {
+    var end = ENDS.filter(function (n) { return $(n) === e.target; })[0], p = end && now && !out.hidden && W.place(towns, e.target.value, '');
+    if (p && p.city && p.state === now[end].state && p.city.toLowerCase() === now[end].city.toLowerCase()) return;      // the same city, only written out by the list (city-fill.js)
     hide(); $('say').textContent = '';
     var k = e.target.id.replace(/^pc-/, ''); if ($(k + '-e')) fault(k, '');
     if (ENDS.indexOf(k) >= 0) { $(k + '-st').hidden = true; $(k + '-s').value = ''; }

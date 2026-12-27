@@ -358,6 +358,7 @@
     var H = {}; ['trailer', 'phone', 'email'].concat(READ.map(function (x) { return x[0]; })).forEach(function (n) { var e = H[n] = doc.createElement('input'); e.type = 'hidden'; e.name = n; f.appendChild(e); });
     var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, towned = '', told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
    
+    if (root.EFGTrailers) root.EFGTrailers.mount(f, picked, function (v) { chips.forEach(function (c) { if (c.value === v) c.click(); }); });      // "Which trailer fits?": the portal and its sample load it, the public page does not
     var files_ = o.files !== false && !!root.EFGAttach && !!q('[data-attach]');
     if (files_) root.EFGAttach.mount(f); else if (q('[data-attach]')) q('[data-attach]').hidden = true;
     function files() { return o.files === false || !f.elements.attached ? '' : f.elements.attached.value; }
