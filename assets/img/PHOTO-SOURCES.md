@@ -220,7 +220,7 @@ Not on any page now: the c-* cards, home-top, home-heavy, home-steel, the f-* ti
 (no longer used under this name) i-roof-tile: https://www.pexels.com/photo/31763542/ (Industries, Building materials; banded roof tile on a pallet)
 - i-lumber: https://www.pexels.com/photo/12278585/ (Industries; same photo as the old card)
 - i-machinery: https://www.pexels.com/photo/31352672/ (Industries; same photo as the old card)
-- i-precast: https://www.pexels.com/photo/29417483/ (Industries; same photo as the old card. The words on the crane are a safety slogan, not a company)
+(no longer used, the crane carries a sign in a foreign language) i-precast: https://www.pexels.com/photo/29417483/ (Industries; same photo as the old card. The words on the crane are a safety slogan, not a company)
 - i-pipe: https://www.pexels.com/photo/33996166/ (Industries; same photo as the old card)
 - i-scaffold: https://www.pexels.com/photo/31745718/ (Industries; same photo as the old card)
 - i-timber: https://www.pexels.com/photo/5484741/ (Industries; same photo as the old card)
@@ -489,3 +489,7 @@ Out, and gone from the folder (git has them): b-containers and b-tank, the older
 - guide-data-center: https://images.unsplash.com/photo-1509389807183-f0fbe962761a (American Public Power Association, Unsplash licence), Data center cover. Power transformers beside a plain building. It is not said to be a data center. No free photo of a generator, chiller or switchgear on a US truck was found. Painted out: the transformer maker's name on the tank, right of the fans. No colour changed.
 Out, and gone from the folder (git has them): h-data-center (cooling towers from above, a teal cast), h-oversize-permits-guide (now guide-permits).
 Looked at and left: Pexels 35332902 (US rig, through a car window, dark), 26492746 (lettering, not US), Unsplash 1678210111520 (hay, Mexico), 1593453956714 (Pakistan), Unsplash 1783428673297 (Australian), 1573057493754 (not a US truck), 1731397979716 (chains, graded), 1658722452255 (a maker's name on the tank), 1738104896263, 1637241612493, 1789560939862; Pexels 17325390 and 17325391 (St. John's, Canada), 40906554 (HDR look), 32126810 (not a US truck), 17429095, 19596901, 5693845. Wikimedia answered "too many requests" twice.
+## Dec 27, Industries, the Precast concrete tile
+- i-precast-barrier: https://images.unsplash.com/photo-1659670988949-aadadcdd253f (Jandra Sutton, page unsplash.com/photos/qKbwJfzuv7k, Unsplash licence), Industries, Precast tile. Highway barriers lined up in a yard, seen through a chain link fence: the soft diagonal bands are the fence. Place not stated; by eye the barrier shape and the slotted ends are the kind used on US roads. No truck in it. Cut from the 2400 wide copy: x 0 to 1850, y 170 to 1564. Nothing painted, no colour changed, no name in it.
+Looked at and left: Unsplash 1742688506906 (Joe Zlomek, barriers on Route 322 outside Hershey, Pennsylvania: the right place, but the picture is soft and shows it at tile size), 1769581243754 (broken barriers), 1737470928692 (European), Pexels 24866696 (blocks, place not stated), 30762650, 17375718 and 37526071 (pipe left in weeds). Wikimedia Commons answered "too many requests"; best lead, not seen: File:Newberg-Dundee bridge beam ready to transfer (12331052985).jpg, a bridge beam in Oregon.
+Out, and gone from the folder (git has it): i-precast.
