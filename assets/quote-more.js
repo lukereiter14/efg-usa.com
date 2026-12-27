@@ -391,9 +391,9 @@
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
 
   /* ================================================================ what waits on this device */
-  var DRAFT = 'efg-ask-draft:', SENT = 'efg-ask-pos:', who = '', mem = null;      // mem: the sample, nothing leaves the page
+  var DRAFT = 'efg-ask-draft:', SENT = 'efg-ask-pos:', TRY = 'efg-ask-try:', who = '', mem = null;      // mem: the sample, nothing leaves the page
   function safe(fn) { try { return fn(); } catch (e) { return null; } }
-  function keys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(DRAFT) === 0 || k.indexOf(SENT) === 0; }); }) || []; }
+  function keys() { return safe(function () { return Object.keys(localStorage).filter(function (k) { return k.indexOf(DRAFT) === 0 || k.indexOf(SENT) === 0 || k.indexOf(TRY) === 0; }); }) || []; }
   function getItem(k) { var v = mem ? mem[k] : safe(function () { return JSON.parse(localStorage.getItem(k)); }); return v || null; }
   function setItem(k, v) { if (mem) { mem[k] = JSON.parse(JSON.stringify(v)); return true; } return safe(function () { localStorage.setItem(k, JSON.stringify(v)); return true; }) === true; }
   function dropItem(k) { if (mem) delete mem[k]; else safe(function () { localStorage.removeItem(k); }); }
@@ -410,6 +410,8 @@
     save: function (n, d) { return !!n && !!(who || mem) && setItem(at_(n), d); },
     drop: function (n) { if (n) dropItem(at_(n)); },
     sent: function (po) { var a = getItem(SENT + who) || []; if (!poKey(po)) return; a = a.filter(function (x) { return x.po !== poKey(po); }).slice(-39); a.push({ po: poKey(po), at: Date.now() }); setItem(SENT + who, a); },
+    /* What was sent and got no answer yet (file() in quote-page.js). With a list: it is kept. */
+    tries: function (a) { if (a && (who || mem)) { if (a.length) setItem(TRY + who, a); else dropItem(TRY + who); } a = getItem(TRY + who); return a || !a && who ? (a || []).filter(function (x) { return x && Date.now() - x.at < KEEP; }) : null; },
     sentAt: function (po) { return (getItem(SENT + who) || []).filter(function (x) { return x.po === poKey(po) && Date.now() - x.at < 180 * DAY; }).map(function (x) { return x.at; })[0] || 0; }
   };
 
@@ -616,7 +618,7 @@
     if (!on(f)) return; var c = o.carry, all = keep.all(), want = pick_, first = c && c.first || shape(f), p = doc.createElement('p'), mine, n, others; pick_ = null;
     mine = all.filter(function (x) { return c ? x.n === c.place : want === null || x.n === want; })[0] || null; n = mine ? mine.n : 0; others = all.filter(function (x) { return x !== mine; }); p.className = 'qm-kept'; if (c) c.first = first;
     if (mine) back(f, mine.d);
-    if (mine && !c) { p.innerHTML = '<span>You started this request on ' + sayDay(iso(new Date(mine.d.at))) + '. Nothing has been sent yet. <button class="pt-linkbtn" type="button">Start over</button></span>'; p.querySelector('button').addEventListener('click', function () { keep.drop(n); pick_ = 0; o.open(); }); }
+    if (mine && !c) { p.innerHTML = '<span>You started this request on ' + sayDay(iso(new Date(mine.d.at))) + '. <span class="qk-not">Nothing has been sent yet.</span> <button class="pt-linkbtn" type="button">Start over</button></span>'; p.querySelector('button').addEventListener('click', function () { keep.drop(n); pick_ = 0; o.open(); }); }
     offer(p, others, o.open); if (p.firstChild) f.parentNode.insertBefore(p, f);
     function save() {
       if (!f.isConnected || f.hidden) return; var g = grab(f);
@@ -632,6 +634,6 @@
   function sent(f) { if (!on(f)) return; keep.sent(f.efgMore.po()); if (f.efgMore.gone) f.efgMore.gone(); }
   function leave(f) { if (on(f) && f.efgMore.leave) f.efgMore.leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
-  root.EFGMore = { mount: mount, ready: function (f) { return on(f) ? f.efgMore.ready() : null; }, words: words, put: putIn, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
+  root.EFGMore = { mount: mount, ready: function (f) { return on(f) ? f.efgMore.ready() : null; }, words: words, put: putIn, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, tries: keep.tries, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);

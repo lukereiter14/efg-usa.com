@@ -37,6 +37,7 @@
 
   /* ---------------------------------------------------------------- what a quote says about itself */
   var REASON = { price: 'Price', timing: 'Timing', covered: 'Already covered', canceled: 'The load is off' }, COVERED = 'Already covered';      // the first three can be picked. The office keeps price and timing by name, and the third in the note
+  var FINAL = 'We send you the final rate.', NONE = 'Not quoted on this load';      // no rate on a quote that was accepted, and no rate for one trailer of several
   var NOT_YET = 'Nothing is booked until we confirm.', FAULT = 'That did not go through. Check your connection and press it again. It goes only once.';
   var WHY = { off: 'This can\u2019t be sent from here right now. Answer the quote email, or contact us.', shape: 'That did not go through. Answer the quote email, or contact us.', 'long': 'That is too long. Keep it under 1,000 letters.', busy: 'That is a lot at once. Wait an hour and try again, or contact us.',
     taken: 'You accepted this quote already. We have it.', replaced: 'This version was replaced, so it can\u2019t be answered any more.', expired: 'This rate has expired. Ask for an updated rate.', updating: 'We are updating this quote right now.', refused: 'We can\u2019t do this one as quoted.', closed: 'This quote is closed.',
@@ -46,6 +47,7 @@
   function lane(q) { return esc(q.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(q.delivery || 'delivery not set yet'); }
   function stops(q) { return Array.isArray(q.stops) && q.stops.length > 2 ? q.stops : null; }
   function rates(q) { var a = (Array.isArray(q.rates) ? q.rates : []).filter(function (r) { return r && r.pos && r.trailer; }); return a.length > 1 ? a : null; }      // a rate for each trailer
+  function rated(q) { var r = rates(q); return !!money(q.total_cents) || !!r && r.some(function (x) { return money(x.total_cents); }); }      // there is a rate to read
   function took(q) { return q.accepted && q.accepted.trailer || said(q, 'yes') && q.said.trailer || ''; }
   function past(q, day) { return !!q.valid_until && q.valid_until < day; }
   /* {g: the filter it is under, n: its name, k: the look of the chip, say: one line on its own page} */
@@ -54,15 +56,16 @@
     if (q.stands === 'won') return out('booked', 'Booked', 'on', 'This load is booked with us.');
     if (q.stands === 'refused') return out('closed', 'Declined', 'off', 'We can\u2019t do this one as quoted.' + (q.said && q.said.reply ? ' EFG: ' + q.said.reply : ''));
     if (q.stands === 'taken' || said(q, 'yes') && q.stands !== 'closed') return Array.isArray(q.needs) && q.needs.length ? out('open', 'Details needed', 'you', 'You accepted this quote. We need these to run your shipment: ' + q.needs.join(', ') + '. ' + NOT_YET) : out('open', 'Accepted', 'on', 'We have your acceptance. ' + NOT_YET);
+    if (q.ask && q.stands !== 'requested') return q.stands === 'closed' ? out('closed', 'Closed', 'off', 'This request is closed. Your rate, if we sent one, is in our email to you.') : out('', 'Quoted', 'off', 'Your rate is in our email to you.');      // how it ended is not known here: it may have been booked by email
     if (no) { r = REASON[no.reason] || (no.note === COVERED ? COVERED : ''); return out('closed', 'Declined', 'off', 'You said not this time' + (L.at(no.at) ? ', ' + fd(L.dayIso(no.at)) : '') + '.' + (r ? ' Your reason: ' + r.toLowerCase() + '.' : '')); }
     if (q.stands === 'closed') return out('closed', 'Declined', 'off', 'This one was not booked.');
     if (q.stands === 'requested') return out('open', 'Requested', 'off', 'We have your request. The rate comes to you in writing.');
     if (q.stands === 'updating' || q.stands === 'replaced') return out('open', 'Quoted', 'off', q.stands === 'updating' ? 'We are updating this quote. The rate you see can\u2019t be accepted any more.' : 'This version can\u2019t be accepted any more. Ask about it and we tell you where it stands.');
-    if (q.stands === 'open' && !past(q, day)) return q.mail ? out('open', 'Quoted', 'you', 'This quote is in our email to you. To accept it, answer that email.') : out('open', 'Quoted', 'you');
+    if (q.stands === 'open' && !past(q, day)) return q.mail ? out('open', 'Quoted', 'you', 'This quote is in our email to you. To accept it, answer that email.') : rated(q) ? out('open', 'Quoted', 'you') : out('open', 'Quoted', 'off', 'The rate is in our email to you. To accept it, answer that email.');
     if (q.stands === 'open' || q.stands === 'expired') return out('closed', 'Expired', 'off', 'This rate has expired.');
     return out('', 'Quoted', 'off', 'We sent you this quote by email' + (q.made_on ? ' on ' + fd(q.made_on) : '') + '.');      // found in the mail he sent: nobody wrote down how it ended
   }
-  function canTake(q, day) { return q.stands === 'open' && !q.mail && !said(q, 'yes') && !past(q, day) && !!(money(q.total_cents) || rates(q)); }
+  function canTake(q, day) { return q.stands === 'open' && !q.mail && !said(q, 'yes') && !past(q, day) && rated(q); }
   function good(q, day) {
     if (!q.valid_until || !L.fdate(q.valid_until) || q.stands === 'won' || q.stands === 'taken') return ''; var n = left(day, q.valid_until);
     return n < 0 || q.stands === 'expired' ? 'It was good through ' + long(q.valid_until) : q.stands !== 'open' ? '' : 'Good through ' + long(q.valid_until) + (n === 0 ? '. Today is the last day' : n === 1 ? '. 1 day left' : '. ' + n + ' days left');
@@ -102,17 +105,17 @@
   function row(q, day) {
     var n = stops(q), all = rates(q), r = all && !took(q) ? all.map(function (x) { return x.total_cents; }).filter(Boolean).sort(function (a, b) { return a - b; }) : null, rate = r && r.length > 1 ? money(r[0]) + ' to ' + money(r[r.length - 1]) : money(q.total_cents), g = q.stands === 'open' && state(q, day).k === 'you' && q.valid_until ? 'Good through ' + L.fdate(q.valid_until) : '', nx = nextBy(q, day);
     return '<li><a class="pt-load qp-r" href="#/quotes/' + (q.href || encodeURIComponent(q.id || q.quote)) + '"><span class="qp-c1"><b class="pt-route">' + lane(q) + (n ? ', <span class="nb">' + n.length + ' stops</span>' : '') + '</b><span class="pt-meta">' + esc([name(q), low(q.freight)].filter(Boolean).join(', ')) + '</span>' + (q.mail || q.mailed_on ? MAIL : '') + (nx ? '<span class="qp-nx">' + esc(nx) + '</span>' : '') + '</span>' +
-      '<span class="qp-c2">' + esc((q.trucks > 1 ? +q.trucks + ' trucks, ' : '') + trailer(q)) + '</span><span class="qp-c3"><span class="lb">' + (q.stands === 'requested' ? 'Requested ' : 'Quoted ') + '</span>' + esc(fd(q.made_on)) + (g ? '<span class="qp-g">' + esc(g) + '</span>' : '') + '</span><span class="qp-c4">' + chip(q, day) + '</span><span class="qp-c5">' + (rate ? '<b>' + rate + '</b>' : '') + '</span></a></li>';
+      '<span class="qp-c2">' + esc((q.trucks > 1 ? +q.trucks + ' trucks, ' : '') + trailer(q)) + '</span><span class="qp-c3"><span class="lb">' + (q.ask ? 'Requested ' : 'Quoted ') + '</span>' + esc(fd(q.made_on)) + (g ? '<span class="qp-g">' + esc(g) + '</span>' : '') + '</span><span class="qp-c4">' + chip(q, day) + '</span><span class="qp-c5">' + (rate ? '<b>' + rate + '</b>' : '') + '</span></a></li>';
   }
   function nextBy(q, day) { return state(q, day).g === 'open' && L.nextBy ? L.nextBy(q.next_by) : ''; }
 
   /* ---------------------------------------------------------------- one quote, from the rate to the answer. x: {day, back: [address, words], me: {name, company}, pair, sample, ask: address of the question, print: address of the copy, who: the contact row} */
   function each(q) { return q.trucks > 1 && q.per_truck ? ' for each of the ' + +q.trucks + ' trucks' : ''; }
   function rateHtml(q, x, s) {
-    var all = rates(q), rate = money(q.total_cents), g = good(q, x.day), can = canTake(q, x.day), yes = took(q), nx = nextBy(q, x.day), a = said(q, 'no'),
+    var all = rates(q), rate = money(q.total_cents), g = good(q, x.day), can = canTake(q, x.day), yes = took(q), nx = nextBy(q, x.day), a = said(q, 'no'), last = q.stands === 'taken' || q.stands === 'won' ? FINAL : '',
       act = '<div class="qv-go">' + (can && !all ? '<button class="btn" id="qv-yes" type="button">Accept this quote' + (a ? ' after all' : '') + '</button>' : '') + (s.n === 'Expired' ? '' : x.ask ? '<a class="btn line" href="' + esc(x.ask) + '">' + (s.n === 'Details needed' || s.n === 'Accepted' ? 'Send the shipment details' : 'Ask about this') + '</a>' : '') + (can && !a ? '<button class="pt-linkbtn" id="qv-pass" type="button">Not this time</button>' : '') + '</div>';
-    return (all ? '<ul class="qp-rates">' + all.map(function (r) { var mine = yes && r.trailer === yes, shut = yes ? !mine : r.closed; return '<li' + (mine ? ' data-k="on"' : shut ? ' data-k="off"' : '') + '><span>' + esc(r.trailer) + (mine ? '<em>You accepted this one</em>' : '') + '</span><b>' + (money(r.total_cents) || '<small>Not quoted on this load</small>') + '</b>' + (can && !shut && money(r.total_cents) ? '<button class="btn" type="button" data-rate="' + esc(r.pos) + '">Accept<span class="pt-sr"> the ' + esc(low(r.trailer)) + '</span></button>' : '') + '</li>'; }).join('') + '</ul>' + (g ? '<p class="qp-good">' + esc(g) + '.</p>' : '')
-      : '<p class="qv-rate">' + (rate ? '<b>' + rate + '</b>' : '') + '<span>' + (rate ? (x.sample ? 'A made-up rate' : 'All in') + (each(q) || ' for this load') + '.' : q.stands === 'requested' ? '' : q.stands === 'taken' || q.stands === 'won' ? 'We send you the final rate.' : 'No rate stands here.') + (g ? ' <span class="nb">' + esc(g).replace(/\. /, '.</span> <span class="nb">') + '.</span>' : '') + '</span></p>') +
+    return (all ? '<ul class="qp-rates">' + all.map(function (r) { var mine = yes && r.trailer === yes, shut = yes ? !mine : r.closed; return '<li' + (mine ? ' data-k="on"' : shut ? ' data-k="off"' : '') + '><span>' + esc(r.trailer) + (mine ? '<em>You accepted this one</em>' : '') + '</span><b>' + (money(r.total_cents) || '<small>' + (mine ? FINAL : NONE) + '</small>') + '</b>' + (can && !shut && money(r.total_cents) ? '<button class="btn" type="button" data-rate="' + esc(r.pos) + '">Accept<span class="pt-sr"> the ' + esc(low(r.trailer)) + '</span></button>' : '') + '</li>'; }).join('') + '</ul>' + (g ? '<p class="qp-good">' + esc(g) + '.</p>' : '')
+      : !rate && !last && !g ? '' : '<p class="qv-rate">' + (rate ? '<b>' + rate + '</b>' : '') + '<span>' + (rate ? (x.sample ? 'A made-up rate' : 'All in') + (each(q) || ' for this load') + '.' : last) + (g ? ' <span class="nb">' + esc(g).replace(/\. /, '.</span> <span class="nb">') + '.</span>' : '') + '</span></p>') +
       (s.say ? '<p class="qv-say">' + esc(s.say) + '</p>' : '') + (s.n === 'Accepted' && !q.mail && x.ask ? '<p class="qp-need">Next, we need the addresses, a contact and the hours for the pickup and the delivery. Send them here, or by email.</p>' : '') + (nx ? '<p class="qp-next">' + esc(nx) + '</p>' : '') + '<p class="lp-say" role="status" tabindex="-1"></p>' + act +
       '<div class="qv-sure" id="qv-sure" hidden></div>' + (s.n === 'Expired' || s.n === 'Declined' && q.stands === 'refused' ? askHtml(q, x) : '');
   }
@@ -141,12 +144,12 @@
   function dealHtml(q) {      // what the load is, what the rate holds, what could come on top
     var ex = extras(q); return '<div class="qp-cols2"><section aria-labelledby="qp-h-what"><h3 id="qp-h-what">Load details</h3><div class="pt-spec qv-spec">' + rows(facts(q)) + '</div></section>' + (bare(q) ? '' : '<section aria-labelledby="qp-h-in"><h3 id="qp-h-in">What the rate includes</h3><div class="pt-spec">' + rows(terms(q)) + '</div><h3 id="qp-h-out">Not included, only if it happens</h3><div class="pt-spec" id="qp-out">' + rows(ex) + '</div></section>') + '</div>' + (bare(q) ? '' : '<p class="qp-fine">Changes to dates, weight, dimensions or stops require a requote.</p>');
   }
-  function by(q) { return q.stands === 'requested' ? (q.made_on ? 'Requested ' + fd(q.made_on) : '') : (q.mail || q.mailed_on ? 'Sent by email by Luke Reiter' : 'Sent by Luke Reiter') + (q.made_on ? ', ' + fd(q.made_on) : ''); }
+  function by(q) { return q.ask ? (q.made_on ? 'Requested ' + fd(q.made_on) : '') : (q.mail || q.mailed_on ? 'Sent by email by Luke Reiter' : 'Sent by Luke Reiter') + (q.made_on ? ', ' + fd(q.made_on) : ''); }
   function page(q, x) {
     var s = state(q, x.day), ended = s.g !== 'open' || q.mail;
     return '<div class="pt-card pt-wide qv qp-one"><a class="more pt-back" href="' + esc(x.back[0]) + '">' + esc(x.back[1]) + '</a><div class="pt-lh"><div><h2 data-focus tabindex="-1">' + lane(q) + '</h2><p class="pt-refs"><span class="pt-ref">' + esc(name(q)) + (q.version > 1 ? ', updated' : '') + '</span><span class="qp-by">' + esc(by(q)) + '</span></p></div>' + chip(q, x.day) + '</div>' +
       '<div class="qp-do">' + rateHtml(q, x, s) + '</div>' + (x.who || '') + (x.pair ? pairHtml(q, x.pair, x.day) : '') + dealHtml(q) + '<div class="qp-folds">' + versionsHtml(q) + answersHtml(q) + '</div>' +
-      '<p class="qp-end">' + (x.print && money(q.total_cents) ? '<a href="' + esc(x.print) + '">Print or save a copy</a>' : '') + (ended && q.stands !== 'refused' && s.n !== 'Expired' ? '<button class="pt-linkbtn" id="qv-again" data-again type="button">Ask again</button>' : '') + '</p></div>';
+      '<p class="qp-end">' + (x.print && rated(q) ? '<a href="' + esc(x.print) + '">Print or save a copy</a>' : '') + (ended && q.stands !== 'refused' && s.n !== 'Expired' ? '<button class="pt-linkbtn" id="qv-again" data-again type="button">Ask again</button>' : '') + '</p></div>';
   }
 
   /* ---------------------------------------------------------------- one page for their files, with the rows and the order of our own quote paper. x: {day, me, tel, mail, sample} */
@@ -157,7 +160,7 @@
     var fs = facts(q).filter(function (r) { return !/^(Pickup|Delivery)$/.test(r[0]); }), a = said(q, 'yes');
     return '<div class="qs"><div class="qs-band">' + (logo ? logo.outerHTML : '<b>Engineered Freight Group</b>') + '</div><div class="qs-h"><h3>' + (yes ? 'Quote accepted' : 'Freight quote') + '</h3><span>' + esc([name(q).replace(/^Quote /, ''), full(q.made_on)].filter(Boolean).join(', ')) + '</span></div>' +
       '<div class="qs-lane"><div><span>Pickup</span><b>' + esc(q.pickup) + '</b>' + esc(full(q.pickup_on)) + '</div><div><span>Delivery</span><b>' + esc(q.delivery) + '</b>' + esc(full(q.delivery_on)) + '</div></div>' + table([['Company', x.me.company], ['Contact', [x.me.name, x.me.email].filter(Boolean).join(', ')]]) +
-      '<h4>' + (yes ? 'Accepted rate' : 'Rate') + '</h4><dl class="qs-r">' + (shown || [{ trailer: trailer(q) || 'This load', total_cents: q.total_cents }]).map(function (r) { return '<div><dt>' + esc(r.trailer) + esc(each(q)) + '</dt><dd>' + (money(r.total_cents) || 'Not quoted on this load') + '</dd></div>'; }).join('') + '</dl>' + (a && L.at(a.at) ? table([['Accepted on', L.at(a.at)]]) : '') +
+      '<h4>' + (yes ? 'Accepted rate' : 'Rate') + '</h4><dl class="qs-r">' + (shown || [{ trailer: trailer(q) || 'This load', total_cents: q.total_cents }]).map(function (r) { return '<div><dt>' + esc(r.trailer) + esc(each(q)) + '</dt><dd>' + (money(r.total_cents) || '<small>' + (yes && !(all && !t) ? FINAL : all ? NONE : 'The rate is in our email to you.') + '</small>') + '</dd></div>'; }).join('') + '</dl>' + (a && L.at(a.at) ? table([['Accepted on', L.at(a.at)]]) : '') +
       '<h4>Load details</h4>' + table(fs) + '<h4>Terms</h4>' + table(terms(q).concat([['Rate validity', q.valid_until && !yes ? (q.standard_day ? '5 business days, through ' : (open || q.mail && q.stands === 'open' ? 'Through ' : 'Was good through ')) + full(q.valid_until) : '']], extras(q), bare(q) ? [] : [['Requote', 'Changes to dates, weight, dimensions or stops require a requote']])) +
       '<p class="qs-st">' + esc(open ? 'To accept, use the button on this quote in the portal, or answer the quote email. ' + NOT_YET : s.say || NOT_YET) + '</p><div class="qs-f"><span><b>Luke Reiter</b>, Engineered Freight Group</span><span>' + esc(x.tel) + '</span><span>efg-usa.com</span></div>' + (x.sample ? '<p class="qs-s">Sample, not a real quote. The rate is made up.</p>' : '') + '</div>';
   }
@@ -174,7 +177,7 @@
    */
   function make(o) {
     var STEP = o.step || 20;
-    var S = o.source, view = o.view, on = null, gen = 0, first = null, asks = null, keys = {}, tell = '', keep = { q: '', f: 'all', lim: STEP, at: null };
+    var S = o.source, view = o.view, on = null, gen = 0, first = null, asks = null, keys = {}, tell = null, keep = { q: '', f: 'all', lim: STEP, at: null };
     function list(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x === 'object' && x.quote; }); }
     function dayOf(g) { return g && g.day || L.today(); }
     function cached(was, ask) {      // one answer is used for a minute. A fault is never kept
@@ -185,12 +188,16 @@
     function load_() { var my = gen; first = cached(first, function () { return S.quotes({}); }); return first.p.then(function (g) { if (my === gen) on = !!(g && g.on === true && Array.isArray(g.quotes)); return g; }); }
     function requests() { asks = cached(asks, function () { return S.requests(); }); return asks.p.then(function (g) { return g && g.on === true && Array.isArray(g.requests) ? g.requests.filter(function (r) { return r && r.state && r.ref; }) : []; }); }
     function fresh() { first = asks = null; }
-    function forget() { gen++; fresh(); on = null; keys = {}; away = {}; tell = ''; keep = { q: '', f: 'all', lim: STEP, at: null }; }
+    function forget() { gen++; fresh(); on = null; keys = {}; away = {}; tries = []; tell = null; keep = { q: '', f: 'all', lim: STEP, at: null }; }
     function wait() { var live = o.app.now(); view.setAttribute('aria-busy', 'true'); setTimeout(function () { if (live() && view.getAttribute('aria-busy')) view.innerHTML = '<p class="ap-wait" role="status">Getting your quotes.</p>'; }, 400); return live; }
-    function spoke() { var n = $('.lp-say', view), t = tell; tell = ''; if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); o.app.say(t); } }
+    /* tell {at, text, sure}: one line about what was just sent, for the address it belongs to and no other. sure: the same, for when that page cannot be read. */
+    window.addEventListener('hashchange', function () { if (tell && tell.at !== location.hash) tell = null; });
+    function told() { return tell && tell.at === location.hash ? tell : null; }
+    function spoke() { var n = $('.lp-say', view), t = (told() || {}).text; tell = null; if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); o.app.say(t); } }
     var LOST = 'Something went wrong on the way to our office. Try again in a minute. Each quote is also in our email to you.';
     function lost(t) {
-      o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">' + t + '</h2></div><section class="ap-p ap-note"><p>' + LOST + '</p><div class="lp-two"><button class="btn line" id="qp-retry" type="button">Try again</button><a class="btn line" href="#/quotes/new">Get a quote</a></div></section>', 'quotes', 'Quotes');
+      var w = told();
+      o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">' + t + '</h2></div><section class="ap-p ap-note">' + (w ? '<p id="qp-sure"><b>' + esc(w.sure || w.text) + '</b></p><p>We could not get the page again. Try again in a minute.</p>' : '<p>' + LOST + '</p>') + '<div class="lp-two"><button class="btn line" id="qp-retry" type="button">Try again</button><a class="btn line" href="#/quotes/new">Get a quote</a></div></section>', 'quotes', 'Quotes');
       $('#qp-retry', view).addEventListener('click', function () { fresh(); o.app.route(); });
     }
 
@@ -226,20 +233,21 @@
           o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Quotes</h2><a class="btn" href="#/quotes/new">Get a quote</a></div><p class="lp-say" role="status" tabindex="-1"></p><section class="ap-p qp" aria-labelledby="qp-h"><h3 id="qp-h">Quote history</h3>' + (g.mail_history === true ? '<p class="qp-in">This includes the quotes we sent you by email.</p>' : '') +
             '<div class="qp-find"><div class="msgf"><div class="fld"><label for="qp-q">Search by town, quote number or freight</label><input id="qp-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" value="' + esc(keep.q) + '"></div></div><div class="qp-f" role="group" aria-label="Show quotes">' + FILTER.map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>'; }).join('') + '</div></div>' +
             (rs ? '' : '<p class="ap-behind">We could not get your open requests just now, so one may be missing here.</p>') + '<p class="pt-count" id="qp-count" role="status"></p><div id="qp-list"></div></section>', 'quotes', 'Quotes', !!keep.at);
-          var input = $('#qp-q', view), box = $('#qp-list', view), pages = null, more = false, turn = 0, timer = 0, busy = false;
+          var input = $('#qp-q', view), box = $('#qp-list', view), pages = null, of = null, asking = null, more = false, turn = 0, timer = 0, busy = false;      // of: the words these pages were found with. asking: the words that are being looked for
           function all() {
             var t = trim(keep.q), low_ = more && pages.length ? pages[pages.length - 1].made_on || '' : '', had = {}; pages.forEach(function (q) { had[q.quote] = 1; });
             return pages.concat(post.filter(function (q) { return !(q.quote && had[q.quote]) && finds(q, t); }), want.filter(function (q) { return finds(q, t); })).filter(function (q) { return keep.f === 'all' || state(q, day).g === keep.f; }).filter(function (q) { return !low_ || q.made_on >= low_; }).sort(newest);      // while the office holds older ones, nothing older than its last one stands here yet
           }
+          function pressed() { $$('.qp-f button', view).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === keep.f ? 'true' : 'false'); }); }
           function paint(at) {
             var a = all(), some_ = a.slice(0, keep.lim), n = some_.length, rest = more || a.length > n, t = trim(keep.q), f = (FILTER.filter(function (x) { return x[0] === keep.f; })[0] || FILTER[0])[1].toLowerCase(); f = keep.f === 'all' ? '' : f + ' ';
-            box.removeAttribute('aria-busy'); $$('.qp-f button', view).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === keep.f ? 'true' : 'false'); });
+            box.removeAttribute('aria-busy'); pressed();
             $('#qp-count', view).textContent = !n ? '' : (rest ? 'The newest ' + n + ' ' + f + 'quotes' : n + ' ' + f + (n === 1 ? 'quote' : 'quotes')) + (t ? ' for \u201c' + t + '\u201d' : '') + '.' + (o.sample ? ' Made-up rates.' : '');
             box.innerHTML = (n ? '<div class="qp-cols" aria-hidden="true"><span>Lane</span><span>Trailer</span><span>Date</span><span>Status</span><span class="r">Rate</span></div><ul class="pt-loads">' + some_.map(function (q) { return row(q, day); }).join('') + '</ul>' :
               '<div class="ap-miss"><p>' + (t ? 'No ' + f + 'quote matches \u201c' + esc(t) + '\u201d. Try one town, or the number.' : keep.f === 'all' ? 'No quotes yet. Each one we send you shows here.' : 'No ' + f + 'quotes right now.') + '</p>' + (t || keep.f !== 'all' ? '<button class="btn line" id="qp-clear" type="button">Show all quotes</button>' : '') + '</div>') +
               (rest ? '<p class="qp-older"><button class="btn line" id="qp-older" type="button">Show older quotes</button></p>' : g.mail_more === true && post.length ? '<p class="pt-none">The oldest emailed quotes are not listed here. They are in your email.</p>' : '');
             var b = $('#qp-older', view), c = $('#qp-clear', view);
-            if (b) b.addEventListener('click', function () { b.disabled = true; b.textContent = 'Getting older quotes\u2026'; keep.lim = n + STEP; fill(n); });
+            if (b) b.addEventListener('click', function () { b.disabled = true; b.textContent = 'Getting older quotes\u2026'; keep.lim = n + STEP; show(n); });
             if (c) c.addEventListener('click', function () { keep.q = ''; keep.f = 'all'; keep.lim = STEP; input.value = ''; start(); input.focus(); });
             if (at != null) { var r = $$('.qp-r', box)[at]; if (r) r.focus(); }
           }
@@ -252,12 +260,14 @@
             })();
           }
           function add(x) { var was = pages.length; list(x && x.quotes).forEach(function (q) { if (!pages.some(function (p) { return String(p.quote) === String(q.quote); })) pages.push(q); }); more = !!(x && x.more === true && pages.length > was); return pages.length > was; }
-          function down() { box.removeAttribute('aria-busy'); $('#qp-count', view).textContent = ''; box.innerHTML = '<div class="ap-miss"><p>' + LOST + '</p><button class="btn line" id="qp-retry" type="button">Try again</button></div>'; $('#qp-retry', view).addEventListener('click', function () { start(); }); }
+          function down() { of = asking = null; box.removeAttribute('aria-busy'); $('#qp-count', view).textContent = ''; box.innerHTML = '<div class="ap-miss"><p>' + LOST + '</p><button class="btn line" id="qp-retry" type="button">Try again</button></div>'; $('#qp-retry', view).addEventListener('click', function () { start(); }); }
           function start(then) {
-            var my = ++turn, t = clean(keep.q); (t ? S.quotes({ find: t }) : load_()).then(function (x) { if (!live() || my !== turn) return; pages = []; add(x); fill(); if (then) then(); }).catch(function () { if (live() && my === turn) down(); });
+            var my = ++turn, t = clean(keep.q); clearTimeout(timer); asking = t; box.setAttribute('aria-busy', 'true'); (t ? S.quotes({ find: t }) : load_()).then(function (x) { if (!live() || my !== turn) return; pages = []; of = t; asking = null; add(x); fill(); if (then) then(); }).catch(function () { if (live() && my === turn) down(); });
           }
-          input.addEventListener('input', function () { keep.q = input.value; keep.lim = STEP; clearTimeout(timer); timer = setTimeout(start, 250); });
-          $('.qp-f', view).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !pages) return; keep.f = b.getAttribute('data-f'); keep.lim = STEP; fill(); });
+          /* A filter, or more of them: on the pages that belong to the words in the box. When those are still on their way, the filter is used as they come in. */
+          function show(at) { var t = clean(keep.q); if (asking === t) return; if (of !== t) { keep.lim = STEP; start(); } else fill(at); }
+          input.addEventListener('input', function () { turn++; asking = of = null; box.setAttribute('aria-busy', 'true'); keep.q = input.value; keep.lim = STEP; clearTimeout(timer); timer = setTimeout(start, 250); });
+          $('.qp-f', view).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; keep.f = b.getAttribute('data-f'); keep.lim = STEP; pressed(); show(); });
           box.addEventListener('click', function (e) { var a = e.target.closest('.qp-r'); if (a) keep.at = { y: window.pageYOffset, href: a.getAttribute('href') }; });
           start(function () { spoke(); if (!keep.at) return; var at = keep.at, tries = 0; keep.at = null; (function back() { if (!live()) return; if (busy && tries++ < 40) { setTimeout(back, 50); return; } var r = $$('.qp-r', box).filter(function (x) { return x.getAttribute('href') === at.href; })[0]; if (r) r.focus({ preventScroll: true }); window.scrollTo({ top: at.y, behavior: 'instant' }); })(); });      // back from a quote: the same place in the list
         });
@@ -274,21 +284,21 @@
     function find(id, parts, then) {
       var live = wait();
       load_().then(function (g) {
-        if (!live()) return; if (!on) { o.off(parts); return; }
+        if (!live()) return; if (!on) { if (told()) throw new Error('gone'); o.off(parts); return; }
         var list_ = /^mail-/.test(id) ? Promise.resolve(mailed(g)) : /^W-/.test(id) ? requests().then(function (rs) { return rs.map(asked); }) : S.quotes({ quote: id }).then(function (x) { return list(x && x.quotes).filter(function (q) { return String(q.quote) === id; }); });
         return list_.then(function (a) {
           if (!live()) return; var q = a.filter(function (x) { return !x.id || x.id === id; })[0];
-          if (!q) { o.app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/quotes">Quotes</a><h2 data-focus tabindex="-1">We can\u2019t find that quote here</h2><p class="pt-lede">The link may be old or cut short. The quote is in our email to you, and you can accept it by answering that email.</p><div class="lp-two"><a class="btn line" href="#/quotes">Your quotes</a><a class="btn line" href="#/messages">Send a message</a></div></div>', 'quotes', 'Quote not found'); return; }
+          if (!q && told()) throw new Error('gone'); if (!q) { o.app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/quotes">Quotes</a><h2 data-focus tabindex="-1">We can\u2019t find that quote here</h2><p class="pt-lede">The link may be old or cut short. The quote is in our email to you, and you can accept it by answering that email.</p><div class="lp-two"><a class="btn line" href="#/quotes">Your quotes</a><a class="btn line" href="#/messages">Send a message</a></div></div>', 'quotes', 'Quote not found'); return; }
           then(q, list(g.quotes), dayOf(g), live);
         });
-      }).catch(function () { if (live()) { if (on) lost('We can\u2019t show this quote right now'); else o.off(parts); } });
+      }).catch(function () { if (live()) { if (on || told()) lost('We can\u2019t show this quote right now'); else o.off(parts); } });
     }
     function at_(q) { return '#/quotes/' + encodeURIComponent(q.id || q.quote); }
     function askAt(q, day) { var n = state(q, day).n; return '#/messages/' + (q.quote ? 'quote-' + encodeURIComponent(q.quote) + (n === 'Accepted' || n === 'Details needed' ? '/details' : '') : ''); }
     function one(id, parts) {
       find(id, parts, function (q, qs, day, live) {
         function draw() {
-          if (!live()) return; var quiet = !!tell;
+          if (!live()) return; var quiet = !!told();
           o.app.mount(page(q, { day: day, back: ['#/quotes', 'Quotes'], me: o.me(), sample: o.sample, pair: pairOf(q, qs, day), ask: askAt(q, day), print: at_(q) + '/print', who: window.EFGApp.who('', '') }), 'quotes', name(q), quiet); bind(q, day, parts); spoke();
         }
         if (q.stands !== 'won' || !o.load) { draw(); return; }
@@ -296,7 +306,7 @@
           if (!live()) return; if (!l) { draw(); $('.qv-go', view).insertAdjacentHTML('afterbegin', '<a class="btn" href="#/loads">See it under Loads</a>'); return; }
           o.showLoad(l, function () {
             var b = $('.pt-back', view), c = $('.pt-card', view); if (b) { b.href = '#/quotes'; b.textContent = 'Quotes'; } if (!c || $('#qp-was', c)) return;
-            c.insertAdjacentHTML('beforeend', '<section class="pt-sec"><details class="lp-more" id="qp-was"><summary><h3>Your ' + esc(low(name(q))) + (money(q.total_cents) ? ', ' + money(q.total_cents) : '') + '</h3></summary>' + dealHtml(q) + '<p class="qp-end"><a href="' + at_(q) + '/print">Print or save a copy</a></p></details></section>');
+            c.insertAdjacentHTML('beforeend', '<section class="pt-sec"><details class="lp-more" id="qp-was"><summary><h3>Your ' + esc(low(name(q))) + (money(q.total_cents) ? ', ' + money(q.total_cents) : '') + '</h3></summary>' + dealHtml(q) + (rated(q) ? '<p class="qp-end"><a href="' + at_(q) + '/print">Print or save a copy</a></p>' : '') + '</details></section>');
           });
         });
       });
@@ -314,7 +324,7 @@
         S.say(keyed(w)).then(function (r) { return r && r.ok ? '' : r && WHY[r.why] ? r.why : 'shape'; }, function () { return 'fault'; }).then(function (bad) {
           if (bad !== 'fault') done(w); fresh(); if (!live()) return;
           if (/^(fault|long|busy|off|which)$/.test(bad)) { b.disabled = false; b.textContent = was; e.textContent = bad === 'fault' ? FAULT : WHY[bad]; e.hidden = false; return; }
-          tell = bad ? WHY[bad] : thanks; o.app.next(); one(String(q.quote), parts);      // it is drawn again from what the office says now, also when the quote moved in between
+          tell = { at: location.hash, text: bad ? WHY[bad] : thanks, sure: !bad && w.said === 'yes' ? 'We have your acceptance. ' + NOT_YET : '' }; o.app.next(); one(String(q.quote), parts);      // it is drawn again from what the office says now, also when the quote moved in between
         });
       }
       function accept(b, r) {
@@ -335,14 +345,15 @@
         function bad(t) { er.textContent = t; er.hidden = false; if (i) { i.setAttribute('aria-invalid', 'true'); i.focus(); } }
         er.hidden = true; if (i) { i.removeAttribute('aria-invalid'); if (!i.value || i.value < L.today()) { bad('Pick today or a later day.'); return; } w.on = i.value; }
         b.disabled = true; S.ask(keyed(w)).then(function (r) {
-          done(w); if (r && r.ok) { fresh(); tell = r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : 'We have your request. The updated rate shows here when Luke sends it.'; keep = { q: '', f: 'all', lim: STEP, at: null }; if (live()) location.hash = '#/quotes'; return; }
-          b.disabled = false; if (!live()) return; if (r && r.why === 'date') bad(WHY.date); else if (r && r.why === 'busy') bad(WHY.busy); else o.again(q, reuse(q));      // the door does not take it like this: the form does
+          done(w); if (r && r.ok) { fresh(); tell = { at: '#/quotes', text: r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : 'We have your request. The updated rate shows here when Luke sends it.' }; keep = { q: '', f: 'all', lim: STEP, at: null }; if (live()) location.hash = '#/quotes'; return; }
+          b.disabled = false; if (!live()) return; if (r && r.why === 'date') bad(WHY.date); else if (r && r.why === 'busy') bad(WHY.busy); else { var f_ = reuse(q); f_.pickup_date = w.on || q.pickup_on; o.again(q, f_); }      // the door does not take it like this: the form does
         }, function () { b.disabled = false; if (live()) { er.textContent = FAULT; er.hidden = false; } });
       });
     }
 
     function print(id, parts) {
       find(id, parts, function (q, qs, day) {
+        if (q.ask) { one(id, parts); return; }      // a request has no paper
         var t = $('.ab-tel'), tel = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent);
         o.app.mount('<div class="pp qp-print"><div class="pp-hide"><a class="more pt-back" href="' + at_(q) + '">Back to the quote</a><div class="ap-h"><h2 data-focus tabindex="-1">A copy for your files</h2><button class="btn" id="qp-pr" type="button">Print or save as PDF</button></div></div>' + paper(q, { day: day, me: o.me(), tel: tel ? tel[0] : '', sample: o.sample }) + '</div>', 'quotes', name(q) + ', a copy');
         $('#qp-pr', view).addEventListener('click', function () { var was = document.title; document.title = 'EFG ' + low(name(q)); window.print(); document.title = was; });
@@ -352,21 +363,29 @@
     /* ---------------------------------------------------------------- a request through the office's door, once
      * file(words) -> {how: 'in', ref}        the office has it.
      *                {how: 'no', why}        the office does not have it, for sure: the form may go the way it always went.
-     *                {how: 'lost'}           nobody can say. It must not go another way. Pressed again, it carries the same key, so the office still takes it once. */
-    var away = {};      // words that went the old way already: they stay on it
+     *                {how: 'lost'}           nobody can say. It must not go another way. Pressed again, it carries the same key, so the office still takes it once.
+     * What is on its way is kept by the page (o.tries), so the same request pressed again after a reload is still the same one: {t: what it says, at, key, w: the words as they went, had: what the office held before}. It goes away with a clear answer, and at sign-out. */
+    var away = {}, tries = [];      // away: words that went the old way already, they stay on it
+    function says(w) { return JSON.stringify([w.fields, w.stops && w.stops.length ? w.stops : 0]); }      // without the quote it came from: after a reload the form does not know that any more
+    function trying() { var a = o.tries && o.tries(); return (a && a.length ? a : tries).filter(function (x) { return x && x.key && x.w; }); }
+    function tried(w) { return w && trying().filter(function (x) { return x.t === says(w); })[0] || null; }
+    function note(t, x, my) { if (my !== gen) return; tries = trying().filter(function (y) { return y.t !== t; }).concat(x || []).slice(-9); if (o.tries) o.tries(tries); }
     function file(w) {
-      var t = JSON.stringify(w), x = keyed(w), had = null; if (away[t]) return Promise.resolve({ how: 'no', why: 'away' });
+      var my = gen, t = says(w), old = tried(w), x, had = old && old.had || null, k; if (away[t]) return Promise.resolve({ how: 'no', why: 'away' });
       function refs() { return S.requests().then(function (g) { return g && g.on === true && Array.isArray(g.requests) ? g.requests : null; }); }
-      function in_(ref) { done(w); asks = null; return { how: 'in', ref: ref || '' }; }
+      if (old) w = old.w; x = { key: old ? old.key : key() }; for (k in w) x[k] = w[k];
+      function no(why) { away[t] = 1; note(t, null, my); return { how: 'no', why: why }; }
+      function in_(ref) { note(t, null, my); asks = null; return { how: 'in', ref: ref || '' }; }
       function heard(r) {      // an answer without an ok comes from an office that has no such door yet
-        if (r && r.ok) return in_(r.ref); if (r && r.ok === false) { away[t] = 1; if (r.why === 'off') { on = false; first = null; } return { how: 'no', why: r.why || '' }; } if (r && typeof r === 'object' && !('ok' in r)) { away[t] = 1; return { how: 'no', why: 'none' }; } throw new Error('no answer'); }
-      return refs().then(function (a) { had = a && a.map(function (r) { return r.ref; }); }, function () { /* the last look below then proves nothing */ }).then(function () {
+        if (r && r.ok) return in_(r.ref); if (r && r.ok === false) { if (r.why === 'off') { on = false; first = null; } return no(r.why || ''); } if (r && typeof r === 'object' && !('ok' in r)) return no('none'); throw new Error('no answer'); }
+      return (old ? Promise.resolve() : refs().then(function (a) { had = a && a.map(function (r) { return r.ref; }); }, function () { /* the last look below then proves nothing */ })).then(function () {
+        if (!old) note(t, { t: t, at: Date.now(), key: x.key, w: w, had: had }, my);
         return S.ask(x).then(heard).catch(function () {
           return S.ask(x).then(heard).catch(function (e) {
             if (e.said !== 403 || !had) return { how: 'lost' };      // cut off on the way: it may have come in
             return refs().then(function (a) {      // refused twice in plain words. Is it there all the same?
               if (!a) return { how: 'lost' }; var f = w.fields, hit = a.filter(function (r) { return had.indexOf(r.ref) < 0 && plain(r.pickup) === plain(f.pickup_city) && plain(r.delivery) === plain(f.delivery_city); })[0];
-              if (hit) return in_(hit.ref); away[t] = 1; return { how: 'no', why: 'down' };
+              return hit ? in_(hit.ref) : no('down');
             }, function () { return { how: 'lost' }; });
           });
         });
@@ -381,8 +400,8 @@
       else if (!a || a === 'all' || a === 'history') { if (!a && on === false) { load_().then(function () { /* asked again for the next time */ }, function () { /* off */ }); o.form(false); } else history(!a); }
       else if (parts[2] === 'print') print(a, parts); else one(a, parts);
     }
-    return { route: route, load: load_, file: file, fresh: fresh, forget: forget, isOn: function () { return on === true; } };
+    return { route: route, load: load_, file: file, tried: function (w) { return !!tried(w); }, fresh: fresh, forget: forget, isOn: function () { return on === true; } };
   }
 
-  window.EFGQuotes = { make: make, page: page, paper: paper, state: state, money: money, reuse: reuse, extras: extras, trailer: trailer, key: key };
+  window.EFGQuotes = { make: make, page: page, paper: paper, state: state, money: money, reuse: reuse, extras: extras, trailer: trailer, rated: rated, key: key };
 })();

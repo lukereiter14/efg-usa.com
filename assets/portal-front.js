@@ -100,7 +100,7 @@
   /* ask(o): draws the request and looks after it until it is sent.
    *   o.app, o.view     the frame.      o.carry() / o.setCarry(c)   what came along from a load or a tool.      o.me   {name, company, phone, email} as far as we know them
    *   o.loads, o.saved, o.map            for the lines of quote-more.js and stops.js.      o.urgent   an old link to the rush request
-   *   o.send(f, x) -> Promise<'real'|'mail'|false>      x: {subject, fields(fd), text}      o.after(r, card)   it went      o.know(me)   a name was typed for the first time */
+   *   o.send(f, x) -> Promise<'real'|'mail'|false|{how: 'lost'}>      x: {subject, fields(fd), text}      o.after(r, card)   it went      o.know(me)   a name was typed for the first time */
   function ask(o) {
     var app = o.app, view = o.view, T = $('#tpl-quote'), M = window.EFGMore, U = window.EFGUrgent, S = window.EFGStops, c = o.carry(), box = document.createElement('div');
     box.appendChild(T.content.cloneNode(true)); app.mount(box.firstElementChild, 'quote', 'Get a quote');
@@ -121,6 +121,11 @@
     var made = $('.qm', f); if (made) $('.qk-opt', f).appendChild(made);
     if (c) carried();
     if (M) M.wait(f, { carry: c, open: function () { o.setCarry(null); ask(o); } });
+    /* Sent, and no answer came: nobody can say if it came in. The same words go once, also after a reload. Other words are another request, and the page says so. */
+    var LOST = 'We can\u2019t tell if it came in. Press Send again. It goes only once.', lost = document.createElement('p'), unsure = false; lost.className = 'fail'; lost.id = 'qk-lost'; lost.setAttribute('role', 'alert'); lost.tabIndex = -1; lost.hidden = true; if (fail) fail.insertAdjacentElement('afterend', lost);
+    function tried() { return !!o.tried && o.tried(f, fields(new FormData())); }
+    function doubt() { unsure = true; if (fail) fail.hidden = true; lost.textContent = tried() ? LOST : 'You changed this request, so it goes as a new one. The first one may have come in too.'; lost.hidden = false; $$('.qk-not', card).forEach(function (n) { n.textContent = lost.textContent; }); }
+    if (tried()) doubt();
     if (U) { U.sync(f); if (o.urgent) { U.set(f, true); window.history.replaceState(null, '', '#/quotes'); } }
 
     function carried() {
@@ -129,7 +134,7 @@
       if (c.fields.stops && S) S.fill(f, c.fields.stops, true);
       if (c.more && M) M.set(f, c.more);
       var b = document.createElement('div'); b.className = 'pt-carried';
-      b.innerHTML = '<p><b>' + (c.load ? (c.back ? 'The way back of load ' : 'Same as load ') + esc(c.load.id) : c.quote ? 'Same as ' + esc(c.named || 'quote ' + c.quote) : 'Filled in from Tools: ' + esc(c.tool.name)) + '.</b> ' + (c.load ? 'Pick the new day, then press Send.' : 'Check it, then press Send.') + ' Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(c.load.uid || c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + encodeURIComponent(c.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
+      b.innerHTML = '<p><b>' + (c.load ? (c.back ? 'The way back of load ' : 'Same as load ') + esc(c.load.id) : c.quote ? 'Same as ' + esc(c.named || 'quote ' + c.quote) : 'Filled in from Tools: ' + esc(c.tool.name)) + '.</b> ' + (c.load ? 'Pick the new day, then press Send.' : 'Check it, then press Send.') + ' <span class="qk-not">Nothing has been sent yet.</span></p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(c.load.uid || c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + encodeURIComponent(c.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
       f.parentNode.insertBefore(b, f);
       $('button', b).addEventListener('click', function () { o.setCarry(null); if (M) M.leave(f); ask(o); });
       f.addEventListener('input', function (e) {
@@ -158,7 +163,7 @@
         o.place = window.EFGTools.place(toolBox, k, { sample: o.sample, close: function () { shut(); b.focus(); }, carry: function (x) { Object.keys(x || {}).forEach(function (n) { var el = f.elements[n]; if (!el || !el.name || n === 'stops') return; if (n === 'description') el.value = (trim(el.value) ? trim(el.value) + '\n' : '') + x[n]; else if (!trim(el.value)) el.value = x[n]; }); shut(); f.dispatchEvent(new Event('input', { bubbles: true })); details.open = true; } });
       });
     });
-    f.addEventListener('input', function () { draw(); if (heldSame && same_() !== heldSame) { heldSame = ''; twice.hidden = true; } }); f.addEventListener('change', draw);
+    f.addEventListener('input', function () { draw(); if (unsure) doubt(); if (heldSame && same_() !== heldSame) { heldSame = ''; twice.hidden = true; } }); f.addEventListener('change', draw);
     var twice = document.createElement('p'); twice.className = 'qm-note'; twice.setAttribute('role', 'alert'); twice.hidden = true; $('.fact', f).insertAdjacentElement('beforebegin', twice);
     draw();
 
@@ -212,15 +217,15 @@
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending\u2026' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (btn.disabled) return; if (fail) fail.hidden = true;
+      e.preventDefault(); if (btn.disabled) return; if (fail) fail.hidden = true; lost.hidden = true;
       if (M && M.ready && M.ready(f)) { M.ready(f).then(function () { f.requestSubmit(); }); return; }      // Send right after the line was typed: it is read first
       var bad = check(); if (bad) { go(bad); return; }
       if (val('botcheck')) { $('#pt-sum', card).textContent = text(true); o.setCarry(null); app.say(window.EFGApp.received(card, 'real')); return; }       // a robot filled the hidden field: look like it worked, send nothing
       if (M && M.hold(f)) return;      // a day that is gone, or a PO we have seen: it is asked once
       var sig = same_(), was = sent.same(sig);
       if (was && heldSame !== sig) { heldSame = sig; twice.textContent = 'You already sent this one ' + when(was.at) + ', and it is waiting for your rate. If you want to send it a second time, press Send once more.'; twice.hidden = false; return; }
-      busy(true);
-      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: text }).then(function (m) { busy(false); if (m) finish(m.how || m, sig, m.ref); else if (fail) { fail.hidden = false; fail.focus(); } }, function () { busy(false); if (fail) { fail.hidden = false; fail.focus(); } });
+      busy(true); unsure = false;
+      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: text }).then(function (m) { busy(false); if (m && m.how === 'lost') { doubt(); lost.focus(); } else if (m) finish(m.how || m, sig, m.ref); else if (fail) { fail.hidden = false; fail.focus(); } }, function () { busy(false); if (fail) { fail.hidden = false; fail.focus(); } });
     });
     f.addEventListener('input', function (e) {
       var w = e.target.closest ? e.target.closest('[data-f]') : null; if (w && w.classList.contains('bad')) mark(w.getAttribute('data-f'), '');
@@ -254,7 +259,8 @@
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Your requests and quotes</h2></div><section class="ap-p">' + (made.length || asked.length ? '<ul class="ap-ql">' + made.map(function (x) { return quoteLine(x); }).join('') + asked.filter(function (r) { return !r.quote; }).map(function (r) { return line(r, wait.indexOf(r.id) >= 0); }).join('') + '</ul>' : '<p class="pt-none">Nothing here yet. A request you send from this device shows here.</p>') +
       '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes/new">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
   }
-  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (kind(x) ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(kind(x)) + '</span>' : '') + '</a></li>'; }
+  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>' + esc(quoteName(String(x.quote))) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' && !rated(x) ? 'Your rate is in our email to you' : k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (kind(x) ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(kind(x)) + '</span>' : '') + '</a></li>'; }
+  function rated(x) { return !window.EFGQuotes || window.EFGQuotes.rated(x); }
   function kind(x) { return window.EFGQuotes ? window.EFGQuotes.trailer(x) : x.trailer || ''; }
 
   function quoteName(n) { return 'Quote ' + (/^\d+$/.test(n) ? 'Q-' : '') + n; }
@@ -298,5 +304,5 @@
     $('#hi-no').addEventListener('click', function () { o.done(null); });
   }
 
-  window.EFGFront = { sent: sent, mailedBy: mailedBy, when: when, line: line, quoteLine: quoteLine, ask: ask, request: request, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
+  window.EFGFront = { sent: sent, mailedBy: mailedBy, when: when, line: line, quoteLine: quoteLine, rated: rated, ask: ask, request: request, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
 })();

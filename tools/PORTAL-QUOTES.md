@@ -29,6 +29,14 @@ The three extra charges for an office that sends no `extras` stand once, in `EXT
 
 ## A request goes one way
 
-With quotes on it goes through `{do: "request"}`. It goes the old way when quotes are off, when the office refuses it, or when a filled box is one the door does not take (urgent, trucks, options, files). When nobody can say whether it came in, it is not sent the other way: the page says so, and pressing again carries the same key.
+With quotes on it goes through `{do: "request"}`. It goes the old way when quotes are off, when the office refuses it, or when a filled box is one the door does not take (urgent, trucks, options, files). When nobody can say whether it came in, it is not sent the other way: the page says so ("We can't tell if it came in. Press Send again. It goes only once."), and pressing again carries the same key. The key waits on the device with the request (`EFGMore.tries`), for that person and company, so a reload changes nothing. A clear answer or signing out takes it away. A request that was changed in between is a new one, and the page says that too.
+
+An old quote that is asked for again and goes the old way says "Same freight as quote Q-5105." in its notes.
+
+## A quote without a rate, and a closed request
+
+`open` with no `total_cents` and no priced `rates[]`: "The rate is in our email to you." It has no accept button, no copy to print, and does not stand under Needs you. `taken` or `won` with no `total_cents`: "We send you the final rate."
+
+A request the office calls `closed` reads "Closed" and says nothing about how it ended, because it may have been booked by email.
 
 Test: `node tools/test-portal-quotes.js`

@@ -128,3 +128,7 @@
 .qs-s{margin-top:8px;font-weight:700}
 @media (max-width:599px){.qs>:not(.qs-band){margin-inline:16px}.qs-band{padding-inline:16px}.qs dl>div{grid-template-columns:7.5rem minmax(0,1fr)}}
 @media print{.qp-print .pp-hide{display:none!important}.qs{max-width:none;margin:0;padding:0;border:0;font-size:10.5pt}.qs>:not(.qs-band){margin-inline:0}.qs h4,.qs dl>div,.qs-st,.qs-f{break-inside:avoid}.qs h4{break-after:avoid}}
+
+/* words where a rate would stand, and a box that opens with its one line */
+.qs-r small{font:400 .9375rem/1.4 var(--disp);letter-spacing:0}
+.qp-one .qp-do .qv-say:first-child{margin-top:0}

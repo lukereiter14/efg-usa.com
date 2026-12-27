@@ -322,7 +322,7 @@ ok(!/quote-more/.test(read('send-a-load.html')), 'the public request does not lo
   }
   const got = (i, k) => (W.posts[i].find(x => x[0] === k) || [])[1], F = '#pt-qf';
   const signIn = async p => { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); };
-  const unfold = async (p, s) => { await p.waitForSelector(s, { state: 'attached' }); await p.evaluate(() => { document.querySelectorAll('.lp-more,#qk-more').forEach(d => { d.open = true; }); const w = document.querySelector('#lp-ways'); if (w && w.hidden) document.querySelector('#lp-repeat').click(); }); await p.waitForSelector(s); };      // the details of a load and of a request are folded away: the test opens them
+  const unfold = (p, s) => p.waitForFunction(s => { document.querySelectorAll('.lp-more,#qk-more').forEach(d => { d.open = true; }); const w = document.querySelector('#lp-ways'), e = document.querySelector(s); if (w && w.hidden) document.querySelector('#lp-repeat').click(); return !!e && !!e.getClientRects().length; }, s);      // the details of a load and of a request are folded away: the test opens them
   const to = async (p, h, s) => { await p.evaluate(x => { location.hash = x; }, h); await unfold(p, s); };
   const open = async (page, w = 1280, o = {}) => {
     W = { posts: [], saved: [], loads: [], mail: true, who: 'a', companies: [{ id: '1', name: 'Example Steel (made up)' }], ...o.world };
