@@ -6,12 +6,12 @@
   /* o: {view, mount(html, title, quiet), loads(), quotes(), docs(load), file(doc) -> Promise<{blob, name}>, on(days, hour) -> a time, day(n) -> a day, say(words) the answer to a quote, gave(quote) its shipment details came, map} */
   window.EFGLinkSample = function (o) {
     var CODE = '123456', L = window.EFGLoad, opened = {}, said = {}, links = {}, n = 0, now = null, name = '', ok = { ok: true };
-    var ZONE = { IN: 'America/Chicago', OH: 'America/New_York', TN: 'America/Chicago', OK: 'America/Chicago', MI: 'America/Detroit', KY: 'America/Kentucky/Louisville', PA: 'America/New_York', GA: 'America/New_York', WI: 'America/Chicago' };
+    var ZONE = { IN: 'America/Chicago', OH: 'America/New_York', TN: 'America/Chicago', OK: 'America/Chicago', MI: 'America/Detroit', KY: 'America/Kentucky/Louisville', PA: 'America/New_York', GA: 'America/New_York', NC: 'America/New_York', CO: 'America/Denver', MO: 'America/Chicago', IL: 'America/Chicago', WI: 'America/Chicago' };
     var RATE = { 'SAMPLE-3': 'SAMPLE-Q4', 'SAMPLE-6': 'SAMPLE-Q5' };      // the quote a load came from. The others get one made for them
     function no(why) { return { ok: false, why: why }; }
     function copy(x) { return JSON.parse(JSON.stringify(x)); }
     function words(k) { return said[k] = said[k] || []; }
-    function parse(k) { var m = /^(quote|customer|plant|receiver|payer)-(SAMPLE-Q?\d+)$/.exec(k); return m ? { who: m[1] === 'quote' ? 'customer' : m[1], quote: m[1] === 'quote' ? m[2] : '', id: m[2] } : null; }
+    function parse(k) { var m = /^(quote|customer|plant|receiver|payer|whole)-(SAMPLE-Q?\d+)$/.exec(k); return m ? { who: m[1] === 'quote' ? 'customer' : m[1], quote: m[1] === 'quote' ? m[2] : '', id: m[2] } : null; }
     function end(s, p) { return s ? { date: s.date, from: s.from, to: s.to, how: s.how, zone: ZONE[p.state] || 'America/Chicago' } : null; }
     function quoteOf(l) {
       var q = o.quotes().filter(function (x) { return x.quote === RATE[l.id]; })[0]; if (q) return copy(q);
@@ -28,15 +28,16 @@
         return { who: 'customer', stage: 'quote', as_of: new Date().toISOString(), open: false, code: false, typed: false, code_on: true, trailer: q.trailer, from: town(q.pickup), to: town(q.delivery), pickup: { date: q.pickup_on }, delivery: { date: q.delivery_on }, quote: q, may_answer: q.stands === 'open' && !q.said && !q.pair_taken, may_send_on: false, pays: true, links: [], said: copy(words(k)) };
       }
       if (!l) return null; f = l.facts; x = f.steps.filter(function (s) { return s.key === 'delivered' && s.done; })[0];
-      p = { who: w.who, stage: L.stage(f.milestone), as_of: f.as_of, open: w.who === 'plant' || w.who === 'receiver' || !!opened[k], code: false, typed: false, code_on: true, sent_to: w.who === 'payer' ? 'a***@example.com' : 's***@example.com', trailer: l.equipment, said: copy(words(k)) }; if (!p.open) p.code = true;
+      p = { who: w.who, stage: L.stage(f.milestone), as_of: f.as_of, open: /^(plant|receiver|whole)$/.test(w.who) || !!opened[k], code: false, typed: false, code_on: true, sent_to: w.who === 'payer' ? 'a***@example.com' : 's***@example.com', trailer: l.equipment, said: copy(words(k)) }; if (!p.open) p.code = true;
       if (w.who !== 'receiver') { p.from = l.origin; p.pickup = end(f.pickup, l.origin); } if (w.who !== 'plant') { p.to = l.dest; p.delivery = end(f.delivery, l.dest); p.eta = f.eta; }
       if (!p.open) { p.said = []; return p; } p.number = l.id; if (w.who !== 'receiver') p.refs = l.refs;
-      if (w.who === 'plant' || w.who === 'customer') { p.pickup_no = 'SAMPLE-PU-' + l.id.slice(7); p.pickup_at = { street: '100 Sample Street', zip: '' }; }
+      if (/^(plant|customer|whole)$/.test(w.who)) { p.pickup_no = 'SAMPLE-PU-' + l.id.slice(7); p.pickup_at = { street: '100 Sample Street', zip: '' }; }
       if (w.who === 'plant') { p.truck = f.carrier ? { carrier: f.carrier.name, usdot: f.carrier.usdot, driver: null, number: f.driver && f.driver.truck } : null; p.ready = { freight: l.commodity, pieces: l.pieces, weight_lb: l.weightLb, tarp: 'No tarps', papers: ['Bill of lading', 'Packing list'] }; return p; }
       if (w.who === 'receiver') { p.freight = l.commodity; p.pieces = l.pieces; p.weight_lb = l.weightLb; p.time_ok = p.said.some(function (s) { return s.what === 'time_ok'; }); return p; }
+      if (w.who === 'whole') { p.freight = l.commodity; p.pieces = l.pieces; p.weight_lb = l.weightLb; p.delivery_at = { street: '200 Sample Avenue', zip: '' }; p.papers = papers(l, false).filter(function (d) { return d.kind !== 'invoice'; }); p.facts = copy(f); p.facts.history = copy(l.history || []); if (p.facts.driver) delete p.facts.driver.phone; return p; }
       q = quoteOf(l); p.rate_cents = q.total_cents; p.papers = papers(l, w.who === 'payer'); p.invoice = l.id === 'SAMPLE-6' ? { on: o.day(-1), number: 'SAMPLE-INV-6' } : null; p.pays = true;
       if (w.who === 'payer') { p.delivered_at = x && x.at; return p; }
-      p.freight = l.commodity; p.pieces = l.pieces; p.weight_lb = l.weightLb; p.delivery_at = { street: '200 Sample Avenue', zip: '' }; p.quote = q; p.may_answer = false; p.may_send_on = true; p.links = copy(links[l.id] || []);
+      p.freight = l.commodity; p.pieces = l.pieces; p.weight_lb = l.weightLb; p.delivery_at = { street: '200 Sample Avenue', zip: '' }; p.quote = q; p.may_answer = false; p.may_send_on = true; p.may_send_whole = true; p.links = copy(links[l.id] || []);
       p.facts = copy(f); p.facts.history = copy(l.history || []);
       p.said = p.said.concat(copy(words('receiver-' + l.id)).filter(function (s) { return /^time_/.test(s.what); }).map(function (s) { delete s.words; delete s.name; return s; })); return p;
     }
@@ -57,7 +58,7 @@
       show: function (k) { name = k; now = k; frame.open(); }, leave: function () { if (now) { now = null; frame.forget(); } },
       /* "Send this on" under a load of the signed-in sample: the same links */
       source: function (l) { var k = 'customer-' + l.id; function as(w) { var was = name, r; name = k; r = ask(w); name = was; return Promise.resolve(r); }
-        return { read: function () { return Promise.resolve({ on: true, links: copy(links[l.id] || []), said: copy(words('receiver-' + l.id)) }); }, send: function (w) { w.do = 'send_on'; return as(w); }, off: function (id) { return as({ do: 'off', id: id }); } }; }
+        return { read: function () { return Promise.resolve({ on: true, whole: true, links: copy(links[l.id] || []), said: copy(words('receiver-' + l.id)) }); }, send: function (w) { w.do = 'send_on'; return as(w); }, off: function (id) { return as({ do: 'off', id: id }); } }; }
     };
   };
 })();

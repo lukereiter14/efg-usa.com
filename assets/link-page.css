@@ -112,6 +112,10 @@
 .em-on li a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
 
 /* on paper: one page, with who it is from */
+/* the whole load on one sheet */
+.lk-wh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:14px}
+.lk-wh .lk-as{margin:0}
+.lk-prev .pp-sheet{padding:16px;border:0}
 @media print{
   @page{margin:14mm}
   .lk-all,.lk-sam,.lk-two,.lk-time,.lk-in,.lk-as,#lk-det,.lk-dock .pt-dl,.lk-dock .lp-say,.lk-code{display:none!important}
