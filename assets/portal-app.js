@@ -227,7 +227,7 @@
     }
 
     /* ---- Loads, the first screen: what needs the customer, what waits for a rate, then each load once */
-    function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && (x.stands === 'open' && (!F || F.rated(x)) && !(x.said && (x.said.version == null || +x.said.version === +x.version)) || F && F.needs(x)); }) : []; }      // an answer to an older version is no answer to this one
+    function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && (x.stands === 'open' && !x.pair_taken && (!F || F.rated(x)) && !(x.said && (x.said.version == null || +x.said.version === +x.version)) || F && F.needs(x)); }) : []; }      // an answer to an older version is no answer to this one
     function agreed(q) { return q && q.on === true && Array.isArray(q.quotes) && F ? q.quotes.filter(function (x) { return x && x.quote && F.stand(x) === 'taken' && !F.needs(x); }) : []; }
     function asks(q) {      // the requests sent from this device, and the quotes that wait for a yes. No price here
       var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], yes = agreed(q), some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;

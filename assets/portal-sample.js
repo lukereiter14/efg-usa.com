@@ -149,7 +149,7 @@
   var next = 22, PER = 10;      // the office gives 20 at a time. Here fewer, so that "Show older quotes" can be seen
   function rated(r, x) {
     var q = quote_(quotes.length + 1, 'open', 0, r.pickup, r.delivery, r.trailer, '', 333300, { made_on: local(Date.now()), pickup_on: r.day, trucks: r.trucks, per_truck: r.trucks > 1, valid_until: step(DAY, 5) }); q.quote = 'SAMPLE-Q' + next++;
-    function n(v) { return +String(v || '').replace(/,/g, '') || 0; } q.freight = x.freight; q.weight_lb = n(x.weight_lb); q.pieces = n(x.pieces); q.tarp = x.tarps; q.tarps_in = x.tarps === 'Yes';      // what they typed stands on their sample rate
+    function n(v) { return +String(v || '').replace(/,/g, '') || 0; } q.freight = x.freight.replace(/^(?:bundles|pieces|pcs|sections|sheets|rolls|racks) of /i, '') || (x.words ? 'As in your request' : ''); q.size = x.size; q.weight_lb = n(x.weight_lb); q.pieces = n(x.pieces); q.tarp = x.tarps; q.tarps_in = x.tarps === 'Yes';      // what they typed stands on their sample rate
     quotes.unshift(q); r.quote = q.quote; F.sent.add(r); return q;
   }
   function flat(t) { return String(t || '').toLowerCase(); }

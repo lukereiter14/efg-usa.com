@@ -353,6 +353,7 @@ p .pt-linkbtn{margin-block:-10px}
 .sp-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;padding:9px max(var(--gut),env(safe-area-inset-right,0px)) 7px max(var(--gut),env(safe-area-inset-left,0px));background:#F7E3A8;color:#2B2410;font-size:.9375rem;line-height:1.4;text-align:center}
 .sp-strip a{padding:9px 0;margin:-9px 0;font-weight:700;text-underline-offset:3px}
 @media (max-width:699px){.sp-w{display:none}}
+@media (min-width:390px) and (max-width:699px){.sp-strip{gap:0 12px}.sp-n{display:inline}}
 .sp-own{display:none;margin-top:28px;padding:20px var(--gut) 22px;border-top:3px solid var(--sig);border-radius:4px;background:var(--efg-navy);color:#fff}
 .sp-own h2{font:800 1.375rem/1.2 var(--disp)}
 .sp-own p{margin-top:4px}

@@ -24,8 +24,8 @@
     function page(k) {
       var w = parse(k), l = w && o.loads().filter(function (x) { return x.id === w.id; })[0], q, f, p, x; if (!w || said[k] === 'off') return null;
       if (w.quote) {      // the quote opens as it is: nobody needs a code to read a rate and to say yes
-        q = o.quotes().filter(function (y) { return y.quote === w.quote; })[0]; if (!q) return null;
-        return { who: 'customer', stage: 'quote', as_of: new Date().toISOString(), open: false, code: false, typed: false, code_on: true, trailer: q.trailer, from: town(q.pickup), to: town(q.delivery), pickup: { date: q.pickup_on }, delivery: { date: q.delivery_on }, quote: copy(q), may_answer: q.stands === 'open' && !q.said, may_send_on: false, pays: true, links: [], said: copy(words(k)) };
+        q = o.quotes().filter(function (y) { return y.quote === w.quote; })[0]; if (!q) return null; q = window.EFGQuotes.settle([copy(q)], o.quotes())[0];
+        return { who: 'customer', stage: 'quote', as_of: new Date().toISOString(), open: false, code: false, typed: false, code_on: true, trailer: q.trailer, from: town(q.pickup), to: town(q.delivery), pickup: { date: q.pickup_on }, delivery: { date: q.delivery_on }, quote: q, may_answer: q.stands === 'open' && !q.said && !q.pair_taken, may_send_on: false, pays: true, links: [], said: copy(words(k)) };
       }
       if (!l) return null; f = l.facts; x = f.steps.filter(function (s) { return s.key === 'delivered' && s.done; })[0];
       p = { who: w.who, stage: L.stage(f.milestone), as_of: f.as_of, open: w.who === 'plant' || w.who === 'receiver' || !!opened[k], code: false, typed: false, code_on: true, sent_to: w.who === 'payer' ? 'a***@example.com' : 's***@example.com', trailer: l.equipment, said: copy(words(k)) }; if (!p.open) p.code = true;

@@ -100,6 +100,7 @@ async function office(route) {
   t = await go(p, 'EFG-1'); ok(/Waiting on a carrier/.test(t) && /No truck confirmed yet/.test(t), 'no truck yet is said');
   t = await go(p, 'EFG-3'); ok(/Running late/.test(t) && t.includes(said(ago(-60))), 'late is said first'); ok((await p.innerText('.lp-alert')).includes('Shared by EFG ' + said(ago(1))), 'with the time EFG shared it');
   t = await go(p, 'EFG-4'); ok(!/No word from|do not know where|Last seen/.test(t) && !/on time/i.test(t), 'a silent truck is never told, and nothing says on time');
+  ok(await p.evaluate(() => { const f = { steps: [], next: 'check_truck', milestone: 'dispatched' }, a = EFGLoad.shown(f), b = EFGLoad.shown({ ...f, carrier: { name: 'X' }, driver: { truck: '1' } }); return !('carrier' in a) && !('driver' in a) && b.carrier === null && b.driver === null; }), 'an office that sent no carrier: no truck to check is made of nothing');
   t = await go(p, 'EFG-6'); ok(/We don.t have a time for this/.test(t) && !/on record/i.test(t) && /Marked /.test(t), 'a step with no time says so, a marked one says marked');
   t = await go(p, 'EFG-7'); ok(/was cancelled/.test(t) && !/Waiting on a carrier/.test(t), 'a cancelled load');
   down = true; t = await go(p, 'EFG-2'); ok(/could not get the history/i.test(await p.evaluate(() => document.querySelector('.lp-more:not(#pp-box)').textContent)) && /From truck tracking/.test(t), 'no answer for the one load: what the list knows, and it says so'); down = false;

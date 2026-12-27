@@ -503,7 +503,7 @@
       if (!down || !e.detail) return; var d = down, lost = !send_.contains(e.target) && Math.abs(e.clientX - d.x) < 12 && Math.abs(e.clientY - d.y) < 12; down = null; if (lost && f.isConnected && !f.hidden) send_.click(); clearTimeout(up); up = setTimeout(letGo, 0);
     }, true);
     function put(r) {
-      var out = [], quest = '', a, b, days; undo();
+      var out = [], quest = '', due = '', a, b, days; undo();
       function set(k, v, say) { if (!v || !free(k)) return; write(k, v); if (now_(k)) { made[k] = now_(k); out.push(say); } }
       if (r.pickup && r.delivery && !S().on(f)) {
         a = ['pickup', 'delivery'].map(function (k) { return withZip(name(r[k]), r[k].zip); }); b = ['pickup', 'delivery'].map(function (k, i) { var v = val(k + '_city'); return !v || same(v, a[i]); });
@@ -517,11 +517,15 @@
       if (made.trailers && r.trailers.length > 1 && r.mode) set('mode', r.mode === 'any' ? ONE : EACH, r.mode === 'any' ? 'one rate for any of them' : 'a rate for each');
       set('tarps', r.tarps, r.tarps === 'No' ? 'no tarps' : 'tarps');
       if (made.trailers) mark('trailer', '');
+      if (r.rate && !his_by && !his.by && !urge.checked && r.rate !== val('by')) { m('by').value = made.by = r.rate; due = 'Need the rate by: ' + r.rate + '.'; }      // the box stands under his words, so it has its own sentence
       if (r.deck && !r.more && !picked().length) quest += '<p class="qf-deck"><b>Pick the trailer.</b></p>';      // his words name one, and it is not clear which
-      say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest, r.clash, hadSay());
+      say([out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', due].filter(Boolean).join(' '), quest, r.clash, hadSay());
+    }
+    function sizeSay() {      // "40 ft long", "20 ft x 8 ft x 9 ft"
+      var r = facts, d = ['length_ft', 'width_ft', 'height_ft'], n = d.filter(function (k) { return r[k]; }), size = n.length === 1 ? feet_(r[n[0]]) + { length_ft: ' long', width_ft: ' wide', height_ft: ' tall' }[n[0]] : n.map(function (k) { return feet_(r[k]); }).join(' x '); return size;
     }
     function factLine() {      // "12 of steel beams, 40 ft long, 42,000 lb"
-      var r = facts, d = ['length_ft', 'width_ft', 'height_ft'], n = d.filter(function (k) { return r[k]; }), size = n.length === 1 ? feet_(r[n[0]]) + { length_ft: ' long', width_ft: ' wide', height_ft: ' tall' }[n[0]] : n.map(function (k) { return feet_(r[k]); }).join(' x ');
+      var r = facts, size = sizeSay();
       return [[r.pieces && (r.commodity ? r.pieces : r.pieces + (r.pieces === '1' ? ' piece' : ' pieces')), r.commodity].filter(Boolean).join(r.commodity && /^\d/.test(r.commodity) ? ' of ' : ' '), size, r.weight && r.weight + ' lb'].filter(Boolean).join(', ');
     }
     /* Under the big box: what it filled in, a question about a town, and one quiet line of what was read. */
@@ -645,7 +649,7 @@
     });
     f.addEventListener('input', function () { draw(); if (poKey(po())) askLoads(); }); f.addEventListener('change', draw);
     f.addEventListener('reset', function () { setTimeout(tidy, 0); }); f.addEventListener('focusin', tick);
-    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, mem: function (x) { if (x) { made = x.made || {}; came = x.came || null; told = x.told || []; } return { made: made, came: came, told: told }; }, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, std: function () { return std; }, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
+    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, size: sizeSay, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, mem: function (x) { if (x) { made = x.made || {}; if (made.by && val('by') !== made.by) { delete made.by; his.by = 1; } came = x.came || null; told = x.told || []; } return { made: made, came: came, told: told }; }, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, std: function () { return std; }, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
       saved: function (t, fn) { if (saved.efgSaid === t) return; saved.efgSaid = t; saved.textContent = t ? t + ' ' : ''; if (t && fn) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'qf-link'; b.textContent = 'Start over'; b.addEventListener('click', fn); saved.appendChild(b); } } };
     if (o.page === 'portal') { var me = keep.me(); if (me.name && !val('name')) f.elements.name.value = me.name; if (me.phone) m('reach').value = [me.phone, val('reach')].filter(Boolean).join(', '); }
     tick(); draw();

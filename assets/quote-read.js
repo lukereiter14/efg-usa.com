@@ -4,6 +4,7 @@
  *            More than one load or stop: the cities and what hangs on them stay empty (more). The text itself always goes with the request, so nothing is lost.
  * read(text, {today, map, stops}) -> {pickup, delivery: {city, state, zip, which}, trailers, day, dayTo, byFrom, by, weight, pieces, commodity, tarps, po, loading, dock, length_ft, width_ft, height_ft, places, more, today, clash}
  * day to dayTo: earliest and latest pickup. byFrom to by: earliest and latest delivery. loading, dock: how it loads and the dock hours, in his words. places: how many towns stand in it.
+ * rate: the day he needs the rate by, as one of the choices of that box: ASAP, Today, Tomorrow, This week, No rush.
  * broke: one part of the reader failed on this text. The other parts still give what they read, and the page says it.
  * today: it asks for a pickup today. clash: the days in it do not go together, so none is given.
  * One line goes through read() of quote-more.js first: that one also knows "Gary to Tulsa, flatbed, Friday". tools/test-one-form.js holds the emails both are tried on.
@@ -338,6 +339,7 @@
       var re = /\b(?:((?:load|truckload|shipment|loads) of|(?:lbs?|pounds) of)|(?:move|haul|ship|transport|moving|hauling|shipping|quote (?:for|on)|\d[\d,.]*k? ?(?:lbs?|pounds)(?! of\b))) (?:a |an |one |some |this |our |the )?([a-z0-9][^,.;:!?\n]*?)(?= (?:from|to|out of|going|ready|weighing|at|in|on|for|that|which|by|is|are|with|picking|via)\b|[,.;:!?(\n]| - |$)/gi;
       while ((m = re.exec(all))) { var x = m[2].replace(/^(?:approx(?:imately)?\.?|about|around|roughly|~) ?/i, '').replace(/^(?:\d[\d,.]*k? ?(?:lbs?|pounds) of )/i, '').replace(SIZE1, '').replace(/^\d{1,3} (?:x )?/, '').replace(/^(?:pieces|pcs)\b(?: of)? ?/i, '').trim(); if (!m[1] && !KNOWN.test(x.replace(MAKE, '')) || NOTFREIGHT.test(x) || runsIn(x, all.slice(re.lastIndex), map)) continue; if (x.length > 2 && x.length <= 60 && /[a-z]{3}/i.test(x) && !/^(?:from|to|out|in|on|at|thanks|mine|yours|ours|theirs|whatever|anything)\b/i.test(x) && !/^(?:(?:the|this|that|it|them|these|following|below|attached|new|next|another|\d+|full|partial|one|two|your|a|an|flat ?bed|step ?deck|conestoga|hot ?shot|rgn|low ?boy|open deck|truck|trailer|load|loads|freight|shipment|material|item|items|something|stuff|lane|lanes|move|rate|quote|legal|standard|ltl|ftl|tarped|untarped)\s*)+$/i.test(x) && !/\b(?:load|loads|lane|lanes|shipment|quote|rate|truck|trucks)\b/i.test(x) && !towns(x + ' ', map).length) seen[x.toLowerCase()] = x; }
       m = Object.keys(seen); if (m.length === 1) v = seen[m[0]];
+      if (!m.length) { re = /(?:^|[\s(])\d{1,3} ((?:bundles?|pieces?|pcs|sections?|sheets?|rolls?|racks?|crates?|pallets?|skids?) of [a-z][a-z -]*?)(?= (?:from|to|out of|going|ready|weighing|at|in|on|for|that|which|by|is|are|with|via|each)\b| \d|[,.;:!?(\n]| - |$)/gi; all = parts(all); while ((m = re.exec(all))) if (KNOWN.test(m[1].replace(/^pcs/i, 'pieces').replace(/^(?:pieces?|sections?|rolls?|racks?) of /i, ''))) seen[m[1].toLowerCase()] = m[1]; m = Object.keys(seen); if (m.length === 1) v = seen[m[0]]; }      // "6 bundles of rebar"
       if (!m.length) { re = /(?:^|[\s(])\(?\d{1,3}\)? (?:(?:pcs|pieces|bundles|sections|loads?) (?:of )?)?((?:(?!(?:x|ft|foot|feet|in|inch|lbs?|tons?|or|to|and|at|of|more|other|big|same)\b)[a-z-]+ ){0,2}(?:beams|coils|plates|crates|panels|machines|trusses|tanks|poles|pipes|joists|transformers|generators|excavators))\b(?!\s*(?:tarps?\b|tarping|per|each|long|wide|\/))/gi; all = parts(all); while ((m = re.exec(all))) seen[m[1].toLowerCase()] = m[1]; m = Object.keys(seen); if (m.length === 1) v = seen[m[0]]; }
     }
     if (!own.length && / tarp/i.test(v) && !new RegExp('^' + KIND_ + ' tarps?$', 'i').test(v)) v = '';      // the freight and the kind of tarp in one breath: where one ends is not sure
@@ -403,8 +405,38 @@
   function isNow(t) { var m = NOW.exec(t); return !!m && !m[1] && !RULED.test(t.slice(0, m.index)); }
   /* "Pickup Monday" is a day, not a town: a town keeps its capital. "Pickup Friday, TX" stays. */
   function dayWord(t) { return t.replace(/\b(pick(?:ing|s)? ?-?up|p\/u|pu|deliver(?:y|s|ing)?|del|ready|load(?:s|ing)?|ship(?:s|ping)?|arrives?)((?: (?:it|on|by|this|next))*,? )((?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?)\b(?! ?[,(]? ?[A-Z]{2}\b)/gi, function (all_, a, b, c) { return a + b + c.toLowerCase(); }); }
+  /* "Tarps yes pickup Jan 6": where the next part of the request starts, the answer on the tarps is over. Behind a no only a day counts, and only when the part starts with the tarps: "no pickup" can be one thought. */
+  var DAYW = '(?:today|tomorrow|(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\\b|' + MONTH + ' \\d|\\d{1,2}\\/\\d)', STOPW = '(?:pick(?:ing|s)? ?-?up|p\\/u|ready|deliver(?:y|s|ing)?|due|load(?:s|ing)?|ship(?:s|ping)?)';
+  var TARPYES = new RegExp('\\b(tarps? yes)[ \\t]+(?=(?:' + STOPW + '|drops?|from|flat ?-?bed|step ?-?deck|conestoga|rgn|hot ?-?shot|crane|fork ?lift|dock|need|please|po)\\b|' + DAYW + '|\\d[\\d,.]*k? ?(?:lbs?|pounds)\\b)', 'gi'), TARPNO = new RegExp('((?:^|[,.;\\n])[ \\t]*tarps? no)[ \\t]+(?=(?:' + STOPW + '(?: (?:on|by|date))? )?' + DAYW + '|\\d[\\d,.]*k? ?(?:lbs?|pounds)\\b)', 'gi');
+  function tarpEnds(t) { return t.replace(TARPYES, '$1, ').replace(TARPNO, '$1, '); }
+
+  /* ================================================================ when he needs the rate: "get back to me by tomorrow", "quote due: 12/28"
+   * Only small words may stand between the word for the rate or the answer and the day, so a day for the freight is never taken. A day the box has no choice for gives none, and the box stays on Today: too early is safe, too late is not. A mail that was sent on another day gives none. */
+  var RATEBY = new RegExp("\\b(?:(?:get|hear) back|let (?:me|us) know|reply|replies|respond|responses?|answers?|(?:quot|rat|pric)(?:es?|ed|ing)|bids?|rfqs?|numbers?)(?: (?:me|us|back|to|from|you|with|on|this|it|that|these|your|the|a|an|best|please|over|in|is|are|all|quotes?|rates?|prices?|pricing|bids?|numbers?|for))*(?:( asap\\b)|,? (?:by|no later than|not later than) |[ :]+(?:due|needed|required)(?: (?:by|on))?:? |:? by:? )", 'gi');
+  var CLOCK = '(?:e\\.?o\\.?d|c\\.?o\\.?b|close of business|(?:the )?end of (?:the |this )?(?:business |work ?)?day|noon|\\d{1,2}(?::\\d\\d)? ?[ap]\\.?m|\\d{1,2}(?= (?:on|today|tomorrow)\\b))\\b\\.?', BYWHEN = new RegExp('^(' + CLOCK + ')?[ ,]*(?:on |of |at )?(?:(today|tonight|tomorrow|(?:the )?end of (?:the |this )?week|e\\.?o\\.?w|this week)\\b|(?:this )?(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:day)?\\b(?!,? (?:' + MONTH + '|\\d)))?', 'i');
+  function rateBy(t, raw, today) {
+    var got = {}, D = M().date, now = D(today), wd = now.getDay(), h = /^[ \t>*]*(?:sent|date)\*?[ \t]*:(.*)$/im.exec(raw), m, s, w, x, k, pre, n; function one(v) { DATE.lastIndex = 0; var d = DATE.exec(v); return d ? { is: dayAt(d, today), a: d.index, b: DATE.lastIndex } : null; }
+    if (h && (x = one(h[1])) && x.is !== today) return ''; if (/\bno (?:rush|hurry) (?:on|for|with) (?:the |this |your |a )?(?:quote|rate|price|pricing|bid)\b/i.test(t)) got['No rush'] = 1;
+    t = t.replace(/[ \t]*\n[ \t]*(?=(?:by|no later than) )/gi, ' '); RATEBY.lastIndex = 0;
+    while ((m = RATEBY.exec(t))) {
+      pre = t.slice(Math.max(0, m.index - 30), m.index).replace(/^.*[\n.;!?]/, ''); if (/\b(?:no|not|never|\w+n'?t|(?:i|we|they)(?:'ll| will| can| could))\b[^,]*$/i.test(pre)) continue; s = t.slice(RATEBY.lastIndex); k = '';
+      if (m[1]) k = 'ASAP';
+      else {
+        w = BYWHEN.exec(s); x = one(s); if (x && x.a > (w && w[1] ? w[0].length : 0) + 3) x = null;
+        if (/^asap\b/i.test(s)) { k = 'ASAP'; w = /^asap/i.exec(s); } else if (x) { n = x.is && Math.round((D(x.is) - now) / 864e5); k = !x.is ? '' : !n ? 'Today' : n === 1 ? 'Tomorrow' : n < 6 && D(x.is).getDay() === 5 ? 'This week' : ''; w = [s.slice(0, x.b)]; if (!k) k = 'none'; }
+        else if (w[2]) k = /^to[dn]/i.test(w[2]) ? 'Today' : /^tom/i.test(w[2]) ? 'Tomorrow' : wd === 5 ? 'Today' : wd === 6 ? 'none' : 'This week';
+        else if (w[3]) { n = (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(w[3].toLowerCase()) - wd + 7) % 7; k = n === 1 ? 'Tomorrow' : n && w[3].toLowerCase() === 'fri' && wd < 5 ? 'This week' : 'none'; } else if (w[1]) k = 'Today';
+        s = s.slice(w[0].length);
+      }
+      if (/^[ ]*(?:pick|deliver|load|ship|ready|or\b)/i.test(s)) continue; if (k) got[k] = 1;
+    }
+    k = Object.keys(got); return k.length === 1 && k[0] !== 'none' ? k[0] : '';
+  }
   function read(input, o) {
-    var raw = longNames(plain(input)), said = raw, out = {}, one = !/\n/.test(raw.trim()) && raw.trim().length <= 300, r, t, tab, list, free, all, broke = false;
+    var out = readAll(input, o), raw = plain(input), by = ''; try { by = rateBy(wanted(raw) || '', raw, o.today); } catch (e) { out.broke = true; if (root.console && !node) root.console.error(e); } if (by) out.rate = by; return out;
+  }
+  function readAll(input, o) {
+    var raw = tarpEnds(longNames(plain(input))), said = raw, out = {}, one = !/\n/.test(raw.trim()) && raw.trim().length <= 300, r, t, tab, list, free, all, broke = false;
     if (one || !/[:@>|\t]/.test(raw) && raw.trim().length <= 300 && raw.trim().split('\n').length <= 6) {      // a short note typed on a few lines is read like one line, when every word of it is known
       r = part(function () { return M().read(dayWord(raw.trim().replace(/\s*\n\s*/g, ', ')), o); }) || { left: raw }; if (one && r.more) return { more: true };
       if (one || !r.left) { ['pickup', 'delivery', 'day', 'dayTo', 'by', 'weight', 'commodity', 'pieces', 'tarps'].forEach(function (k) { if (r[k]) out[k] = r[k]; }); if (r.trailer) out.trailers = r.trailer === 'Heavy haul' ? undefined : [r.trailer].concat(r.trailer2 || []); if (out.by && (out.day && out.by < out.day || out.dayTo && out.by < out.dayTo)) { delete out.by; delete out.day; delete out.dayTo; out.clash = true; } }
