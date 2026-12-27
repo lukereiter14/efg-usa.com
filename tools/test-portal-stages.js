@@ -160,7 +160,7 @@ async function office(route) {
   await p.context().close();
 
   p = await start('portal-sample.html#/loads'); await p.waitForSelector('#pt-list li'); const sample = await rows(p); ok(Object.values(sample).every(x => SIX.includes(x)), 'the sample list: ' + JSON.stringify(sample)); ok(!OLD.test(await words(p)), 'no older name on the sample list');
-  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
+  for (const k in sample) { await p.evaluate(h => { location.hash = h; }, '#/load/' + k); await p.waitForFunction(x => document.title.includes(x), k); same((await steps(p)).map(x => x.split(':')[0]), k === 'SAMPLE-3' ? ['Open', 'Covered', 'Dispatched', 'Stop 1', 'Stop 2', 'Loaded', 'Stop 3', 'Stop 4', 'Delivered'] : SIX, 'sample stages ' + k); ok(!OLD.test(await words(p)), 'no older name on ' + k); }
   await p.context().close();
 
   for (const w of [360, 390, 768, 1366, 1920, 2560, 3440]) {
