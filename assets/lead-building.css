@@ -12,7 +12,7 @@
 .pl main.ld .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:64ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
 .ld .cv .tx{padding-block:clamp(24px,2.6vw,48px) clamp(20px,2.2vw,40px)}
 .ld .cov{overflow:hidden}
-.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:30% 60%}
+.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:50% 50%}
 @media (min-width:900px){
 .ld .cv{position:relative}.ld .cv .tx{display:flex;flex-direction:column;justify-content:center;width:27%;min-height:var(--ch);padding-block:0}
 .ld .cv{--ch:clamp(400px,calc(var(--vh) - var(--hs,118px) - 40px),calc(68vw/var(--z,1)/1.62))}
@@ -20,13 +20,13 @@
 .pl main.ld .cv h1{font-size:clamp(2.25rem,.55rem + 3.05vw,4.1rem)}
 }
 
-/* how it comes off: the photo to the left edge of a wide window, three rows beside it */
-.pl main.ld .ofp img{display:block;width:100%;height:auto;object-fit:cover}
+/* how it comes off: the photo from the left edge of a wide window, three rows beside it */
+.pl main.ld .ofp{margin:0}.pl main.ld .ofp img{display:block;width:100%;height:auto}.pl main.ld .ofp figcaption{margin:0;padding:12px var(--gut) 14px;font-size:16px;line-height:1.3;color:var(--dim)}.pl main.ld .ofp figcaption::before,.pl main.ld .ofp figcaption::after{content:none}
 .rows{margin:clamp(22px,2vw,36px) 0 0}.rows>div{padding-block:clamp(14px,1.2vw,24px);border-top:1px solid var(--ln)}
 .pl main.ld .rows dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .9vw,2.125rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rows dt::after{content:none}
 .pl main.ld .rows dd{margin:6px 0 0;max-width:46ch;font-size:var(--big);line-height:1.42}
 .pl main.ld dd .q{white-space:nowrap;font-size:16px;color:var(--dim);font-weight:400}
-@media (min-width:900px){.off{position:relative}.off .ofp{position:absolute;left:0;top:0;bottom:0;width:52%}.pl main.ld .ofp img{height:100%;object-position:62% 50%}.off .sec{padding-left:calc(52% + clamp(8px,1vw,24px))!important}}
+@media (min-width:900px){.off{display:grid;grid-template-columns:52% minmax(0,1fr);align-items:center}.off .ofp{grid-area:1/1;padding-block:var(--sg)}.off>.pad{grid-area:1/2;padding-left:clamp(28px,3.6vw,72px)!important}}
 
 /* what it rides on: one ruled list */
 .rid{margin:clamp(26px,3vw,52px) 0 0}
