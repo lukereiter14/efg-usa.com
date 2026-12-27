@@ -23,7 +23,7 @@
 /* a photo to the edge of the window, the words beside it. They start and end where the columns above and below them do */
 .sp{--gp:clamp(32px,5vw,104px);--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(50% + .05*var(--cw) - .55*var(--gp)) calc(.45*(var(--cw) - var(--gp)));column-gap:var(--gp);align-items:center}
 .sp.rt{grid-template-columns:calc(.45*(var(--cw) - var(--gp))) calc(50% + .05*var(--cw) - .55*var(--gp));justify-content:end}.sp.rt .ph{order:2}
-.ph{align-self:stretch;overflow:hidden;position:relative;min-height:clamp(380px,calc(34vw/var(--zz)),620px)}.pl main.ld .ph img{border-radius:0!important;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:62% 50%}.pl main.ld .rt .ph img{object-position:35% 50%}
+.pl main.ld .ph{border-radius:0}.ph{align-self:stretch;overflow:hidden;position:relative;min-height:clamp(380px,calc(34vw/var(--zz)),620px)}.pl main.ld .ph img{border-radius:0!important;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:62% 50%}.pl main.ld .rt .ph img{object-position:35% 50%}
 .sx{padding-block:clamp(32px,3vw,72px)}
 .pl main.ld .rw{margin:clamp(18px,1.8vw,34px) 0 0}.rw>div{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,8.6fr);gap:0 20px;align-items:baseline;padding-block:clamp(11px,1vw,18px) clamp(9px,.85vw,15px);border-top:1px solid var(--ln)}.rw>div:last-child{border-bottom:1px solid var(--ln)}
 .pl main.ld .rw dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .rw dd{margin:0;font-size:var(--big);line-height:1.35}
@@ -55,7 +55,7 @@
 .lmp,.aq{display:block}.lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
 .aq>div+div{margin-top:32px}.pl main.ld .aq li{padding-block:9px 8px;font-size:1.0625rem}.aq li::before{top:calc(9px + .36em)}
 }
-@media (max-width:899px){.sp{display:block}.ph{min-height:0;aspect-ratio:3/2}.sx{padding:26px var(--gut) 32px}.pl main.ld .rw{margin-top:14px}.rw>div{padding-block:9px 7px}.pl main.ld .rw :is(dt,dd){font-size:1.0625rem}.pl main.ld .ht dt{font-size:1.75rem}}
+@media (max-width:899px){.sp{display:flex;flex-direction:column}.sp:not(.rt) .ph{order:2}.sp.rt .ph{order:0}.ph{min-height:0;aspect-ratio:3/2}.sx{padding:26px var(--gut) 32px}.pl main.ld .rw{margin-top:14px}.rw>div{padding-block:9px 7px}.pl main.ld .rw :is(dt,dd){font-size:1.0625rem}.pl main.ld .ht dt{font-size:1.75rem}}
 @media (max-width:699px){
 .ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
 @media (max-width:999px) and (max-height:599px) and (orientation:landscape){.pl main.ld .cov img{aspect-ratio:2.6}}
