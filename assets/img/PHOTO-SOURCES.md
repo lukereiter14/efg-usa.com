@@ -379,3 +379,7 @@ assets/vet-map.svg, the map in the carrier vetting record: state outlines from t
 ## Dec 26: the log in page and the portal
 - efg-portal-login, -dark, -phone, -phone-dark: our own screen pictures of portal-sample.html, one sample load. Made by tools/make-portal-picture.js, shown beside the log in on portal.html. They end above the first line with a date, so no date in them grows old. Take them again when the list of loads or the bar changes. No portrait is in them.
 - luke-reiter (480 wide) is also drawn inside the signed-in portal and in the sample, by assets/portal-app.js. On the public pages it stays on Who we are only, so it is not on the log in page.
+
+## Dec 27, Home "Freight by industry": Machinery takes the place of Containers (industry order of Dec 27)
+- fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
+Out, and gone from the folder: fp-containers (git has it).

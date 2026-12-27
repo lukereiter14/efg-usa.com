@@ -44,10 +44,10 @@
   var WITH = { steel: 'every other metal in basic shapes', fabricated: 'all finished metal goods', wood: 'all lumber and wood products', concrete: 'all concrete, brick, glass and cement', machinery: 'all other machinery', electrical: 'all electrical and electronic equipment', vehicles: 'cars, trucks and vehicle parts', boats: 'rail cars, aircraft and other transport equipment', buildings: 'miscellaneous manufactured goods', poles: 'logs and rough wood', plastics: 'all plastics and rubber', nursery: 'fruit, vegetables, soybeans and other farm products' };
   // the first view: every industry's freight together, from first.open. It is not an industry, so it has no page and no section of its own
   var ALL = 'all-open-deck';
-  // the list: five columns of five or six, by kind of freight
-  var LIST = [['Metals', 'steel-metals pipe-tube tanks-vessels utility-poles-towers solar-racking wind-energy'], ['Wood, concrete and brick', 'lumber crane-mats-timber building-materials precast brick-block-pavers'], ['Machines and equipment', 'machinery agricultural-equipment equipment-rental hvac-rooftop-units conveyors-material-handling aggregates-crushing-equipment'], ['Electrical, vehicles and boats', 'transformers-electrical data-center truck-bodies-trailers boats-marine containers-storage-units'], ['Buildings and sites', 'modular-buildings formwork-scaffold guardrail-highway-products playground-site-furnishings nursery-landscape']].map(function (g) { return [g[0], g[1].split(' ')]; });
-  // the arrows go another way round: two industries in a row never share a group, so every tap draws a different map
-  var ORDER = 'all-open-deck steel-metals building-materials lumber containers-storage-units machinery pipe-tube precast agricultural-equipment transformers-electrical tanks-vessels equipment-rental truck-bodies-trailers utility-poles-towers boats-marine hvac-rooftop-units modular-buildings wind-energy data-center crane-mats-timber solar-racking conveyors-material-handling brick-block-pavers formwork-scaffold aggregates-crushing-equipment guardrail-highway-products playground-site-furnishings nursery-landscape'.split(' ');
+  // the list, in the order that puts first what ships open deck most often and what a buyer knows at once (Luke, Dec 27, 2026). index.html has the same order in its plain links, and its four photographs are the first four
+  var LIST = 'steel-metals building-materials lumber machinery equipment-rental agricultural-equipment precast pipe-tube brick-block-pavers truck-bodies-trailers tanks-vessels conveyors-material-handling modular-buildings hvac-rooftop-units containers-storage-units aggregates-crushing-equipment guardrail-highway-products crane-mats-timber formwork-scaffold utility-poles-towers transformers-electrical solar-racking wind-energy data-center nursery-landscape playground-site-furnishings boats-marine'.split(' ');
+  // the arrows keep to that order as closely as they can: a few industries stand up to two places away from it, so that two in a row never share a federal group or open on the same lit lane, and every tap draws a different map
+  var ORDER = 'all-open-deck steel-metals building-materials lumber machinery precast equipment-rental pipe-tube agricultural-equipment brick-block-pavers truck-bodies-trailers tanks-vessels conveyors-material-handling modular-buildings hvac-rooftop-units containers-storage-units guardrail-highway-products aggregates-crushing-equipment formwork-scaffold crane-mats-timber utility-poles-towers transformers-electrical solar-racking data-center wind-energy playground-site-furnishings nursery-landscape boats-marine'.split(' ');
   var ROWS = 6, NET = 650;
   // everything together lists and lights three times as many lanes, on a fuller network
   function count(group) { return group === 'open' ? 18 : ROWS; }
@@ -109,13 +109,10 @@
     var pick = el('div', 'fm-pick'), prev = el('button', 'fm-prev'), next = el('button', 'fm-next'), lab = el('label', 'fm-sel'), sel = el('select');
     prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'Previous industry'); next.setAttribute('aria-label', 'Next industry'); sel.id = 'fm-industry'; sel.setAttribute('aria-label', 'Industry');
     var shown = el('b'); shown.setAttribute('aria-hidden', 'true'); lab.appendChild(shown);
-    var all = $('.fm-all'), grid = el('div', 'fm-cols'), press = []; all.textContent = ''; all.appendChild(el('h3', '', 'All ' + (ORDER.length - 1) + ' industries')); all.appendChild(grid); all.hidden = false;
-    // everything together stands first, above the groups, in both lists
+    var all = $('.fm-all'), grid = el('ul', 'fm-cols'), press = []; all.textContent = ''; all.appendChild(el('h3', '', 'All ' + (ORDER.length - 1) + ' industries')); all.appendChild(grid); all.hidden = false;
+    // everything together stands first, above the 27, in both lists
     (function () { var p = el('option', '', SAY[ALL][0]), b = el('button', 'fm-every', SAY[ALL][0]); p.value = 0; sel.appendChild(p); b.type = 'button'; press[0] = b; b.addEventListener('click', function () { choose(0); look(true); }); all.insertBefore(b, grid); })();
-    LIST.forEach(function (g) {
-      var o = el('optgroup'), d = el('div'), ul = el('ul'); o.label = g[0]; d.appendChild(el('h4', '', g[0])); d.appendChild(ul); grid.appendChild(d); sel.appendChild(o);
-      g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); look(true); }); li.appendChild(b); ul.appendChild(li); });
-    });
+    LIST.forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; sel.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); look(true); }); li.appendChild(b); grid.appendChild(li); });
     lab.appendChild(sel); pick.appendChild(prev); pick.appendChild(lab); pick.appendChild(next); $('.fm-name').after(pick); $('.fm-name').hidden = true;
     var gb = $('.fm-group b'), gs = el('select'); gs.setAttribute('aria-label', 'Show lanes for'); $('.fm-group').appendChild(gs); gs.addEventListener('change', function () { group = gs.value; if (!byTab) list = opens(group, entry()); show(); look(); });
     prev.addEventListener('click', function () { choose((at + ORDER.length - 1) % ORDER.length); }); next.addEventListener('click', function () { choose((at + 1) % ORDER.length); });
@@ -246,7 +243,7 @@
     function edges() { var k = 10 / cam.s; onMap(10); cx.fillStyle = cx.strokeStyle = SEA; cx.fill(P.inland); cx.lineWidth = (small ? 1 : 1.3) * k; cx.stroke(P.lines); cx.strokeStyle = '#82909B'; cx.lineWidth = (small ? .7 : 1) * k; cx.stroke(P.coast); }
     function thread(l, p) { cx.globalAlpha = l.o * p; cx.lineWidth = l.t * (small ? .7 : 1) / cam.s; cx.beginPath(); cx.moveTo(l.a[0], l.a[1]); cx.quadraticCurveTo(l.m[0], l.m[1], l.b[0], l.b[1]); cx.stroke(); }
     // names: [words, left, top, right, bottom, x and y of its own dot]. dots: every dot on the map, [x, y, name]
-    var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '';
+    var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '', seek = null;
     function gap(r, q) { return Math.hypot(Math.max(r[0] - q[0], 0, q[0] - r[2]), Math.max(r[1] - q[1], 0, q[1] - r[3])); }
     // how much nearer the words are to their own dot than to any other. Under CLEAR they could be read as the other one's name
     var CLEAR = 5, AIR = 4;
@@ -342,14 +339,20 @@
       // no other name so close to the two lit dots that it could be read as theirs
       taken = taken.concat(dots.map(function (q) { return [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2]; })); if (lights > .3) [a, b].forEach(function (q) { taken.push([q[0] - 11, q[1] - 9, q[0] + 11, q[1] + 9]); });
       // a name with no place that is plainly its own is left off; its dot stays. Who is written first decides who finds room, so the ones left over are tried first until no more fit
-      var named = lights > .3 ? [a, b] : [], told = clamp((T - namesAt) / 260); cx.globalAlpha = told;
+      var named = lights > .3 ? [a, b] : [], told = clamp((T - namesAt) / 260), seeking = false; cx.globalAlpha = told;
       if (told) {
         var ask4 = ends.filter(function (e) { return e[1] !== L.na && e[1] !== L.nb; }), kept = taken.slice(), wrote = names.slice(), turnKey = [key, lit, lights > .3, ask4.length, !!(document.fonts && document.fonts.check('800 16px Overpass'))].join();
         var write = function (list, dry) { taken = kept.slice(); names = wrote.slice(); return list.filter(function (e) { return !tag(e[1], xy(e[0]), mid || 12, '#E6EAEC', 700, false, null, null, dry); }); };
-        // with everything together on a phone the states are many and close: there the names that needed a thin line are tried first too, and the order with the fewest and clearest lines wins
-        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 1e9; for (i = 0; i < (packed() ? 30 : 14) && least; i++) { var lost = write(go, true), bad = lost.length * (packed() ? 1e3 : 1) + (packed() ? tangle() : 0), late = !packed() ? lost : lost.concat(go.filter(function (e) { return names.some(function (m) { return m[7] && m[0] === e[1]; }); })); if (bad < least) { least = bad; turn = go.map(function (e) { return e[1]; }); } go = late.concat(go.filter(function (e) { return late.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
+        // with everything together on a phone the states are many and close: there the names that needed a thin line are tried first too, and the order with the fewest and clearest lines wins.
+        // That is up to 30 tries, so they wait for the lit lane, run once, and stop after a few milliseconds to go on in the next frame. Until the first order is found those names are not up; after that the last order stands while a new one is sought
+        var many = packed(); if (calmed && (!many || lights > .3) && (turnOf !== lanes || turnKey !== turnAt)) {
+          if (!seek || seek.of !== lanes || seek.key !== turnKey) seek = { of: lanes, key: turnKey, go: ask4, i: 0, least: 1e9, turn: turn }; var till = performance.now() + 6;
+          do { var go = seek.go, lost = write(go, true), bad = lost.length * (many ? 1e3 : 1) + (many ? tangle() : 0), late = !many ? lost : lost.concat(go.filter(function (e) { return names.some(function (m) { return m[7] && m[0] === e[1]; }); })); if (bad < seek.least) { seek.least = bad; seek.turn = go.map(function (e) { return e[1]; }); } seek.go = late.concat(go.filter(function (e) { return late.indexOf(e) < 0; })); seek.i++; } while (seek.i < (many ? 30 : 14) && seek.least && (!many || performance.now() < till));
+          if (seek.i < (many ? 30 : 14) && seek.least) seeking = true; else { if (many && turnOf !== lanes && !still.matches) { namesAt = T; told = 0; } turn = seek.turn; turnOf = lanes; turnAt = turnKey; seek = null; }
+        }
+        if (many && turnOf !== lanes) { told = 0; seeking = seeking || calmed; }
         if (turnOf === lanes) ask4.sort(function (x, y) { return turn.indexOf(x[1]) - turn.indexOf(y[1]); });
-        write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
+        cx.globalAlpha = told; if (!told) { taken = kept; names = wrote; } else write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
       }
       cx.globalAlpha = 1;
       // the quiet names wait until the map has come to rest, and stay clear of every listed lane
@@ -363,7 +366,7 @@
         if (!small) { cx.font = '400 ' + Math.round(px * 1.35) + 'px Overpass,sans-serif'; cx.fillStyle = '#7D8993'; [['Canada', [610, -42], [470, -30], [770, 70]], ['Mexico', [330, 575], [300, 520], [360, 640]]].forEach(function (n) { n.slice(1).some(function (p) { var q = xy(p), m = cx.measureText(n[0]).width / 2, r = [q[0] - m, q[1] - px, q[0] + m, q[1] + px]; if (!free(r)) return false; cx.fillText(n[0], q[0], q[1]); return true; }); }); }
         cx.globalAlpha = 1;
       }
-      return T - camAt < 1300 || T - netAt < 1700 || T - t0 < 1900 || T - litAt < 320;
+      return seeking || T - namesAt < 320 || T - camAt < 1300 || T - netAt < 1700 || T - t0 < 1900 || T - litAt < 320;
     }
     function frame(T) { raf = 0; if (W && lanes.length && paint(T)) kick(); }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
