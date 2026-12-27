@@ -106,7 +106,7 @@
     if (off27) return; clearTimeout(late);
     var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; }); info[ALL] = { from: ['open'], trailers: first.open.trailers };
     var at = 0, group, list, byTab = false, BOOK = null, goal = [], US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
-    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-nt'), panel = $('.fm-st'), yourB = $('.fm-your b'), yourS = $('.fm-your select'), status = $('.fm-status');
+    var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-nt'), panel = $('.fm-st'), yourB = $('.fm-your b'), yourS = $('.fm-your label').appendChild(el('select')), status = $('.fm-status');
 
     // after a click the page may move under a mouse that lies still: what comes to lie under it was not pointed at
     var rest = null; function moved(e) { if (rest && Math.hypot(e.clientX - rest[0], e.clientY - rest[1]) < 6) return false; rest = null; return true; }
@@ -376,6 +376,7 @@
       if (!st) return; st = ''; stL = []; fan = []; yourS.value = ''; yourB.innerHTML = ask0; box.classList.remove('fm-one'); panel.hidden = true; $('.fm-nt p').hidden = false; $('.fm-legend').hidden = true; status.textContent = 'All states.';
       cv.setAttribute('aria-label', 'Map of the United States. The lanes listed for ' + low(F.what(first, group).label) + ', drawn in orange. The same lanes are in words below it.'); settle(); aim(); kick();
     }
+    yourS.setAttribute('aria-label', 'Pick a state to see its lanes'); yourS.id = 'fm-state'; yourS.appendChild(el('option', '', 'All states')).value = '';
     codes.slice().sort(function (a, b) { return US[a][0] < US[b][0] ? -1 : 1; }).forEach(function (c) { var o = el('option', '', US[c][0]); o.value = c; yourS.appendChild(o); });
     yourS.addEventListener('change', function () { if (yourS.value) state(yourS.value, true); else clear(); });
     $('.st-x').addEventListener('click', function () { clear(); yourS.focus({ preventScroll: true }); });
