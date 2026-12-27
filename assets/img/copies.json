@@ -1414,50 +1414,55 @@
 74,
 0.945
 ],
-"lead-pipe-stack-1100.webp": [
-"23708938e23a",
+"lead-pipe-bundle-1100.webp": [
+"124439fd2d0b",
 74,
-0.914
+0.922
 ],
-"lead-pipe-stack-1500.webp": [
-"23708938e23a",
+"lead-pipe-bundle-1500.webp": [
+"124439fd2d0b",
 74,
-0.915
+0.908
 ],
-"lead-pipe-stack-1800.webp": [
-"23708938e23a",
+"lead-pipe-bundle-2400.webp": [
+"124439fd2d0b",
 74,
-0.923
+0.916
 ],
-"lead-pipe-stack-480.webp": [
-"23708938e23a",
-62,
-0.942
+"lead-pipe-bundle-480.webp": [
+"124439fd2d0b",
+50,
+0.934
 ],
-"lead-pipe-stack-800.webp": [
-"23708938e23a",
+"lead-pipe-bundle-800.webp": [
+"124439fd2d0b",
 74,
-0.925
+0.937
 ],
-"lead-pipe-truck-1100.webp": [
-"91959bff4f2a",
-74,
-0.939
+"lead-pipe-tube-1100.webp": [
+"635d4e0c07ad",
+44,
+0.977
 ],
-"lead-pipe-truck-1690.webp": [
-"91959bff4f2a",
-74,
-0.942
+"lead-pipe-tube-1500.webp": [
+"635d4e0c07ad",
+44,
+0.978
 ],
-"lead-pipe-truck-480.webp": [
-"91959bff4f2a",
-62,
-0.944
+"lead-pipe-tube-1800.webp": [
+"635d4e0c07ad",
+44,
+0.978
 ],
-"lead-pipe-truck-800.webp": [
-"91959bff4f2a",
-62,
-0.938
+"lead-pipe-tube-480.webp": [
+"635d4e0c07ad",
+44,
+0.976
+],
+"lead-pipe-tube-800.webp": [
+"635d4e0c07ad",
+44,
+0.977
 ],
 "lead-precast-pipe-1100.webp": [
 "409eb81c7317",

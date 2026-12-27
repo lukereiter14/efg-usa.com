@@ -7,14 +7,13 @@
 .ld svg *{vector-effect:non-scaling-stroke}
 .ld svg text{font-family:var(--disp);font-weight:700}
 
-/* first screen: the words, then the truck from edge to edge */
+/* first screen: the words, then the pipe from edge to edge */
 .pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em}
 .pl main.ld .cv .say1{margin:0;max-width:34ch;font-size:clamp(1.1875rem,1rem + .5vw,1.75rem);line-height:1.35}
 .ld .cv .tx{display:grid;grid-template-columns:auto minmax(0,34ch);justify-content:space-between;align-items:end;column-gap:40px;padding-block:clamp(28px,3vw,60px) clamp(24px,2.4vw,46px)}
 .pl main.ld .cov img{display:block;width:100%;height:auto}
-.pl main.ld .cr{margin:0;padding-block:12px 16px;font-size:16px;line-height:1.35;color:var(--dim)}.pl main.ld .cr a{font-weight:400;color:inherit}
 
-/* what keeps it from rolling: the photo from the left edge of a wide window, the rows beside it */
+/* what it rides on: the photo from the left edge of a wide window, the rows beside it */
 .pl main.ld .ofp{margin:0}.pl main.ld .ofp img{display:block;width:100%;height:auto}
 .rows{margin:clamp(22px,2vw,36px) 0 0}.rows>div{padding-block:clamp(14px,1.2vw,24px);border-top:1px solid var(--ln)}
 .pl main.ld .rows dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .9vw,2.125rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rows dt::after{content:none}
@@ -22,7 +21,7 @@
 .pl main.ld dd .q{white-space:nowrap;font-size:16px;color:var(--dim);font-weight:400}
 @media (min-width:900px){.off{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center}.off .ofp{grid-area:1/1;padding-block:var(--sg)}.off>.pad{grid-area:1/2;padding-left:clamp(28px,3.6vw,72px)!important;padding-right:max(var(--gut),calc((100vw/var(--z,1) - var(--max))/2))!important}}
 
-/* what it rides on: one ruled list */
+/* the longest piece, and what keeps it from rolling: one ruled list each */
 .rid{margin:clamp(26px,3vw,52px) 0 0}
 .rid>div{display:grid;grid-template-columns:minmax(0,4.7fr) minmax(0,7.3fr);column-gap:clamp(20px,2.6vw,48px);align-items:baseline;padding-block:clamp(12px,1vw,20px) clamp(9px,.75vw,16px);border-top:1px solid var(--ln)}
 .pl main.ld .rid dt{font-weight:900;font-size:clamp(1.375rem,.95rem + .7vw,1.875rem);line-height:1.1;letter-spacing:-.03em}.pl main.ld .rid dt::after{content:none}
