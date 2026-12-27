@@ -279,31 +279,6 @@
 50,
 0.94
 ],
-"b-framing-1100.webp": [
-"49a12908e211",
-50,
-0.94
-],
-"b-framing-1500.webp": [
-"49a12908e211",
-50,
-0.938
-],
-"b-framing-2560.webp": [
-"49a12908e211",
-50,
-0.942
-],
-"b-framing-480.webp": [
-"49a12908e211",
-50,
-0.944
-],
-"b-framing-800.webp": [
-"49a12908e211",
-50,
-0.942
-],
 "b-grand-rapids-1100.webp": [
 "ce3db226b4f8",
 44,
@@ -1457,6 +1432,56 @@
 "i-wind-800.webp": [
 "418656b11ffd",
 44,
+0.945
+],
+"lead-building-forklift-1100.webp": [
+"f18f5e257396",
+50,
+0.942
+],
+"lead-building-forklift-1500.webp": [
+"f18f5e257396",
+50,
+0.938
+],
+"lead-building-forklift-2560.webp": [
+"f18f5e257396",
+50,
+0.938
+],
+"lead-building-forklift-480.webp": [
+"f18f5e257396",
+44,
+0.941
+],
+"lead-building-forklift-800.webp": [
+"f18f5e257396",
+50,
+0.944
+],
+"lead-building-trusses-1100.webp": [
+"3cd32ed31724",
+50,
+0.94
+],
+"lead-building-trusses-1500.webp": [
+"3cd32ed31724",
+62,
+0.943
+],
+"lead-building-trusses-2000.webp": [
+"3cd32ed31724",
+50,
+0.937
+],
+"lead-building-trusses-480.webp": [
+"3cd32ed31724",
+44,
+0.941
+],
+"lead-building-trusses-800.webp": [
+"3cd32ed31724",
+50,
 0.945
 ],
 "lead-lumber-line-1100.webp": [
