@@ -145,3 +145,4 @@
 .qd-pick [aria-invalid]{border-color:var(--deep)}
 .qd-appt{display:grid;gap:14px}.qd-appt[hidden],.qd-at[hidden]{display:none}
 @media (max-width:599px){.qd-s{padding:14px 14px 16px}.qd-pick button{flex:1 1 9rem;padding-inline:10px}}
+.ap-h+.lp-say{margin:0 0 14px}

@@ -243,8 +243,8 @@
       if (/\bor (?:an? )?$/i.test(pre) && !(a.length && m.index - a[a.length - 1].b < 14) || /^s?(?: trailer)? or (?!(?:an? |on )?(?:tarped )?(?:any|double|stretch|flat|step|drop|conestoga|rgn|low|goose|removable|hot))/i.test(post)) bad = 'or';      // "sd or rgn": the other half is a word we do not know
       a.push({ k: KIND[m.slice(1).findIndex(Boolean)], a: m.index, b: TRAILER.lastIndex });
     }
-    var names = a.map(function (x) { return x.k; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); if (!names.length || bad === 'or' || names.indexOf('other') >= 0 || bad && names.length > 1) return;
-    if (names.length > 1 && !own.length && !a.every(function (x, i) { return !i || a[i - 1].k === x.k || /^[\s,]*(?:trailer)?[\s,]*(?:or|and|\/|,|&|and\/or)?[\s,]*(?:an? |on )?(?:tarped )?$/i.test(s.slice(a[i - 1].b, x.a)); })) return;
+    var names = a.map(function (x) { return x.k; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); if (!names.length) return; if (bad === 'or' || names.indexOf('other') >= 0 || bad && names.length > 1) { out.deck = true; return; }      // deck: it names a trailer, and nobody can say which one to pick
+    if (names.length > 1 && !own.length && !a.every(function (x, i) { return !i || a[i - 1].k === x.k || /^[\s,]*(?:trailer)?[\s,]*(?:or|and|\/|,|&|and\/or|either works with)?[\s,]*(?:an? |on )?(?:tarped )?$/i.test(s.slice(a[i - 1].b, x.a)); })) { out.deck = true; return; }
     if (names.indexOf('open') < 0) out.trailers = names;      // "any open deck" picks nothing. The words stand in the box
   }
   /* "flat or step", "FB/SD": two short names beside each other. Alone they can mean anything. */
@@ -316,6 +316,7 @@
       if (!L[l.k] || EMPTY.test(l.v)) return; var x = new RegExp('^' + NUM + '$', 'i').exec(l.v.trim()), u = x && (unit(x[2]) || (/\b(?:in|inches)\b/i.test(l.head || '') ? 'in' : /\b(?:ft|feet)\b/i.test(l.head || '') ? 'ft' : '')); L[l.k][x && u ? inches(x[1], u, x[3]) : 'none'] = 1;
     });
     var re = new RegExp(NUM.replace('\\s*(?:\\(?(long', '\\s*(?:in\\s+)?(?:\\(?(long'), 'gi'); while ((m = re.exec(all))) { if (!m[5] || !m[2]) { re.lastIndex = m.index + Math.max(1, (m[1] || '').length); continue; } var key = NAME[{ t: 'h', d: '' }[m[5].charAt(0).toLowerCase()] || m[5].charAt(0).toLowerCase()]; if (key && !NOTIT.test(all.slice(re.lastIndex)) && !NOTPRE.test(all.slice(Math.max(0, m.index - 30), m.index))) L[key][inches(m[1], unit(m[2]), m[3])] = 1; }
+    if (!Object.keys(L.length).length && !Object.keys(L.width).length && !Object.keys(L.height).length) { re = new RegExp('\\b' + THING + '[ ,]+(\\d{2,3}) ?(?:ft|foot|feet)\\b(?=\\.?\\s*(?:$|[,.;\\n]|[\\d,.]+k? ?(?:lbs?|pounds)\\b))', 'gi'); while ((m = re.exec(all))) L.length[+m[1] >= 10 ? +m[1] * 12 : 'none'] = 1; }      // "beams 40 ft": right behind the freight it is how long they are
     Object.keys(L).forEach(function (n) { var x = Object.keys(L[n]); if (x.length === 1 && x[0] !== 'none' && +x[0] >= 1 && +x[0] <= { length: 2400, width: 288, height: 240 }[n]) out[n + '_ft'] = write(+x[0]); });
   }
 

@@ -314,7 +314,7 @@
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
   /* Quotes (quote-page.js): the history, one quote, the answers. Until the office says that they are on, its screens are the ones without it: the form and what was sent from this device. */
   function put(verb) { return function (words) { var q = { do: verb }, k; for (k in words) q[k] = /^(quote|version)$/.test(k) ? +words[k] : k === 'rate' ? +words[k] : words[k]; return Data.desk(q); }; }
-  var desk = { view: view, form: function (rush) { viewQuotes(rush ? 'rush' : ''); }, off: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); }, carry: function () { return state.carry; }, sent: function () { return window.EFGFront.sent.all(); }, me: function () { return me(); },
+  var desk = { view: view, form: function (rush) { viewQuotes(rush ? 'rush' : ''); }, off: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); }, sent: function () { return window.EFGFront.sent.all(); }, me: function () { return me(); },
     again: function (q, fields) { state.carry = { fields: fields, tool: null, quote: String(q.id || q.quote), named: q.quote ? 'quote ' + (/^\d+$/.test(q.quote) ? 'Q-' : '') + q.quote : 'your last request', from: q.quote && !q.mail ? { quote: +q.quote, version: +q.version, stops: !!(q.stops && q.stops.length > 2) } : null }; location.hash = '#/quotes/new'; },
     /* The load a booked quote became. The office can name it (load). Without that: the one load with the same towns and the same pickup day, when there is one such load and one such quote. */
     load: function (q, all) { return Data.getList().then(function (r) {
@@ -350,7 +350,7 @@
   var F = window.EFGFront;
   var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
-  var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes') route(); else location.hash = '#/quotes'; } });
+  var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes/new') route(); else location.hash = '#/quotes/new'; } });
   var chip = window.EFGLoad.tag;
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
@@ -398,7 +398,7 @@
   function podFirst(docs) { return docs.slice().sort(window.EFGLoad.podFirst(function (d) { return d.type; })); }
   function hasPod(docs) { return docs.some(function (d) { return d.type === 'pod'; }); }
   /* "Book the next one": the quote request, filled from this load. A request, like every other. */
-  function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes'; }; }      // back: the return trip
+  function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes/new'; }; }      // back: the return trip
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function whole(l, full) { var one = {}, k; for (k in l) one[k] = l[k]; if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; } return one; }
   /* Who to contact on a load: with the form of the load when the office takes one, else through Messages, which works by email today. */
@@ -479,7 +479,8 @@
     ['pickup', 'delivery'].forEach(function (k) { var m = /^(.*?[a-z.,)])[\s,]+(\d{5}(?:-\d{4})?)$/i.exec(x[k + '_city'] || ''); if (m) { x[k + '_city'] = m[1].replace(/[\s,]+$/, ''); x[k + '_zip'] = m[2]; } });      // the form has one box for the town and its ZIP
     if (co && s.companies && s.companies.length && co !== s.account) x.description = 'Company: ' + co + (x.description ? '\n' + x.description : '');      // the door writes the company of the sign-in
     for (var k in x) if (x[k].length > (k === 'description' ? 2000 : 200)) bad = true;
-    if (st && st.length > 2) { var told = S.words(f); if (x.description && x.description.indexOf(told) === 0) { x.description = trim(x.description.slice(told.length)); if (!x.description) delete x.description; } w.stops = st; if (JSON.stringify(st).length > 5500) bad = true; }
+    if (st && st.length > 2) { w.stops = st;      // the list also stays in the notes, in words: an office that does not know `stops` yet leaves it out and says nothing
+      if (JSON.stringify(st).length > 5500) bad = true; }
     if (c && c.from) { w.kind = 'reuse'; w.quote = c.from.quote; w.version = c.from.version; if (!w.stops && !c.from.stops) w.stops = []; }      // with no list the office copies the stops that quote had
     return bad || JSON.stringify(w).length > 11000 ? null : w;
   }

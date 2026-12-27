@@ -69,7 +69,7 @@
   }
   function canTake(q, day) { return q.stands === 'open' && !q.mail && !said(q, 'yes') && !past(q, day) && rated(q); }
   function good(q, day) {
-    if (!q.valid_until || !L.fdate(q.valid_until) || q.stands === 'won' || q.stands === 'taken') return ''; var n = left(day, q.valid_until);
+    if (!q.valid_until || !L.fdate(q.valid_until) || q.stands === 'won' || q.stands === 'taken' || said(q, 'yes')) return ''; var n = left(day, q.valid_until);
     return n < 0 || q.stands === 'expired' ? 'It was good through ' + long(q.valid_until) : q.stands !== 'open' ? '' : 'Good through ' + long(q.valid_until) + (n === 0 ? '. Today is the last day' : n === 1 ? '. 1 day left' : '. ' + n + ' days left');
   }
   function chip(q, day) { var s = state(q, day); return '<span class="pt-chip qp-chip" data-k="' + s.k + '">' + s.n + '</span>'; }
@@ -266,7 +266,7 @@
    *   o.app      the frame, set by the page once it is made.      o.view   where it draws
    *   o.source   { quotes({quote, find, before}), requests(), say(words), ask(words) }: promises of the office's own answers
    *   o.form(rush)         draws the request form.      o.off(parts)   the screens as they are without the office's quotes
-   *   o.again(q, fields)   opens the form filled in from an old quote.      o.carry()   something waits for the form
+   *   o.again(q, fields)   opens the form filled in from an old quote.
    *   o.sent()   the requests sent from this device.      o.me()   {name, company, email}
    *   o.load(q) -> Promise<load|null>      o.showLoad(load, then)   the load this quote became, on the same address
    *   o.step     how many lines at first, 20 when not said
@@ -327,7 +327,7 @@
         return requests().catch(function () { return null; }).then(function (rs) {
           if (!live()) return; var day = dayOf(g), post = mailed(g), want = wanted(rs || [], list(g.quotes), g), some = list(g.quotes).length || post.length || want.length;
           if (!some && plainForm && rs) { o.form(false); return; }      // nothing yet: the first thing to see is the form
-          o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Quotes</h2><a class="btn" href="#/quotes/new">Get a quote</a></div><p class="lp-say" role="status" tabindex="-1"></p><section class="ap-p qp" aria-labelledby="qp-h"><h3 id="qp-h">Quote history</h3>' + (g.mail_history === true ? '<p class="qp-in">This includes the quotes we sent you by email.</p>' : '') +
+          o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Quotes</h2><a class="btn" href="#/quotes/new">New quote request</a></div><p class="lp-say" role="status" tabindex="-1"></p><section class="ap-p qp" aria-labelledby="qp-h"><h3 id="qp-h">Quote history</h3>' + (g.mail_history === true ? '<p class="qp-in">This includes the quotes we sent you by email.</p>' : '') +
             '<div class="qp-find"><div class="msgf"><div class="fld"><label for="qp-q">Search by town, quote number or freight</label><input id="qp-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" value="' + esc(keep.q) + '"></div></div><div class="qp-f" role="group" aria-label="Show quotes">' + FILTER.map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>'; }).join('') + '</div></div>' +
             (rs ? '' : '<p class="ap-behind">We could not get your open requests just now, so one may be missing here.</p>') + '<p class="pt-count" id="qp-count" role="status"></p><div id="qp-list"></div></section>', 'quotes', 'Quotes', !!keep.at);
           var input = $('#qp-q', view), box = $('#qp-list', view), pages = null, of = null, asking = null, more = false, turn = 0, timer = 0, busy = false;      // of: the words these pages were found with. asking: the words that are being looked for
@@ -422,7 +422,7 @@
       var live = o.app.now();
       acts({ view: view, live: live, keys: keys, me: o.me, say: S.say, ask: S.ask, fresh: fresh, again: o.again,
         told: function (t, sure) { var to = sure && o.write ? at_(q) + '/details' : ''; tell = { at: to || location.hash, text: to ? '' : t, sure: sure }; o.app.next(); if (to) location.hash = to; else one(String(q.quote), parts); },
-        asked: function (r, on_) { fresh(); tell = { at: '#/quotes', text: r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : 'We have your request. The updated rate shows here when Luke sends it.' }; keep = { q: '', f: 'all', lim: STEP, at: null }; if (on_()) location.hash = '#/quotes'; } }, q, day);
+        asked: function (r, on_) { fresh(); tell = { at: '#/quotes/all', text: r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : 'We have your request. The updated rate shows here when Luke sends it.' }; keep = { q: '', f: 'all', lim: STEP, at: null }; if (on_()) location.hash = '#/quotes/all'; } }, q, day);
     }
 
     function print(id, parts) {
@@ -466,11 +466,11 @@
       });
     }
 
-    /* #/quotes the history with the way to a new request, #/quotes/new the form, #/quotes/all the history, #/quotes/5101 one quote, #/quotes/5101/print its copy. A quote or a load that was taken along goes to the form. */
+    /* #/quotes the history with the way to a new request, #/quotes/new the form, #/quotes/all the history, #/quotes/5101 one quote, #/quotes/5101/print its copy. What was taken along from a load, a quote or a tool goes to #/quotes/new. It never stands in the way of the history, where the word on an updated rate is said. */
     function route(parts) {
       var a = parts[1] || ''; try { a = decodeURIComponent(a); } catch (e) { /* as it stands */ }
       if (!/^$|^all$|^history$/.test(a) && !/^#\/quotes\/./.test(location.hash)) keep.at = null;
-      if (parts[0] === 'quote' || a === 'new' || a === 'rush' || !a && o.carry()) o.form(a === 'rush'); else if (a === 'sent') o.off(parts);
+      if (parts[0] === 'quote' || a === 'new' || a === 'rush') o.form(a === 'rush'); else if (a === 'sent') o.off(parts);
       else if (!a || a === 'all' || a === 'history') { if (!a && on === false) { load_().then(function () { /* asked again for the next time */ }, function () { /* off */ }); o.form(false); } else history(!a); }
       else if (parts[2] === 'print') print(a, parts); else if (parts[2] === 'details') details_(a, parts); else one(a, parts);
     }

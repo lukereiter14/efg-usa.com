@@ -378,5 +378,8 @@ module.exports = { today: '2026-12-28', mails: [
   ['third look: Crates only need tarps', 'Gary, IN to Tulsa, OK. Crates only need tarps', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['third look: Pick up anytime between 1/5 and 1/8', 'Gary, IN to Tulsa, OK. Pick up anytime between 1/5 and 1/8', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', dayTo: '2027-01-08' }],
   ['third look: Pick up anytime on 1/5', 'Gary, IN to Tulsa, OK. Pick up anytime on 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05' }],
-  ['third look: Pickup anytime 1/5, deliver 1/7', 'Gary, IN to Tulsa, OK. Pickup anytime 1/5, deliver 1/7', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', by: '2027-01-07' }]
+  ['third look: Pickup anytime 1/5, deliver 1/7', 'Gary, IN to Tulsa, OK. Pickup anytime 1/5, deliver 1/7', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', by: '2027-01-07' }],
+  ['two trailers, either works with', 'Hi Luke, need Gary, IN to Tulsa, OK on 1/5. Step deck, either works with flatbed. No tarps.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Step deck|Flatbed', mode: 'any', tarps: 'No' }],
+  ['a length right behind the freight', '12 steel beams 40 ft 42,000 lb, Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK', pieces: '12', commodity: 'steel beams', weight: '42,000', size: '40||' }],
+  ['a trailer length behind the freight is not its length', 'Steel beams, 48 ft trailer, Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }]
 ] };

@@ -245,7 +245,7 @@
 
   /* The short version for the list of loads. */
   function chip(l) { return tag(stage(l.facts.milestone)); }
-  function flags(l) { return needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + (a[4] ? ', and handled' : '') + '</span>' + (a[3] && !a[4] ? '<span class="pt-meta">' + esc(a[3]) + '</span>' : ''); }).join(''); }
+  function flags(l) { return needs(l).map(function (a) { return '<span class="pt-meta lp-flag" data-k="' + a[0] + '">' + esc(a[1]) + '</span>' + (a[3] && !a[4] ? '<span class="pt-meta">' + esc(a[3]) + '</span>' : ''); }).join(''); }
   function card(l) {
     var f = l.facts, out = [flags(l)];
     if (f.place) out.push('<span class="pt-meta pt-live">Near ' + esc(city(f.place)) + ', ' + esc(at(f.place.at)) + '</span>');
@@ -352,10 +352,11 @@
     return ['Next stop', (k === 'pickup' ? 'Pickup in ' : 'Delivery in ') + c, f && s.how === 'appointment' && s.from ? Date.parse(s.to || s.from) > Date.now() ? win(s.from, s.to) : '' : s.date ? s.date >= today() ? fdate(s.date) + ', no set time yet' : '' : 'No day yet'];
   }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  /* What it is and what it rides on stand above, under the title (onLine). */
   function first(l) {
     var f = l.facts, n = nextOf(l), e = f ? f.eta && f.eta.at : l.expectedAt, d = f && f.steps.filter(function (s) { return s.key === 'delivered' && s.done; })[0], seen = f ? f.place : l.last, over = f ? /^(cancelled|delivered|pod)$/.test(f.milestone) : /^(cancelled|delivered|quote)$/.test(l.status);
     if (e && !(Date.parse(e) > Date.now()) || f && done(f, 'at_delivery')) e = '';
-    return '<dl class="lp-first">' + fact('Commodity', esc(onIt(l))) + fact('Trailer', esc(l.equipment)) + (n ? fact(esc(n[0]), esc(n[1]), esc(n[2])) : '') + (d ? fact('Delivered', esc(city(l.dest)), d.at ? esc(at(d.at)) : '') : '') +
+    return '<dl class="lp-first">' + (n ? fact(esc(n[0]), esc(n[1]), esc(n[2])) : '') + (d ? fact('Delivered', esc(city(l.dest)), d.at ? esc(at(d.at)) : '') : '') +
       (e && !over ? fact('Expected', esc(city(l.dest)), esc(at(e))) : '') + (seen && seen.city && at(seen.at) && !over ? fact('Location', 'Near ' + esc(city(seen)), esc(at(seen.at))) : '') + '</dl>';
   }
   /* The truck to check at the gate: from Covered until it is loaded, and only when the office sends a carrier at all. What is not known is blank. */
@@ -371,7 +372,7 @@
     var f = l.facts, T = window.EFGTrack, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l), by = f.milestone === 'booked' ? nextBy(f.next_by) : '';      // the map, the answer and the timeline: load-track.js
     return '<div class="pt-card pt-wide lp">' + (o.back === null ? '' : '<a class="more pt-back" href="#/loads">Loads</a>') +
       '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + onLine(l) + also(l) + '</div>' + chip(l) + '</div>' +
-      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b>' + (a[4] ? '<dl class="lp-plan">' + a[4].map(function (r) { return fact(r[0], esc(r[1])); }).join('') + '</dl>' : a[2] ? '<span>' + esc(a[2]) + '</span>' : '') + '<span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
+      alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(f.late === 'eta_late' && a[0] === 'late' && a[4] && a[4].some(function (r) { return r[0] === 'Now expected'; }) ? 'Running late' : a[1]) + '</b>' + (a[4] ? '<dl class="lp-plan">' + a[4].map(function (r) { return fact(r[0], esc(r[1])); }).join('') + '</dl>' : a[2] ? '<span>' + esc(a[2]) + '</span>' : '') + '<span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       '<div class="lt-top"><div class="lt-photos" hidden></div>' + (thank ? thanks(o.docs, repeat(l)) : '') + '</div>' + gate(l) +
       '<div class="lt"><section class="lp-mapbox" aria-label="Map" hidden></section><section class="lp-now" aria-label="Where it is">' + T.answer(l) + (by ? '<p class="lp-by">' + esc(by) + '.</p>' : '') + extras(l) + '</section></div><div class="lt-new"></div>' +
       '<div class="lt-cols"><section aria-labelledby="lp-h-steps"><div class="lt-hh"><h3 id="lp-h-steps">Timeline</h3>' + (count ? '<span class="lp-count">' + esc(count) + '</span>' : '') + '</div>' + T.steps(l) + '</section><div class="lt-side">' + (o.who || '') + (thank ? '' : repeat(l)) +

@@ -123,6 +123,13 @@ async function office(route) {
   await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); ok(await p.evaluate(() => document.activeElement.id === 'pt-signin' && location.hash === ''), 'the skip link goes to the form, and changes no address');
   await p.context().close();
 
+  // ---- What's new promises only what this office sends
+  for (const [t, more, on] of [['without a carrier', {}, false], ['with a carrier', { carrier: null, driver: null }, true]]) { p = await inside({ loads: { [A[0]]: [L('T-1', ['Gary', 'IN'], ['Tulsa', 'OK'], 'Flatbed', day(2), day(3), facts(2, more))] } }); await go(p, '#/news'); await p.waitForTimeout(300); ok(/USDOT/.test(await text(p, '#pt-view')) === on, 'an office ' + t + ': What\u2019s new ' + (on ? 'names' : 'says nothing of') + ' the truck to check'); await p.context().close(); }
+
+  // ---- the page of a load without dated facts: the map fills its box, and the trailer stands under the title and in the details, not a third time
+  p = await inside({ loads: { [A[0]]: [{ ...L('T-1', ['Gary', 'IN'], ['Tulsa', 'OK'], 'Flatbed', day(-1), day(1)), stage: 'loaded', last: { city: 'Rolla', state: 'MO', at: ago(1) } }] } }, { viewport: { width: 1366, height: 900 } }); await go(p, '#/load/live:T-1'); await p.waitForSelector('.lt-only .lt-map svg');
+  ok(await p.evaluate(() => { const a = document.querySelector('.lt-only'), m = a.querySelector('.lt-map'); return a.clientWidth - m.clientWidth < 3; }), 'no empty panel beside the map'); ok((await text(p, '#pt-view')).match(/\bTrailer\b/g).length === 2, 'the trailer, twice at the most: ' + await text(p, '#pt-view')); await p.context().close();
+
   // ================================================================ the menu, the bar, the addresses
   p = await inside({ loads: { [A[0]]: full() } });
   ok((await menu(p)).join() === 'Loads,Get a quote,Messages,Market', 'the menu: three words, and Market keeps its place');
@@ -235,7 +242,7 @@ async function office(route) {
   ok((await menu(p)).join() === 'Loads,Get a quote,Messages,Market' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && /^Sample: /.test(await p.title()), 'the sample has the same menu, and a made-up company');
   ok(/^Sample\. Made-up loads\. Nothing is sent\./.test(await text(p, '.sp-strip')), 'the notice, in few words');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE');
-  ok(await p.$$eval('#pt-list .pt-load', a => a.map(x => (x.textContent.match(/Running late[^\n]*, and handled/g) || []).length).join('')).then(x => /^0+10*$/.test(x)) && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'one handled problem, not at the top, and told as handled: ' + await text(p, '#pt-list')); await go(p, '#/quotes/new'); ok(await p.isVisible('.btn.send') && /Nothing is sent/i.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');
+  ok(await p.$$eval('#pt-list .pt-load', a => a.map(x => /Running late/.test(x.textContent) ? x.innerText.match(/Dec \d+, 9:00 AM|[A-Z][a-z]{2} \d+, 9:00 AM/g).length : 0).join('')).then(x => /^0+10*$/.test(x)) && !/and handled/.test(await text(p, '#pt-list')) && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'one late load, not at the top, and its time stands there once: ' + await text(p, '#pt-list')); await go(p, '#/quotes/new'); ok(await p.isVisible('.btn.send') && /Nothing is sent/i.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');
   for (const h of ['#/quote', '#/quote/rush', '#/contact', '#/password', '#/load/SAMPLE-1', '#/tools']) { await go(p, h); ok(await p.isVisible('#pt-view h2, .pt-toolhost'), 'sample, old address ' + h); }
   ok(!outside.length && !calls.length, 'the sample asked nobody for anything'); await p.context().close();
   for (const w of [360, 393, 768, 1366, 3440]) { p = await page({ viewport: { width: w, height: 850 } }, '/portal-sample.html'); for (const h of ['#/home', '#/loads', '#/load/SAMPLE-2', '#/quotes', '#/account']) { await go(p, h); ok(await wide(p) <= 0, 'sample, ' + w + ' wide, ' + h + ': no sideways scroll'); } await p.context().close(); }

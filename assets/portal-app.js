@@ -20,10 +20,11 @@
   var OLD = { '': 'loads', home: 'loads', load: 'loads', quote: 'quotes', contact: 'messages', papers: 'paperwork', password: 'settings' };      // addresses people have saved, and the screen each one opens
   var FIRST = 20, FIND = 3;      // rows before "Show all", and the number of loads from which on a search helps
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
+  /* A third word: the line shows only once the office sends that about a load, so nothing is promised that it cannot show yet. */
   var NEWS = [
     ['Getting a quote', [['Paste the email you have', 'Put it under \u201cTell us about the load\u201d. We fill in the cities, the days and the trailer we find, and your own words go along whole.'], ['More than one trailer', 'Pick every trailer that works. Ask for one rate for any of them, or a rate for each.'], ['Pickup today', 'One button sets the pickup to today and marks the request urgent.'],
       ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes/new', 'Get a quote'],
-    ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
+    ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.', 'carrier'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
       ['Copy the status', 'One press, and it is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'Loads'],
     ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'], ['Papers still missing', 'One short list for all your loads, under Papers.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers'],
     ['The market', [['The market report', 'Steel, machinery, building, trucks and diesel in charts, with a short report on Mondays.']], '#/market', 'Market']
@@ -78,8 +79,9 @@
   function waits_(l) { var d = day(l, 'pickup'); return !!d && d < L.today() && !(l.facts && l.facts.late) && (l.status === 'unpicked' || l.vague && l.status === 'pickup' || /^(open|covered|dispatched)$/.test(l.status)); }
   function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t || (L.stops(l) || []).some(function (s) { return stopDay(s) === t; })); }
   function stopDay(s) { return s.status === 'done' ? '' : good(s.from) ? L.dayIso(s.from) : s.day || ''; }
+  function late(l) { return !!l.facts && l.facts.late === 'eta_late' && !!comes(l); }      // late is one line, and that line has the expected time in it: it is not said again
   function todaySays(l, heard) {
-    var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last;
+    var t = L.today(), out = older(l, heard), there = L.there(l), e = late(l) ? '' : comes(l), seen = l.facts ? l.facts.place : l.last;
     function when(k) { var s = l.facts && l.facts[k]; return s && s.how === 'appointment' && good(s.from) ? ', ' + L.win(s.from, s.to) : ''; }
     if (there && !L.stops(l)) out.push(L.thereSay(there));
     var all = L.stops(l);
@@ -90,6 +92,7 @@
     }
     if (seen && seen.city && L.at(seen.at) && !there) out.push('Near ' + city(seen) + ', ' + L.at(seen.at));
     if (e) out.push('Expected in ' + place(l.dest) + ' ' + L.at(e));
+    if (!out.length && late(l)) return '';
     if (!out.length && all) out = arriving([l]).map(function (x) { return x.t; });      // a load with more stops: the next delivery on the road, with its town and time
     return metas(out.length ? out : [l.told === false ? OLDER : l.status === 'pickup' ? 'At the pickup' : day(l, 'delivery') > t ? 'Delivery day in ' + place(l.dest) + ' ' + L.fdate(day(l, 'delivery')) : 'On its way']);
   }
@@ -116,6 +119,7 @@
     if (over(l) || waits_(l)) return latest(l, heard);
     if (moving(l)) return flags + todaySays(l, heard);
     if (l.facts && !L.stops(l) && /^(open|covered|dispatched)$/.test(l.status)) { p = l.facts.pickup || {}; if (p.how === 'appointment' && good(p.from)) return flags + metas(older(l, heard).concat('Pickup in ' + place(l.origin) + ', ' + L.win(p.from, p.to))); if (day(l, 'pickup')) return flags + metas(older(l, heard).concat('Pickup in ' + place(l.origin) + ', no set time yet')); }
+    if (late(l)) return flags + metas(older(l, heard));
     x = arriving([l])[0]; return x ? flags + metas(older(l, heard).concat(x.t)) : latest(l, heard);
   }
   /* The order: what EFG has flagged, what is on the road, what comes next by its day, a trouble that is handled already, then what is behind us. */
@@ -157,6 +161,7 @@
    *   o.source   { loads() -> Promise<{loads, answered, linked, company}>, quotes() -> Promise<{on, quotes}>, again() }      answered: the office answered. linked false: no company yet. company: its name, for the first screen of a customer with no loads
    *   o.screens  { load(id), quotes(parts), messages(parts), tools(hash), account(parts), settings(parts) }
    *   o.papers   papers-prints.js, when the page has it: Following, the export, and the page at #/paperwork
+   *   o.sample   made-up loads, and everything is shown
    *   o.title    what stands in front of a screen's name in the tab.      o.contact  how to reach us, for the end of a sentence
    */
   /* Who the customer deals with. One quiet row under the heading of a load and of the quote request, and nowhere else on that screen. The number is the one in the bar: it is written once.
@@ -271,7 +276,8 @@
 
     /* ---- What's new: a page to look at when somebody wants to. No mark, no date, nothing that asks to be read. A new part of the portal gets a line here. */
     function news() {
-      mount(head('What\u2019s new') + '<div class="ap-secs">' + NEWS.map(function (g) { return '<section class="ap-p"><h3>' + g[0] + '</h3><dl class="ap-news">' + g[1].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl><p class="ap-all"><a href="' + g[2] + '">' + g[3] + '</a></p></section>'; }).join('') + '</div>', 'news', 'What\u2019s new');
+      mount(head('What\u2019s new') + '<div class="ap-secs">' + NEWS.map(function (g) { return '<section class="ap-p"><h3>' + g[0] + '</h3><dl class="ap-news">' + g[1].map(function (x) { var no = x[2] && !o.sample ? ' data-when="' + x[2] + '" hidden' : ''; return '<dt' + no + '>' + x[0] + '</dt><dd' + no + '>' + x[1] + '</dd>'; }).join('') + '</dl><p class="ap-all"><a href="' + g[2] + '">' + g[3] + '</a></p></section>'; }).join('') + '</div>', 'news', 'What\u2019s new');
+      var live = now(), later = $$('[data-when]', view); if (later.length) o.source.loads().then(function (r) { if (live()) later.forEach(function (n) { var k = n.getAttribute('data-when'); if (r.loads.some(function (l) { return l.facts && k in l.facts; })) n.hidden = false; }); }, function () { /* then it stays away */ });
     }
 
     /* ---------------------------------------------------------------- which screen */

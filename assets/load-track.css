@@ -86,7 +86,7 @@
 
 @media (min-width:1000px){
   .lt{grid-template-columns:minmax(0,1.9fr) minmax(20rem,1fr);margin-inline:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-  .lt:has(>.lp-mapbox[hidden]){grid-template-columns:none}
+  .lt:has(>.lp-mapbox[hidden]),.lt.lt-only{grid-template-columns:none}
   .lt .lp-mapbox .lt-map{flex:1;min-height:440px}
   .lt-map svg{position:absolute;inset:0}
   .lp-now{padding:22px 24px 14px}

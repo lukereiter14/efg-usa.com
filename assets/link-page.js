@@ -208,7 +208,7 @@
     function same() { var my = turn; return function () { return my === turn; }; }
     /* The same press sent again after a fault carries the same key: the office takes it once. */
     function send(w) { var t = JSON.stringify(w), q = {}, k; keys[t] = keys[t] || key(); for (k in w) q[k] = w[k]; q.key = keys[t]; return o.ask(q).then(function (r) { delete keys[t]; return r; }); }
-    function all() { return (o.all ? '<p class="lk-all"><a href="' + esc(o.all) + '">See all your loads</a>' : '<p class="lk-all">') + (P && P.open && /^(customer|payer)$/.test(P.who) ? '<button class="pt-linkbtn" type="button" data-do="lock">Lock this page</button>' : '') + '</p>'; }
+    function all() { return (o.all && !(P && /^(plant|receiver)$/.test(P.who)) ? '<p class="lk-all"><a href="' + esc(o.all) + '">See all your loads</a>' : '<p class="lk-all">') + (P && P.open && /^(customer|payer)$/.test(P.who) ? '<button class="pt-linkbtn" type="button" data-do="lock">Lock this page</button>' : '') + '</p>'; }
     function strip() { return o.sample ? '<p class="lk-sam">The page behind the email. No sign-in. <a href="#/emails">Back to the emails</a></p>' : ''; }
     function mount(html, title, quiet) { o.mount(strip() + html, title, quiet); }
     function card(h, t, more) { mount('<div class="pt-card lk-lock"><h2 data-focus tabindex="-1">' + h + '</h2><p class="pt-lede">' + t + '</p>' + (more || '') + whoRow() + '</div>' + all(), h); }
@@ -283,7 +283,7 @@
       Q.acts({ view: view, live: same(), keys: keys, me: function () { return me; }, asks: p.name ? null : function (n) { state.name = n; }, fresh: function () { /* it is read anew each time */ }, stop: stop,
         say: function (w) { var r = q.rates && q.rates.filter(function (x) { return x.pos === w.rate; })[0], x = { do: 'answer', said: w.said, version: +w.version, key: w.key }; if (w.reason) x.reason = w.reason; if (w.note || r) x.note = [r ? 'Trailer: ' + r.trailer + '.' : '', w.note].filter(Boolean).join(' '); return o.ask(x); },
         ask: function (w) { return o.ask({ do: 'say', what: 'message', words: 'Please send an updated rate for ' + Q.name(q).replace(/^Q/, 'q') + '.' + (w.on ? ' New pickup day: ' + dayText(w.on) + '.' : ''), key: w.key }); },
-        told: function (t) { again(t); }, asked: function (r, on) { if (on()) again('We have your request. Luke sends the updated rate himself.'); }, again: function () { form('message', 'Please send an updated rate for ' + Q.name(q).replace(/^Q/, 'q') + '. New pickup day: '); } }, q, day);
+        told: function (t, sure) { again(sure ? 'Thank you. We have it.' : t); }, asked: function (r, on) { if (on()) again('We have your request. Luke sends the updated rate himself.'); }, again: function () { form('message', 'Please send an updated rate for ' + Q.name(q).replace(/^Q/, 'q') + '. New pickup day: '); } }, q, day);
       forms(p); told();
     }
     /* The copy for their files. It stands at the same address, so the browser's Back comes back here. */

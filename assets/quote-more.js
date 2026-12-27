@@ -517,6 +517,7 @@
       if (made.trailers && r.trailers.length > 1 && r.mode) set('mode', r.mode === 'any' ? ONE : EACH, r.mode === 'any' ? 'one rate for any of them' : 'a rate for each');
       set('tarps', r.tarps, r.tarps === 'No' ? 'no tarps' : 'tarps');
       if (made.trailers) mark('trailer', '');
+      if (r.deck && !r.more && !picked().length) quest += '<p class="qf-deck"><b>Pick the trailer.</b></p>';      // his words name one, and it is not clear which
       say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest, r.clash, hadSay());
     }
     function factLine() {      // "12 of steel beams, 40 ft long, 42,000 lb"
@@ -535,7 +536,7 @@
     got.addEventListener('change', function (e) { e.stopPropagation(); if (e.target.value) choose(e.target, e.target.value); });
     got.addEventListener('input', function (e) { e.stopPropagation(); });
     function byHand(e) {      // a box he changes himself is his. A town he types answers the question that was open for it
-      var t = e.target, k, x; if (t === f || !t.getAttribute) return; k = t.hasAttribute('data-tr') ? 'trailers' : t.name === 'quote_as' ? 'mode' : t.getAttribute('data-m') || t.name;
+      var t = e.target, k, x, w = got.querySelector('.qf-deck'); if (w && picked().length) { w.parentNode.removeChild(w); got.efgSaid = null; } if (t === f || !t.getAttribute) return; k = t.hasAttribute('data-tr') ? 'trailers' : t.name === 'quote_as' ? 'mode' : t.getAttribute('data-m') || t.name;
       if (has(made, k) && now_(k) !== made[k]) { delete made[k]; his[k] = 1; } x = t.name && got.querySelector('.qf-q[data-k="' + t.name + '"]'); if (x) { x.parentNode.removeChild(x); got.efgSaid = null; }
     }
     desc.addEventListener('focus', function () { getMap(o.map); });
@@ -628,7 +629,7 @@
       function place(s, k) { return name(s) || val(k + '_city'); }
       return { pickup: place(p, 'pickup'), delivery: place(z, 'delivery'), ready: st ? sayRange(p.day, p.day) : sayRange(val('pickup_date'), val('pickup_latest')), due: st ? sayRange(z.day, z.day) : sayRange(val('delivery_earliest'), val('delivery_date')), rows: [
         ['', [['Company', val('company')], ['Contact', [val('name'), H.phone.value, H.email.value].filter(Boolean).join(', ')]]],
-        ['Load details', [['Stops', st ? S().words(f).split('\n').slice(1).join('\n') : ''], ['Trailer', t.join(mode() === ONE ? ' or ' : ', ') + (t.length > 1 && mode() === EACH ? '. A rate for each.' : '')], ['Tarps', now_('tarps')], ['Load', factLine()], ['Loading', [facts.loading, facts.dock].filter(Boolean).join('. ')], ['PO number', H.po.value], [pasted ? 'Your email or load sheet' : 'Your words', w], ['Files', files()]]],
+        ['Load details', [['Stops', st ? S().words(f).split('\n').slice(1).join('\n') : ''], ['Trailer', t.join(mode() === ONE ? ' or ' : ', ') + (t.length > 1 && mode() === EACH ? '. A rate for each.' : '') || (facts.deck ? 'As in your words' : '')], ['Tarps', now_('tarps')], ['Load', factLine()], ['Loading', [facts.loading, facts.dock].filter(Boolean).join('. ')], ['PO number', H.po.value], [pasted ? 'Your email or load sheet' : 'Your words', w], ['Files', files()]]],
         ['Quote', [['Need this picked up today', urge.checked ? 'Yes' : ''], ['Need the rate by', by], ['Rate valid through', urge.checked && val('valid') === now() ? 'Today only' : sayLong(val('valid'))], ['Just a price check', m('check').checked ? 'Yes' : '']]]
       ].map(function (g) { return [g[0], g[1].filter(function (r) { return r[1]; })]; }).filter(function (g) { return g[1].length; }) };
     }

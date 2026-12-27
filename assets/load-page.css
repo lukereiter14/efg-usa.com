@@ -66,7 +66,6 @@
 .lp-first dd{font:700 1.0625rem/1.35 var(--disp);color:var(--head);overflow-wrap:anywhere}
 .lp-first small{display:block;font:400 1rem/1.4 var(--disp);color:var(--ink)}
 .lp-first:empty{display:none}
-@media (max-width:479px){.lt-only-now .lp-first>div:first-child{grid-column:1/-1}}
 @media (min-width:880px){.lp-first{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}}
 .lp-plan{display:grid;gap:2px;margin:4px 0}
 .lp-plan>div{display:grid;grid-template-columns:clamp(6rem,28%,9rem) minmax(0,1fr);gap:12px;line-height:1.45}

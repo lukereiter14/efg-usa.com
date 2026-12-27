@@ -2,7 +2,7 @@
  * It cannot reach anything: the page forbids every connection (Content-Security-Policy, connect-src 'none'), there is no sign-in here and no address of ours in this file.
  * What somebody asks for stays in this tab and is gone when the tab closes. The bar, the menu and the list are drawn by portal-app.js, a load by load-page.js, the request, a quote and the messages by portal-front.js: the same files the real portal uses.
  * What is shown here is what a signed-in customer gets. The sample shows everything, also what our office has not turned on yet for everybody: the quotes, "Send this on", "Moving tonight".
- * Every day in it is a working day with dock hours, also when the visitor comes on a weekend or a holiday. */
+ * Every stop in it is on a working day with dock hours, also when the visitor comes on a weekend or a holiday. */
 (function () {
   'use strict';
   var view = document.getElementById('pt-view'), L = window.EFGLoad, F = window.EFGFront; if (!view || !L || !F) return;
@@ -21,8 +21,8 @@
   function time(iso, hm) {      // that hour, Central time, on that day
     var t = Date.parse(iso + 'T' + hm + ':00Z'), c = clock(t).split(':'), d = +hm.slice(0, 2) - +c[0]; return new Date(t + ((d + 24) % 24) * H).toISOString();
   }
-  /* The last working moment: now, or late in the last working day when it is night or a day off. The day it falls on is "today" of every load here. */
-  var DAY = local(T0), NOW = T0; if (off(DAY) || clock(T0) < '08:00' || clock(T0) >= '18:00') { DAY = off(DAY) || clock(T0) < '08:00' ? step(DAY, -1) : DAY; NOW = Date.parse(time(DAY, '16:40')); }
+  /* The last working day: today, or the one before when it is early or a day off. It is "today" of every stop and appointment here. Where a truck is, and "As of", are from now: a truck is on the road on a Sunday too. */
+  var DAY = local(T0), NOW = T0; if (off(DAY) || clock(T0) < '08:00') DAY = step(DAY, -1);
   function on(n, hm) { return time(n ? step(DAY, n) : DAY, hm); }      // n working days from that day
   function back(min) { return new Date(NOW - min * 6e4).toISOString(); }
   var ORDER = ['booked', 'truck', 'dispatched', 'at_pickup', 'picked_up', 'at_delivery', 'delivered', 'pod'];
@@ -103,7 +103,7 @@
         open(d).then(function (f) { var url = URL.createObjectURL(f.blob), a = document.createElement('a'); a.href = url; a.download = P ? P.fileName(d, l, f.name) : f.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); });
       });
     });
-    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes'; }, map: MAP, ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : '', then); } });
+    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes/new'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes/new'; }, map: MAP, ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : '', then); } });
     if (P) P.load(l, Promise.resolve(docs(l)));
     if (window.EFGLink) window.EFGLink.fold(view, l, link.source(l), app.now(), Promise.resolve(docs(l)));
     if (message) L.tell(view, message); if (then) then();
@@ -124,7 +124,7 @@
   var T = window.EFGTools, carried = null;
   var WHO = { name: 'Sample Name', company: 'Sample Steel Supply', phone: '', email: 'name@example.com' }, MAP = 'assets/load-map-data.js?v=1';
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
-  var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
+  var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes/new') app.route(); else location.hash = '#/quotes/new'; } });
   var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
   F.sent.inPage();      // and so does what was "sent"
   /* The quotes, one or more for each way a quote can stand. Some went by email only, as our office keeps them. Every rate is made up, one digit over and over, so nobody reads it as ours. */
@@ -162,14 +162,14 @@
   /* The same screens as the real portal (quote-page.js). The answers come from this page and nowhere else. */
   var NEEDS = ['street addresses', 'contacts', 'hours of operation', 'first come first served or by appointment'];
   function gave(n) { quotes.forEach(function (q) { if (q.quote === n) delete q.needs; }); }
-  var bench = { sample: true, step: PER, write: function (m) { gave(m.about.replace(/^Quote /, '')); return Promise.resolve(true); }, kept: function (about, all) { all.forEach(function (w) { F.sent.add({ id: 'd' + next++, kind: 'note', at: Date.now(), about: about, words: w }); }); }, view: view, form: drawForm, off: function (parts) { if (parts[1] === 'sent') F.request(app, parts[2] || '', { sample: true }); else drawForm(false); }, carry: function () { return carried; }, sent: function () { return F.sent.all(); }, me: function () { return WHO; },
+  var bench = { sample: true, step: PER, write: function (m) { gave(m.about.replace(/^Quote /, '')); return Promise.resolve(true); }, kept: function (about, all) { all.forEach(function (w) { F.sent.add({ id: 'd' + next++, kind: 'note', at: Date.now(), about: about, words: w }); }); }, view: view, form: drawForm, off: function (parts) { if (parts[1] === 'sent') F.request(app, parts[2] || '', { sample: true }); else drawForm(false); }, sent: function () { return F.sent.all(); }, me: function () { return WHO; },
     again: function (q, fields) { carried = { fields: fields, quote: q.id || q.quote, named: q.quote ? 'quote ' + q.quote : 'your last request' }; location.hash = '#/quotes/new'; },
     load: function (q) { return Promise.resolve(loads.filter(function (l) { return l.id === q.load; })[0] || null); }, showLoad: function (l, then) { one(l, '', then); },
     source: {
       quotes: function (x) {
-        var a = quotes; if (x.quote) return Promise.resolve({ on: true, day: DAY, quotes: copy(a.filter(function (q) { return q.quote === x.quote; })) });
+        var a = quotes, day = L.today(); if (x.quote) return Promise.resolve({ on: true, day: day, quotes: copy(a.filter(function (q) { return q.quote === x.quote; })) });
         if (x.find) a = a.filter(function (q) { var all = flat([q.quote, q.pickup, q.delivery, q.freight, q.trailer].join(' ')); return flat(x.find).split(/[\s,]+/).every(function (w) { return all.indexOf(w) >= 0; }); });
-        var i = x.before ? a.map(function (q) { return q.quote; }).indexOf(x.before) + 1 : 0, g = { on: true, day: DAY, quotes: copy(a.slice(i, i + PER)), more: a.length > i + PER }; if (!i && !x.find) { g.mail_history = true; g.mailed = copy(MAILED); } return Promise.resolve(g);
+        var i = x.before ? a.map(function (q) { return q.quote; }).indexOf(x.before) + 1 : 0, g = { on: true, day: day, quotes: copy(a.slice(i, i + PER)), more: a.length > i + PER }; if (!i && !x.find) { g.mail_history = true; g.mailed = copy(MAILED); } return Promise.resolve(g);
       },
       requests: function () { return Promise.resolve({ on: true, requests: [] }); },
       say: function (w) { var q = quotes.filter(function (y) { return y.quote === w.quote; })[0], r = (q.rates || []).filter(function (y) { return y.pos === w.rate; })[0]; q.said = { said: w.said, version: w.version, reason: w.reason, note: w.note, at: new Date().toISOString(), state: 'open', trailer: r ? r.trailer : null }; if (r) { q.accepted = { rate: r.pos, trailer: r.trailer }; q.total_cents = r.total_cents; } if (w.said === 'yes') q.needs = NEEDS.slice(); q.answers = [copy(q.said)]; return Promise.resolve({ ok: true }); },
@@ -208,7 +208,7 @@
   /* papers and prints: what is set or pasted here stays in this page and is gone when it closes */
   var hand = { sample: true, view: view, papers: function (l) { return Promise.resolve(docs(l)); }, open: open, every: function () { return Promise.resolve(loads.map(function (l) { return { load: l, docs: docs(l) }; })); } }, P = window.EFGPapers && (window.EFGPapers.inPage(), window.EFGPapers.make(hand));
   var app = window.EFGApp.make({
-    papers: P, title: 'Sample: ', contact: 'at the number at the top',
+    papers: P, sample: true, title: 'Sample: ', contact: 'at the number at the top',
     source: { loads: function () { return Promise.resolve({ loads: loads, answered: true, linked: true, as_of: new Date(NOW).toISOString() }); }, quotes: function () { return desk.load(); }, again: function () { desk.fresh(); } },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); document.body.classList.toggle('lk', to === 'l'); link.leave(); },
     screens: {

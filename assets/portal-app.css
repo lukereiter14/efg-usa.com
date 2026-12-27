@@ -91,7 +91,7 @@ body:not(.in) .ab-tel{grid-column:4/-1}
 }
 @media (min-width:1024px){.ap-main{padding-top:28px}}
 /* one screen in a panel is no wider than it reads well */
-.pt-view:not([data-view=loads],[data-view=emails],[data-view=tool],[data-view=tools],[data-view=load],[data-view=quote])>*{max-width:62rem}
+.pt-view:not([data-view=loads],[data-view=emails],[data-view=tool],[data-view=tools],[data-view=load],[data-view=quote],[data-view=market])>*{max-width:62rem}
 .ap-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;margin-bottom:14px}
 .ap-h h2{min-width:0;overflow-wrap:anywhere;font:800 1.625rem/1.2 var(--disp);letter-spacing:-.01em;color:var(--head)}
 .ap-as{color:var(--steel);font-size:.9375rem}
@@ -353,14 +353,15 @@ p .pt-linkbtn{margin-block:-10px}
 .sp-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;padding:9px max(var(--gut),env(safe-area-inset-right,0px)) 7px max(var(--gut),env(safe-area-inset-left,0px));background:#F7E3A8;color:#2B2410;font-size:.9375rem;line-height:1.4;text-align:center}
 .sp-strip a{padding:9px 0;margin:-9px 0;font-weight:700;text-underline-offset:3px}
 @media (max-width:699px){.sp-w{display:none}}
-.sp-own{margin-top:28px;padding:20px var(--gut) 22px;border-top:3px solid var(--sig);border-radius:4px;background:var(--efg-navy);color:#fff}
+.sp-own{display:none;margin-top:28px;padding:20px var(--gut) 22px;border-top:3px solid var(--sig);border-radius:4px;background:var(--efg-navy);color:#fff}
 .sp-own h2{font:800 1.375rem/1.2 var(--disp)}
 .sp-own p{margin-top:4px}
 .sp-own .lp-two{align-items:center;margin-top:14px;gap:12px 20px}
 .sp-own .btn.line{margin-left:auto;border-color:#fff;background:none;color:#fff}
 .sp-own .btn.line:hover{background:#fff;color:#14263D}
 .sp-own a[href^="tel:"]{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:700;text-underline-offset:4px}
-@media (max-width:699px){.sp-own .btn.line{margin:0}}
+/* once on a screen: the yellow bar has these links where there is room. On a phone the card has them, on the two screens that list things */
+@media (max-width:699px){.sp-own .btn.line{margin:0}.pt-shell:has(>:is([data-view=loads],[data-view=emails]))+.sp-own{display:block}}
 /* three emails, in the look of our mail: always on white, as in a mailbox */
 .em-l{margin:-4px 0 20px}.em-l a{font-weight:700;color:var(--head);text-underline-offset:4px;white-space:nowrap}
 .em-all{display:grid;gap:26px}
@@ -425,7 +426,7 @@ p .pt-linkbtn{margin-block:-10px}
 .tg button[aria-pressed=true]{background:var(--sub);box-shadow:inset 4px 0 var(--on)}
 .tg>p{margin:10px 0 4px;font-size:.9375rem;line-height:1.45;color:var(--steel)}
 @media (min-width:760px){.tg button{grid-template-columns:7.5rem 9rem minmax(0,1fr)}.tg-w,.tg-f{grid-column:3}.tg-w{grid-row:2}.tg-f{grid-row:1;color:var(--head)}}
-.pt-done:not([hidden]){display:flex;flex-direction:column;align-items:flex-start}.pt-done>*{max-width:100%}.pt-done>.pt-sum{width:100%}.pt-done>.again{order:9}
+.pt-done:not([hidden]){display:flex;flex-direction:column;align-items:flex-start}.pt-done>*{max-width:100%}.pt-done>.pt-sum{width:100%}.pt-done>.again{order:9;margin-top:18px}
 .pt-view[data-view=messages] .ap-p>.pw:first-child{margin-top:0;padding-top:0;border-top:0}
 /* the sign-in, as it is live */
 .pt-setpw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-bottom:16px;padding:12px var(--gut);border:1px solid var(--line);border-left:4px solid var(--head);background:var(--panel);color:var(--ink)}
