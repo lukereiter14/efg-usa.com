@@ -22,10 +22,10 @@ ok(name('cancelled') === 'Cancelled' && name('Canceled') === 'Cancelled' && name
 for (const v of ['held_at_border', 'Waiting <b>', 'constructor', '__proto__', 'all', 'open soon', 'not delivered']) { ok(name(v) === v, 'unknown, shown as it is: ' + v + ', got ' + name(v)); ok(!L.stages.some(s => s.key === L.stage(v)), 'unknown lights no stage: ' + v); }
 for (const v of [null, undefined, '', ' ', 7, {}]) ok(name(v) === (v === 7 ? '7' : 'Stage not known'), 'nothing said: ' + JSON.stringify(v) + ', got ' + name(v));
 
-// ---- the days offered beside Contact me at: working days, and no holiday, the movable ones too
+// ---- the days offered beside Contact me at: Luke is always available, so the next ten days, weekends and holidays too
 const daysFrom = iso => { class Then extends Date { constructor(...a) { super(...(a.length ? a : [iso])); } static now() { return Date.parse(iso); } } const b = { window: {}, Date: Then }; vm.runInNewContext(read('assets/load-page.js'), b); return [...b.window.EFGLoad.when().matchAll(/<option value="(\d{4}-\d\d-\d\d)"/g)].map(m => m[1]); };
-for (const [from, off, next] of [['2027-05-28', '2027-05-31', '2027-06-01'], ['2027-09-03', '2027-09-06', '2027-09-07'], ['2027-11-24', '2027-11-25', '2027-11-26'], ['2026-12-24', '2026-12-25', '2026-12-28'], ['2026-05-22', '2026-05-25', '2026-05-26']]) { const d = daysFrom(from + 'T15:00:00Z'); ok(d.length === 10 && d[0] === from && d[1] === next && !d.includes(off), 'closed on ' + off + ': ' + d); }
-for (const from of ['2027-05-20', '2027-09-09', '2027-11-15']) { const d = daysFrom(from + 'T15:00:00Z'); ok(d.length === 10, 'ten days from ' + from); if (from === '2027-05-20') ok(d.includes('2027-05-24'), 'the Monday before is open'); if (from === '2027-09-09') ok(d.includes('2027-09-13'), 'the second Monday is open'); if (from === '2027-11-15') ok(d.includes('2027-11-18'), 'the third Thursday is open'); }
+for (const [from, inn] of [['2027-05-28', '2027-05-31'], ['2027-11-24', '2027-11-25'], ['2026-12-24', '2026-12-25'], ['2026-12-26', '2026-12-27']]) { const d = daysFrom(from + 'T15:00:00Z'), want = [...Array(10)].map((_, i) => new Date(Date.parse(from + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10)); ok(d.join() === want.join() && d.includes(inn), 'ten days in a row from ' + from + ', ' + inn + ' too: ' + d); }
+{ const d = daysFrom('2026-12-27T05:30:00Z'); ok(d.length === 10 && d[0] === '2026-12-27', 'at 11:30 PM Central no hour of today is left: it starts with tomorrow: ' + d); }
 
 // ---- no older name left where a page names a stage
 const OLD = /\bIn transit\b|\bTruck (assigned|confirmed)\b|\bOn the road\b|\bPicked up\b|>\s*Booked\s*<|\bAt pickup\b|\bAt delivery\b/;

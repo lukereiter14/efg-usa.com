@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>if(/^#load=/.test(location.hash)){window.efgLoad=location.hash;history.replaceState(null,'',location.pathname+location.search+'#message')}</script>
+<script>if(/^#(load|lanes)=/.test(location.hash)){window.efgLoad=location.hash;history.replaceState(null,'',location.pathname+location.search+'#message')}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Request a freight quote | Engineered Freight Group</title>
@@ -127,7 +127,7 @@
     </div>
     <div class="fld" data-f="description">
       <label for="f-send-description">Tell us about the load</label>
-      <p class="qf-h" id="f-send-description-h">What it is, weight, size and how it loads. Or just paste the email you already have.</p>
+      <p class="qf-h" id="f-send-description-h">What it is, weight, size and how it loads. Or just paste the email you already have. The more we know up front, the fewer surprises at pickup and delivery.</p>
       <textarea id="f-send-description" name="description" rows="6" maxlength="24000" aria-describedby="f-send-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
       <p class="qf-note" role="status" data-k="long" hidden></p>
       <p class="qf-note" role="status" data-k="today" hidden></p>
@@ -254,6 +254,7 @@
         <li><a href="technology.html">Technology</a></li>
         <li><a href="portal-sample.html">See a sample portal</a></li>
         <li><a href="who-we-are.html">Who we are</a></li>
+        <li><a href="how-to-check-its-us.html">How to check it's really us</a></li>
         <li><a href="carriers.html">For carriers</a></li>
         <li><a href="bids.html">Bids and RFPs</a></li>
         <li><a href="https://www.linkedin.com/company/engineered-freight-group" target="_blank" rel="noopener">LinkedIn</a></li>
@@ -279,6 +280,7 @@
 <script src="assets/quote-tools.js?v=17" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=7" defer></script>
+<script src="assets/lane-hand.js?v=2" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

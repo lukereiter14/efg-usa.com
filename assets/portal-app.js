@@ -14,7 +14,7 @@
   'use strict';
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
-  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
+  var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['market', 'Market'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
   var OLD = { '': 'home', load: 'loads', paperwork: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
   var NEXT = 5, QUOTES = 10;
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
@@ -24,7 +24,8 @@
     ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
     ['When you ask for a quote', [['Paste the email you have', 'Put it under \u201cTell us about the load\u201d. We fill in the cities, the days and the trailer we find, and your own words go along whole.'], ['More than one trailer', 'Pick every trailer that works. Ask for one rate for any of them, or a rate for each.'], ['Pickup today', 'One button sets the pickup to today and marks the request urgent.'],
       ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
-    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
+    ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads'],
+    ['The market', [['Market updates', 'Which way the open deck market is moving, by region and by trailer, and what we suggest. We plan one each Monday.']], '#/market', 'Market']
   ];
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -147,7 +148,7 @@
     var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
       '<span>Email <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a></span>' +
-      '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
+      '<span class="pw-r">Contact Luke any time.</span></div>' +
       (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '<p class="pw-cr">First load with us? There is one setup step. ' + CREDIT + '</p>') + '</div>';
   }
   /* Where a customer sets up credit: our page, which leads to Resolve's form. It opens beside the portal, so nobody is signed out or loses a request half typed. */
@@ -163,7 +164,7 @@
   }
 
   function make(o) {
-    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, entries = MENU.filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
+    var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, market = window.EFGMarket && window.EFGMarket.make({ view: view, mount: mount, now: now, say: say, source: o.source }), entries = (market && (o.screens.market = market.screen), MENU).filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
     nav.innerHTML = entries.map(function (m) { return '<a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a>'; }).join('');
     function has(k) { return entries.some(function (m) { return m[0] === k; }); }
 
@@ -204,7 +205,7 @@
 
     /* ---- Home */
     function home() {
-      mount(head('Home', '<p class="ap-as" id="ap-as"></p>') + '<div id="ap-home"><p class="ap-wait">Getting your loads.</p></div>', 'home', 'Home', state.first); state.first = false;
+      mount(head('Home', '<p class="ap-as" id="ap-as"></p>') + '<div id="ap-home"><p class="ap-wait">Getting your loads.</p></div>', 'home', 'Home', state.first); state.first = false; if (market) market.line();
       read(function (r, live) {
         var loads = r.loads, open = loads.filter(function (l) { return !over(l); }), box = $('#ap-home');
         function block(id, h, body) { return '<section class="ap-p" id="' + id + '" aria-labelledby="' + id + '-h"><h3 id="' + id + '-h">' + h + '</h3>' + body + '</section>'; }
@@ -308,7 +309,7 @@
     /* ---- the bar: whose portal this is. One company: its name. Two: a picker. None: the email. Always as text. */
     function person(p) {
       var name = $('#pt-acct'), box = $('#pt-co-box'), pick = $('#pt-co'), list = (p && p.companies) || [], two = list.length > 1, t = p ? (list.length === 1 ? list[0].name : p.account) || p.email || '' : '';
-      document.body.classList.toggle('in', !!p);
+      document.body.classList.toggle('in', !!p); if (market) market.person(p);
       name.textContent = two ? '' : t; name.title = two ? '' : t; name.hidden = two || !p; box.hidden = !two; pick.textContent = '';
       if (two) list.forEach(function (c) { var x = document.createElement('option'); x.value = c.id; x.textContent = c.name; pick.appendChild(x); });
     }

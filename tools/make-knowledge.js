@@ -44,12 +44,14 @@ const GROUPS = [
     [ANSWERS, 'Twelve plain answers', 'Conestoga or tarps, wait time, overhang, price', 'faq question wait time detention price tarp overhang escort container press bill of lading NUMBERS'],
     ['how-we-work.html', 'How we work', 'From your request to delivery', 'process quote service'],
     ['carrier-vetting.html', 'Carrier vetting', 'How every carrier is checked', 'carriers fraud insurance authority vetted'],
+    ['how-to-check-its-us.html', 'How to check it\'s really us', 'Our number, our email and what we never ask for', 'scam fraud fake phishing verify impersonate spoof real email phone password payment bank'],
     ['credit.html', 'Set up credit', 'The one step to get set up, on the Resolve Logistics site', 'credit application apply account billing invoice terms resolve new customer setup'],
     ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland'],
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
-    ['open-deck-market.html', 'The open deck market', 'Up, down or flat this month', 'market capacity tight loose rates season'],
-    ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions']
+    ['open-deck-market.html', 'Market insights', 'Is trucking tighter or looser, and what to do about it', 'market insights trend cycle capacity tight loose rates season open deck'],
+    ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions'],
+    ['lane-check.html', 'Lane check', 'Enter your lanes and see how busy each one is, both ways', 'lane lanes check tool backhaul balance busy thin origin destination spreadsheet']
   ] }
 ];
 

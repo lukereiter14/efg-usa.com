@@ -81,6 +81,14 @@
 }
 /* thumbs on a tablet: 44 px */
 @media (min-width:701px) and (max-width:1000px){.pl main :is(td,th,dd) a{padding-block:12px}.pl main p a{padding-block:10px;margin-block:-10px}}
+/* How to check it's really us: five plain lines */
+.rl .top{padding-block:clamp(32px,3.4vw,60px) var(--gap)}
+.rl .top h1{grid-column:1/-1;margin-bottom:clamp(20px,2.2vw,40px)}
+.rl .top ul{grid-column:1/10;margin:0;padding:0;list-style:none;border-top:2px solid var(--graphite)}
+.rl .top li{padding-block:clamp(16px,1.4vw,24px);border-bottom:1px solid var(--line);font-size:clamp(1.25rem,1.05rem + .8vw,1.75rem);line-height:1.42;color:var(--graphite);overflow-wrap:anywhere;text-wrap:pretty}
+.rl .top li a{color:inherit;font-weight:700;white-space:nowrap}
+@media (max-width:900px){.rl .top ul{grid-column:1/-1}}
+.ven .words>.rlk{margin-top:28px}
 
 /* Equipment, match your freight: two columns at every width, so a phone reads it like the desk does */
 .eq table.pick{width:100%;border-collapse:collapse;margin:0}

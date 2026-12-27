@@ -73,20 +73,17 @@
   var BAD = { late: 'It is late', no_contact: 'Nobody can be reached', damage: 'Freight is damaged', shortage: 'Pieces are missing', paperwork: 'Paperwork is wrong or missing', other: 'Something else' };
   /* "Please contact me" goes the way a problem goes: the office knows it as something else, with these words in front of the note. No new kind of request, and no new door. */
   var CONTACT = 'Please contact me about this load.';
-  /* "Contact me at": now, or a day and an hour of a working day, Central time. It goes along as words, with the request. No calendar holds it and nothing is sent back by itself. */
-  var HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16],
-    OFF = /^\d-(01-01|07-04|12-25)$|^1-05-(2[5-9]|3[01])$|^1-09-0[1-7]$|^4-11-2[2-8]$/;      // weekday, month, day: the fixed days, then Memorial Day, Labor Day and Thanksgiving
+  /* "Contact me at": now, or any hour of the next ten days, Central time. Luke is always available: no office hours, no days off. It goes along as words, with the request. No calendar holds it and nothing is sent back by itself. */
   function hourName(h) { return (h % 12 || 12) + ':00 ' + (h < 12 ? 'AM' : 'PM') + ' CT'; }
-  function hoursOn(d) { var h = +new Date().toLocaleString('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }); return HOURS.filter(function (x) { return d !== today() || x > h; }); }      // today: only what is still ahead
-  function workdays() {
+  function hoursOn(d) { var h = d === today() ? +new Date().toLocaleString('en-US', { timeZone: ZONE, hour: 'numeric', hourCycle: 'h23' }) + 1 : 0, out = []; for (; h < 24; h++) out.push(h); return out; }      // today: only what is still ahead
+  function nextDays() {
     var out = [], first = Date.parse(today() + 'T12:00:00Z'), i, d, w;
-    for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (w && w < 6 && !OFF.test(w + d.slice(4)) && hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
+    for (i = 0; out.length < 10; i++) { d = new Date(first + i * 864e5); w = d.getUTCDay(); d = d.toISOString().slice(0, 10); if (hoursOn(d).length) out.push([d, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] + ', ' + fdate(d)]); }
     return out;
   }
-  function workday(d) { var w = new Date(d + 'T12:00:00Z').getUTCDay(); return !!w && w < 6 && !OFF.test(w + d.slice(4)); }
-  function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option>' + hourName(h) + '</option>'; }).join(''); }
+  function hourOpts(d) { return hoursOn(d).map(function (h) { return '<option' + (h === 8 ? ' selected' : '') + '>' + hourName(h) + '</option>'; }).join(''); }      // the list opens at a morning hour, not at midnight
   function when() {
-    return '<div class="pw-when" data-say="now"><label for="pw-day">Contact me at</label><select id="pw-day"><option value="">Now</option>' + workdays().map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select>' +
+    return '<div class="pw-when" data-say="now"><label for="pw-day">Contact me at</label><select id="pw-day"><option value="">Now</option>' + nextDays().map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select>' +
       '<label class="pt-sr" for="pw-hour">Time, Central</label><select id="pw-hour" hidden></select></div>';
   }
   /* A choice was made: the words follow it, in the email and in the form below. */
@@ -566,5 +563,5 @@
   }
   function tell(box, t) { var n = $('#lp-said', box); if (n && t) { n.textContent = t; n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: 'auto' }); } }      // the middle of the screen: the sample's strip stands over the top of it
 
-  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, workday: workday, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { page: page, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

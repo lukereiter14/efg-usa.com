@@ -1,45 +1,19 @@
 {
-  "_how": "The whole market note lives here. Each month: change updated, month, the readings and the sources, then run node tools/test-market-note.js. Direction words only: up, down, flat, tight, loose, tighter, looser. A season row with no backing for a direction leaves dir out. DAT's region tables are rate directions, not truck counts: keep saying so. Never a dollar figure, a rate per mile or a percent. Every source needs a link and its date. If nothing newer than last month was published, say so in reading.newest.",
+  "_how": "The monthly note on open-deck-market.html lives here. The trend, the cycle and the suggested moves do not: tools/make-insights.js writes those. Each month: change updated, month, the readings and the sources, then run node tools/test-market-note.js. Direction words only: up, down, flat, tight, loose, tighter, looser. A season row with no backing for a direction leaves dir out. DAT's region tables are rate directions, not truck counts: keep saying so. Never a dollar figure, a rate per mile or a percent. Every source needs a link and its date. If nothing newer than last month was published, say so in reading.newest.",
   "updated": "2026-12-23",
   "month": "December 2026",
   "reading": {
     "word": "Tight",
     "text": "More flatbed freight is chasing fewer trucks than a year ago, and the week before Christmas was tighter than the week before it.",
-    "newest": "The newest truck data here is for the week ending December 18."
+    "newest": "The newest truck data here is for the week ending December 18. It counts flatbeds, not each kind of open deck trailer."
   },
   "signals": [
     { "name": "Trucks offered", "dir": "down", "text": "Fewer flatbeds were posted than the week before, and fewer than the same week last year.", "src": ["dat1221"] },
     { "name": "Loads posted", "dir": "up", "text": "More flatbed loads were posted than the week before, and more than the same week last year.", "src": ["dat1221"] },
     { "name": "Spot rates, next few weeks", "dir": "flat", "text": "DAT's forecast has flatbed spot rates holding level through late January. Holiday shutdowns usually take freight out of flatbed, so holding level would be a firm result.", "src": ["dat1221", "ajot1221"] }
   ],
-  "todo": {
-    "title": "What we suggest to shippers",
-    "lead": "This is our advice for a tight market, not data.",
-    "items": [
-      { "do": "Book earlier", "why": "Send the load as soon as the order is firm, not when it is on the dock. Every extra day gives you more trucks to choose from." },
-      { "do": "Give more days", "why": "A pickup window of two or three days fits far more trucks than one fixed hour. The same goes for delivery." },
-      { "do": "Pick your side of the holiday", "why": "Confirm that both ends are open before you set a date. If the freight can wait, a date after the first full week of January is easier to plan." },
-      { "do": "Say everything up front", "why": "Size, weight, tarps and how it loads. A truck that turns out to be the wrong one is slow to replace in a tight week." },
-      { "do": "Load fast", "why": "Drivers remember the places that get them out quickly. A short, sure loading time makes a load easier to cover." },
-      { "do": "Plan spring now", "why": "If you have project freight for March to May, set the dates and the sizes in January, while there is time to find the right trailer." }
-    ]
-  },
-  "chart": {
-    "title": "More loads per truck than last year, four weeks running",
-    "lead": "Flatbed loads posted for each flatbed truck posted, on the DAT board.",
-    "wasLabel": "Same week a year before",
-    "nowLabel": "2026",
-    "points": [
-      { "week": "Nov 27", "now": 33.63, "was": 15.00 },
-      { "week": "Dec 4", "now": 46.78, "was": 28.31 },
-      { "week": "Dec 11", "now": 39.03, "was": 26.36 },
-      { "week": "Dec 18", "now": 46.57, "was": 32.21 }
-    ],
-    "caption": "A higher column means a tighter market. This counts posts on one board, not all freight, and one load can be posted more than once. Flatbed always looks high on it, so compare it with the year before, not with other trailers.",
-    "src": ["dat1130", "dat1207", "dat1214", "dat1221"]
-  },
   "regions": {
-    "title": "Spot rates by region",
+    "title": "By region",
     "lead": "All ten of DAT's biggest flatbed regions moved up in the week ending December 18. This is the direction of spot rates, which usually rise when trucks are harder to get.",
     "columns": ["Week to Dec 11", "Week to Dec 18", "Against last year"],
     "rows": [
@@ -54,7 +28,7 @@
       { "name": "Lower Mountain", "dirs": ["up", "up", "up"] },
       { "name": "California", "dirs": ["up", "up", "up"] }
     ],
-    "note": "This is the direction of DAT's average spot rate for loads starting in each region, using DAT's own region names. It is not a count of trucks. Flat means it barely moved. Against last year is for the week ending December 18. California moved up the most in the last week. The Southeast and Ohio River moved up the least. South Central ships the most flatbed freight of the ten.",
+    "note": "California moved up the most. The Southeast and Ohio River moved up the least. The regions are DAT's own, by where the load starts.",
     "src": ["dat1214", "dat1221"]
   },
   "capacityNow": {

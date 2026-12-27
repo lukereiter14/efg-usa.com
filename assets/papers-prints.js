@@ -219,8 +219,7 @@
     if (!to.d || !l.night && !(late ? to.d > today : to.t ? Date.parse(to.t) > now : to.d >= today)) return null;
     seen = [f.word && f.word.at, f.place && f.place.at]; for (i = 0; i < f.steps.length; i++) if (f.steps[i].done) seen.push(f.steps[i].at);
     if (!seen.some(function (x) { return x && now - Date.parse(x) < 6 * 36e5; })) return null;
-    var back = early ? today : new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
-    return { next: to.s, back: L.workday(back) };      // back: the next morning is a working day. If it is not, we do not say when
+    return { next: to.s };
   }
 
   function missing(l, docs) { var s = stageOf(l), out = []; function no(k) { return !docs.some(function (d) { return d.type === k; }); } if (/^(loaded|delivered)$/.test(s) && no('bol')) out.push('BOL'); if (s === 'delivered' && no('pod')) out.push('POD'); return out; }
@@ -260,7 +259,7 @@
       var live = o.app.now(), x = $('.lp-x', view), seen = look(l), n = tonight(l), p = phone(), over = /^(delivered|cancelled|quote)$/.test(stageOf(l)); if (!x) return;
       newBox(view, l, seen.at, seen.list.map(function (c) { return c[1]; }));
       if (seen.list.some(function (c) { return c[0] === 'stage'; })) { var now = $('.pt-steps [data-state=now] .pt-sn', view) || $('.pt-steps li:last-child[data-state=done] .pt-sn', view); if (now) now.insertAdjacentHTML('beforeend', ' <span class="pp-tag">New</span>'); }
-      if (n) x.insertAdjacentHTML('beforebegin', '<p class="pp-night"><b>Moving tonight.</b> Your freight is loaded and on its way.' + (n.next ? ' <span>Next: ' + esc(n.next) + '.</span>' : '') + ($('a[href^="tel:"]', view) ? ' Our direct line is at the top of this page.' : p ? ' Direct line ' + tel(p) + '.' : '') + (n.back ? ' We are back at <span class="nb">7:30 AM CT</span>.' : '') + (l.night ? ' <small>In the sample this shows at any hour. On a real load, from 5 PM to 7:30 AM Central.</small>' : '') + '</p>');
+      if (n) x.insertAdjacentHTML('beforebegin', '<p class="pp-night"><b>Moving tonight.</b> Your freight is loaded and on its way.' + (n.next ? ' <span>Next: ' + esc(n.next) + '.</span>' : '') + ($('a[href^="tel:"]', view) ? ' Our direct line is at the top of this page.' : p ? ' Direct line ' + tel(p) + '.' : '') + ' Contact Luke any time.' + (l.night ? ' <small>In the sample this always shows. On a real load, it shows in the evening and overnight.</small>' : '') + '</p>');
       if (!over || follows(l)) {
         var b = document.createElement('button'); b.className = 'pt-linkbtn'; b.id = 'pp-follow'; b.type = 'button'; paint(); x.insertBefore(b, $('#lp-xs', x));
         b.addEventListener('click', function () { var on = !follows(l), kept = follow(l, on); paint(); $('#lp-xs', x).textContent = !kept ? 'This browser does not let us keep it. Check its privacy settings.' : on ? 'You follow this load. It is under Following in Loads. ' + keeps() : 'You no longer follow this load.'; });
