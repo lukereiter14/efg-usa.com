@@ -77,6 +77,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
   const receipt = p => p.evaluate(() => [...document.querySelectorAll('.efg-receipt')].map(x => x.textContent).join(' '));
   const saves = () => calls.filter(c => c.fields);
   async function fillIn(p) {
+    if (await p.locator('.vn-more').count()) await p.click('.vn-more > summary');      // the vendor page keeps the phone in a fold
     await p.fill('[name=name]', 'Dana Example'); await p.fill('[name=phone]', '555 010 0199');
     for (const [k, x] of Object.entries({ company: 'Sample Hauling', usdot_number: '1234567' })) if (await p.locator('[name=' + k + ']').count()) await p.fill('[name=' + k + ']', x);
     if (await p.locator('.cs-tile').count()) await p.locator('.cs-tile').first().click();
@@ -85,7 +86,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
 
   for (const file of ['carriers.html', 'approved-vendor.html']) {
     for (state of ['off', 'hang', 'down', 'on']) {
-      mails = []; calls = []; const p = await open(file, 390); await fillIn(p); await p.waitForTimeout(200);
+      mails = []; calls = []; const p = await open(file === 'approved-vendor.html' ? file + '#vendor-form-send' : file, 390); await fillIn(p); await p.waitForTimeout(200);
       const t = Date.now(); await send(p); await sent(p); const ms = Date.now() - t; await p.waitForTimeout(400);
       ok(mails.length === 1 && ms < 3000, file + ' ' + state + ': one mail, at once: ' + ms + ' ms');
       ok(/\[W-[A-Z2-9]{6}\]/.test(mails[0]) === (state === 'on'), file + ' ' + state + ': a reference in the mail only when on');
