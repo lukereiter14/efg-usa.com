@@ -68,16 +68,16 @@
     return l.facts ? L.card(l) : metas(lines(l));
   }
 
-  /* 1. what needs attention: what EFG has shown, and changes that wait for an answer. A load without dated facts has neither. */
+  /* 1. what needs attention: what EFG has shown. A load without dated facts has none. */
   function needs(l) { return l.facts ? L.needs(l) : []; }
-  function rank(l) { var i = ['late', 'quiet', 'problem', 'ask'].indexOf(needs(l)[0][0]); return i < 0 ? 2 : i; }      // the late ones first
+  function rank(l) { var i = ['late', 'problem'].indexOf(needs(l)[0][0]); return i < 0 ? 2 : i; }      // the late ones first
   /* 2. moving today */
   /* The pickup day has passed and the load is not known as loaded: it may be late, and that is told by EFG, not by a load that "arrives today". Once it is shown as late, it is back in both lists. */
   function waits_(l) { var d = day(l, 'pickup'); return !!d && d < L.today() && !(l.facts && l.facts.late) && (l.status === 'unpicked' || l.vague && l.status === 'pickup' || /^(open|covered|dispatched)$/.test(l.status)); }
   function moving(l) { var t = L.today(); return !over(l) && !waits_(l) && (l.status === 'pickup' || l.status === 'loaded' || day(l, 'pickup') === t || day(l, 'delivery') === t || (L.stops(l) || []).some(function (s) { return stopDay(s) === t; })); }
   function stopDay(s) { return s.status === 'done' ? '' : good(s.from) ? L.dayIso(s.from) : s.day || ''; }
   function todaySays(l, heard) {
-    var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last, quiet = l.facts && l.facts.quiet_since;
+    var t = L.today(), out = older(l, heard), there = L.there(l), e = comes(l), seen = l.facts ? l.facts.place : l.last;
     function when(k) { var s = l.facts && l.facts[k]; return s && s.how === 'appointment' && good(s.from) ? ', ' + L.win(s.from, s.to) : ''; }
     if (there && !L.stops(l)) out.push(L.thereSay(there));
     var all = L.stops(l);
@@ -86,7 +86,7 @@
       if (day(l, 'pickup') === t && l.status !== 'loaded') out.push('Pickup is today' + when('pickup'));
       if (day(l, 'delivery') === t && !there) out.push('Delivery is today' + when('delivery'));
     }
-    if (seen && seen.city && L.at(seen.at) && !there) out.push((quiet ? 'Last seen near ' : 'Near ') + city(seen) + ', ' + L.at(seen.at));
+    if (seen && seen.city && L.at(seen.at) && !there) out.push('Near ' + city(seen) + ', ' + L.at(seen.at));
     if (e) out.push('Expected ' + L.at(e));
     return metas(out.length ? out : [l.told === false ? OLDER : l.status === 'pickup' ? 'At the pickup' : 'On its way. No location from the truck yet']);
   }

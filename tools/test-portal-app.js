@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/papers-prints.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -155,8 +155,8 @@ async function office(route) {
   // ================================================================ Home
   p = await inside({ loads: { [A[0]]: full() }, quotes: { on: true, quotes: QUOTES } });
   const ids = s => p.$$eval(s + ' .pt-lid', a => a.map(x => x.textContent).join());
-  ok(await ids('#ap-needs') === 'T-2042,T-2043' && (await text(p, '#ap-needs .ap-n')) === '2', 'needs attention: the late one and the quiet one, both shown by EFG: ' + await ids('#ap-needs'));
-  ok(((await text(p, '#ap-needs')).match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length === 2, 'each says when EFG shared it: ' + await text(p, '#ap-needs'));
+  ok(await ids('#ap-needs') === 'T-2042' && (await text(p, '#ap-needs .ap-n')) === '1' && !/No word from/.test(await text(p, '#pt-view')), 'needs attention: the late one; a silent truck is never told: ' + await ids('#ap-needs'));
+  ok(((await text(p, '#ap-needs')).match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length === 1, 'it says when EFG shared it: ' + await text(p, '#ap-needs'));
   ok((await ids('#ap-today')).split(',').sort().join() === 'T-2041,T-2042,T-2043,T-2044,T-2045', 'moving today: at the pickup, loaded, or a day that is today: ' + await ids('#ap-today'));
   ok(!/T-203/.test(await ids('#ap-next')) && (await p.$$('#ap-next .pt-lid')).length === 5 && await p.$('#ap-next .ap-all a[href="#/loads"]'), 'arriving next: five at most, none delivered or cancelled, and the way to all loads: ' + await ids('#ap-next'));
   ok(/Gary, IN to Tulsa, OK/.test(await text(p, '#ap-today')) && /PO 45-118\/203/.test(await text(p, '#ap-today')) && /near Rolla, MO/i.test(await text(p, '#ap-today')), 'a row says what we call it, what they call it, the route and the last place');
@@ -181,7 +181,7 @@ async function office(route) {
     await p.context().close();
   }
   // one mark opens one thing only
-  { const f = facts(5, { late: 'eta_late', quiet_since: ago(9), next: 'check_truck', eta: { at: ago(-50), said_at: ago(2), source: 'efg' }, shown: { quiet: ago(1) } }); p = await inside({ loads: { [A[0]]: [L('T-9', ['Gary', 'IN'], ['Tulsa', 'OK'], 'Flatbed', day(-1), day(0), f)] } }); const s = await text(p, '#pt-view'); ok(/No word from the truck/.test(s) && !/Running late|Expected/.test(s), 'the quiet truck is shown, the late one still held: ' + s); await p.context().close(); }
+  { const f = facts(5, { late: 'eta_late', quiet_since: ago(9), next: 'check_truck', eta: { at: ago(-50), said_at: ago(2), source: 'efg' }, shown: { quiet: ago(1) } }); p = await inside({ loads: { [A[0]]: [L('T-9', ['Gary', 'IN'], ['Tulsa', 'OK'], 'Flatbed', day(-1), day(0), f)] } }); const s = await text(p, '#pt-view'); ok(!/No word from|not heard|check (on|the truck)/i.test(s) && !/Running late|Expected/.test(s), 'a silent truck is never told, also when an old mark says shown; the late one is held: ' + s); await p.context().close(); }
   // a later arrival time gives it away even when the office leaves out the word late
   p = await inside({ loads: { [A[0]]: [L('T-9', ['Gary', 'IN'], ['Tulsa', 'OK'], 'Flatbed', day(-1), day(0), facts(5, { eta: { at: ago(-50), said_at: ago(2), source: 'efg' } }))] } }); ok(!/Expected/.test(await text(p, '#pt-view')), 'an arrival time after the delivery day is held by itself'); await p.context().close();
   // Home never says that all is well: it cannot know
@@ -245,7 +245,7 @@ async function office(route) {
   ok(await p.$$eval('#pt-view .ap-p', a => a.map(x => x.id).join()) === 'ap-needs,ap-today,ap-next,ap-quotes', 'and the same Home'); ok((await text(p, '.sp-strip')) === 'Sample loads. No load below is real, and nothing you enter is sent.', 'the notice, in the agreed words');
   await p.evaluate(() => scrollTo(0, 9999)); ok(await p.evaluate(() => { const r = document.querySelector('.sp-strip').getBoundingClientRect(); return r.top === 0 && r.height > 20; }), 'the notice stays in view');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE'); await go(p, '#/home');
-  ok(await p.$$eval('#ap-needs .pt-lid', a => a.map(x => x.textContent).join()) === 'SAMPLE-4,SAMPLE-5,SAMPLE-2' && await p.$$eval('#ap-needs .pt-load', a => a.map(x => (x.textContent.match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length).join()) === '1,1,0', 'the sample shows how trouble is told: a late load and a silent truck, each with the time EFG shared it, then the open change'); await go(p, '#/quotes'); ok(await p.isVisible('.btn.send') && /nothing is sent/.test(await text(p, '#q-off')), 'Send says that nothing is sent');
+  ok(await p.$$eval('#ap-needs .pt-lid', a => a.map(x => x.textContent).join()) === 'SAMPLE-4' && await p.$$eval('#ap-needs .pt-load', a => a.map(x => (x.textContent.match(/Shared by EFG \w+ \d+, [\d:]+ [AP]M CT/g) || []).length).join()) === '1' && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'the sample shows how trouble is told: a late load with the time EFG shared it, and nothing else'); await go(p, '#/quotes'); ok(await p.isVisible('.btn.send') && /nothing is sent/.test(await text(p, '#q-off')), 'Send says that nothing is sent');
   for (const h of ['#/quote', '#/quote/rush', '#/contact', '#/password', '#/load/SAMPLE-1', '#/tools']) { await go(p, h); ok(!!await cur(p) && await p.isVisible('#pt-view h2, .pt-toolhost'), 'sample, old address ' + h); }
   ok(!outside.length && !calls.length, 'the sample asked nobody for anything'); await p.context().close();
   for (const w of [360, 393, 768, 1366, 3440]) { p = await page({ viewport: { width: w, height: 850 } }, '/portal-sample.html'); for (const h of ['#/home', '#/loads', '#/load/SAMPLE-2', '#/quotes', '#/account']) { await go(p, h); ok(await wide(p) <= 0, 'sample, ' + w + ' wide, ' + h + ': no sideways scroll'); } await p.context().close(); }

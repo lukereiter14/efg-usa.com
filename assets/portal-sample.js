@@ -17,9 +17,9 @@
   function made(o) {
     var steps = ORDER.map(function (k, i) { var t = o.times[i]; return { key: k, done: !!t, at: t && t[0] != null ? ago(t[0]) : null, source: t ? t[1] : null, noted: !!(t && t[2]) }; });
     var n = o.times.length, road = n >= 5 && n < 7, places = (o.places || []).map(function (p) { return { at: ago(p[2]), key: 'place', source: 'tracking', city: p[0], state: p[1] }; }), lastP = places[places.length - 1];
-    var f = { as_of: new Date().toISOString(), milestone: ORDER[n - 1], cancelled_at: null, steps: steps, late: o.late || null, quiet_since: o.quiet != null ? ago(o.quiet) : null, shown: o.shown, problem: false, night_ok: !!o.night, pickup: o.pickup, delivery: o.delivery,
+    var f = { as_of: new Date().toISOString(), milestone: ORDER[n - 1], cancelled_at: null, steps: steps, late: o.late || null, shown: o.shown, problem: false, night_ok: !!o.night, pickup: o.pickup, delivery: o.delivery,
       carrier: n >= 2 ? { name: 'Sample Carrier', usdot: '0000000', mc: '000000', vetted: true } : null, driver: n >= 3 && n < 7 && o.truck ? { truck: o.truck } : null, freight: o.pieces ? { pieces: o.pieces } : null, eta: o.eta || null, place: road && lastP ? { city: lastP.city, state: lastP.state, at: lastP.at, source: 'tracking' } : null, word: o.word ? { at: ago(o.word[0]), source: o.word[1] } : null,
-      next: o.quiet != null ? 'check_truck' : ORDER[n] || 'none', may_ask: ['problem'] };
+      next: ORDER[n] || 'none', may_ask: ['problem'] };
     if (n < 5) f.may_ask.push('pickup_date', 'pickup_place'); if (n < 6) f.may_ask.push('delivery_date', 'delivery_place', 'stops'); if (n >= 7) f.may_ask.push('rating');
     var hist = steps.filter(function (s) { return s.done && s.at; }).map(function (s) { return { at: s.at, key: s.key, source: s.source, noted: s.noted }; }).concat(places);
     ['pickup', 'delivery'].forEach(function (k) { var s = o[k]; if (s.how === 'appointment') hist.push({ at: s.said_at, key: 'appointment', source: s.source, stop: k, from: s.from, to: s.to }); });
@@ -46,12 +46,11 @@
     made({ id: 'SAMPLE-4', truck: 'S-118', pieces: 1, refs: po('45-0871', '7730-45', no('serial', ['SN-77120-4'])), origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', times: [[96, 'efg'], [74, 'efg'], [40, 'carrier'], [27, 'tracking'], [25, 'tracking']], pickup: set(ago(28), ago(24), 72, 'efg'), delivery: set(soon(1), soon(3), 72, 'efg'),
       places: [['Dayton', 'OH', 21], ['Lexington', 'KY', 9], ['Knoxville', 'TN', 1.1]], late: 'eta_late', shown: { late: ago(1) }, eta: { at: soon(7), said_at: ago(1.1), source: 'tracking' }, word: [1.1, 'tracking'], papers: ['bol'] }),
     made({ id: 'SAMPLE-5', origin: place('Indianapolis', 'IN'), dest: place('Charlotte', 'NC'), equipment: 'Conestoga', times: [[80, 'efg'], [60, 'efg'], [33, 'carrier'], [22, 'tracking'], [20, 'tracking']], pickup: set(ago(23), ago(19), 58, 'efg'), delivery: set(near(1, 8), near(1, 12), 58, 'efg'),
-      places: [['Cincinnati', 'OH', 15], ['Corbin', 'KY', 8.5]], quiet: 8.5, shown: { quiet: ago(2) }, word: [8.5, 'tracking'], papers: [] }),
+      places: [['Cincinnati', 'OH', 15], ['Corbin', 'KY', 0.9]], word: [0.9, 'tracking'], papers: [] }),
     made({ id: 'SAMPLE-6', refs: po('PO-10341', '7730-31'), origin: place('Detroit', 'MI'), dest: place('Louisville', 'KY'), equipment: 'Hotshot', times: [[150, 'efg'], [120, 'efg'], [98, 'carrier'], [76, 'tracking'], [75, 'tracking'], [54, 'tracking'], [53, 'carrier'], [50, 'efg']], pickup: set(ago(77), ago(73), 118, 'efg'), delivery: set(ago(56), ago(52), 118, 'efg'), papers: ['bol', 'pod', 'photo_pickup', 'photo_delivery'] })
   ];
   var SHOWN = [2, 1, 5, 0, 3, 4];      // the order in the list: a load on the road first, so the page that opens first has a map with a truck on it
-  /* two asks already on file, so an open one and an answered one can be seen */
-  loads[1].asks.push({ kind: 'change', what: 'delivery_date', wanted_on: local(T0 + 3 * D), was: loads[1].facts.delivery.date, note: 'Our dock is full that day.', at: ago(2), stands: 'open' });
+  /* one ask already on file, answered */
   loads[2].asks.push({ kind: 'change', what: 'delivery_date', wanted_on: loads[2].facts.delivery.date, was: local(T0), note: null, at: ago(49), stands: 'confirmed', answered_at: ago(48), answer: 'Done. The new day is on the load.' });
 
   /* ---- sample papers: small PDFs made in the browser, each says SAMPLE */
@@ -116,33 +115,27 @@
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
   var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
   var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
-  function quote(rush) {
-    var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
-    app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
+  function quote(urgent) {
+    var c = carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
+    app.mount(box.innerHTML, 'quote', 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
-    if (!rush && window.EFGStops) window.EFGStops.mount(f);
+    if (window.EFGStops) window.EFGStops.mount(f); if (window.EFGUrgent) window.EFGUrgent.mount(f);
     [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
-    if (!rush && M) M.mount(f, { map: 'assets/load-map-data.js?v=1', loads: function () { return Promise.resolve(loads); } });
-    if (!rush && all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
+    if (M) M.mount(f, { map: 'assets/load-map-data.js?v=1', loads: function () { return Promise.resolve(loads); } });
+    if (all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
     var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
     view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
     f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
-      e.preventDefault(); if (!f.reportValidity() || !rush && M && M.hold(f)) return;
-      var st = window.EFGStops ? window.EFGStops.words(f) : '', op = !rush && M ? M.words(f) : '';
+      e.preventDefault(); if (!f.reportValidity() || M && M.hold(f)) return;
+      var st = window.EFGStops ? window.EFGStops.words(f) : '', op = M ? M.words(f) : '';
       document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
-      if (!rush) { carried = null; if (M) M.sent(f); }
+      carried = null; if (M) M.sent(f);
       app.say(window.EFGApp.received(card, 'real'));
     });
-    done.querySelector('.again').addEventListener('click', function () { quote(rush); });
-    if (rush) {
-      view.querySelector('.label').textContent = 'Canceled truck'; view.querySelector('h2').textContent = 'The truck didn\u2019t show';
-      done.querySelector('.pt-promise').remove(); done.querySelector('p.pt-d-real').textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
-      view.querySelector('.pt-lede').textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
-      ['pickup_city', 'delivery_city', 'trailer'].forEach(function (n) { var el = f.elements[n]; el.required = false; el.parentNode.querySelector('.req').remove(); });
-      window.EFGDays(f.elements.pickup_date); view.querySelector('.tc-day').click();      // the truck was due today
-    }
+    done.querySelector('.again').addEventListener('click', function () { quote(); });
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
-    if (!rush && M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
+    if (M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
+    if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) window.EFGUrgent.set(f, true); }
   }
 
   function account(at) {

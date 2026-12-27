@@ -148,7 +148,7 @@ function ok(c, msg) { n++; if (!c) { fail++; console.log('FAIL ' + msg); } }
   {
     const page = await open('send-a-load.html'), before = posts.length;
     const shown = await page.$$eval('.msgf input:not([type=hidden]),.msgf select,.msgf textarea', a => a.filter(e => !e.closest('.hp') && e.checkVisibility()).map(e => e.name || e.id));
-    ok(shown.join() === 'pickup_city,delivery_city,trailer,name,phone,email', 'on the short screen: ' + shown);
+    ok(shown.join() === 'pickup_city,delivery_city,trailer,urgent,name,phone,email', 'on the short screen: ' + shown);
     await page.click('button[type=submit]');
     ok(await page.locator('.qt-errs li').count() === 5 && posts.length === before, 'five things needed, nothing sent');
     await page.selectOption('[name=trailer]', 'Not sure'); await page.fill('[name=email]', 'test@example.com');

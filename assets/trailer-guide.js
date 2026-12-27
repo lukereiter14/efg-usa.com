@@ -1,4 +1,4 @@
-/* "Which trailer do I need?" beside the trailer box of a quote request, in the portal and in the sample. One tap on a row picks that trailer.
+/* "Which trailer fits?" beside the trailer box of a quote request, in the portal and in the sample. One tap on a row picks that trailer.
  * Typical figures for legal loads, the same ones as on equipment.html. Asks nobody for anything. */
 (function () {
   'use strict';
@@ -12,7 +12,7 @@
   window.EFGTrailers = { list: T, mount: function (f) {
     var s = f.elements.trailer, at = f.querySelector('[data-f="trailer"]'); if (!s || !at || f.querySelector('.tg')) return;
     var d = document.createElement('details'); d.className = 'tg';
-    d.innerHTML = '<summary>Which trailer do I need?</summary><ul>' + T.map(function (t) {
+    d.innerHTML = '<summary>Which trailer fits?</summary><ul>' + T.map(function (t) {
       return '<li><button type="button" value="' + t[0] + '" aria-pressed="false"><b>' + t[0] + '</b><span class="tg-h">up to <b>' + t[1] + '</b> tall</span><span class="tg-w">' + t[2] + '. ' + t[3] + '</span><span class="tg-f">' + t[4] + '</span></button></li>'; }).join('') +
       '</ul><p>Typical figures for legal loads. Some states differ, and the hotshot weight is for a rig that needs no CDL. Not sure? Pick \u201cNot sure\u201d and give us the size. We pick the trailer from there.</p>';
     at.parentNode.parentNode.insertBefore(d, at.parentNode.nextSibling);

@@ -426,17 +426,6 @@
     t = trim(t.replace(/\./g, '').replace(/[()]/g, ' ').replace(/\s+/g, ' '));
     return /\d{5}/.test(t) || /,\s*[a-z]{2}/i.test(t) || STATE_AB.test(t) || STATE_NAME.test(t);
   }
-  /* "The truck didn't show" is this same request with two marks on it (tools/URGENT-MARKS.md): the start of the subject and the field urgent. Same form, same address, same check of who asks. */
-  function rushLook(card, f, done) {
-    $('.label', card).textContent = 'Canceled truck'; $('h2', card).textContent = 'The truck didn\u2019t show';
-    $('.pt-lede', card).textContent = 'Your name and a phone or email are enough. Add what you know about the load. This is a request, not a booking: keep your other options open until someone gives you a yes in writing.';
-    ['pickup_city', 'delivery_city', 'trailer'].forEach(function (n) { var r = $('[data-f="' + n + '"] .req', f); if (r) r.remove(); f.elements[n].required = false; });
-    var u = document.createElement('input'); u.type = 'hidden'; u.name = 'urgent'; u.value = 'Truck canceled'; f.appendChild(u);
-    $('.pt-promise', done).remove(); $('p.pt-d-real', done).textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
-    $('.again', done).textContent = 'Send another load';
-    if (window.EFGDays) window.EFGDays(f.elements.pickup_date);
-  }
-  // numbers from a tool, or from a load that delivered, go into the boxes, and it says so. What is changed after that is kept while the person looks at another screen.
   function fillCarried(card, f) {
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
@@ -453,19 +442,21 @@
       if (e.target === f) ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'delivery_date', 'description'].forEach(function (k) { c.fields[k] = f.elements[k].value; });      // the stops wrote these
     });
   }
-  function viewQuote(rush) {
-    mount(tpl('tpl-quote'), 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
+  function viewQuote(urgent) {      // urgent: an old link to the rush request opens this one with Urgent on
+    mount(tpl('tpl-quote'), 'quote', 'Request a quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
     $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     function today() { var now = new Date(); return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2); }      // asked again when it is sent: a page can stay open over night
     f.elements.pickup_date.min = today();
-    if (!rush && window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
-    var more = !rush && window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
+    if (window.EFGStops) window.EFGStops.mount(f, { saved: function () { return Data.saved(); } });
+    var U = window.EFGUrgent; if (U) U.mount(f);
+    var more = window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
     if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
-    if (rush) rushLook(card, f, done); else fillCarried(card, f);
+    fillCarried(card, f);
     if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(); } });
+    if (U) { U.sync(f); if (urgent) U.set(f, true); }
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function mark(n, msg) {
       var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;
@@ -474,16 +465,16 @@
     }
     function check() {
       var first = '', phone = val('phone'), email = val('email');
-      (rush ? ['name'] : ['name', 'pickup_city', 'delivery_city']).forEach(function (n) {
+      ['name', 'pickup_city', 'delivery_city'].forEach(function (n) {
         var bad = !val(n); mark(n, bad ? { name: 'Add your name.', pickup_city: 'Add the pickup city and state.', delivery_city: 'Add the delivery city and state.' }[n] : ''); if (bad && !first) first = n;
       });
       ['pickup', 'delivery'].forEach(function (n) {
-        var c = val(n + '_city'); if (rush || !c || val(n + '_zip') || hasState(c)) return;
+        var c = val(n + '_city'); if (!c || val(n + '_zip') || hasState(c)) return;
         mark(n + '_city', 'Add the state too, like Grand Rapids, MI.'); if (!first || first === 'name' || (n === 'pickup' && first === 'delivery_city')) first = n + '_city';
       });
       var d = val('pickup_date'), de = d && d < today() ? 'Pick today or a later date.' : '';
       mark('pickup_date', de); if (de && (!first || first === 'name')) first = 'pickup_date';
-      var te = !rush && !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
+      var te = !val('trailer') ? 'Choose a trailer. Not sure is fine.' : '';
       mark('trailer', te); if (te && (!first || first === 'name')) first = 'trailer';
       var pe = phone && phone.replace(/\D/g, '').length < 7 ? 'Check that phone number. Include the area code.' : '';
       var ee = email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Check that email. It should look like name@company.com.' : '';
@@ -499,7 +490,7 @@
       var m = val('description'); return (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
     function finish(mode) {
-      $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null; if (more) more.sent(f);
+      $('#pt-sum').textContent = compose(true); state.carry = null; if (more) more.sent(f);
       say(window.EFGApp.received(card, mode));
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
@@ -508,7 +499,7 @@
       var bad = check(); if (bad) { if (/^(pickup|delivery)_/.test(bad) && window.EFGStops && window.EFGStops.on(f)) window.EFGStops.open(f, bad); else f.elements[bad].focus(); return; }
       if (val('botcheck')) { finish('real'); return; }       // a robot filled the hidden field: look like it worked, send nothing
       if (more && more.hold(f)) return;      // a day that is gone, or a PO we have seen: it is asked once
-      var subject = (rush ? 'URGENT truck canceled, Website RFQ: ' : 'Portal quote request: ') + val('name') + (val('company') ? ' at ' + val('company') : '');
+      var subject = (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + val('name') + (val('company') ? ' at ' + val('company') : '');
       var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
       if (endpoint) {
         busy(true);
@@ -536,7 +527,7 @@
       if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
       if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
     });
-    $('.again', done).addEventListener('click', function () { viewQuote(rush); });
+    $('.again', done).addEventListener('click', function () { viewQuote(); });
   }
 
   /* ---- the account: who is signed in, the password, how to reach us, and the icon for a phone. #/contact and #/password still open it, at their own part. */

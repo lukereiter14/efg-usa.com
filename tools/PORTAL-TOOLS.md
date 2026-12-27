@@ -7,7 +7,7 @@ Signed in (portal.html) and in the sample (portal-sample.html): **Tools** in the
 | `assets/portal-tools.js`, `portal-tools.css` | The list, the frame, the hand-over, and whose typed numbers stay on a device. Talks to no server |
 | `portal-tool-<key>.html` | One tool. Loads the site's own calculation file, the same one the public page uses or used. Its content policy lets it send nothing |
 | `assets/portal-tool.js`, `portal-tool.css` | Inside each tool: its height, "Put this in a quote request", links kept in the portal |
-| `assets/portal.js` | `viewQuote`: the one request form. `fillCarried` fills it from a tool, `rushLook` turns it into "The truck didn't show" |
+| `assets/portal.js` | `viewQuote`: the one request form. `fillCarried` fills it from a tool. `urgent.js` gives it the Urgent button |
 | `assets/permit-center.js`, `.css` | The permit and oversize center, key `states` (it took the place of the state limits check, so old links still open it) |
 | `assets/permit-check.js` | Its sums: the loaded truck from quote-tools.js, the legal limits through state-limits-check.js, the escort lines |
 | `assets/permit-route.js` | The likely states between two cities, from main roads written as lists of cities and the towns in load-map-data.js |
@@ -33,5 +33,4 @@ Rules it keeps: a tool only hands named text fields to the page around it (`CARR
 
 ## Needs a new database call, so it is not built
 - A plan saved to the account, seen on another computer or by a colleague. Today it stays on the device.
-- Rush request tied to one of the customer's own loads. Today the customer types the load.
-- HQ showing the portal's rush request first. The marks are sent (`URGENT-MARKS.md`); check that its rule does not also ask for `form = 'quote'`.
+- HQ showing urgent requests first (`URGENT-MARKS.md`).

@@ -28,8 +28,8 @@
         if (have.some(function (h) { return h.name === f.name && h.size === f.size; })) return;
         if (!KINDS.test(f.name)) no.push(f.name + ' is not a kind we take. Send a PDF, Word, Excel or a photo.');
         else if (!f.size) no.push(f.name + ' is empty.');
-        else if (f.size > BIG && !PHOTO.test(f.name)) no.push(f.name + ' is over 4 MB. Email it to luke.reiter@efg-usa.com.');
-        else if (have.length >= MAX) no.push(f.name + ' was not added. ' + MAX + ' files fit here. Email the rest to luke.reiter@efg-usa.com.');
+        else if (f.size > BIG && !PHOTO.test(f.name)) no.push(f.name + ' is over 4 MB. Email it to quote@efg-usa.com.');
+        else if (have.length >= MAX) no.push(f.name + ' was not added. ' + MAX + ' files fit here. Email the rest to quote@efg-usa.com.');
         else have.push(f);
       });
       say.textContent = no.join(' '); say.hidden = !no.length; draw();
@@ -44,5 +44,7 @@
       });
     });
     draw();
+    // a file let go beside the box must not open in place of the page
+    ['dragover', 'drop'].forEach(function (n) { document.addEventListener(n, function (e) { if (!e.defaultPrevented && e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); if (n === 'dragover') e.dataTransfer.dropEffect = 'none'; } }); });
   });
 })();
