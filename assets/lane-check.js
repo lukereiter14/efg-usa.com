@@ -110,7 +110,7 @@
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').replace(/^[\s"']+|[\s"',]+$/g, ''); }
   /* read(text): EFGCityFill.read on the list of towns, { e } when it is one place for sure. place(text): EFGStops.place, { city, state, zip } */
   function parse(text, read, place) {
-    var out = { lanes: [], lost: [], over: 0 }, turn = false, rows = String(text || '').split(/\r?\n/).filter(function (r) { return clean(r); });
+    var out = { lanes: [], lost: [], over: 0, twice: 0 }, turn = false, rows = String(text || '').split(/\r?\n/).filter(function (r) { return clean(r); });
     var head = rows[0] || '', o = head.search(/\b(origin|pick\s?-?up|from|ship(per|s)?|load(ing)?)\b/i), d = head.search(/\b(dest(ination)?|deliver(y|s)?|drop(\s?off)?|to|consignee|receiver)\b/i);
     rows.forEach(function (row, n) {
       var t = row.replace(LA1, 'Los Angeles, CA').replace(LA2, '$1Los Angeles, CA'), kind = 'Not sure', freight = '', cells, got = [], i, p, e, z;
@@ -138,7 +138,8 @@
       if (n === 0 && got.length < 2 && o >= 0 && d >= 0) { turn = d < o; return; }
       if (got.length < 2) { out.lost.push(clean(row).slice(0, 80)); return; }
       WORDS.some(function (w) { if (!w[1].test(t)) return false; freight = w[0]; return true; });
-      if (out.lanes.length < MAX) out.lanes.push({ from: got[turn ? 1 : 0], to: got[turn ? 0 : 1], trailer: kind, freight: freight }); else out.over++;
+      var l = { from: got[turn ? 1 : 0], to: got[turn ? 0 : 1], trailer: kind, freight: freight };
+      if (out.lanes.some(function (x) { return x.from === l.from && x.to === l.to && x.trailer === l.trailer && x.freight === l.freight; })) out.twice++; else if (out.lanes.length < MAX) out.lanes.push(l); else out.over++;
     });
     return out;
   }
@@ -172,6 +173,9 @@
   function town(e) { var s = spot(D, T, e.i, e.st); return { name: F.named(e), st: e.st, lat: s.lat, lon: s.lon, area: s.area, p: flat(s.lat, s.lon) }; }
   function read(t) { return F.read(X, t, place); }
   function lane(a, b, trailer, freight) { var l = { id: ++serial, from: town(a), to: town(b), trailer: TRAILERS.indexOf(trailer) >= 0 ? trailer : 'Not sure', freight: freight || '' }; l.r = judge(D, l.from, l.to); return l; }
+  // the example (eg) is only to look at: it is not kept, does not go to the quote form, and leaves when he adds, pastes or saves a lane of his own
+  function own() { return lanes.filter(function (l) { return !l.eg; }); }
+  function twin(l, but) { return own().filter(function (x) { return x !== but && x.from.name === l.from.name && x.to.name === l.to.name && x.trailer === l.trailer && x.freight === l.freight; })[0]; }
 
   /* ---- the form */
   var form = $('form'), from = form.elements.from_city, to = form.elements.to_city, trailer = form.elements.trailer, freight = form.elements.freight, go = $('.lc-go'), status = $('.lc-say'), paste = $('.lc-paste'), area = $('textarea');
@@ -189,14 +193,15 @@
     load().then(function () {
       var got = [from, to].map(function (e) { var r = read(e.value); if (r && r.ask) which(e, r); else wrong(e, r && r.e ? '' : !e.value.trim() ? 'Add a city or ZIP code.' : 'Pick a city from the list.'); return r && r.e; });
       if (!got[0] || !got[1]) { say(''); (got[0] ? to : from).focus(); return; }
-      if (editing < 0 && lanes.length >= MAX) { say('That is ' + MAX + ' lanes, the most at one time. Remove one to add another.', true); return; }
-      var l = lane(got[0], got[1], trailer.value, freight.value), at = editing;
-      if (at >= 0) { opened[l.id] = true; lanes[at] = l; } else { lanes.push(l); at = lanes.length - 1; }
-      opened = {}; opened[l.id] = true; lit = at; mode(-1); from.value = to.value = ''; show(true); verdict(l);
+      if (editing < 0 && own().length >= MAX) { say('That is ' + MAX + ' lanes, the most at one time. Remove one to add another.', true); return; }
+      var l = lane(got[0], got[1], trailer.value, freight.value), had = twin(l, lanes[editing]);
+      if (had) { light(lanes.indexOf(had)); say(l.from.name + ' to ' + l.to.name + ' is already on your list.'); return; }
+      if (editing >= 0) lanes[editing] = l; else lanes.push(l);
+      lanes = own(); opened = {}; opened[l.id] = true; lit = lanes.indexOf(l); mode(-1); from.value = to.value = ''; show(true); verdict(l);
       if (matchMedia('(hover:hover)').matches) from.focus({ preventScroll: true }); else if (doc.activeElement) doc.activeElement.blur();
     }).catch(function (e) { say(FAULT, true); if (e && e.stack && D) setTimeout(function () { throw e; }); });
   });
-  function mode(i) { editing = i; go.textContent = i >= 0 ? 'Save this lane' : lanes.length ? 'Add this lane' : 'Check this lane'; $('.lc-stop').hidden = i < 0; }
+  function mode(i) { editing = i; go.textContent = i >= 0 ? 'Save this lane' : own().length ? 'Add this lane' : 'Check this lane'; $('.lc-stop').hidden = i < 0; }
   function verdict(l) {
     status.classList.remove('bad'); status.textContent = ''; var b = el('b', '', SAY[l.r.k][0]), a = el('a', '', 'See why'); a.href = '#lc-list'; status.appendChild(el('span', '', l.from.name + ' to ' + l.to.name)); status.appendChild(doc.createTextNode(' ')); status.appendChild(b); status.appendChild(doc.createTextNode(' ')); status.appendChild(a);
     a.addEventListener('click', function (e) { e.preventDefault(); see(lanes.indexOf(l)); });
@@ -208,18 +213,20 @@
   $('.lc-take').addEventListener('click', function () { if (!area.value.trim()) { say('Paste your lanes first, one on each line.', true); area.focus(); return; } say('Reading your lanes.'); many(area.value, false); });
   function many(text, sample) {
     load().then(function () {
-      var r = parse(text, read, place), had = sample ? [] : lanes, room = MAX - had.length, add = r.lanes.slice(0, room), over = r.over + r.lanes.length - add.length;
+      if (sample && own().length) { say(''); return; }      // his own list from last time came in first
+      var r = parse(text, read, place), had = own(), fresh = r.lanes.map(function (l) { return lane(l.from, l.to, l.trailer, l.freight); }).filter(function (l) { l.eg = sample; return !twin(l); }), twice = r.twice + r.lanes.length - fresh.length, add = fresh.slice(0, MAX - had.length), over = r.over + fresh.length - add.length, full = had.length + add.length >= MAX;
       if (!r.lanes.length) { say('We could not find a pickup and a delivery on any line. Put one lane on each line, like this: Gary, IN to Tulsa, OK, flatbed.', true); return; }
+      if (!fresh.length) { say(r.lanes.length === 1 ? 'That lane is already on your list.' : 'Those lanes are already on your list.'); return; }
       if (!add.length) { say('That is ' + MAX + ' lanes, the most at one time. Remove one to add another.', true); return; }
-      var at = had.length; lanes = had.concat(add.map(function (l) { return lane(l.from, l.to, l.trailer, l.freight); })); opened = {}; lit = at; opened[lanes[at].id] = true; mode(-1); show(true);
-      say((sample ? 'Four example lanes are on the map.' : add.length + (add.length === 1 ? ' lane is' : ' lanes are') + ' on the map.') + (over ? ' We took the first ' + MAX + '.' : '') + (r.lost.length ? ' Not read: ' + r.lost.slice(0, 3).join('. ') + (r.lost.length > 3 ? ', and ' + (r.lost.length - 3) + ' more' : '') + '. Add ' + (r.lost.length === 1 ? 'it' : 'them') + ' by hand.' : ''), r.lost.length > 0);
+      var at = had.length; lanes = had.concat(add); opened = {}; lit = at; opened[lanes[at].id] = true; mode(-1); show(true);
+      say((sample ? 'Four example lanes are on the map.' : add.length + (add.length === 1 ? ' lane is' : ' lanes are') + ' on the map.') + (twice ? ' ' + twice + (twice === 1 ? ' was' : ' were') + ' already on the list.' : '') + (over ? ' ' + over + ' more did not fit. The list holds ' + MAX + '.' : '') + (r.lost.length ? ' Not read: ' + r.lost.slice(0, 3).join('. ') + (r.lost.length > 3 ? ', and ' + (r.lost.length - 3) + ' more' : '') + (full ? '. Remove a lane to add ' + (r.lost.length === 1 ? 'it' : 'them') + '.' : '. Add ' + (r.lost.length === 1 ? 'it' : 'them') + ' by hand.') : ''), r.lost.length > 0);
       if (!sample) { if (r.lost.length) area.value = r.lost.join('\n'); else { area.value = ''; paste.hidden = true; $('.lc-pb').setAttribute('aria-expanded', 'false'); } }
     }).catch(function (e) { say(FAULT, true); if (e && e.stack && D) setTimeout(function () { throw e; }); });
   }
 
   /* ---- the list */
   var res = $('.lc-res'), ol = $('#lc-list');
-  function save() { try { if (lanes.length) localStorage.setItem(KEY, JSON.stringify(lanes.map(function (l) { return [l.from.name, l.to.name, l.trailer, l.freight]; }))); else localStorage.removeItem(KEY); } catch (e) { /* not kept, the page still works */ } }
+  function save() { try { var o = own(); if (o.length) localStorage.setItem(KEY, JSON.stringify(o.map(function (l) { return [l.from.name, l.to.name, l.trailer, l.freight]; }))); else localStorage.removeItem(KEY); } catch (e) { /* not kept, the page still works */ } }
   // the bars say how much is on the side of a truck for this pickup: going out has two, because few trucks come back this way
   function meter(k) { var m = el('i', 'lc-m'); m.setAttribute('aria-hidden', 'true'); m.dataset.n = k === 'out' ? 2 : SAY[k][1]; for (var i = 0; i < 3; i++) m.appendChild(el('u')); return m; }
   function bars(r) {
@@ -228,9 +235,9 @@
   function show(run) {
     save(); res.hidden = !lanes.length; ol.textContent = ''; $('.lc-eg').hidden = lanes.length > 0; if (lit >= lanes.length) lit = Math.max(0, lanes.length - 1);
     var c = { 3: 0, 2: 0, 1: 0, 0: 0 }; lanes.forEach(function (l) { if (l.r.k !== 'local') c[SAY[l.r.k][1]]++; }); var loc = lanes.filter(function (l) { return l.r.k === 'local'; }).length;
-    $('.lc-n').textContent = lanes.length === 1 ? 'Your lane' : 'Your ' + lanes.length + ' lanes';
+    $('.lc-n').textContent = !own().length ? 'Example lanes' : lanes.length === 1 ? 'Your lane' : 'Your ' + lanes.length + ' lanes';
     $('.lc-sum').textContent = lanes.length > 1 ? [[c[3], 'strong'], [c[2], 'steady'], [c[1], 'thin'], [loc, 'local'], [c[0], 'not ranked']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(', ') + '.' : '';
-    $('.lc-q').textContent = lanes.length === 1 ? 'Request a quote on this lane' : 'Request a quote on these lanes';
+    $('.lc-q').textContent = !own().length ? 'Request a quote' : lanes.length === 1 ? 'Request a quote on this lane' : 'Request a quote on these lanes';
     lanes.forEach(function (l, i) {
       var li = el('li'), h = el('h3', 'lc-h'), b = el('button'), body = el('div', 'lc-d'), id = 'lc-d' + l.id, r = l.r; b.type = 'button'; li.dataset.k = r.k; body.id = id; b.setAttribute('aria-controls', id);
       b.appendChild(el('span', 'lc-i', i + 1)); var w = el('span', 'lc-w'); w.appendChild(el('b', '', l.from.name + ' to ' + l.to.name)); w.appendChild(el('small', '', [r.miles ? band(r.miles) : '', l.trailer === 'Not sure' ? '' : tname(l.trailer), l.freight].filter(Boolean).join(', '))); b.appendChild(w);
@@ -256,13 +263,13 @@
   $('.lc-print').addEventListener('click', function () { root.print(); });
   /* the quote button: this browser carries the lanes to the form. A new tab has a store of its own, so there they ride behind the #, which no server sees */
   var q = $('.lc-q'); function link() { return 'send-a-load.html#lanes=' + encodeURIComponent(JSON.stringify(hand(lanes))); }
-  q.addEventListener('click', function (e) { q.href = 'send-a-load.html#message'; if (e.ctrlKey || e.metaKey || e.shiftKey) { q.href = link(); return; } try { sessionStorage.setItem('efg-lanes', JSON.stringify(hand(lanes))); } catch (x) { q.href = link(); } });
-  q.addEventListener('mousedown', function (e) { if (e.button === 1) q.href = link(); });
+  q.addEventListener('click', function (e) { q.href = 'send-a-load.html#message'; if (!own().length) return; if (e.ctrlKey || e.metaKey || e.shiftKey) { q.href = link(); return; } try { sessionStorage.setItem('efg-lanes', JSON.stringify(hand(lanes))); } catch (x) { q.href = link(); } });
+  q.addEventListener('mousedown', function (e) { if (e.button === 1) q.href = own().length ? link() : 'send-a-load.html#message'; });
 
   /* ---- the page that is printed: one table, never the dark map */
   function paper() {
     var b = $('.lc-paper tbody'); b.textContent = ''; $('.lc-paper .day').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    lanes.forEach(function (l, i) { var r = l.r, tr = el('tr'); function fig(t) { return [t, r.whole ? 'whole states' : '', 'span']; } [String(i + 1), [l.from.name + ' to ' + l.to.name, [l.trailer === 'Not sure' ? 'Trailer not sure' : tname(l.trailer), l.freight].filter(Boolean).join(', ')], [SAY[r.k][0], r.miles ? band(r.miles) : ''], fig(r.k === 'none' ? 'No figure' : tons(r.out)), fig(r.k === 'none' ? 'No figure' : r.k === 'local' ? 'Not split' : tons(r.back)), [r.k === 'none' ? r.why : SAY[r.k][3], left(l), 'span']].forEach(function (x) { var td = el('td'); if (Array.isArray(x)) { td.appendChild(el(x[2] || 'b', '', x[0])); if (x[1]) td.appendChild(el('small', '', x[1])); } else td.textContent = x; tr.appendChild(td); }); b.appendChild(tr); });
+    lanes.forEach(function (l, i) { var r = l.r, tr = el('tr'); function fig(t) { return [t, r.whole ? 'whole states' : '', 'span']; } [String(i + 1), [[l.from.name, l.to.name].map(function (n) { return n.replace(/ (?=[A-Z]{2}$)/, '\u00a0'); }).join(' to '), [l.trailer === 'Not sure' ? 'Trailer not sure' : tname(l.trailer), l.freight].filter(Boolean).join(', ')], [SAY[r.k][0], r.miles ? band(r.miles) : ''], fig(r.k === 'none' ? 'No figure' : tons(r.out)), fig(r.k === 'none' ? 'No figure' : r.k === 'local' ? 'Not split' : tons(r.back)), [r.k === 'none' ? r.why : SAY[r.k][3], left(l), 'span']].forEach(function (x) { var td = el('td'); if (Array.isArray(x)) { td.appendChild(el(x[2] || 'b', '', x[0])); if (x[1]) td.appendChild(el('small', '', x[1])); } else td.textContent = x; tr.appendChild(td); }); b.appendChild(tr); });
   }
 
   /* ================================================================ the map: the land and the pale lines of Home, drawn as shapes, and the lanes over them */
@@ -311,7 +318,7 @@
       if (!best) { names.removeChild(t); return; } taken.push([best[0] - 4, best[1] - 1, best[2] + 4, best[3] + 1]); t.setAttribute('x', best[0]); t.setAttribute('y', best[1] + z * .86);
     }); });
     over.appendChild(pins); over.appendChild(names);
-    svg.setAttribute('aria-label', list.length ? 'Map of the United States with your lanes in orange: ' + lanes.filter(seen).map(function (l) { return l.from.name + ' to ' + l.to.name; }).join('. ') + '.' : 'Map of the United States. Pale lines show the busiest open deck lanes in 2022, all shippers.');
+    svg.setAttribute('aria-label', list.length ? 'Map of the United States with the lanes in orange: ' + lanes.filter(seen).map(function (l) { return l.from.name + ' to ' + l.to.name; }).join('. ') + '.' : 'Map of the United States. Pale lines show the busiest open deck lanes in 2022, all shippers.');
     $('.lc-off').hidden = list.length === lanes.length;
   }
   function measure(t) { over.appendChild(t.parentNode); return t.getComputedTextLength(); }
@@ -321,5 +328,7 @@
 
   /* ---- the list from last time */
   mode(-1); try { var kept = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(kept) && kept.length) load().then(function () { if (lanes.length) return; kept.slice(0, MAX).forEach(function (r) { var a = read(String(r[0])), b = read(String(r[1])); if (a && a.e && b && b.e) lanes.push(lane(a.e, b.e, r[2], D.freight.some(function (f) { return f[0] === r[3]; }) ? r[3] : '')); }); if (lanes.length) { opened[lanes[0].id] = true; lit = 0; show(false); say('Your list from last time.'); } }).catch(function () {}); } catch (e) { /* none, or not readable */ }
+  /* a button that was tapped before this file was here (the small script in the page kept it) */
+  var tap = box.efgTap && box.efgTap(); if (tap) { say(''); tap.click(); }
   root.EFGLaneCheck.at = function () { return { lanes: lanes, lit: lit, names: [].map.call(svg.querySelectorAll('.m-t'), function (t) { return t.textContent; }) }; };
 })(typeof window === 'object' ? window : this);

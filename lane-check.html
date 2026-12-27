@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="assets/look.css?v=46">
 <noscript><style>.msgf .fact .send,.lc-form,.lc-map,.lc-cap{display:none!important}</style></noscript>
 <script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
-<link rel="stylesheet" href="assets/plain.css?v=13"><link rel="stylesheet" href="assets/city-fill.css?v=1"><link rel="stylesheet" href="assets/lane-check.css?v=2">
+<link rel="stylesheet" href="assets/plain.css?v=13"><link rel="stylesheet" href="assets/city-fill.css?v=1"><link rel="stylesheet" href="assets/lane-check.css?v=3">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Resources", "item": "https://efg-usa.com/resources.html"}, {"@type": "ListItem", "position": 3, "name": "Lane check", "item": "https://efg-usa.com/lane-check.html"}]}</script>
 </head>
 <body class="q lcp">
@@ -90,6 +90,7 @@
       </form>
       <div class="lc-paste" id="lc-paste" hidden><label for="lc-list-in">One lane on each line, up to 10. Copy it straight from a spreadsheet.</label><textarea id="lc-list-in" rows="4" maxlength="8000" spellcheck="false" placeholder="Gary, IN to Tulsa, OK, flatbed"></textarea><button class="btn lc-take" type="button">Check these lanes</button></div>
       <p class="lc-say" role="status"></p>
+      <script>(function(b){var t;function k(e){var x=e.target.closest('button');if(!x)return;e.preventDefault();t=x;b.querySelector('.lc-say').textContent='One moment.';}b.addEventListener('click',k);b.efgTap=function(){b.removeEventListener('click',k);return t;};})(document.currentScript.closest('[data-lane-check]'));</script>
     </div>
     <p class="lc-cap">Pale lines: the busiest open deck lanes in the country in 2022, all shippers. They are not our loads.<span class="lc-off" hidden> A lane to or from Alaska, Hawaii or Puerto Rico is not drawn.</span></p>
   </div></div>
@@ -171,7 +172,7 @@
 
 <script src="assets/stops.js?v=3" defer></script>
 <script src="assets/city-fill.js?v=2" defer></script>
-<script src="assets/lane-check.js?v=2" defer></script>
+<script src="assets/lane-check.js?v=3" defer></script>
 <script src="assets/site.js?v=16" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/request-retry.js?v=6" defer></script>

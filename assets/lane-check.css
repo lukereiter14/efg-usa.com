@@ -31,7 +31,7 @@
 .lcp .lc-paste label{margin:0}
 .lcp .lc textarea{min-height:116px;line-height:1.45;resize:vertical}
 .lcp .lc-say{min-height:1.4em;margin-top:12px;font-size:1.0625rem;line-height:1.4;color:#fff}
-.lc-say b{margin-inline:.35em;color:var(--hot)}
+.lc-say b{color:var(--hot)}
 .lcp .lc-say a{display:inline-block;padding-block:10px;margin-block:-10px;color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:.3em}
 .lc-map{order:2;position:relative;height:clamp(250px,68vw,520px);margin-top:4px}
 .lc-map svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
@@ -136,7 +136,7 @@
 .lcp .lc-paper table{display:table;width:100%;margin-top:8pt;border-collapse:collapse}
 .lcp .lc-paper :is(th,td){padding:4.5pt 9pt 4.5pt 0;border:0;border-bottom:.5pt solid #AEB6BC;font-size:9.5pt;line-height:1.3;text-align:left;vertical-align:top;color:#16191C;background:none}
 .lcp .lc-paper th{font-weight:800;border-bottom:1pt solid #16191C}
-.lc-paper :is(b,small){display:block}.lc-paper td:nth-child(3){white-space:nowrap}.lc-paper small{font-size:8.5pt;color:#424B53}
+.lc-paper :is(b,small){display:block}.lcp .lc-paper th:nth-child(2){width:27%}.lc-paper td:nth-child(3){white-space:nowrap}.lc-paper small{font-size:8.5pt;color:#424B53}
 .lc-paper td:nth-child(n+4):nth-child(-n+5){white-space:nowrap}
 .lc-paper tr{break-inside:avoid}
 .lcp .lc-paper .fine{max-width:none;margin-top:8pt;font-size:8pt;line-height:1.35;color:#424B53}
