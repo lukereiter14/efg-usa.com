@@ -13,7 +13,7 @@ const TANK = 'tank-shipping-guide.html', ANSWERS = 'open-deck-answers.html', GUI
 // Pages the list leaves out on purpose. Everything else on the site has to be in a group.
 const LEFT_OUT = {
   'index.html': 'home', 'resources.html': 'this page', 'privacy.html': 'footer', '404.html': 'error page', 'approved-vendor.html': 'header and footer only (Luke, Dec 23)',
-  'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in', 'sample.html': 'short address of the sample',
+  'vendor-file.html': 'linked from the vendor page', 'carriers.html': 'for carriers, in the footer', 'carrier-list.html': 'for carriers, not in search engines', 'portal.html': 'log in, in the header', 'portal-sample.html': 'log in', 'sample.html': 'short address of the sample',
   'l.html': 'the page behind the link in our email', 'load.html': 'leads to l.html',
   'luke.html': 'contact card', 'who-we-are.html': 'menu and footer', 'send-a-load.html': 'in the header'
 };
@@ -35,7 +35,8 @@ const GROUPS = [
   { id: 'know-secure', q: 'How does it get tied down?', note: 'Half the weight in tiedown strength, and a count by length.', items: [
     ['securement-guide.html', 'Cargo securement, rule by rule', 'Working load limits, edge protection, coils, lumber, pipe, machinery', 'tiedown chain strap wll 393 coil securement 392.9 393.110 393.118 393.120 393.124 393.130 393.136 rule cfr'],
     [TANK, 'How to ship a tank', 'Diameter, saddles, permits and tiedowns', 'tank vessel silo saddle cradle diameter round'],
-    ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and what to have ready', 'measure dimensions tarp cover forklift crane dock photo ready list prep']
+    ['load-prep-guide.html', 'Get the load ready', 'Measure it, tarp it, load it, and what to have ready', 'measure dimensions tarp cover forklift crane dock photo ready list prep'],
+    ['dock-load-sheets.html', 'Load sheets for the dock', 'One printable page for each trailer', 'print printable form checklist load sheet dock pdf blank']
   ] },
   { id: 'know-freight', q: 'How does each kind of freight ship?', note: 'How it rides, what we ask, and the rule that covers it.', industries: true, items: [
     ['data-center-freight.html', 'Data center equipment', 'Generators, chillers, switchgear, transformers and UPS', 'data center datacenter generator genset chiller cooling tower switchgear ups battery power module'],
@@ -52,6 +53,9 @@ const GROUPS = [
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
     ['open-deck-market.html', 'Open deck market report', 'Steel, machinery, building, trucks and diesel in charts', 'market report insights update trend steel output machinery orders construction housing starts diesel jobs charts cycle capacity tight loose rates season open deck'],
     ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions'],
+    ['flatbed-freight-michigan.html', 'Flatbed freight in Michigan', 'What moves in and out, and which roads', 'flatbed lanes'],
+    ['flatbed-freight-ohio.html', 'Flatbed freight in Ohio', 'What moves in and out, and the weight rule', 'flatbed lanes'],
+    ['flatbed-freight-indiana.html', 'Flatbed freight in Indiana', 'What moves in and out, and the state lines', 'flatbed lanes'],
     ['lane-check.html', 'Lane check', 'Enter your lanes and see how busy each one is, both ways', 'lane lanes check tool backhaul balance busy thin origin destination spreadsheet']
   ] }
 ];
