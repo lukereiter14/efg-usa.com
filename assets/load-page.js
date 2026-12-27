@@ -443,7 +443,7 @@
   }
 
   /* ---------------------------------------------------------------- the page itself
-   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  */
+   * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  o.back: null leaves out the way back to the list (the page behind an emailed link has none).  */
   function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function fact(k, v, small) { return v ? '<div><dt>' + k + '</dt><dd>' + v + (small ? '<small>' + small + '</small>' : '') + '</dd></div>' : ''; }
   /* What is on it, as far as the office says. Without its words: the pieces, or nothing. */
@@ -490,7 +490,7 @@
 
   function page(l, o) {
     var f = l.facts, s = status(l), help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l);
-    return '<div class="pt-card pt-wide lp"><a class="more pt-back" href="#/loads">Loads</a>' +
+    return '<div class="pt-card pt-wide lp">' + (o.back === null ? '' : '<a class="more pt-back" href="#/loads">Loads</a>') +
       '<div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' +
       alerts(l).map(function (a) { return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(a[1]) + '</b>' + (a[4] ? '<dl class="lp-plan">' + a[4].map(function (r) { return fact(r[0], esc(r[1])); }).join('') + '</dl>' : '<span>' + esc(a[2]) + '</span>') + '<span class="lp-src">' + esc(a[3]) + '</span></div>'; }).join('') +
       '<div class="lp-2"><div class="lp-a"><div class="lp-now"><p><b>' + esc(s[0]) + '</b> ' + (doneSay(l) ? '<b class="lp-count">' + esc(doneSay(l)) + '.</b>' : '') + '</p>' + first(l) + (f.milestone === 'booked' && nextBy(f.next_by) ? '<p class="lp-by">' + esc(nextBy(f.next_by)) + '.</p>' : '') + '</div>' +

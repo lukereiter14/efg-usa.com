@@ -179,6 +179,12 @@
         if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false, ok: false, why: 'off' });
         return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, ms || 12000); }).then(function (r) { return r.json(); });
       },
+      /* "Send this on": the pages of one load for the plant, the receiver and accounts payable. Switched off at our office: {on: false}, and nothing is drawn. */
+      onward: function (l) {
+        var me = this, id = l.ref || l.number; function ask(q) { q.load = id; return me.desk(q, q.do === 'page_links' ? 6000 : 12000); }
+        return { read: function () { return ask({ do: 'page_links' }); }, off: function (link) { return ask({ do: 'page_off', id: link, key: window.EFGQuotes.key() }); },
+          send: function (w) { w.do = 'send_on'; return ask(w).then(function (r) { var m = r && r.ok && /#([0-9a-f]{64})$/.exec(r.url); if (m) r.url = 'https://efg-usa.com/l.html#' + m[1]; return r; }); } };
+      },
       /* {load, answered}. The load is null when nobody knows it; with no answer from the office that is not proven. */
       getLoad: function (id) {
         return live().then(function (got) {
@@ -402,7 +408,7 @@
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: whoOn(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(docs, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
       window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t, '', then); } });
-      if (papers) papers.load(one, docs); shots(docs, live); if (then) then();
+      if (papers) papers.load(one, docs); shots(docs, live); window.EFGLink.fold(view, one, Data.onward(one), live); if (then) then();
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }

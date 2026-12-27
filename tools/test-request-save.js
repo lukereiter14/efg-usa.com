@@ -19,7 +19,9 @@ for (const f of TOOLS) { const s = read(f); ok(/connect-src '(none|self)';/.test
 // The sample portal is made up and may reach nothing at all, so it holds no request and sends none. That is checked here and in tools/test-portal-load.js.
 const SAMPLE = 'portal-sample.html', closed = read(SAMPLE);
 ok(/connect-src 'none'/.test(closed) && /form-action 'none'/.test(closed) && !/send-request\.js|request-retry\.js|visit-log\.js/.test(closed), SAMPLE + ': reaches nothing');
-const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE && f !== 'sample.html' && !(f in require('./make-forwards.js').MOVED)), overview = pages.filter(f => f.startsWith('overview/'));
+// The page behind the link in our email talks to one door of our office and sends nothing else, not even a request that waits on the device: its address holds a key. Its rule is checked here and in tools/test-link-page.js.
+const LINK = ['l.html', 'load.html']; for (const f of LINK) ok(!/send-request\.js|request-retry\.js|visit-log\.js|web3forms|docs\.google/.test(read(f)), f + ': sends no request and counts no visit');
+const pages = walk('').filter(f => f.endsWith('.html') && !/^google/.test(f) && f !== SAMPLE && f !== 'sample.html' && !LINK.includes(f) && !(f in require('./make-forwards.js').MOVED)), overview = pages.filter(f => f.startsWith('overview/'));
 ok(overview.length === 20, 'the 20 overview pages are read, got ' + overview.length);
 const forms = pages.filter(f => read(f).includes('api.web3forms.com'));
 ok(forms.length === 5, 'five pages with a form: the quote request, vendor setup, the two carrier forms and the log in page. Got ' + forms.length);

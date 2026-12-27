@@ -105,6 +105,7 @@
     });
     L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes'; }, map: MAP, ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : '', then); } });
     if (P) P.load(l, Promise.resolve(docs(l))); L.photos(view, docs(l), open);
+    if (window.EFGLink) window.EFGLink.fold(view, l, link.source(l), app.now());
     if (message) L.tell(view, message); if (then) then();
   }
   function keep(l, q) {      // the same rules a real request meets, kept in this tab only
@@ -186,16 +187,19 @@
     app.sections('Settings', [['password', 'Set a password', '<p>You sign in with a code by email, or with a password if you like that better. In the sample there is none.</p>']].concat(P ? [P.settings()] : []), /^(password|prints)$/.test(at) ? at : '', 'settings'); if (P) P.bindSettings(at === 'prints');
   }
 
-  /* ---- where it starts for a customer: three of our emails, in our own mail look, and the page behind each one */
+  /* ---- the page behind each email, and the ones that are passed on (link-sample.js) */
+  var link = window.EFGLinkSample({ view: view, mount: function (h, t, quiet) { app.mount(h, 'link', t, quiet); }, loads: function () { return loads; }, quotes: function () { return quotes; }, docs: docs, file: open, on: on, day: function (n) { return step(DAY, n); }, say: function (w) { bench.source.say(w); return { ok: true }; }, map: MAP });
+
+  /* ---- where it starts for a customer: three of our emails, in our own mail look, and the page behind each one. The rate opens as it is; the truck and the papers ask for a code first, as on the real page */
   function emails() {
     var q = quotes.filter(function (x) { return x.quote === 'SAMPLE-Q1'; })[0], c = loads[1], z = loads.filter(function (l) { return l.id === 'SAMPLE-6'; })[0], logo = document.querySelector('.ab-logo svg').outerHTML;
     function mail(n, subject, h, t, rows, go, b, foot) {
       return '<li class="em"><p class="em-n">' + n + '</p><article class="em-m" aria-label="' + esc(subject) + '"><p class="em-s"><b>Luke Reiter, EFG</b><span>' + esc(subject) + '</span></p><div class="em-band">' + logo + '</div><div class="em-b"><h3>' + esc(h) + '</h3><p>' + esc(t) + '</p><dl>' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl><a class="em-go" href="' + go + '">' + b + '</a><p class="em-f">' + esc(foot) + '</p></div></article></li>';
     }
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">It starts with an email</h2></div><p class="pt-lede em-l">We keep you posted by email. The button in each one opens the page behind it. <a href="#/loads">Go straight to the loads</a></p><ol class="em-all">' +
-      mail('1. Your rate', 'Your quote, ' + q.pickup + ' to ' + q.delivery, 'Your quote', 'Here is your rate. Answer this email with a yes, or say yes on the page.', [['Load', q.pickup + ' to ' + q.delivery], ['Trailer', q.trailer], ['Pickup', L.fdate(q.pickup_on)], ['Rate', '$2,222, made up'], ['Good until', L.fdate(q.valid_until)]], '#/quotes/' + q.quote, 'See the quote', 'Nothing is booked until EFG confirms.') +
-      mail('2. Your truck', 'Load ' + c.id + ' is covered', 'Your load is covered', 'The truck is confirmed. Check it before you load it.', [['Load', city(c.origin) + ' to ' + city(c.dest)], ['Pickup', L.win(c.facts.pickup.from, c.facts.pickup.to)], ['Carrier', 'Sample Carrier'], ['USDOT', '0000000'], ['Truck', c.facts.driver.truck]], '#/load/' + c.id, 'See the load', 'Doesn\u2019t match? Don\u2019t load it. Contact us.') +
-      mail('3. Delivered', 'Load ' + z.id + ' is delivered, POD attached', 'Your load is delivered', 'It is delivered, and the signed POD is here.', [['Load', city(z.origin) + ' to ' + city(z.dest)], ['Delivered', L.at(z.facts.steps[6].at)], ['PO', 'PO-10341']], '#/load/' + z.id, 'Get the POD', 'Thank you for this load.') + '</ol>', 'emails', 'The emails');
+      mail('1. Your rate', 'Your quote, ' + q.pickup + ' to ' + q.delivery, 'Your quote', 'Here is your rate. Answer this email with a yes, or say yes on the page.', [['Load', q.pickup + ' to ' + q.delivery], ['Trailer', q.trailer], ['Pickup', L.fdate(q.pickup_on)], ['Rate', '$2,222, made up'], ['Good until', L.fdate(q.valid_until)]], '#/l/quote-' + q.quote, 'See the quote', 'Nothing is booked until EFG confirms.') +
+      mail('2. Your truck', 'Load ' + c.id + ' is covered', 'Your load is covered', 'The truck is confirmed. Check it before you load it.', [['Load', city(c.origin) + ' to ' + city(c.dest)], ['Pickup', L.win(c.facts.pickup.from, c.facts.pickup.to)], ['Carrier', 'Sample Carrier'], ['USDOT', '0000000'], ['Truck', c.facts.driver.truck]], '#/l/customer-' + c.id, 'See the load', 'Doesn\u2019t match? Don\u2019t load it. Contact us.') +
+      mail('3. Delivered', 'Load ' + z.id + ' is delivered, POD attached', 'Your load is delivered', 'It is delivered, and the signed POD is here.', [['Load', city(z.origin) + ' to ' + city(z.dest)], ['Delivered', L.at(z.facts.steps[6].at)], ['PO', 'PO-10341']], '#/l/customer-' + z.id, 'Get the POD', 'Thank you for this load.') + '</ol><section class="em-on" aria-labelledby="em-on-h"><h3 id="em-on-h">Each page can be passed on</h3><p>\u201cSend this on\u201d gives the others only what they need.</p><ul>' + [['plant', c, 'What the plant sees'], ['receiver', loads[0], 'What the receiver sees'], ['payer', z, 'What accounts payable sees']].map(function (x) { return '<li><a href="#/l/' + x[0] + '-' + x[1].id + '">' + x[2] + '</a></li>'; }).join('') + '</ul></section>', 'emails', 'The emails');
   }
 
   /* ---- the frame: the same bar, menu and list as the real portal, with the loads above */
@@ -204,12 +208,13 @@
   var app = window.EFGApp.make({
     papers: P, title: 'Sample: ', contact: 'at the number at the top',
     source: { loads: function () { return Promise.resolve({ loads: loads, answered: true, linked: true, as_of: new Date(NOW).toISOString() }); }, quotes: function () { return desk.load(); }, again: function () { desk.fresh(); } },
-    leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
+    leave: function (to) { if (tools && to !== 'tools') tools.hide(); document.body.classList.toggle('lk', to === 'l'); link.leave(); },
     screens: {
       load: function (id, print) { var l = loads.filter(function (x) { return x.id === id; })[0]; if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },
       quotes: function (parts) { desk.route(parts); },
       messages: function (parts) { F.messages({ app: app, me: WHO, sample: true, loads: function () { return Promise.resolve(loads); }, write: function () { return Promise.resolve(true); } }, parts[1] || '', part_(parts[2])); },
       emails: emails,
+      l: function (parts) { link.show(part_(parts[1])); },
       tools: T && function () { tools.route(location.hash); },
       account: account,
       settings: function (parts) { settings(parts[1] || parts[0]); }
