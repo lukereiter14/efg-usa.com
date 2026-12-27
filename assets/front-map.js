@@ -249,18 +249,20 @@
     var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '';
     function gap(r, q) { return Math.hypot(Math.max(r[0] - q[0], 0, q[0] - r[2]), Math.max(r[1] - q[1], 0, q[1] - r[3])); }
     // how much nearer the words are to their own dot than to any other. Under CLEAR they could be read as the other one's name
-    var CLEAR = 5, STEPS = [.1, .2, .3, .4, .5, .6, .7, .8, .9];
+    var CLEAR = 5, AIR = 4;
     function lead(r, p) { var own = gap(r, p), d = 1e3; dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) > .5) d = Math.min(d, gap(r, q) - own); }); return d; }
     function free(r) { return r[0] >= V.l + 2 && r[2] <= V.r - 2 && r[1] >= V.t + 2 && r[3] <= V.b - 2 && !taken.some(function (t) { return r[0] < t[2] + 7 && t[0] < r[2] + 7 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
     // where dots stand too close for that, an end of the lit lane is named a little way off, with a thin line from the name to its dot, as an atlas names New Jersey
     function meet(a, b, c, d) { function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0; } return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b); }
+    // a thin line from a to b, anywhere along it, over a name or within AIR of one. Only the two ends of the lit lane, which are always written, may come closer, never onto the name, where 4 leaves them no place: a name's box already has room under its letters
+    function strikes(a, b, l, t, r, m) { var lo = 0, hi = 1; [[a[0], b[0] - a[0], l - AIR, r + AIR], [a[1], b[1] - a[1], t - AIR, m + AIR]].forEach(function (k) { if (!k[1]) { if (k[0] <= k[2] || k[0] >= k[3]) hi = -1; return; } var u = (k[2] - k[0]) / k[1], v = (k[3] - k[0]) / k[1]; lo = Math.max(lo, Math.min(u, v)); hi = Math.min(hi, Math.max(u, v)); }); return lo < hi; }
     function leader(p, w, px, clear, room, cross, step) {
       var best = 1e9, hit = null, x, y; function far(q, a, b) { var u = b[0] - a[0], v = b[1] - a[1], t = clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v || 1)); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); }
       for (y = p[1] - 76; y < p[1] + 76; y += step || 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
         var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q) || onLine(q)) continue;
         // its line runs over no other name, and over or close past no other such line unless nothing else is left
         if (!cross && names.some(function (o) { return o[7] && (meet(p, e, [o[5], o[6]], o[7]) || cross !== 0 && (far(o[7], p, e) < 9 || far(e, [o[5], o[6]], o[7]) < 9)); })) continue;
-        if (STEPS.some(function (k) { var u = p[0] + (e[0] - p[0]) * k, v = p[1] + (e[1] - p[1]) * k; return names.some(function (o) { return u > o[1] && u < o[3] && v > o[2] && v < o[4]; }); })) continue;
+        if (names.some(function (o) { return strikes(p, e, o[1], o[2], o[3], o[4]); })) continue;
         if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < (room || 8)); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
         best = d; hit = [q, e];
       }
@@ -270,8 +272,8 @@
     var paths = [], tight = false;
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
-    // a name does not stand on the thin line of another
-    function onLine(q) { return names.some(function (o) { return o[7] && STEPS.some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
+    // a name does not stand on the thin line of another, or close by it
+    function onLine(q) { return names.some(function (o) { return o[7] && strikes([o[5], o[6]], o[7], q[0], q[1], q[2], q[3]); }); }
     function tag(words, p, px, color, weight, must, away, clear, dry, full) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
@@ -285,7 +287,7 @@
       var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
       // on the narrowest phones, and on every phone with everything together, a crowded state goes by its letters beside its dot, before a line is drawn to its name
       var brief = hint && !full && (W < 380 || small && lanes.length > ROWS) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full) return false;
-      var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && leader(p, w, px, clear, 0, 0))) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); if (led) r = led[0]; else if (hint) return false;
+      var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && (leader(p, w, px, clear, 0, 0) || (AIR = 2) && leader(p, w, px, clear, 0, false, 2) || (AIR = .5) && leader(p, w, px, clear, 0, 0, 2)))) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); AIR = 4; if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
       taken.push(r); names.push([full || words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
@@ -332,7 +334,7 @@
       if (told) {
         var ask4 = ends.filter(function (e) { return e[1] !== L.na && e[1] !== L.nb; }), kept = taken.slice(), wrote = names.slice(), turnKey = [key, lit, lights > .3, ask4.length, !!(document.fonts && document.fonts.check('800 16px Overpass'))].join();
         var write = function (list, dry) { taken = kept.slice(); names = wrote.slice(); return list.filter(function (e) { return !tag(e[1], xy(e[0]), mid || 12, '#E6EAEC', 700, false, null, null, dry); }); };
-        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 99; for (i = 0; i < 6 && least; i++) { var lost = write(go, true); if (lost.length < least) { least = lost.length; turn = go.map(function (e) { return e[1]; }); } go = lost.concat(go.filter(function (e) { return lost.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
+        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 99; for (i = 0; i < 14 && least; i++) { var lost = write(go, true); if (lost.length < least) { least = lost.length; turn = go.map(function (e) { return e[1]; }); } go = lost.concat(go.filter(function (e) { return lost.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
         if (turnOf === lanes) ask4.sort(function (x, y) { return turn.indexOf(x[1]) - turn.indexOf(y[1]); });
         write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
       }
