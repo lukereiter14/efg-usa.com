@@ -134,15 +134,15 @@ const TAPS = {}; [...new Set(['open', ...F.industries.flatMap(i => i.from)])].fo
       ok(s.n >= 10 && !s.bad.length && !s.out.length && !s.off.length && !s.thru.length, wh + ' ' + M.ORDER[k] + ': names clear of each other and of the edge, each nearest its own dot ' + JSON.stringify(s)); }
     await p.context().close();
   };
-  // the opening: the whole truck and its load in the picture, the words off it, one quote button in the first screen, and the heading of the map in sight below
+  // the opening: the whole truck and its load in the picture, the words off it, no button the header already has, and the heading of the map in sight below
   const opening = async (width, height) => {
     const p = await open(width, { viewport: { width, height } }); await p.waitForFunction(() => { const i = document.querySelector('.ft-open img'); return i.complete && i.naturalWidth; }); const wh = width + 'x' + height;
     const c = await p.evaluate(() => { const g = s => document.querySelector(s).getBoundingClientRect(), i = document.querySelector('.ft-open img'), r = i.getBoundingClientRect(), name = i.currentSrc.match(/home-flatbed(-\w+)?-\d+\.webp/), W = i.naturalWidth, H = i.naturalHeight, k = Math.max(r.width / W, r.height / H), pos = parseFloat(getComputedStyle(i).objectPosition.split(' ')[1]) / 100;
       // where the rig stands in the 4484 x 5028 original, and which part of it each cut holds: x, y, width
       const cut = !name ? null : name[1] === '-phone' ? [0, 0, 2650] : name[1] === '-tall' ? [0, 0, 4484] : [0, 780, 4000], s = cut && W / cut[2] * k, x = v => r.left + (v - cut[0]) * s, y = v => r.top + (r.height - H * k) * pos + (v - cut[1]) * s;
-      return { src: i.currentSrc.split('/').pop(), rig: cut && [x(70), y(2215), x(2540), y(3770)].map(Math.round), box: [r.left, r.top, r.right, r.bottom].map(Math.round), words: g('.ft-open p').bottom, right: Math.max(g('.ft-open p').right, g('.ft-see').right), go: [g('.ft-go').top, g('.ft-go').bottom], h2: g('.fm h2').top, all: document.querySelectorAll('h1').length }; });
-    const side = width >= 1000 || height <= 500; ok(c.rig && c.rig[0] >= c.box[0] && c.rig[1] >= c.box[1] && c.rig[2] <= c.box[2] && c.rig[3] <= c.box[3], wh + ': the whole truck is in the picture ' + JSON.stringify(c)); ok(side ? c.right <= c.box[0] : c.words <= c.rig[1] + 6 && c.go[0] >= c.rig[3] - 6, wh + ': no words on the truck ' + JSON.stringify(c));
-    ok(c.go[1] <= height && c.all === 1, wh + ': the quote button is in the first screen, under one headline ' + JSON.stringify(c)); if (height >= 740 || width >= 1000) ok(c.h2 < height - 20, wh + ': the heading of the map shows below ' + c.h2); ok(await over(p) <= 0, wh + ': the opening fits'); await p.context().close();
+      return { src: i.currentSrc.split('/').pop(), rig: cut && [x(70), y(2215), x(2540), y(3770)].map(Math.round), box: [r.left, r.top, r.right, r.bottom].map(Math.round), words: g('.ft-open p').bottom, right: g('.ft-open p').right, again: document.querySelectorAll('.ft-open a').length, h2: g('.fm h2').top, all: document.querySelectorAll('h1').length }; });
+    const side = width >= 1000 || height <= 500; ok(c.rig && c.rig[0] >= c.box[0] && c.rig[1] >= c.box[1] && c.rig[2] <= c.box[2] && c.rig[3] <= c.box[3], wh + ': the whole truck is in the picture ' + JSON.stringify(c)); ok(side ? c.right <= c.box[0] : c.words <= c.rig[1] + 6, wh + ': no words on the truck ' + JSON.stringify(c));
+    ok(c.again === 0 && c.all === 1, wh + ': one headline, and the opening repeats no button of the header ' + JSON.stringify(c)); if (height >= 740 || width >= 1000) ok(c.h2 < height - 20, wh + ': the heading of the map shows below ' + c.h2); ok(await over(p) <= 0, wh + ': the opening fits'); await p.context().close();
   };
   // the thumb stays where it is: one spot tapped 28 times goes through all 28, with motion on, and the page never moves
   const thumb = async (width, height) => {
