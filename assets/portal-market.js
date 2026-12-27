@@ -29,7 +29,16 @@
   function age(s, today) { return Math.round((real(today) - real(s)) / 864e5); }
 
   /* ---- what may not stand in an update. tools/test-portal-market.js uses this same list on the file. */
-  var PRICE = /[$%]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\/mi\b/i, NEVER = /\u2014|\bbroker|\bpartner|\bfounder|\bdesk\b|lanes we run/i;
+  /* It refuses more than it must: a decimal, a number with a comma and a number with a k go too, even for a weight. Say those in words. A plain number and a date pass.
+   * It cannot know that a bare "rates hit 3" is a price: Luke's yes on the exact text stays the real check. */
+  var PRICE = new RegExp([
+    '[$%\u2030\u00a2-\u00a5\u20a0-\u20cf]',                                                             // signs: money, percent
+    '(?:^|[^a-z])(?:per ?cent\\w*|pct|basis[ -]points?|bps|dollars?|cents?|bucks?|usd|cpm)(?![a-z])',       // their words, also right behind a number
+    '(?:^|[^a-z])(?:per|a|each|every)[ -]+(?:[a-z]+[ -]+)?mile(?![a-z])', 'per[ -]+mi(?![a-z])', '/ *(?:[a-z]+ +)?mi(?:les?)?(?![a-z])',      // by the mile
+    '\\.\\d', '\\d,\\d{1,3}(?!\\d)', '\\d ?k(?![a-z])', '\\d[ -]?points?(?![a-z])',                     // 3.25, .50, 2,500 and 3,25, 1.2k, 12 points
+    '\\d ?(?:all[ -]in|(?:a|per|/) ?(?:load|truck))(?![a-z])'                                            // 2500 all in, 2500 a load
+  ].join('|'), 'i'), NEVER = /\u2014|\bbroker|\bpartner|\bfounder|\bdesk\b|lanes we run/i;
+  function price(v) { return PRICE.test(String(v).normalize('NFKC').replace(/\s+/g, ' ').replace(/[\u2010-\u2013\u2212]/g, '-')); }
   function faults(u) {
     var out = [], S = u && u.sources || {};
     if (!u || typeof u !== 'object') return ['not an update'];
@@ -37,7 +46,7 @@
     function src(ids, at) { if (!Array.isArray(ids) || !ids.length) return bad(at, 'has no source'); ids.forEach(function (i) { var s = S[i]; if (!s || !s.name || !/^https:\/\//.test(s.url || '') || !/20\d\d/.test(s.when || '')) bad(at, 'source ' + i + ' needs a name, a dated when and an https link'); }); }
     function text(v, at) { if (typeof v !== 'string' || !v.trim()) bad(at, 'is empty'); }
     (function walk(v, at) {
-      if (typeof v === 'string') { if (PRICE.test(v)) bad(at, 'reads as a price or a percent'); if (NEVER.test(v)) bad(at, 'uses a word the site does not use'); }
+      if (typeof v === 'string' || typeof v === 'number') { if (price(v)) bad(at, 'reads as a price or a percent'); if (NEVER.test(v)) bad(at, 'uses a word the site does not use'); }
       else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { if (k[0] !== '_' && k !== 'url') walk(v[k], at + '.' + k); });
     })(u, 'update');
     if (!real(u.date)) bad('date', 'must look like 2026-12-28');
@@ -78,7 +87,7 @@
   /* The part of the year it is comes first, then the ones after it. */
   function turned(rows, month) { var i = 0; rows.forEach(function (r, n) { if ((r.months || []).indexOf(month) >= 0) i = n; }); return rows.slice(i).concat(rows.slice(0, i)); }
 
-  var pure = { WORDS: WORDS, REGIONS: REGIONS, TRAILERS: TRAILERS, regionOf: regionOf, trailerOf: trailerOf, faults: faults, ready: ready, freight: freight, turned: turned, dayName: dayName };
+  var pure = { WORDS: WORDS, REGIONS: REGIONS, TRAILERS: TRAILERS, regionOf: regionOf, trailerOf: trailerOf, faults: faults, price: price, ready: ready, freight: freight, turned: turned, dayName: dayName };
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
 
   /* ================================================================ the two files */
@@ -139,15 +148,15 @@
   function reading(u, today, B) {
     var old = age(u.date, today) >= FRESH;
     return part('now', 'Update of ' + dayName(u.date, true), (old ? '<p class="mk-old">This update is ' + age(u.date, today) + ' days old. The market moves week to week, so read it as a look back.</p>' : '') +
-      '<div class="mk-top"><div><p class="mk-word"><span class="pt-sr">Open deck trucks: </span>' + dir(u.word) + '</p><p class="mk-say">' + esc(u.text) + ' ' + B.ref(u.src, u.sources) + '</p></div>' +
-      (u.changed ? '<div><h4>What changed</h4><p>' + esc(u.changed) + '</p></div>' : '') + '</div>' +
+      '<div class="mk-top"><div><p class="mk-word"><span class="mk-of">Open deck market:</span> ' + dir(u.word) + '</p><p class="mk-say">' + esc(u.text) + ' ' + B.ref(u.src, u.sources) + '</p></div>' +
+      (u.changed ? '<div><h4>What changed</h4><p>' + esc(u.changed) + ' ' + B.ref(u.src, u.sources) + '</p></div>' : '') + '</div>' +
       (u.suggest && u.suggest.length ? '<h4>' + (old ? 'What we suggested that week' : 'What we suggest this week') + '</h4>' + advice(u.suggest) : ''));
   }
   function readings(u, B) { var a = table(u, 'regions', 'region', REGIONS, B), b = table(u, 'trailers', 'trailer', TRAILERS, B); return a || b ? part('all', 'Region and trailer', '<div class="mk-two">' + a + b + '</div>' + (a ? '<p class="mk-fine">Regions are groups of states we chose. A reading is a direction, not a rate.</p>' : '')) : ''; }
   function season(note, today, B) {
-    var y = note && note.season; if (!y || !Array.isArray(y.rows) || !y.rows.length) return '';
+    var y = note && note.season; if (!y || !Array.isArray(y.rows) || !y.rows.length || !y.rows.every(function (r) { return r && r.when && r.text; })) return '';
     var rows = turned(y.rows, +today.slice(5, 7));
-    function one(r, i) { return '<li' + (i ? '' : ' class="mk-cur"') + '><b>' + esc(r.when) + (i ? '' : ' <i>This time of year</i>') + '</b>' + dir(r.dir) + '<p>' + esc(r.text) + ' ' + B.ref(r.src, note.sources) + '</p><p>' + (r.act ? '<strong>What to do:</strong> ' + esc(r.act) : '') + '</p></li>'; }
+    function one(r, i) { return '<li' + (i ? '' : ' class="mk-cur"') + '><b>' + esc(r.when) + (i ? '' : ' <i>Usual for this time of year</i>') + '</b>' + dir(r.dir) + '<p>' + esc(r.text) + ' ' + B.ref(r.src, note.sources) + '</p><p>' + (r.act ? '<strong>What to do:</strong> ' + esc(r.act) : '') + '</p></li>'; }
     return part('season', 'What the season does next', '<p class="mk-fine">' + esc(y.lead) + '</p><ul class="mk-rows mk-sea">' + rows.slice(0, 2).map(one).join('') + '</ul>' +
       (rows.length > 2 ? '<details class="mk-more"><summary>The rest of the year</summary><ul class="mk-rows mk-sea">' + rows.slice(2).map(function (r) { return one(r, 1); }).join('') + '</ul></details>' : '') +
       '<p class="mk-fine">' + (y.note ? esc(y.note) + ' ' : '') + (real(note.updated) ? 'Last checked ' + dayName(note.updated, true) + '.' : '') + '</p>');
@@ -169,7 +178,7 @@
         var d = ready(a[0], today), u = d && d.list[0], B = book();
         if (d && want && (!u || u.date !== want)) return past(d.list.filter(function (x) { return x.date === want; })[0], today, B);
         all(d, a[1], u, today, B, live);
-      });
+      }).catch(function () { if (live()) all(null, null, null, today, book(), live); });      // a broken file of ours: said plainly, never a page that waits for good
     }
 
     /* One older update by itself, under its own address. */
@@ -187,7 +196,7 @@
       if (u && d.next) $('#mk-next').textContent = 'Next update: ' + dayName(d.next);
       if (d) h += part('you', 'For your freight', '<div id="mk-mine"><p class="pt-none">Looking at your loads and quotes.</p></div>');
       if (u) h += readings(u, B);
-      if (tips) h += part('do', esc(tips.title), '<p class="mk-fine">' + esc(tips.lead) + '</p>' + advice(tips.items));
+      if (tips) h += part('do', esc(tips.title), '<p class="mk-fine">Our advice as of ' + dayName(note.updated) + '. It is advice, not data.</p>' + advice(tips.items));
       s = season(note, today, B); h += s || part('season', 'What the season does next', '<p class="pt-none">We can\u2019t show the season notes right now.</p>');
       if (older.length) h += part('past', 'Past updates', '<ul class="mk-past">' + older.map(function (x) { return '<li><a href="#/market/' + x.date + '">' + dayName(x.date, true) + '</a>' + dir(x.word) + '</li>'; }).join('') + '</ul>');
       $('#mk').innerHTML = h + B.html() + QUOTE; o.say($('#mk h3').textContent);
@@ -234,8 +243,8 @@
         var live = o.now();
         files().then(function (a) {
           var today = L.today(), d = ready(a[0], today), u = d && d.list[0], h = $('.ap-h'); if (!live() || !h || !u || age(u.date, today) >= FRESH) return;
-          h.insertAdjacentHTML('afterend', '<p class="mk-line"><a href="#/market/' + u.date + '">Market update, ' + dayName(u.date) + '</a>' + dir(u.word) + '</p>');
-        });
+          h.insertAdjacentHTML('afterend', '<p class="mk-line"><a href="#/market/' + u.date + '">Market update, ' + dayName(u.date) + '</a><span class="mk-is">Open deck market: ' + dir(u.word) + '</span></p>');
+        }).catch(function () {});
       },
       /* Who is here. Nobody: the pick goes. Somebody else: what another person left goes. */
       person: function (p) { uid = p && p.uid ? String(p.uid) : ''; mem = null; if (!document.body.classList.contains('sample')) clear(uid); }

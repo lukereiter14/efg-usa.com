@@ -10,7 +10,7 @@
     "regions: region, dir, text, src. region is great-lakes, northeast, mid-atlantic, southeast, plains, south-central, mountain or west-coast. These are our own groups of states: name the source's own region in text. No reading for a region: leave it out.",
     "trailers: trailer, dir, text, src. trailer is flatbed, step-deck, conestoga, hotshot or rgn. No reading for a trailer: leave it out.",
     "sources: name, when (with the year) and an https link, the same shape as in market-note.json.",
-    "Never a rate, a dollar figure, a percent or anything that reads as a price. An update that has one, or a fact without a source, is not shown at all."
+    "Never a rate, a dollar figure, a percent or anything that reads as a price. An update that has a money or percent sign or word, a by-the-mile figure, a decimal, a number with a comma or a k, or a fact without a source, is not shown at all. Dates and plain whole numbers pass, so a bare number used as a price is for the reader to catch before Luke's yes."
   ],
   "next": "2026-12-28",
   "updates": []

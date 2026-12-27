@@ -15,7 +15,7 @@ Menu entry **Market**, address `#/market`, in portal.html and portal-sample.html
 1. Luke says yes to the exact text first. This repository is public: no draft goes in before that.
 2. Put the update first in `updates`, set `next` to the following Monday, run `node tools/test-portal-market.js`.
 
-An update shows from its date on (Central time). One that breaks a rule is not shown at all. From 8 days old it says how old it is and leaves Home. `next` goes by itself when its day is over.
+An update shows from its date on (Central time). One that breaks a rule is not shown at all: a money or percent sign or word, a by-the-mile figure, a decimal, a number with a comma or a k (weights too: use words), a word the site does not use, or a fact without a dated source. Dates and plain whole numbers pass, so the check cannot catch "rates hit 3": read the text for that. From 8 days old it says how old it is and leaves Home. `next` goes by itself when its day is over.
 
 ## The hooks, for merging
 `assets/portal-app.js`, five short places:
