@@ -125,7 +125,7 @@
    * pickup, delivery: {city, state, zip}.   added: we put the state there.   which: the states it could be, and none is taken.
    * day, by: {is: '2027-01-07', said: 'Friday'}, or {which: [two days], said: 'next Friday'}.   ask: days that can be the ready day or the delivery day, the same shape.
    * name: a weekday with no date.   after: the delivery day was moved behind the ready day.   typed: town and state as typed, when our map has no such town in that state.
-   * more: more than one pickup or delivery.   miss: a town beside a "to", and no two towns read.   each: a weight that can be of one piece.   stops: the form has a list of stops, so towns and days stay in left. */
+   * more: there may be more than one pickup or delivery. Then only the trailer is filled, and the whole line stays in left.   miss: a town beside a "to", and no two towns read.   each: a weight that can be of one piece.   stops: the form has a list of stops, so towns and days stay in left. */
   var TRAILERS = { flatbed: 'Flatbed', stepdeck: 'Step deck', dropdeck: 'Step deck', doubledrop: 'Double drop', rgn: 'RGN', removablegooseneck: 'RGN', lowboy: 'RGN', conestoga: 'Conestoga', hotshot: 'Hotshot', stretch: 'Stretch', heavyhaul: 'Heavy haul' };
   var MONTHS = /^(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)$/, WEEKDAYS = /^(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?$/;
   /* The words that settle what a day is. DAYISH and DROPISH only make it ask more: they are wide on purpose, and nothing is ever filled because of them. */
@@ -133,9 +133,16 @@
   var DAYISH = /\b(?:mon|tue|wed|thu|fri|sat|sun)(?:s|r|rs|nes|ur)?(?:days?)?\b|\b(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december|today|tomorrow|tonight|tmrw|weeks?|weekend)\b|\d\/\d|\b\d+-\d+\b|\b\d+(?:st|nd|rd|th)\b/;
   var DROPISH = /d[ei]?l[ie]?v|\bdel(?:s|iery)?\b|\bdue\b|\barr|\beta\b|\bdrop|rec(?:ei|ie)v|\brec[vd]|unload|off-?load|consign|\bapp(?:oin)?t|\bon-?site\b|\bsite\b|\bthere\b|\bby\b|\bbefore\b|\blatest\b|deadline|destin|\bneed(?:s|ed)\b|\bmust\b/;
   var WEIGHT = /^(?:total )?(?:weight:? )?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(?:(k) ?)?(lbs?|pounds|#)?(?: total)?$/, HEAVY = /\d ?(?:k\b|lbs?\b|pounds?\b|#|tons?\b|kgs?\b)/;
-  var EACH = /\b(?:each|ea|apiece|per|pcs?|pieces?)\b|@|x ?(?:\d{4}|\d+,\d{3}|\d+k)|\b(?:[2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten) (?:(?!ft\b|foot\b|feet\b|in\b)[\w-]+ ){0,2}(?:coils|beams|plates|bundles|crates|skids|pallets|pipes|machines|units|sheets|rolls|tanks|bars|castings|blocks|panels|items|boxes|loads|trucks)\b/;
+  var THINGS = '(?:coils?|beams?|plates?|bundles?|crates?|skids?|pallets?|pipes?|machines?|units?|sheets?|rolls?|tanks?|bars?|castings?|blocks?|panels?|items?|box(?:es)?|loads?|trucks?|pcs?|pieces?)';
+  var EACH = new RegExp('\\b(?:each|ea|apiece|per|pcs?|pieces?|qty|quantity|count)\\b|@|x ?(?:\\d{4}|\\d+,\\d{3}|\\d+k)|\\b\\d+x(?![\\w\'"])|(?:^|[^\\w])x\\d{1,3}(?![\\w\'"])|\\b' + THINGS + '[ ,:]+\\d{1,3}(?![\\d,.\\/\'"-]|\\w)|\\b(?:[2-9]|\\d{2,}|two|three|four|five|six|seven|eight|nine|ten) (?:(?!ft\\b|foot\\b|feet\\b|in\\b)[\\w-]+ ){0,2}' + THINGS + '\\b');
+  var MONEY = /\$|\b(?:values?|valued|worth|insur\w*|budget\w*|coverage|price\w*|rates?|costs?|pay\w*|offer\w*|usd|dollars?|target)\b/;      // a bare "k" beside one of these can be money
   var TAIL = /^(?:heights?|cent(?:er|re)|grove|city|park|springs?|falls|beach|hills?|valley|village|lakes?|creek|point|ridge|township|twp|county|junction|station|harbor|bay|island|mills?|river|north|south|east|west|area)$/;      // "Dallas Center" is not Dallas
-  var JOIN = /^(?:to|from|or|and|then|plus|&|\+|->)$/;
+  /* What can stand in front of one more stop. LOADAT and DROPAT also say which end it is, over the small words SMALL. */
+  var JOIN = /^(?:to|from|or|and|then|plus|via|thru|through|in|at|&|\+|->)$/, LOADAT = /^(?:pick(?:s|ing)?|pick-?ups?|load(?:s|ing)?)$/, DROPAT = /^(?:deliver(?:s|y|ies|ing)?|del|drops?|drop-?offs?|unload(?:s|ing)?)$/, STOPAT = /^stop(?:s|ping)?$/, SMALL = /^(?:to|in|at|from|on|off|up|the|a|also|again|then|and)$/;
+  /* Towns that are plain words too. In small letters they are the word. */
+  var PLAIN = /^(?:crane|price|early|home|many|center|central|bay|van|forks|mills|tool|lead|worth|industry|energy|union|normal|advance|green|gray|pink|page|spring|bend|gap|walls|blades|hooks|marks|strong|wells|pace|media|combine|ball|clay|gypsum|enterprise)$/;
+  /* How a request can open. It asks for nothing the form does not. */
+  var OPEN = /^(?:(?:please|pls) )?(?:quote|(?:(?:i|we) )?need an? (?:quote|rate|truck))(?: please)?(?: for| on)?$/, ASKING = /\b(?:quotes?|rates?|price|call|email|answer|reply|need)\b/;
   var CODE = {}; 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NS NT NU ON PE QC SK YT'.split(' ').forEach(function (c, i) { CODE[c] = i > 50 ? 'CA' : 'US'; });
   /* The first three digits of a ZIP, by state. */
   var ZIPS = {}; 'AL350-369 AK995-999 AZ850-865 AR716-729 CA900-961 CO800-816 CT060-069 DE197-199 DC200-205 FL320-349 GA300-319 GA398-399 HI967-968 ID832-838 IL600-629 IN460-479 IA500-528 KS660-679 KY400-427 LA700-714 ME039-049 MD206-219 MA010-027 MI480-499 MN550-567 MS386-397 MO630-658 MT590-599 NE680-693 NV889-898 NH030-038 NJ070-089 NM870-884 NY100-149 NC270-289 ND580-588 OH430-459 OK730-749 OR970-979 PA150-196 RI028-029 SC290-299 SD570-577 TN370-385 TX750-799 UT840-847 VT050-059 VA201-201 VA220-246 WA980-994 WV247-268 WI530-549 WY820-831'.split(' ').forEach(function (x) { for (var n = +x.slice(2, 5); n <= +x.slice(6); n++) ZIPS[n] = (ZIPS[n] || []).concat(x.slice(0, 2)); });
@@ -175,14 +182,15 @@
       var j = i, k, a, b, x;
       function ends(x) { return x && x.n <= end ? x : null; }
       if (w[i] === 'pick' && w[i + 1] === 'up' && !sep[i + 1]) j = i + 2; else if (READY.test(w[i].replace(/:$/, '')) || DROP.test(w[i].replace(/:$/, ''))) j = i + 1;
-      if (j > i) { a = j === i + 1 && DROP.test(w[i].replace(/:$/, '')) ? 'by' : 'day'; if (!sep[j] && /^(on|by):?$/.test(w[j])) j++; x = j < end && !sep[j] && ends(day(j)); return x && { n: x.n, put: a, day: x }; }
-      if ((x = ends(day(i)))) return x.n < end && !sep[x.n] && (READY.test(w[x.n]) || DROP.test(w[x.n]) || w[x.n] === 'pick') ? null : { n: x.n, put: 'ask', day: x };      // "Friday pickup Monday" can be read two ways
-      function trailer(i) { if (/^(on|in)$/.test(w[i])) i++; if (/^an?$/.test(w[i])) i++; for (var k = 2, v; k > 0; k--) { v = w.slice(i, i + k).join('').replace(/-/g, ''); if (i + k <= end && (k < 2 || !sep[i + 1]) && has(TRAILERS, v)) return { n: i + k + (/^(trailer|truck)$/.test(w[i + k]) && !sep[i + k] ? 1 : 0), is: TRAILERS[v] }; } return null; }
+      if (j > i) { a = j === i + 1 && DROP.test(w[i].replace(/:$/, '')) ? 'by' : 'day'; b = !sep[j] && /^(on|by):?$/.test(w[j]); if (b) j++; x = j < end && !sep[j] && ends(day(j)); return x && { n: x.n, put: x.size && !b && /^load/.test(w[i]) ? 'ask' : a, open: true, day: x }; }      // "load 1/2" can be half a load
+      if ((x = ends(day(w[i] === 'on' && !sep[i + 1] && i + 1 < end ? i + 1 : i)))) return x.n < end && !sep[x.n] && (READY.test(w[x.n]) || DROP.test(w[x.n]) || w[x.n] === 'pick') ? null : { n: x.n, put: 'ask', day: x };      // "Friday pickup Monday" can be read two ways
+      if (i === 0) for (k = Math.min(7, end); k > 0; k--) if (!sep.slice(1, k).some(Boolean) && OPEN.test(w.slice(0, k).join(' ').replace(/:$/, '')) || k === 1 && /^(i|we)$/.test(w[0]) && w[1] === 'need') return { n: k, put: 'open' };
+      function trailer(i) { if (/^(on|in)$/.test(w[i])) i++; if (/^an?$/.test(w[i])) i++; for (var k = 2, v; k > 0; k--) { v = w.slice(i, i + k).join('').replace(/-/g, ''); if (i + k <= end && (k < 2 || !sep[i + 1]) && has(TRAILERS, v) && !town(i)) return { n: i + k + (/^(trailer|truck)$/.test(w[i + k]) && !sep[i + k] ? 1 : 0), is: TRAILERS[v] }; } return null; }
       a = ends(trailer(w[i] === 'need' ? i + 1 : i)); if (a) { b = w[a.n] === 'or' && !sep[a.n] && ends(trailer(a.n + 1)); return { n: b ? b.n : a.n, put: 'trailer', is: a.is, or: b && b.is !== a.is ? b.is : '' }; }
-      for (k = Math.min(5, end - i); k > 0; k--) if (!sep.slice(i + 1, i + k).some(Boolean) && (m = WEIGHT.exec(w.slice(i, i + k).join(' '))) && (m[2] || m[3])) { x = Math.round(+m[1].replace(/,/g, '') * (m[2] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; }
+      for (k = Math.min(5, end - i); k > 0; k--) if (!sep.slice(i + 1, i + k).some(Boolean) && (m = WEIGHT.exec(w.slice(i, i + k).join(' '))) && (m[2] || m[3])) { x = Math.round(+m[1].replace(/,/g, '') * (m[2] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x), bare: !m[3] } : null; }
       return null;
     }
-    function parse(a, b) { var out = [], p, i = a; if (sep.slice(a + 1, b).indexOf(' - ') >= 0) return null; while (i < b) { p = piece(i, b); if (!p) return null; p.a = i; p.b = i = p.n; out.push(p); } return out; }
+    function parse(a, b) { var out = [], p, i = a; if (sep.slice(a + 1, b).indexOf(' - ') >= 0) return null; while (i < b) { p = piece(i, b); if (!p || p.day && out[0] && out[0].put === 'open') return null; p.a = i; p.b = i = p.n; out.push(p); } return out; }
 
     /* ---- the towns: a name on our map, the state, the ZIP. A name that is not on it is no town here. */
     function town(i) {
@@ -192,8 +200,8 @@
         st = statesOf(o.map, w.slice(i, e).join(' ')); if (w[i] === 'washington' && k === 1) st = st.concat('DC').sort(); if (!st.length) continue;
         p = { city: nice(raw.slice(from[i], to[e - 1])) };
         c = w[e]; over = sep[e] === ','; if (e < n && (over || !sep[e])) {
-          up = !caps && raw.slice(from[e], to[e]).slice(0, 2) === c.slice(0, 2).toUpperCase(); x = c.replace(/\./g, '').toUpperCase(); free = e + 1 === n || sep[e + 1] || w[e + 1] === 'to' || /^\d{5}/.test(w[e + 1]);
-          if (/^[A-Z]{2}$/.test(x) && has(CODE, x)) { if (up || (/^(IN|ON|OR)$/.test(x) ? free && (over || x !== 'OR' && st.indexOf(x) >= 0) : /^(OK|ME|HI)$/.test(x) ? st.indexOf(x) >= 0 || over && free : over || st.indexOf(x) >= 0)) { p.state = x; e++; } }      // "in", "on" and "or" are words first
+          up = !caps && raw.slice(from[e], to[e]).slice(0, 2) === c.slice(0, 2).toUpperCase(); x = c.replace(/\.|:$/g, '').toUpperCase(); free = e + 1 === n || sep[e + 1] || w[e + 1] === 'to' || zipIn(w[e + 1], [x]) || /^[a-z]\d[a-z]$/.test(w[e + 1]);
+          if (/^[A-Z]{2}$/.test(x) && has(CODE, x)) { if (up || (/^(IN|ON|OR|ME)$/.test(x) ? free && st.indexOf(x) >= 0 && (over || x !== 'OR') : /^(OK|HI)$/.test(x) ? st.indexOf(x) >= 0 || over && free : over || st.indexOf(x) >= 0)) { p.state = x; e++; } }      // "in", "on", "or" and "me" are words first
           else for (c = 3; c > 0 && !p.state; c--) if ((x = named(e, c))) { p.state = x; e += c; }
         }
         x = named(i, k); if (x && !p.state && (!/^(NY|WA)$/.test(x) || i && sep[i])) return null;      // "to Nevada" is the state, whatever town has that name
@@ -203,6 +211,7 @@
           else if (/^[a-z]\d[a-z]$/.test(x) && /^\d[a-z]\d$/.test(w[e + 1]) && CODE[p.state] === 'CA') { p.zip = (x + ' ' + w[e + 1]).toUpperCase(); e += 2; }
         }
         if (!p.state && !p.which) { if (e < n && !sep[e] && TAIL.test(w[e])) return null; if (st.length === 1) { p.state = st[0]; p.added = true; } else p.which = st; }
+        if (!p.zip && (p.added || p.which && !p.typed) && has(TRAILERS, w.slice(i, i + k).join(''))) return null;      // a conestoga is a trailer, until the state is typed
         return { a: i, n: e, is: p };
       }
       return zipIn(w[i]) && alone(i) ? { a: i, n: i + 1, is: { city: '', zip: w[i] } } : null;
@@ -227,9 +236,24 @@
       }
       return found;
     }
-    /* A third town somewhere in the line: one that is a part by itself, or behind "or", "and", "then", "to". Then which two are meant is not ours to say. */
+    /* More than the two places, anywhere outside the route: a town that is a part by itself, one typed with its state, or one behind a word for a stop. The same end said again is no third. Then which two are meant is not ours to say.
+     * Behind a word for a stop a name our map does not have counts too, when it is written like one, and so does "Smallville, KS". */
     function third(r) {
-      for (var i = 0, t; i < n; i++) { if (i >= r.a && i < r.n) { i = r.n - 1; continue; } t = starts(i) || i === r.n ? i : -1; if (JOIN.test(w[i]) && town(i + 1) && town(i + 1).is.city) return true; t = t >= 0 && town(t); if (t && t.is.city && (t.n === r.a || starts(t.n)) && !(i >= r.n && /^(crane|price)$/.test(w.slice(i, t.n).join(' ')))) return true; } return false;
+      function cap(i) { return !caps && /^[A-Z][a-z]/.test(raw.slice(from[i], to[i])); }
+      function typed(t) { return t.typed || t.state && !t.added; }
+      function same(t, p) { return !t.typed && want(t.city) === want(p.city) && !(t.state && p.state && t.state !== p.state); }
+      for (var i = 0, t, j, g, p, ends, stop, word, known; i < n; i++) {
+        if (i >= r.a && i < r.n) { i = r.n - 1; continue; }
+        for (j = i; j > 0 && j !== r.n && !starts(j) && SMALL.test(w[j - 1]); j--) { /* back over the small words */ }
+        p = j > 0 && j !== r.n && !starts(j) ? w[j - 1].replace(/:$/, '') : ''; stop = LOADAT.test(p) || DROPAT.test(p) || STOPAT.test(p); word = i > 0 && !sep[i] && JOIN.test(w[i - 1]); known = stop && piece(j - 1, n);
+        ends = LOADAT.test(p) || !p && w[i - 1] === 'from' ? [r.p] : DROPAT.test(p) || !p && w[i - 1] === 'to' ? [r.d] : stop || word ? [r.p, r.d] : [];
+        for (g = i; !stop && !word && cap(i) && !starts(g) && g !== r.n; g--) if (LOADAT.test(w[g - 1]) || DROPAT.test(w[g - 1])) { word = true; ends = [r.p, r.d]; }      // "drop half Joliet"
+        t = town(i); if (t && (!t.is.city || PLAIN.test(w[i]) && t.n === i + 1 && !typed(t.is) && !(i && cap(i)))) t = null;
+        if (t) { if (!ends.some(function (e) { return same(t.is, e); }) && (stop || word || (starts(i) || i === r.n) && (t.n === r.a || starts(t.n)) || typed(t.is))) return true; i = t.n - 1; continue; }
+        if (stop && cap(i) && !known && !SMALL.test(w[i]) && !piece(i, n)) { for (j = i + 1; !starts(j) && cap(j); j++) { /* the rest of the name */ } if (starts(j) && !/^(on|by|ready)$/.test(w[i])) return true; }
+        if (i && cap(i - 1) && !(i === r.n) && /^[A-Z]{2}$/.test(raw.slice(from[i], to[i])) && has(CODE, w[i].toUpperCase())) return true;
+      }
+      return false;
     }
 
     var all = o.stops || !o.map ? [] : routes(), route = all.length === 1 && !third(all[0]) ? all[0] : null, parts = [], i, j, got, x, drop, dayish, heavy, each;
@@ -246,16 +270,20 @@
       var a = of(k), v = function (p) { return p.day ? p.day.is + (p.day.which || '') : p.is + p.or; }, differ = a.some(function (p) { return v(p) !== v(a[0]); });
       if (k === 'weight' && differ) out.each = true; leave(differ || o.stops && a[0] && a[0].day ? a : a.slice(1));
     });
-    parts.forEach(function (p, i) { if (p.put === 'ask' && (o.stops || p.day.size && [parts[i - 1], parts[i + 1]].some(function (q) { return q && q.put === 'left'; }))) p.put = 'left'; });      // "1/4, steel plate" is a size
-    x = text(); each = EACH.test(x); heavy = HEAVY.test(x); if (each || heavy) { if (each && heavy || of('weight').length) out.each = true; leave(of('weight')); }
+    parts.forEach(function (p, i) {      // "1/4, steel plate" is a size. With a note further off, or behind a word that asks us something, a day is a question
+      if (p.put !== 'ask') return; var by_ = [parts[i - 1], parts[i + 1]].filter(function (q) { return q && (q.put === 'left' || q.put === 'open'); });
+      if (o.stops || p.day.size && !p.open && by_.some(function (q) { return q.put === 'left'; })) p.put = 'left'; else p.open = p.open || p.day.size && of('left').length > 0 || by_.some(function (q) { return ASKING.test(w.slice(q.a, q.b).join(' ')); });
+    });
+    x = text(); each = EACH.test(x); heavy = HEAVY.test(x); if (each || heavy) { if (each && heavy || of('weight').length) out.each = true; leave(of('weight')); } if (MONEY.test(x)) leave(of('weight').filter(function (p) { return p.bare; }));
     x = text(); dayish = DAYISH.test(x); drop = DROPISH.test(x) || of('by').length || route && route.drop; got = of('ask');
-    if (got.length === 1 && !dayish && !drop && !of('day').length) got[0].put = 'day'; else if (of('day').length && of('by').length) leave(got);      // the only day in the line is the ready day. Any other day is asked
+    if (got.length === 1 && !got[0].open && !dayish && !drop && !of('day').length) got[0].put = 'day'; else if (of('day').length && of('by').length) leave(got);      // the only day in the line is the ready day. Any other day is asked
     parts.forEach(function (p, i) {
       var said = raw.slice(from[p.a], to[p.b - 1]), q = parts[i - 1], d = p.day && (p.day.which ? { which: p.day.which } : { is: p.day.is });
-      if (d && p.day.name && !d.which) d.name = true; if (d) d.said = said.replace(/^(?:(?:ready|pick ?-?up|loads?|available|deliver|delivery|due|del|arrive):? )(?:(?:on|by):? )?/i, '');
+      if (d && p.day.name && !d.which) d.name = true; if (d) d.said = p.put === 'ask' ? said.replace(/^on /i, '') : said.replace(/^(?:(?:ready|pick ?-?up|loads?|available|deliver|delivery|due|del|arrive):? )?(?:(?:on|by):? )?/i, '');
       if (p.put === 'left') { if (q && q.put === 'left') out.left[out.left.length - 1] = raw.slice(p.first = q.first, to[p.b - 1]); else { p.first = from[p.a]; out.left.push(said); } }
       else if (p.put === 'ask') out.ask.push(d); else if (p.put === 'day' || p.put === 'by') out[p.put] = d; else if (p.put === 'trailer') { out.trailer = p.is; if (p.or) out.trailer2 = p.or; } else if (p.put === 'weight') out.weight = p.is;
     });
+    if (out.more) { out.left = [raw]; out.ask = []; delete out.day; delete out.by; delete out.weight; delete out.each; }      // a day or a weight can belong to one of the stops
     if (out.by && out.day) behind(out.by, out.day.is);
     return out;
   }
@@ -384,7 +412,7 @@
       asks.forEach(function (d, i) { open_('ask' + i, 'Ready or deliver: ' + d.said); out.push(row('Day', '<i>' + (d.is ? sayWeek(d.is) : esc(d.said)) + '</i>' + ask(roleQ(free), 'role', 'ask' + i, free.map(function (k) { return [k, NAMES[k]]; })) + tell(WAIT), 'ask' + i)); });
       filled = out.length; if (left) out.push(row('In your notes', esc(left) + (r.each ? tell('Is that each piece, or all of it? Please add the total weight below.') : '')));
       got.innerHTML = (filled ? '<p><b>We read it like this.</b> Check it, then add what is missing below.</p>' : '<p><b>We put your words in the notes.</b> Fill in the form below, or try a line like this: Grand Rapids to Dallas, flatbed, Thursday.</p>') + '<div class="pt-spec">' + out.join('') + '</div>' +
-        (r.more ? '<p>For more than one pickup and one delivery, use Add a stop below.</p>' : r.miss ? '<p>We did not find both towns in this line. Please fill in Pickup and Delivery below.</p>' : '') + (own && r.left.length ? '<p>Your stops and their days stay as they are.</p>' : '');
+        (r.more ? '<p>There may be more than two places in this line. Please fill in Pickup and Delivery below. For more stops, use Add a stop below.</p>' : r.miss ? '<p>We did not find both towns in this line. Please fill in Pickup and Delivery below.</p>' : '') + (own && r.left.length ? '<p>Your stops and their days stay as they are.</p>' : '');
       leftNow = left; also(left); fresh();
     }
     /* What stood in the form before and is still there: the customer sees it, so nothing old goes with a new line unseen. */

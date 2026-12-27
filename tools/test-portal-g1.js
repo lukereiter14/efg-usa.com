@@ -65,7 +65,7 @@ Gary and Hammond to Tulsa => - | - | miss | notes: Gary and Hammond to Tulsa
 Gary, Hammond to Tulsa => - | - | more | notes: Gary, Hammond to Tulsa
 Gary to Tulsa or Dallas => - | - | more | notes: Gary to Tulsa or Dallas
 Gary to Tulsa, then Dallas => - | - | more | notes: Gary to Tulsa, then Dallas
-Gary to Toledo to Columbus, flatbed => - | - | Flatbed | more | notes: Gary to Toledo to Columbus
+Gary to Toledo to Columbus, flatbed => - | - | Flatbed | more | notes: Gary to Toledo to Columbus, flatbed
 Gary - Toledo - Columbus => - | - | more | notes: Gary - Toledo - Columbus
 Smallville to Dallas, TX => - | - | miss | notes: Smallville to Dallas, TX
 Gran Rapids to Tulsa, Friday => - | - | ready 2027-01-01 | miss | notes: Gran Rapids to Tulsa
@@ -152,26 +152,91 @@ same(short('Pick up Gary deliver Tulsa Friday'), G + ' | ask 2027-01-01', 'a del
 same(short('Gary to Tulsa, flatbed, Friday, 42k', { stops: true }), '- | - | Flatbed | 42,000 lb | notes: Gary to Tulsa + Friday', 'with a list of stops: towns and days are notes'); same(short('Gary to Tulsa, flatbed', { map: null }), '- | - | Flatbed | miss | notes: Gary to Tulsa', 'without the map no town is known');
 same(M.read('Gary to Tulsa, 12/28', { today: '2027-01-03', map }).left, ['12/28'], 'the end of last year, typed in January: not eleven months from now');
 
+// what the check after that found: a third place, a trailer that is a town too, sizes, small words that are states, pieces and money, and how a request opens
+for (const t of `
+Pick up Gary, pick up Hammond, IN, deliver Tulsa, flatbed, Friday
+Pickup Gary, IN, pickup Joliet, IL, deliver Tulsa, OK
+Pick up Gary, deliver Tulsa, deliver Dallas, TX
+Gary to Tulsa, deliver Dallas Friday
+Pickup Joliet, Gary to Tulsa
+Gary to Tulsa, second drop in Dallas
+Gary to Tulsa, drop half Joliet
+Gary to Tulsa, stop at Joliet
+Gary to Tulsa, in Joliet
+Gary to Tulsa, unload Dallas, Friday
+gary to tulsa, then pick up in hammond
+Gary to Tulsa, half at Dallas, TX
+Gary to Tulsa, pickup in Tulsa Friday
+Pick up Smallville, pick up Hammond, deliver Tulsa
+Gary to Tulsa, Smallville, KS
+Gary to Tulsa, Conestoga, PA
+Gary to Tulsa, deliver Tulsa, TX`.trim().split('\n')) same(short(t).replace(/ (Flatbed|Conestoga) \|/, ''), '- | - | more | notes: ' + t, 'a third place: neither is filled, and the line is in the notes whole: ' + t);
+for (const x of `
+Gary to Tulsa, conestoga, Wednesday => G | Conestoga | ready 2026-12-30
+Gary to Tulsa, flatbed or conestoga => G | Flatbed/Conestoga
+Gary to Tulsa - conestoga - Friday => G | Conestoga | ready 2027-01-01
+Conestoga, PA to Tulsa => Conestoga, PA | Tulsa, OK+
+Gary to Tulsa, steel plate, flatbed, 3/4 => G | Flatbed | ask 2027-03-04 | notes: steel plate
+Gary to Tulsa, plate, flatbed, 1/4 => G | Flatbed | ask 2027-01-04 | notes: plate
+Gary to Tulsa, 1/4, flatbed, steel plate => G | Flatbed | ask 2027-01-04 | notes: steel plate
+Gary to Tulsa, bolts, flatbed, 3/8 => G | Flatbed | ask 2027-03-08 | notes: bolts
+Gary to Tulsa, load 1/2 => G | ask 2027-01-02
+Gary to Tulsa, loads 1/3 => G | ask 2027-01-03
+Gary to Tulsa, loads on 1/3 => G | ready 2027-01-03
+Gary to Tulsa, on 48000 lb => G | notes: on 48000 lb
+Gary to Tulsa, in 10000 lb => G | notes: in 10000 lb
+Gary to Tulsa, or to steel site => G | notes: or to steel site
+Gary to Tulsa, me 12345 => G | notes: me 12345
+gary, in 46402 to tulsa, ok => Gary, IN 46402 | Tulsa, OK
+toronto, on m5v 2t6 to gary, in => Toronto, ON M5V 2T6 | Gary, IN
+Gary to Tulsa, qty 3, 20,000 lbs => G | each | notes: qty 3, 20,000 lbs
+Gary to Tulsa, 3x, 20,000 lbs => G | each | notes: 3x, 20,000 lbs
+Gary to Tulsa, steel coils x3, 20,000 lbs => G | each | notes: steel coils x3, 20,000 lbs
+Gary to Tulsa, coils 3, 20,000 lbs => G | each | notes: coils 3, 20,000 lbs
+Gary to Tulsa, insurance, 100k => G | notes: insurance, 100k
+Gary to Tulsa, value, 250k => G | notes: value, 250k
+Gary to Tulsa, 250k, flatbed, cargo coverage => G | Flatbed | notes: 250k + cargo coverage
+Gary to Tulsa, value 1000, 25000 lbs => G | 25,000 lb | notes: value 1000
+Need a flatbed from Gary IN to Tulsa OK on Friday => Gary, IN | Tulsa, OK | Flatbed | ready 2027-01-01
+Please quote Gary, IN to Tulsa, OK, flatbed, 40k => Gary, IN | Tulsa, OK | Flatbed | 40,000 lb
+Quote Gary to Tulsa flatbed Friday => G | Flatbed | ready 2027-01-01
+Need a quote: Gary to Tulsa => G
+Quote for Gary, IN to Tulsa, OK: flatbed, 45000 lbs, ready 1/6 => Gary, IN | Tulsa, OK | Flatbed | ready 2027-01-06 | 45,000 lb
+I need a truck from Gary to Tulsa on Friday => G | ready 2027-01-01
+I need a flatbed Gary to Tulsa => G | Flatbed
+Need a quote Friday, Gary to Tulsa => G | notes: Need a quote Friday
+Need a quote, today, Gary to Tulsa => G | ask 2026-12-27
+Gary to Tulsa, rate please, today => G | ask 2026-12-27 | notes: rate please
+Gary to Tulsa, on Friday, deliver on Monday => G | by 2026-12-28 | ask 2027-01-01
+Gary To Tulsa, Pick Up Friday, Drop Deck => G | Step deck | ready 2027-01-01
+Gary to Tulsa, Delivery Appointment 8am => G | notes: Delivery Appointment 8am
+Gary to Tulsa, deliver Tulsa Friday => G | notes: deliver Tulsa Friday
+Gary to Tulsa, crane at the dock => G | notes: crane at the dock`.trim().split('\n')) { const [t, w] = x.split(' => '); same(short(t), w.replace(/^G\b(?!ary)/, G), 'one line: ' + t); }
+{ const bad = [], T = { flatbed: 'Flatbed', 'step deck': 'Step deck', stepdeck: 'Step deck', 'drop deck': 'Step deck', 'double drop': 'Double drop', RGN: 'RGN', 'removable gooseneck': 'RGN', lowboy: 'RGN', conestoga: 'Conestoga', Conestoga: 'Conestoga', hotshot: 'Hotshot', stretch: 'Stretch', 'heavy haul': 'Heavy haul' };
+  for (const k in T) for (const f of ['Gary to Tulsa, #, Friday', 'Gary to Tulsa # Friday', 'Gary to Tulsa - # - Friday', 'Gary - Tulsa - # - Friday', 'Gary to Tulsa, Friday, #', '#, Gary to Tulsa, Friday', '# Gary to Tulsa, Friday', '# from Gary to Tulsa, Friday', 'need a # Gary to Tulsa on Friday', 'pick up Gary, deliver Tulsa, #, ready Friday', 'Gary to Tulsa on a # on Friday', 'Gary to Tulsa, # trailer, Friday']) { const t = f.replace('#', k), w = G + ' | ' + T[k] + ' | ready 2027-01-01'; if (short(t) !== w) bad.push(t + ' => ' + short(t)); } same(bad, [], 'every trailer, in every place'); }
+{ const bad = []; let n = 0; for (const a of ['pick up', 'pickup', 'load', 'deliver', 'delivery', 'drop', 'stop', 'unload', '2nd pickup', 'extra stop', 'one more drop']) for (const b of ['', 'in ', 'at ', 'to ', 'from ', 'off in ', 'also in ']) for (const c of ['Joliet', 'joliet', 'Dallas, TX', 'St. Louis', 'grand rapids']) for (const d of ['', ' Friday', ', flatbed', ' 8am', ', 42k']) for (const f of ['Gary to Tulsa, #', '#, Gary to Tulsa', 'pick up Gary, deliver Tulsa, #', 'Gary, IN to Tulsa, OK; #', 'Pick up Gary, #, deliver Tulsa']) { const t = f.replace('#', a + ' ' + b + c + d), r = line1(t); n++; if (r.pickup || r.delivery || r.day || r.by || r.ask.length || !(r.more ? r.left.join() === t : r.miss)) bad.push(t + ' => ' + short(t)); } same(bad.slice(0, 5), [], 'a second pickup or delivery, ' + n + ' ways: ' + bad.length); }
+{ const bad = []; for (const d of ['1/2', '1/3', '1/4', '1/8', '3/4', '3/8', '1/16']) for (const x of ['steel plate', 'bolts', 'bar stock', 'gizmos']) for (const m of [['flatbed'], ['42k'], ['flatbed', '42k']]) for (const p of [[x, ...m, d], [d, ...m, x], [x, d, ...m], [...m, d, x], [x, ...m, 'load ' + d]]) { const r = line1('Gary to Tulsa, ' + p.join(', ')); if (r.day || r.by) bad.push(p.join(', ')); } same(bad.slice(0, 5), [], 'a size never becomes a day while a note stands in the line'); }
+
 // ---- one line, by property. Lines made from parts; the shapes are written down here a second time, on their own, and are the only thing that may fill a day
 { let seed = 7; const rnd = k => (seed = (seed * 48271) % 2147483647) % k, of = a => a[rnd(a.length)];
   const DAY_ = '(?:today|tomorrow|(?:next )?(?:mon|tues?|wed|thu(?:rs)?|fri|sat|sun)(?:day|nesday|urday|sday)?|(?:jan|january|dec|december|feb|february) \\d\\d?(?:th|st|nd|rd)?(?:,? 20\\d\\d)?|\\d\\d?/\\d\\d?(?:/20\\d\\d)?)', PAIR = '(?:' + DAY_ + '(?:,? ' + DAY_ + ')?)', ISDAY = new RegExp('^' + PAIR + '$', 'i'), KEYED = { day: new RegExp('^(?:ready|pick ?up|loads?|available):? (?:(?:on|by):? )?' + PAIR + '$', 'i'), by: new RegExp('^(?:deliver|delivery|due|del|arrive):? (?:(?:on|by):? )?' + PAIR + '$', 'i') };
   const DAYS = ['today', 'tomorrow', 'Friday', 'Mon', 'Wednesday', 'next Friday', 'Jan 6', 'January 8th', 'Jan 6, 2027', '1/6', '1/4', '3/4', '1/8/2027', 'Friday 1/8', 'Friday, Jan 8', 'Monday 1/12', '12/20', 'Sunday', '20 Jan 27', 'the 5th', '1-6'];
   const READY_ = ['ready', 'pickup', 'pick up', 'loads', 'available', 'ready on', 'ready by', 'load'], DROP_ = ['deliver', 'delivery', 'due', 'del', 'arrive', 'deliver by', 'due on', 'arrive by'], ODD = ['8am', '5 pm', 'to site', 'in Tulsa', 'appointment', 'call me', 'I am out', 'please', 'rate', 'not', 'no', 'before', 'after', 'closed', '10 ft tall', '48 ft', '102 in', 'plate', 'steel coils', 'tarps', 'each', '3 pcs', 'at', 'the', 'maybe', 'or', 'and', 'early', 'around', 'gizmos', '$3k', '45000', 'PO 45-0871', '?', 'forklift', 'needed', 'must be there', 'firm'];
-  const ROUTE = ['Gary to Tulsa', 'Gary, IN to Tulsa, OK', 'from Gary to Dallas, TX', 'Gary - Tulsa', 'pick up Gary deliver Tulsa', 'Grand Rapids, MI 49503 to Dallas', 'Gary and Hammond to Tulsa', 'Gary via Joliet to Tulsa', 'Gary, IN 1/4 to Tulsa, OK 1/6'], OPEN = ['flatbed', 'step deck', 'on a flatbed', 'flatbed or RGN', 'an RGN'], WT = ['42k', '42,000 lbs', '40000 #', '45000', '12k lbs each', 'under 48000 lbs', 'total 42k', '42 k', '8000 lb', '3 pcs 9000 lb'];
+  const ROUTE = ['Gary to Tulsa', 'Gary, IN to Tulsa, OK', 'from Gary to Dallas, TX', 'Gary - Tulsa', 'pick up Gary deliver Tulsa', 'Grand Rapids, MI 49503 to Dallas', 'Gary and Hammond to Tulsa', 'Gary via Joliet to Tulsa', 'Gary, IN 1/4 to Tulsa, OK 1/6'], OPEN = ['flatbed', 'step deck', 'on a flatbed', 'flatbed or RGN', 'an RGN', 'conestoga', 'step deck or conestoga', 'on Friday', 'on 1/6', 'load 1/2'], HEAD_ = ['Quote', 'Please quote', 'Need a quote', 'I need a truck', 'need a rate for', 'Quote on'], WT = ['42k', '42,000 lbs', '40000 #', '45000', '12k lbs each', 'under 48000 lbs', 'total 42k', '42 k', '8000 lb', '3 pcs 9000 lb'];
   const part = () => { const k = rnd(12), d = of(DAYS); return k < 2 ? d : k < 3 ? of(READY_) + ' ' + d : k < 4 ? of(DROP_) + ' ' + d : k < 5 ? of(DROP_) + ' ' + of(ODD) + ' ' + d : k < 6 ? of(READY_) + ' ' + of(ODD) + ' ' + d : k < 7 ? of(ODD) + ' ' + d : k < 8 ? d + ' ' + of(ODD) : k < 9 ? of(ODD) : k < 10 ? of(OPEN) : k < 11 ? of(WT) : of(DROP_); };
   const words = s => s.toLowerCase().split(/[\s,;]+/).map(x => x.replace(/[.!:]+$/, '')).filter(x => x && x !== '-'), bad = { shape: [], lost: [], order: [], weight: [], alone: [] }; let filled = 0, asked = 0, both_ = 0, runs = 60000;
-  const SMALL = new Set('from to pick up pickup deliver delivery and in at on or by a an need ready load loads available due del arrive total weight'.split(' '));
+  const SMALL = new Set('from to pick up pickup deliver delivery and in at on or by a an need ready load loads available due del arrive total weight please quote i we truck for'.split(' '));
   for (let i = 0; i < runs; i++) {
-    const parts = []; if (rnd(4)) parts.push(of(ROUTE)); for (let k = 1 + rnd(4); k > 0; k--) parts.push(part()); if (!rnd(5)) parts.reverse(); let t = parts[0]; for (const p of parts.slice(1)) t += of([', ', ', ', '; ', ' - ', ' ']) + p; if (!rnd(6)) t = t.toUpperCase();
+    const parts = []; if (rnd(4)) parts.push(of(ROUTE)); for (let k = 1 + rnd(4); k > 0; k--) parts.push(part()); if (!rnd(5)) parts.reverse(); if (!rnd(6)) parts.unshift(of(HEAD_)); let t = parts[0]; for (const p of parts.slice(1)) t += of([', ', ', ', '; ', ' - ', ' ']) + p; if (!rnd(6)) t = t.toUpperCase();
     const r = line1(t), notes = r.left.join(' '), low = t.toLowerCase();
     // 1. a day is filled only by a part that is one of the shapes, and what was typed for it stands in the line just so
     for (const k of ['day', 'by']) if (r[k]) { filled++; const said = r[k].said.toLowerCase(), at = []; for (let j = low.indexOf(said); j >= 0; j = low.indexOf(said, j + 1)) at.push(j);
-      const good = at.some(j => { const before = low.slice(0, j), key = /(?:^|[\s,;-])((?:ready|pick ?up|loads?|available|deliver|delivery|due|del|arrive):?(?: (?:on|by):?)?) $/.exec(before); return key ? KEYED[k].test(key[1] + ' ' + said) : k === 'day' && ISDAY.test(said) && (/(?:^|[,;] ?|- )$/.test(before) || /(?:tulsa(?:, ok)?|dallas(?:, tx)?|flatbed|rgn|step deck|[\dk#]|lbs?|#) $/.test(before)); }); if (!ISDAY.test(said) || !good) bad.shape.push(t + ' => ' + k + ' ' + JSON.stringify(r[k])); }
+      const good = at.some(j => { const before = low.slice(0, j), key = /(?:^|[\s,;-])((?:ready|pick ?up|loads?|available|deliver|delivery|due|del|arrive):?(?: (?:on|by):?)?) $/.exec(before); return key ? KEYED[k].test(key[1] + ' ' + said) : k === 'day' && ISDAY.test(said) && (/(?:^|[,;] ?|- )$/.test(before) || /(?:tulsa(?:, ok)?|dallas(?:, tx)?|flatbed|rgn|conestoga|step deck|[\dk#]|lbs?|#| on|^on) $/.test(before)); }); if (!ISDAY.test(said) || !good) bad.shape.push(t + ' => ' + k + ' ' + JSON.stringify(r[k])); }
     // 2. a plain day is the ready day only when it is the only one, with no word of a delivery anywhere
     if (r.day && !new RegExp('(?:ready|pick ?up|loads?|available):? (?:(?:on|by):? )?' + r.day.said.replace(/[/]/g, '\\/'), 'i').test(t) && (r.by || r.ask.length || /\b(deliver|delivery|due|del|arrive|appointment|needed|there|before)\b/i.test(t) || /monday|friday|jan|\d\/\d|today|tomorrow|sunday|\d(?:th)\b/i.test(notes))) bad.alone.push(t);
     // 3. every word typed is in a box, in a question or in the notes, and as often as it was typed
     const have = words([notes, ...r.ask.map(x => x.said), r.day && r.day.said, r.by && r.by.said].filter(Boolean).join(' ')), box = words([r.pickup && Object.values(r.pickup).flat().join(' '), r.delivery && Object.values(r.delivery).flat().join(' '), r.trailer, r.trailer2].filter(Boolean).join(' ')), all = have.concat(box);
-    const miss = words(t).filter(x => { const j = all.indexOf(x); if (j >= 0) { all.splice(j, 1); return false; } return !SMALL.has(x) && !(r.weight && /^(\d[\d,.]*k?#?|k|lbs?|#)$/.test(x)) && !(r.trailer && /^(flatbed|step|deck|rgn)$/.test(x)); }); if (miss.length) bad.lost.push(t + ' => ' + miss + ' ' + JSON.stringify(r));
+    const miss = words(/^need a rate/i.test(notes) ? t : t.replace(/^need a rate for\b/i, '')).filter(x => { const j = all.indexOf(x); if (j >= 0) { all.splice(j, 1); return false; } return !SMALL.has(x) && !(r.weight && /^(\d[\d,.]*k?#?|k|lbs?|#)$/.test(x)) && !(r.trailer && /^(flatbed|step|deck|rgn)$/.test(x)); }); if (miss.length) bad.lost.push(t + ' => ' + miss + ' ' + JSON.stringify(r));
     // 4. the notes are pieces of the line as typed, in the order typed
     let from = 0; for (const x of r.left) { const j = t.indexOf(x, from); if (j < 0) { bad.order.push(t + ' => ' + x); break; } from = j + x.length; }
     // 5. a weight has its unit, and nothing of pieces or of a second weight is in the notes
@@ -180,7 +245,7 @@ same(M.read('Gary to Tulsa, 12/28', { today: '2027-01-03', map }).left, ['12/28'
   }
   for (const k in bad) same(bad[k].slice(0, 5), [], runs + ' lines, ' + k + ': ' + bad[k].length); ok(filled > 5000 && asked > 5000 && both_ > 200, 'and the lines do fill and ask: ' + [filled, asked, both_]);
   // any one odd word put anywhere inside a shape: no day at all
-  const slip = []; for (const odd of ODD.filter(x => !/^(or|and)$/.test(x))) for (const k of [...READY_, ...DROP_, '']) for (const d of ['Friday', 'Jan 6', '1/6', 'next Friday']) for (const p of [k + ' ' + odd + ' ' + d, odd + ' ' + k + ' ' + d, k + ' ' + d + ' ' + odd]) { const t = p.replace(/ +/g, ' ').trim(), r = line1('Gary to Tulsa, ' + t); if (r.day || r.by || r.ask.length || r.left.join('|') !== t) slip.push(t + ' => ' + JSON.stringify(r)); } same(slip.slice(0, 5), [], 'one other word anywhere in the part: the part is a note, whole');
+  const slip = []; for (const odd of ODD.filter(x => !/^(or|and)$/.test(x))) for (const k of [...READY_, ...DROP_, '']) for (const d of ['Friday', 'Jan 6', '1/6', 'next Friday']) for (const p of [k + ' ' + odd + ' ' + d, odd + ' ' + k + ' ' + d, k + ' ' + d + ' ' + odd]) { const t = p.replace(/ +/g, ' ').trim(), r = line1('Gary to Tulsa, ' + t); if (r.day || r.by || r.ask.length || r.left.join('|') !== (r.more && /^(load|pick ?up)s? .*in Tulsa/.test(t) ? 'Gary to Tulsa, ' + t : t)) slip.push(t + ' => ' + JSON.stringify(r)); } same(slip.slice(0, 5), [], 'one other word anywhere in the part: the part is a note, whole');
 }
 { const bad = []; for (let i = 0; i < 90; i++) { const d = new Date(2026, 11, 27 + i), f = o => d.toLocaleDateString('en-US', o), md = (d.getMonth() + 1) + '/' + d.getDate(), is = d.toLocaleDateString('en-CA'); for (const x of [f({ weekday: 'short' }) + ' ' + md, f({ weekday: 'long' }) + ', ' + f({ month: 'long' }) + ' ' + d.getDate(), f({ month: 'short' }) + ' ' + d.getDate() + ' ' + f({ weekday: 'short' }), md + '/' + d.getFullYear(), f({ month: 'short', day: 'numeric', year: 'numeric' })]) for (const [h, k] of [['ready ', 'day'], ['deliver by ', 'by'], ['', 'day']]) { const r = line1('Gary to Tulsa, ' + h + x); if (!r[k] || r[k].is !== is || r[k === 'by' ? 'day' : 'by'] || r.left.length || r.ask.length) bad.push(h + x); } } same(bad, [], 'ninety days, five ways, ready and deliver'); }
 
@@ -276,8 +341,11 @@ ok(!/quote-more/.test(read('send-a-load.html')), 'the public request does not lo
     await tell(p, `Gary to Tulsa, next ${wd(5)}, deliver early`); await p.click('.qm-w[value=delivery_date]'); ok(/Which day\?/.test(await now_(p)) && (await vals(p, 'description'))[0] === `deliver early\nDeliver by: next ${wd(5)}`, 'then which one of the two: ' + await now_(p)); await p.click('.qm-w'); same(await vals(p, 'delivery_date', 'description'), [DAY(5), 'deliver early'], 'and it is filled'); await end(p); }
   // the lines the last check found, as they go out
   { const p = await open('portal'); for (const x of ['deliver 8am ' + wd(5), 'deliver to site ' + wd(5), 'delivery appointment 8am ' + md(10), '10 ft tall ' + wd(5), 'call me ' + wd(1), 'rate please today', 'weight 45000', 'under 48000 lbs']) { await tell(p, 'Gary, IN to Tulsa, OK, flatbed, ' + x); await person(p); await send(p); await done(p); const i = W.posts.length - 1; same([got(i, 'pickup_date'), got(i, 'delivery_date'), got(i, 'weight_lb'), got(i, 'description')], [undefined, undefined, undefined, x], 'sent as typed: ' + x); await p.click('.pt-done .again'); }
-    let t = await tell(p, 'Gary via Joliet to Tulsa, flatbed'); ok(/We did not find both towns in this line\. Please fill in Pickup and Delivery below\./.test(t) && (await vals(p, 'pickup_city'))[0] === '', 'a way it does not know: ' + t); t = await tell(p, 'Gary to Toledo to Columbus'); ok(/use Add a stop below/.test(t), 'three towns: ' + t); t = await tell(p, 'Tulsa, TX to Gary'); same(await vals(p, 'pickup_city', 'description'), ['Tulsa', 'Pickup: Tulsa, TX'], 'no such town in that state: it asks, and the words are in the notes'); await p.click('.qm-w[value=TX]'); same(await vals(p, 'pickup_city', 'description'), ['Tulsa, TX', ''], 'and takes the answer');
+    let t = await tell(p, 'Gary via Joliet to Tulsa, flatbed'); ok(/We did not find both towns in this line\. Please fill in Pickup and Delivery below\./.test(t) && (await vals(p, 'pickup_city'))[0] === '', 'a way it does not know: ' + t); t = await tell(p, 'Gary to Toledo to Columbus'); ok(/For more stops, use Add a stop below/.test(t), 'three towns: ' + t); t = await tell(p, 'Tulsa, TX to Gary'); same(await vals(p, 'pickup_city', 'description'), ['Tulsa', 'Pickup: Tulsa, TX'], 'no such town in that state: it asks, and the words are in the notes'); await p.click('.qm-w[value=TX]'); same(await vals(p, 'pickup_city', 'description'), ['Tulsa, TX', ''], 'and takes the answer');
     t = await tell(p, 'Gary to Tulsa, 3 pcs 12000 lb each'); ok(/Is that each piece, or all of it\? Please add the total weight below\./.test(t), 'a piece weight: it asks for the total'); t = await tell(p, '49503 to 75201'); same(await vals(p, 'pickup_city', 'pickup_zip', 'delivery_zip'), ['', '49503', '75201'], 'ZIP to ZIP'); ok((t.match(/Add the city for this ZIP\./g) || []).length === 2, 'and it asks for the cities'); await end(p); }
+  // a third place, a trailer that is a town too, a size and a full request in plain words, as they go out
+  { const p = await open('portal'); let t = await tell(p, 'Pick up Gary, pick up Hammond, IN, deliver Tulsa, flatbed, Friday'); ok(/There may be more than two places in this line\./.test(t), 'two pickups: it says so: ' + t); same(await vals(p, 'pickup_city', 'delivery_city', 'pickup_date', 'trailer', 'description'), ['', '', '', 'Flatbed', 'Pick up Gary, pick up Hammond, IN, deliver Tulsa, flatbed, Friday'], 'neither end is filled, the line is in the notes'); await send(p); ok(!W.posts.length, 'and it does not go without the two towns'); await snap(p, 'more');
+    for (const [x, d, tr, day] of [['Gary to Tulsa, conestoga, ' + wd(3), undefined, 'Conestoga', DAY(3)], ['Need a flatbed from Gary IN to Tulsa OK on ' + wd(3), undefined, 'Flatbed', DAY(3)], ['Please quote Gary to Tulsa, flatbed, steel plate, 1/4', 'steel plate, 1/4', 'Flatbed', undefined]]) { await tell(p, x); await person(p); await send(p); await done(p); const i = W.posts.length - 1, u = got(i, 'description'); same([got(i, 'pickup_city'), got(i, 'delivery_city'), got(i, 'trailer'), got(i, 'pickup_date')], ['Gary, IN', 'Tulsa, OK', tr, day], 'sent: ' + x); ok((u || undefined) === d, 'its notes: ' + u); await p.click('.pt-done .again'); } await end(p); }
   // the next line, undo, and all that stays is named
   { const p = await open('portal'); await tell(p, 'Gary to Tulsa, flatbed or step deck, tomorrow, 42k, steel coils'); await p.fill('[name=weight_lb]', '43,000'); const t = await tell(p, 'Houston, TX to Denver, CO, RGN'); same(await vals(p, 'pickup_city', 'delivery_city', 'trailer', 'qm-t2', 'pickup_date', 'description', 'weight_lb'), ['Houston, TX', 'Denver, CO', 'RGN', '', '', '', '43,000'], 'a second line: what the first one filled is gone, what was typed by hand stays'); ok(/Also in the form Weight 43,000 lb$/.test(t), 'and what stays is listed: ' + t);
     const u = await tell(p, 'deliver tomorrow'); ok(/Also in the form Pickup Houston, TX, Delivery Denver, CO, Trailer RGN, Weight 43,000 lb$/.test(u), 'a line with no towns adds to it: ' + u); same(await vals(p, 'pickup_city', 'delivery_date'), ['Houston, TX', DAY(1)], 'the towns stay'); await end(p); }
