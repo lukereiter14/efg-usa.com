@@ -60,6 +60,7 @@ ok(S.ics({ rows: p.rows, now: new Date(0) }).replace(/\r\n /g, '').split('The ne
 ok(!/day off/.test(make([piece('A', '2027-04-17', 0, 1)], { cal: cal([], true) }).flags.join()), 'a Saturday that counts is no day off');
 
 // the calendar file
+ok(S.lane('Gary, IN', '') === 'Pickup: Gary, IN.' && S.ics({ rows: p.rows, lane: S.lane('Gary, IN', 'Erie, PA'), now: new Date(0) }).replace(/\r\n /g, '').includes('DESCRIPTION:Pickup: Gary\\, IN. Delivery: Erie\\, PA.\\n'), 'the cities are in the calendar file');
 const file = S.ics({ rows: make([piece('Pump; big, "one"\nx', '2028-03-01', 1, 1, { id: 'idpump', oversize: true })], { start: null, end: null }).rows, seq: 2, now: new Date(Date.UTC(2027, 0, 2, 3, 4, 5)), example: true });
 eq([...file.matchAll(/^DTSTART;VALUE=DATE:(\d+)\r$/gm)].map(m => m[1]), ['20280221', '20280225', '20280228', '20280229', '20280301'], 'one all-day entry for each date');
 eq([...file.matchAll(/^DTEND;VALUE=DATE:(\d+)\r$/gm)].map(m => m[1]), ['20280222', '20280226', '20280229', '20280301', '20280302'], 'each ends the next day');

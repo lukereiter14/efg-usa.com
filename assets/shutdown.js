@@ -75,7 +75,9 @@
     Array.from(line).forEach(function (c) { var b = bytes(c); if (n + b > 75) { out += '\r\n '; n = 1; } out += c; n += b; });
     return out;
   }
-  // o: rows from plan(), seq, now (Date), example
+  // from where to where, for the page and the calendar file
+  function lane(from, to) { from = (from || '').trim(); to = (to || '').trim(); return [from && 'Pickup: ' + from + '.', to && 'Delivery: ' + to + '.'].filter(Boolean).join(' '); }
+  // o: rows from plan(), lane (text), seq, now (Date), example
   function ics(o) {
     var at = function (n) { return iso(n).replace(/-/g, ''); }, stamp = o.now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Engineered Freight Group//Shutdown freight planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
@@ -85,27 +87,27 @@
         L.push('BEGIN:VEVENT', 'UID:' + r.id + '-' + s[0] + '.shutdown.efg-usa.com', 'DTSTAMP:' + stamp, 'SEQUENCE:' + (o.seq || 0),
           'DTSTART;VALUE=DATE:' + at(r[s[0]]), 'DTEND;VALUE=DATE:' + at(r[s[0]] + 1), 'TRANSP:TRANSPARENT',
           'SUMMARY:' + esc((o.example ? 'Example, not a real job: ' : '') + s[1] + ': ' + r.name),
-          'DESCRIPTION:' + esc(all + (r.off ? '\nThe needed date is a day off, kept on purpose.' : '') + (r.oversize ? '\nOversize: the states decide when it may travel. Check the permit office.' : '') + '\nA plan, not a promise.'), 'END:VEVENT');
+          'DESCRIPTION:' + esc((o.lane ? o.lane + '\n' : '') + all + (r.off ? '\nThe needed date is a day off, kept on purpose.' : '') + (r.oversize ? '\nOversize: the states decide when it may travel. Check the permit office.' : '') + '\nA plan, not a promise.'), 'END:VEVENT');
       });
     });
     L.push('END:VCALENDAR');
     return L.map(fold).join('\r\n') + '\r\n';
   }
 
-  var api = { num: num, iso: iso, long: long, short: short, whole: whole, works: works, back: back, count: count, plan: plan, ics: ics, STEPS: STEPS };
+  var api = { num: num, iso: iso, long: long, short: short, whole: whole, works: works, back: back, count: count, plan: plan, ics: ics, lane: lane, STEPS: STEPS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---- the page ---- */
   var box = document.getElementById('sd'); if (!box) return;
-  var $ = function (id) { return document.getElementById(id); }, KEY = 'efg-shutdown-plan', MAX = 40, MAXC = 60, TOPF = ['start', 'end', 'book'];
+  var $ = function (id) { return document.getElementById(id); }, KEY = 'efg-shutdown-plan', MAX = 40, MAXC = 60, TOPF = ['start', 'end', 'book'], LANE = ['pickup', 'delivery'];      // LANE: the cities, optional
   var st, now = null, sayT = 0;
 
   function uid() { var a = new Uint32Array(3); crypto.getRandomValues(a); return Array.from(a, function (n) { return n.toString(36); }).join(''); }
   function piece(o) { return Object.assign({ id: uid(), name: '', needed: '', spare: '', road: '', before: false, oversize: false, okay: '' }, o); }   // okay: a day off the visitor said to keep
-  function blank() { return { top: {}, sat: false, closed: [], pieces: [piece(), piece(), piece()], seq: 0, example: false, edited: false }; }
+  function blank() { return { lane: {}, top: {}, sat: false, closed: [], pieces: [piece(), piece(), piece()], seq: 0, example: false, edited: false }; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function used(p) { return !!(p.name.trim() || p.needed || p.spare.trim() || p.road.trim() || p.before || p.oversize); }
-  function typed() { return TOPF.some(function (k) { return st.top[k]; }) || st.sat || st.closed.length > 0 || st.pieces.some(used); }
+  function typed() { return TOPF.some(function (k) { return st.top[k]; }) || LANE.some(function (k) { return st.lane[k]; }) || st.sat || st.closed.length > 0 || st.pieces.some(used); }
   function label(p) { return p.name.trim() || 'Piece ' + (st.pieces.indexOf(p) + 1); }
   function today() { var d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS; }   // the day on the visitor's own clock
   function cal() { return { sat: st.sat, closed: st.closed.map(num) }; }
@@ -115,6 +117,7 @@
     var s = null, out = blank(), str = function (v) { return typeof v === 'string' ? v.slice(0, 120) : ''; };
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!s || typeof s !== 'object') return out;
+    LANE.forEach(function (k) { out.lane[k] = str((s.lane || {})[k]); });      // a plan saved before there were cities has none
     TOPF.forEach(function (k) { out.top[k] = str((s.top || {})[k]); });
     out.sat = s.sat === true;
     if (Array.isArray(s.closed)) out.closed = s.closed.filter(function (v, i, a) { return num(v) != null && a.indexOf(v) === i; }).slice(0, MAXC).sort();
@@ -127,6 +130,7 @@
   }
   function sample() {
     var s = blank(), a = today() + 63; while (dow(a) !== 1) a++;   // a Monday about nine weeks out
+    s.lane = { pickup: 'Toledo, OH', delivery: 'Gary, IN' };
     s.top = { start: iso(a), end: iso(a + 11), book: '5' }; s.closed = [iso(a - 10)];
     s.pieces = [
       piece({ name: 'Pump skid', needed: iso(a - 3), spare: '2', road: '2', before: true }), piece({ name: 'Heat exchanger', needed: iso(a), spare: '3', road: '4', before: true, oversize: true }),
@@ -242,6 +246,7 @@
       table(R, d.today);
     }
     var a = d.start, b = d.end; $('sd-pd').textContent = a != null && b != null ? 'Outage ' + short(a) + ' to ' + short(b) : a != null ? 'Outage starts ' + short(a) : b != null ? 'Outage ends ' + short(b) : 'Outage dates: ____________________';
+    $('sd-way').textContent = lane(st.lane.pickup, st.lane.delivery); $('sd-way').hidden = !$('sd-way').textContent;
     $('sd-ics').disabled = $('sd-print').disabled = !now;
     $('sd-icsw').textContent = now ? 'The calendar file holds one all-day entry for each date in the table.' + (r.wait.length ? ' It leaves out the pieces that are not counted yet.' : '') : 'Both are ready once the dates are.';
     [].forEach.call(document.querySelectorAll('.sd-ex'), function (e) { e.hidden = !st.example; });
@@ -253,7 +258,7 @@
     sayT = setTimeout(function () { say(now ? $('sd-lead').textContent + ' ' + now.flags.join(' ') : $('sd-wait').textContent); }, 900);
   }
   function say(t) { clearTimeout(sayT); $('sd-say').textContent = t; }
-  function fill() { TOPF.forEach(function (k) { $('sd-' + k).value = st.top[k] || ''; }); $('sd-sat').checked = st.sat; $('sd-close').value = ''; closedUp(); rowsUp(); draw(); }
+  function fill() { LANE.forEach(function (k) { $('sd-' + k).value = st.lane[k] || ''; }); TOPF.forEach(function (k) { $('sd-' + k).value = st.top[k] || ''; }); $('sd-sat').checked = st.sat; $('sd-close').value = ''; closedUp(); rowsUp(); draw(); }
 
   /* example and clear: asked once more when something would be lost */
   var ask = $('sd-ask'), then = null, from = null;
@@ -268,6 +273,7 @@
   $('sd-no').addEventListener('click', shut);
   $('sd-use').addEventListener('click', function () { st.example = st.edited = false; save(); draw(); $('sd-start').focus(); say('This is your plan now. The example mark is off.'); });
 
+  LANE.forEach(function (k) { $('sd-' + k).addEventListener('input', function () { st.lane[k] = this.value; changed(); }); });
   TOPF.forEach(function (k) { $('sd-' + k).addEventListener('input', function () { st.top[k] = this.value; changed(); }); $('sd-' + k).addEventListener('blur', draw); });
   $('sd-sat').addEventListener('change', function () { st.sat = this.checked; changed(); });
   $('sd-closeb').addEventListener('click', addClosed);
@@ -280,7 +286,7 @@
   $('sd-ics').addEventListener('click', function () {
     draw(); if (!now) return;
     st.seq++; save();
-    var url = URL.createObjectURL(new Blob([ics({ rows: now.rows, seq: st.seq, now: new Date(), example: st.example })], { type: 'text/calendar;charset=utf-8' })), a = el('a');
+    var url = URL.createObjectURL(new Blob([ics({ rows: now.rows, lane: lane(st.lane.pickup, st.lane.delivery), seq: st.seq, now: new Date(), example: st.example })], { type: 'text/calendar;charset=utf-8' })), a = el('a');
     a.href = url; a.download = 'shutdown-plan' + (num(st.top.start) != null ? '-' + st.top.start : '') + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
     say('The calendar file is made.');
   });
