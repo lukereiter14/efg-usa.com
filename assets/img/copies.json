@@ -394,26 +394,6 @@
 62,
 0.946
 ],
-"b-lowboy-1100.webp": [
-"22e29ff172c2",
-44,
-0.94
-],
-"b-lowboy-1600.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-480.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-800.webp": [
-"22e29ff172c2",
-50,
-0.944
-],
 "b-lumber-1100.webp": [
 "3372db98eb90",
 62,
@@ -1398,6 +1378,56 @@
 "a4bcbd3f7fdb",
 44,
 0.956
+],
+"lead-machinery-brake-1100.webp": [
+"f38f53ddde53",
+74,
+0.943
+],
+"lead-machinery-brake-1500.webp": [
+"f38f53ddde53",
+74,
+0.942
+],
+"lead-machinery-brake-2400.webp": [
+"f38f53ddde53",
+62,
+0.937
+],
+"lead-machinery-brake-480.webp": [
+"f38f53ddde53",
+62,
+0.937
+],
+"lead-machinery-brake-800.webp": [
+"f38f53ddde53",
+74,
+0.944
+],
+"lead-machinery-cnc-1100.webp": [
+"580cedfc68fb",
+44,
+0.955
+],
+"lead-machinery-cnc-1500.webp": [
+"580cedfc68fb",
+44,
+0.959
+],
+"lead-machinery-cnc-1807.webp": [
+"580cedfc68fb",
+44,
+0.96
+],
+"lead-machinery-cnc-480.webp": [
+"580cedfc68fb",
+44,
+0.952
+],
+"lead-machinery-cnc-800.webp": [
+"580cedfc68fb",
+44,
+0.951
 ],
 "lead-steel-beams-1100.webp": [
 "7344fbe71670",
