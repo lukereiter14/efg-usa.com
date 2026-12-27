@@ -79,7 +79,7 @@ module.exports = {
       ['Crated parts and controls', 'Conestoga or flatbed', 'Dry, upright and off the edge of the deck'],
       ['One oversize piece', 'Heavy haul', 'Axles, permits and route before a date']
     ],
-    change: 'Up to about 8 ft tall it can ride a conestoga. To about 10 ft it takes a step deck. Above that it goes in an RGN well.',
+    change: 'Up to about 8 ft tall it can ride a conestoga. To about 9 ft 10 in it takes a step deck. Above that it goes in an RGN well.',
     load: 'A rigger with a crane, a forklift or skates at both ends. Riggers are booked by you, and the truck is timed to them.',
     secure: 'Chains hold the base to all four sides, set around the center of gravity. Their rating is at least half the machine\u2019s weight. {49 CFR 393.106}',
     cover: 'Shrink-wrap and a machinery tarp on a step deck, or a conestoga with neither.',
