@@ -424,7 +424,7 @@
     var live = app.now();
     Data.getLoad(id).then(function (got) {
       if (!live()) return; var l = got.load;
-      if (l && print === 'heavy' && window.EFGHeavy) { (l.facts ? Data.getFull(l) : settle(null)).then(function (full) { if (live() && !window.EFGHeavy.show(whole(l, full), { app: app, view: view, map: PORTAL_CONFIG.map })) location.replace('#/load/' + encodeURIComponent(key(l))); }); return; }
+      if (l && print === 'heavy' && window.EFGHeavy) { (l.facts ? Data.getFull(l) : settle(null)).then(function (full) { if (live() && !window.EFGHeavy.show(whole(l, full), { app: app, view: view, map: PORTAL_CONFIG.map, company: me().company })) location.replace('#/load/' + encodeURIComponent(key(l))); }); return; }
       if (l && papers && papers.has(print)) { (l.facts ? Data.getFull(l) : settle(null)).then(function (full) { if (live()) papers.screen(print, whole(l, full)); }); return; }      // one page to print
       if (l && l.facts) { loadPage(l, Data.getDocuments(l), message || '', then); return; }
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there

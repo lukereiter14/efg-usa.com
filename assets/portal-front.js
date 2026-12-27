@@ -42,7 +42,7 @@
     owe: function (n, on) { n = String(n); owes = owes.filter(function (x) { return x !== n; }).concat(on ? n : []).slice(-MAX); if (!mem && who) safe(function () { if (owes.length) localStorage.setItem(OWED + who, JSON.stringify(owes)); else localStorage.removeItem(OWED + who); }); },
     owed: function (n) { return owes.indexOf(String(n)) >= 0; },
     /* Signed out: the short line stays for this person, everything they typed goes. */
-    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; owes = []; },
+    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; delete r.files; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; owes = []; },
     all: all,
     one: function (id) { return all().filter(function (r) { return r.id === id; })[0] || null; },
     add: function (r) { put([r].concat(all().filter(function (x) { return x.id !== r.id; }))); return r; },
@@ -191,7 +191,7 @@
     if (/^quote-/.test(at_)) opt(at_, quoteName(at_.slice(6)));
     all().filter(function (r) { return r.kind !== 'note'; }).slice(0, 8).forEach(function (r) { opt(r.id, 'Request, ' + text_(r)); });
     o.loads().then(function (list) { if (!live()) return; mine = (list || []).slice(0, 60); mine.forEach(function (l) { opt(String(l.uid || l.id), 'Load ' + l.id + (L.lane(l) ? ', ' + L.lane(l) : '')); }); asks(); }, function () { /* the box still works */ });
-    function draw() { var a = all().filter(function (r) { return r.kind === 'note'; }); hist.hidden = !a.length; $('ul', hist).innerHTML = a.slice(0, 10).map(function (r) { return '<li><b>' + esc(r.about || 'Message') + '</b><span class="lp-src">Sent ' + esc(when(r.at)) + '</span>' + (r.words ? '<q>' + esc(r.words) + '</q>' : '') + '</li>'; }).join(''); }
+    function draw() { var a = all().filter(function (r) { return r.kind === 'note'; }); hist.hidden = !a.length; $('ul', hist).innerHTML = a.slice(0, 10).map(function (r) { return '<li><b>' + esc(r.about || 'Message') + '</b><span class="lp-src">Sent ' + esc(when(r.at)) + '</span>' + (r.words ? '<q>' + esc(r.words) + '</q>' : '') + (r.files ? '<span class="ms-fl">Files: ' + esc(r.files) + '</span>' : '') + '</li>'; }).join(''); }
     draw();
     f.addEventListener('input', function () { err.hidden = true; t.removeAttribute('aria-invalid'); });
     f.addEventListener('submit', function (e) {
@@ -200,7 +200,7 @@
       btn.disabled = true; btn.textContent = 'Sending\u2026';
       o.write({ about: about, text: w, files: with_ }).catch(function () { return false; }).then(function (good) {
         if (!live()) return; btn.disabled = false; btn.textContent = 'Send the message'; if (!good) { fail.hidden = false; fail.focus(); return; }
-        sent.add({ id: id(), kind: 'note', at: Date.now(), about: about, words: w }); t.value = ''; f.dispatchEvent(new Event('reset')); draw();      // the files leave the box, what is about stays picked
+        sent.add({ id: id(), kind: 'note', at: Date.now(), about: about, words: trim(t.value), files: with_ }); t.value = ''; f.dispatchEvent(new Event('reset')); draw();      // the files leave the box, what is about stays picked
         var p = $('.ms-ok', f) || document.createElement('p'); p.className = 'ms-ok'; p.tabIndex = -1; p.textContent = o.sample ? 'This is the sample, so nothing was sent. On your own portal, Luke has it now and answers by email.' : 'Sent.'; done.insertBefore(p, done.firstChild); done.hidden = false; p.focus(); app.say(p.textContent);
       });
     });

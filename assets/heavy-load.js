@@ -62,14 +62,17 @@
       return '<tr><th scope="row">' + esc(name(r.state)) + '</th>' + cols.map(function (c) { return '<td data-c="' + c[0] + '" data-l="' + c[1] + '">' + (c[0] === 'permit' ? badge(r.permit) + (r.valid ? '<small>' + esc(r.valid) + '</small>' : '') + (r.note ? '<small>' + esc(r.note) + '</small>' : '') : esc(r[c[0]]) || NONE) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
   }
-  function page(l) {
+  /* The paper has to stand alone: our name, the load, the customer, and in the sample that it is one. The screen has all of it in its bar, so these two show in print only. */
+  function band(l, o) { var logo = $('.ab-logo svg'); return '<div class="hv-pr"><div class="qs-band">' + (logo ? logo.outerHTML : '<b>Engineered Freight Group</b>') + (o.sample ? '<b class="hv-sm">Sample</b>' : '') + '</div><p class="hv-id"><b>Load ' + esc(l.id) + '</b>' + (trim(o.company) ? '<span>' + esc(trim(o.company)) + '</span>' : '') + '</p></div>'; }
+  function foot(o) { var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent); return '<div class="hv-pr"><div class="qs-f"><span><b>Luke Reiter</b>, Engineered Freight Group</span>' + (n ? '<span>' + n[0] + '</span>' : '') + '<span>efg-usa.com</span></div>' + (o.sample ? '<p class="qs-s">Sample. The load and its permits are made up.</p>' : '') + '</div>'; }
+  function page(l, o) {
     var h = of(l), k = encodeURIComponent(l.uid || l.id), wait = !over(l) ? h.needs : [], p = permitSay(h), left = [], map = h.states.length ? '<figure class="hv-map" hidden></figure>' : '';
     ['ordered', 'needed'].forEach(function (s) { var n = h.states.filter(function (r) { return r.permit === s; }).length; if (n) left.push(n + ' ' + s); });
-    return '<div class="pt-card pt-wide lp hv"><a class="more pt-back" href="#/load/' + k + '">Load ' + esc(l.id) + '</a><div class="ls-head"><div class="pt-lh"><div><div class="label">' + esc(L.lane(l)) + '</div><h2 data-focus tabindex="-1">Heavy haul details</h2></div></div><div class="ls-acts"><button class="btn line" id="hv-print" type="button">Print</button></div></div>' +
+    return '<div class="pt-card pt-wide lp hv">' + band(l, o) + '<a class="more pt-back" href="#/load/' + k + '">Load ' + esc(l.id) + '</a><div class="ls-head"><div class="pt-lh"><div><div class="label">' + esc(L.lane(l)) + '</div><h2 data-focus tabindex="-1">Heavy haul details</h2></div></div><div class="ls-acts"><button class="btn line" id="hv-print" type="button">Print</button></div></div>' +
       '<section class="lp-now ls-top" aria-label="At a glance"><dl class="lt-dl ls-cells">' + cell('Permits', esc(p), esc(left.join(', '))) + stop(l, 'pickup') + stop(l, 'delivery') + '</dl></section>' +
       (wait.length ? '<section class="hv-need" aria-labelledby="hv-n"><h3 id="hv-n">We still need this from you</h3><ol>' + wait.map(function (n) { return '<li><b>' + esc(n.what) + '</b><span>' + esc([n.why, n.by ? 'By ' + n.by + '.' : ''].filter(Boolean).join(' ')) + '</span></li>'; }).join('') + '</ol><a class="btn" href="#/messages/' + k + '">Send it to us</a></section>' : '') +
       '<div class="hv-c"><div>' + sec('s', 'State by state', map + table(h)) + '</div><div>' + sec('p', 'The piece', dl(h.size)) + sec('l', 'Loaded, with the truck', dl(h.loaded)) + sec('a', 'Axle weights', dl(h.axles)) + sec('w', h.escorts ? 'Escorts and travel' : h.route ? 'Route and travel' : 'Travel', dl([['Route', h.route], ['Escorts', h.escorts], ['Allowed times', h.travel]].filter(two))) + '</div></div>' +
-      '<p class="lp-src hv-f">' + (L.at(h.as_of) ? 'As of ' + esc(L.at(h.as_of)) + '. ' : '') + 'We line up the permits and the escorts with the carrier.' + (wait.length ? '' : ' <a href="#/messages/' + k + '">Ask about this load</a>') + '</p></div>';
+      '<p class="lp-src hv-f">' + (L.at(h.as_of) ? 'As of ' + esc(L.at(h.as_of)) + '. ' : '') + 'We line up the permits and the escorts with the carrier.' + (wait.length ? '' : ' <a href="#/messages/' + k + '">Ask about this load</a>') + '</p>' + foot(o) + '</div>';
   }
 
   /* ---------------------------------------------------------------- the map: the states of this load, each in the color of its permit. No road is drawn: the roads are the ones on the permits, and they stand in words */
@@ -84,12 +87,13 @@
   function settle(fig, s, ox, oy) {
     var svg = $('svg', fig), cities = [].map.call(fig.querySelectorAll('.hv-city, circle'), function (t) { return t.getBBox(); });
     [].forEach.call(fig.querySelectorAll('.hv-on'), function (t) {
-      var path = $('path[data-s="' + t.textContent + '"]', fig), b = t.getBBox(), best = null, dx, dy;
-      function ok(x, y) {
+      var path = $('path[data-s="' + t.textContent + '"]', fig), b = t.getBBox(), best = null, top = b.height * .22, low = b.height * .78, dx, dy;
+      /* m: how far the letters keep from the border. Every spot along them is looked at, so a river bend does not run through the middle. */
+      function ok(x, y, m) {
         if (cities.some(function (c) { return x < c.x + c.width + 3 && x + b.width > c.x - 3 && y < c.y + c.height && y + b.height > c.y; })) return false;
-        return [[0, 3], [b.width, 3], [0, b.height - 3], [b.width, b.height - 3]].every(function (q) { var p = svg.createSVGPoint(); p.x = (x + q[0] - ox) / s; p.y = (y + q[1] - oy) / s; return path.isPointInFill(p); });
+        return [0, .25, .5, .75, 1].every(function (q) { return [top - m, low + m].every(function (h) { var p = svg.createSVGPoint(); p.x = (x - m + q * (b.width + 2 * m) - ox) / s; p.y = (y + h - oy) / s; return path.isPointInFill(p); }); });
       }
-      for (dy = -72; dy <= 72; dy += 6) for (dx = -96; dx <= 96; dx += 6) if ((!best || dx * dx + dy * dy < best[2]) && ok(b.x + dx, b.y + dy)) best = [dx, dy, dx * dx + dy * dy];
+      [4, 2, 0].forEach(function (m) { if (!best) for (dy = -72; dy <= 72; dy += 3) for (dx = -96; dx <= 96; dx += 3) if ((!best || dx * dx + dy * dy < best[2]) && ok(b.x + dx, b.y + dy, m)) best = [dx, dy, dx * dx + dy * dy]; });
       if (!best) t.remove(); else if (best[2]) t.setAttribute('transform', 'translate(' + best[0] + ' ' + best[1] + ')');
     });
     /* A neighbor's grey letters go when a town, a letter of this trip or another neighbor stands there. */
@@ -116,9 +120,9 @@
       fig.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Map of ' + esc(and(h.states.map(function (r) { return name(r.state); }))) + '. The list beside it says how each permit stands."><g transform="translate(' + ox.toFixed(1) + ' ' + oy.toFixed(1) + ') scale(' + s.toFixed(4) + ')">' + svg + '</g>' + tags + '</svg><figcaption>' + seen.map(function (k) { return '<span data-k="' + k + '">Permit ' + STANDS[k].toLowerCase() + '</span>'; }).join('') + '</figcaption>'; settle(fig, s, ox, oy);
     }).catch(function () { fig.hidden = true; });      // the list says it all without a picture
   }
-  /* o: {app, view, map: the file with the towns}. false: this load is no heavy haul load */
+  /* o: {app, view, map: the file with the towns, company: whose load it is, sample}. false: this load is no heavy haul load */
   function show(l, o) {
-    if (!of(l)) return false; o.app.mount(page(l), 'load', 'Heavy haul details, load ' + l.id); $('#hv-print', o.view).addEventListener('click', function () { window.print(); }); draw($('.hv-map', o.view), l, o.map); return true;
+    if (!of(l)) return false; o.app.mount(page(l, o), 'load', 'Heavy haul details, load ' + l.id); $('#hv-print', o.view).addEventListener('click', function () { var t = document.title; document.title = 'EFG heavy haul, load ' + l.id; window.print(); document.title = t; }); draw($('.hv-map', o.view), l, o.map); return true;
   }
   /* One line for a load that waits for the shipper, among what needs them on the first screen. */
   function line(l) { return '<li><a href="' + href(l) + '"><b>Load ' + esc(l.id) + '</b><span class="ap-ql-l">' + esc(L.lane(l)) + '</span><span class="ap-ql-s">' + esc(need(l)) + '</span><span class="ap-ql-k">' + esc(L.freight(l).what) + '</span></a></li>'; }

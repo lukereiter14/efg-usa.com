@@ -34,8 +34,9 @@ for (const k of Object.keys(F.all)) {
     at(Object.values(size).every(v => v > 0) && size.height > inches(h.size.height) && size.length >= inches(h.size.length), w + 'the sizes read as feet and inches, and the loaded ones are the larger');
     at(h.loaded[2] > l[5], w + 'the gross weight is more than the piece');
     if (h.axles) at(h.axles.reduce((s, a) => s + a[1], 0) === h.loaded[2], w + 'the axles add up to the gross weight');
-    at(h.by[0][0] === l[0].slice(-2) && h.by[h.by.length - 1][0] === l[1].slice(-2), w + 'the states start at the pickup and end at the delivery');
+    at(h.by[0][0] === l[0].slice(-2) && h.by[h.by.length - 1 - (/^Chattanooga/.test(l[1]) && h.by[h.by.length - 1][0] === 'GA' ? 1 : 0)][0] === l[1].slice(-2), w + 'the states start at the pickup and end at the delivery');
     at(i === '8' ? h.by.every(r => r[3] === 'in_hand') && !h.needs : h.by.some(r => r[3] === 'needed') && h.needs.length > 0, w + 'on the road only with every permit in hand');
+    if (h.by.some(r => r[0] === 'TN' && /I-24/.test(r[1])) && [l[0], l[1]].some(p => /^Chattanooga|, GA$/.test(p))) at(h.by.some(r => r[0] === 'GA' && /I-24/.test(r[1])), w + 'I-24 runs through Georgia just west of Chattanooga');
     for (const r of h.by) {
       const s = LINES[r[0]]; at(!!SHAPES[r[0]], w + r[0] + ' is on the map'); if (!s) { at(false, w + r[0] + ' has no sourced escort line, so nothing can be said there'); continue; }
       const hits = Object.keys(size).flatMap(d => (s[d] || []).filter(q => q.over != null ? size[d] > q.over : size[d] >= q.from));
@@ -87,12 +88,15 @@ ok(/assets\/heavy-load\.js/.test(read('portal.html')) && /assets\/heavy-load\.cs
   ok(/1 of 3 in hand/.test(await p.locator('.hv-in').innerText()), 'the load says how the permits stand'); await p.click('.hv-in a'); await p.waitForSelector('.hv-map svg'); t = await p.main();
   ok(/Loaded, with the truck\s+Length[\s\S]*Width\s+14 ft/.test(t), 'the loaded width: ' + t); ok(/1 of 3 in hand/.test(t) && /1 ordered, 1 needed/.test(t) && /Illinois[\s\S]*Ordered[\s\S]*I-80/.test(t) && /We still need this from you/.test(t) && /Daylight/.test(t) && /14 ft/.test(t), 'permits by state, what we need, travel and size');
   ok(!/Axle weights/.test(t), 'no axle weights given, none shown'); ok(await p.locator('.hv-map [data-k][data-s]').count() === 3, 'three states on the map'); ok(!/we pull|our escorts/i.test(t) && /line up the permits and the escorts with the carrier/.test(t), 'who does what');
+  // the paper stands alone: our name, the load, whose it is, and that it is a sample. One page, also from a phone
+  ok(await p.locator('.hv-pr').first().isHidden(), 'the print head is not on the screen'); await p.emulateMedia({ media: 'print' }); t = await p.main(); ok(/Load SAMPLE-10/.test(t) && /Sample Steel Supply/.test(t) && /Engineered Freight Group/.test(t) && /Sample\. The load and its permits are made up\./.test(t) && !/Send it to us/.test(t), 'the paper says what it is: ' + t); await p.emulateMedia({ media: null });
+  ok(((await p.pdf({ format: 'Letter', margin: { top: '0.4in', bottom: '0.4in', left: '0.4in', right: '0.4in' } })).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length === 1, 'the print is one page');
   await p.click('.hv-need .btn'); await p.waitForSelector('textarea'); ok(/#\/messages\/SAMPLE-10/.test(p.url()) && await p.locator('main select').first().evaluate(s => /SAMPLE-10/.test(s.selectedOptions[0].textContent)), 'what we need goes in a message about this load: ' + p.url());
   // the first thing we ask for is a drawing: the message says so and takes the file
   t = await p.locator('.ms-need').innerText(); ok(/A drawing with the lifting points/.test(t) && /Who unloads it, and their hours/.test(t), 'the message lists what we asked for: ' + t);
   await p.click('.send'); ok(/attach a file first/.test(await p.locator('#ms-f .err').first().innerText()), 'an empty message does not go');
   await p.setInputFiles('#ms-files', { name: 'lifting-points.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 made up') }); ok(/lifting-points\.pdf/.test(await p.locator('.at-l').innerText()) && await p.locator('#ms-f .err').first().isHidden(), 'the drawing is on the message');
-  await p.click('.send'); await p.waitForSelector('.ms-ok'); await p.waitForTimeout(50); ok(/lifting-points\.pdf/.test(await p.locator('#ms-sent li').first().innerText()) && await p.locator('.at-l li').count() === 0, 'a file alone is a message'); ok(await wide(p) <= 0, 'no sideways scroll');
+  await p.click('.send'); await p.waitForSelector('.ms-ok'); await p.waitForTimeout(50); ok(/lifting-points\.pdf/.test(await p.locator('#ms-sent li').first().innerText()) && await p.locator('.at-l li').count() === 0 && await p.locator('#ms-sent li').first().locator('q').count() === 0, 'a file alone is a message, and no quote'); ok(await wide(p) <= 0, 'no sideways scroll');
   await p.selectOption('#ms-about', ''); ok(await p.locator('.ms-need').isHidden(), 'about something else: nothing is asked for');
   await p.go('#/load/SAMPLE-1/heavy'); ok(/#\/load\/SAMPLE-1$/.test(p.url()), 'a load that is not heavy haul opens as it is: ' + p.url());
   // only what the office typed is shown, as text

@@ -253,7 +253,7 @@
     source: { loads: function () { return Promise.resolve({ loads: loads, answered: true, linked: true, as_of: new Date(NOW).toISOString() }); }, quotes: function () { return desk.load(); }, again: function () { desk.fresh(); } },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); document.body.classList.toggle('lk', to === 'l'); link.leave(); },
     screens: {
-      load: function (id, print) { var l = find(id); if (l && print === 'heavy') { if (!window.EFGHeavy.show(l, { app: app, view: view, map: MAP })) location.replace('#/load/' + id); } else if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },
+      load: function (id, print) { var l = find(id); if (l && print === 'heavy') { if (!window.EFGHeavy.show(l, { app: app, view: view, map: MAP, company: WHO.company, sample: true })) location.replace('#/load/' + id); } else if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },
       quotes: function (parts) { desk.route(parts); },
       messages: function (parts) { F.messages({ app: app, me: WHO, sample: true, loads: function () { return Promise.resolve(loads); }, write: function () { return Promise.resolve(true); } }, parts[1] || '', part_(parts[2])); },
       emails: emails,

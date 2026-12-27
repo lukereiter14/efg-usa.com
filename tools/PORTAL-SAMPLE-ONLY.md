@@ -20,7 +20,7 @@ These belong to the sample and need nothing.
 | In the sample | What really happens |
 |---|---|
 | A rate stands there right after a quote request | Luke types each rate. The sample says so beside it |
-| A file on a message is taken at once | It goes to the office behind the message, once `site.requests_on` is on. Until then the page says it was not received and names Luke's email (`PORTAL-30.md`) |
+| A file on a message is taken at once | It goes to the office behind the message, once one test file has gone through. If the office does not take it, the page says it was not received and names Luke's email (`PORTAL-30.md`) |
 | A change or a message is taken at once | It goes to the office, and the page says what came of it |
 
 ## 3. The code is there and waits for the office

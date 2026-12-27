@@ -42,7 +42,7 @@
 .hv-b{display:inline-block;padding:3px 9px 1px;border:1px solid var(--field);border-radius:3px;color:var(--head);font:700 .9375rem/1.4 var(--disp);white-space:nowrap}
 .hv-b[data-k=in_hand]{border-color:var(--on);background:var(--on);color:var(--on-ink)}
 .hv-b[data-k=needed]{border-color:var(--deep);color:var(--deep)}
-@media (max-width:699px){
+@media screen and (max-width:699px){
   .hv-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .hv-t,.hv-t tbody,.hv-t tr,.hv-t th,.hv-t td{display:block}
   .hv-t tbody tr{position:relative;display:grid;gap:2px;padding:13px 0 12px;border-bottom:1px solid var(--line)}
@@ -50,7 +50,7 @@
   .hv-t td:not([data-c=permit])::before{content:attr(data-l);color:var(--steel)}
   .hv-t td[data-c=permit]>:first-child{position:absolute;right:0;top:12px}
 }
-@media (min-width:700px){
+@media print,(min-width:700px){
   .hv-t th,.hv-t td{padding:12px 16px 11px 0;vertical-align:top;border-bottom:1px solid var(--line)}
   .hv-t thead th{padding-block:8px 6px;font-size:.9375rem;font-weight:400;color:var(--steel)}
   .hv-need{padding:20px 24px 22px}
@@ -72,14 +72,42 @@
 }
 .hv .ls-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .hv .ls-acts .btn{flex:none;padding-inline:16px}
+/* on paper: our band, the load and the customer on top, a small map, and the table as on a wide screen, whatever the window was */
+.hv-pr{display:none}
 @media print{
+  .hv-pr{display:block}
+  .hv{padding:0;border:0;box-shadow:none;font-size:10pt;line-height:1.35}
+  .hv .qs-band{min-height:0;padding:9px 16px;border-bottom-width:4px;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hv .qs-band svg{height:26px}
+  .hv-sm{padding:4px 10px 2px;border:1px solid #fff;font:800 11pt/1.2 var(--disp)}
+  .hv-id{display:flex;justify-content:space-between;gap:20px;margin:10px 0 0;color:var(--head);font-size:12pt}
+  .hv .qs-f{margin-top:8px;padding-top:8px}
+  .hv .qs-s{margin-top:4px}
   .hv-map,.hv-map *,.hv-map figcaption span::before,.hv-b,.hv-need li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .hv .pt-back,.hv-need .btn,.hv .ls-acts{display:none!important}
-  .hv-t tr,.hv-need,.hv-map{break-inside:avoid}
-  .hv-s h3{break-after:avoid}
-  .hv-c>div:last-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px;align-items:start}
-  .hv-c>div:last-child .hv-s{margin:0}
-  .hv-b+small{white-space:nowrap}
-  .hv-s:not(:has(.hv-t)){break-inside:avoid}
+  .hv .pt-back,.hv-need .btn,.hv .ls-acts,.hv-f a{display:none!important}
+  .hv .ls-head{margin:4px 0 0}
+  .hv .ls-head h2{font-size:17pt}
+  .hv .ls-top{margin-top:8px}
+  .hv .ls-cells{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hv .ls-cells>div{padding:6px 12px 4px;border-top:0}
+  .hv .ls-cells dd{font-size:12pt}
+  .hv .ls-cells :is(dt,small){font-size:9.5pt}
+  .hv-need{margin-top:10px;padding:9px 14px 10px}
+  .hv-need ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin:7px 0 0}
+  .hv-need,.hv-map,.hv-t tr{break-inside:avoid}
+  .hv-c{display:block;margin-top:12px}
+  .hv-s h3{break-after:avoid;padding-bottom:4px;font-size:12pt}
+  .hv-map:not([hidden]){display:flex;margin:8px 0 2px}
+  .hv-map svg{display:block;flex:1;min-width:0;height:1.6in}
+  .hv-map figcaption{flex:none;flex-direction:column;justify-content:center;gap:8px;padding:8px 18px;font-size:9.5pt}
+  .hv-t small,.hv-t thead th,.hv-b{font-size:9.5pt}
+  .hv-t th,.hv-t td{padding-block:6px 5px}
+  .hv-b+small{display:inline-block;margin-left:8px;white-space:nowrap}
+  .hv-c>div:last-child{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:14px;font-size:9.5pt}
+  .hv-c>div:last-child .hv-s{margin:0;break-inside:avoid}
+  .hv-c>div:last-child h3{font-size:10.5pt;white-space:nowrap}
+  .hv-d>div{grid-template-columns:auto minmax(0,1fr);gap:8px;padding-block:4px 3px}
+  .hv-d dd{text-align:right}
+  .hv-f{margin-top:10px;padding-top:6px;font-size:9.5pt}
 }
 @media print and (prefers-color-scheme:dark){.hv{--panel:#fff;--sub:#EEF2F5;--line:#D5DCE3;--field:#7A858E;--head:#14263D;--ink:#1A222B;--text:#323D48;--steel:#56636F;--deep:#A83E08;--on:#14263D;--on-ink:#fff;color:#323D48;color-scheme:light}}
