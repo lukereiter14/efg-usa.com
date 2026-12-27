@@ -39,6 +39,7 @@ button.st-h::after{content:"";position:absolute;right:4px;top:50%;width:9px;heig
 .st-more>summary::after{content:none}
 .st-in{padding:6px 0 2px}
 .msgf .st-hint,.st-hint{margin:-6px 0 0;font-size:16px;line-height:1.4;color:var(--steel)}
+.st-in>.st-local{margin:0 0 -8px;font-size:16px;line-height:1.4;color:var(--text)}
 .st-c .err{margin:-4px 0 0;font-size:16px}
 .st-bs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 -10px}
 .st-b,.st-add{min-width:44px;min-height:44px;margin:0;padding:8px 10px;border:0;background:none;color:var(--st-head);font:700 1rem/1.2 var(--disp);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}

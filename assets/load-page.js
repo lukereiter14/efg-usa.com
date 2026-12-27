@@ -263,7 +263,7 @@
     var f = l.facts, a = stops(l);
     function hour(iso, s) { return iso ? window.EFGStops.clockAt(iso, s.state) : ''; }
     if (!a) a = [['pickup', l.origin, 'first', 'at_pickup'], ['delivery', l.dest, 'last', 'at_delivery']].map(function (p) { var s = f[p[0]] || {}; return { id: p[2], kind: p[0], city: p[1].city, state: p[1].state, day: s.date || (s.from ? dayIso(s.from) : ''), from: s.from, to: s.to, status: done(f, p[3]) ? 'there' : 'planned' }; });
-    return a.map(function (s) { return { id: s.id, kind: s.kind, city: s.city, state: s.state, site: s.site, day: s.day, from: hour(s.from, s), to: hour(s.to, s), pieces: s.pieces, what: s.what, locked: s.status !== 'planned', status: s.status === 'done' ? 'Done' : s.status === 'there' ? 'The truck was there already' : '' }; });
+    return a.map(function (s) { return { id: s.id, kind: s.kind, city: s.city, state: s.state, site: s.site, day: s.day, from: hour(s.from, s), to: hour(s.to, s), now: s.from ? win(s.from, s.to) : '', unsure: window.EFGStops.unsure(s.from, s.state), pieces: s.pieces, what: s.what, locked: s.status !== 'planned', status: s.status === 'done' ? 'Done' : s.status === 'there' ? 'The truck was there already' : '' }; });
   }
   /* The newest list of stops that still waits. An ask in free words always has its words; a list with no note is a list for sure. */
   function listAsk(l) { return waiting(l).filter(function (a) { return a.what === 'stops' && (Array.isArray(a.stops) || !a.note); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0]; }
@@ -430,7 +430,7 @@
       ch.hidden = v !== 'stops'; $('label[for=lp-c-note]', cf).textContent = v === 'stops' ? 'Anything we should know? (optional)' : 'Anything we should know?';
       if (v !== 'stops' || cards) return;
       if (older) ch.insertAdjacentHTML('beforeend', '<p class="st-hint lp-newer">This replaces what you asked at ' + esc(near_(older.at)) + '.</p>');
-      cards = window.EFGStops.board(ch, { min: 2 }); cards.set(stopCards(l)); cards0 = JSON.stringify(listNow());
+      cards = window.EFGStops.board(ch, { min: 2, ask: true }); cards.set(stopCards(l)); cards0 = JSON.stringify(listNow());
     });
     form(cf, function (x) {
       var w = x.what.value, q = { kind: 'change', what: w }, n = trim(x.note.value);

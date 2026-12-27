@@ -34,6 +34,8 @@
   }
   function isDay(v) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''), d = m && new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); return !!d && d.toISOString().slice(0, 10) === v; }
   function isTime(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || ''); }
+  /* What was typed in the box of pieces: the first number in it. "2 coils and 3" is 2, "1,200" is 1200. */
+  function number(v) { return ((/\d+/.exec(String(v || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1')) || [''])[0]).replace(/^0+/, '').slice(0, 4); }
   /* One stop as it was typed: every key in its right shape or not there at all. */
   function tidy(s) {
     var o = {}, k, v;
@@ -93,20 +95,22 @@
       else if (counts) on -= s.pieces;
       if (counts && i === n - 1 && on > 0) bad(i, 'left', many(on) + (on === 1 ? ' is' : ' are') + ' never dropped. Is that right?', true);
       if (s.day) { if (dated && s.day < list[dated - 1].day) bad(i, 'day', 'Stop ' + (i + 1) + ' is a day before stop ' + dated + '. Check the dates or the order.'); dated = i + 1; }
-      if (s.from && s.to && s.to < s.from) bad(i, 'to', 'The end time is before the start.');
+      if (s.from && s.to && s.to < s.from) bad(i, 'to', 'Does this window run past midnight?', true);      // a dock that receives at night
       if (up && up.kind === s.kind && up.city && s.city && town(up).toLowerCase() === town(s).toLowerCase() && !(up.site && s.site && up.site.toLowerCase() !== s.site.toLowerCase())) bad(i, 'same', 'Stops ' + i + ' and ' + (i + 1) + ' are the same. Send both?', true);
     });
     return out;
   }
   /* The hour at the stop itself. A time with its own offset says it. One in UTC is turned by the state, with the office's own table; a state that is not in it gives nothing. */
   var ZONES = { 'America/New_York': 'CT DE DC FL GA IN KY ME MD MA MI NH NJ NY NC OH PA RI SC VT VA WV', 'America/Chicago': 'AL AR IL IA KS LA MN MS MO NE ND OK SD TN TX WI', 'America/Phoenix': 'AZ', 'America/Denver': 'CO MT NM UT WY', 'America/Boise': 'ID', 'America/Los_Angeles': 'CA NV OR WA', 'America/Anchorage': 'AK', 'Pacific/Honolulu': 'HI' };
+  var TWO = 'AK FL ID IN KS KY MI ND NE OR SD TN TX'.split(' ');      // states with two time zones: the table has one, so the hour can be one off
+  function unsure(iso, state) { return /(Z|00:?00)$/.test(iso || '') && TWO.indexOf(state) >= 0; }
   function clockAt(iso, state) {
     var m = /T(\d\d:\d\d)[\d:.]*(Z|[+-]\d\d:?\d\d)$/.exec(iso || ''), z = Object.keys(ZONES).filter(function (k) { return state && ZONES[k].split(' ').indexOf(state) >= 0; })[0];
     if (!m) return ''; if (m[2] !== 'Z' && !/00:?00$/.test(m[2])) return m[1];
     return z ? new Date(iso).toLocaleTimeString('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
   }
 
-  var pure = { place: place, clean: clean, text: text, problems: problems, clockAt: clockAt, sendsList: SEND_LIST, max: MAX };
+  var pure = { place: place, clean: clean, text: text, problems: problems, clockAt: clockAt, unsure: unsure, count: number, sendsList: SEND_LIST, max: MAX };
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
 
   /* ================================================================ the cards */
@@ -124,7 +128,7 @@
   var wide = root.matchMedia ? root.matchMedia('(min-width:900px)') : { matches: false };
   var BOXES = ['day', 'from', 'to', 'site', 'zip', 'contact', 'phone', 'pieces', 'what', 'note'];
 
-  /* board(host, o): the cards in host.  o.changed()  something about the list is different.  o.min  the fewest cards (2).  o.pair()  two cards that make a plain load are left.  o.more()  what stands in place of the button at six. */
+  /* board(host, o): the cards in host.  o.changed()  something about the list is different.  o.min  the fewest cards (2).  o.pair()  two cards that make a plain load are left.  o.ask  the stops of a load that runs: what is on it already is not asked about.  o.more()  what stands in place of the button at six. */
   function board(host, o) {
     var uid = 'st' + (++count), cards = [], saved = [], asked = {}, made = 0;
     var ol = el('ol', { 'class': 'st-list' }), live = el('p', { 'class': 'st-live', role: 'status', 'aria-live': 'polite' }), full = el('p', { 'class': 'st-full', text: 'More than 6 stops? Tell us in the notes.', hidden: '' });
@@ -136,7 +140,7 @@
     function raw(c) {      // as typed: a stop can be half done
       if (c.locked) return c.was;
       var p = place(c.f.city.value), s = { kind: c.kind, city: p.city, state: p.state, zip: line(c.f.zip.value) || p.zip, saved: c.saved, id: c.id };
-      BOXES.forEach(function (k) { if (k !== 'zip') s[k] = c.f[k].value; });
+      BOXES.forEach(function (k) { if (k !== 'zip') s[k] = k === 'pieces' ? number(c.f[k].value) : c.f[k].value; });
       return tidy(s);
     }
     function blank(c) { return !c.locked && !line(c.f.city.value) && BOXES.every(function (k) { return !line(c.f[k].value); }); }
@@ -154,7 +158,7 @@
         c.li.setAttribute('aria-label', 'Stop ' + n + ' of ' + cards.length); c.num.textContent = n;
         c.head.textContent = c.open ? 'Stop ' + n : sum(c); if (c.locked) return;
         c.head.setAttribute('aria-expanded', c.open ? 'true' : 'false'); c.body.hidden = !c.open; c.li.setAttribute('data-open', c.open ? '1' : '0');
-        c.up.disabled = !i; c.down.disabled = i === cards.length - 1; c.rm.hidden = cards.length <= (o.min || 2);
+        c.up.disabled = i <= floor(c); c.down.disabled = i === cards.length - 1; c.rm.hidden = cards.length <= (o.min || 2);
         c.up.setAttribute('aria-label', 'Move ' + who + ' up'); c.down.setAttribute('aria-label', 'Move ' + who + ' down'); c.rm.setAttribute('aria-label', 'Remove ' + who);
         c.kinds.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === c.kind ? 'true' : 'false'); });
         c.lab.pieces.textContent = c.kind === 'delivery' ? 'Pieces off' : 'Pieces on';
@@ -172,8 +176,12 @@
     function pair() { return cards.length === 2 && cards[0].kind === 'pickup' && cards[1].kind === 'delivery'; }
     function settle() {      // the list has another shape now
       calm(); changed(); if (pair() && o.pair) { o.pair(); return true; }
-      if (cards.length === 2) show(problems(list()).filter(function (p) { return p.key === 'kind'; }));
-      return false;
+      look(); return false;
+    }
+    /* Two cards that do not make a load: the words stand there at once, on an open card. */
+    function look() {
+      var l = cards.length === 2 ? problems(list()).filter(function (p) { return p.key === 'kind' && !cards[p.stop - 1].locked; }) : [];
+      l.forEach(function (p) { cards[p.stop - 1].open = true; }); if (l.length) { draw(); show(l); }
     }
     function show(list_) { var seen = {}; list_.forEach(function (p) { var c = cards[p.stop - 1]; if (!seen[p.stop]) { seen[p.stop] = 1; mark(c, { kind: '', left: 'pieces', same: 'city' }[p.key] == null ? p.key : { kind: '', left: 'pieces', same: 'city' }[p.key], p.say); } }); }
     function go(c, key) {      // to the box that needs a look
@@ -186,7 +194,10 @@
       c.sum.textContent = wide.matches ? 'Times, contact, freight' : 'Date, contact, freight'; box.parentNode.insertBefore(c.warn, box.nextSibling);
       var a = doc.activeElement; box.appendChild(c.day); box.appendChild(c.pcs); if (c.day.contains(a) || c.pcs.contains(a)) { if (!wide.matches) c.more.open = true; a.focus(); }
     }
-    function hint(c) { var t = closed(c.f.day.value); c.warn.textContent = t; c.warn.hidden = !t; c.dock.textContent = c.hours ? 'Dock hours: ' + c.hours : ''; c.dock.hidden = !c.hours; }
+    function hint(c) { var t = closed(c.f.day.value); c.warn.textContent = t; c.warn.hidden = !t; c.dock.textContent = c.hours ? 'Dock hours: ' + c.hours : ''; c.dock.hidden = !c.hours;
+      if (/[^\d,\s]/.test(c.f.pieces.value)) { c.warn.textContent = 'Only the number goes in Pieces. Put the words in Which freight.'; c.warn.hidden = false; }
+      c.set.textContent = c.now ? 'On the load: ' + c.now + '.' + (c.unsure ? ' This state has two time zones, so the hours above can be one off.' : '') + (sameWindow(c) ? ' To keep it, leave the times alone.' : '') : ''; c.set.hidden = !c.now; }
+    function sameWindow(c) { return c.f.from.value === c.from0 && c.f.to.value === c.to0; }
     function chip(c) { if (c.pick) return; if (!saved.length || c.locked) return;
       var id = uid + '-' + c.no + '-saved', s = el('select', { id: id }, [el('option', { value: '', text: 'Choose one' })].concat(saved.map(function (x) { return el('option', { value: x.item, text: x.name + ', ' + town(x) }); })));
       c.pick = el('div', { 'class': 'fld st-saved' }, [el('label', { 'for': id, text: 'Use a saved address' }), s]); c.body.insertBefore(c.pick, c.body.firstChild); s.value = c.saved || '';
@@ -211,10 +222,10 @@
       c.up = button('st-b', 'Up', function () { move(c, -1, c.up); }); c.down = button('st-b', 'Down', function () { move(c, 1, c.down); }); c.rm = button('st-b st-rm', 'Remove', function () { remove(c); });
       c.kinds = [['pickup', 'Pickup'], ['delivery', 'Delivery']].map(function (k) { var b = button('st-k', k[1], function () { if (c.kind === k[0]) return; c.kind = k[0]; settle(); }); b.setAttribute('data-k', k[0]); return b; });
       var cityBox = box('city', 'City and state', { placeholder: 'City, state', autocapitalize: 'words', maxlength: '120' });
-      c.day = box('day', 'Date', { type: 'date', min: localToday() }); c.pcs = box('pieces', '', { inputmode: 'numeric', maxlength: '4' });
-      c.warn = el('p', { 'class': 'st-hint', role: 'status', hidden: '' }); c.dock = el('p', { 'class': 'st-hint', hidden: '' }); c.first = el('div', { 'class': 'st-2 st-first' }); c.row = el('div', { 'class': 'st-row' }, [cityBox]);
+      c.day = box('day', 'Date', { type: 'date', min: localToday() }); c.pcs = box('pieces', '', { inputmode: 'numeric', maxlength: '40' });
+      c.warn = el('p', { 'class': 'st-hint', role: 'status', hidden: '' }); c.dock = el('p', { 'class': 'st-hint', hidden: '' }); c.set = el('p', { 'class': 'st-hint', hidden: '' }); c.first = el('div', { 'class': 'st-2 st-first' }); c.row = el('div', { 'class': 'st-row' }, [cityBox]);
       c.more = el('details', { 'class': 'st-more' }, [c.sum = el('summary', { text: 'Date, contact, freight' }), el('div', { 'class': 'st-in' }, [c.first,
-        el('div', { 'class': 'st-2' }, [box('from', 'From', { type: 'time' }), box('to', 'To', { type: 'time' })]), c.dock,
+        o.ask ? el('p', { 'class': 'st-local', text: 'Local time at the stop' }) : null, el('div', { 'class': 'st-2', role: o.ask ? 'group' : null, 'aria-label': o.ask ? 'Local time at the stop' : null }, [box('from', 'From', { type: 'time' }), box('to', 'To', { type: 'time' })]), c.dock, c.set,
         el('div', { 'class': 'st-2 st-zipr' }, [box('site', 'Site name', { placeholder: 'North yard', autocapitalize: 'words' }), box('zip', 'Zip', {})]),
         el('div', { 'class': 'st-2' }, [box('contact', 'Contact at the site', { autocapitalize: 'words' }), box('phone', 'Phone at the site', { type: 'tel', inputmode: 'tel' })]),
         box('what', 'Which freight', { placeholder: '2 coils' }), box('note', 'Note for this stop', { rows: '2' }, 'textarea')])]);
@@ -223,8 +234,8 @@
       c.head.setAttribute('aria-controls', c.body.id);
       c.li = el('li', { 'class': 'st-c' }, [el('div', { 'class': 'st-top' }, [c.grip, c.num, c.head]), c.body, el('div', { 'class': 'st-bs' }, [c.up, c.down, c.rm])]);
       c.f.city.value = s.city ? town(s) : ''; BOXES.forEach(function (k) { if (s[k] != null) c.f[k].value = s[k]; });
-      c.day0 = c.f.day.value; c.hours = line(s.hours); c.li.addEventListener('input', function (e) {
-        if (e.target === c.f.pieces) { var t = e.target.value.replace(/\D/g, '').replace(/^0+/, ''); if (t !== e.target.value) e.target.value = t; }
+      c.day0 = c.f.day.value; c.from0 = c.f.from.value; c.to0 = c.f.to.value; c.now = s.now || ''; c.unsure = !!s.unsure; c.hours = line(s.hours); c.f.pieces.addEventListener('change', function () { c.f.pieces.value = number(c.f.pieces.value); }); c.li.addEventListener('input', function (e) {
+        if (e.target === c.f.pieces && /^\d*$/.test(e.target.value) && number(e.target.value) !== e.target.value) e.target.value = number(e.target.value);      // words stay to be seen until he leaves the box, then the number is kept
         mark(c, '', ''); hint(c); if (o.changed) o.changed();
       });
       lay(c); hint(c); chip(c); drag(c); return c;
@@ -234,12 +245,13 @@
     function addOne() {
       if (cards.length >= MAX) return;
       cards.forEach(function (c) { if (!c.locked && line(c.f.city.value)) c.open = false; });      // what is filled in becomes one line, so the new one is easy to see
-      var c = card({ kind: 'delivery' }, true), i = Math.max(0, cards.length - 1); cards.splice(i, 0, c); ol.insertBefore(c.li, ol.children[i] || null);
+      var c = card({ kind: 'delivery' }, true), i = cards.length && !cards[cards.length - 1].locked ? cards.length - 1 : cards.length; cards.splice(i, 0, c); ol.insertBefore(c.li, ol.children[i] || null);
       calm(); changed(); c.f.city.focus(); say('Stop ' + (i + 1) + ' added. ' + cards.length + ' stops.');
     }
     function put(c, i) { cards.splice(at(c), 1); cards.splice(i, 0, c); ol.insertBefore(c.li, ol.children[i] === c.li ? c.li.nextSibling : cards[i + 1] ? cards[i + 1].li : null); }
+    function floor(c) { var i = at(c); while (i > 0 && !cards[i - 1].locked) i--; return i; }      // never above a stop where the truck was already
     function move(c, by, b, to) {
-      var i = to == null ? at(c) + by : to; if (i < 0 || i >= cards.length || i === at(c)) return;
+      var i = to == null ? at(c) + by : to; if (i < floor(c) || i >= cards.length || i === at(c)) return;
       put(c, i); if (settle()) return;
       if (b) (b.disabled ? b === c.up ? c.down : c.up : b).focus();
       say((raw(c).city || 'The stop') + ' is now stop ' + (i + 1) + ' of ' + cards.length + '.');
@@ -259,7 +271,7 @@
         function moved(v) {
           if (v.clientY < 70) root.scrollBy(0, -14); else if (v.clientY > root.innerHeight - 50) root.scrollBy(0, 14);
           if (!still) c.li.style.transform = 'translateY(' + (v.pageY - y0) + 'px)';
-          to = 0; cards.forEach(function (x) { if (x === c) return; var r = x.li.getBoundingClientRect(); if (v.clientY > r.top + r.height / 2) to++; }); line_();
+          to = 0; cards.forEach(function (x) { if (x === c) return; var r = x.li.getBoundingClientRect(); if (v.clientY > r.top + r.height / 2) to++; }); to = Math.max(to, floor(c)); line_();
         }
         function end(go_) { c.li.classList.remove('st-drag'); c.li.style.transform = ''; cards.forEach(function (x) { x.li.classList.remove('st-over', 'st-under'); }); ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n, i) { c.grip.removeEventListener(n, [moved, up, off][i]); }); doc.removeEventListener('keydown', esc_, true); if (go_ && to !== at(c)) move(c, 0, null, to); }
         function up() { end(true); } function off() { end(false); } function esc_(k) { if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); end(false); } }
@@ -271,13 +283,13 @@
 
     function set(a) {
       cards.forEach(function (c) { ol.removeChild(c.li); }); cards = []; asked = {};
-      a.forEach(function (s) { var c = card(s, !s.locked && !s.city); cards.push(c); ol.appendChild(c.li); }); draw();
+      a.forEach(function (s) { var c = card(s, !s.locked && !s.city); cards.push(c); ol.appendChild(c.li); }); draw(); look();
     }
     /* Ready to go? A card with nothing in it is taken out, as long as a load is left. The first thing that is wrong gets the cursor, its words stand on its card. */
     function ready() {
       var some = cards.filter(function (c) { return !blank(c); });
       if (some.length < cards.length && some.length >= 2 && some[0].kind === 'pickup' && some[some.length - 1].kind === 'delivery') { cards.filter(blank).forEach(drop); if (settle()) return true; }
-      calm(); draw(); var l = list(), all = problems(l).filter(function (p) { return !cards[p.stop - 1].locked; }), today = localToday();      // a stop where the truck was already is not his to mend
+      calm(); draw(); var l = list(), all = problems(l).filter(function (p) { var c = cards[p.stop - 1]; return !c.locked && !(o.ask && p.key === 'to' && sameWindow(c)); }), today = localToday();      // a stop where the truck was already is not his to mend, and a window that is on the load and was left alone is right as it is
       cards.forEach(function (c, i) { if (!c.locked && l[i].day && l[i].day < today && c.f.day.value !== c.day0) all.push({ stop: i + 1, key: 'day', say: 'Pick today or a later date.' }); });
       var hard = all.filter(function (p) { return !p.once; }), key = JSON.stringify(all.filter(function (p) { return p.once; })), soft = hard.length ? [] : all; if (!hard.length && (!soft.length || asked[key])) return true;
       if (!hard.length) asked[key] = 1;
@@ -326,16 +338,23 @@
     }
     /* Two stops again: the plain form. What has no box there is written at the end of the notes, and it says so. */
     function plain() {
-      var a = B.list(), n = el_('description'), t = a.map(function (s, i) { var x = tidy(s); if (el_(s.kind + '_date')) delete x.day; var w = facts(x); return w ? name(s) + ', ' + town(s) + ': ' + w : ''; }).filter(Boolean).join('\n');
-      sync(); hide(false); B = null; box.textContent = ''; kept = null; delete f.efgStops;
-      if (t && n) { n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + t; kept = { t: t, a: a }; word.textContent = 'We put the stop details in your notes.'; if (n.closest('details')) n.closest('details').open = true; }
+      var a = B.list(); sync(); hide(false); B = null; box.textContent = ''; kept = null; delete f.efgStops; toNotes(a);
       var d = root.document.activeElement; if (!d || d === doc.body || !d.offsetParent) first.focus(); fresh();
+    }
+    function toNotes(a) {
+      var n = el_('description'), t = a.map(function (s, i) { var x = tidy(s); if (el_(s.kind + '_date')) delete x.day; var w = facts(x); return w ? name(s) + ', ' + town(s) + ': ' + w : ''; }).filter(Boolean).join('\n');
+      if (t && n) { if (('\n' + n.value).slice(-t.length - 1) !== '\n' + t) n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + t; kept = { t: t, a: a }; word.textContent = 'We put the stop details in your notes.'; if (n.closest('details')) n.closest('details').open = true; }
     }
     f.efgBoard = {
       on: on, list: function () { return on() ? B.list() : null; },
       ready: function () { return !on() || B.ready(); },
       open: function (n) { var w = find('[data-f="' + n + '"] .err', f); B.open(/^pickup/.test(n) ? 0 : -1, /_date$/.test(n) ? 'day' : 'city', w ? w.textContent : ''); },
-      fill: function (a) { kept = null; if (a.length < 3) { a.forEach(function (s, i) { ['city', 'zip', 'day'].forEach(function (k) { var e = el_((i ? 'delivery' : 'pickup') + { city: '_city', zip: '_zip', day: '_date' }[k]); if (e) e.value = k === 'city' ? town(s) : s[k] || ''; }); }); return; } make(a); sync(); },
+      /* A pickup and then a delivery is a plain load: the plain boxes, and the rest in the notes. Any other list, two pickups too, stands as cards. */
+      fill: function (a) {
+        kept = null; if (a.length > 2 || a[0].kind === 'delivery' || a[1].kind === 'pickup') { make(a); sync(); return; }
+        if (on()) { hide(false); B = null; box.textContent = ''; } a = a.map(function (s, i) { var x = {}, k; for (k in s) x[k] = s[k]; x.kind = i ? 'delivery' : 'pickup'; return x; });
+        a.forEach(function (s, i) { ['city', 'zip', 'day'].forEach(function (k) { var e = el_((i ? 'delivery' : 'pickup') + { city: '_city', zip: '_zip', day: '_date' }[k]); if (e) e.value = k === 'city' ? town(s) : s[k] || ''; }); }); toNotes(a);
+      },
       reset: function () { kept = null; delete f.efgStops; word.textContent = ''; if (on()) { hide(false); B = null; box.textContent = ''; } }
     };
     f.addEventListener('reset', function () { f.efgBoard.reset(); });
@@ -361,6 +380,6 @@
   root.addEventListener('submit', function (e) { var b = boardOf(e.target); if (b && b.on() && !b.ready()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
   root.EFGStops = { mount: mount, read: read, text: text, check: problems, fill: fill, put: put, words: words, on: isOn, draft: function (f) { var b = boardOf(f); return b ? b.list() : null; }, open: function (f, n) { boardOf(f).open(n); },
-    board: board, clean: clean, place: place, clockAt: clockAt, sendsList: SEND_LIST };
+    board: board, clean: clean, place: place, clockAt: clockAt, unsure: unsure, sendsList: SEND_LIST };
   mount(find('.msg[data-fp="send"] form', doc));      // the public quote request
 })(typeof window === 'object' ? window : this);
