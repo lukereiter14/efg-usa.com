@@ -75,7 +75,7 @@ ${next(c)}` };
   need(rank('all', 'arrives', c) === 1 && s.arrives / a.arrives > .5, 'the most arrives in Ohio, over half of it steel'); need(s.into[0].from === 'IN' && s.into[1].from === 'PA', 'steel from Indiana and Pennsylvania');
   need(M.state('lumber', c).into[0].from === 'WV' && M.state('machinery', c).out[0].to === 'MI' && M.state('concrete', c).into[0].from === 'PA' && rank('steel', 'leaves', c) === 2 && rank('steel', 'leaves', 'IN') === 1, 'the Ohio rows');
   need(l.gross.max === 80000 && l.width.max === 102 && l.height.max === 162 && l.trailer.max === 636 && /24,000/.test(T.states[c].notes[1].text) && /65'/.test(T.states[c].notes[0].text), 'the Ohio limits');
-  PAGES[c] = { title: 'Flatbed Freight in Ohio: Steel In, Steel Out, and the 80,000 lb Line | EFG', desc: 'Where the steel, lumber, machinery and concrete that arrive in Ohio by truck come from, with federal figures. And why extra axles do not raise the legal weight there.', main: `<section class="hr h-oh"><div class="tx"><h1>Flatbed freight in Ohio</h1><p class="say1">More steel, wood, machinery and concrete arrives here by truck than in any other state. Over half of it is steel and other metals.</p></div>
+  PAGES[c] = { title: 'Flatbed Freight in Ohio: Steel In, Steel Out, and the 80,000 lb Line | EFG', desc: 'Where the steel, lumber, machinery and concrete that arrive in Ohio by truck come from, with federal figures. And why extra axles do not raise the legal weight there.', main: `<section class="hr h-oh"><div class="tx"><h1>Flatbed freight in Ohio</h1><p class="say1">Taken together, more steel, wood, machinery and concrete comes here by truck from other states than to any other. Over half of it is steel and other metals.</p></div>
 <figure class="rd">${photo('road-toledo', 2400, 1406, 'The cable-stayed Interstate 280 bridge over the Maumee River in Toledo, with cars on it')}<figcaption>Interstate 280 over the Maumee River, Toledo</figcaption></figure></section>
 
 <section id="freight"><div class="pad"><div class="in sec"><h2 class="bh">${tons(a.arrives).replace(' tons', '')} tons in, ${tons(a.leaves).replace(' tons', '')} out</h2>
@@ -91,7 +91,7 @@ ${pair(c, { f: 'steel', way: 'into', h: 'Arrives in Ohio', p: tons(s.arrives) + 
 <li><h3>Truck and trailer</h3><p>The 53' trailer is for a tractor and semitrailer. Any other combination stops at 65' overall.</p></li>
 <li><h3>Size</h3><p>${ft(l.width.max)} wide and ${ft(l.height.max)} high. The state has closed some roads to trucks that wide, and to 53' trailers.</p></li></ul>
 <p class="sm">Source: ${src('OH8', 'Ohio DOT form OS-8')}, sections 5577.04 and 5577.05.</p>
-<p class="nxt">Heavier than that needs a permit from ${office(c)}. We line it up with the carrier.</p>
+<p class="nxt">A load over these limits needs a permit from ${office(c)}. We line it up with the carrier.</p>
 <p class="lnk"><a href="size-weight-limits-ohio.html">All Ohio size and weight limits</a></p></div></div></section>
 ${next(c)}` };
 }

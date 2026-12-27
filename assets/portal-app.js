@@ -16,7 +16,7 @@
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
   var MENU = [['loads', 'Loads'], ['quotes', 'Get a quote'], ['messages', 'Messages'], ['market', 'Market']];      // the order never changes
-  var UNDER = [['paperwork', 'Papers'], ['report', 'Monthly report'], ['tools', 'Tools'], ['account', 'Account'], ['settings', 'Settings'], ['news', 'What\u2019s new']];      // under the person's name. The report stands there once a load was delivered
+  var UNDER = [['paperwork', 'Papers'], ['report', 'Monthly report'], ['heavy', 'Heavy haul'], ['tools', 'Tools'], ['account', 'Account'], ['settings', 'Settings'], ['news', 'What\u2019s new']];      // under the person's name. The report stands there once a load was delivered, Heavy haul once a load has permits
   var OLD = { '': 'loads', home: 'loads', load: 'loads', quote: 'quotes', contact: 'messages', papers: 'paperwork', password: 'settings' };      // addresses people have saved, and the screen each one opens
   var FIRST = 20, FIND = 3;      // rows before "Show all", and the number of loads from which on a search helps
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
@@ -24,7 +24,7 @@
   var NEWS = [
     ['Getting a quote', [['Paste the email you have', 'Put it under \u201cTell us about the load\u201d. We fill in the cities, the days and the trailer we find, and your own words go along whole.'], ['More than one trailer', 'Pick every trailer that works. Ask for one rate for any of them, or a rate for each.'], ['Pickup today', 'One button sets the pickup to today and marks the request urgent.'],
       ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes/new', 'Get a quote'],
-    ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.', 'carrier'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
+    ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.', 'carrier'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Heavy haul', 'The size, the permits state by state, the escorts and the roads, on a page of its own.', 'heavy'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
       ['Copy the status', 'One press, and it is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'Loads'],
     ['All your loads at once', [['The week', 'Every pickup and delivery by day, for all places or one. It prints on wide paper for the dock and goes into your calendar as one file.'], ['The map', 'Every open load on one map, at the last reported place or its stop.'], ['Your lanes', 'The lanes you shipped or had quoted. A new request takes the towns, the trailer and the freight along.'], ['Status note', 'One table of your open loads, ready to paste in an email.'], ['Wall screen', 'Your open loads on a screen in the shipping office. It keeps itself up to date.']], '#/week', 'See the week'],
     ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'], ['Find any paper', 'By PO, load number, town or month. Tick what you need and download it in one press. What is still missing stands there too.'], ['A month on one page', 'Loads, on time, lanes and trailers for your boss, ready to print.', 'ontime'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers'],
@@ -114,7 +114,8 @@
   }
 
   /* What one row of the list says: what EFG has shown, then today, else what comes next with its town. */
-  function saysOf(l, heard) {
+  function saysOf(l, heard) { var H = window.EFGHeavy, p = H ? H.permits(l) : ''; return says_(l, heard) + (p ? metas(['Permits: ' + p]) : ''); }
+  function says_(l, heard) {
     var flags = l.facts ? L.flags(l) : '', x, p;
     if (l.status === 'delivered' && l.facts) { x = l.facts.steps.filter(function (s) { return s.key === 'delivered' && s.done; })[0]; return flags + metas([x && x.at ? 'Delivered ' + L.at(x.at) : 'Delivered'].concat(l.facts.milestone === 'pod' ? ['The POD is here'] : [])); }
     if (over(l) || waits_(l)) return latest(l, heard);
@@ -214,16 +215,21 @@
     var ASK = '<a class="btn" href="#/quotes/new">Get a quote</a>', AGAIN = '<button class="btn line ap-again" type="button">Try again</button>', MAIL = 'Until then we send updates by email.';
     /* Three things that must never be mixed up: not connected yet, no load yet, and nobody answered. */
     function empty(r) {
-      if (r && r.linked === false) return note('ap-unlinked', 'We are connecting your loads.', MAIL + ' You can ask for a quote right now.', ASK);
-      if (r && r.answered) return first(r);
+      if (r && (r.linked === false || r.answered)) return first(r);
       return note('ap-down', 'We can\u2019t show your loads right now', 'Something went wrong on the way to our office. Try again in a minute, or contact us ' + esc(o.contact) + ' and we will tell you where they are.', AGAIN);
     }
     function behind(r) { return r.answered ? '' : '<p class="ap-behind">We could not get the latest just now, so this list may be behind. <button class="pt-linkbtn ap-again" type="button">Try again</button></p>'; }
     function again() { $$('.ap-again', view).forEach(function (b) { b.addEventListener('click', function () { o.source.again(); route(); }); }); }
-    /* A customer with no loads here: one thing to do. A load we did not connect yet is possible, so the page never says that there is none. */
-    function first(r) {
-      var n = trim(r.company); if (n && !/^\S+[.@]\S+$/.test(n)) $('.ap-h h2', view).textContent = 'Welcome, ' + n;
-      return note('ap-none', 'Start with a quote', 'Tell us where it picks up, where it delivers and the trailer you need. Luke answers every request himself, in writing.', ASK + '<p class="pt-none">Already have a load with us? It shows here once we connect it. ' + MAIL + '</p>') + '<p class="ap-cr">One step to get set up: credit. Your first load moves after it is approved. ' + CREDIT + '</p>';
+    /* The first visit: no load yet. One thing to do, how it goes from there, and what helps meanwhile. No lane is guessed, and nothing says that there is no load: one that is not connected yet is possible.
+     * not connected to a company yet: the same page, with that said in one line. */
+    function first(r, id) {
+      var n = trim(r.company), un = r.linked === false, h = $('.ap-h h2', view); h.textContent = n && !/^\S+[.@]\S+$/.test(n) ? 'Welcome, ' + n : un ? 'Welcome' : 'Loads';
+      function step(t, p) { return '<li><b>' + t + '</b><span>' + p + '</span></li>'; }
+      function way(to, t, p, out) { return '<li><a href="' + to + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '><b>' + t + '</b><span>' + p + '</span></a></li>'; }
+      return '<section class="ap-p ap-note fv" id="' + (id || (un ? 'ap-unlinked' : 'ap-none')) + '"><div class="fv-go"><h3>Start with a quote</h3><p>Two cities and a trailer are enough. Or paste the email you already have.</p>' + ASK + '<p class="fv-by">Luke answers every request himself, in writing.</p></div>' +
+        '<div class="fv-how"><h3>Then it goes like this</h3><ol>' + step('Your rate', 'It comes to your email and stands here. Nothing is booked until you accept it.') + step('Your truck', 'You see the carrier, its USDOT number and the truck number before it loads.') + step('Your load', 'You see where it is, when it gets there and what comes next.') + step('Your POD', 'The signed POD stays here with the BOL.') + '</ol></div></section>' +
+        '<section class="fv-more" aria-labelledby="fv-m"><h3 id="fv-m">Good to do now</h3><ul>' + way('https://efg-usa.com/credit', 'Set up credit', 'The one setup step. Your first load moves after it is approved.', true) + (o.screens.tools ? way('#/tools', 'Plan the load', 'Which trailer fits, how many trucks, which states want a permit.') : '') + (market ? way('#/market', 'Read the market', 'Open deck demand and diesel, in charts.') : '') + '</ul>' +
+        '<p class="fv-have">Already have a load with us? ' + (un ? 'We are connecting your loads.' : 'It shows here once we connect it.') + ' ' + MAIL + '</p></section>';
     }
     function wait() { view.setAttribute('aria-busy', 'true'); }
     function read(fill) {      // one question for loads; a fault is an answer too
@@ -234,17 +240,17 @@
     /* ---- Loads, the first screen: what needs the customer, what waits for a rate, then each load once */
     function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && (x.stands === 'open' && !x.pair_taken && (!F || F.rated(x)) && !(x.said && (x.said.version == null || +x.said.version === +x.version)) || F && F.needs(x)); }) : []; }      // an answer to an older version is no answer to this one
     function agreed(q) { return q && q.on === true && Array.isArray(q.quotes) && F ? q.quotes.filter(function (x) { return x && x.quote && F.stand(x) === 'taken' && !F.needs(x); }) : []; }
-    function asks(q) {      // the requests sent from this device, and the quotes that wait for a yes. No price here
-      var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], yes = agreed(q), some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;
-      a.hidden = !open.length; a.innerHTML = open.length ? '<h3>Needs you <span class="ap-n">' + open.length + '</span></h3><ul class="ap-ql">' + open.map(function (x) { return F ? F.quoteLine(x) : ''; }).join('') + '</ul>' : '';
+    function asks(q, all) {      // the requests sent from this device, and the quotes that wait for a yes. No price here
+      var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], yes = agreed(q), hv = window.EFGHeavy && all ? all.filter(window.EFGHeavy.needs) : [], some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;
+      a.hidden = !(open.length + hv.length); a.innerHTML = open.length + hv.length ? '<h3>Needs you <span class="ap-n">' + (open.length + hv.length) + '</span></h3><ul class="ap-ql">' + hv.map(function (l) { return window.EFGHeavy.line(l); }).join('') + open.map(function (x) { return F ? F.quoteLine(x) : ''; }).join('') + '</ul>' : '';
       b.hidden = !sent.length && !some; b.innerHTML = (sent.length || yes.length ? '<h3>' + (yes.length ? 'We are working on these' : sent.some(F.mailedBy) ? 'Your requests' : 'Waiting for your rate') + '</h3><ul class="ap-ql">' + yes.map(F.quoteLine).join('') + sent.map(function (r) { return F.line(r, true); }).join('') + '</ul>' : '') + (some ? '<p class="ap-all"><a href="#/quotes/all">' + (q && q.on === true ? 'Quote history' : 'Your requests and quotes') + '</a></p>' : ''); b.classList.toggle('ap-only', !sent.length && !yes.length);
     }
     function loads() {
       mount(head('Loads', '<p class="ap-as" id="ap-as"></p>') + '<section class="ap-p" id="ap-you" hidden></section><section class="ap-p" id="ap-asked" hidden></section><div id="ap-loads"><p class="ap-wait">Getting your loads.</p></div>', 'loads', 'Loads', state.first); state.first = false; asks(null); if (market) market.line();
       read(function (r, live) {
         var all = r.loads.slice().sort(order), box = $('#ap-loads'), P = o.papers, open = all.filter(function (l) { return !over(l); }).length;
-        (r.linked === false ? Promise.resolve(null) : o.source.quotes()).catch(function () { return null; }).then(function (q) { if (live()) asks(q); });
-        reported(o.sample || !!P && P.reports(all));
+        (r.linked === false ? Promise.resolve(null) : o.source.quotes()).catch(function () { return null; }).then(function (q) { if (live()) asks(q, all); });
+        asks(null, all); heavies(all); reported(o.sample || !!P && P.reports(all));
         if (!all.length) { box.innerHTML = empty(r); again(); say($('h3', box).textContent + '.'); return; }
         $('#ap-as').innerHTML = many(open, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(r.as_of || new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         var keys = L.stages.map(function (s) { return s.key; }).concat(all.map(function (l) { return l.status; })).filter(function (k, i, a) { return a.indexOf(k) === i && all.some(function (l) { return l.status === k; }); }), fol = P ? all.filter(P.follows).length : 0, big = all.length > FIND;
@@ -301,15 +307,17 @@
         var live = now(); wait(); setTimeout(function () { if (live() && view.getAttribute('aria-busy')) view.innerHTML = '<p class="ap-wait" role="status">Getting this load.</p>'; }, 400);
         o.screens.load(id, parts[2] || '');
       } else if (cur === 'paperwork' || cur === 'report') { if (!o.papers) loads(); else if (cur === 'report') o.papers.report(parts[1]); else o.papers.paperwork(); }
-      else if (cur === 'loads') loads(); else if (cur === 'news') news(); else o.screens[cur](parts);
+      else if (cur === 'loads') loads(); else if (cur === 'news') news(); else if (cur === 'heavy') { if (window.EFGHeavy) heavy(); else loads(); } else o.screens[cur](parts);
     }
 
     /* ---- the person's own menu, under their name in the bar */
     var me = $('#pt-me'), under = $('#pt-menu');
+    function heavies(all) { var a = under && $('[data-v=heavy]', under); if (a) a.parentNode.hidden = !(window.EFGHeavy && all.some(window.EFGHeavy.of)); }
+    function heavy() { mount('<p class="ap-wait">Getting your loads.</p>', 'loads', 'Heavy haul'); read(function (r) { heavies(r.loads); mount(r.answered || r.loads.some(window.EFGHeavy.of) ? window.EFGHeavy.all(r.loads) : head('Heavy haul') + empty({ answered: false }), 'heavy', 'Heavy haul'); again(); }); }
     function reported(on) { var a = under && $('[data-v=report]', under); if (a) a.parentNode.hidden = !on; }
     function menu(on, back) { if (!me) return; under.hidden = !on; me.setAttribute('aria-expanded', on ? 'true' : 'false'); if (back) me.focus(); }
     if (me) {
-      $('ul', under).innerHTML = UNDER.filter(function (m) { return m[0] !== 'tools' || o.screens.tools; }).map(function (m) { return '<li><a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a></li>'; }).join(''); reported(o.sample);
+      $('ul', under).innerHTML = UNDER.filter(function (m) { return m[0] !== 'tools' || o.screens.tools; }).map(function (m) { return '<li><a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a></li>'; }).join(''); reported(o.sample); heavies([]);
       me.addEventListener('click', function () { menu(under.hidden); });
       document.addEventListener('click', function (e) { if (!under.hidden && !under.contains(e.target) && !me.contains(e.target)) menu(false); });
       under.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
@@ -333,9 +341,9 @@
       if (me) { $('i', me).textContent = (n ? w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '') : (w[0] || '').charAt(0)).toUpperCase(); $('#pt-me-n').textContent = n || 'Your account'; $('#pt-me-w').textContent = n; $('#pt-me-w').hidden = !n; $('#pt-me-c').textContent = two || t === (p && p.email) ? '' : t; $('#pt-me-c').hidden = !$('#pt-me-c').textContent; $('#pt-me-e').textContent = p ? p.email : ''; }
     }
     /* Nothing of the last person, or of the other company, stays in the page. */
-    function forget() { turn++; if (ways) ways.forget(); if (me) reported(o.sample); state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
+    function forget() { turn++; if (ways) ways.forget(); if (me) { reported(o.sample); heavies([]); } state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
 
-    return { route: route, mount: mount, reported: reported, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
+    return { route: route, mount: mount, reported: reported, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, welcome: function (r) { mount(head('Welcome') + '<div id="ap-loads"></div>', 'loads', 'Welcome'); $('#ap-loads').innerHTML = first(r); }, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }
 
   window.EFGApp = { make: make, who: who, creditPart: CREDIT_PART, received: received, finds: finds, needs: needs };

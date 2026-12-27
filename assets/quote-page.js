@@ -91,7 +91,7 @@
   }
   function inside(q) { return 'All in, fuel' + (q.tarps_in ? ' and tarps' : '') + ' included'; }
   function load(q) { return [q.pieces ? commas(q.pieces) + (+q.pieces === 1 ? ' piece' : ' pieces') : '', q.freight ? low(q.freight) : '', q.size, q.weight_lb ? commas(q.weight_lb) + ' lb' : ''].filter(Boolean).join(', ').replace(/^[a-z]/, function (c) { return c.toUpperCase(); }); }
-  function trailer(q) { var r = rates(q); return took(q) || (r ? r.map(function (x) { return x.trailer; }).join(' or ').replace(/ or (.)/g, function (m, c) { return ' or ' + c.toLowerCase(); }) : trim(q.trailer)); }
+  function trailer(q) { var r = rates(q); return took(q) || (r ? r.map(function (x) { return x.trailer; }).join(' or ').replace(/ or ([A-Z])(?=[a-z])/g, function (m, c) { return ' or ' + c.toLowerCase(); }) : trim(q.trailer)); }
   /* What the load is, row by row. A row nobody filled is not there. */
   function facts(q) {
     var s = stops(q); return [['Pickup', [q.pickup, long(q.pickup_on)].filter(Boolean).join(', ')]].concat(s ? s.slice(1, -1).map(function (x, i) { return ['Stop ' + (i + 2), [x.kind === 'pickup' ? 'Pickup' : 'Delivery', x.place, x.day ? long(x.day) : ''].filter(Boolean).join(', ')]; }) : [], [['Delivery', [q.delivery, long(q.delivery_on)].filter(Boolean).join(', ')], ['Trailer', trailer(q)],

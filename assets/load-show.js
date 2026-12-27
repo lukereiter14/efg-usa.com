@@ -138,8 +138,13 @@
     return h ? '<section class="pt-sec ls-truck" aria-labelledby="ls-h-truck"><h3 id="ls-h-truck">Truck</h3><dl class="lp-first">' + h + '</dl></section>' : '';
   }
   /* An oversize move, in the office's own words: facts.oversize {size, permits, escorts, travel}. */
-  function wide(l) {
-    var o = l.facts && l.facts.oversize; o = o && typeof o === 'object' ? o : {}; return [['Size', trim(o.size)], ['Permits', trim(o.permits)], ['Escorts', trim(o.escorts)], ['Travel', trim(o.travel)]].filter(function (x) { return x[1]; });
+  function wide(l) {      // the states of a heavy haul load say it, and a line the office typed itself stands in its place
+    var o = l.facts && l.facts.oversize, h = {}; o = o && typeof o === 'object' ? o : {}; if (window.EFGHeavy) window.EFGHeavy.lines(l).forEach(function (x) { h[x[0]] = x[1]; }); return [['Size', trim(o.size) || h.Size], ['Permits', trim(o.permits) || h.Permits], ['Escorts', trim(o.escorts) || h.Escorts], ['Travel', trim(o.travel) || h.Travel]].filter(function (x) { return x[1]; });
+  }
+  /* A heavy haul load has a page of its own (heavy-load.js): its short lines stand high on the load, with the way there. */
+  function heavyBox(l) {
+    var H = window.EFGHeavy, n; if (!H || !H.of(l)) return ''; n = H.need(l);
+    return '<section class="ls-wide hv-in" aria-labelledby="ls-h-wide"><h3 id="ls-h-wide">Heavy haul</h3><dl class="ls-d">' + wide(l).map(function (x) { return row(x[0], esc(x[1])); }).join('') + '</dl>' + (n ? '<p class="hv-ask">' + esc(n) + '.</p>' : '') + '<a class="btn line" href="' + esc(H.href(l)) + '">Permits and route</a></section>';
   }
   function wideBox(l) { var a = wide(l); return a.length ? '<section class="pt-sec ls-wide" aria-labelledby="ls-h-wide"><h3 id="ls-h-wide">Oversize</h3><dl class="ls-d">' + a.map(function (x) { return row(x[0], esc(x[1])); }).join('') + '</dl></section>' : ''; }
 
@@ -155,5 +160,5 @@
   /* "Send this on" is on this page: its button opens the fold and goes there. */
   function sends(box) { var b = box.querySelector('#ls-on'), d = box.querySelector('.lk-fold details'); if (!b || !d) return; b.hidden = false; b.addEventListener('click', function () { d.open = true; to(d.parentNode); }); }
 
-  window.EFGShow = { top: top, list: list, stops: stops, truck: truck, driver: driver, truckBox: truckBox, wide: wide, wideBox: wideBox, acts: acts, bind: bind, pod: pod, sends: sends, under: under, told: told, where: where, expected: expected, wrong: wrong };
+  window.EFGShow = { top: top, list: list, stops: stops, truck: truck, driver: driver, truckBox: truckBox, wide: wide, wideBox: wideBox, heavyBox: heavyBox, acts: acts, bind: bind, pod: pod, sends: sends, under: under, told: told, where: where, expected: expected, wrong: wrong };
 })();

@@ -373,13 +373,13 @@
 
   /* The order: what it is, the top (stage, place, time, what is wrong), the truck to check, the papers of a delivered load, the map with the stops, and beside them who to contact and the rest. */
   function page(l, o) {
-    var f = l.facts, T = window.EFGTrack, S = window.EFGShow, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l), list = S.list(l), pics = '<div class="lt-photos" hidden></div>';      // the map and the timeline: load-track.js. The top, the stops and the truck: load-show.js
+    var f = l.facts, T = window.EFGTrack, S = window.EFGShow, help = forms(l), as = asked(l), can = (f.may_ask || []).length || as, thank = calm(l), count = doneSay(l), list = S.list(l), pics = '<div class="lt-photos" hidden></div>', hv;      // the map and the timeline: load-track.js. The top, the stops and the truck: load-show.js
     return '<div class="pt-card pt-wide lp">' + (o.back === null ? '' : '<a class="more pt-back" href="#/loads">Loads</a>') +
       '<div class="ls-head"><div class="pt-lh"><div>' + title(l) + (refs(l) ? '<p class="pt-refs">' + refs(l) + '</p>' : '') + '</div>' + chip(l) + '</div>' + S.acts() + '</div>' +
-      S.top(l, extras(l)) + '<div class="ls-fr">' + onLine(l) + also(l) + '</div>' + '<div class="lt-new"></div>' + gate(l) + '<div class="lt-top">' + (thank ? pics + thanks(o.docs, repeat(l)) : '') + '</div>' +
+      S.top(l, extras(l)) + '<div class="ls-fr">' + onLine(l) + also(l) + '</div>' + '<div class="lt-new"></div>' + (hv = o.back === null ? '' : S.heavyBox(l)) + gate(l) + '<div class="lt-top">' + (thank ? pics + thanks(o.docs, repeat(l)) : '') + '</div>' +
       '<div class="lt-cols"><div class="ls-main"><div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div>' +
       (list ? '<section class="ls-sec" aria-labelledby="lp-h-stops"><div class="lt-hh"><h3 id="lp-h-stops">Stops</h3>' + (count ? '<span class="lp-count">' + esc(count) + '</span>' : '') + '</div>' + list + '</section>' : '') +
-      (thank ? '' : '<section class="pt-sec lp-docs" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + pics + o.docs + '</section>') + '</div><div class="lt-side">' + (o.who || '') + (/lp-gate/.test(gate(l)) ? '' : S.truckBox(l)) + S.wideBox(l) +
+      (thank ? '' : '<section class="pt-sec lp-docs" aria-labelledby="lp-h-docs"><h3 id="lp-h-docs">Paperwork</h3>' + pics + o.docs + '</section>') + '</div><div class="lt-side">' + (o.who || '') + (/lp-gate/.test(gate(l)) ? '' : S.truckBox(l)) + (hv ? '' : S.wideBox(l)) +
       (can ? '<section class="pt-sec" aria-labelledby="lp-h-ask"><h3 id="lp-h-ask">Changes and problems</h3>' + help + as + '</section>' : '') + (thank ? '' : repeat(l)) +
       '<section class="pt-sec"><details class="lp-more" id="lp-det"><summary><h3>Full history</h3></summary>' + T.steps(l) + '<h4>Every event</h4>' + history(l) + '</details></section></div></div></div>';
   }

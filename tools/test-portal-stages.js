@@ -57,6 +57,9 @@ Object.keys(OWN).forEach((s, i) => { row('OWN-' + i, s); want['OWN-' + i] = OWN[
 Object.keys(FEED).forEach((s, i) => { live('FEED-' + i, s); want['FEED-' + i] = FEED[s]; });
 FACT.forEach((s, i) => { live('FACT-' + (i + 1), 'planned', { facts: facts(i + 1) }); want['FACT-' + (i + 1)] = s; });
 live('FACT-X', 'planned', { facts: facts(5, { milestone: 'at_customs' }) }); want['FACT-X'] = 'at_customs'; live('FACT-0', 'planned', { facts: facts(5, { milestone: null }) }); want['FACT-0'] = 'Stage not known';
+// a heavy haul load, as tools/PORTAL-30.md says the office sends it
+live('HEAVY-1', 'planned', { facts: facts(2, { heavy: { as_of: ago(1), size: { length: '28 ft', width: '13 ft 6 in', weight: 34000 }, axles: [{ name: 'Steer axle', weight: 12000 }], travel: 'Daylight hours only', needs: [{ what: 'A drawing <b>', by: '2027-01-04' }],
+  states: [{ state: 'OK', permit: 'in_hand', from: '2027-01-04', to: '2027-01-08', road: 'I-40', escort: 'One escort' }, { state: 'AR', permit: 'needed', road: 'I-40' }] } }) }); want['HEAVY-1'] = 'Covered';
 live('FACT-C', 'planned', { facts: facts(2, { milestone: 'cancelled', cancelled_at: ago(1), next: 'none' }) }); want['FACT-C'] = 'Cancelled';
 // both lists know it: the office is newer; "planned" says only that the truck has not left, so our own list stands only when it says more than Open, by whichever word it was stored
 for (const [ref, was, stage, reads] of [['BOTH-1', 'booked', 'in_transit', 'Loaded'], ['BOTH-2', 'picked_up', 'planned', 'Loaded'], ['BOTH-3', 'in_transit', 'planned', 'Loaded'], ['BOTH-4', 'delivered', null, 'Delivered'], ['BOTH-5', 'booked', 'customs', 'customs'], ['BOTH-6', 'delivered', 'planned', UP], ['BOTH-8', 'booked', 'planned', UP], ['BOTH-9', 'open', 'planned', UP], ['BOTH-10', 'planned', 'planned', UP], ['BOTH-11', 'quote', 'planned', UP], ['BOTH-12', 'truck', 'planned', 'Covered'], ['BOTH-13', 'dispatched', 'planned', 'Dispatched'], ['BOTH-14', 'at_pickup', 'planned', 'Pickup'], ['BOTH-15', 'booked', 'open', 'Open'], ['BOTH-16', 'booked', 'covered', 'Covered'], ['BOTH-17', 'planned', 'dispatched', 'Dispatched'], ['BOTH-7', 'canceled', null, 'Cancelled']]) { row(ref, was); live(ref, stage); want[ref] = reads; }
@@ -140,6 +143,11 @@ async function office(route) {
     noPapers = false;
   }
   await go('#/load/live:FACT-6'); ok(/Truck is there since .*From EFG/.test(await p.textContent('.pt-steps li[data-key=delivered]')) && !/At the delivery/i.test(await p.textContent('.pt-steps li[data-key=picked_up]')), 'arriving at the delivery is told at the delivery, with its time');
+  // the heavy haul page in the real portal: from the load, from the list and from "Needs you"
+  await go('#/load/live:HEAVY-1'); await p.click('.hv-in a'); await p.waitForSelector('.hv-map svg'); let hv = await p.innerText('#pt-view'); ok(/1 of 2 in hand/.test(hv) && /Oklahoma/.test(hv) && /Jan 4 to Jan 8/.test(hv) && /12,000 lb/.test(hv) && /A drawing <b>/.test(hv) && !/Loaded, with the truck/.test(hv), 'heavy haul, only what the office sent: ' + hv); hv = await p.locator('.hv-pr').allTextContents(); ok(/Load HEAVY-1/.test(hv[0]) && !/sample/i.test(hv.join(' ')) && /<span>[^<]+<\/span>/.test(await p.locator('.hv-id').innerHTML()), 'the paper of a real load names it and the customer, and never says sample: ' + hv);
+  await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list li'); await p.waitForFunction(() => /HEAVY-1/.test((document.querySelector('.ap-ql') || {}).textContent)); ok(await p.evaluate(() => !document.querySelector('[data-v=heavy]').parentNode.hidden), 'Heavy haul is in the menu under the name');
+  await p.evaluate(() => { location.hash = '#/heavy'; }); await p.waitForSelector('.hv-l li'); ok(await p.locator('.hv-l li').count() === 1, 'the list of heavy loads has the one');
+  await p.evaluate(() => { location.hash = '#/load/live:FACT-2/heavy'; }); await p.waitForSelector('#pt-view[data-view=load] .pt-lh'); ok(!await p.locator('.hv-map').count(), 'an ordinary load has no heavy haul page');
   await go('#/load/live:FACT-8'); ok(/Signed POD/i.test(await p.textContent('.pt-steps li[data-key=delivered]')), 'the signed POD is told under Delivered');
   await p.context().close();
 

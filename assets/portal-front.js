@@ -42,7 +42,7 @@
     owe: function (n, on) { n = String(n); owes = owes.filter(function (x) { return x !== n; }).concat(on ? n : []).slice(-MAX); if (!mem && who) safe(function () { if (owes.length) localStorage.setItem(OWED + who, JSON.stringify(owes)); else localStorage.removeItem(OWED + who); }); },
     owed: function (n) { return owes.indexOf(String(n)) >= 0; },
     /* Signed out: the short line stays for this person, everything they typed goes. */
-    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; owes = []; },
+    out: function () { keys().forEach(function (k) { safe(function () { var a = JSON.parse(localStorage.getItem(k)); if (!Array.isArray(a)) { localStorage.removeItem(k); return; } a.forEach(function (r) { delete r.words; delete r.files; }); localStorage.setItem(k, JSON.stringify(a)); }); }); who = ''; owes = []; },
     all: all,
     one: function (id) { return all().filter(function (r) { return r.id === id; })[0] || null; },
     add: function (r) { put([r].concat(all().filter(function (x) { return x.id !== r.id; }))); return r; },
@@ -175,28 +175,33 @@
   function quoteName(n) { return 'Quote ' + (/^\d+$/.test(n) ? 'Q-' : '') + n; }
   /* ================================================================ Messages: who to contact, and one box to write in. Email stays the main way: the answer comes there. */
   function messages(o, at, time) {      // time: the hour that was picked on the load
-    var app = o.app, live, at_ = at; try { at_ = decodeURIComponent(at || ''); } catch (e) { /* as it stands */ }
-    app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Messages</h2></div><div class="ap-secs"><section class="ap-p">' + window.EFGApp.who() + '<form class="msgf" id="ms-f" novalidate><div class="fld"><label for="ms-about">About</label><select id="ms-about"><option value="">Something else</option></select></div>' +
-      '<div class="fld"><label for="ms-t">Your message</label><textarea id="ms-t" rows="5" maxlength="3500"></textarea><p class="err" role="alert" hidden></p></div><p class="fail" role="alert" tabindex="-1" hidden>That did not go through. What you typed is still here. Contact us at the number above, or press Send again.</p><div class="fact"><button class="btn send" type="submit">Send the message</button></div></form>' +
+    var app = o.app, live, at_ = at, mine = []; try { at_ = decodeURIComponent(at || ''); } catch (e) { /* as it stands */ }
+    app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Messages</h2></div><div class="ap-secs"><section class="ap-p">' + window.EFGApp.who() + '<form class="msgf qf" id="ms-f" novalidate><div class="fld"><label for="ms-about">About</label><select id="ms-about"><option value="">Something else</option></select></div><div class="ms-need" hidden></div>' +
+      '<div class="fld"><label for="ms-t">Your message</label><textarea id="ms-t" rows="5" maxlength="3500"></textarea><p class="err" role="alert" hidden></p></div>' +
+      (o.files === false ? '' : '<div class="fld at" data-attach hidden><div class="at-d"><input id="ms-files" type="file" multiple data-efg-file accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.heic" aria-describedby="ms-files-e"><label for="ms-files">Attach a drawing, photo or paper</label></div><ul class="at-l" hidden></ul><p class="at-e" id="ms-files-e" role="alert" hidden></p><input type="hidden" name="attached"></div>') +      // attach.js lists them, send-request.js takes them to our office right after the words
+      '<p class="fail" role="alert" tabindex="-1" hidden>That did not go through. What you typed is still here. Contact us at the number above, or press Send again.</p><div class="fact"><button class="btn send" type="submit">Send the message</button></div><div class="done ms-done" hidden></div></form>' +
       '<p class="lp-src qk-src">We answer by email' + (o.me && o.me.email ? ', to <b>' + esc(o.me.email) + '</b>' : '') + '.</p></section>' + '<section class="ap-p" id="ms-sent" hidden><h3>What you wrote from this device</h3><ul class="ms-l"></ul></section></div>', 'messages', 'Messages');
-    var f = $('#ms-f'), sel = $('#ms-about'), t = $('#ms-t'), err = $('.err', f), fail = $('.fail', f), btn = $('button', f), hist = $('#ms-sent'); live = app.now();
+    var f = $('#ms-f'), sel = $('#ms-about'), t = $('#ms-t'), err = $('.err', f), fail = $('.fail', f), btn = $('.send', f), hist = $('#ms-sent'), need = $('.ms-need', f), done = $('.ms-done', f); live = app.now(); if (window.EFGAttach) window.EFGAttach.mount(f);
+    function files() { var a = f.elements.attached; return a ? a.value : ''; }
+    function asks() { var l = mine.filter(function (x) { return String(x.uid || x.id) === sel.value; })[0], a = l && window.EFGHeavy ? window.EFGHeavy.asks(l) : []; need.hidden = !a.length; need.innerHTML = a.length ? '<b>We still need</b><ul>' + a.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : ''; }
+    sel.addEventListener('change', asks);
     function opt(v, w) { var x = document.createElement('option'); x.value = v; x.textContent = w; sel.insertBefore(x, sel.lastElementChild); if (v === at_) sel.value = v; }
     if (time) t.value = 'Please contact me about this load. Contact me at: ' + time + '.';
     function text_(r) { return (r.pickup || '') + ' to ' + (r.delivery || ''); }
     if (/^quote-/.test(at_)) opt(at_, quoteName(at_.slice(6)));
     all().filter(function (r) { return r.kind !== 'note'; }).slice(0, 8).forEach(function (r) { opt(r.id, 'Request, ' + text_(r)); });
-    o.loads().then(function (list) { if (live()) (list || []).slice(0, 60).forEach(function (l) { opt(String(l.uid || l.id), 'Load ' + l.id + (L.lane(l) ? ', ' + L.lane(l) : '')); }); }, function () { /* the box still works */ });
-    function draw() { var a = all().filter(function (r) { return r.kind === 'note'; }); hist.hidden = !a.length; $('ul', hist).innerHTML = a.slice(0, 10).map(function (r) { return '<li><b>' + esc(r.about || 'Message') + '</b><span class="lp-src">Sent ' + esc(when(r.at)) + '</span>' + (r.words ? '<q>' + esc(r.words) + '</q>' : '') + '</li>'; }).join(''); }
+    o.loads().then(function (list) { if (!live()) return; mine = (list || []).slice(0, 60); mine.forEach(function (l) { opt(String(l.uid || l.id), 'Load ' + l.id + (L.lane(l) ? ', ' + L.lane(l) : '')); }); asks(); }, function () { /* the box still works */ });
+    function draw() { var a = all().filter(function (r) { return r.kind === 'note'; }); hist.hidden = !a.length; $('ul', hist).innerHTML = a.slice(0, 10).map(function (r) { return '<li><b>' + esc(r.about || 'Message') + '</b><span class="lp-src">Sent ' + esc(when(r.at)) + '</span>' + (r.words ? '<q>' + esc(r.words) + '</q>' : '') + (r.files ? '<span class="ms-fl">Files: ' + esc(r.files) + '</span>' : '') + '</li>'; }).join(''); }
     draw();
-    t.addEventListener('input', function () { err.hidden = true; t.removeAttribute('aria-invalid'); });
+    f.addEventListener('input', function () { err.hidden = true; t.removeAttribute('aria-invalid'); });
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (btn.disabled) return; fail.hidden = true; var w = trim(t.value), about = sel.value ? sel.options[sel.selectedIndex].text : '';
-      if (!w) { err.textContent = 'Type your message first.'; err.hidden = false; t.setAttribute('aria-invalid', 'true'); t.focus(); return; }
+      e.preventDefault(); if (btn.disabled) return; fail.hidden = done.hidden = true; var with_ = files(), w = [trim(t.value), with_ && 'Files: ' + with_].filter(Boolean).join('\n\n'), about = sel.value ? sel.options[sel.selectedIndex].text : '';
+      if (!w) { err.textContent = f.elements.attached ? 'Type your message or attach a file first.' : 'Type your message first.'; err.hidden = false; t.setAttribute('aria-invalid', 'true'); t.focus(); return; }
       btn.disabled = true; btn.textContent = 'Sending\u2026';
-      o.write({ about: about, text: w }).catch(function () { return false; }).then(function (good) {
+      o.write({ about: about, text: w, files: with_ }).catch(function () { return false; }).then(function (good) {
         if (!live()) return; btn.disabled = false; btn.textContent = 'Send the message'; if (!good) { fail.hidden = false; fail.focus(); return; }
-        sent.add({ id: id(), kind: 'note', at: Date.now(), about: about, words: w }); t.value = ''; draw();
-        var p = $('.ms-ok', f) || document.createElement('p'); p.className = 'ms-ok'; p.tabIndex = -1; p.textContent = o.sample ? 'This is the sample, so nothing was sent. On your own portal, Luke has it now and answers by email.' : 'Sent. Luke has it, and answers by email.'; f.appendChild(p); p.focus(); app.say(p.textContent);
+        sent.add({ id: id(), kind: 'note', at: Date.now(), about: about, words: trim(t.value), files: with_ }); t.value = ''; f.dispatchEvent(new Event('reset')); draw();      // the files leave the box, what is about stays picked
+        var p = $('.ms-ok', f) || document.createElement('p'); p.className = 'ms-ok'; p.tabIndex = -1; p.textContent = o.sample ? 'This is the sample, so nothing was sent. On your own portal, Luke has it now and answers by email.' : 'Sent.'; done.insertBefore(p, done.firstChild); done.hidden = false; p.focus(); app.say(p.textContent);
       });
     });
   }

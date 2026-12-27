@@ -91,7 +91,7 @@ body:not(.in) .ab-tel{grid-column:4/-1}
 }
 @media (min-width:1024px){.ap-main{padding-top:28px}}
 /* one screen in a panel is no wider than it reads well */
-.pt-view:not([data-view=loads],[data-view=emails],[data-view=tool],[data-view=tools],[data-view=load],[data-view=quote],[data-view=market])>*{max-width:62rem}
+.pt-view:not([data-view=loads],[data-view=heavy],[data-view=freight],[data-view=emails],[data-view=tool],[data-view=tools],[data-view=load],[data-view=quote],[data-view=market])>*{max-width:62rem}
 .ap-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;margin-bottom:14px}
 .ap-h h2{min-width:0;overflow-wrap:anywhere;font:800 1.625rem/1.2 var(--disp);letter-spacing:-.01em;color:var(--head)}
 .ap-as{color:var(--steel);font-size:.9375rem}
@@ -352,7 +352,7 @@ p .pt-linkbtn{margin-block:-10px}
 /* ---- the sample: its notice stays in view at the top */
 .sp-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;padding:9px max(var(--gut),env(safe-area-inset-right,0px)) 7px max(var(--gut),env(safe-area-inset-left,0px));background:#F7E3A8;color:#2B2410;font-size:.9375rem;line-height:1.4;text-align:center}
 .sp-strip a{padding:9px 0;margin:-9px 0;font-weight:700;text-underline-offset:3px}
-@media (max-width:699px){.sp-w{display:none}}
+@media (max-width:699px){.sp-w{display:none}.sp-strip>span{flex:1 0 100%}}
 @media (min-width:390px) and (max-width:699px){.sp-strip{gap:0 12px}.sp-n{display:inline}}
 .sp-own{display:none;margin-top:28px;padding:20px var(--gut) 22px;border-top:3px solid var(--sig);border-radius:4px;background:var(--efg-navy);color:#fff}
 .sp-own h2{font:800 1.375rem/1.2 var(--disp)}
@@ -362,7 +362,7 @@ p .pt-linkbtn{margin-block:-10px}
 .sp-own .btn.line:hover{background:#fff;color:#14263D}
 .sp-own a[href^="tel:"]{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:700;text-underline-offset:4px}
 /* once on a screen: the yellow bar has these links where there is room. On a phone the card has them, on the two screens that list things */
-@media (max-width:699px){.sp-own .btn.line{margin:0}.pt-shell:has(>:is([data-view=loads],[data-view=emails]))+.sp-own{display:block}}
+@media (max-width:699px){.sp-own .btn.line{margin:0}.pt-shell:has(>:is([data-view=loads],[data-view=emails]))+.sp-own{display:block}.pt-shell:has(.fv)+.sp-own{display:none}}
 /* three emails, in the look of our mail: always on white, as in a mailbox */
 .em-l{margin:-4px 0 20px}.em-l a{font-weight:700;color:var(--head);text-underline-offset:4px;white-space:nowrap}
 .em-all{display:grid;gap:26px}
@@ -411,7 +411,11 @@ p .pt-linkbtn{margin-block:-10px}
 /* messages, and the name we ask for once */
 .ms-l li{padding:12px 0;border-top:1px solid var(--line)}
 .ms-l b,.ms-l q{display:block;overflow-wrap:anywhere}
-.ms-l b{color:var(--head)}.ms-l q{margin-top:4px}
+.ms-l b{color:var(--head)}.ms-l q,.ms-fl{margin-top:4px}.ms-fl{display:block;overflow-wrap:anywhere}
+#ms-f{margin-top:18px}
+.ms-need{padding:11px 14px 10px;border-left:4px solid var(--sig);background:var(--sub);color:var(--ink)}
+.ms-need b{color:var(--head)}
+.ms-need ul{margin:4px 0 0;padding-left:20px;list-style:disc}
 .ms-ok{padding:12px 16px;border-left:4px solid var(--head);background:var(--sub);color:var(--ink);font-weight:700}
 .pt-view>.hi{max-width:32rem}
 /* Which trailer fits? (trailer-guide.js) */
@@ -440,3 +444,49 @@ p .pt-linkbtn{margin-block:-10px}
 .lg-l span{font-size:.875rem;color:var(--steel)}
 #pt-sent .fine .pt-linkbtn{margin-block:-12px}
 .pt-qf[hidden]~.qk-tools{display:none}
+
+/* the first visit, before any load: one thing to do, how it goes from there, and what helps meanwhile */
+.fv{display:grid;padding:0;overflow:hidden}
+.fv-go{padding:26px var(--gut) 24px;background:var(--efg-navy);color:#fff}
+.fv .fv-go h3{font:800 1.75rem/1.15 var(--disp);letter-spacing:-.01em;color:#fff}
+.fv .fv-go p{margin-top:8px;color:#fff}
+.fv .fv-go .btn{min-height:52px;margin-top:20px;padding-inline:28px;font-size:1.0625rem}
+.fv .fv-go .fv-by{margin-top:16px;font-size:.9375rem;color:#C9D3DE}
+.fv-how{padding:22px var(--gut) 22px}
+.fv-how h3,.fv-more h3{font:800 1.125rem/1.3 var(--disp);color:var(--head)}
+.fv-how ol{margin-top:14px}
+.fv-how li{position:relative;padding:0 0 18px 36px}
+.fv-how li:last-child{padding-bottom:0}
+.fv-how li::before{content:"";position:absolute;left:0;top:1px;width:22px;height:22px;background:var(--head);clip-path:var(--hex)}
+.fv-how li:not(:last-child)::after{content:"";position:absolute;left:10px;top:25px;bottom:1px;width:2px;background:var(--line)}
+.fv-how b,.fv-how span,.fv-more b,.fv-more li span{display:block}
+.fv-how b,.fv-more b{color:var(--head)}
+.fv-more{margin-top:28px}
+.fv-more ul{margin-top:10px;border-top:1px solid var(--line)}
+.fv-more li a{position:relative;display:block;padding:13px 26px 12px 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.fv-more li a::after{content:"";position:absolute;right:3px;top:50%;width:9px;height:9px;margin-top:-5px;border:solid var(--steel);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.fv-more li a:hover b{text-decoration:underline;text-underline-offset:4px}
+.fv-have{margin-top:18px;color:var(--steel)}
+@media (min-width:900px){
+  .fv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .fv-go{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:44px 48px}
+  .fv .fv-go h3{font-size:2.25rem}
+  .fv .fv-go p{font-size:1.125rem}
+  .fv-how{padding:32px 48px 34px}
+  .fv-more ul{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 40px;border:0}
+  .fv-more li a{height:100%;border-top:1px solid var(--line);border-bottom:0}
+}
+/* the sample: what the visitor ships */
+.sf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sf button{display:block;width:100%;height:100%;min-height:58px;padding:10px 12px 8px;border:1px solid var(--field);border-radius:3px;background:var(--panel);color:var(--text);font:400 .9375rem/1.35 var(--disp);text-align:left;cursor:pointer}
+.sf button:hover{border-color:var(--head);background:var(--sub)}
+.sf b,.sf span{display:block}
+.sf b{font-size:1rem;color:var(--head)}
+.sf span{color:var(--steel)}
+.sf [aria-pressed=true]{border-color:var(--head);box-shadow:inset 0 0 0 2px var(--head)}
+.sf-ask{margin-bottom:28px}
+.sf-ask h2{font:800 1.375rem/1.2 var(--disp);color:var(--head)}
+.sf-ask p{margin:4px 0 14px}
+@media (max-width:699px){.sf li:last-child:nth-child(odd){grid-column:1/-1}.sf-ask .sf span{display:none}.sf-ask .sf button{display:flex;align-items:center;min-height:48px;padding-block:6px 4px;line-height:1.2}}
+@media (min-width:700px){.sf{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:1100px){.sf{grid-template-columns:repeat(4,minmax(0,1fr))}}
