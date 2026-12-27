@@ -35,14 +35,34 @@ let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     await page('SAMPLE-2'); ok(/Vetted[\s\S]*Sample Driver/.test(await text('.lp-gate')) && !(await p.$('.ls-truck')), say + 'the check at the gate has the truck, once');
 
     // the sheet
-    for (const [id, most] of [['SAMPLE-4', 1], ['SAMPLE-6', 1], ['SAMPLE-5', 1], ['SAMPLE-8', 1], ['SAMPLE-7', 2], ['SAMPLE-9', 1]]) {
+    for (const [id, most] of [['SAMPLE-4', 1], ['SAMPLE-6', 1], ['SAMPLE-5', 1], ['SAMPLE-8', 1], ['SAMPLE-7', 1], ['SAMPLE-9', 1]]) {
       await go('load/' + id + '/sheet', '.sh'); ok(await side() <= 0, say + id + ' sheet does not scroll sideways'); const t = await text('.sh');
       ok(t.includes(id) && /Sample, not a real load/.test(t) && /Luke Reiter/.test(t), say + id + ' sheet: number, sample, contact'); ok(!/\$\d|\brate\b|\bmiles?\b|undefined|NaN/i.test(t), say + id + ' sheet: no rate, no miles');
       if (width > 1000) { const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: false }), m = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length; ok(m >= 1 && m <= most, id + ' prints on ' + m + ' pages, at most ' + most); }
+      if (width > 1000) {      // on paper: no part lies on another, and the load number is in the part that stands on every page
+        await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 720, height: 960 });
+        const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.sh-body>*:not(.sh-two),.sh-two section')].map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].height), hit = []; b.forEach(([e, x], i) => b.slice(i + 1).forEach(([f, y]) => { if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) hit.push(e.className + ' on ' + f.className); })); const t = document.querySelector('.sh-top'); return { hit, top: t && getComputedStyle(t).display + ' ' + t.textContent }; });
+        ok(!r.hit.length, id + ' on paper: nothing lies on another part: ' + r.hit); ok(/^table-header-group/.test(r.top || '') && r.top.includes(id), id + ' on paper: every page says which load it is'); await p.emulateMedia({ media: null }); await p.setViewportSize({ width, height: 852 });
+      }
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, 'sheet-' + id + '-' + width + '.png'), fullPage: true });
     }
     await go('load/SAMPLE-7/sheet', '.sh'); const mine = await text('.sh'); await go('l/whole-SAMPLE-7', '.sh'); const on = await text('.sh');
     ok(/555-0142/.test(mine) && !/555-0142/.test(on) && /Sample Driver/.test(on), say + 'the sheet that is passed on has no phone of the driver'); ok(!/\$/.test(await text('#pt-view')), say + 'and no rate');
+    // what is wrong is on the sheet too, always
+    await go('load/SAMPLE-4/sheet', '.sh'); ok(/Running late\s+Shared by EFG[\s\S]*What we are doing\s+A tire was replaced[\s\S]*Next update by/.test(await text('.sh-bad')), say + 'the sheet of a late load says what we do: ' + await text('.sh-bad')); ok(/Now expected/.test(await text('.sh-stops .sh-ex')), say + 'the last stop has the time too');
+    if (width === 393) { await page('SAMPLE-4'); const y = s => p.$eval(s, e => e.getBoundingClientRect().top); ok(await y('.ls-late') < await y('.lp-alert') && await y('.lp-alert') < await y('.ls-late~div') && await y('.ls-late~div') < await y('.ls-foot'), say + 'late stands right under the new time'); }
+    await go('l/whole-SAMPLE-4', '.sh'); ok(/Running late/.test(await text('.sh')), say + 'the sheet that is passed on says it too');
+    {      // late without a new time, a passed day, a problem, freight that stands only with the stops, and what is held
+      const r = await p.evaluate(() => {
+        const L = window.EFGLoad, ts = new Date(Date.now() - 36e5).toISOString(), day = '2030-01-04', keys = ['booked', 'truck', 'dispatched', 'at_pickup', 'picked_up', 'at_delivery', 'delivered', 'pod'], steps = keys.map((key, i) => ({ key, done: i < 5, at: i < 5 ? ts : null, source: 'efg' }));
+        const l = more => ({ id: 'X-1', refs: [], origin: { city: 'Gary', state: 'IN' }, dest: { city: 'Tulsa', state: 'OK' }, equipment: 'Flatbed', history: [], asks: [], facts: L.shown({ as_of: ts, milestone: 'picked_up', steps, next: 'at_delivery', eta: null, pickup: { date: day }, delivery: { date: day }, ...more }) });
+        const sheet = more => { const d = document.createElement('div'); d.innerHTML = window.EFGSheet.html(l(more), [], { logo: '', tel: null }); document.body.append(d); const t = d.innerText; d.remove(); return t; }, mark = { late: ts, problem: ts };
+        const stops = [['pickup', 620], ['pickup', 620], ['delivery', 1240]].map((s, i) => ({ id: 's' + i, n: i + 1, kind: s[0], city: 'Gary', state: 'IN', status: 'planned', pieces: s[1], what: 'beams', date: day }));
+        return { late: sheet({ late: 'eta_late', shown: mark }), old: sheet({ late: 'delivery_passed', shown: mark }), plan: sheet({ late: 'feed_late', shown: mark, plan: { was: 'Friday noon', doing: 'A second truck is on the way' } }), bad: sheet({ problem: true, shown: mark }), held: sheet({ late: 'eta_late', problem: true, shown: {} }), many: sheet({ stops }), line: L.onLine(l({ stops })) };
+      });
+      ok(/Running late\s+Shared by EFG/.test(r.late), say + 'late without a new time is on the sheet: ' + r.late.slice(0, 200)); ok(/Late: the delivery time has passed/.test(r.old) && /Was due\s+Friday noon[\s\S]*A second truck is on the way/.test(r.plan) && /A problem was noted at delivery/.test(r.bad), say + 'every kind of it'); ok(!/late|problem/i.test(r.held), say + 'what is held is not on the sheet');
+      ok(/Commodity\s+Beams\s+Pieces\s+1,240\s/.test(r.many) && /1,240 pieces/.test(r.line), say + 'freight from the stops, the same on page and sheet: ' + r.line);
+    }
     if (width === 1440) {      // only when the office allows it, and nothing the office did not send
       const r = await p.evaluate(() => {
         const L = window.EFGLoad, S = window.EFGShow, box = document.createElement('div'), pg = { who: 'customer', stage: 'loaded', refs: [], from: {}, to: {}, facts: { steps: [] } }, tos = whole => { window.EFGLink.onward(box, { page: pg, links: [], whole, live: () => true }); return [...box.querySelectorAll('[data-to]')].map(x => x.dataset.to); };

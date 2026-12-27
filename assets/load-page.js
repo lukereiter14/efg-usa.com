@@ -143,7 +143,7 @@
   function stopSay(s) { var t = near_(s.at); return s.status === 'planned' ? 'Planned' : (s.status === 'done' ? 'Done' : 'Truck is there') + (t ? ', ' + t : ''); }
   function stopWhen(s) { return s.from ? win(s.from, s.to) + (s.how === 'appointment' ? '' : ', planned') : s.day ? fdate(s.day) + ', no set time yet' : 'No day yet'; }
   function kindName(s) { return s.kind === 'pickup' ? 'Pickup' : 'Delivery'; }
-  function pcs(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
+  function pcs(n) { return commas(n) + (n === 1 ? ' piece' : ' pieces'); }
   function stopLoad(s) {
     var way = s.kind === 'pickup' ? ' on' : ' off', p = +s.pieces > 0 ? pcs(+s.pieces) + way : '', real = s.pieces_done != null && +s.pieces_done >= 0 && +s.pieces_done !== +s.pieces ? pcs(+s.pieces_done) + (s.kind === 'pickup' ? ' went on' : ' came off') : '';
     return [p && real ? p + ' planned' : p, real, trim(s.what)].filter(Boolean).join(', ');
@@ -330,12 +330,13 @@
    * page(l, o) -> html.  l: the load as the list has it, with facts, history and asks.  o.who: the row with who to contact.  o.docs: the paperwork rows, ready made.  o.back: null leaves out the way back to the list (the page behind an emailed link has none).  */
   function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function fact(k, v, small) { return v ? '<div><dt>' + k + '</dt><dd>' + v + (small ? '<small>' + small + '</small>' : '') + '</dd></div>' : ''; }
-  /* What is on it, as far as the office says. Without its words: the pieces, or nothing. */
-  function onIt(l) {
+  /* What is on it, as far as the office says: {what, n, w}. When it stands only with the stops, it is added up from the pickups. The load sheet asks here too. */
+  function freight(l) {
     var f = l.facts || {}, fr = f.freight || {}, a = stops(l), what = trim(l.commodity || fr.what), n = +(l.pieces || fr.pieces) || 0, w = +(l.weightLb || fr.weight_lb) || 0;
     if (!what && a) { what = a.filter(function (s) { return s.kind === 'pickup'; }).map(function (s) { return trim(s.what); }).filter(function (x, i, z) { return x && z.indexOf(x) === i; }).join(', '); if (!n) a.forEach(function (s) { if (s.kind === 'pickup') n += +s.pieces || 0; }); }
-    return [what && what.charAt(0).toUpperCase() + what.slice(1), n ? pcs(n) : '', w ? commas(w) + ' lb' : ''].filter(Boolean).join(', ');
+    return { what: what && what.charAt(0).toUpperCase() + what.slice(1), n: n, w: w };
   }
+  function onIt(l) { var x = freight(l); return [x.what, x.n ? pcs(x.n) : '', x.w ? commas(x.w) + ' lb' : ''].filter(Boolean).join(', '); }
   /* What is on it and what it rides on, one line under the numbers. What the office does not send is not there. */
   function onLine(l) {
     var a = [['Commodity', onIt(l)], ['Trailer', trim(l.equipment)]].filter(function (x) { return x[1]; });
@@ -477,5 +478,5 @@
 
   /* what load-track.js needs of the readings above */
   var parts = { said: said, done: done, known: known, waiting: waiting, stopLoad: stopLoad, kindName: kindName, also: ALSO };
-  window.EFGLoad = { parts: parts, page: page, nextBy: nextBy, canAsk: canAsk, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, onLine: onLine, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
+  window.EFGLoad = { parts: parts, page: page, nextBy: nextBy, canAsk: canAsk, freight: freight, commas: commas, when: when, whenSet: whenSet, calm: calm, thanks: thanks, repeat: repeat, first: first, onLine: onLine, moves: moves, plan: plan, paperwork: paperwork, podFirst: podFirst, again: again, bind: bind, extras: extras, quiet: quiet, line: lineOf, ics: ics, card: card, chip: chip, tell: tell, needs: needs, flags: flags, shown: shown, after: after, there: there, thereSay: thereSay, refs: refs, refsOf: refsOf, also: also, alerts: alerts, ahead: ahead, at: at, win: win, fdate: fdate, today: today, dayIso: dayIso, city: city, lane: lane, title: title, esc: esc, stages: STAGES, stage: stage, stageName: stageName, tag: tag, stops: stops, nextStop: nextStop, nthSay: nthSay, stopWhen: stopWhen, total: total, near: near_ };
 })();

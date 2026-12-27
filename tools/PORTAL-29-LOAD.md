@@ -7,7 +7,7 @@ Every field is optional. What is not sent is not shown. All text goes out as typ
 | Field | What | Shows |
 |---|---|---|
 | `carrier` | `{name, usdot, mc, vetted}`. `vetted: true` only with a passed check for this carrier on this load | From Covered on |
-| `driver` | `{truck, trailer, name, phone}`. Ten digits for the phone | From Dispatched until Delivered. The page hides it outside that time, but the office must stop sending it too |
+| `driver` | `{truck, trailer, name, phone}`. Ten digits for the phone: one with an extension is not shown | From Dispatched until Delivered. The page hides it outside that time, but the office must stop sending it too |
 | `pickup`, `delivery` | as today, and `street`, `zip`, `site` | With the stop |
 | `stops[]` | as today, and `street`, `zip`, `site`, `came` (when the truck got there) | With each stop |
 | `eta` | `{at, said_at, source}`, as today | Expected arrival |
@@ -22,7 +22,7 @@ A carrier that changes after Covered stays held until Luke shows it, as before.
 
 ## The load sheet
 
-`#/load/ID/sheet` in the portal, "Print" on the page behind an email. It uses the fields above and the papers on file. It never has a rate.
+`#/load/ID/sheet` in the portal, "Print" on the page behind an email. It uses the fields above and the papers on file. It never has a rate. What EFG shared as late or wrong always stands on it, also without a new time.
 
 ## The sheet as a link
 

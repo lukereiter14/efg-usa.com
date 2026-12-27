@@ -37,11 +37,19 @@
   function late(l) { return !!(l.facts && l.facts.late); }
   function planOf(l) { var o = {}; if (late(l)) L.plan(l.facts).forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   function etaOf(l, r) { var e = l.facts ? l.facts.eta : l.expectedAt && { at: l.expectedAt }; return e && Date.parse(e.at) > Date.now() && !r.over && !r.dead && !L.there(l) ? e : null; }
-  function alerts(l, r, behind) {      // behind: the late one, which stands under the times it explains. The others come first
-    var cells = planOf(l)['Now expected'] || etaOf(l, r);
-    return L.alerts(l).filter(function (a) { return (a[0] === 'late' && !!cells) === !!behind; }).map(function (a) {
-      var rows = (a[4] || []).filter(function (x) { return !(cells && (x[0] === 'Was due' || x[0] === 'Now expected')); }), head = cells && a[0] === 'late' ? a[1].replace(/^Running late, .*/, 'Running late') : a[1];
-      return '<div class="lp-alert" data-k="' + a[0] + '"><b>' + esc(head) + '</b>' + (rows.length ? '<dl class="lp-plan">' + rows.map(function (x) { return row(x[0], esc(x[1])); }).join('') + '</dl>' : a[2] ? '<span>' + esc(a[2]) + '</span>' : '') + '<span class="lp-src">' + esc(a[3]) + '</span></div>';
+  /* When it gets there, in words: the time EFG shared with the late one, else the time that was reported. The top, the last stop and the load sheet say the same one. */
+  function expected(l, r) { var e = etaOf(l, r); return planOf(l)['Now expected'] || e && at(e.at) || ''; }
+  /* What EFG shared that is wrong: [{k, head, rows, say, src, behind}]. The load sheet uses it too, so a print never leaves out what the page says. behind: the late one, which stands under the times it explains. */
+  function wrong(l, r) {
+    var cells = expected(l, r);
+    return !l.facts ? [] : L.alerts(l).map(function (a) {
+      var lt = a[0] === 'late' && !!cells;
+      return { k: a[0], head: lt ? a[1].replace(/^Running late, .*/, 'Running late') : a[1], rows: (a[4] || []).filter(function (x) { return !(cells && (x[0] === 'Was due' || x[0] === 'Now expected')); }), say: a[2], src: a[3], behind: lt };
+    });
+  }
+  function alerts(l, r, behind) {
+    return wrong(l, r).filter(function (a) { return a.behind === !!behind; }).map(function (a) {
+      return '<div class="lp-alert" data-k="' + a.k + '"><b>' + esc(a.head) + '</b>' + (a.rows.length ? '<dl class="lp-plan">' + a.rows.map(function (x) { return row(x[0], esc(x[1])); }).join('') + '</dl>' : a.say ? '<span>' + esc(a.say) + '</span>' : '') + '<span class="lp-src">' + esc(a.src) + '</span></div>';
     }).join('');
   }
 
@@ -106,12 +114,12 @@
     return P.waiting(l).filter(function (a) { return s.first && a.what.indexOf('pickup') === 0 || s.last && a.what.indexOf('delivery') === 0; }).map(function (a) { return '<p class="lp-pend">You asked for ' + esc(/_date$/.test(a.what) ? L.fdate(a.wanted_on) : city(a)) + '.</p>'; }).join('');
   }
   function list(l) {
-    var a = stops(l), f = l.facts, r = window.EFGTrack.road(l), e = etaOf(l, r); if (!a.length) return '';
+    var a = stops(l), f = l.facts, r = window.EFGTrack.road(l), e = expected(l, r); if (!a.length) return '';
     return '<div class="ls-h" aria-hidden="true"><span></span><span>Stop</span><span>Planned</span><span>Arrived</span><span>Finished</span></div><ol class="ls-stops">' + a.map(function (s) {
       var pick = s.kind === 'pickup', st = s.state_ === 'done' ? 'done' : s.state_ === 'there' || s.next ? 'now' : 'later', fin = told(s.done, 'Yes');
       return '<li data-state="' + st + '" data-stop="' + s.n + '"><span class="lp-sn" aria-hidden="true">' + s.n + '</span><div class="ls-p"><b>' + (pick ? 'Pickup' : 'Delivery') + ', ' + esc(city(s)) + '</b><span class="pt-sr"> (stop ' + s.n + ', ' + (s.state_ === 'done' ? 'done' : s.state_ === 'there' ? 'the truck is here' : s.next ? 'next' : 'not yet') + ')</span>' +
         (s.site || s.street ? '<span>' + esc([s.site, s.street].filter(Boolean).join(', ')) + '</span>' : '') + (s.load ? '<span>' + esc(s.load) + '</span>' : '') + (s.say ? '<span>EFG: ' + esc(s.say) + '</span>' : '') + pend(l, s) + '</div>' +
-        '<dl class="ls-t"><div class="ls-pl"><dt>' + (s.plan ? s.how : 'Planned') + '</dt><dd>' + nb(esc(s.plan || 'No day yet')) + '</dd></div>' + (s.came ? '<div class="ls-in"><dt>Arrived</dt><dd>' + nb(esc(told(s.came, 'Yes'))) + '</dd></div>' : s.last && e && s.kind === 'delivery' ? '<div class="ls-in ls-ex"><dt>Expected</dt><dd>' + nb(esc(at(e.at))) + '</dd></div>' : '') +
+        '<dl class="ls-t"><div class="ls-pl"><dt>' + (s.plan ? s.how : 'Planned') + '</dt><dd>' + nb(esc(s.plan || 'No day yet')) + '</dd></div>' + (s.came ? '<div class="ls-in"><dt>Arrived</dt><dd>' + nb(esc(told(s.came, 'Yes'))) + '</dd></div>' : s.last && e && s.kind === 'delivery' && !s.done && !r.dead ? '<div class="ls-in ls-ex"><dt>Expected</dt><dd>' + nb(esc(e)) + '</dd></div>' : '') +
         (s.done ? '<div class="ls-out"><dt>' + (pick ? 'Loaded' : 'Unloaded') + '</dt><dd>' + nb(esc(fin)) + '</dd></div>' : '') + '</dl></li>';
     }).join('') + '</ol>' + (f && f.stops_as_of && L.stops(l) ? '<p class="lp-src">Stops as of ' + esc(at(f.stops_as_of)) + '</p>' : '');
   }
@@ -147,5 +155,5 @@
   /* "Send this on" is on this page: its button opens the fold and goes there. */
   function sends(box) { var b = box.querySelector('#ls-on'), d = box.querySelector('.lk-fold details'); if (!b || !d) return; b.hidden = false; b.addEventListener('click', function () { d.open = true; to(d.parentNode); }); }
 
-  window.EFGShow = { top: top, list: list, stops: stops, truck: truck, driver: driver, truckBox: truckBox, wide: wide, wideBox: wideBox, acts: acts, bind: bind, pod: pod, sends: sends, under: under, told: told, where: where, eta: etaOf };
+  window.EFGShow = { top: top, list: list, stops: stops, truck: truck, driver: driver, truckBox: truckBox, wide: wide, wideBox: wideBox, acts: acts, bind: bind, pod: pod, sends: sends, under: under, told: told, where: where, expected: expected, wrong: wrong };
 })();

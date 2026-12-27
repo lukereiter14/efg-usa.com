@@ -5,6 +5,10 @@
 .sh-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:10px 24px;margin-top:14px;padding:12px 0 11px;border-block:1px solid #14263D}
 .sh-now dt{font-size:.875rem}
 .sh-now dd{font:700 1.125rem/1.35 var(--disp);color:#14263D}
+.sh-bad{display:grid;gap:4px 40px;padding:10px 0 9px;border-bottom:1px solid #14263D}
+.sh-bad b{font:700 1.125rem/1.35 var(--disp);color:#14263D}
+.sh-bad dt{font-size:.875rem}
+.sh-bad dl{display:grid;gap:4px 40px}
 .sh small,.sh td span,.sh li span{display:block;font:400 .875rem/1.4 var(--disp);color:#56636F}
 .sh h4{margin:20px 0 2px}
 .sh section>dl>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:12px;padding:5px 0 4px;border-top:1px solid var(--line)}
@@ -16,8 +20,11 @@
 .sh section>p{padding-top:4px}
 .sh .sh-stops th:nth-child(-n+2){width:31%}
 .sh .sh-stops td b{color:#14263D}
+.sh .sh-stops .sh-ex{color:#14263D;font-weight:700}
 @media (min-width:640px){
   .sh-two{grid-template-columns:1fr 1fr}
+  .sh-bad{grid-template-columns:minmax(9.5rem,auto) minmax(0,1fr)}
+  .sh-bad dl{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 }
 @media screen and (max-width:639px){
   .sh-stops,.sh-stops :is(tbody,tr,td){display:block;width:auto}
@@ -40,7 +47,28 @@
   .sh .pp-no1{padding-top:10px}
   .sh-now{margin-top:10px;padding:8px 0 7px}
   .sh h4{margin-top:15px;break-after:avoid}
-  .sh-two{grid-template-columns:1fr 1fr}
+  .sh-bad{grid-template-columns:minmax(9.5rem,auto) minmax(0,1fr);padding:7px 0 6px;break-inside:avoid}
+  .sh-bad dl{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .sh-bad b{font-size:1rem}
+  /* the logo, the load number and the lane stand on top of every page */
+  .sh.pp-sheet{display:table;width:100%;table-layout:fixed}
+  .sh-top{display:table-header-group;break-inside:avoid}
+  .sh-body{display:table-row-group}
+  .sh-two{grid-template-columns:1fr 1fr;break-inside:avoid}
+  /* many stops: the rest in three columns, so it takes less of the page */
+  .sh[data-many] .sh-two{grid-template:"num fr truck" auto "who fr truck" 1fr "who pap truck" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:0 28px}
+  .sh[data-many] .sh-two>div{display:contents}
+  .sh[data-many] .sh-num{grid-area:num}
+  .sh[data-many] .sh-fr{grid-area:fr}
+  .sh[data-many] .sh-truck{grid-area:truck}
+  .sh[data-many] .sh-who{grid-area:who}
+  .sh[data-many] .sh-pap{grid-area:pap}
+  .sh[data-many] section>dl>div{grid-template-columns:6.75rem minmax(0,1fr);gap:8px}
+  .sh[data-many] .sh-stops th:first-child{width:33%}
+  .sh[data-many] .sh-stops th:nth-child(2){width:30%}
+  .sh[data-many] .sh-stops td{padding-block:3px 2px}
+  .sh[data-many] h4{margin-top:10px}
+  .sh.pp-sheet[data-many] .pp-foot{margin-top:8px;padding-top:6px}
   .sh :is(.sh-two section,li,dl>div){break-inside:avoid}
   .sh section>dl>div,.sh li{padding:4px 0 3px}
   .sh .pp-foot{margin-top:16px}

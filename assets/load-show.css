@@ -75,6 +75,12 @@
   .ls-head .pt-lh>.pt-chip{position:absolute;right:0;top:-40px;margin:0}
   .lp:not(:has(>.pt-back)) .ls-head .pt-lh>.pt-chip{top:-9px}
 }
+/* on a phone what is wrong stands right under the new time, before the appointment */
+@media (max-width:759px){
+  .ls-top:has(.ls-late){display:flex;flex-direction:column}
+  .ls-top:has(.ls-late)>.ls-cells{display:contents}
+  .ls-top .ls-late~div,.ls-cells:has(.ls-late)~:not(.lp-alert){order:1}
+}
 @media (max-width:599px){
   .ls-acts .btn{flex:1 1 auto;padding-inline:8px}
   .ls-acts>#ls-pod:not([hidden]){flex-basis:100%}
