@@ -23,7 +23,7 @@ function map(code, freight, way, box) {
   });
   const size = 19 * k; [code].concat(ends).forEach(c => {
     const p = US[c], o = PLACE[code + c] || [0, 24], off = p[1] < box[0] || p[2] > box[1] + box[3];      // a state outside the picture: its name stands where the arrow meets the edge
-    s += `<text x="${r1(off ? box[0] + o[0] * k : p[1] + o[0] * k)}" y="${r1(off ? box[1] + box[3] + o[1] * k : p[2] + o[1] * k)}" font-size="${r1(size)}" stroke-width="${r1(size * .26)}">${off ? name(c) : c}</text>`;
+    s += `<text x="${r1(off ? box[0] + o[0] * k : p[1] + o[0] * k)}" y="${r1(off ? box[1] + box[3] + o[1] * k : p[2] + o[1] * k)}" font-size="${r1(size)}" stroke-width="${r1(size * .26)}">${off ? (way === 'out' ? 'To ' : 'From ') + name(c) : c}</text>`;
   });
   const list = `<ol>${rows.map(l => `<li><span>${name(way === 'out' ? l.to : l.from)}</span> <b>${tons(l.k)}</b></li>`).join('')}</ol>`;
   return { svg: `<svg viewBox="${box.join(' ')}" role="img" aria-label="Map of ${way === 'out' ? 'where it goes from' : 'where it comes from into'} ${name(code)}. The same states are listed under it.">${s}</svg>`, list };
