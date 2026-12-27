@@ -155,7 +155,7 @@
     /* ---- the pieces. Each one is known to its last word, or it is no piece. bare: a day with no word for it. */
     function piece(i) { var p = piece_(i); return p && quiz.slice(i, p.n).some(Boolean) ? null : p; }      // "on a flatbed?" asks, it does not say. Only a town may have a question mark behind it: "to Atlanta GA?"
     function piece_(i) {
-      var j, k, a, b, x, on;
+      var j, k, a, b, x, on, m;      // m is its own: day() and the call for the next word use the one outside
       for (k = 2; k > 0; k--) if (READY.test(x = said(i, k)) || DROP.test(x)) { j = i + k; on = !sep[j] && /^(on|by)$/.test(w[j]); if (on) j++; a = !sep[j] && day(j); return a && (on || !a.num || !/^load/.test(x)) ? { n: a.n, put: !READY.test(x) ? 'by' : w[i + k] === 'by' && /^(pick|load)/.test(x) ? 'dayTo' : 'day', is: a.is, name: a.name } : null; }      // "load 1/2" can be half a load
       if ((a = day(w[i] === 'on' && !sep[i + 1] ? i + 1 : i))) return a.num ? null : { n: a.n, put: 'bare', is: a.is };
       for (k = 7; k > 0; k--) { x = said(i, k); if (OPEN.test(x)) return { n: i + k, put: 'open' }; if (POLITE.test(x)) return { n: i + k, put: '' }; if ((m = TARP.exec(x)) && !(k === 1 && i && /^\d+$/.test(w[i - 1]))) return x === 'tarped' && !sep[i + 1] && (b = piece_(i + 1)) && b.or ? null : { n: i + k, put: 'tarps', is: m[1] ? 'No' : 'Yes' }; if ((m = FREIGHT.exec(x)) && !town(i)) return { n: i + k, put: 'what', is: m[2], count: m[1] || '' }; if ((m = WEIGHT.exec(x))) { x = Math.round(+(m[1] || m[3]).replace(/,/g, '') * (m[2] || m[4] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; } }
@@ -442,7 +442,7 @@
       var t = desc.value, on_ = S().on(f); if (seen && seen.t === t && seen.on === on_ && (seen.fill || !fill)) return Promise.resolve(); if (!line(t)) { take({}, fill, t, on_); return Promise.resolve(); }
       return getMap(o.map).then(function (map) { if (f.isConnected && desc.value === t) scan(map, fill); });
     }
-    function scan(map, fill) { var t = desc.value, on_ = S().on(f), r = {}; try { if (root.EFGRead && line(t)) r = root.EFGRead.read(t, { today: now(), map: map, stops: on_ }); } catch (e) { r = {}; } take(r, fill, t, on_); }
+    function scan(map, fill) { var t = desc.value, on_ = S().on(f), r = {}; try { if (root.EFGRead && line(t)) r = root.EFGRead.read(t, { today: now(), map: map, stops: on_ }); } catch (e) { r = { broke: true }; if (root.console) root.console.error(e); } take(r, fill, t, on_); }
     function take(r, fill, t, on_) { seen = { t: t, on: on_, fill: fill }; facts = r; tick(); if (fill) put(r); else say('', ''); draw(); if (fill) fresh(); }
     function pending() { return !!line(desc.value) && !(seen && seen.t === desc.value && seen.on === S().on(f)); }
     function put(r) {
@@ -469,7 +469,7 @@
     /* Under the big box: what it filled in, a question about a town, and one quiet line of what was read. */
     function say(t, quest, clash) {
       var what = [factLine(), facts.po && 'PO ' + facts.po].filter(Boolean).join(', ');
-      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (clash ? '<p><b>The pickup and delivery days in it do not go together, so we left the days empty.</b></p>' : '') + (quest || '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
+      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (clash ? '<p><b>The pickup and delivery days in it do not go together, so we left the days empty.</b></p>' : '') + (quest || '') + (facts.broke ? '<p>We could not read all of this here. Check the boxes above. Your words still go to us whole.</p>' : '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
     }
     function same(v, w) { var x = S().place(v), y = S().place(w); return want(x.city || v) === want(y.city || w) && !(x.state && y.state && x.state !== y.state); }
     function ask(k, city, list) { return '<span class="qf-q" data-k="' + k + '"><b>' + esc(city) + ': which one?</b> ' + (list.length > 6 ? '<label class="qf-sr" for="' + f.elements[k].id + '-w">State or province</label><select id="' + f.elements[k].id + '-w" data-w="' + k + '"><option value="">State</option>' + list.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select>' : list.map(function (s) { return '<button type="button" class="qf-pick" data-w="' + k + '" value="' + s + '">' + s + '</button>'; }).join('')) + '</span>'; }

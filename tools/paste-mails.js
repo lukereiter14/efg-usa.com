@@ -215,5 +215,25 @@ module.exports = { today: '2026-12-28', mails: [
   ['kilograms in brackets', 'Pickup: Laredo, TX\nDelivery: Joliet, IL\nWeight (kg): 19050', { from: 'Laredo, TX', to: 'Joliet, IL' }],
   ['conestoga or tarped flatbed', 'Gary, IN to Tulsa, OK. Needs a conestoga or tarped flatbed.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Conestoga|Flatbed', mode: 'any' }],
   ['tarped flatbed or conestoga', 'Gary, IN to Tulsa, OK. Tarped flatbed or conestoga.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed|Conestoga', mode: 'any' }],
-  ['tarped flatbed', 'Gary, IN to Tulsa, OK. Needs a tarped flatbed.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', tarps: 'Yes' }]
+  ['tarped flatbed', 'Gary, IN to Tulsa, OK. Needs a tarped flatbed.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', tarps: 'Yes' }],
+  /* ---- "tarped" beside other words, and day lines with a word more */
+  ['tarped flatbed, two words', 'tarped flatbed', { trailers: 'Flatbed', tarps: 'Yes' }],
+  ['tarped flatbed with a weight', 'Gary, IN to Tulsa, OK. Tarped flatbed, 45,000 lb steel coils, pickup 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', tarps: 'Yes', weight: '45,000', commodity: 'steel coils', day: '2027-01-05' }],
+  ['tarped flatbed in a mail', 'Can you quote Gary, IN to Tulsa, OK?\nTarped flatbed, 45,000 lbs of coils.', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', tarps: 'Yes', weight: '45,000', commodity: 'coils' }],
+  ['flatbed, tarped, then a weight', 'Gary, IN to Tulsa, OK flatbed, tarped 45,000 lbs coils pickup 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', tarps: 'Yes', weight: '45,000', commodity: 'coils', day: '2027-01-05' }],
+  ['tarped and a weight, no commas', 'Gary IN to Tulsa OK tarped 45,000 lbs steel coils', { from: 'Gary, IN', to: 'Tulsa, OK', tarps: 'Yes', weight: '45,000', commodity: 'steel coils' }],
+  ['tarped 12 coils', 'Gary, IN to Tulsa, OK tarped 12 coils', { from: 'Gary, IN', to: 'Tulsa, OK', tarps: 'Yes', pieces: '12', commodity: 'coils' }],
+  ['tarped asap', 'flatbed tarped asap', { trailers: 'Flatbed', tarps: 'Yes' }],
+  ['tarped load of lumber', 'tarped load of lumber', { tarps: 'Yes', commodity: 'lumber' }],
+  ['labelled RFQ: hours and appt behind the day', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: 1/5 FCFS 7-3\nDelivery: 1/6 appt\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000', day: '2027-01-05', by: '2027-01-06' }],
+  ['labelled RFQ: ASAP and flexible', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: ASAP\nDelivery: flexible\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000' }],
+  ['labelled RFQ: next week', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: next week\nDelivery: 1/9\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000', by: '2027-01-09' }],
+  ['labelled RFQ: ready now, call ahead', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: ready now\nDelivery: Call ahead\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000' }],
+  ['labelled RFQ: by appointment', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: 1/5 0700-1500\nDelivery: 1/6 Appt Required\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000', day: '2027-01-05', by: '2027-01-06' }],
+  ['labelled RFQ: a word about the stop', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: 1/5\nDelivery: 1/6, call receiver 2 hrs prior\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000', day: '2027-01-05', by: '2027-01-06' }],
+  ['labelled RFQ: TBD', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: TBD\nDelivery: TBD\nEquipment: Flatbed\nWeight: 42,000 lbs', { from: 'Pittsburgh, PA 15222', to: 'Buffalo, NY 14201', trailers: 'Flatbed', weight: '42,000' }],
+  ['labelled RFQ: a place we do not know', 'Origin: Pittsburgh, PA 15222\nDestination: Buffalo, NY 14201\nPickup: 1/5\nDelivery: Smallville yard\nEquipment: Flatbed\nWeight: 42,000 lbs', { day: '2027-01-05', trailers: 'Flatbed', weight: '42,000' }],
+  ['loads of thanks', 'Gary, IN to Tulsa, OK. Loads of thanks!', { from: 'Gary, IN', to: 'Tulsa, OK' }],
+  ['a load of mine', 'a load of mine from Gary, IN to Tulsa, OK', { from: 'Gary, IN', to: 'Tulsa, OK' }],
+  ['whatever fits', 'Gary, IN to Tulsa, OK load of whatever you can fit', { from: 'Gary, IN', to: 'Tulsa, OK' }]
 ] };
