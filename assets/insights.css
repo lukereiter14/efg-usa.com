@@ -51,6 +51,7 @@
 @media (max-width:1000px){.in-moves{grid-template-columns:repeat(2,minmax(0,1fr))}.in-cyc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
 .in-chart{padding-left:0;margin-right:6px}.in-ends{z-index:1;width:auto;right:0;pointer-events:none}.in-ends span{right:auto}.in-ends .same{display:none}
+#in .in-read{min-height:2.8em}
 .in-key{display:block;margin-top:10px!important;font-size:15px;line-height:1.5;color:var(--fog)}
 .in-key span{display:block}.in-key span::before{content:"";display:inline-block;width:18px;height:4px;margin-right:10px;vertical-align:4px;background:var(--up)}.in-key .lo::before{background:var(--dn)}
 }
@@ -59,6 +60,8 @@
 .in-years span:first-child{transform:none}.in-track svg{height:64px}.in-track em.low{top:42px}.in-track li:not(.on) span,.in-track .on span{display:none}.in-track b{padding-right:0;font-size:15px}
 .in-moves{grid-template-columns:minmax(0,1fr);gap:22px}
 }
+/* on paper the dark parts stay dark, so white words and the EFG name can be read */
+@media print{.hd,.hd *,#in,#in *,.ft,.ft *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.in-chart,.in-cyc,.in-moves li{break-inside:avoid}}
 /* the folded parts */
 .in-fold{margin-top:0}
 .in-fold details>:is(p,ul){max-width:72ch}

@@ -1,5 +1,5 @@
 {
-  "_how": "What the trend on open-deck-market.html is made from. Next month: node tools/make-insights.js --get (downloads the file below), or save that file yourself and run node tools/make-insights.js path/to/file.csv. Then node tools/test-insights.js.",
+  "_how": "What the trend on open-deck-market.html is made from. Next month: node tools/make-insights.js --get (downloads the file below; behind a proxy put NODE_USE_ENV_PROXY=1 in front), or save that file yourself and run node tools/make-insights.js path/to/file.csv. Then node tools/test-insights.js.",
   "id": "PCU484230484230P",
   "file": "tools/data/PCU484230484230P.csv",
   "title": "Producer Price Index by Industry: Specialized Freight (Except Used Goods) Trucking, Long-Distance: Primary Services",

@@ -1,5 +1,5 @@
 // Writes the trend, the cycle and the moves into open-deck-market.html from the official file in tools/data. No libraries.
-//   node tools/make-insights.js --get         download the newest official file, then rebuild (needs fred.stlouisfed.org)
+//   node tools/make-insights.js --get         download the newest official file, then rebuild (needs fred.stlouisfed.org; behind a proxy put NODE_USE_ENV_PROXY=1 in front)
 //   node tools/make-insights.js new.csv       take a file you saved from that address, then rebuild
 //   node tools/make-insights.js               rebuild from the file already here
 //   node tools/make-insights.js --check       say if the page and the file disagree
@@ -32,11 +32,11 @@ function parts(rows, src) {
   const chart = `
     <p class="in-when">Newest figures: ${last}</p>
     <h2 class="in-head" id="in-h">${f.head}</h2>
-    <p class="in-what">The line compares what long-distance specialized trucking charges, flatbed included, with the same month a year before. Higher usually means trucks are harder to get.</p>
+    <p class="in-what">The line shows what long-distance specialized trucking charges, flatbed included, against the same months a year before, averaged over three months. Higher usually means trucks are harder to get.</p>
     <p class="in-read" aria-live="off"><span class="mse">Move along the line to read any month.</span><span class="tch">Tap or slide along the line to read any month.</span></p>
     <div class="in-chart">
       <div class="in-ends" aria-hidden="true"><span style="top:0">Tighter</span><span class="same" style="top:${mid}%">Same as the year before</span><span style="top:100%">Looser</span></div>
-      <div class="in-plot" role="slider" tabindex="0" aria-label="Trucking against the year before, by month" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${n}" aria-valuetext="${last}: ${data[n][2]}">
+      <div class="in-plot" role="slider" tabindex="0" aria-label="Trucking against the year before, three month average" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${n}" aria-valuetext="${R.span(st.last)}: ${data[n][2]}">
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><clipPath id="in-a"><path d="M0 0H1000V${mid}H0Z"/></clipPath><clipPath id="in-b"><path d="M0 ${mid}H1000V100H0Z"/></clipPath>
           <path class="g" d="${grid}"/><g class="hi" clip-path="url(#in-a)"><path class="f" d="${area}"/><path class="l" d="${line}"/></g><g class="lo" clip-path="url(#in-b)"><path class="f" d="${area}"/><path class="l" d="${line}"/></g><path class="z" d="M0 ${mid}H1000"/></svg>
         ${mark(top, 'Highest ', 'up')}${mark(low, 'Lowest ', 'dn')}
@@ -55,7 +55,7 @@ function parts(rows, src) {
   const moves = '\n      ' + f.moves.map(m => li(m)).concat(...R.SEASONS.map(s => s.moves.map(m => li(m, s)))).join('\n      ') + '\n      ';
   // the chart again, in words: months that say the same thing are put together
   const runs = []; data.forEach(d => { const r = runs[runs.length - 1]; if (r && r[2] === d[2]) r[1] = d[0]; else runs.push([d[0], d[0], d[2]]); });
-  const words = `<table><thead><tr><th scope="col">Months</th><th scope="col">Against the year before</th></tr></thead><tbody>${runs.reverse().map(r => `<tr><th scope="row">${R.month(r[0])}${r[0] === r[1] ? '' : ' to ' + R.month(r[1])}</th><td>${r[2][0].toUpperCase() + r[2].slice(1)}</td></tr>`).join('')}</tbody></table>`;
+  const words = `<table><thead><tr><th scope="col">Three months ending</th><th scope="col">Against the year before</th></tr></thead><tbody>${runs.reverse().map(r => `<tr><th scope="row">${R.month(r[0])}${r[0] === r[1] ? '' : ' to ' + R.month(r[1])}</th><td>${r[2][0].toUpperCase() + r[2].slice(1)}</td></tr>`).join('')}</tbody></table>`;
   const [ry, rm, rd] = src.read.split('-'), source = `<a href="${src.page}" rel="noopener">${esc(src.title)}</a>, series ${src.id}, ${src.publisher}. Newest month: ${last}. Read ${R.month(ry + '-' + rm).split(' ')[0]} ${+rd}, ${ry}.`;
   return { chart, moves, words, source };
 }
@@ -69,7 +69,7 @@ module.exports = { parse, parts, fill, MONTHS };
 if (require.main === module) (async () => {
   const src = JSON.parse(fs.readFileSync(SRC, 'utf8')), file = path.join(root, src.file), arg = process.argv[2], old = fs.readFileSync(file, 'utf8');
   let text = old;
-  if (arg === '--get') { const r = await fetch(src.download); if (!r.ok) throw new Error(src.download + ' answered ' + r.status); text = await r.text(); }
+  if (arg === '--get') { const r = await fetch(src.download).catch(e => { throw new Error('Could not reach ' + src.download + ' (' + ((e.cause && (e.cause.code || e.cause.message)) || e.message) + ').\nBehind a proxy: NODE_USE_ENV_PROXY=1 node tools/make-insights.js --get\nOr save that address as a file in your browser, then: node tools/make-insights.js path/to/file.csv'); }); if (!r.ok) throw new Error(src.download + ' answered ' + r.status); text = await r.text(); }
   else if (arg && arg !== '--check') text = fs.readFileSync(arg, 'utf8');
   const rows = parse(text, src.id);
   if (text !== old) {

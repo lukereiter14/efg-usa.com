@@ -29,6 +29,8 @@
   var LEVEL = 0.5, STEADY = 0.3, HOLD = 3;   // closer than LEVEL is "about the same"; a monthly move under STEADY is "steady"; a turn counts after HOLD months
 
   function month(ym) { return MON[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
+  // every reading is an average, so it is named by the three months it covers, never as one month
+  function span(ym) { return 'Three months to ' + month(ym); }
   // rows: [['2014-01', 125.2], ...] with no month missing. Gives the calm line: change on the year before, each month averaged with the two before it
   function trend(rows) {
     var yr = rows.map(function (r, i) { return i > 11 ? (r[1] / rows[i - 12][1] - 1) * 100 : null; }), out = [];
@@ -54,7 +56,7 @@
   function now(t) { var f = phases(t), i = f.length - 1; while (i && f[i - 1] === f[f.length - 1]) i--; return { phase: f[f.length - 1], since: t[i].m, last: t[t.length - 1].m }; }
   function season(date) { var n = (date.getMonth() + 1) * 100 + date.getDate(), s = SEASONS[SEASONS.length - 1]; SEASONS.forEach(function (x) { if (n >= x.from) s = x; }); return s; }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { PHASES: PHASES, SEASONS: SEASONS, month: month, trend: trend, say: say, phases: phases, now: now, season: season }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { PHASES: PHASES, SEASONS: SEASONS, month: month, span: span, trend: trend, say: say, phases: phases, now: now, season: season }; return; }
 
   var box = document.getElementById('in'), data = document.getElementById('in-data'); if (!box || !data) return;
   var D = JSON.parse(data.textContent), plot = box.querySelector('.in-plot'), hair = box.querySelector('.in-hair'), dot = box.querySelector('.in-dot'), out = box.querySelector('.in-read'), rest = out.innerHTML, last = D.length - 1, at = last;
@@ -67,7 +69,7 @@
 
   function show(i) {
     at = Math.max(0, Math.min(last, i));
-    var x = at / last * 100 + '%', p = D[at], name = month(p[0]);
+    var x = at / last * 100 + '%', p = D[at], name = span(p[0]);
     hair.style.left = dot.style.left = x; dot.style.top = p[1] + '%';
     plot.classList.add('on');
     out.textContent = ''; var b = document.createElement('b'); b.textContent = name + ':'; out.appendChild(b); out.appendChild(document.createTextNode(' ' + p[2]));

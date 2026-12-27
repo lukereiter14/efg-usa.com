@@ -27,6 +27,16 @@ const turn = R.now(line([1, 2, 3, 4, 5, 6, 7, 5, 4, 3, 2])); ok(turn.phase.id ==
 for (const [d, s] of [['2026-12-27', 'holiday'], ['2027-01-07', 'holiday'], ['2027-01-08', 'winter'], ['2027-02-15', 'spring'], ['2027-05-16', 'summer'], ['2027-10-31', 'summer'], ['2027-11-01', 'fall'], ['2027-12-01', 'holiday']]) ok(R.season(new Date(d + 'T12:00:00')).id === s, d + ' is ' + R.season(new Date(d + 'T12:00:00')).id);
 const t = R.trend(rows); ok(t.length === rows.length - 14 && M.MONTHS === 120, 'ten years of months');
 
+// each reading against the official file: add up the three months it names, and the same three a year before
+let near = 0; t.forEach((p, i) => { const k = i + 14, sum = j => rows[j][1] + rows[j - 1][1] + rows[j - 2][1], ch = sum(k) / sum(k - 12) - 1, w = R.say(t, i); if (/^about/.test(w)) { near++; ok(Math.abs(ch) < 0.006, p.m + ' is not about the same'); } else ok(/^above/.test(w) === ch > 0, R.span(p.m) + ' reads ' + w); });
+ok(near < t.length / 3, 'too many months read about the same');
+ok(/averaged over three months/.test(html.slice(html.indexOf('class="in-what"'), html.indexOf('class="in-read"'))), 'the sentence above the chart must say the line is an average');
+ok(html.includes('aria-valuetext="' + R.span(rows[rows.length - 1][0])) && html.includes('>Three months ending</th>'), 'the first reading and the table name three months');
+{ // no way out to the internet: the error says what to do, and nothing is written
+  const env = Object.assign({}, process.env, { NODE_USE_ENV_PROXY: '1', HTTPS_PROXY: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9', NO_PROXY: '', no_proxy: '' }), g = spawnSync(process.execPath, [path.join(__dirname, 'make-insights.js'), '--get'], { env, encoding: 'utf8' });
+  ok(g.status === 1 && g.stderr.includes(src.download) && /save that address/.test(g.stderr) && read(src.file) === csv, 'a failed download must name the address and the way round it: ' + g.stderr);
+}
+
 // every phase builds, and none of it breaks the word rules
 const BAD = /[$%\u2014]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\bbroker|\bpartner|\bdesk\b|\bfounder|\bcall\b|our lanes|our network|our carriers/i;
 for (const p of R.PHASES) for (const w of [p.head, p.means, ...p.moves.flat()]) ok(!BAD.test(w), p.id + ': ' + w);
@@ -47,7 +57,6 @@ ok(!/<(input|form|select|textarea)/.test(main), 'nothing to fill in');
       p.on('pageerror', e => ok(false, w + ' script error: ' + e.message)); await c.route(u => !u.href.startsWith(base), r => r.abort());
       await p.clock.setFixedTime(new Date(o.date || '2026-12-27T12:00:00')); await p.goto(base + 'open-deck-market.html'); await p.waitForSelector('#mk:not([aria-busy])'); return p;
     }
-    const last = R.month(rows[rows.length - 1][0]);
     for (const w of [360, 393, 768, 1024, 1440, 1920]) {
       const p = await open(w), f = await p.evaluate(() => {
         const box = e => e.getBoundingClientRect(), vis = e => box(e).width > 0 && getComputedStyle(e).display !== 'none', hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -63,22 +72,27 @@ ok(!/<(input|form|select|textarea)/.test(main), 'nothing to fill in');
     let p = await open(1440); const plot = p.locator('.in-plot'), out = p.locator('.in-read'), rest = await out.innerText();
     await plot.scrollIntoViewIfNeeded(); let b = await plot.boundingBox();
     const data = JSON.parse(await p.textContent('#in-data')), i = data.findIndex(d => d[0] === '2022-05');
-    await p.mouse.move(b.x + b.width * i / (data.length - 1), b.y + 60); ok(await out.innerText() === 'May 2022: ' + data[i][2] && /^above the year before, and rising$/.test(data[i][2]), 'hover: ' + await out.innerText());
+    await p.mouse.move(b.x + b.width * i / (data.length - 1), b.y + 60); ok(await out.innerText() === 'Three months to May 2022: ' + data[i][2] && /^above the year before, and rising$/.test(data[i][2]), 'hover: ' + await out.innerText());
     if (shots) await p.screenshot({ path: path.join(shots, 'insights-hover-1440.png') });
     await p.mouse.move(5, 5); ok(await out.innerText() === rest, 'the line goes back to its hint');
     for (let k = 0; k < 60 && !await plot.evaluate(e => e === document.activeElement); k++) await p.keyboard.press('Tab');
-    const val = () => plot.getAttribute('aria-valuetext'); ok((await val()).startsWith(last), 'keys start at the newest month');
-    await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.month(data[data.length - 2][0])), 'left arrow: ' + await val()); await p.keyboard.press('PageDown'); await p.keyboard.press('Home'); ok((await val()).startsWith(R.month(data[0][0])), 'home'); await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.month(data[0][0])), 'stops at the start'); await p.keyboard.press('End'); ok((await val()).startsWith(last), 'end');
+    const val = () => plot.getAttribute('aria-valuetext'); ok((await val()).startsWith(R.span(rows[rows.length - 1][0])), 'keys start at the newest month');
+    await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.span(data[data.length - 2][0])), 'left arrow: ' + await val()); await p.keyboard.press('PageDown'); await p.keyboard.press('Home'); ok((await val()).startsWith(R.span(data[0][0])), 'home'); await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.span(data[0][0])), 'stops at the start'); await p.keyboard.press('End'); ok((await val()).startsWith(R.span(rows[rows.length - 1][0])), 'end');
     await p.keyboard.press('Tab'); ok(await out.innerText() === rest, 'leaving by key puts the hint back'); await p.context().close();
     // touch: a tap reads a month, and a finger moving up or down still scrolls the page
     p = await open(393, { ctx: { hasTouch: true, isMobile: true } }); await p.locator('.in-plot').scrollIntoViewIfNeeded(); b = await p.locator('.in-plot').boundingBox();
-    await p.touchscreen.tap(b.x + b.width / 2, b.y + 80); ok(/^\w+ \d{4}: /.test(await p.innerText('.in-read')), 'a tap reads a month'); ok(await p.locator('.in-plot').evaluate(e => getComputedStyle(e).touchAction) === 'pan-y', 'the page can still scroll over the chart'); await p.context().close();
+    await p.touchscreen.tap(b.x + b.width / 2, b.y + 80); ok(/^Three months to \w+ \d{4}: /.test(await p.innerText('.in-read')), 'a tap reads a month'); ok(await p.locator('.in-plot').evaluate(e => getComputedStyle(e).touchAction) === 'pan-y', 'the page can still scroll over the chart'); await p.context().close();
     // the season follows the reader's day, and an old chart stops saying now
     p = await open(1440, { date: '2027-03-10T12:00:00' }); ok(/Get ahead of the thaw/.test(await p.innerText('.in-moves')), 'spring moves in March'); await p.context().close();
     const [y, m] = rows[rows.length - 1][0].split('-').map(Number);
     p = await open(1440, { date: new Date(y, m, 1 + 74, 12).toISOString() }); ok(await p.innerText('.in-track em') === 'Now', 'still now at 74 days'); await p.context().close();
     p = await open(1440, { date: new Date(y, m, 1 + 77, 12).toISOString() }); ok(await p.innerText('.in-track em') === 'Latest', 'an old chart says latest'); await p.context().close();
     p = await open(393); ok(await p.locator('.in-fold details').count() === 4 && !await p.locator('.in-fold details[open]').count(), 'four folded parts, all closed'); await p.context().close();
+    // on paper the dark part keeps its ground; with no script nothing says loading
+    p = await open(816); await p.emulateMedia({ media: 'print' }); ok(await p.evaluate(() => ['.hd', '.hd .lg', '#in', '.in-head', '.in-plot path'].every(s => getComputedStyle(document.querySelector(s)).printColorAdjust === 'exact')), 'the dark parts print as they look'); if (shots) await p.pdf({ path: path.join(shots, 'insights-print.pdf'), format: 'Letter' }); await p.context().close();
+    { const c = await browser.newContext({ viewport: { width: 393, height: 850 }, javaScriptEnabled: false }), q = await c.newPage(); await c.route(u => !u.href.startsWith(base), r => r.abort()); await q.goto(base + 'open-deck-market.html'); const s = await q.locator('#mk-wait').innerText(); ok(/needs JavaScript/.test(s) && !/Loading/.test(s), 'no script: ' + s); await c.close(); }
+    // reading a month never moves the chart
+    for (const w of [360, 393, 1440]) { p = await open(w); const y0 = await p.locator('.in-plot').evaluate(e => e.offsetTop + e.offsetParent.offsetTop); await p.locator('.in-plot').evaluate((e, k) => { const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * k, clientY: r.top + 9 })); }, data.findIndex(d => /^about/.test(d[2]) && d[0].endsWith('-02')) / (data.length - 1)); ok(await p.locator('.in-plot').evaluate(e => e.offsetTop + e.offsetParent.offsetTop) === y0, w + ' the chart jumps when a month is read'); if (shots && w === 393) await p.screenshot({ path: path.join(shots, 'insights-read-393.png') }); await p.context().close(); }
     await browser.close(); server.close();
   }
   console.log(fail ? fail + ' of ' + n + ' failed' : 'all ' + n + ' passed'); process.exit(fail ? 1 : 0);
