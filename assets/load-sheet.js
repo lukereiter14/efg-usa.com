@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   function trim(x) { return String(x == null ? '' : x).replace(/^\s+|\s+$/g, ''); }
-  var PAPER = { bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', ratecon: 'Rate confirmation', securement_photo: 'Photo' };
+  var PAPER = { signed_quote: 'Signed quote', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', ratecon: 'Rate confirmation', securement_photo: 'Photo' };
   function html(l, docs, o) {
     var L = window.EFGLoad, S = window.EFGShow, esc = L.esc, city = L.city, f = l.facts || {}, fr = f.freight || {}, st = S.stops(l), t = S.truck(l), r = window.EFGTrack.road(l), k = L.stage(f.milestone), plan = {}, w = S.where(l, r), due = r.over || r.dead ? '' : S.expected(l, r), on = L.freight(l), commas = L.commas;
     function row(a, b) { return b ? '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>' : ''; }

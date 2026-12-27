@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 
     const p = await browser.newPage({ viewport: { width, height: 1400 }, deviceScaleFactor: scale });
     await p.goto('http://127.0.0.1:' + server.address().port + '/portal-sample.html#/load/SAMPLE-3'); await p.waitForSelector('.lt-truck'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
     const height = await p.evaluate(() => {
-      const map = document.querySelector('.lp-map'); document.querySelectorAll('#pp-new,.pw,.lp-rep,.lp-ways,.lp-docs,.lp-ph,.sp-own').forEach(e => { e.style.display = 'none'; });
+      const map = document.querySelector('.lp-map'); document.querySelectorAll('.ls-cells > div:nth-child(n+2),.ls-cells .lt-sub,.ls-rd,.lp-first dl:empty,.ls-foot,.pp-night,.ls-acts,#pp-new,.pw,.lp-rep,.lp-ways,.lp-docs,.lp-ph,.sp-own').forEach(e => { e.style.display = 'none'; });
       document.querySelectorAll('.lp-first > *').forEach(e => { if (/\d:\d\d [AP]M/.test(e.textContent)) e.style.display = 'none'; });
       document.querySelectorAll('.ab-tel').forEach(e => { e.style.visibility = 'hidden'; }); return Math.floor(map.getBoundingClientRect().bottom); });      // right under the map stands the time of the last report
     const png = path.join(tmp, 'a.png'); await p.screenshot({ path: png, clip: { x: 0, y: 0, width, height } });

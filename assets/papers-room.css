@@ -48,7 +48,7 @@
 .mr-t td{color:#56636F}
 .mr-t td:nth-child(2){color:#1F2328}
 .mr-t td span{display:inline-block;margin-left:5px;white-space:nowrap}
-.mr-t td b{font:800 1.3125rem/1.25 var(--disp)}
+.mr-t td b{white-space:nowrap;font:800 1.3125rem/1.25 var(--disp)}
 .mr-t tr>:nth-child(2){width:31%}.mr-t tr>:nth-child(3){width:29%}
 .mr-l td:nth-child(n+2){width:6.5rem;white-space:nowrap}
 .mr-hold{margin-top:8px;color:#56636F}

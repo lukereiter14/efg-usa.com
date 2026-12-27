@@ -30,7 +30,7 @@ let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     ok(/Sample Carrier[\s\S]*USDOT 0000000[\s\S]*MC 000000[\s\S]*Vetted/.test(await text('.ls-truck')) && await p.isVisible('.ls-tel'), say + 'the truck, and the driver to call');
 
     await page('SAMPLE-8'); ok(/Size[\s\S]*Permits[\s\S]*Escorts[\s\S]*Travel/.test(await text('.ls-wide')), say + 'the oversize move');
-    const d = await page('SAMPLE-6'); ok(!/Sample Driver|555-0142|S-/.test(d) && /Sample Carrier/.test(d), say + 'delivered: the driver and the truck are gone'); ok(/Signed POD\s+On file/.test(await text('.ls-cells')), say + 'the POD at once');
+    const d = await page('SAMPLE-6'); ok(!/Sample Driver|555-0142|S-/.test(d) && /Sample Carrier/.test(d), say + 'delivered: the driver and the truck are gone'); ok(/POD\s+Signed/.test(await text('.ls-cells')), say + 'the POD at once');
     const z = await page('SAMPLE-9'); ok(!/Commodity|Trailer|Carrier|Oversize|Expected/.test(z), say + 'a load with no facts has no empty rows');
     await page('SAMPLE-2'); ok(/Vetted[\s\S]*Sample Driver/.test(await text('.lp-gate')) && !(await p.$('.ls-truck')), say + 'the check at the gate has the truck, once');
 
