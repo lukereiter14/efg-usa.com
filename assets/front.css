@@ -1,6 +1,6 @@
 /* Home only (body.fp). Loads after site.css, look.css, plain.css and live-deck.css, which still draw the header and the footer.
    Every section stands on the same two edges as the header. One dark map, one white working section, one photograph, one dark record, one photograph, one row of photographs, one grey close.
-   .fm  the freight map (front-map.js)      .fd  the deck and the trailer table (live-deck.js, front-deck.js)
+   .fm  the freight map (front-map.js)      .fd  the deck (live-deck.js)
    .fc1 the point of contact                .fv  carrier vetting (front-vet.js)
    .over oversize                           .ff4 four photographs        .cku  check us */
 .fp{--ink:#1F2328;--deep2:#16191C;--mist:#EEF1F2;--ln:#C6CDD2;--hot:#FF7A35;
@@ -105,6 +105,16 @@
 /* the 27 industries as plain links: shown without a script, and when the map or its figures do not come */
 @media (scripting:enabled){.fm:not(.fm-off) .fm-nos{display:none}}
 .fm-nos{margin-top:24px}.fp .fm-nos h3{font-size:1.25rem;font-weight:800;letter-spacing:-.014em}.fm-nos ul{columns:2;column-gap:24px;margin-top:8px}.fm-nos a{display:block;padding-block:11px}
+.fm-rest{display:none}
+@media (max-width:639px) and (scripting:enabled){
+.fm:not(.fm-off) .fm-under{padding-block:16px 20px}
+.fm:not(.fm-off) :is(.fm-of,.fm-say),.fm:not(.fm-off) .fm-short :is(.fm-rows li:nth-child(n+4),.fm-tabs,.fm-note,.fm-foot){display:none}
+.fm:not(.fm-off) .fm-short .fm-rows{margin-top:6px}
+.fp .fm:not(.fm-off) .fm-rest{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;color:#fff;font:700 1.0625rem/1.2 var(--disp);text-align:left}
+.fm-rest::after{content:"";width:8px;height:8px;margin-right:3px;border:solid var(--hot);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}
+.fm-rest[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.fm-rest+.fm-guide{margin-top:0}
+}
 @media (min-width:640px){.fm-nos ul{columns:3}}@media (min-width:1200px){.fm-nos ul{columns:5}}
 @media (max-width:999px){.fm-all{display:none}.fp main :is(.fv-say,.fc1,.over,.fd-note,.ff4 ul+p) a{padding-block:13px}}
 .fm-sm{display:none}
@@ -238,28 +248,7 @@
 }
 @container ldk (min-width:1180px){.fp .ldk-out{border-left:1px solid var(--ln)}.fp .ldk-out{justify-content:flex-start;gap:0}.fp .ldk-nums{grid-template-columns:none;gap:0}.fp .ldk-nums>div+div{margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)}.fp .ldk-nums b{font-size:clamp(1.875rem,1.2rem + 1.2vw,3rem)}}
 
-.fp .fd-h{margin-top:clamp(56px,5.4vw,112px)}
-.fp main .tv{width:100%;margin-top:clamp(20px,2.2vw,40px);border-collapse:collapse;text-align:left}
-.fp main .tv :is(th,td){padding:18px 24px 18px 0;border-bottom:1px solid var(--ln);vertical-align:top;font:400 var(--t)/1.35 var(--disp);color:var(--text)}
-.fp main .tv thead th{padding-block:0 12px;border-bottom:3px solid var(--ink);font-size:1rem;color:var(--text);vertical-align:bottom}
-.fp main .tv tbody th,.fp main .tv .tvh{font-weight:800;font-size:clamp(1.25rem,1.1rem + .6vw,1.75rem);line-height:1.15;color:var(--ink)}
-.fp main .tv tbody th a{padding-block:10px;margin-block:-10px;text-decoration-color:var(--sig);text-decoration-thickness:2px}
-.fp main .tv :is(th,td):first-child{padding-left:16px}
-.tv .tvn{display:block;visibility:hidden;margin-top:3px;font-weight:700;font-size:1rem;letter-spacing:0;line-height:1.2;color:#B43F06}.tv .on .tvn{visibility:visible}
-.tv .on{background:var(--mist);box-shadow:inset 4px 0 var(--sig)}
-@media (min-width:900px){.fp main .tv{table-layout:fixed}.fp main .tv th:nth-child(1){width:16%}.fp main .tv th:nth-child(2){width:12.5%}.fp main .tv th:nth-child(3){width:16.5%}.fp main .tv th:nth-child(4){width:15.5%}.fp main .tv th:nth-child(5){width:11%}}
 .fp .fd-note{margin-top:20px;max-width:none;font-size:1rem}
-@media (max-width:899px){
-.fp main .tv,.fp .tv tbody{display:block}.tv thead{position:absolute;clip-path:inset(50%)}
-.tv tbody{border-top:3px solid var(--ink)}
-.tv tbody tr{display:block;position:relative;padding-block:12px;border-bottom:1px solid var(--ln)}
-.fp main .tv tbody :is(th,td){display:inline;padding:0;border:0;line-height:1.45;font-size:1.0625rem}
-.fp main .tv tbody th{display:inline-block;min-width:70%;font-size:1.5rem;line-height:1.2}.fp main .tv .tvh{display:inline-block;min-width:30%;text-align:right;vertical-align:top;font-size:1.5rem;line-height:1.2}.fp .tv .tvn{display:none}.fp .tv .on .tvn{display:inline-block;margin:0 0 0 10px}
-.tv .tvw::after{content:". Deck "}.tv .tvl::after{content:", "}.tv .tvd::after{content:"\a0high."}.fp main .tv .tvb{display:block;margin-top:2px;color:var(--ink)}
-.fp main .tv .tvw::before{content:"";display:block;height:6px}
-.tv .tvh::after{content:" tall";font-weight:400;font-size:1.0625rem;color:var(--text)}
-.fp main .tv :is(th,td):first-child{padding-left:0}.tv .on{box-shadow:calc(-1*var(--gut)) 0 var(--mist),var(--gut) 0 var(--mist)}
-}
 
 /* ---------- one point of contact: the photograph, then the words ---------- */
 .fp .fc1{padding-bottom:0;background:var(--mist)}

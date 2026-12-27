@@ -110,17 +110,16 @@ body:is(.pl,.q,.ftp) .pbar .pnote{font-family:var(--disp)}
 }
 @media (max-width:700px){
 /* phones: every freight photo is the same width, edge to edge, uncropped, one under the other */
-.how .part>img,.hm .pix .pic img,.ind .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
-.ind .grp{display:flex;flex-wrap:wrap;gap:30px 16px}
+.how .part>img,.hm .pix .pic img{width:calc(100% + 2*var(--gut))!important;max-width:none;margin-inline:calc(-1*var(--gut))}
+/* Industries on a phone: a list. Small photo left, name and one line right, the same for all 27 */
+.ind .grp{display:grid;gap:0;padding-bottom:36px}
 .ind :where(main) .rw,.ind .col{display:contents}
-.ind .grp>.g{flex:0 0 100%;margin-bottom:-6px}
-.ind :where(main) .rw .pic{flex:0 0 100%}
-/* Industries: the first four stay large, every other one is a row with its photo on the left */
-.ind section:not(#industries-list) .grp{row-gap:22px}
-.ind section:not(#industries-list) .pic{display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
-.ind section:not(#industries-list) .pic img{grid-row:1/3;width:100%!important;margin-inline:0!important;aspect-ratio:4/3;height:auto;object-fit:cover}
-.ind section:not(#industries-list) .pic h3{margin-top:0;font-size:1.125rem}
-.ind section:not(#industries-list) .pic p{font-size:1rem}
+.ind .grp>.g{margin-bottom:12px}
+.ind .pic{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:14px;padding-block:10px;border-top:1px solid var(--ln,#CDD2D6)}
+.ind .rw:last-child>.pic:last-child{border-bottom:1px solid var(--ln,#CDD2D6)}
+.ind .pic img{grid-row:1/5;width:112px!important;height:76px!important;margin:0!important;aspect-ratio:auto!important;object-fit:cover}
+.ind .pic h3{grid-row:2;margin-top:0;font-size:1.125rem;line-height:1.2}
+.ind .pic p{grid-row:3;margin-top:3px;font-size:.9375rem;line-height:1.3}
 .hm .pix{row-gap:30px}.hm .pix>*{grid-row:auto!important}
 .hm .pix h2{grid-column:1/-1;margin-bottom:-6px}
 .hm .pix .pic{grid-column:1/-1}

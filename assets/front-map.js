@@ -114,6 +114,9 @@
     prev.addEventListener('click', function () { choose((at + ORDER.length - 1) % ORDER.length); }); next.addEventListener('click', function () { choose((at + 1) % ORDER.length); });
     sel.addEventListener('change', function () { choose(+sel.value); });
     var tabs = [].slice.call(box.querySelectorAll('.fm-tabs button')); tabs.forEach(function (b) { b.addEventListener('click', function () { byTab = true; if (list === b.value) return; list = b.value; show(); look(); }); }); $('.fm-tabs').hidden = false;
+    // a phone shows the three busiest lanes. The rest, the note and the source are one tap away (front.css, .fm-short)
+    var lower = $('.fm-under'), restB = $('.fm-rest');
+    restB.addEventListener('click', function () { var shut = lower.classList.toggle('fm-short'); restB.setAttribute('aria-expanded', String(!shut)); restB.textContent = shut ? 'More lanes and the source' : 'Show less'; if (shut) restB.scrollIntoView({ block: 'center' }); });
 
     // the arrows and the list above the map never move the page: the arrow stays under the thumb. Only the 27 names further down bring the map back into view
     // the other 26 sections and their lanes come with the first touch of the picker. If they take over four seconds the map moves on without them, and they join it when they are here
@@ -123,7 +126,7 @@
     [pick, all].forEach(function (b) { ['pointerenter', 'touchstart', 'focusin'].forEach(function (n) { b.addEventListener(n, function () { fetchBook(); }, { passive: true }); }); });
     function choose(i) {
       at = i; sel.value = i; shown.textContent = SAY[ORDER[i]][0]; var mine = ++turnTo, drawn = false;
-      function go() { if (mine !== turnTo || drawn && !BOOK) return; var again = drawn; drawn = true; opening = false; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group, entry()); if (!flipped) { flipped = true; book.open = true; } show(!again); if (!again) seen(); }
+      function go() { if (mine !== turnTo || drawn && !BOOK) return; var again = drawn; drawn = true; opening = false; group = info[ORDER[i]].from[0]; if (!byTab) list = opens(group, entry()); if (!flipped) { flipped = true; if (!restB.offsetParent) book.open = true; } show(!again); if (!again) seen(); }
       if (BOOK) return go(); setTimeout(function () { if (!drawn) go(); }, 4000); fetchBook().then(function () { if (!drawn || BOOK) go(); });
     }
     // the one exception: a phone held sideways and scrolled a little, with the lit lane gone up under the header. The whole cover fits that screen, so it comes back once and then stands still
