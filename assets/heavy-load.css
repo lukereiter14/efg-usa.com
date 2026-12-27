@@ -1,0 +1,73 @@
+/* A heavy haul load (heavy-load.js). Names for colors come from portal-app.css, light and dark. It comes after load-show.css. */
+.hv-need{margin-top:20px;padding:16px 18px 18px;border:1px solid var(--line);border-left:4px solid var(--sig);border-radius:4px}
+.hv-need ol{display:grid;gap:12px;margin:12px 0 16px;counter-reset:n}
+.hv-need li{position:relative;padding-left:40px;counter-increment:n}
+.hv-need li::before{content:counter(n);position:absolute;left:0;top:1px;display:grid;place-items:center;width:26px;height:26px;padding-top:2px;border-radius:50%;background:var(--sig);color:#1A222B;font:800 .9375rem/1 var(--disp)}
+.hv-need li b,.hv-need li span{display:block}
+.hv-need li b{color:var(--head)}
+.hv-c{display:grid;gap:28px 48px;margin-top:26px}
+.hv-c>div{min-width:0}
+.hv-s+.hv-s{margin-top:24px}
+.hv-s h3{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hv-d{margin-top:0}
+.hv-d>div{grid-template-columns:minmax(6rem,42%) minmax(0,1fr)}
+.hv-d dd{font-weight:700;color:var(--head)}
+.hv-f{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
+.hv-f a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:700;color:var(--head);text-underline-offset:4px}
+
+/* the map wears the colors of the load map, light and dark */
+.hv-map{margin:14px 0 6px;overflow:hidden;border-radius:4px;background:#1B2127;color:#E6EAEE}
+.hv-map svg{width:100%;height:auto}
+.hv-map path{fill:#39434C;stroke:#1B2127;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.hv-map path[data-k=in_hand]{fill:#DCE3EA}
+.hv-map path[data-k=ordered]{fill:#7D93A9}
+.hv-map path[data-k=needed]{fill:#F2641B}
+.hv-map path[data-k=none]{fill:#56636F}
+.hv-map text{text-anchor:middle;font:700 14px/1 var(--disp)}
+.hv-map .hv-off{fill:#8A97A3;font-weight:400;font-size:12px}
+.hv-map .hv-on{fill:#14263D;font-weight:800;font-size:17px}
+.hv-map .hv-on[data-k=none]{fill:#fff}
+.hv-map .hv-city{fill:#fff;font-size:15px;paint-order:stroke;stroke:#1B2127;stroke-width:4px;stroke-linejoin:round}
+.hv-map circle{fill:#1B2127;stroke:#fff;stroke-width:3}
+.hv-map figcaption{display:flex;flex-wrap:wrap;gap:4px 22px;padding:11px 16px 9px;background:#14181C;font-size:.9375rem}
+.hv-map figcaption span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:2px;background:#DCE3EA}
+.hv-map figcaption [data-k=ordered]::before{background:#7D93A9}
+.hv-map figcaption [data-k=needed]::before{background:#F2641B}
+
+/* the states: a table where there is room, one block for each state on a phone */
+.hv-t{width:100%;border-collapse:collapse;text-align:left}
+.hv-t small{display:block;font-size:.9375rem;line-height:1.45;color:var(--steel)}
+.hv-t tbody th{font-weight:700;color:var(--head)}
+.hv-t td{color:var(--ink)}
+.hv-b{display:inline-block;padding:3px 9px 1px;border:1px solid var(--field);border-radius:3px;color:var(--head);font:700 .9375rem/1.4 var(--disp);white-space:nowrap}
+.hv-b[data-k=in_hand]{border-color:var(--on);background:var(--on);color:var(--on-ink)}
+.hv-b[data-k=needed]{border-color:var(--deep);color:var(--deep)}
+@media (max-width:699px){
+  .hv-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hv-t,.hv-t tbody,.hv-t tr,.hv-t th,.hv-t td{display:block}
+  .hv-t tbody tr{position:relative;display:grid;gap:2px;padding:13px 0 12px;border-bottom:1px solid var(--line)}
+  .hv-t td:not([data-c=permit]){display:grid;grid-template-columns:7.25rem minmax(0,1fr);gap:10px}
+  .hv-t td:not([data-c=permit])::before{content:attr(data-l);color:var(--steel)}
+  .hv-t td[data-c=permit]>:first-child{position:absolute;right:0;top:12px}
+}
+@media (min-width:700px){
+  .hv-t th,.hv-t td{padding:12px 16px 11px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+  .hv-t thead th{padding-block:8px 6px;font-size:.9375rem;font-weight:400;color:var(--steel)}
+  .hv-need{padding:20px 24px 22px}
+}
+@media (min-width:1000px){
+  .hv-c{grid-template-columns:minmax(0,1.9fr) minmax(18rem,1fr)}
+  .hv-need ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px}
+}
+
+/* the short lines on the load itself: for a heavy haul load they stand under the top, with the way to the page */
+.ls-wide.hv-in{margin-top:20px;padding:14px 16px 16px;border:1px solid var(--line);border-left:4px solid var(--head);border-radius:4px}
+.hv-in .btn{margin-top:14px}
+.hv-in .hv-ask{margin-top:8px;font-weight:700;color:var(--deep)}
+@media (min-width:760px){
+  .ls-wide.hv-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 32px;align-items:center;padding:16px 24px 18px}
+  .hv-in .ls-d{display:flex;flex-wrap:wrap;gap:10px 44px;margin-top:4px}
+  .hv-in .ls-d>div{display:block;max-width:24rem;padding:0;border:0}
+  .hv-in .btn{grid-row:1/4;grid-column:2;margin:0}
+}
+@media print{.hv-map path{stroke:#fff}.hv .pt-back,.hv-need .btn,.hv .ls-acts{display:none!important}.hv-t tr,.hv-need,.hv-s{break-inside:avoid}}

@@ -6,7 +6,7 @@
   /* o: {view, mount(html, title, quiet), loads(), quotes(), docs(load), file(doc) -> Promise<{blob, name}>, on(days, hour) -> a time, day(n) -> a day, say(words) the answer to a quote, gave(quote) its shipment details came, map} */
   window.EFGLinkSample = function (o) {
     var CODE = '123456', L = window.EFGLoad, opened = {}, said = {}, links = {}, n = 0, now = null, name = '', ok = { ok: true };
-    var ZONE = { IN: 'America/Chicago', OH: 'America/New_York', TN: 'America/Chicago', OK: 'America/Chicago', MI: 'America/Detroit', KY: 'America/Kentucky/Louisville', PA: 'America/New_York', GA: 'America/New_York', NC: 'America/New_York', CO: 'America/Denver', MO: 'America/Chicago', IL: 'America/Chicago', WI: 'America/Chicago' };
+    var ZONE = 'ET CT DE FL GA MD MA ME NC NH NJ NY OH PA RI SC VA VT WV|MT CO MT NM UT WY ID|PT CA NV OR WA'.split('|').reduce(function (o, t) { t.split(' ').forEach(function (k, i, a) { if (i) o[k] = { ET: 'America/New_York', MT: 'America/Denver', PT: 'America/Los_Angeles' }[a[0]]; }); return o; }, { AZ: 'America/Phoenix', KY: 'America/Kentucky/Louisville', MI: 'America/Detroit' });      // every other state here is on Central time
     var RATE = { 'SAMPLE-3': 'SAMPLE-Q4', 'SAMPLE-6': 'SAMPLE-Q5' };      // the quote a load came from. The others get one made for them
     function no(why) { return { ok: false, why: why }; }
     function copy(x) { return JSON.parse(JSON.stringify(x)); }
