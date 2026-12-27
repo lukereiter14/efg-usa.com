@@ -73,7 +73,7 @@ module.exports = { today: '2026-12-28', mails: [
   ['steel plate, a half inch', 'Flatbed load of 1/2" plate from Gary, IN to Tulsa, OK, 46,000 lbs', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed', weight: '46,000', commodity: '1/2" plate' }],
   ['TBD in the sheet', 'Pickup: Gary, IN\nDelivery: Tulsa, OK\nReady date: TBD\nWeight: TBD\nEquipment: Flatbed\nPO: TBD', { from: 'Gary, IN', to: 'Tulsa, OK', trailers: 'Flatbed' }],
   /* The ones below were written after the reader, to see what it does with mails it was not made for. */
-  ['bundles of a length', 'Luke -\nLooking for pricing on a legal flatbed load out of Decatur, AL 35601 heading to Lubbock, TX 79404. Loads Wed 12/30 between 7a-3p, receiver open M-F. Product is rebar in 20 ft bundles, 47,200# total. Rate needed by EOD.\nThx\nMarcus', { from: 'Decatur, AL 35601', to: 'Lubbock, TX 79404', trailers: 'Flatbed', weight: '47,200' }],
+  ['bundles of a length', 'Luke -\nLooking for pricing on a legal flatbed load out of Decatur, AL 35601 heading to Lubbock, TX 79404. Loads Wed 12/30 between 7a-3p, receiver open M-F. Product is rebar in 20 ft bundles, 47,200# total. Rate needed by EOD.\nThx\nMarcus', { from: 'Decatur, AL 35601', to: 'Lubbock, TX 79404', day: '2026-12-30', trailers: 'Flatbed', weight: '47,200' }],
   ['towns inside a street address', 'Good afternoon,\nWe have a machine picking up at 2200 Commerce Pkwy, Rockford, IL 61109 on January 5th and delivering to 14 Mill Rd, Greenville, SC 29607 by January 8th. Machine is 16 ft long x 8 ft wide x 10 ft 4 in tall and weighs 27,500 lbs. Step deck required. Do you need anything else?\nJanet', { from: 'Rockford, IL 61109', to: 'Greenville, SC 29607', day: '2027-01-05', by: '2027-01-08', trailers: 'Step deck', weight: '27,500', size: '16|8|10\' 4"' }],
   ['a load tender', 'LOAD TENDER REQUEST\nLoad #: 88213\nShip Date: 12/30/26\nDelivery Date: 01/04/27\nShip From: Sample Pipe Co, 100 Foundry St, Birmingham, AL 35203\nShip To: Example Waterworks, 9 Reservoir Dr, Ocala, FL 34471\nEquipment: 48/53 Flatbed\nTarp: N\nWeight: 45,120\nPieces: 14 bundles\nCommodity: Ductile iron pipe', { from: 'Birmingham, AL 35203', to: 'Ocala, FL 34471', day: '2026-12-30', by: '2027-01-04', trailers: 'Flatbed', tarps: 'No', weight: '45,120', pieces: '14', commodity: 'Ductile iron pipe' }],
   ['a trailer word we do not know', 'Can u do Fresno CA to Boise ID? sd or rgn, load is 11\' tall. pick up monday', { from: 'Fresno, CA', to: 'Boise, ID', size: '||11' }],
@@ -369,5 +369,14 @@ module.exports = { today: '2026-12-28', mails: [
   ['second look, Tarps: Yes, crates only', 'Gary, IN to Tulsa, OK\nTarps: Yes, crates only', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['second look, Tarps: Yes on the motors, no on the frame', 'Gary, IN to Tulsa, OK\nTarps: Yes on the motors, no on the frame', { from: 'Gary, IN', to: 'Tulsa, OK' }],
   ['second look, Tarps: No, except the panels', 'Gary, IN to Tulsa, OK\nTarps: No, except the panels', { from: 'Gary, IN', to: 'Tulsa, OK' }],
-  ['second look: weekdays for both ends', 'Need a conestoga from Akron, OH to Nashville, TN. 5 coils, 45,000 lbs. Pick up Monday, deliver Tuesday.', { from: 'Akron, OH', to: 'Nashville, TN', trailers: 'Conestoga', pieces: '5', weight: '45,000', commodity: 'coils' }]
+  ['second look: weekdays for both ends', 'Need a conestoga from Akron, OH to Nashville, TN. 5 coils, 45,000 lbs. Pick up Monday, deliver Tuesday.', { from: 'Akron, OH', to: 'Nashville, TN', trailers: 'Conestoga', pieces: '5', weight: '45,000', commodity: 'coils' }],
+  ['third look: Load 1/4 del 1/5', 'Gary, IN to Tulsa, OK. Load 1/4 del 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-04', by: '2027-01-05' }],
+  ['third look: Pick 1/4 del 1/5', 'Gary, IN to Tulsa, OK. Pick 1/4 del 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-04', by: '2027-01-05' }],
+  ['third look: Load 1/4, unload 1/5', 'Gary, IN to Tulsa, OK. Load 1/4, unload 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-04', by: '2027-01-05' }],
+  ['third look: PU 1/4 DEL 1/5', 'Gary, IN to Tulsa, OK. PU 1/4 DEL 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-04', by: '2027-01-05' }],
+  ['third look: Tarp the crates only', 'Gary, IN to Tulsa, OK. Tarp the crates only', { from: 'Gary, IN', to: 'Tulsa, OK' }],
+  ['third look: Crates only need tarps', 'Gary, IN to Tulsa, OK. Crates only need tarps', { from: 'Gary, IN', to: 'Tulsa, OK' }],
+  ['third look: Pick up anytime between 1/5 and 1/8', 'Gary, IN to Tulsa, OK. Pick up anytime between 1/5 and 1/8', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', dayTo: '2027-01-08' }],
+  ['third look: Pick up anytime on 1/5', 'Gary, IN to Tulsa, OK. Pick up anytime on 1/5', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05' }],
+  ['third look: Pickup anytime 1/5, deliver 1/7', 'Gary, IN to Tulsa, OK. Pickup anytime 1/5, deliver 1/7', { from: 'Gary, IN', to: 'Tulsa, OK', day: '2027-01-05', by: '2027-01-07' }]
 ] };
