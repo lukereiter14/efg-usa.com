@@ -23,7 +23,7 @@
 .cvo{--gp:clamp(32px,5vw,104px);--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(50% + .05*var(--cw) - .55*var(--gp)) calc(.45*(var(--cw) - var(--gp)));column-gap:var(--gp);align-items:center}
 .cvo.rt{grid-template-columns:calc(.45*(var(--cw) - var(--gp))) calc(50% + .05*var(--cw) - .55*var(--gp));justify-content:end}.rt .wid{order:2}
 .wid{overflow:hidden;position:relative;height:100%;min-height:clamp(360px,calc(34vw/var(--zz)),680px)}
-.pl main.ld .wid img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:92% 72%}.pl main.ld .rt .wid img{object-position:0 50%}
+.pl main.ld .wid img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:70% 72%}.pl main.ld .rt .wid img{object-position:0 50%}
 .cvo .cvt{padding-block:clamp(36px,3.4vw,80px)}
 .pl main.ld .cvo dl{margin:clamp(18px,1.8vw,34px) 0 0}.cvo dl>div{display:grid;grid-template-columns:minmax(0,6.4fr) minmax(0,5.6fr);gap:0 20px;align-items:baseline;padding-block:12px 10px;border-top:1px solid var(--ln)}.cvo dl>div:last-child{border-bottom:1px solid var(--ln)}
 .pl main.ld .cvo dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .cvo dd{margin:0;font-size:var(--big);line-height:1.3}
@@ -51,7 +51,7 @@
 @media (max-width:899px){
 .pl main.ld .sec{padding-block:32px}
 .ld .cv .tx{padding-block:18px}.pl main.ld .cv .say1{margin-top:12px;max-width:46ch}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
-.cvo,.cvo.rt{display:block}.wid{aspect-ratio:1.75;height:auto;min-height:0}.rt .wid{aspect-ratio:2.4}.pl main.ld .rt .wid img{object-position:0 34%}
+.cvo,.cvo.rt{display:block}.wid{aspect-ratio:1.75;height:auto;min-height:0}.pl main.ld .wid img{object-position:92% 72%}.rt .wid{aspect-ratio:2.4}.pl main.ld .rt .wid img{object-position:0 34%}
 /* the picture is wider than the screen, so the machine fills it: 13 to 85% across, from just over the cab to under the last row unit */
 .ld .cov{position:relative;aspect-ratio:1.2}.pl main.ld .cov img{position:absolute;left:-18%;bottom:0;width:139%;max-width:none}
 /* on a phone the words come first, so no photo lies on another */
@@ -67,3 +67,5 @@
 @media (min-width:700px) and (max-width:899px){.ld .lmm svg text{font-size:23px}}
 @media (min-width:900px) and (max-width:1199px){.ld .lmm svg text{display:none}}
 @media (min-width:1200px){.ld .lmm svg text{font-size:24px}}@media (min-width:1200px) and (max-width:1439px){.ld .lmm svg text{font-size:29px}}
+/* side by side in a narrow window: far enough right to keep the whole load on the deck */
+@media (min-width:900px) and (max-width:1199px){.pl main.ld .rt .wid img{object-position:72% 50%}}
