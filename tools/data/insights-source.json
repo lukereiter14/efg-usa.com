@@ -1,0 +1,12 @@
+{
+  "_how": "What the trend on open-deck-market.html is made from. Next month: node tools/make-insights.js --get (downloads the file below; behind a proxy put NODE_USE_ENV_PROXY=1 in front), or save that file yourself and run node tools/make-insights.js path/to/file.csv. Then node tools/test-insights.js.",
+  "id": "PCU484230484230P",
+  "file": "tools/data/PCU484230484230P.csv",
+  "title": "Producer Price Index by Industry: Specialized Freight (Except Used Goods) Trucking, Long-Distance: Primary Services",
+  "publisher": "US Bureau of Labor Statistics, on the St. Louis Fed's FRED site",
+  "page": "https://fred.stlouisfed.org/data/PCU484230484230P",
+  "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU484230484230P",
+  "read": "2026-12-21",
+  "readNote": "First file: all 155 months from the FRED table page, last updated December 15, 2026, read twice in different slices, both reads the same on every month.",
+  "covers": "https://www.naics.com/naics-code-description/?code=484230"
+}
