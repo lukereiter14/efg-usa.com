@@ -91,7 +91,7 @@
       // the fourth: down, held over the deck, taken away
       var c4 = sm(2.18, 2.42, v), a4 = sm(2.76, 2.94, v), y4 = mix(24, 1.7, c4) + a4 * 26; at(E.c3, { transform: 'translate(' + CX4 + ' ' + r3(-DECK - y4) + ')' }); op(E.c3, y4 > 23.5 ? 0 : 1); var four = v > 2.3 && v < 2.84;
       // plate, then beams
-      var pl = [sm(3.1, 3.28, v), sm(3.18, 3.36, v)], pg = sm(4, 4.14, v), b = sm(4.08, 4.3, v); for (i = 0; i < 2; i++) { var yp = (1 - pl[i]) * 22 + pg * 24; at(E.p[i], { transform: 'translate(' + PX[i] + ' ' + r3(-DECK - yp) + ')' }); op(E.p[i], yp > 21 ? 0 : 1); op(E.q[i], clip((pl[i] - .8) * 5) * (1 - pg * 5)); }
+      var pl = [sm(3.1, 3.28, v), sm(3.18, 3.36, v)], pg = sm(3.92, 4.06, v), b = sm(3.98, 4.16, v); for (i = 0; i < 2; i++) { var yp = (1 - pl[i]) * 22 + pg * 24; at(E.p[i], { transform: 'translate(' + PX[i] + ' ' + r3(-DECK - yp) + ')' }); op(E.p[i], yp > 21 ? 0 : 1); op(E.q[i], clip((pl[i] - .8) * 5) * (1 - pg * 5)); }
       at(E.bm, { transform: 'translate(' + BX + ' ' + r3(-DECK - (1 - b) * 22) + ')' }); op(E.bm, b < .04 ? 0 : 1); op(E.bt, (b - .8) * 5);
       // the bare deck: 12 + 6 + 6 + 12 feet of it
       var g = sm(1.42, 1.58, v), gf = 1 - sm(2.1, 2.18, v), y = -DECK - (ph ? 1.7 : 1.25), t = ph ? .95 : .5, run = 36 * g, segs = [[0, 12], [16, 22], [26, 32], [36, 48]], pad = ph ? .5 : .3;

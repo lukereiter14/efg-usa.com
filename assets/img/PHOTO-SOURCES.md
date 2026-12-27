@@ -264,7 +264,7 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-combine: https://www.pexels.com/photo/17680166/ (Pexels licence), Agricultural; the maker name and model painted out
 - b-boats: https://www.pexels.com/photo/13059995/ (Pexels licence), Boats; registration numbers cleaned
 - b-block: https://www.pexels.com/photo/37528607/ (Pexels licence), Brick and block
-- b-framing: https://www.pexels.com/photo/37627682/ (Pexels licence), Building materials
+- b-framing: https://www.pexels.com/photo/37627682/ (Pexels licence), Building materials; cut again Dec 27, see the redesign entry below
 - b-containers: https://www.pexels.com/photo/16244327/ (Pexels licence), Containers
 - b-conveyor: https://images.unsplash.com/photo-1684695747561-9372850cf165 (Unsplash licence), Conveyors
 - b-timber: https://www.pexels.com/photo/40441985/ (Pexels licence), Crane mats and timber
@@ -422,3 +422,6 @@ Out, and gone from the folder (git has them): w-freight, w-pickup and w-tarped-l
 Tanks and vessels keeps its own photo, b-tank. Out, and gone from the folder: the older b-heavy and b-heavy-rig (git has them).
 - lead-steel-girders: https://images.unsplash.com/photo-1708786910201-eb908f463782 (Unsplash licence, by Nathan Sack, https://unsplash.com/photos/a-crane-is-on-the-side-of-a-train-track-em4mkYiN_54), Steel and metals cover, edge to edge. Rust colored bridge girders being set beside a river, part of a red crawler crane, a white arch bridge behind. Cut only, nothing painted: x 0 to 92%, y 0 to 46% of the original. Never show anything lower: the crane firm's name and number are there. The phone cut (lead-steel-girders-phone-480, -800 and -1200.webp) is made by hand, girders only, no crane, with the last strip of its bottom left off because letters were chalked on a beam there.
 Steel, December 27: b-coil-plant moved from the opening to Covered or open, edge to edge. b-coils is out and gone from the folder (git has it): the trailer under it is not a US flatbed.
+
+## Dec 27, Building materials, the redesign
+- b-framing: https://www.pexels.com/photo/37627682/ (Pexels licence), Building materials cover. The page's own photo, cut again from the 6000 x 3368 original. Cut away: the right 22%, where a man stood at the roof edge, and with it a power tool with its maker's name. Painted out: all the words on the home builder's sign at the front left (its name, lot, tract, plan and address), so a plain grey board stands there. Also painted out, in each thing's own colour: a maker's name and other print on the carton in the garage opening, the labels on the boxes beside it, a maker's name and mark in red on the grey sheet by the orange netting, and a mill stamp on the loose OSB sheet at the right. Colour, light and everything else as photographed. Left: "LOT" and a number in marker on one truss, and faint print too small to read on a white sheet at the right edge. 2560 wide. The phone cut (b-framing-phone-480, -800 and -1200.webp) is made by hand from the same cleaned file, x 5 to 78% of the original. Do not go back to the wider cut, and do not use the twin 37627681.

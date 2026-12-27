@@ -79,7 +79,7 @@
 .lmw{grid-column:1/-1}.pl main.ld .lmw p{max-width:none}
 .lmm,.lml{margin-top:clamp(16px,2vw,36px)}.lmm svg{width:100%;height:auto}
 .ld svg .us{fill:#262E35;stroke:#121518;stroke-width:1}.ld svg .on3{fill:#64727D}
-.ld svg .arc{vector-effect:none;stroke:#fff;stroke-width:3;stroke-linecap:butt;stroke-dasharray:1 1.2;stroke-dashoffset:clamp(0,1 - (var(--q,1)*1.6 - .35 - var(--a))/var(--b),1)}
+.ld svg .arc{vector-effect:none;stroke:#fff;stroke-width:3;stroke-linecap:butt;stroke-dasharray:1 1.2;stroke-dashoffset:clamp(0,1 - (var(--q,1)*2 - .35 - var(--a))/var(--b),1)}
 .ld svg .sq{fill:#fff;stroke:#121518;stroke-width:1.5}
 .ld .lmm svg text{font-size:17px;font-weight:700;paint-order:stroke;stroke:#121518;stroke-width:4px;stroke-linejoin:round}.ld .lmm svg .e{text-anchor:end}.ld .lmm svg .m{text-anchor:middle}
 .pl main.ld .lml caption{display:table-caption}.pl main.ld .lml tbody{display:table-row-group}.pl main.ld .lml table{display:table;width:100%!important;margin:0;border-collapse:collapse;border:0}.pl main.ld .lml caption{caption-side:top;text-align:left;padding:0 0 12px;font:400 16px/1.4 var(--disp);color:var(--dim)}
