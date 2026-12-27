@@ -1,0 +1,49 @@
+/* approved-vendor.html only, loads last. The opening is the capability sheet itself: both pages, standing on the dark top. */
+.vt{position:relative;overflow:hidden;background:#16191C;color:#fff}
+.vt::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 74% 46%,#3A444C 0,rgba(58,68,76,0) 100%)}
+.vt .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,96px);align-items:center;padding-block:clamp(40px,4vw,76px) 0}
+.vt h1{max-width:11ch;font-weight:900;font-size:clamp(2.625rem,1.2rem + 3.5vw,5rem);line-height:1;letter-spacing:-.03em;color:#fff;text-wrap:balance}
+.pl main .vt .vt-w>p{max-width:40ch;margin-top:20px;font-size:clamp(1.125rem,1rem + .5vw,1.4375rem);line-height:1.45;color:#D5DADD}
+.pl main .vt .vt-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;margin-top:28px!important}
+.pl main .vt .vt-b{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:9px 24px 8px;border-radius:4px;background:#fff;color:#16191C!important;font-weight:800;font-size:1.125rem;line-height:1.25;text-decoration:none}
+.pl main .vt .vt-b small{font-weight:400;font-size:.9375rem;color:#4A545C}
+.pl main .vt .vt-b:hover{background:#D5DADD}
+.pl main .vt .vt-l{padding-block:12px;color:#fff!important;font-weight:700;font-size:1.125rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.pl main .vt .vt-l:hover{text-decoration-thickness:3px}
+.vt a:focus-visible{outline:3px solid var(--sig);outline-offset:4px}
+.pl main .vt .vt-s{position:relative;display:block;height:clamp(420px,39vw,760px)}
+.pl main .vt .vt-s img{position:absolute;top:0;width:min(60%,540px);max-width:none;height:auto;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.4),0 28px 60px rgba(0,0,0,.55);transition:transform .25s}
+.pl main .vt .vt-s .f{left:0;top:8px;transform:rotate(-2deg)}
+.pl main .vt .vt-s .b{right:0;top:44px;transform:rotate(4deg)}
+.pl main .vt .vt-s:hover .f{transform:rotate(-2deg) translateY(-6px)}
+.pl main .vt .vt-k{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 calc(50% - 50vw);padding:22px calc(50vw - 50%);background:#1F2328;border-top:3px solid var(--sig)}
+.pl main .vt .vt-k dt{font-size:1rem;color:#AEB7BD}
+.pl main .vt .vt-k dd{margin:2px 0 0;font-weight:800;font-size:clamp(1.125rem,1rem + .4vw,1.375rem);line-height:1.3;color:#fff}
+.pl main .vt .vt-k a{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* the form: one flat list. What they need is a tap, the certificate line shows only when a certificate is asked for */
+.vq{min-width:0;margin:0;padding:0;border:0}
+.vq legend{padding:0;margin-bottom:10px;font:700 1rem/1.25 var(--disp);color:var(--graphite)}
+.vq-c{display:flex;flex-wrap:wrap;gap:10px}
+.vq-i{position:relative;flex:1 1 auto}
+.msgf .vq-i input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.msgf .vq-i label{display:flex;align-items:center;justify-content:center;min-height:54px;margin:0;padding:8px 18px;border:1px solid var(--field);border-radius:4px;background:#fff;font:700 1.0625rem/1.2 var(--disp);color:var(--ink);text-align:center;transition:background-color .15s,color .15s}
+.msgf .vq-i input:hover+label{border-color:var(--graphite)}
+.msgf .vq-i input:checked+label{background:var(--graphite);border-color:var(--graphite);color:#fff}
+.msgf .vq-i input:checked+label::before{content:"";flex:none;width:7px;height:13px;margin:-3px 12px 0 0;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.msgf .vq-i input:focus-visible+label{outline:3px solid var(--sig);outline-offset:2px}
+#f-home-description{min-height:84px}
+.vq-h{display:none;margin-top:16px}
+.vq:has(input[value^="Certificate"]:checked) .vq-h{display:block}
+@media (max-width:800px){
+.vf .msg{order:-1}
+.vt .in{grid-template-columns:minmax(0,1fr);padding-top:28px}
+.vt h1{max-width:none;font-size:clamp(2.25rem,9.6vw,3.25rem)}
+.pl main .vt .vt-w>p{margin-top:14px}
+.pl main .vt .vt-go{margin-top:20px!important;gap:6px 24px}
+.pl main .vt .vt-b{width:100%;text-align:center}
+.pl main .vt .vt-s{height:min(84vw,560px);margin-top:18px}
+.pl main .vt .vt-s img{width:62%}
+.pl main .vt .vt-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
+.pl main .vt .vt-k>div:last-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.vt-s img{transition:none}}
