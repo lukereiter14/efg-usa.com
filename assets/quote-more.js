@@ -4,7 +4,7 @@
  * A request that uses none of it leaves the page exactly as it did before: the same boxes, the same mail, the same copy for our office.
  *
  * HOW IT GOES   As plain words in the notes, under the first line "Request options:", one fact on a line, always in the order and the shape of lines() below. Our office finds them by that first line, so the shape is fixed.
- *               The list of stops (stops.js) stands above it, the customer's own words below. Only the delivery day also goes in its own box, delivery_date, which our office knows.
+ *               The list of stops (stops.js) stands above it, the customer's own words below. Deliver by is a box of the form itself.
  * WHAT IS KEPT  A half-filled request and the PO numbers sent from here, on this device, apart by person and by company. Gone when it is sent, at sign out, when somebody else signs in, or after 30 days. The sample keeps them in the page only.
  */
 (function (root) {
@@ -312,8 +312,7 @@
     var opts = [].map.call(tr.querySelectorAll('option'), function (x) { return x.textContent; }).filter(function (t) { return !/^(Choose one|Not sure|Other)/.test(t); });
     var top = node('<div class="qm-one"><button class="qm-b" type="button" aria-expanded="false" aria-controls="qm-one">Type it in one line</button><div id="qm-one" hidden><div class="fld"><label for="qm-line">Your load in one line</label><div class="qm-go"><input id="qm-line" type="text" autocomplete="off" maxlength="300" enterkeyhint="done" placeholder="Gary to Tulsa, flatbed, Friday"><button class="btn line" type="button">Fill the form</button></div></div><div class="qm-got" role="status"></div></div></div>');
     var box = node('<details class="qm"><summary>More options<span class="qm-n"></span></summary><div class="qm-in">' +
-      '<div class="fr qm-3"><div class="fld"><label for="qm-by">Need the rate by</label><select id="qm-by" data-m="by"></select></div>' +
-      '<div class="fld" data-f="delivery_date"><label for="q-delivery_date">Deliver by</label><input id="q-delivery_date" name="delivery_date" type="date" autocomplete="off"></div>' +
+      '<div class="fr"><div class="fld"><label for="qm-by">Need the rate by</label><select id="qm-by" data-m="by"></select></div>' +
       '<div class="fld"><label for="qm-po">PO number</label><input id="qm-po" data-m="po" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"></div></div>' +
       '<div class="qm-two" role="group" aria-labelledby="qm-2h"><p class="grph" id="qm-2h">Quote it two ways<small>Pick another trailer or another day, and we quote both.</small></p><div class="fr"><div class="fld"><label for="qm-t2">Second trailer</label><select id="qm-t2" data-m="trailer2"><option value="">None</option>' + opts.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld"><label for="qm-d2">Second ready day</label><input id="qm-d2" data-m="day2" type="date" autocomplete="off"></div></div></div>' +
@@ -332,7 +331,7 @@
     function facts() { var a = ends(); return { trailer: tr.value, day: val('pickup_date'), from: name(a[0]), to: name(a[a.length - 1]), today: now() }; }
     function show(el, t) { if (el.textContent !== t) el.textContent = t; el.hidden = !t; }
     function draw() {
-      var x = get(), today = now(), n = Object.keys(x).length + (val('delivery_date') && !S().on(f) ? 1 : 0), w = week(val('pickup_date'), today);
+      var x = get(), today = now(), n = Object.keys(x).length, w = week(val('pickup_date'), today);
       box.querySelector('.qm-n').textContent = n ? ' (' + n + ' set)' : ''; box.querySelector('.qm-wk').textContent = w[0] >= w[1] ? sayDay(w[1]) : sayDay(w[0]) + ' to ' + sayDay(w[1]);
       box.querySelector('[for="qm-any"] b').textContent = date(val('pickup_date')) && val('pickup_date') > week('', today)[1] ? 'Any day that week' : 'Any day this week';
       show(fit, better(tr.value, { h: size(val('height_ft')), l: size(val('length_ft')), wt: pounds(val('weight_lb')) }));
@@ -413,11 +412,13 @@
     top.querySelector('.btn').addEventListener('click', fill); one.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fill(); } });
     one.addEventListener('input', function (e) { e.stopPropagation(); });      // the line itself is not part of the request
 
-    /* A day or a time in the options that is gone. It goes nowhere until it is changed or emptied. */
+    /* A day or a time that is gone, in the options or in Deliver by. It goes nowhere until it is changed or emptied. */
+    function unpast(e) { [].forEach.call(f.querySelectorAll('.qm-err'), function (x) { if (!e || x.parentNode.contains(e.target)) x.parentNode.removeChild(x); }); }
+    f.addEventListener('input', unpast);
     function past() {
-      var v = m('by').value, bad = [f.elements.delivery_date, m('day2')].filter(function (e) { return e.value && e.value < now() && !(e.name && S().on(f)); })[0]; [].forEach.call(box.querySelectorAll('.err'), function (e) { e.parentNode.removeChild(e); });
+      var v = m('by').value, bad = [f.elements.delivery_date, m('day2')].filter(function (e) { return e.value && e.value < now() && !(e.name && S().on(f)); })[0]; unpast();
       tick(); if (!bad && v && !byOptions().some(function (x) { return x[0] === v; })) bad = m('by');
-      if (!bad) return false; box.open = true; bad.parentNode.insertAdjacentHTML('beforeend', '<p class="err" role="alert">' + (bad.type === 'date' ? 'Pick today or a later date.' : 'This time has passed. Pick a later one.') + '</p>'); bad.focus(); return true;
+      if (!bad) return false; if (box.contains(bad)) box.open = true; bad.parentNode.insertAdjacentHTML('beforeend', '<p class="err qm-err" role="alert">' + (bad.type === 'date' ? 'Pick today or a later date.' : 'This time has passed. Pick a later one.') + '</p>'); bad.focus(); return true;
     }
 
     /* ---- the same PO twice */
