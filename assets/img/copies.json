@@ -69,31 +69,6 @@
 44,
 0.948
 ],
-"b-containers-1100.webp": [
-"3e6be37934b3",
-44,
-0.948
-],
-"b-containers-1500.webp": [
-"3e6be37934b3",
-28,
-0.925
-],
-"b-containers-1800.webp": [
-"3e6be37934b3",
-44,
-0.96
-],
-"b-containers-480.webp": [
-"3e6be37934b3",
-44,
-0.942
-],
-"b-containers-800.webp": [
-"3e6be37934b3",
-44,
-0.945
-],
 "b-conveyor-1100.webp": [
 "46a061eea9c1",
 44,
@@ -527,26 +502,6 @@
 "b-step-deck-800.webp": [
 "e7558ebdb220",
 50,
-0.943
-],
-"b-tank-1100.webp": [
-"9eb26d031590",
-62,
-0.936
-],
-"b-tank-1500.webp": [
-"9eb26d031590",
-50,
-0.935
-],
-"b-tank-480.webp": [
-"9eb26d031590",
-74,
-0.942
-],
-"b-tank-800.webp": [
-"9eb26d031590",
-74,
 0.943
 ],
 "b-timber-1100.webp": [
@@ -1339,6 +1294,56 @@
 50,
 0.945
 ],
+"lead-containers-door-1100.webp": [
+"69b97d202ead",
+50,
+0.937
+],
+"lead-containers-door-1500.webp": [
+"69b97d202ead",
+74,
+0.942
+],
+"lead-containers-door-1800.webp": [
+"69b97d202ead",
+74,
+0.94
+],
+"lead-containers-door-480.webp": [
+"69b97d202ead",
+44,
+0.948
+],
+"lead-containers-door-800.webp": [
+"69b97d202ead",
+44,
+0.943
+],
+"lead-containers-row-1100.webp": [
+"184488e344b2",
+44,
+0.948
+],
+"lead-containers-row-1500.webp": [
+"184488e344b2",
+32,
+0.928
+],
+"lead-containers-row-2200.webp": [
+"184488e344b2",
+22,
+0.908
+],
+"lead-containers-row-480.webp": [
+"184488e344b2",
+44,
+0.946
+],
+"lead-containers-row-800.webp": [
+"184488e344b2",
+44,
+0.947
+],
 "lead-farm-headers-1100.webp": [
 "c56c02cca6a2",
 50,
@@ -1593,6 +1598,56 @@
 "7344fbe71670",
 50,
 0.943
+],
+"lead-tanks-road-1100.webp": [
+"cca02c4003cd",
+50,
+0.942
+],
+"lead-tanks-road-1500.webp": [
+"cca02c4003cd",
+44,
+0.941
+],
+"lead-tanks-road-2000.webp": [
+"cca02c4003cd",
+44,
+0.95
+],
+"lead-tanks-road-480.webp": [
+"cca02c4003cd",
+50,
+0.943
+],
+"lead-tanks-road-800.webp": [
+"cca02c4003cd",
+50,
+0.941
+],
+"lead-tanks-site-1100.webp": [
+"72c1dc713b24",
+44,
+0.942
+],
+"lead-tanks-site-1500.webp": [
+"72c1dc713b24",
+44,
+0.947
+],
+"lead-tanks-site-2000.webp": [
+"72c1dc713b24",
+44,
+0.953
+],
+"lead-tanks-site-480.webp": [
+"72c1dc713b24",
+50,
+0.944
+],
+"lead-tanks-site-800.webp": [
+"72c1dc713b24",
+50,
+0.946
 ],
 "luke-reiter-1024.webp": [
 "75475a5ea2bb",
