@@ -9,11 +9,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Plan the load | EFG portal</title>
-<link rel="stylesheet" href="assets/site.css?v=101">
+<link rel="stylesheet" href="assets/site.css?v=102">
 <link rel="stylesheet" href="assets/look.css?v=46">
-<link rel="stylesheet" href="assets/quote-tools.css?v=6">
+<link rel="stylesheet" href="assets/quote-tools.css?v=7">
 <link rel="stylesheet" href="assets/load-plan.css?v=10">
-<link rel="stylesheet" href="assets/portal-tool.css?v=4">
+<link rel="stylesheet" href="assets/city-fill.css?v=1">
+<link rel="stylesheet" href="assets/portal-tool.css?v=5">
 </head>
 <body>
 <main id="main" class="pg-lp">
@@ -29,8 +30,8 @@
         <div class="lp-adds"><button type="button" class="qt-mini" id="lp-add">Add a piece</button><button type="button" class="qt-mini" id="lp-try">Show an example</button></div>
         <div class="lp-top">
           <div class="lp-f"><label for="lp-name">Plan name <i>optional</i></label><input id="lp-name" type="text" maxlength="60" autocomplete="off" placeholder="Pump skids, line 2"></div>
-          <div class="lp-f"><label for="lp-from">From <i>optional</i></label><input id="lp-from" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
-          <div class="lp-f"><label for="lp-to">To <i>optional</i></label><input id="lp-to" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
+          <div class="lp-f"><label for="lp-from">From <i>optional</i></label><input id="lp-from" name="lp_pickup_city" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
+          <div class="lp-f"><label for="lp-to">To <i>optional</i></label><input id="lp-to" name="lp_delivery_city" type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="City, state"></div>
         </div>
         <p class="lp-saved"><span id="lp-saved" data-sample="What you type is not sent to us.">What you type stays on this device until you sign out. It is not sent to us.</span><button type="button" class="qt-mini" id="lp-over">Start over</button></p>
       </form>
@@ -88,8 +89,10 @@
 </section>
 </main>
 <div class="lp-sheet" id="lp-sheet"></div>
-<script src="assets/quote-tools.js?v=16" defer></script>
+<script src="assets/quote-tools.js?v=17" defer></script>
 <script src="assets/load-plan.js?v=5" defer></script>
-<script src="assets/portal-tool.js?v=6" defer></script>
+<script src="assets/stops.js?v=4" defer></script>
+<script src="assets/city-fill.js?v=3" defer></script>
+<script src="assets/portal-tool.js?v=8" defer></script>
 </body>
 </html>

@@ -30,6 +30,11 @@ for (const q of ['', '   ', '?!', 'zzzzqq', '<script>alert(1)</script>zz', 'zz'.
 for (const q of ['40,000 lb press', '40000 lb press', '40,000 lb', '40000 lbs', '40k press', '40,000 pound press']) { const r = K.search(I, q)[0]; ok(r && r.all && r.u === M.ANSWERS, q + ' finds ' + top3(q)); }
 for (const q of ['80,000', "13'6", '13\'6"', '13\u20196\u201d', '13 ft 6 in', '13-6']) { const r = K.search(I, q)[0]; ok(r && r.all && r.u === 'size-weight-limits-by-state.html' && top3(q).includes(M.ANSWERS), q + ' finds ' + top3(q)); }
 { const r = K.search(I, 'cat 320'); ok(r.length && !r[0].all && r.some(x => x.u === 'equipment-rental-freight.html'), 'cat 320 shows the closest'); } ok(K.search(I, 'tank zzzzq yyyyq')[0], 'one word in three still shows the closest');
+// "from" and "&" are never the thing searched for; a freight and a state after "from" is a lane
+for (const q of ['from', '&', 'where from', 'A&P', 'R&R']) ok(!K.search(I, q).length, q + ' finds ' + top3(q));
+ok(top3('steel & metals').join() === top3('steel metals').join() && top('from OH') === 'size-weight-limits-ohio.html' && top('permits from Ohio') === 'size-weight-limits-ohio.html', '& and from change nothing else');
+for (const [q, u] of [['steel from Michigan', 'steel-metals-freight.html'], ['lumber from OR', 'lumber-freight.html'], ['freight from Texas to Ohio', 'size-weight-limits-texas.html'], ['from West Virginia to New York', 'size-weight-limits-west-virginia.html'], ['steel from PA & NJ', 'steel-metals-freight.html']]) { const l = K.search(I, q); ok(l[0].u === 'open-deck-lanes.html' && l.slice(0, 4).some(r => r.u === u), q + ' finds ' + top3(q)); }
+ok(top('OH & IN') === 'size-weight-limits-by-state.html' && top3('in OR')[0] === 'size-weight-limits-oregon.html', 'two capitals are a state');
 // one state's page stays under the guides unless the search names the state
 const oneState = u => /^size-weight-limits-(?!by-state)/.test(u);
 for (const q of ['overhang', 'permit', 'height limit', 'legal width']) { const l = K.search(I, q).map(r => oneState(r.u)); ok(!l[0] && l.lastIndexOf(false) < l.indexOf(true), q + ' puts a state above a guide'); }

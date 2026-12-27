@@ -13,6 +13,14 @@ main .in{max-width:none!important}
 .tool-say{margin:8px 0 0;font-weight:700}
 .tool-say:empty{display:none}
 .tool-plan{margin-top:12px}
+.tool-lane{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:14px 16px;align-items:start;margin:20px 0}
+.tool-lane:has(+[hidden]){display:none}
+.tool-lane>div{min-width:0}
+.tool-lane>p{grid-column:1/-1;margin:0;color:var(--ink)}
+.tool-lane label{display:block;margin-bottom:6px;font:700 14px/1.25 var(--disp);color:var(--graphite)}
+.tool-lane input{display:block;width:100%;min-width:0;height:52px;margin:0;padding:10px 12px;font:400 17px/1.3 var(--disp);color:var(--ink);background:#fff;border:2px solid var(--field);border-radius:3px;-webkit-appearance:none;appearance:none}
+.tool-lane input::placeholder{color:#6B747C;opacity:1}
+.tool-lane input:focus{border-color:var(--graphite);outline:3px solid var(--sig);outline-offset:0}
 .tool-more{margin-top:18px;border-top:1px solid var(--line)}
 .tool-more>summary{min-height:48px;padding:12px 0;font:800 1.0625rem/1.4 var(--disp);color:var(--graphite);cursor:pointer}
 .tool-mb{padding:4px 0 18px}
@@ -22,7 +30,7 @@ main .in{max-width:none!important}
 .tool-machines a{display:inline-flex;align-items:center;min-height:44px;color:var(--graphite)}
 .tool-mb table{max-width:100%}
 @media print{
- .tool-more:not([open]),.tool-machines,.tool-plan{display:none!important}
+ .tool-more:not([open]),.tool-machines,.tool-plan,.cf-list,.cf-note{display:none!important}
  .srr{display:block!important}
  html{overflow:visible}
 }

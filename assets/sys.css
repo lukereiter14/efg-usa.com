@@ -332,3 +332,7 @@
 }
 @media (max-width:350px){.zc .rec{grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr)!important}.zc .vd{grid-template-columns:minmax(0,1fr)!important}.zc tbody .v{padding-left:21px;font-size:15px;letter-spacing:-.02em}.zc .v>span::before{left:-21px}}
 @media (max-width:380px){.zc .rec{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.zc tbody :is(th,td):not(.why){font-size:15px!important;letter-spacing:-.012em!important}.zg .lane>b:first-child{font-size:15px}}
+/* Carrier vetting: a section's heading is never smaller than the headings under it */
+.pl main.sy :is(#vet-checks,#vet-where,#vet-dock,#vet-questions) h2{font-size:clamp(2.25rem,1.35rem + 2.6vw,4rem);line-height:1.04;letter-spacing:-.03em}
+/* Technology on a phone: the truck drives on the line, on wheels, and stops clear of the last camera */
+@media (max-width:700px){.tk1{bottom:29px;width:46px;height:19px;margin-left:-46px;background:radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 3px 13px/6px 6px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 10px 13px/6px 6px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 37px 13px/6px 6px no-repeat,linear-gradient(#fff 0 0) 0 0/31px 12px no-repeat,linear-gradient(#fff 0 0) 34px 2px/12px 10px no-repeat}}

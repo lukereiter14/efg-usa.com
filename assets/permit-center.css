@@ -5,6 +5,7 @@
 .pc-size{min-width:0;margin:0;padding:0;border:0}
 .pc-size legend{padding:0;margin-bottom:12px;font:800 1.0625rem/1.3 var(--disp);color:var(--graphite)}
 .pc-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+.fld:has(.pc-st:not([hidden])) .cf-note{display:none}      /* the state is asked below already: one question at a time */
 .pc-e{margin:8px 0 0;font:700 15px/1.4 var(--disp);color:var(--deep)}
 .pc-st{margin-top:12px}
 .pc-say{margin:10px 0 0;font-weight:700;color:var(--deep)}
