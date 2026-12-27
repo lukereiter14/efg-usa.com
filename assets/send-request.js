@@ -25,7 +25,7 @@
     'Carrier sign-up form': 'carrier', 'Forwarder form': 'forwarder', 'portal quote request': 'portal_quote' };
   var SKIP = { access_key: 1, from_name: 1, subject: 1, source: 1, ref: 1 };
   var realFetch = window.fetch.bind(window);
-  var lastForm = null, sameHere = {};
+  var lastForm = null, sameHere = {}, going = 0;      // going: requests whose files are still on their way
 
   function quietly(fn) { try { return fn(); } catch (e) { return undefined; } }
   function newKey() {
@@ -208,21 +208,29 @@
   function clear(card) { [].forEach.call(card.querySelectorAll('.efg-receipt'), function (n) { n.parentNode.removeChild(n); }); }
   // a carrier is promised no reply: the page says "when a load fits"
   function reads(form) { return form && form.elements.source && FORMS[form.elements.source.value] === 'carrier' ? '' : ' ' + WHO + ' reads this and replies.'; }
-  function show(form, ref, mailOk, hqOk, lost, kept) {
-    var card = cardOf(form);
+  // the files: on their way (wait), all here, or the ones that did not get here, by name
+  function filesLine(names, lost, wait, ref) {
+    if (!names.length) return null;
+    if (wait) return line('files', 'Sending ' + (names.length === 1 ? 'your file' : 'your ' + names.length + ' files') + '. Please keep this page open.');
+    if (!lost.length) return line('files', 'We have your ' + (names.length === 1 ? 'file' : names.length + ' files') + ': ' + names.join(', ') + '.');
+    return line('files bad', 'Not received: ' + lost.join(', ') + '. Please email ' + (lost.length === 1 ? 'it' : 'them') + ' to quote@efg-usa.com' + (ref ? ' with your reference.' : '.'));
+  }
+  function show(form, ref, mailOk, hqOk, lost, kept, names, wait) {
+    var card = cardOf(form), files;
     if (!card) return;
     clear(card);
+    files = filesLine(names || [], lost, wait, ref); if (files) files.setAttribute('role', 'status');
     if (mailOk) {
       var done = card.querySelector('.done');
       if (!done) return;
-      done.appendChild(line('ok', 'Your reference is ' + ref + '.' + reads(form)));
-      if (lost.length) done.appendChild(line('files', 'Not received: ' + lost.join(', ') + '. Please email it to quote@efg-usa.com with your reference.'));
+      if (ref) done.appendChild(line('ok', 'Your reference is ' + ref + '.' + reads(form)));
+      if (files) done.appendChild(files);
     } else if (hqOk) {
       var fail = form.querySelector('.fail') || card.querySelector('.fail');
       var p = line('saved', 'We did get your request here, reference ' + ref + '.' + reads(form) + ' You do not need to send it again.');
       p.setAttribute('role', 'status');
       if (fail && fail.parentNode) fail.parentNode.insertBefore(p, fail.nextSibling); else form.appendChild(p);
-      if (lost.length) p.parentNode.insertBefore(line('files', 'Not received: ' + lost.join(', ') + '. Please email it to quote@efg-usa.com with your reference.'), p.nextSibling);
+      if (files) p.parentNode.insertBefore(files, p.nextSibling);
     } else if (!kept) {
       var box = form.querySelector('.fail') || card.querySelector('.fail');
       var q = line('nocopy', 'This device could not keep a copy. Please contact us at (616) 272-5369 or quote@efg-usa.com.');
@@ -249,8 +257,8 @@
     var passOn = function () { return realFetch.apply(self, args); };
     quietly(function () {
       if (!opts || !(opts.body instanceof FormData) || !opts.body.has('access_key') || !opts.body.has('source') || String(url).indexOf(HQ.url) === 0) return;
-      var on = isOn();
-      if (on === false) return;                                              // switched off: today's form, untouched
+      var on = isOn(), form = lastForm, files = filesOf(form), called = files.map(function (f) { return f.name; });
+      if (on === false) { if (called.length) plan = { saved: Promise.resolve(false), filed: Promise.resolve(called), form: form, ref: '', key: '', names: called, on: false }; return; }      // switched off: today's form, untouched; a file has nowhere to go, and the page says so
       var got = read(opts.body);
       if (lastForm && lastForm.efgStops) got.fields.stops = lastForm.efgStops;      // the list of stops (stops.js) goes to HQ only, never in the mail
       var item = itemFor(got.source, got.fields), ref = refOf(item.key);
@@ -260,19 +268,22 @@
         opts.body.set('subject', String(opts.body.get('subject') || 'Website request') + ' [' + ref + ']');
         opts.body.set('ref', ref);
       }
-      var form = lastForm, files = filesOf(form);
       var saved = save(item, 3);
-      var filed = saved.then(function (ok) { return ok === true && files.length ? sendFiles(item.key, files) : files.map(function (f) { return f.name; }); });
-      plan = { saved: saved, filed: filed, form: form, ref: ref, key: item.key, kept: kept, on: on };
+      var filed = saved.then(function (ok) { return ok === true && files.length ? sendFiles(item.key, files) : called; });
+      if (called.length) { going++; filed.then(function () { going--; }, function () { going--; }); }
+      plan = { names: called, saved: saved, filed: filed, form: form, ref: ref, key: item.key, kept: kept, on: on };
       saved.then(function (ok) { if (ok === false) later(item, 0, function () { if (files.length) sendFiles(item.key, files); }); });
     });
     if (!plan) return passOn();
     var shown = function (mailOk) {
       // the receipt never waits on HQ when the mail went through with the reference in it
-      if (mailOk) { mailed(plan.key); if (plan.on) quietly(function () { show(plan.form, plan.ref, true, false, [], true); }); }
+      if (mailOk) { if (plan.key) mailed(plan.key); if (plan.on) quietly(function () { show(plan.form, plan.ref, true, false, [], true, plan.names, true); }); }
       Promise.all([plan.saved, plan.filed]).then(function (r) {
-        if (!plan.on && r[0] !== true) return;                               // off, or no answer: the page says what it says today
-        show(plan.form, plan.ref, mailOk, r[0] === true, r[1], plan.kept);
+        if (!plan.on && r[0] !== true) {                                     // off, or no answer: the page says what it says today, and names the files that did not go
+          if (mailOk && r[1].length) show(plan.form, '', true, false, r[1], true, plan.names);
+          return;
+        }
+        show(plan.form, plan.ref, mailOk, r[0] === true, r[1], plan.kept, plan.names);
       }).catch(function () {});
     };
     // the mail goes now, beside the save: a visitor who leaves while HQ is slow has still sent it, as before this file
@@ -283,6 +294,8 @@
       return res;
     }, function (err) { shown(false); throw err; });
   };
+
+  window.addEventListener('beforeunload', function (e) { if (going > 0) { e.preventDefault(); e.returnValue = ''; } });
 
   // the form being sent (to place the receipt), and the trap field: site.js sends nothing then, HQ keeps it set aside as junk
   document.addEventListener('submit', function (e) {

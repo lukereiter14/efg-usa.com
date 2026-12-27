@@ -124,7 +124,7 @@ ${o.body}
 </main>
 ${FOOT}<script src="assets/site.js?v=${V.siteJs}" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/request-retry.js?v=4" defer></script>
+<script src="assets/request-retry.js?v=5" defer></script>
 ${BEACON}</body>
 </html>
 `;
