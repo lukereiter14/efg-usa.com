@@ -75,6 +75,7 @@
 .pl main.hv .axp img{aspect-ratio:auto}
 .pl main.hv .ask li{padding-block:11px 10px;font-size:1.0625rem}.ask li::before{top:calc(11px + .3em)}
 }
+@media (max-width:379px){.pl main.hv .sec{padding-block:40px}}
 /* a phone on its side: words at the left, the rig at the right */
 @media (max-width:999px) and (max-height:599px) and (orientation:landscape){
 .hv .cv{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,5.8fr);align-items:center}.hv .cv .pad{padding-right:20px}

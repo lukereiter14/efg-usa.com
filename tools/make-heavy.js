@@ -28,16 +28,16 @@ function rig(id) {
   return `<defs><clipPath id="${id}"><rect x="-20" y="${LINE}" width="100" height="14"/></clipPath></defs>` + P('M-400 0H500', 'gr') + P(tank, 'ov') + P(tank, 'fi', ` clip-path="url(#${id})"`) + P(seam, 'th') + C(x0 + L / 2, t + q, 1.1, 'th') + C(x0 + L / 2, t + q, .75, 'th') + P(tank, 'h1') + P(sad, 'sad')
     + P(chain, 'cn') + P(well(W, BACK), 'de') + ribs(2.4, W - 1, -2) + wheel(-3) + wheel(-7.3) + wheel(-11.6) + G(tractor, ` transform="translate(${W + 8} 0)"`) + P(`M${REAR} ${LINE}H${NOSE}`, 'box');
 }
-function big(cls, id, w, side, f, low) {
+function big(cls, id, w, side, f, low, end) {
   const s = (w - 2 * side) / (NOSE - REAR), y = r(16.4 * s + f * 1.75), h = Math.round(y + low);
-  return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="translate(${r(side - REAR * s)} ${y}) scale(${r(s)})">${rig(id)}</g><g font-size="${f}"><text class="mi" x="${r(side + (W / 2 - REAR) * s)}" y="${r(y - 16.4 * s - f * .55)}">16'5" tall</text><text class="en" x="${w - side}" y="${r(y + LINE * s - f * .55)}">13'6" in most states</text></g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g transform="translate(${r(side - REAR * s)} ${y}) scale(${r(s)})">${rig(id)}</g><g font-size="${f}"><text class="mi" x="${r(side + (W / 2 - REAR) * s)}" y="${r(y - 16.4 * s - f * .55)}">16'5" tall</text><text class="en" x="${w - end}" y="${r(y + LINE * s - f * .55)}">13'6" in most states</text></g></svg>`;
 }
 
 // three decks under 13'6"
 const legs = x => P(`M${x} -4.2V-.5M${x + 2} -4.2V-.5M${r(x - .7)} -.4H${r(x + .7)}M${r(x + 1.3)} -.4H${r(x + 2.7)}`, 'h2'), small = x => G(wheel(x), ` transform="translate(${r(x * .16)} -.3) scale(.84)"`);
 const deck = (up, say, body, d, x, wheels) => '<svg viewBox="0 -14 52 14.8" aria-hidden="true">' + P('M0 0H52', 'gr') + B(x, -d - up, 26, up, 'blk') + `<text class="blt" x="${x + 13}" y="${r(-d - up / 2 + 1.9)}" font-size="5.4">${say}</text>` + body + wheels + P('M0 -13.5H52', 'box') + '</svg>';
 const out = {
-  rig: big('dw', 'hv-w', 1240, 0, 26, 3) + big('dp', 'hv-t', 393, 6, 16, 3),
+  rig: big('dw', 'hv-w', 1240, 0, 26, 3, 0) + big('dp', 'hv-t', 393, 6, 16, 3, 17.5),
   flat: deck(8.5, "8'6\"", P('M2 -5H50V-4.1H46L44 -3.4H14L12 -4.1H2Z', 'de') + ribs(4, 50, -5) + legs(37), 5, 13, wheel(6) + wheel(10.3)),
   step: deck(10, "10'", P('M2 -3.5H38.6V-5H50V-4.1H40V-2.6H2Z', 'de') + ribs(4, 38, -3.5) + legs(43), 3.5, 11, small(6) + small(10.4)),
   rgn: deck(11.5, "11'6\"", G(P(well(29, 9), 'de'), ' transform="translate(11.2 0)"') + ribs(13, 40, -2), 2, 12.7, wheel(8.2) + wheel(3.9))
