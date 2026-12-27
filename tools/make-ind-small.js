@@ -1,6 +1,6 @@
-// Writes the US lane map and its six lanes into the two smaller industry pages that have one, between <!--d:map--> or <!--d:lanes--> and <!--/d-->,
+// Writes the US lane map and its six lanes into the one smaller industry page that has one: crane mats and timber, between <!--d:map--> or <!--d:lanes--> and <!--/d-->,
 // from assets/us-states.json, assets/freight/first.json and assets/front-guide.json: the lanes Home shows for the same industry.
-// The other six smaller pages have no map, because the federal group they sit in is mostly other freight (rail cars and aircraft, toys, ready-mix, vegetables), or the source does not name them.
+// The other seven have no map, because the federal group they sit in is mostly other freight (rail cars and aircraft, toys, ready-mix, vegetables, metal tanks and pipe), or the source does not name them.
 // node tools/make-ind-small.js     node tools/make-ind-small.js --check  (exits 1 if a page is behind)
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), check = process.argv.includes('--check'), json = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
@@ -9,10 +9,7 @@ const r1 = n => Math.round(n * 10) / 10, S = json('assets/us-states.json'), F = 
 const PAGES = [
   { file: 'crane-mats-timber-freight.html', key: 'crane-mats-timber', group: 'wood',
     side: { Oregon: [14, 6, ''], California: [14, 8, ''], Arkansas: [2, -14, 'm'], Texas: [-6, 30, 'm'], Georgia: [12, -6, ''], Florida: [-12, 14, 'e'], Michigan: [12, 2, ''], Indiana: [2, 28, 'm'], Louisiana: [2, 30, 'm'], Mississippi: [8, -12, 'm'] },
-    phone: { Oregon: [18, 10, ''], California: [18, 12, ''], Arkansas: [0, -20, 'm'], Texas: [-10, 46, 'm'], Georgia: [16, -8, ''], Florida: [-16, 18, 'e'], Michigan: [-14, -16, 'e'], Indiana: [2, 42, 'm'], Louisiana: [10, 46, 'm'], Mississippi: [18, -11, 'm'] }, bend: {} },
-  { file: 'guardrail-highway-products-freight.html', key: 'guardrail-highway-products', group: 'fabricated',
-    side: { 'New Jersey': [44, 38, 'e'], 'New York': [-6, -14, 'm'], Ohio: [-10, -8, 'e'], Texas: [-6, 30, 'm'], Pennsylvania: [-6, -12, 'e'], California: [4, 30, 'm'], Alabama: [12, -6, ''], Florida: [-12, 14, 'e'] },
-    phone: { 'New Jersey': [4, 48, 'm'], 'New York': [-10, -22, 'm'], Ohio: [-6, 38, 'm'], Texas: [-6, 46, 'm'], Pennsylvania: [-6, -18, 'e'], California: [10, 46, 'm'], Alabama: [16, -8, ''], Florida: [-16, 18, 'e'] }, bend: { 'PA-TX': .24, 'OH-TX': -.24 } }];
+    phone: { Oregon: [18, 10, ''], California: [18, 12, ''], Arkansas: [0, -20, 'm'], Texas: [-10, 46, 'm'], Georgia: [16, -8, ''], Florida: [-16, 18, 'e'], Michigan: [-14, -16, 'e'], Indiana: [2, 42, 'm'], Louisiana: [10, 46, 'm'], Mississippi: [18, -11, 'm'] }, bend: {} }];
 function draw(p) {
   const E = G[p.key], jump = new Set(F.jumps[p.group].states.map(String)), on = E.into.st, code = i => F.states[i][0], lanes = E.lanes[p.group].states.filter(([a, b]) => on.includes(code(E.into.out ? a : b)) && !jump.has(String([a, b])));
   if (lanes.length !== 6) throw Error(p.key + ': six lanes');
