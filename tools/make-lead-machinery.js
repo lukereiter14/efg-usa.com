@@ -80,7 +80,7 @@ const shapes = (function () {
     return seq.map(function (i) { return txt[i]; }).join('');
   }
   // the chains: from the machine to the edge of the deck, in pairs
-  var CH = [[[-4.02, -6, .3], [-4.25, -10.4, -.1]], [[4.02, -6, .3], [4.25, -10.4, -.1]], [[-4.02, 6, .3], [-4.25, 10.4, -.1]], [[4.02, 6, .3], [4.25, 10.4, -.1]], [[-2.2, -4.9, 5.7], [-4.25, -13.4, -.1]], [[1.4, -4.9, 5.7], [4.25, -13.4, -.1]]];
+  var CH = [[[-4.02, -6, .3], [-4.25, -10.4, -.1]], [[4.02, -6, .3], [4.25, -10.4, -.1]], [[-2.2, 4.9, 5.7], [-4.25, 13.4, -.1]], [[2.4, 6, 3], [4.25, 9.8, -.1]], [[-2.2, -4.9, 5.7], [-4.25, -13.4, -.1]], [[1.4, -4.9, 5.7], [4.25, -13.4, -.1]]];
   var symbol = '<circle class="cgd" r="11"/><path class="cgq" d="M0 0V-11A11 11 0 0 1 11 0ZM0 0V11A11 11 0 0 1 -11 0Z"/><circle class="cgo" r="11"/>';
   var hookd = '<path class="hk" d="M-15 -44H15L18 -20L9 -8H-9L-18 -20Z"/><circle class="hkc" cy="-27" r="8.5"/><path class="hk" d="M-3.6 -8V0C-12 4 -14 15 -7 21C1 27 12 22 12 13L6.5 14.5C6 18 0 18.5 -2.6 15.5C-5.4 12 -2 7 3.6 5V-8Z"/>';
 
@@ -90,8 +90,8 @@ const shapes = (function () {
   var frame = function (id, w, h, s) { return '<svg id="ld-' + id + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + s.replace(/-?\d+\.\d+/g, function (n) { return n1(+n); }) + '</svg>'; };
   // ax: how far the hook is from the middle. The balance point always hangs straight under it, so the tilt is worked out
   function hung(id, ax) {
-    var w = 300, h = 440, s = SC, V = view(27 * RAD, 11 * RAD, s, ax ? 122 : 146, 360), T = rig(ax, .6, Math.atan((CGX - ax) / (PZ - CGZ))), f = function (q) { return V.p(T.f(q)); }, Z = PZ + .6, o = model(press(), V, T);
-    var cg = f([CGX, 0, CGZ]), foot = 376, a = f([0, 0, 0]), b = f([0, 0, TALL + 1]), k = (foot - a[1]) / (a[1] - b[1]), A = V.p([ax, -4.7, Z]), B = V.p([ax, 4.7, Z]), K = V.p([ax, 0, Z + U]); a = [a[0] + (a[0] - b[0]) * k, foot];
+    var w = 300, h = 440, s = SC, V = view(5 * RAD, 2 * RAD, s, ax ? 128 : 146, 352), T = rig(ax, .6, Math.atan((CGX - ax) / (PZ - CGZ))), f = function (q) { return V.p(T.f(q)); }, Z = PZ + .6, o = model(press(), V, T);
+    var cg = f([CGX, 0, CGZ]), foot = 376, a = f([0, 0, 0]), b = f([0, 0, TALL + 1]), k = (foot - a[1]) / (a[1] - b[1]), A = V.p([ax, -4.7, Z]), B = V.p([ax, 4.7, Z]), K = V.p([ax, 0, Z + U]); a = [a[0] + (a[0] - b[0]) * k, foot]; o = path('flr', 'M14 ' + foot + 'H' + (w - 14)) + o; // the floor: nearly face on, so flat and tilted read against it
     o += path('mid', dstr([a, b])) + path('slg', [-4.7, 4.7].map(function (y) { return LUG.map(function (x) { return dstr([f([x, y, 8.7]), V.p([ax, y, Z])]); }).join(''); }).join('')) + path('brr', dstr([A, B])) + path('slu', dstr([A, [K[0], K[1] - 2], B])) + '<g transform="translate(' + K[0] + ' ' + (K[1] - 14 * s / 30) + ') scale(' + SC / 30 + ')">' + path('h2', [-7, 0, 7].map(function (x) { return 'M' + x + ' -44V' + (14 - K[1] * 30 / SC); }).join('')) + hookd + '</g>';
     o += path('plb', 'M' + cg[0] + ' ' + V.p([ax, 0, Z])[1] + 'V' + foot) + '<g class="cg" transform="translate(' + cg[0] + ' ' + cg[1] + ')">' + symbol + '</g>';
     o += text('lab e', Math.min(a[0], cg[0] - 6) - 2, foot + 22, 'Middle') + text('lab', cg[0] - 4, foot + 22, 'Balance point');
@@ -99,7 +99,7 @@ const shapes = (function () {
     return frame(id, w, h, o);
   }
   function decked() {
-    var w = 640, h = 440, s = SC, V = view(62 * RAD, 17 * RAD, s, 338, 352), p = V.p, up = rig(0, STEP, 0), line = function (c) { return path('cn', dstr([p([c[0][0], c[0][1], c[0][2] + STEP]), p([c[1][0], c[1][1], c[1][2] + STEP])])); }, X = 4.7, Y = 11.3, at = function (z) { return p([X, Y, z]); };
+    var w = 640, h = 440, s = SC, V = view(62 * RAD, 17 * RAD, s, 338, 352), p = V.p, up = rig(0, STEP, 0), line = function (c) { var d = dstr([p([c[0][0], c[0][1], c[0][2] + STEP]), p([c[1][0], c[1][1], c[1][2] + STEP])]); return path('cs', d) + path('cn', d); }, X = 4.7, Y = 12.2, at = function (z) { return p([X, Y, z]); };
     var o = model(trailer(), V, still_) + line(CH[2]) + model(press(), V, up) + CH.filter(function (c, i) { return i !== 2; }).map(line).join('');
     var g = at(0), d = at(STEP), t = at(STEP + TALL), m = p([2.5, 6, STEP + TALL - 1.4]);
     o = '<defs><linearGradient id="ld-g"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="ld-m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="430"><path style="fill:url(#ld-g);stroke:none" d="M0 0H640V430H0Z"/></mask></defs><g mask="url(#ld-m)">' + o + '</g>'; o += path('d14', 'M' + g[0] + ' ' + g[1] + 'V' + t[1] + [g, d, t].map(function (q) { return 'M' + (q[0] - 9) + ' ' + q[1] + 'h18'; }).join('')) + text('dim', d[0] + 14, d[1] + (t[1] - d[1]) * .68 + 7, '9\'6"') + text('dim', d[0] + 14, (d[1] + g[1]) / 2 + 9, '3\'6"') + text('dim big', d[0], t[1] - 16, '13\'0"');

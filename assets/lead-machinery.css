@@ -11,7 +11,7 @@
 .ld svg .w :is(.f-s,.f-c,.f-t,.f-h){fill:#A9B4BC;stroke-width:1}.ld svg .wd path{fill:#8995A0;stroke-width:1}
 .ld svg .dk :is(.f-s,.f-c){fill:#323D46;stroke-width:1.75}.ld svg .dk .f-t{fill:#1D2429;stroke-width:1.75}
 .ld svg .ty :is(.f-h,.f-c){fill:#0A0C0E;stroke:#fff;stroke-width:1.4}.ld svg .ri{fill:#323D46;stroke:#C9D0D5;stroke-width:1}
-.ld svg .cn{stroke:#fff;stroke-width:2.75;stroke-dasharray:5 2.5;stroke-linecap:butt}
+.ld svg .cs{stroke:#121518;stroke-width:8}.ld svg .cn{stroke:#fff;stroke-width:3.75}.ld svg .flr{stroke:#98A3AC;stroke-width:1.25}
 .ld svg .h2{stroke:#fff;stroke-width:1.4}.ld svg :is(.slg,.slu){stroke:#fff;stroke-width:2}.ld svg .brr{stroke:#fff;stroke-width:6;stroke-linecap:butt}.ld svg .hk{fill:#323D46;stroke:#fff;stroke-width:1.5}.ld svg .hkc{fill:#121518;stroke:#fff;stroke-width:1.25}
 .ld svg .plb{stroke:#fff;stroke-width:2.25}.ld svg .mid{stroke:#98A3AC;stroke-width:1.75;stroke-dasharray:8 5;stroke-linecap:butt}.ld svg .d14{stroke:#fff;stroke-width:1.5;stroke-linecap:butt}
 .ld svg .cgd{fill:#121518;stroke:none}.ld svg .cgq{fill:#fff;stroke:none}.ld svg .cgo{stroke:#fff;stroke-width:2}
@@ -70,13 +70,13 @@
 .pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
 .pl main.ld .sec{padding-block:34px}
 .prs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}.pl main.ld .prs{margin-top:18px}.pl main.ld .prs h3{margin-top:6px;padding-top:0;border:0;font-size:clamp(1.1875rem,5vw,2rem)}.prs .dkd{grid-column:1/-1;margin-top:-8px}.dkd svg{margin-inline:calc(-1*var(--gut));width:calc(100% + 2*var(--gut))!important;max-width:none!important}.pl main.ld .prs p,.pl main.ld :is(.fct,.rws) dd{font-size:1.0625rem}
-.fct{display:block;margin-top:20px}.fct>div{padding-block:14px}.fct>div:last-child{padding-bottom:0}.rws>div{padding-block:11px 10px}.hts dd a{display:table}
+.fct{display:block;margin-top:20px}.fct>div{padding-block:14px}.fct>div:last-child{padding-bottom:0}.rws>div{padding-block:11px 10px}.pl main.ld .hts dd a{display:table;margin-block:-12px}
 .lmp,.two{display:block}.pl main.ld .lml tbody :is(th,td){padding:7px 0 5px!important}.pl main.ld .lml tbody th{font-size:1.0625rem}.lml{margin-top:14px}
 .two>div+div{margin-top:34px}.pl main.ld .aq li{padding-block:11px 10px;font-size:1.0625rem}.aq li::before{top:calc(11px + .3em)}
 }
 @media (max-width:699px){
 .lmm{margin-inline:calc(-1*var(--gut) + 6px)}
-.ld .prs svg :is(.f-s,.f-c,.f-t,.f-h){stroke-width:.9!important}.ld .prs svg :is(.pnl,.th,.tf){stroke-width:.5}.ld .prs svg :is(.cn,.slg,.slu){stroke-width:1.5}.ld .prs svg .brr{stroke-width:4}.ld .prs svg .lab{font-size:25px}.ld .prs svg .dim{font-size:28px}.ld .prs svg .big{font-size:40px}.ld .prs svg .hk{stroke-width:.9}@media (max-width:385px){.ld .prs svg .lab{font-size:27px}}.ld .lmm svg text{display:none}.ld svg .arc{stroke-width:5}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}
+.ld .prs svg :is(.f-s,.f-c,.f-t,.f-h){stroke-width:.9!important}.ld .prs svg :is(.pnl,.th,.tf){stroke-width:.5}.ld .prs svg :is(.slg,.slu){stroke-width:1.5}.ld .prs svg .cs{stroke-width:5}.ld .prs svg .cn{stroke-width:2.4}.ld .prs svg .brr{stroke-width:4}.ld .prs svg .lab{font-size:25px}.ld .prs svg .dim{font-size:28px}.ld .prs svg .big{font-size:40px}.ld .prs svg .hk{stroke-width:.9}@media (max-width:385px){.ld .prs svg .lab{font-size:27px}}.ld .lmm svg text{display:none}.ld svg .arc{stroke-width:5}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}
 }
 /* a phone on its side: words at the left, the photo at the right */
 @media (max-width:999px) and (max-height:599px) and (orientation:landscape){
