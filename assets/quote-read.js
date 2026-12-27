@@ -178,7 +178,7 @@
     x = at(y || +today.slice(0, 4)); if (!y && x < today) { x = at(+today.slice(0, 4) + 1); if (D(x) && D(x) - D(today) > 92 * 864e5) return ''; } return D(x) && x >= today && D(x) - D(today) < 330 * 864e5 ? x : '';
   }
   var DATE = new RegExp('(?:' + WEEKDAY + ')?(?:\\b(20\\d\\d)-(\\d\\d)-(\\d\\d)\\b|\\b(\\d{1,2})[\\/](\\d{1,2})(?:[\\/](20\\d\\d|\\d\\d))?(?![\\/\\d])|\\b(' + MONTH + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\s*(?:lbs?|pcs|pieces|x|\'|"|ft|feet))(?:,?\\s+(20\\d\\d)\\b)?|\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + MONTH + ')\\b(?:,?\\s+(20\\d\\d)\\b)?)(?:\\s*\\((?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\\))?', 'gi');
-  var READYW = /\b(?:ready|pick(?:ing|s)?[ -]?(?:it |them |this )?up|p\/u|pu|available|ship(?:s|ping)?(?: date| on)?|load(?:s|ing)?(?= (?:on|date|day)| ?:|$))/gi, DROPW = /\b(?:deliver(?:s|y|ed|ing)?|due|arriv(?:e|es|al)|needed (?:by|on ?site)|need (?:it|them|this) (?:by|on ?site|there)|must be (?:there|on ?site|delivered)|on ?site (?:by|on)|receiv(?:e|es|ing)|drop(?:s)?)\b/gi;
+  var READYW = /\b(?:ready|pick(?:ing|s)?[ -]?(?:it |them |this )?up|p\/u|pu|available|ship(?:s|ping)?(?: date| on)?|load(?:s|ing)?(?= (?:on|date|day)| ?:|\s*$)|picks?(?=\s*:?\s*$))/gi, DROPW = /\b(?:deliver(?:s|y|ed|ing)?|(?:del|unloads?)(?=\s*:?\s*$)|due|arriv(?:e|es|al)|needed (?:by|on ?site)|need (?:it|them|this) (?:by|on ?site|there)|(?:must|needs?|has|have|needed) (?:to )?be (?:there|on ?site|delivered)|on ?site (?:by|on)|receiv(?:e|es|ing)|drop(?:s)?)\b/gi;
   var OTHER = /\b(?:quot\w*|rates?|pric\w*|bids?|respon\w*|reply|answer|call|confirm\w*|back to (?:me|us)|let (?:me|us) know|order(?:ed)?|invoice\w*|sent|dated|expires?|valid|last|holiday|closed|not|can'?t|cannot|won'?t|after|before|between|week of|earliest|or)\b/i;
   var RANGE = /^\s*(?:(?:-|to|thru|through)\s*)$/i, SAME = /^\s*(?:-|to|thru|through)\s*(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:[\/:.,]\s*\d|am\b|pm\b|a\.?m|p\.?m|o'?clock|lbs?|k\b|pcs|ft|"|'|x\b|hours?|pieces))/i;
   var CHANGED = /\b(?:(?:moved|changed|pushed|re-?scheduled|bumped|slipped|slid|delayed|postponed|revised)\b|(?:move|change|push|re-?schedule|bump|delay) (?:it |that |the |our |this )?(?:(?:pick ?-?up|delivery|load|ship)(?: date)?|date|to)\b)(?: \w+){0,5}\W*$/i;
@@ -186,7 +186,7 @@
   var RULED = /(?:\b(?:no|not|never|cannot|nor|unable|avoid)|\b(?:do|does|did|is|are|was|were|wo|ca|would|could|should|must|have|has)n'?t)(?: (?:be|been|to|it|them|this|that|the|our|any|a|an|we|you|able|possible|going|gonna|have|has|had|get|got|do|make|meet|hit|take|accept|schedule|arrange|confirm|guarantee|promise|plan|on|for|or|and|early|ready|available|pick|picking|picked|up|pick-?up|load|loads|loading|ship|shipping|deliver|delivery|delivering|freight|material|order|shipment|product))*\W*$/i;
   var UNTIL = /\b(?:until|till?|before|(?:earlier|sooner) than)\b/i, WONT = /^\s*(?:(?:for )?(?:pick ?-?up|deliver(?:y|ies)|loading|ready|ship(?:ping|ment)?) )?(?:(?:is|are|will|does|do|can) )?(?:not|cannot|(?:wo|do|does|is|are|ca)n'?t) (?:be )?(?:an? )?(?:work|possible|available|happen|ok\b|okay|good|option|ready|open|doable|done)/i;
   /* "Bid due 1/3", "our bids are due by 1/3": the day of the paper, not of the freight. */
-  var PAPER = /\b(?:bids?|rfqs?|rfps?|rates?|pricing|prices?|proposals?|responses?|po|purchase order|payments?|invoices?|quotes?|quotations?)(?: (?:is|are|was|were|will be))? due(?: (?:by|on|before|date|back|in))*\W*$/i;
+  var PAPER = /\b(?:bids?|bidding|rfqs?|rfps?|rates?|pricing|prices?|proposals?|offers?|submissions?|submittals?|tenders?|responses?|repl(?:y|ies)|po|purchase order|payments?|invoices?|quotes?|quotations?)\b(?:(?!\b(?:deliver\w*|pick ?-?up|ready|ship\w*)\b)[^.;,\n]){0,40}\bdue\b(?:(?!\b(?:deliver\w*|pick ?-?up|ready|ship\w*|on ?site)\b)[^.;,\n]){0,30}$/i;
   /* R: earliest pickup. L: latest pickup. E: earliest delivery. D: latest delivery. Each keeps every answer it gets, and two different ones give none. */
   function days(list, free, today, out) {
     var R = {}, L = {}, E = {}, D = {}; function put(o, x) { o[x || 'none'] = 1; }
@@ -212,7 +212,7 @@
     var body = free + '\n' + list.filter(function (l) { return l.k === 'from' || l.k === 'to'; }).map(function (l) { return (l.k === 'from' ? 'pickup ' : 'delivery ') + [l.v].concat(l.rest).join(' '); }).join('\n');
     body.replace(/\b(ft|st|mt)\. /gi, '$1 ').split(/\n|[.;!?]\s+(?=[A-Z])/).forEach(function (s) {
       var a = scan(s), ruled = false; a.forEach(function (x, i) {
-        var pre = s.slice(i ? a[i - 1].b : 0, x.a), post = s.slice(x.b, a[i + 1] ? a[i + 1].a : s.length), r = last(pre, READYW), d = last(pre, DROPW), k = Math.max(r, d), o = null, tail = pre.slice(Math.max(0, k)), end, bad, before = ruled, was = moved(pre, a[i + 1] ? post : '', x);
+        var pre = s.slice(i ? a[i - 1].b : 0, x.a), post = s.slice(x.b, a[i + 1] ? a[i + 1].a : s.length), r = last(pre.replace(/\b(?:ready|available|pick ?-?up)(?= (?:now|today|asap|any ?time|immediately)\b[,.]?\s+(?:and |but |must |needs? |has |have |deliver|due|arriv))/gi, function (q) { return q.replace(/./g, '_'); }), READYW), d = last(pre, DROPW), k = Math.max(r, d), o = null, tail = pre.slice(Math.max(0, k)), end, bad, before = ruled, was = moved(pre, a[i + 1] ? post : '', x);
         if (PAPER.test(pre)) return;
         ruled = k >= 0 && RULED.test(pre.slice(0, k)) || WONT.test(post) || before && /^\s*,?\s*(?:or|nor|and)\b/i.test(pre);      // "can't pick up 1/5 or deliver 1/7" rules out both
         if (ruled) { if (!UNTIL.test(tail)) return; ruled = false; if (d > r) { if (!OTHER.test(tail.replace(UNTIL, ' ')) && !open_(s, x)) put(E, x.to ? '' : x.is); return; } }      // "can't deliver until 1/7" is the first day, not the last
@@ -275,10 +275,12 @@
     var o = [own, total, plain_].filter(function (x) { return Object.keys(x).length; })[0], k = o && Object.keys(o); if (k && k.length === 1 && k[0] !== 'none' && !(o === plain_ && each)) out.weight = M().commas(+k[0]);
   }
   /* A count of part of the load ("the last 3 bundles", "2 of the crates", "stack 2 crates high") or of another load ("last week we shipped 12 beams") is not how many pieces there are. */
+  var ONCE = /\b(?:yesterday|last|previous(?:ly)?|prior|earlier|ago|in (?:january|february|march|april|may|june|july|august|september|october|november|december))\b/i, DID = /\b(?:shipped|sent|moved|hauled|did|had|ran|took|was|were)\b/i;
   function parts(t) {
-    return t.split(/(\n|[.;!?]\s)/).map(function (s) { return /\b(?:last|previous|prior) (?:week|month|year|time|load|order|shipment|one)\b|\bprevious(?:ly)?\b/i.test(s) ? s.replace(/\b\d{1,3}\b(?![,.\/]\d)/g, 'some') : s; }).join('')
-      .replace(/\b(first|last|top|bottom|other|remaining|up to|max(?:imum)?(?: of)?|stack(?:ed|ing)?|keep(?:ing)?|except(?: for)?|only|another)( the| these| those)? \d{1,3}\b/gi, '$1 some')
-      .replace(/\b\d{1,3} of (?:the|these|those|our) \d{1,3}\b|\b\d{1,3}(?= (?:[a-z]+ )?(?:of (?:the|them|these|those|our)\b|(?:[a-z]+ ){1,2}(?:high|less|on top)\b))/gi, 'some');
+    return t.split(/(\n|[.;!?]\s)/).map(function (s) { return ONCE.test(s) && DID.test(s) ? s.replace(/\b\d{1,3}\b(?![,.\/]\d)/g, 'some') : s; }).join('')
+      .replace(/\b\d{1,3} (?:to|or|-) \d{1,3}\b(?= [a-z])/gi, 'some')
+      .replace(/\b(first|last|top|bottom|other|remaining|up to|(?:no )?(?:more|less|fewer) than|not over|over|under|at least|at most|min(?:imum)?(?: of)?|max(?:imum)?(?: of)?|stack(?:ed|ing)?|keep(?:ing)?|except(?: for)?|another|half of|bring back|return|holds?|fits?|can take)( the| these| those)? \d{1,3}\b/gi, '$1 some')
+      .replace(/\b\d{1,3} of (?:the|these|those|our) \d{1,3}\b|\b\d{1,3}(?= (?:[a-z]+ )?of (?:the|them|these|those)\b| [a-z]+ (?:high|on top|max|maximum|minimum)\b)/gi, 'some');
   }
   function pieces(list, all, out) { all = parts(all);
     var a = {}, m, re = /(?:^|[^\d.,'"\/x-])(\d{1,3})\s*(?:pcs?\b\.?|pieces?\b)(?!\s*(?:per|each|\/))/gi, own = list.filter(function (l) { return l.k === 'pieces' && !EMPTY.test(l.v); });
@@ -342,8 +344,11 @@
   var NOTARP = /\buntarped\b|\b(?:no|not|never|nothing|hardly|unnecessary|cannot|(?:do|does|is|are|wo|ca|should|need)n'?t)(?: (?:need(?:s|ed)?|require[sd]?|necessary|want|use|going|have to|has to|for|to|be|is|are|it|them|this|that|the|load|freight|any|a))* tarp|\btarp(?:s|ing|ed)? (?:(?:is|are) )?(?:not |un|isn'?t |aren'?t )(?:req(?:uire)?'?d|req|needed|necessary)\b|\btarps? no(?:ne)?\W*$/i;
   var TARPED = /tarps?\s+(?:is |are )?(?:required|needed|reqd?\b|please)|tarping required|(?:must|needs?|has|have|should|will need) (?:to )?(?:be )?tarp|\bfull(?:y)? tarp|\btarped\b|\btarp (?:it|the)|\b[468] ?(?:'|ft|foot)\s*tarps?|\b(?:requires?|with|need(?:s)?) (?:\d ?(?:'|ft|foot) )?tarp|\btarps? yes\W*$/i;
   /* Tarps on part of the load: "the last 3 bundles do not need tarps", "crates no, but the presses do". One answer for the whole load would be wrong. */
-  var PARTOF = /\b(?:some|part|half|most|one|two|three|\d+|none) of (?:it|the|them|these|those|our)\b|\bexcept\b|\bother than\b|\bapart from\b|\bthe (?:rest|others?|remaining|remainder)\b|\bbut (?:not )?(?:the|they|those|these|our|\d+)\b|\b(?:first|last|top|bottom|upper|lower|outer) (?:\d+|two|three|four|five|six|few|couple|layers?|tiers?|rows?|bundles?|pieces?|crates?)\b|\btarp(?:s|ed|ing)? only\b|\bonly (?:the |tarp )|\b(?:some|other) (?:[a-z]+ )?(?:pieces|crates|bundles|coils|beams|items|skids|pallets|parts)\b/i, ONPART = /\btarp(?:s|ed|ing)? (?:(?:needed|required) )?(?:on|for|over) (?!(?:this|it|all|everything|the (?:load|freight|whole|entire|trip|way)|entire|whole|\d+\/)\b)[a-z]|\btarp (?:the )?(?!(?:load|freight|it|this|that|all|everything|whole|entire|is|and|or|required|needed|needs|please|yes|no)\b)[a-z]{3}/gi;
-  /* "Lumber tarps", "steel tarps", "coil tarps": the kind of tarp, not the freight. Behind "load of" or "ship" the tarps are the freight. */
+  var NOTLOAD = '(?!(?: ?of (?:the )?)?(?:driver|carrier|site|truck|trailer|dock|plant|yard|receiver|shipper|customer|crane|straps?|chains?|day|week|way|trip|gate|load|freight|shipment)s?\\b)';
+  var PARTOF = new RegExp('\\b(?:some|part|half|most|one|two|three|\\d+|none) of (?:it\\b|them\\b|(?:the|these|those|our) ' + NOTLOAD + ')|\\bexcept\\b|\\bother than\\b|\\bapart from\\b|\\bthe (?:rest|others?|remaining|remainder)\\b' + NOTLOAD + '(?! of the (?:site|day|week|way|trip))|\\bbut (?:not )?(?:they\\b|those\\b|these\\b|(?:the|our) ' + NOTLOAD + '|\\d+ )|\\b(?:first|last|top|bottom|upper|lower|outer) (?:\\d+|two|three|four|five|six|few|couple|layers?|tiers?|rows?|bundles?|pieces?|crates?)\\b|\\btarp(?:s|ed|ing)?\\b[^,.;]*\\bonly\\b|\\bonly needs? tarp|\\b(?:only|just) (?:the |tarp )|\\b(?:some|other) (?:[a-z]+ )?(?:pieces|crates|bundles|coils|beams|items|skids|pallets|parts)\\b|\\btarp[a-z]* [^,.;]*\\bsome\\W*$|\\b(?:ride|fine|go|ok|okay|travel) (?:open|uncovered|without)\\b|\\buncovered\\b', 'i'), ONPART = /\btarp(?:s|ed|ing)? (?:(?:needed|required) )?(?:on|for|over) (?!(?:this|it|all|everything|the (?:load|freight|whole|entire|trip|way)|entire|whole|\d+\/)\b)[a-z]|\btarp (?:the )?(?!(?:load|freight|it|this|that|all|everything|whole|entire|is|and|or|required|needed|needs|please|yes|no)\b)[a-z]{3}/gi;
+  /* "Crates need tarps, pipe does not": the other half of the answer, with no word about a tarp in it. */
+  var HALFNO = /\b(?:do|does|is|are|need)(?:n'?t| not)(?: need(?:ed)?(?: (?:it|them|any))?)?\W*$|^\W*not (?:needed|required) (?:on|for)\b|\b(?:open|bare)\W*$/i, PLAINALL = /\btarp(?:s|ing)? (?:(?:needed|required) )?(?:(?:on|for|over) )?(?:everything|all\b|both\b)/i;
+  /* "Lumber tarps", "steel tarps\", "coil tarps": the kind of tarp, not the freight. Behind "load of" or "ship" the tarps are the freight. */
   var KIND_ = '(?:(?:steel|metal|structural|flat ?-?bed) )?' + THING, TARPKIND = new RegExp('(^|[^a-z])' + KIND_ + ' (?=tarp(?:s|ing)?\\b)', 'gi'), TARPIS = /^(?:lumber|steel|coils?|machine(?:ry)?|equipment|pipe)(?: tarps?)?(?=[ .!]*(?:$|[,;(]| - ))/i, TARPLOAD = /\b(?:of|move|moving|haul|hauling|ship|shipping|transport|transporting) (?:the |some |our |\d+ |new |used )*$/i;
   /* "Flatbed w/o tarps" is a no when nothing comes behind it. "Drivers without tarps will be turned away" is not. */
   var WITHOUT = new RegExp('(?:^|\\b(?:trailer|flat ?-?beds?|(?:step|drop) ?-?decks?|conestoga|rgn|low ?-?boy|hot ?-?shot|ships?|shipped|go|goes|move|moves|moved|load|freight|' + THING + ')) ?without (?:a |any )?tarps?\\W*$', 'i'), REFUSE = /\b(?:refus\w*|reject\w*|turn\w*|return\w*|den(?:y|ied)|sent?|avoid|late|fine[ds]?|charge\w*)\b/i;
@@ -354,11 +359,12 @@
     all = same(all).replace(ONEOFTWO, '$1');
     var own = list.filter(function (l) { return l.k === 'tarps' && !EMPTY.test(l.v) && (!l.below || ANSWER.test(same(l.v))); }).map(function (l) { return same(l.v); }).join(' '), yes, no;
     if (/^conestoga(?: only)?[.!]?$/i.test(own)) { if (!out.trailers) out.trailers = ['Conestoga']; return; }      // a trailer, not an answer on tarps
-    if (own) { yes = /^(?:(?:y|yes|required|needed|full|true)\b|(?:[2-9]|1[0-2]) ?(?:'|ft\b|foot)(?! ?(?:long|wide|x)))/i.test(own) || TARPIS.test(own); if (yes && !/^y/i.test(own) && own.search(NEVER) >= 0) return; no = /^(?:n|no|none|untarped|without|not (?:required|needed)|false)\b/i.test(own); if (UNSURE.test(own)) return; }
+    if (own) { yes = /^(?:(?:y|yes|required|needed|full|true)\b|(?:[2-9]|1[0-2]) ?(?:'|ft\b|foot)(?! ?(?:long|wide|x)))/i.test(own) || TARPIS.test(own); if (yes && !/^y/i.test(own) && own.search(NEVER) >= 0) return; no = /^(?:n|no|none|untarped|without|not (?:required|needed)|false)\b/i.test(own); if (UNSURE.test(own) || PARTOF.test(own) || /\bonly\b/i.test(own) || /\byes\b[^]*\bno\b|\bno\b[^]*\byes\b/i.test(own)) return; }
     else {
       if ((all.match(ONPART) || []).length && (all.match(/tarp/gi) || []).length > 1) yes = no = true;      // "no tarps on the pipe, tarps on the valves"
+      if (/tarp/i.test(all) && /\b(?:ride|go|travel|fine) (?:open|uncovered)\b/i.test(all)) yes = no = true;
       all.split(/\n|[.;!]\s/).forEach(function (t) {
-        if (!/tarp/i.test(t)) return; if (UNSURE.test(t) || PARTOF.test(t)) yes = no = true;
+        if (!/tarp/i.test(t)) return; if (UNSURE.test(t) || PARTOF.test(t)) yes = no = true; if (PLAINALL.test(t) && t.search(NEVER) < 0) yes = true; if (t.split(/,| and | but /i).some(function (c) { return !/tarp/i.test(c) && HALFNO.test(c); })) yes = no = true;
         t.split(/[,:]/).forEach(function (c) { var n = (c.match(NEVER) || []).length, many = (c.match(/tarp/gi) || []).length, kind = false; if (!many) return;
           c = c.replace(TARPKIND, function (all_, p, at) { if (TARPLOAD.test(c.slice(0, at) + p)) return all_; kind = true; return p; });
           if (n === 1 && many === 1 && (NOTARP.test(c) || WITHOUT.test(c.trim()) && !REFUSE.test(c))) no = true; else if (n) yes = no = true; else if (kind || TARPED.test(c)) yes = true; });
@@ -383,17 +389,19 @@
   var MANY = /(?:\b(?:two|three|four|five|several|multiple|both|\d{1,2}) (?:(?:separate|different|full|more|flat ?bed|step ?deck|truck) ?)*(?:loads|shipments|truckloads|trucks|lanes)|\b(?:load|shipment|lane|truck|stop|option) ?#? ?[2-9]\b|(?:^|\n)\s*(?:our |the |my )?(?:loads|lanes):|\b(?:(?:pick ?-?up|stop|drop|delivery) ?#? ?[2-9]\s*[:.)-]|second (?:load|stop|drop|pickup|delivery)|multi-?stop|another load|also (?:have|need|got)))/i;
   var NOW = /(\bnot |n't )?\b(?:pick(?:ed|ing|s)?[ -]?(?:it |them |this )?up|p\/u|ready|load(?:ed|s|ing)?|ship(?:ped|s|ping)?)(?: (?!not\b|quote|rate|price|by\b|tomorrow)[\w']+){0,3}:? (?:by )?today\b(?!')/i;
   function isNow(t) { var m = NOW.exec(t); return !!m && !m[1] && !RULED.test(t.slice(0, m.index)); }
+  /* "Pickup Monday" is a day, not a town: a town keeps its capital. "Pickup Friday, TX" stays. */
+  function dayWord(t) { return t.replace(/\b(pick(?:ing|s)? ?-?up|p\/u|pu|deliver(?:y|s|ing)?|del|ready|load(?:s|ing)?|ship(?:s|ping)?|arrives?)((?: (?:it|on|by|this|next))*,? )((?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?)\b(?! ?[,(]? ?[A-Z]{2}\b)/gi, function (all_, a, b, c) { return a + b + c.toLowerCase(); }); }
   function read(input, o) {
     var raw = longNames(plain(input)), said = raw, out = {}, one = !/\n/.test(raw.trim()) && raw.trim().length <= 300, r, t, tab, list, free, all, broke = false;
     if (one || !/[:@>|\t]/.test(raw) && raw.trim().length <= 300 && raw.trim().split('\n').length <= 6) {      // a short note typed on a few lines is read like one line, when every word of it is known
-      r = part(function () { return M().read(raw.trim().replace(/\s*\n\s*/g, ', '), o); }) || { left: raw }; if (one && r.more) return { more: true };
+      r = part(function () { return M().read(dayWord(raw.trim().replace(/\s*\n\s*/g, ', ')), o); }) || { left: raw }; if (one && r.more) return { more: true };
       if (one || !r.left) { ['pickup', 'delivery', 'day', 'dayTo', 'by', 'weight', 'commodity', 'pieces', 'tarps'].forEach(function (k) { if (r[k]) out[k] = r[k]; }); if (r.trailer) out.trailers = r.trailer === 'Heavy haul' ? undefined : [r.trailer].concat(r.trailer2 || []); if (out.by && (out.day && out.by < out.day || out.dayTo && out.by < out.dayTo)) { delete out.by; delete out.day; delete out.dayTo; out.clash = true; } }
       if (isNow(raw)) out.today = true;
       if (!r.left && !r.more) { if (out.pickup) out.places = 2; return drop(out); }
     }
     t = part(function () { return wanted(raw); }); if (t === undefined) t = raw; if (!t) return drop({}); said = t;
     tab = part(function () { return table(t); }); if (tab && tab.more) return { more: true }; list = tab ? tab.list : part(function () { return labels(t); }); if (!list) { list = []; list.free = t; } free = list.free; var x = {}, many = MANY.test(t);
-    if (!o.stops && o.map) part(function () { lane(list, free, o.map, x); }); if (x.more) return { more: true };
+    if (!o.stops && o.map) part(function () { lane(list, dayWord(free), o.map, x); }); if (x.more) return { more: true };
     if (many) { if (x.places > 2 || !x.pickup) return { more: true }; }
     all = free + '\n' + list.filter(function (l) { return !/^(skip|day|dayTo|by|byFrom|weight|dims|po|tarps|trailer)$/.test(l.k); }).map(function (l) { return [l.v].concat(l.rest).join('\n'); }).join('\n');
     var flat = all + '\n' + list.filter(function (l) { return /^(weight|dims)$/.test(l.k); }).map(function (l) { return l.v; }).join('\n');
