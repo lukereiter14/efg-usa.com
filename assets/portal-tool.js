@@ -77,12 +77,6 @@
       if ($('#cd-res').hidden) return wait('The truck times are not ready yet. ' + text('#cd-wait'));
       var s = sheet(), t = $$('#cd-tb tr').length, day = text('#cd-pd');
       return { commodity: 'Crane day, ' + t + (t === 1 ? ' truck' : ' trucks'), description: ['Crane day plan' + (/_/.test(day) ? '' : ', ' + day), text('#cd-lead')].concat(rows('#cd-tb'), s.length ? ['', 'Site sheet'].concat(s) : []).join('\n') };
-    },
-    shutdown: function () {
-      if (!$('.sd-ex').hidden) return wait('This is still the example. Type your own pieces over it, then press Use this plan.');
-      if ($('#sd-res').hidden) return wait('The dates are not ready yet. ' + text('#sd-wait'));
-      var n = $$('#sd-tb tr').length;
-      return { commodity: 'Shutdown freight, ' + n + (n === 1 ? ' piece' : ' pieces'), description: ['Shutdown freight plan', text('#sd-lead')].concat(rows('#sd-tb')).join('\n') };
     }
   };
   function carry(fields) { if (fields) tell('carry', { fields: fields }); }
@@ -96,7 +90,7 @@
   document.addEventListener('input', function () { $$('.tool-say').forEach(function (e) { e.textContent = ''; }); });
 
   /* links: a tool of ours opens in the portal, the quote page is the portal's own request, everything else is a new tab */
-  var HERE = { 'load-planner.html': 'load-plan', 'load-plan.html': 'load-plan', 'how-many-per-truck.html': 'how-many', 'steel-weight-calculator.html': 'steel', 'machine-sizes.html': 'machine', 'crane-day-planner.html': 'crane-day', 'shutdown-freight-planner.html': 'shutdown',
+  var HERE = { 'load-planner.html': 'load-plan', 'load-plan.html': 'load-plan', 'how-many-per-truck.html': 'how-many', 'steel-weight-calculator.html': 'steel', 'machine-sizes.html': 'machine', 'crane-day-planner.html': 'crane-day',
     'project-freight.html': 'project', 'size-weight-limits-by-state.html': 'states', 'us-trailer-sizes-metric.html': 'metric', 'shipper-checklists.html': 'checklists', 'machine-moves.html': 'branch', 'branch-transfers.html': 'branch' };
   function taken() {      // the tool's own button leaves its numbers here for the public quote page
     var x = null; try { x = sessionStorage.getItem('efg-load'); ['efg-load', 'efg-machine'].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) { /* no storage: they are in the link instead */ }

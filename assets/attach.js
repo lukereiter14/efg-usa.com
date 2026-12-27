@@ -23,14 +23,15 @@
       });
       form.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    function mailbox() { var a = document.getElementById('pt-dash'); return a && a.getAttribute('data-email') || 'quote@efg-usa.com'; }      // the portal names Luke's own address, the website uses quote@
     function add(files) {
       var no = [];
       [].forEach.call(files || [], function (f) {
         if (have.some(function (h) { return h.name === f.name && h.size === f.size; })) return;
         if (!KINDS.test(f.name)) no.push(f.name + ' is not a kind we take. Send a PDF, Word, Excel or a photo.');
         else if (!f.size) no.push(f.name + ' is empty.');
-        else if (f.size > BIG && !PHOTO.test(f.name)) no.push(f.name + ' is over 4 MB. Email it to quote@efg-usa.com.');
-        else if (have.length >= MAX) no.push(f.name + ' was not added. ' + MAX + ' files fit here. Email the rest to quote@efg-usa.com.');
+        else if (f.size > BIG && !PHOTO.test(f.name)) no.push(f.name + ' is over 4 MB. Email it to ' + mailbox() + '.');
+        else if (have.length >= MAX) no.push(f.name + ' was not added. ' + MAX + ' files fit here. Email the rest to ' + mailbox() + '.');
         else have.push(f);
       });
       say.textContent = no.join(' '); say.hidden = !no.length; draw();

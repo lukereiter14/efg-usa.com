@@ -67,17 +67,23 @@
   ];
   var WHOLE = LABEL.map(function (l) { return new RegExp('^(?:' + l[1] + ')$', 'i'); }), ANYLABEL = '(?:' + LABEL.map(function (l) { return l[1]; }).join('|') + ')';
   var ATSTART = new RegExp('^\\s*[*_#]*(' + ANYLABEL + ')[*_]*\\s*(?::|=|\\s-\\s|\\t|\\|)[*_]*\\s*(.*)$', 'i'), INSIDE = new RegExp('([^\\n:])(?:[ ,;|\\t]+)(?=[*_]*(?:' + ANYLABEL + ')[*_]*\\s*[:=](?!\\d\\d))', 'gi'), ALONE = new RegExp('^\\s*[*_#]*(' + ANYLABEL + ')[*_]*\\s*[:.]?\\s*$', 'i');
+  /* "Tarps (yes or no): no", the way our own list is written: the words in brackets are no answer. A bracket at a number can be its unit, so it stays. "Freight (what it is, how many pieces): steel beams, 12" is two answers. */
+  var HINT = new RegExp('^([ \\t]*' + ANYLABEL + ')[ \\t]*\\(([^()\\n]*)\\)[ \\t]*:(.*)$', 'gim'), OTHERLABEL = /^[A-Z][\w \/]{1,30}(?:\([^()]*\))?\s*:/;
   function kindOf(word) { var w = word.trim().replace(/\s+/g, ' '); for (var i = 0; i < WHOLE.length; i++) if (WHOLE[i].test(w)) return LABEL[i][0]; return ''; }
   /* [{k, v, rest}]: rest are the lines under it up to the next label or an empty line (an address). free: every line that belongs to no label. */
   function labels(t) {
+    t = t.replace(HINT, function (all_, name, hint, v) {
+      var k = kindOf(name), m; if (!k || /^(weight|dims|length|width|height|pieces)$/.test(k)) return all_; if (k === 'commodity' && /how many/i.test(hint)) { if ((m = /^ *(\d{1,3}) ([a-z].*)$/i.exec(v))) m = [0, m[2], m[1]]; else m = /^(.*[a-z)]),? +(\d{1,3})(?: ?(?:pcs?|pieces?))?\.?$/i.exec(v); }
+      return name + ':' + (m ? m[1] + '\nPieces: ' + m[2] : v);
+    });
     var out = [], free = [], cur = null, L = t.replace(INSIDE, function (all_, c, at) { var pre = (t.slice(0, at + 1).split('\n').pop().match(/[A-Za-z\/#.-]+(?: [A-Za-z\/#.-]+)?$/) || [''])[0], next = t.slice(at + all_.length).split(/[:=]/)[0], p = pre.split(' '); return kindOf(pre + ' ' + next) || kindOf(p[p.length - 1] + ' ' + next) ? all_ : c + '\n'; }).split('\n');
     L.forEach(function (s, i) {
       var m = ATSTART.exec(s), a = !m && ALONE.exec(s), k;
-      if (m && (k = kindOf(m[1]))) { cur = { k: k, v: m[2].trim(), rest: [] }; out.push(cur); return; }
+      if (m && (k = kindOf(m[1]))) { cur = { k: k, v: m[2].trim(), rest: [], name: m[1] }; out.push(cur); return; }
       if (a && (k = kindOf(a[1])) && /\S/.test(L[i + 1] || '') && (/:\s*$/.test(s) || /^(from|to|skip)$/.test(k) && !/^(from|to)$/i.test(a[1]))) { cur = { k: k, v: '', rest: [] }; out.push(cur); return; }
       if (!/\S/.test(s)) { if (cur && (cur.v || cur.rest.length)) cur = null; free.push(''); return; }
       if (cur && /^(from|to|skip)$/.test(cur.k) && cur.rest.length < 5) { cur.rest.push(s.trim()); return; }
-      if (cur && !cur.v && !cur.rest.length) { cur.v = s.trim(); return; }
+      if (cur && !cur.v && !cur.rest.length && !OTHERLABEL.test(s)) { cur.v = s.trim(); return; }
       cur = null; free.push(s.trim());
     });
     out.free = free.join('\n'); return out;
@@ -137,7 +143,7 @@
       if (a.length) {      // "From: Gary, IN to Tulsa, OK"
         two = a.length === 2 && l.k === 'from' && /^[\s,\d-]*\bto\b\s*$/i.test(all.slice(a[0].b, a[1].a)); if (two) { put(P, a[0]); put(D, a[1]); } else a.forEach(function (p) { put(o, p); }); return;
       }
-      if (EMPTY.test(l.v) && !l.rest.length) return; L[l.k] = L[l.k] ? 'twice' : l.v; if (z) L[l.k + 'zip'] = z[1];
+      if (EMPTY.test(l.v) && !l.rest.length || onlyDay(l.v) || /^(?:un)?loading$/i.test(l.name || '')) return; L[l.k] = L[l.k] ? 'twice' : l.v; if (z) L[l.k + 'zip'] = z[1];
     });
     /* A column for the city and one for the state. */
     [['from', 'ost', 'ozip', P], ['to', 'dst', 'dzip', D]].forEach(function (x) { if (!L[x[0]] || !L[x[1]]) return; towns(L[x[0]] + ', ' + L[x[1]] + (L[x[2]] ? ' ' + L[x[2]] : ''), map).forEach(function (p) { put(x[3], p); }); delete L[x[0]]; });
@@ -153,6 +159,8 @@
     if (p.length > 1 || d.length > 1 || p.length && d.length && u.length) { if (out.places > 2) out.more = true; return; }      // two towns and no way to tell which is which: no guess, and no word about more loads
     if (odd || L.from || L.to || p.length !== 1 || d.length !== 1 || p[0] === d[0]) return; out.pickup = pick(P[p[0]]); out.delivery = pick(D[d[0]]);
   }
+  /* "Pick up: 1/5/27" and "Delivery: Friday by noon" are days, no places. "Loading: forklift" says how. */
+  function onlyDay(v) { return /[a-z\d]/i.test(v) && !/[a-z\d]/i.test(v.replace(DATE, ' ').replace(/\b(?:\d{1,2}(?::?\d\d)?\s*(?:am|pm|a|p|hrs?)?|(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?|today|tomorrow|asap|now|noon|morning|afternoon|eod|at|on|by|or|and|to|from|thru|through|between|before|after|no later than)\b/gi, ' ')); }
   function pick(p) { return { city: p.city, state: p.state, zip: p.zip }; }
 
   /* ================================================================ days: only one with a word that says which day it is */
@@ -216,7 +224,7 @@
       a.push({ k: KIND[m.slice(1).findIndex(Boolean)], a: m.index, b: TRAILER.lastIndex });
     }
     var names = a.map(function (x) { return x.k; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); if (!names.length || bad === 'or' || names.indexOf('other') >= 0 || bad && names.length > 1) return;
-    if (names.length > 1 && !own.length && !a.every(function (x, i) { return !i || a[i - 1].k === x.k || /^[\s,]*(?:trailer)?[\s,]*(?:or|and|\/|,|&|and\/or)?[\s,]*(?:an? |on )?$/i.test(s.slice(a[i - 1].b, x.a)); })) return;
+    if (names.length > 1 && !own.length && !a.every(function (x, i) { return !i || a[i - 1].k === x.k || /^[\s,]*(?:trailer)?[\s,]*(?:or|and|\/|,|&|and\/or)?[\s,]*(?:an? |on )?(?:tarped )?$/i.test(s.slice(a[i - 1].b, x.a)); })) return;
     if (names.indexOf('open') < 0) out.trailers = names;      // "any open deck" picks nothing. The words stand in the box
   }
   /* "flat or step", "FB/SD": two short names beside each other. Alone they can mean anything. */
@@ -226,7 +234,7 @@
     var each = /\b(?:quote|price|rate)s?(?: me| us| it)?(?: on| for)? (?:both|each|all (?:two|three|of them)|separately|them separately|it both ways)\b(?! (?:loads?|lanes?|stops?|pieces?|trucks?|ways? (?:to|from)|shipments?|way\b))|\b(?:rates?|prices?|quotes?|pricing) (?:on|for) (?:both|each|all three)\b(?! (?:loads?|lanes?|stops?|pieces?|trucks?|shipments?|ways?\b))|\bseparate (?:rates?|prices?|quotes?|pricing)\b|\b(?:both|each) (?:quoted|priced)\b/i.test(s);
     var any = /\beither(?: one| trailer| type)? (?:works|will work|would work|is (?:fine|ok|okay|good)|ok\b)|\b(?:any|whichever)(?: one)? of (?:these|those|them|the two) (?:works?|will work|is (?:fine|ok|okay))|\bwhichever (?:one )?(?:you (?:can )?(?:find|get|have)|is (?:available|cheaper|cheapest))|\b(?:don'?t|do not) care which|\bone rate\b/i.test(s), a = [], m, or = false, other = false, gap;
     TRAILER.lastIndex = 0; while ((m = TRAILER.exec(s))) a.push({ k: KIND[m.slice(1).findIndex(Boolean)], a: m.index, b: TRAILER.lastIndex });
-    a.forEach(function (x, i) { if (!i || a[i - 1].k === x.k) return; gap = s.slice(a[i - 1].b, x.a); if (/^(?:s? ?trailers?)?(?: ?\/ ?|,? or (?:an? |on )?)$/i.test(gap)) or = true; else if (!/^\s*,\s*$/.test(gap)) other = true; });
+    a.forEach(function (x, i) { if (!i || a[i - 1].k === x.k) return; gap = s.slice(a[i - 1].b, x.a); if (/^(?:s? ?trailers?)?(?: ?\/ ?|,? or (?:an? |on )?)(?:tarped )?$/i.test(gap)) or = true; else if (!/^\s*,\s*$/.test(gap)) other = true; });
     return each && any ? '' : each ? 'each' : any || or && !other ? 'any' : '';
   }
 
@@ -283,6 +291,9 @@
   /* ================================================================ words: what it is, tarps, PO */
   var SIZE1 = /^(?:\d[\d.]*(?:\s*-?\s*(?:ft|foot|feet|')(?:[\s-]*(?:long|wide|tall|high))?|\s*-?\s*(?:in|inch|inches|")[\s-]*(?:long|wide|tall|high))\.?\s+)+/i;      // "53 ft long beam" is a beam
   var NOTFREIGHT = /\b(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|today|tonight|tomorrow|morning|afternoon|evening|noon|daily|days?|weeks?|weekly|weekends?|months?|monthly|years?|times?|once|twice|asap|soon|now|early|late|later|again|both|regularly|directly?|often|usually|only|separately|together|everything|anything|out|pick-?ups?|deliver(?:y|ies))\b/i;      // when and how often it ships, not what it is
+  /* Behind "move", "ship" or "quote for" can stand anything: a day, a person, an address. So there it is freight only when every word is one of these, the last one the thing itself. A make goes with its model: "CAT 320 excavator". */
+  var THING = '(?:steel|iron|aluminum|metal|coils?|beams?|plates?|sheets?|rebar|pipes?|piping|tubing|tubes?|bars?|angles?|channels?|joists?|decking|lumber|plywood|timbers?|trusses|truss|poles?|logs?|machines?|machinery|excavators?|loaders?|skid ?steers?|forklifts?|tractors?|dozers?|bulldozers?|backhoes?|generators?|transformers?|compressors?|boilers?|chillers?|pumps?|motors?|press(?:es)?|precast|pavers|bricks?|blocks?|stone|granite|shingles|roofing|drywall|insulation|crates?|pallets?|skids?|bundles?|containers?|tanks?|vessels?|panels?|glass|castings?|forgings?|girders?|barriers?|culverts?|scaffolding|equipment)';
+  var KNOWN = new RegExp('^(?:(?:' + THING + '|used|new|heavy|large|small|long|short|structural|fabricated|galvanized|stainless|carbon|copper|concrete|wood|poly|pvc|hdpe|ductile|crated|palletized|farm|construction|industrial|cnc|solar|storage|of|and|\\d+\\/\\d+"|\\d[\\w."\'-]*) )*' + THING + '$', 'i'), MAKE = /\b[A-Z][A-Za-z]+ [A-Z]{0,3}-?\d\d[\w-]* /;
   /* "lumber Boise, ID": the last words of it are a town. Then where the freight ends is not sure. */
   function runsIn(x, after, map) {
     if (!map) return false; var w = x.split(' '), n, t; for (n = 1; n <= 3 && n <= w.length; n++) { t = w.slice(-n).join(' '); if ((/^[A-Z]/.test(t) || /^ (?:to|from)\b/.test(after)) && M().statesOf(map, t).length || towns(t + after.slice(0, 24), map).some(function (p) { return p.a < t.length; })) return true; } return false;
@@ -292,8 +303,8 @@
     if (own.length > 1) return;
     if (v) v = v.split(/\s*(?:;|\||\t| - )\s*/)[0].replace(/,?\s*(?:approx\.? |about )?\d[\d,.]*k? ?(?:lbs?|pounds|#).*$/i, '').replace(/,?\s*\d[^,]*?\d ?(?:'|"|ft|in)\b.*$/i, '');
     else {
-      var re = /\b(?:(?:load|truckload|shipment|loads) of|(?:lbs?|pounds) of|(?:move|haul|ship|transport|moving|hauling|shipping|quote (?:for|on))) (?:a |an |one |some |this |our |the )?([a-z0-9][^,.;:!?\n]*?)(?= (?:from|to|out of|going|ready|weighing|at|in|on|for|that|which|by|is|are|with|picking|via)\b|[,.;:!?(\n]| - |$)/gi;
-      while ((m = re.exec(all))) { var x = m[1].replace(/^(?:\d[\d,.]*k? ?(?:lbs?|pounds) of )/i, '').replace(SIZE1, '').replace(/^\d{1,3} (?:x )?/, '').trim(); if (NOTFREIGHT.test(x) || runsIn(x, all.slice(re.lastIndex), map)) continue; if (x.length > 2 && x.length <= 60 && /[a-z]{3}/i.test(x) && !/^(?:from|to|out|in|on|at)\b/i.test(x) && !/^(?:(?:the|this|that|it|them|these|following|below|attached|new|next|another|\d+|full|partial|one|two|your|a|an|flat ?bed|step ?deck|conestoga|hot ?shot|rgn|low ?boy|open deck|truck|trailer|load|loads|freight|shipment|material|item|items|something|stuff|lane|lanes|move|rate|quote|legal|standard|ltl|ftl|tarped|untarped)\s*)+$/i.test(x) && !/\b(?:load|loads|lane|lanes|shipment|quote|rate|truck|trucks)\b/i.test(x) && !towns(x + ' ', map).length) seen[x.toLowerCase()] = x; }
+      var re = /\b(?:((?:load|truckload|shipment|loads) of|(?:lbs?|pounds) of)|(?:move|haul|ship|transport|moving|hauling|shipping|quote (?:for|on))) (?:a |an |one |some |this |our |the )?([a-z0-9][^,.;:!?\n]*?)(?= (?:from|to|out of|going|ready|weighing|at|in|on|for|that|which|by|is|are|with|picking|via)\b|[,.;:!?(\n]| - |$)/gi;
+      while ((m = re.exec(all))) { var x = m[2].replace(/^(?:approx(?:imately)?\.?|about|around|roughly|~) ?/i, '').replace(/^(?:\d[\d,.]*k? ?(?:lbs?|pounds) of )/i, '').replace(SIZE1, '').replace(/^\d{1,3} (?:x )?/, '').replace(/^(?:pieces|pcs)\b(?: of)? ?/i, '').trim(); if (!m[1] && !KNOWN.test(x.replace(MAKE, '')) || NOTFREIGHT.test(x) || runsIn(x, all.slice(re.lastIndex), map)) continue; if (x.length > 2 && x.length <= 60 && /[a-z]{3}/i.test(x) && !/^(?:from|to|out|in|on|at)\b/i.test(x) && !/^(?:(?:the|this|that|it|them|these|following|below|attached|new|next|another|\d+|full|partial|one|two|your|a|an|flat ?bed|step ?deck|conestoga|hot ?shot|rgn|low ?boy|open deck|truck|trailer|load|loads|freight|shipment|material|item|items|something|stuff|lane|lanes|move|rate|quote|legal|standard|ltl|ftl|tarped|untarped)\s*)+$/i.test(x) && !/\b(?:load|loads|lane|lanes|shipment|quote|rate|truck|trucks)\b/i.test(x) && !towns(x + ' ', map).length) seen[x.toLowerCase()] = x; }
       m = Object.keys(seen); if (m.length === 1) v = seen[m[0]];
       if (!m.length) { re = /(?:^|[\s(])\(?\d{1,3}\)? (?:(?:pcs|pieces|bundles|sections|loads?) (?:of )?)?((?:(?!(?:x|ft|foot|feet|in|inch|lbs?|tons?|or|to|and|at|of|more|other|big|same)\b)[a-z-]+ ){0,2}(?:beams|coils|plates|crates|panels|machines|trusses|tanks|poles|pipes|joists|transformers|generators|excavators))\b(?!\s*(?:per|each|long|wide|\/))/gi; while ((m = re.exec(all))) seen[m[1].toLowerCase()] = m[1]; m = Object.keys(seen); if (m.length === 1) v = seen[m[0]]; }
     }
@@ -304,7 +315,9 @@
   var NEVER = /\b(?:no|not|none|never|nothing|neither|nor|hardly|barely|rarely|without|unnecessary|untarped|cannot|(?:do|does|did|is|are|was|were|wo|ca|would|could|should|must|need|has|have)n'?t)\b/gi;
   var NOTARP = /\buntarped\b|\b(?:no|not|never|nothing|hardly|unnecessary|cannot|(?:do|does|is|are|wo|ca|should|need)n'?t)(?: (?:need(?:s|ed)?|require[sd]?|necessary|want|use|going|have to|has to|for|to|be|is|are|it|them|this|that|the|load|freight|any|a))* tarp|\btarp(?:s|ing|ed)? (?:(?:is|are) )?(?:not |un|isn'?t |aren'?t )(?:required|needed|necessary)/i;
   var TARPED = /tarps?\s+(?:is |are )?(?:required|needed|reqd?\b|please)|tarping required|(?:must|needs?|has|have|should|will need) (?:to )?(?:be )?tarp|\bfull(?:y)? tarp|\btarped\b|\btarp (?:it|the)|\b[468] ?(?:'|ft|foot)\s*tarps?|\b(?:requires?|with|need(?:s)?) (?:\d ?(?:'|ft|foot) )?tarp/i;
+  var ONEOFTWO = /(\bor (?:an? )?|\/ ?)tarped (?=(?:flat|step|drop|double|hot|low|rgn))|\btarped (?=(?:flat ?-?bed|(?:step|drop) ?-?deck)s?(?: or |\/| ?\/ ))/gi;      // "a conestoga or a tarped flatbed": tarps only with one of the two, so it is no answer
   function tarps(list, all, out) {
+    all = all.replace(ONEOFTWO, '$1');
     var own = list.filter(function (l) { return l.k === 'tarps' && !EMPTY.test(l.v); }).map(function (l) { return l.v; }).join(' '), yes, no;
     if (/^conestoga(?: only)?[.!]?$/i.test(own)) { if (!out.trailers) out.trailers = ['Conestoga']; return; }      // a trailer, not an answer on tarps
     if (own) { yes = /^(?:y|yes|required|needed|full|true|\d+ ?(?:'|ft|foot))\b/i.test(own); no = /^(?:n|no|none|not (?:required|needed)|false)\b/i.test(own); if (UNSURE.test(own)) return; }

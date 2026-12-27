@@ -8,7 +8,7 @@ const all = fs.readdirSync(root).filter(f => /\.html$/.test(f) && !/^google/.tes
 const over = fs.readdirSync(path.join(root, 'overview'), { recursive: true }).filter(f => /\.html$/.test(f)).map(f => 'overview/' + f);
 const FORM = ['send-a-load.html', 'approved-vendor.html', 'carriers.html', 'carrier-list.html', 'portal.html', 'portal-sample.html'];   // the only pages that may ask for anything
 const left = h => { const f = String(h || '').replace('https://efg-usa.com', '').replace(/^\.?\//, '').split(/[?#]/)[0]; return f in MOVED || f + '.html' in MOVED; };
-const TOOLS = /live-deck|load-plan\.js|steel-calc\.js|guides\.js|load-prep\.js|project-freight\.js|crane-day\.js|shutdown\.js|metric\.js|permit-(?:center|check|route)/;
+const TOOLS = /live-deck|load-plan\.js|steel-calc\.js|guides\.js|load-prep\.js|project-freight\.js|crane-day\.js|metric\.js|permit-(?:center|check|route)/;
 
 const PUSH = /Tell us (?:what you ship|about the)|Send us a load|What to send us<\/a>|Send the load list|Send it anyway\.<\/b>/i;
 

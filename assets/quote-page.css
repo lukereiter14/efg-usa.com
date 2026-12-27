@@ -1,0 +1,77 @@
+/* Quotes (quote-page.js): the switch, the history and one quote. Colors come from portal-app.css, light and dark. */
+
+/* the switch at the top of the Quotes screen */
+.qp-sw{display:grid;grid-template-columns:1fr 1fr;max-width:34rem;margin-bottom:16px;padding:4px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.qp-sw a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;min-width:0;min-height:46px;padding:3px 8px 0;border-radius:3px;color:var(--head);font:700 1rem/1.2 var(--disp);text-align:center;text-decoration:none}
+.qp-sw a:not([aria-current]):hover{background:var(--sub)}
+.qp-sw a[aria-current]{background:var(--on);color:var(--on-ink)}
+.qp-n{min-width:24px;padding:3px 7px 1px;border-radius:12px;background:var(--sub);color:var(--head);font:800 .875rem/1.25 var(--disp)}
+
+/* the list: stacked on a phone, a table from 800 wide */
+.qp h2{font:800 1.5rem/1.25 var(--disp);letter-spacing:-.01em;color:var(--head)}
+.qp-in{margin-top:2px;color:var(--text)}
+.qp-find{display:grid;gap:12px;margin-top:14px}
+.qp-find .msgf{margin:0;max-width:30rem}
+.qp-cols{display:none}
+#qp-list>.pt-loads{margin-bottom:-18px;border-bottom:0}
+.qp-r .pt-meta{margin-top:1px}
+.qp-mail{display:inline-flex;align-items:center;gap:6px;color:var(--steel);font-size:.9375rem;line-height:1.45}
+.qp-mail svg{flex:none;margin-top:-2px}
+.qp-c2,.qp-c3{font-size:.9375rem;line-height:1.45;color:var(--text)}
+.qp-c5 b{font:800 1.125rem/1.2 var(--disp);color:var(--head);font-variant-numeric:tabular-nums}
+.qp-chip[data-k=you]{border-color:var(--deep);color:var(--deep)}
+.qp-chip[data-k=on]{border-color:var(--on);background:var(--on);color:var(--on-ink)}
+.qp-chip[data-k=off]{border-color:var(--line);background:var(--sub);color:var(--text)}
+@media (max-width:799px){
+  .pt-load.qp-r{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 0;align-items:center}
+  .qp-c1{grid-area:1/1/auto/3}.qp-c5{grid-area:1/3;align-self:start;justify-self:end;padding-left:14px}
+  .qp-c2{grid-area:2/1}.qp-c3{grid-area:2/2}.qp-c4{grid-area:2/3;justify-self:end;padding-left:10px}
+  .qp-c2:not(:empty)::after{content:",";margin-right:.3em}
+  .qp-c3 .lb{text-transform:lowercase}
+}
+@media (min-width:800px){
+  .qp-cols,.pt-load.qp-r{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem 6.5rem 8.75rem 6.5rem;gap:2px 20px;align-items:start}
+  .qp-cols{margin:0 calc(var(--gut)*-1);padding:6px var(--gut) 4px;color:var(--steel);font:700 .875rem/1.4 var(--disp)}
+  .qp-cols .r,.qp-c5{text-align:right}
+  .pt-load.qp-r{padding-block:12px}
+  .qp-c1 .pt-meta{display:inline}.qp-c1 .qp-mail{margin-left:14px}
+  .qp-c3 .lb{display:none}
+}
+@media (max-width:599px){.qp-find .pt-filter{gap:4px}.qp-find .pt-filter button{padding-inline:clamp(6px,2.5vw,11px)}}
+@media (max-width:389px){.qp-find .pt-filter button{padding-inline:7px}}
+@media (min-width:1180px){.qp-find{grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:20px;align-items:end}}
+
+/* one quote: the rate and the answer on one side, the details on the other */
+.qp-g{display:grid;gap:26px clamp(24px,4vw,56px);margin-top:18px}
+.qp-do{align-self:start;padding:18px 20px 20px;border:1px solid var(--line);border-top:3px solid var(--on);border-radius:4px;background:var(--panel)}
+.qp-l{color:var(--steel);font-size:.9375rem}
+.qp-fig{font:800 2.75rem/1.1 var(--disp);letter-spacing:-.02em;color:var(--head);font-variant-numeric:tabular-nums}
+.qp-fig small{display:block;padding:6px 0;font:700 1.125rem/1.4 var(--disp);letter-spacing:0}
+.qp-good{margin-top:4px;color:var(--ink)}
+.qp-st{margin-top:10px;color:var(--ink)}
+.qp-do .lp-say:empty{display:none}
+.qp-do .lp-say{margin-top:12px;font-weight:700;color:var(--ink)}
+.qp-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.qp-acts .btn{flex:1 1 9rem;min-height:50px}
+.qp-fine{margin-top:10px;color:var(--steel);font-size:.9375rem}
+.qp-pan{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.qp-pan h3:focus{outline:none}
+.qp-pan p{margin-top:8px}
+.qp-why{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qp-why button{min-height:44px;padding:2px 14px 0;border:1px solid var(--field);border-radius:3px;background:var(--panel);color:var(--head);font:700 .9375rem/1 var(--disp);cursor:pointer}
+.qp-why button:hover{background:var(--sub)}
+.qp-why button[aria-pressed=true]{border-color:var(--on);background:var(--on);color:var(--on-ink)}
+.qp-what h3{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.qp-g>*{min-width:0}
+.qp-inc{border-top:0;padding-top:0}
+.qp-inc dl>div:last-child{border-bottom:0}
+.qp-inc h4{margin-top:14px;font:700 1rem/1.4 var(--disp);color:var(--head)}
+.qp-inc dl>div{display:flex;justify-content:space-between;gap:4px 20px;padding:9px 0;border-bottom:1px solid var(--line)}
+.qp-inc dd{text-align:right;color:var(--ink)}
+@media (min-width:880px){.qp-g{grid-template-columns:minmax(20rem,5fr) minmax(0,7fr)}}
+
+/* Home: the way to the history */
+.ap-ql b a,.qp-hist{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
+.ap-ql b a{margin-block:-10px}
+.qp-hist{margin:12px 0 0 20px}
+@media (max-width:599px){.qp-hist{display:flex;justify-content:center;margin:8px 0 -8px}}

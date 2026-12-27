@@ -29,7 +29,7 @@ ok((sample.match(/class="sp-strip"/g) || []).length === 1 && !/sp-mark/.test(sam
 // phone, email and vendor setup live in the header and footer only
 ok(!/approved-vendor|(?:tel|mailto):/i.test(sample.slice(sample.indexOf('<main'), sample.indexOf('</main>')) + sampleJs), 'no vendor setup link, phone or email link in the body of the sample');
 ok(sample.includes('<main') && sample.includes('</main>'), 'the body of the sample is found');
-ok(!/\$\s?\d[\d,]/.test(sampleJs + loadJs + portalJs), 'no price in any portal file');
+ok(!/\$\s?\d[\d,]/.test(sampleJs.replace(/\n    extras: \[\[.*/, '') + loadJs + portalJs), 'no price in any portal file, but for the four charges on a sample quote (tools/test-quote-history.js)');
 ok(!/broker|partner|automatic|reefer|dry van|[\u2014\u2013]/i.test(loadJs.replace(/\/\*[\s\S]*?\*\//g, '') + sampleJs + sample.slice(sample.indexOf('<main'), sample.indexOf('</main>'))), 'the words keep the rules');
 ok(!/DEMO_DATA|DEMO-/.test(portalJs), 'no made-up load in the real portal');
 
@@ -160,7 +160,7 @@ async function office(route) {
   // urgent is a button on the same request
   await p.evaluate(() => { location.hash = '#/quotes/rush'; }); await p.waitForSelector('#pt-qf .qf-now'); ok(await p.isChecked('#q-urgent') && await p.innerText('#pt-view h2') === 'Get a quote', 'an old rush link: the normal request with Urgent on');
   await p.click('#pt-qf [type=submit]'); await p.waitForSelector('.pt-done:visible'); { const t = await p.innerText('.pt-done'); ok(/Need this picked up today\s+Yes/.test(t) && /No truck is booked until/.test(t) && /Nothing was sent/.test(t), 'the sample shows an urgent request: ' + t); }
-  for (const h of ['#/loads', '#/load/SAMPLE-3', '#/quotes', '#/quotes/rush', '#/tools']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(60); ok(await p.locator('main :is(a[href*="approved-vendor"], a[href^="mailto:"]):visible').count() === 0 && await p.locator('main a[href^="tel:"]:visible').count() <= 1, 'no vendor setup or email link, and one phone line at most (Luke\u2019s card) on ' + h); }
+  for (const h of ['#/loads', '#/load/SAMPLE-3', '#/quotes', '#/quotes/rush', '#/tools']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(60); ok(await p.locator('main :is(a[href*="approved-vendor"], a[href^="mailto:"]:not(.pw a)):visible').count() === 0 && await p.locator('main a[href^="tel:"]:visible').count() <= 1, 'no vendor setup, and no email or phone line outside Luke\u2019s card, on ' + h); }
   // a delivered load: thank you, the POD first, one button, and it fills the request without the dates
   await p.evaluate(() => { location.hash = '#/load/SAMPLE-6'; }); await p.waitForSelector('.lp-thx');
   { const b = await p.evaluate(() => { const x = document.querySelector('.lp-thx'); return { text: x.innerText.replace(/\n+/g, '|'), btn: x.querySelectorAll('.btn:not(.line)').length, papers: document.querySelectorAll('.pt-docs').length, before: !!(x.compareDocumentPosition(document.querySelector('.lp-now')) & 4) }; }); ok(/^Thank you for this load\|Proof of delivery \(POD\)\|Download\|[^|]*\|Bill of lading \(BOL\)\|Download\|[^|]*(\|Photo, at the (pickup|delivery)\|Download\|[^|]*){2}\|Book the next one\|Send it back$/.test(b.text) && b.btn === 1 && b.papers === 1 && b.before, 'delivered: thank you, POD first, one button: ' + JSON.stringify(b)); }

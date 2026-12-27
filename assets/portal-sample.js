@@ -117,7 +117,7 @@
   var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
   function quote(urgent) {
     var c = carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
-    app.mount(box.innerHTML, 'quote', 'Get a quote');
+    app.mount(box.innerHTML, 'quote', 'Get a quote'); if (quotes) quotes.bar();
     var f = document.getElementById('pt-qf'), card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
     f.insertAdjacentHTML('afterend', window.EFGApp.who());
     window.EFGStops.mount(f); if (window.EFGUrgent) window.EFGUrgent.mount(f);
@@ -129,7 +129,7 @@
       app.say(window.EFGApp.received(card, 'real'));
     });
     done.querySelector('.again').addEventListener('click', function () { quote(); });
-    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
+    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : c.quote ? 'quote ' + c.quote.quote : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + esc(c.quote.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
     M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
     if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) { f.efgMore.write('urgent', true); f.dispatchEvent(new Event('input', { bubbles: true })); history.replaceState(null, '', '#/quotes'); } }
   }
@@ -142,24 +142,38 @@
     ].concat(P ? [P.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (P) P.bindSettings(at === 'prints');
   }
 
-  /* A quote with three stops. No price here, as in the real portal. */
-  var QUOTE = { quote: 'SAMPLE', stands: 'open', said: null, pickup: 'Gary, IN', delivery: 'Columbus, OH', valid_until: local(T0 + 7 * D), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] };
+  /* ---- quote history (quote-page.js). Every rate is one digit over and over, so nobody reads it as a real one. A yes or a pass stays in this page. */
+  function on(d) { return local(T0 + d * D); }
+  function sampleQuote(n, stands, made_on, from, to, trailer, freight, cents, more) { var q = { quote: n, version: 1, stands: stands, said: null, made_on: on(made_on), pickup: from, delivery: to, trailer: trailer, freight: freight, total_cents: cents }, k; for (k in more) q[k] = more[k]; return q; }
+  var QUOTES = [
+    sampleQuote(9018, 'open', -1, 'Gary, IN', 'Columbus, OH', 'Flatbed', 'Steel coils', 222200, { pickup_on: on(4), delivery_on: on(5), pieces: 10, weight_lb: 44000, tarp: 'Yes', valid_until: on(3), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] }),
+    sampleQuote(9017, 'won', -1, 'Grand Rapids, MI', 'Pittsburgh, PA', 'Flatbed', 'Steel beams', 111100, { pickup_on: on(3), delivery_on: on(4), pieces: 6, weight_lb: 38200, tarp: 'No', po: 'PO-10418', load: 'SAMPLE-1' }),
+    sampleQuote(9016, 'open', -2, 'Toledo, OH', 'Kansas City, MO', 'RGN', 'Press frame', 666600, { mail: true, pickup_on: on(6), delivery_on: on(8), pieces: 1, weight_lb: 38200, size: '22 x 8.5 x 9.5 ft', tarp: 'No', valid_until: on(5) }),
+    sampleQuote(9015, 'won', -3, 'Cleveland, OH', 'Nashville, TN', 'Step deck', 'Crated machines', 333300, { pickup_on: on(1), delivery_on: on(2), pieces: 2, weight_lb: 26000, po: 'PO-10397', load: 'SAMPLE-2' }),
+    sampleQuote(9014, 'won', -7, 'Detroit, MI', 'Louisville, KY', 'Hotshot', 'Steel plate', 111100, { mail: true, weight_lb: 9000, po: 'PO-10341', load: 'SAMPLE-6' }),
+    sampleQuote(9013, 'closed', -12, 'Fort Wayne, IN', 'Atlanta, GA', 'Step deck', 'Transformer', 444400, { mail: true, said: { said: 'no', reason: 'timing' }, pieces: 1, weight_lb: 41000 }),
+    sampleQuote(9012, 'expired', -24, 'Milwaukee, WI', 'Memphis, TN', 'Flatbed', 'Lumber', 222200, { weight_lb: 46000, tarp: 'Yes', valid_until: on(-17) }),
+    sampleQuote(9011, 'expired', -41, 'Chicago, IL', 'Denver, CO', 'RGN', 'Excavator', 777700, { mail: true, pieces: 1, weight_lb: 78000, valid_until: on(-34) })
+  ];
+  var bench = { sample: true, view: view, form: function (urgent) { quote(urgent); }, again: function (q, fields) { carried = { fields: fields, quote: q }; location.hash = '#/quotes'; },
+    extras: [['Detention', '$50 an hour after the third hour'], ['Layover', '$250'], ['Truck ordered not used', '$150'], ['Tarps', '$50']],
+    source: { quotes: function () { return Promise.resolve({ on: true, mail: true, quotes: QUOTES }); }, say: function (w) { QUOTES.forEach(function (q) { if (q.quote === w.quote) q.said = { said: w.said, reason: w.reason }; }); return Promise.resolve({ ok: true }); } } }, quotes = window.EFGQuotes && window.EFGQuotes.make(bench);
 
   /* ---- the frame: the same bar, menu, Home and list as the real portal, with the loads above */
   /* papers and prints: what is set or pasted here stays in this page and is gone when it closes */
   var hand = { sample: true, view: view, papers: function (l) { return Promise.resolve(docs(l)); }, open: open, every: function () { return Promise.resolve(SHOWN.map(function (i) { return { load: loads[i], docs: docs(loads[i]) }; })); } }, P = window.EFGPapers && (window.EFGPapers.inPage(), window.EFGPapers.make(hand));
   var app = window.EFGApp.make({
-    papers: P, title: 'Sample: ', contact: 'at the number at the top',
-    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return Promise.resolve({ on: true, quotes: [QUOTE] }); }, again: function () {} },
+    papers: P, title: 'Sample: ', contact: 'at the number at the top', history: quotes && '#/quotes/history',
+    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return bench.source.quotes(); }, again: function () {} },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id, print) { var l = loads.filter(function (x) { return x.id === id; })[0]; if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },
-      quotes: function (parts) { quote(parts[1] === 'rush'); },
+      quotes: function (parts) { if (quotes) quotes.route(parts); else quote(parts[1] === 'rush'); },
       tools: T && function () { tools.route(location.hash); },
       account: function (parts) { account(parts[1] || parts[0]); }
     }
   });
-  hand.app = app;
+  hand.app = bench.app = app;
   if (P) P.seed(loads[2], { s: 'dispatched', sd: 0, e: '', papers: [] }, T0 - 26 * H);      // as if somebody looked at this one yesterday, so the marks can be seen
   app.person({ companies: [{ id: 'sample', name: WHO.company }], email: WHO.email });
   app.quietFirst(); app.route();      // the first screen leaves the focus where the page starts

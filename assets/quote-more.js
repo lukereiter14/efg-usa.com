@@ -130,9 +130,9 @@
 
   function read(input, o) {
     var raw = line(input).replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/\u2192/g, '>'), caps = !/[a-z]/.test(raw), today = o.today, out = { left: '' };
-    /* w: the words, small, with no full stop or colon behind them. sep[i]: what stands between word i and the one before it: '' (nothing), ',', ';' or '-'. A comma inside a number belongs to it. */
-    var w = [], from = [], to = [], sep = [], next = ',', re = /(?:\d,(?=\d{3}(?!\d))|[^\s,;])+|[,;]/g, m, n;
-    while ((m = re.exec(raw))) { if (/^[,;]$/.test(m[0])) next = m[0]; else if (m[0] === '-') next = next || '-'; else { n = m[0].replace(/[.!:]+$/, '') || m[0]; w.push(n.toLowerCase()); from.push(m.index); to.push(m.index + n.length); sep.push(next); next = ''; } }
+    /* w: the words, small, with no full stop, colon or question mark behind them (quiz: there was one, and it ends a part). sep[i]: what stands between word i and the one before it: '' (nothing), ',', ';' or '-'. A comma inside a number belongs to it. */
+    var w = [], from = [], to = [], sep = [], quiz = [], next = ',', re = /(?:\d,(?=\d{3}(?!\d))|[^\s,;])+|[,;]/g, m, n;
+    while ((m = re.exec(raw))) { if (/^[,;]$/.test(m[0])) next = m[0]; else if (m[0] === '-') next = next || '-'; else { n = m[0].replace(/[.!?:]+$/, '') || m[0]; w.push(n.toLowerCase()); from.push(m.index); to.push(m.index + n.length); sep.push(next); next = /\?/.test(m[0].slice(n.length)) ? ';' : ''; quiz.push(!!next); } }
     n = w.length; sep[n] = ',';
     function starts(i) { return i === 0 || i >= n || !!sep[i]; }
     function said(i, k) { return i + k <= n && !sep.slice(i + 1, i + k).some(Boolean) ? w.slice(i, i + k).join(' ') : ''; }      // k words that stand together
@@ -153,11 +153,12 @@
       return a && !a.two ? a : null;
     }
     /* ---- the pieces. Each one is known to its last word, or it is no piece. bare: a day with no word for it. */
-    function piece(i) {
+    function piece(i) { var p = piece_(i); return p && quiz.slice(i, p.n).some(Boolean) ? null : p; }      // "on a flatbed?" asks, it does not say. Only a town may have a question mark behind it: "to Atlanta GA?"
+    function piece_(i) {
       var j, k, a, b, x, on;
       for (k = 2; k > 0; k--) if (READY.test(x = said(i, k)) || DROP.test(x)) { j = i + k; on = !sep[j] && /^(on|by)$/.test(w[j]); if (on) j++; a = !sep[j] && day(j); return a && (on || !a.num || !/^load/.test(x)) ? { n: a.n, put: !READY.test(x) ? 'by' : w[i + k] === 'by' && /^(pick|load)/.test(x) ? 'dayTo' : 'day', is: a.is, name: a.name } : null; }      // "load 1/2" can be half a load
       if ((a = day(w[i] === 'on' && !sep[i + 1] ? i + 1 : i))) return a.num ? null : { n: a.n, put: 'bare', is: a.is };
-      for (k = 7; k > 0; k--) { x = said(i, k); if (OPEN.test(x)) return { n: i + k, put: 'open' }; if (POLITE.test(x)) return { n: i + k, put: '' }; if ((m = TARP.exec(x)) && !(k === 1 && i && /^\d+$/.test(w[i - 1]))) return { n: i + k, put: 'tarps', is: m[1] ? 'No' : 'Yes' }; if ((m = FREIGHT.exec(x)) && !town(i)) return { n: i + k, put: 'what', is: m[2], count: m[1] || '' }; if ((m = WEIGHT.exec(x))) { x = Math.round(+(m[1] || m[3]).replace(/,/g, '') * (m[2] || m[4] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; } }
+      for (k = 7; k > 0; k--) { x = said(i, k); if (OPEN.test(x)) return { n: i + k, put: 'open' }; if (POLITE.test(x)) return { n: i + k, put: '' }; if ((m = TARP.exec(x)) && !(k === 1 && i && /^\d+$/.test(w[i - 1]))) return x === 'tarped' && !sep[i + 1] && (b = piece_(i + 1)) && b.or ? null : { n: i + k, put: 'tarps', is: m[1] ? 'No' : 'Yes' }; if ((m = FREIGHT.exec(x)) && !town(i)) return { n: i + k, put: 'what', is: m[2], count: m[1] || '' }; if ((m = WEIGHT.exec(x))) { x = Math.round(+(m[1] || m[3]).replace(/,/g, '') * (m[2] || m[4] ? 1000 : 1)); return x >= 100 && x <= 2e6 ? { n: i + k, put: 'weight', is: commas(x) } : null; } }
       function trailer(i) { if (/^(on|in)$/.test(w[i])) i++; if (/^an?$/.test(w[i])) i++; for (var k = 2, v; k > 0; k--) { v = said(i, k).replace(/[ -]/g, ''); if (has(TRAILERS, v) && !town(i)) return { n: i + k + (/^(trailer|truck)$/.test(w[i + k]) && !sep[i + k] ? 1 : 0), is: TRAILERS[v] }; } return null; }
       j = /^(i|we) need$/.test(said(i, 2)) ? i + 2 : w[i] === 'need' ? i + 1 : i; if (sep[j] && j > i || !(a = trailer(j))) return null;
       b = w[a.n] === 'or' && !sep[a.n] && trailer(a.n + 1); return { n: b ? b.n : a.n, put: 'trailer', is: a.is, or: b && b.is !== a.is ? b.is : '' };
@@ -174,7 +175,7 @@
         p = { city: nice(raw.slice(from[i], to[e - 1])) };
         c = w[e]; over = sep[e] === ','; if (e < n && (over || !sep[e])) {
           up = !caps && raw.slice(from[e], to[e]).slice(0, 2) === c.slice(0, 2).toUpperCase(); x = c.replace(/\./g, '').toUpperCase(); free = e + 1 === n || sep[e + 1] || w[e + 1] === 'to' || zipIn(w[e + 1], [x]) || /^[a-z]\d[a-z]$/.test(w[e + 1]);
-          if (/^[A-Z]{2}$/.test(x) && has(CODE, x)) { if (up || (/^(IN|ON|OR|ME)$/.test(x) ? free && st.indexOf(x) >= 0 && (over || x !== 'OR') : /^(OK|HI)$/.test(x) ? st.indexOf(x) >= 0 : over || st.indexOf(x) >= 0)) { p.state = x; e++; } }      // "in", "on", "or", "me", "ok" and "hi" are words first
+          if (/^[A-Z]{2}$/.test(x) && has(CODE, x)) { if (up || (/^(IN|ON|OR|ME)$/.test(x) ? free && st.indexOf(x) >= 0 && (over || quiz[e] || x !== 'OR') : /^(OK|HI)$/.test(x) ? st.indexOf(x) >= 0 : over || st.indexOf(x) >= 0)) { p.state = x; e++; } }      // "in", "on", "or", "me", "ok" and "hi" are words first
           else for (c = 3; c > 0 && !p.state; c--) if ((x = named(e, c))) { p.state = x; e += c; }
         }
         x = named(i, k); if (x && !p.state && (!/^(NY|WA)$/.test(x) || i && sep[i])) return null;      // "to Nevada" is the state, whatever town has that name
@@ -584,7 +585,7 @@
     });
     f.addEventListener('input', function () { draw(); if (poKey(po())) askLoads(); }); f.addEventListener('change', draw);
     f.addEventListener('reset', function () { setTimeout(tidy, 0); }); f.addEventListener('focusin', tick);
-    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, po: po, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
+    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
       saved: function (t, fn) { if (saved.efgSaid === t) return; saved.efgSaid = t; saved.textContent = t ? t + ' ' : ''; if (t && fn) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'qf-link'; b.textContent = 'Start over'; b.addEventListener('click', fn); saved.appendChild(b); } } };
     if (o.page === 'portal') { var me = keep.me(); if (me.name && !val('name')) f.elements.name.value = me.name; if (me.phone) m('reach').value = [me.phone, val('reach')].filter(Boolean).join(', '); }
     tick(); draw();
@@ -605,13 +606,16 @@
       var k = e.getAttribute('data-m') || e.name; if (!k || /^(hidden|submit|button|file)$/.test(e.type) || k === 'botcheck' || e.hasAttribute('data-tr')) return;
       if (e.type === 'checkbox') { if (e.checked) d.fields[k] = 'Yes'; } else if (e.type === 'radio') { if (e.checked) d.fields[k === 'quote_as' ? 'mode' : k] = e.value; } else if (line(e.value)) d.fields[k] = e.value;
     });
+    if (d.fields.urgent && on(f).before() !== null) d.fields.by_was = on(f).before();      // what "Need the rate by" said before the today button
     if (t.length) d.fields.trailers = t.join('|'); if (s) d.stops = s; if (on(f).files()) d.files = on(f).files(); return d;
   }
   function back(f, d) {
     var today = now(), stops_ = Array.isArray(d.stops) && d.stops.map(function (s) { var o = {}, k; for (k in s) if (k !== 'day' || s[k] >= today) o[k] = s[k]; return o; }), M = on(f); M.clear();
     function week(t) { var x = new Date(t); return plus(iso(x), -x.getDay()); }
-    Object.keys(d.fields).forEach(function (k) { var v = d.fields[k]; if (k === 'urgent' || k === 'by' && (/^To/.test(v) && iso(new Date(d.at)) !== today || v === 'This week' && week(d.at) !== week(Date.now())) || typeof v !== 'string' && v !== true || /^\d{4}-\d\d-\d\d$/.test(v) && v < today) return; M.write(k, v); });
-    if (stops_) S().fill(f, stops_, true); if (d.fields.urgent && M.isToday()) M.write('urgent', true); f.dispatchEvent(new Event('input', { bubbles: true })); M.work(false);
+    function late(v) { return /^To/.test(v) && iso(new Date(d.at)) !== today || v === 'This week' && week(d.at) !== week(Date.now()); }      // a time that was true on another day
+    var was = typeof d.fields.by_was === 'string' ? d.fields.by_was : null;
+    Object.keys(d.fields).forEach(function (k) { var v = d.fields[k]; if (/^(urgent|by_was)$/.test(k) || k === 'by' && late(v) || typeof v !== 'string' && v !== true || /^\d{4}-\d\d-\d\d$/.test(v) && v < today) return; M.write(k, v); });
+    if (stops_) S().fill(f, stops_, true); if (d.fields.urgent && M.isToday()) { M.write('urgent', true); M.before(was); } else if (was !== null) M.write('by', late(was) ? '' : was); f.dispatchEvent(new Event('input', { bubbles: true })); M.work(false);
   }
   function shape(f) { var d = grab(f); return JSON.stringify([d.fields, d.stops]); }
   /* From now on this form keeps itself, and what waited goes back in. Called when the page has filled the form with what it knows.

@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="assets/portal-tools.css?v=6">
 <link rel="stylesheet" href="assets/stops.css?v=2">
 <link rel="stylesheet" href="assets/urgent.css?v=2"><link rel="stylesheet" href="assets/city-fill.css?v=1"><link rel="stylesheet" href="assets/quote-form.css?v=1">
-<link rel="stylesheet" href="assets/quote-paper.css?v=1">
+<link rel="stylesheet" href="assets/quote-paper.css?v=2">
 <link rel="stylesheet" href="assets/papers-prints.css?v=4">
 <link rel="manifest" href="portal.webmanifest">
 <meta name="apple-mobile-web-app-title" content="EFG Portal">
@@ -55,7 +55,7 @@
 (function(){try{document.addEventListener('submit',function(e){e.preventDefault()});var on=location.hash.length>1||/[?&](code|token)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
   <div class="si-f">
     <h2 id="si-h">Sign in to EFG Portal</h2>
-    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
+    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>.</p></noscript>
         <div class="pt-tabs" id="pt-tabs">
           <button type="button" id="pt-tab-in" aria-pressed="true">Sign in</button>
           <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
@@ -128,7 +128,7 @@
     <p>Not a customer yet? <a href="send-a-load.html">Request a quote</a>.</p>
   </section>
 </main>
-<div class="ap" id="pt-dash" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" hidden>
+<div class="ap" id="pt-dash" data-email="luke.reiter@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" hidden>
   <nav class="ap-nav" id="pt-nav" aria-label="Portal"></nav>
   <main class="ap-main" id="main" tabindex="-1">
     <div class="pt-setpw" id="pt-setpw" hidden>
@@ -239,31 +239,31 @@
       <h2 class="pt-d-mail">Your email is ready.</h2>
       <p class="pt-d-real">He answers every request himself, and he stays on your load until it delivers.</p>
       <p class="pt-d-real pt-promise">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
-      <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">quote@efg-usa.com</span></b>.</p>
-      <div class="pt-sum qp-box" id="pt-sum"></div>
+      <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">luke.reiter@efg-usa.com</span></b>.</p>
+      <div class="pt-sum qpaper-box" id="pt-sum"></div>
       <button class="btn line again" type="button">Request another quote</button>
     </div>
   </div>
 </template>
 <footer class="af"><div class="af-in">
-  <p>Contact us at <a href="tel:+16162725369">(616) 272-5369</a> or <a href="mailto:quote@efg-usa.com">quote@efg-usa.com</a>. <a href="privacy.html">Privacy</a></p>
+  <p>Contact us at <a href="tel:+16162725369">(616) 272-5369</a> or <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a>. <a href="privacy.html">Privacy</a></p>
   <p>EFG is an independent agency. Our back office runs on Resolve Logistics.</p>
 </div></footer>
 
 <script src="assets/stops.js?v=4" defer></script>
 <script src="assets/city-fill.js?v=2" defer></script>
-<script src="assets/attach.js?v=2" defer></script>
-<script src="assets/quote-more.js?v=10" defer></script>
-<script src="assets/quote-read.js?v=2" defer></script>
+<script src="assets/attach.js?v=3" defer></script>
+<script src="assets/quote-more.js?v=11" defer></script>
+<script src="assets/quote-read.js?v=3" defer></script>
 <script src="assets/load-page.js?v=17" defer></script>
-<script src="assets/portal-app.js?v=12" defer></script>
+<script src="assets/portal-app.js?v=14" defer></script>
 <script src="assets/papers-prints.js?v=4" defer></script>
-<script src="assets/portal-tools.js?v=9" defer></script>
-<script src="assets/quote-paper.js?v=1" defer></script>
-<script src="assets/urgent.js?v=2" defer></script>
+<script src="assets/portal-tools.js?v=10" defer></script>
+<script src="assets/quote-paper.js?v=2" defer></script>
+<script src="assets/urgent.js?v=3" defer></script>
 <script src="assets/portal.js?v=20261230g" defer></script>
 <script src="assets/tech-login.js?v=3" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/send-request.js?v=6" defer></script>
+<script src="assets/send-request.js?v=7" defer></script>
 </body>
 </html>

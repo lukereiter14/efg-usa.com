@@ -17,7 +17,7 @@
     if (done) {
       line = document.createElement('p'); line.className = 'ug-said'; line.hidden = true;
       line.innerHTML = 'It is marked for a pickup today. Please also contact us by phone at <a class="nb" href="tel:+16162725369">(616) 272-5369</a>. No truck is booked until we confirm it in writing, so keep your other options open.';
-      done.insertBefore(line, done.querySelector('pre, .pt-sum, .qp-box, .again').closest('.done > *'));
+      done.insertBefore(line, done.querySelector('pre, .pt-sum, .qpaper-box, .again').closest('.done > *'));
       f.addEventListener('submit', function () { line.hidden = !box.checked; }, true);
     }
     put(box.checked);

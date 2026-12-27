@@ -8,7 +8,7 @@
  * RULES IT KEEPS
  *   A menu entry shows only when its screen is there. An answer that comes back after the person has moved on, or picked another company, draws nothing.
  *   Home never works out by itself that a load is late, and never says that all is well: EFG decides what is shown (EFGLoad.shown), and this file cannot know what is held. "No loads" is never said when the office did not answer.
- *   No price is ever in a list. Nothing is stored on the device by this file.
+ *   No price is ever on Home or in the list of loads. Nothing is stored on the device by this file.
  */
 (function () {
   'use strict';
@@ -139,13 +139,14 @@
    *   o.source   { loads() -> Promise<{loads, answered, linked, company}>, quotes() -> Promise<{on, quotes}>, again() }      answered: the office answered. linked false: no company yet. company: its name, for the first screen of a customer with no loads
    *   o.screens  { load(id), quotes(parts), tools(hash), account(parts) }      only what is there gets a menu entry
    *   o.papers   papers-prints.js, when the page has it: Following, the export, and the page at #/paperwork. That page has no entry in the menu: the way there is on Loads and on each load
-   *   o.title    what stands in front of a screen's name in the tab.      o.contact  how to reach us, for the end of a sentence
+   *   o.title    what stands in front of a screen's name in the tab.      o.contact  how to reach us, for the end of a sentence.      o.history  the address of the quote history, only when the page has one: Home then leads there
    */
   /* Who the customer deals with. One quiet row under the heading of a load and of the quote request, and nowhere else on that screen. The number is the one in the bar: it is written once.
    * The photo is for the signed-in portal and the sample only, never for the log in page (Luke, Dec 23 2026).  act: 'form' opens the "please contact me" choice on the load (load-page.js), a mailto address opens an email, nothing leaves the button out. */
   function who(act) {
     var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
+      '<span>Email <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a></span>' +
       '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
       (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
   }
@@ -232,8 +233,8 @@
       if (!q || q.on !== true || !Array.isArray(q.quotes)) { box.innerHTML = '<p class="pt-none">Luke sends each quote to you in writing.</p>' + ASK; return; }
       var list = waits(q);
       box.innerHTML = (list.length ? '<ul class="ap-ql">' + list.slice(0, QUOTES).map(function (x) {
-        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + more(Array.isArray(x.stops) ? x.stops.length : 0) + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
-      }).join('') + '</ul>' + (list.length > QUOTES ? '<p class="pt-none">And ' + (list.length - QUOTES) + ' more.</p>' : '') : '<p class="pt-none">No quote is waiting for your answer.</p>') + ASK;
+        var n = 'Quote ' + esc(x.quote); return '<li><b>' + (o.history ? '<a href="#/quotes/' + encodeURIComponent(x.quote) + '">' + n + '</a>' : n) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + more(Array.isArray(x.stops) ? x.stops.length : 0) + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
+      }).join('') + '</ul>' + (list.length > QUOTES ? '<p class="pt-none">And ' + (list.length - QUOTES) + ' more.</p>' : '') : '<p class="pt-none">No quote is waiting for your answer.</p>') + ASK + (o.history ? '<a class="qp-hist" href="' + o.history + '">See quote history</a>' : '');
     }
 
     /* ---- Loads */
