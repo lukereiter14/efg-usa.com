@@ -1,16 +1,16 @@
 {
-  "_how": "Two short lists beside the public figures, on open-deck-market.html and in the Market section of the portal. wire: up to four facts from the trade, in our own words, each with its source. They leave the page by themselves after until, so set it to a week or two after the newest date. Loads posted, trucks posted and shipments may carry a figure. What trucking charges may not: say up or down. next: what comes out when, from each agency's own calendar. A day that has passed leaves by itself. Then run node tools/test-market-note.js.",
+  "_how": "Two short lists beside the public figures, on open-deck-market.html and in the Market section of the portal. wire: up to four facts from the trade, in our own words, each with its source. They leave the page by themselves after until, so set it to a week or two after the newest date. title: the finding, not a label. They stand right under the key figures, or below the first charts while a new Monday report leads. Loads and trucks posted may carry a figure. What trucking charges may not: say up or down. next: what comes out when, from each agency's own calendar. A day that has passed leaves by itself. Then run node tools/make-insights.js, which writes them into the public page, and node tools/test-market-note.js.",
   "wire": {
-    "title": "From the trade",
-    "by": "Flatbed postings are from DAT, for the week ending December 18, 2026. Shipments are from Cass, for November.",
+    "title": "Flatbed: 47 loads for every truck, against 32 a year ago",
+    "by": "Loads and trucks posted with DAT in the week ending December 18, 2026.",
     "until": "2027-01-03",
     "facts": [
-      { "big": "47", "text": "flatbed loads posted for every truck posted. A year ago it was 32." },
-      { "big": "+24.7%", "text": "flatbed loads posted against a year ago. It was the only trailer type that was up." },
-      { "big": "\u221213.7%", "text": "flatbed trucks posted against a year ago." },
-      { "big": "+6.9%", "text": "freight shipments of every kind in November against a year ago." }
+      { "big": "+24.7%", "text": "flatbed loads against a year ago. No other trailer type was up." },
+      { "big": "\u221213.7%", "text": "flatbed trucks against a year ago." },
+      { "big": "+6.8%", "text": "flatbed loads against the week before." },
+      { "big": "\u221210.5%", "text": "flatbed trucks against the week before." }
     ],
-    "src": ["dat1221", "ccj1223", "cass"]
+    "src": ["dat1221", "ccj1223"]
   },
   "next": [
     { "date": "2026-12-29", "name": "Diesel", "text": "Does the eight week slide make nine?" },
@@ -21,7 +21,6 @@
   ],
   "sources": {
     "dat1221": { "name": "DAT flatbed report", "when": "Dec 21, 2026", "url": "https://www.dat.com/blog/flatbed-report-rates-are-outrunning-freight-volume-and-capacity-is-the-reason" },
-    "ccj1223": { "name": "DAT and Truckstop figures in CCJ", "when": "Dec 23, 2026", "url": "https://www.ccjdigital.com/economic-trends/article/16582648/tight-capacity-lifts-truckload-spot-rates" },
-    "cass": { "name": "Cass Freight Index for November, in FreightWaves", "when": "Dec 14, 2026", "url": "https://freightwaves.com/news/tl-linehaul-rates-surge-12-in-november-as-capacity-tightens" }
+    "ccj1223": { "name": "DAT and Truckstop figures in CCJ", "when": "Dec 23, 2026", "url": "https://www.ccjdigital.com/economic-trends/article/16582648/tight-capacity-lifts-truckload-spot-rates" }
   }
 }

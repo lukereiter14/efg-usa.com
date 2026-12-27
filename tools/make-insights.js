@@ -32,15 +32,16 @@ function map() {
 }
 
 const CHARTS = [['gap'], ['board'], ['steel'], ['orders'], ['building'], ['homes'], ['stock'], ['price'], ['tonnage'], ['trucks'], ['diesel']];
-function parts(D) {
+function parts(D, note) {
+  const wire = R.wire(note, D.read);
   const f = (id, c) => R.fig(D, id, { today: D.read }, c), chap = (id, name, line, body) => `
     <section class="mr-ch" aria-labelledby="mr-${id}"><div class="mr-chn"><h2 id="mr-${id}">${name}</h2><p>${line}</p></div><div class="mr-chb">${body}</div></section>`;
   return {
-    lead: '<div class="mr-open">' + R.leadHtml(D, D.read, 'h1') + R.tilesHtml(D, D.read) + '</div>' + '<div class="mr-two">' + f('gap', 'big') + f('board') + '</div>',
-    chapters: chap('ch1', 'What needs a deck', 'Mills, machine builders and job sites decide how much open deck freight there is.', f('steel', 'wide') + f('orders') + f('building') + f('homes') + f('stock')) +
+    lead: '<div class="mr-open">' + R.leadHtml(D, D.read, 'h1') + R.tilesHtml(D, D.read) + '</div><div id="mr-w">' + wire + '</div><div class="mr-two">' + f('gap', 'big') + f('board') + '</div>',
+    chapters: chap('ch1', 'What fills open decks', 'Mills, machine builders and job sites decide how much open deck freight there is.', f('steel', 'wide') + f('orders') + f('building') + f('homes') + f('stock')) +
       chap('ch2', 'Trucks and fuel', 'What trucking charges, how much freight moves, how many trucks fleets buy and what fuel costs.', f('price', 'wide') + f('tonnage') + f('trucks') + f('diesel', 'wide')) +
       chap('ch3', 'Where it moves', 'Where open deck freight is made, and where it is headed.', map()),
-    foot: R.foot(D, CHARTS, null, '', D.read)
+    foot: R.foot(D, CHARTS, wire ? note : null, '', D.read)
   };
 }
 function fill(html, p) {
@@ -54,7 +55,7 @@ module.exports = { feed, parts, fill, spare, CHARTS };
 if (require.main === module) {
   const D = feed(JSON.parse(fs.readFileSync(SRC, 'utf8'))), text = JSON.stringify(D, null, 1).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (m, a) => '[' + a.replace(/\s+/g, '') + ']') + '\n', html = fs.readFileSync(PAGE, 'utf8');
   if (!R.sound(D)) { console.error('The file is not whole.'); process.exit(1); }
-  const out = fill(html, parts(D)), js = fs.readFileSync(PORTAL, 'utf8'), kept = spare(js, D);
+  const out = fill(html, parts(D, JSON.parse(fs.readFileSync(at('assets/market-note.json'), 'utf8')))), js = fs.readFileSync(PORTAL, 'utf8'), kept = spare(js, D);
   if (process.argv[2] === '--check') { const late = [out === html ? '' : 'open-deck-market.html', fs.existsSync(FEED) && fs.readFileSync(FEED, 'utf8') === text ? '' : 'assets/market-data.json', kept === js ? '' : 'assets/portal-market.js'].filter(Boolean); console.log(late.length ? 'OUT OF DATE ' + late.join(' and ') + ': run node tools/make-insights.js' : 'the page and the portal match the file'); process.exit(late.length ? 1 : 0); }
   fs.writeFileSync(PAGE, out); fs.writeFileSync(FEED, text); fs.writeFileSync(PORTAL, kept); console.log(R.lead(D).head + '\n' + R.lead(D).take);
 }

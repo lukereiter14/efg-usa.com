@@ -57,13 +57,13 @@
 
   /* ================================================================ what the figures say */
   function lead(D, today) {
-    var s = line(D, 'steel'), j = line(D, 'jobs'), a = year(s), b = year(j), hi = sinceYear(s, true), lo = sinceYear(j, false), old = today && apart(s.last, today) > LATE, less = Math.round((j.v[j.n - 12] - j.v[j.n]) * 1000), up = a > STILL, down = b < -STILL, x = year(line(D, 'orders'));
+    var s = line(D, 'steel'), j = line(D, 'jobs'), a = year(s), b = year(j), hi = sinceYear(s, true), lo = sinceYear(j, false), old = today && apart(s.last, today) > LATE, less = Math.round((j.v[j.n - 12] - j.v[j.n]) * 1000), up = a > STILL, down = b < -STILL;
     if (old) return { old: true, head: 'The open deck market through ' + month(s.last), sub: '', take: '' };
     return {
       head: up && hi && down && lo ? 'The most steel ' + hi + '. The fewest people in specialized trucking ' + lo + '.' :
         (up ? 'Steel mills are busier than a year ago' : a < -STILL ? 'Steel mills are slower than a year ago' : 'Steel mills are level with a year ago') + (up === down ? ', and ' : ', while ') + 'specialized trucking has ' + (down ? 'fewer people' : b > STILL ? 'more people' : 'about as many people') + '.',
       sub: 'Iron and steel output is ' + moved(a) + '. Specialized trucking, flatbed included, has ' + (Math.abs(less) < 500 ? 'about as many people as' : comma(Math.abs(less)) + (less > 0 ? ' fewer' : ' more') + ' people than') + ' a year ago.',
-      take: up && x > STILL && down && priceNow(D).side > 0 ? 'Specialized trucking, flatbed included, has less slack than it had a year ago.' : a < -STILL && b > STILL ? 'Specialized trucking, flatbed included, has more slack than it had a year ago.' : 'Steel output and specialized trucking are moving close to together.'
+      take: 'Your freight is up against ' + (up ? 'more steel than' : a < -STILL ? 'less steel than' : 'about as much steel as') + ' a year ago, ' + (up && b > STILL || a < -STILL && down ? 'but with ' : 'with ') + (down ? 'fewer' : b > STILL ? 'more' : 'about as many') + ' people in specialized trucking to move it.'
     };
   }
   /* What trucking charges against a year before: which side of level it is on, and since when */
@@ -142,8 +142,8 @@
       r.text = comma(Math.round(s.v[s.n] * 1000)) + ' people worked in specialized trucking in ' + month(s.last) + ', ' + moved(year(s)) + '. Flatbed and heavy haul are counted here, and so are tank, refrigerated and household moving.'; return r;
     },
     tonnage: function (D, o) {
-      var s = line(D, 'tonnage', o.through), t = line(D, 'steel', o.through), r = one(D, 'tonnage', 'Truck tonnage', o.years || 5, o.through), y = year(s), z = year(t); r.sub = 'Index, every trailer type'; r.lines[0].end = signed(y);
-      r.title = 'Truck freight of every kind is ' + moved(y); r.text = 'Trucks of every kind carried ' + (Math.abs(y) < STILL ? 'about as much' : pct(y) + (y > 0 ? ' more' : ' less')) + ' by weight in ' + month(s.last) + (Math.abs(y) < STILL ? ' as' : ' than') + ' a year earlier. Steel output is ' + moved(z) + '.'; return r;
+      var s = line(D, 'tonnage', o.through), t = line(D, 'steel', o.through), r = one(D, 'tonnage', 'Truck tonnage', o.years || 5, o.through), y = year(s), z = year(t); r.sub = 'Tonnage index, all trailer types, ' + month(s.last); r.lines[0].end = signed(y);
+      r.title = 'Truck tonnage is ' + moved(y); r.text = 'Trucks carried ' + (Math.abs(y) < STILL ? 'about as much' : pct(y) + (y > 0 ? ' more' : ' less')) + ' by weight in ' + month(s.last) + (Math.abs(y) < STILL ? ' as' : ' than') + ' a year earlier. Steel output is ' + moved(z) + '.'; return r;
     },
     trucks: function (D, o) {
       var s = line(D, 'sales', o.through), r = one(D, 'sales', 'Heavy trucks sold', o.years || 5, o.through), y = year(s); r.sub = 'Annual pace, thousands'; r.lines[0].end = Math.round(s.v[s.n]) + 'K'; r.lines[0].tick = function (v) { return String(Math.round(v)); };
@@ -152,7 +152,7 @@
     diesel: function (D, o) {
       var s = line(D, 'diesel', o.through), k = s.n - 52, r = run(s, 1), y = year(s), say = SAY.diesel; r = { x: r };
       return { m: s.m.slice(k), week: true, sub: 'US average, dollars a gallon', lines: [{ name: 'This year', v: s.v.slice(k), c: 'a', end: say(s.v[s.n]), say: say }, { name: 'A year before', v: s.v.slice(k - 52, k + 1), c: 'b', end: say(s.v[k]), say: say }],
-        title: !thisWeek(s, o.today) ? 'Diesel was ' + say(s.v[s.n]) + ' a gallon on ' + date(s.last) : r.x.n > 2 ? 'Diesel has ' + (r.x.up ? 'climbed' : 'fallen') + ' ' + word(r.x.n) + ' weeks in a row' : 'Diesel is ' + moved(y), text: (thisWeek(s, o.today) ? 'The US average was ' + say(s.v[s.n]) + ' a gallon on ' + date(s.last).replace(/, \d+$/, '') + '. ' : '') + 'That is ' + pct(y) + (y < 0 ? ' below' : ' above') + ' a year earlier.' };
+        title: !thisWeek(s, o.today) ? 'Diesel was ' + say(s.v[s.n]) + ' a gallon on ' + date(s.last) : r.x.n > 2 ? 'Diesel has ' + (r.x.up ? 'climbed' : 'fallen') + ' ' + word(r.x.n) + ' weeks in a row' : 'Diesel is ' + moved(y), text: (thisWeek(s, o.today) ? 'The US average was ' + say(s.v[s.n]) + ' a gallon on ' + date(s.last).replace(/, \d+$/, '') + '. That is ' : 'Diesel was ') + pct(y) + (y < 0 ? ' below' : ' above') + ' a year earlier.' };
     },
     board: function (D, o) {
       var rows = BOARD.map(function (b) { var s = line(D, b[0], o.through); return { k: b[0], name: b[1], s: s, y: year(s) }; }).sort(function (a, b) { return b.y - a.y; }), last = rows.reduce(function (a, r) { return r.s.last > a ? r.s.last : a; }, ''), m = [], up = rows.filter(function (r) { return r.y > 0; }).length; for (var i = -23; i <= 0; i++) m.push(add(last, i));
@@ -168,7 +168,7 @@
 
   /* ---- drawing. Every picture is 1000 by 100, stretched to its box; the words are real text laid over it */
   function scale(c) {
-    if (c.heights) { var top = Math.max.apply(0, c.lines[0].v.concat(1)) + 4, low = Math.min.apply(0, c.lines[0].v.concat(-1)) - 4; return { y: function (h) { return +((top - h) / (top - low) * 100).toFixed(2); }, ticks: [] }; }
+    if (c.heights) { var top = Math.max.apply(0, c.lines[0].v.concat(1)) + 6, low = Math.min.apply(0, c.lines[0].v.concat(-1)) - 6; return { y: function (h) { return +((top - h) / (top - low) * 100).toFixed(2); }, ticks: [] }; }
     var all = [].concat.apply([], c.lines.map(function (l) { return l.v.filter(function (v) { return v !== null; }); })), lo = Math.min.apply(0, all), hi = Math.max.apply(0, all), pad = (hi - lo || 1) * 0.1, a = lo - pad, b = hi + pad, raw = (b - a) / 3.2, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), q = raw / p, st = (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p, t = [];
     for (var x = Math.ceil(a / st) * st; x <= b; x += st) t.push(+x.toFixed(6));
     return { y: function (v) { return +((b - v) / (b - a) * 100).toFixed(2); }, ticks: t, step: st };
@@ -178,10 +178,10 @@
   function uid() { return 'mr' + (uid.n = (uid.n || 0) + 1); }
   function plot(c) {
     if (c.pair) return pairs(c); if (c.board) return board(c);
-    var n = c.m.length - 1, S = scale(c), y = S.y, u = uid(), svg = '', html = '', L = c.lines;
+    var n = c.m.length - 1, S = scale(c), y = S.y, u = uid(), svg = '', html = '', L = c.lines, wide = 0;
     var years = c.m.map(function (m, i) { return [m, i]; }), step = c.week ? 0 : n > 150 ? 5 : n > 80 ? 2 : 1, marks = c.week ? years.filter(function (p, i) { return i && p[0].slice(5, 7) !== c.m[i - 1].slice(5, 7) && p[0].slice(5, 7) % 3 === 1; }).map(function (p) { return [p[1], MON[p[0].slice(5, 7) - 1].slice(0, 3)]; }) : years.filter(function (p) { return /-01$/.test(p[0]) && p[0].slice(0, 4) % step === 0; }).map(function (p) { return [p[1], '\u2019' + p[0].slice(2, 4)]; });
     if (marks.length > 2 && (marks[1][0] - marks[0][0]) / n < .13 && marks[0][0] / n < .04) marks[0][1] = '';      // too close to the next one to read
-    svg += '<path class="v" d="' + marks.map(function (p) { return 'M' + (p[0] / n * 1000).toFixed(1) + ' 0V100'; }).join('') + '"/>' + S.ticks.filter(function (t) { return y(t) > 7; }).map(function (t) { html += '<span class="mr-t" style="top:' + y(t) + '%">' + tickText(c, t, S.step) + '</span>'; return '<path class="g" d="M0 ' + y(t) + 'H1000"/>'; }).join('');
+    svg += '<path class="v" d="' + marks.map(function (p) { return 'M' + (p[0] / n * 1000).toFixed(1) + ' 0V100'; }).join('') + '"/>' + S.ticks.filter(function (t) { return y(t) > 3 && y(t) < 97; }).map(function (t) { var w = tickText(c, t, S.step); wide = Math.max(wide, w.length); html += '<span class="mr-t" style="top:' + y(t) + '%">' + w + '</span>'; return '<path class="g" d="M0 ' + y(t) + 'H1000"/>'; }).join('');
     if (c.heights) {
       var mid = y(0), d = L[0].v.reduce(function (a, v, i) { return a + (i ? 'H' + ((i - .5) / n * 1000).toFixed(1) + 'V' : 'M0 ') + y(v); }, '') + 'H1000', f = d + 'L1000 ' + mid + 'L0 ' + mid + 'Z', half = function (k, a, b) { return '<clipPath id="' + u + k + '"><path d="M0 ' + a + 'H1000V' + b + 'H0Z"/></clipPath><g class="' + k + '" clip-path="url(#' + u + k + ')"><path class="f" d="' + f + '"/><path class="l" d="' + d + '"/></g>'; };
       svg += half('a', -5, mid) + half('b', mid, 105) + '<path class="z" d="M0 ' + mid + 'H1000"/>'; html += '<span class="mr-side">Higher than a year before</span><span class="mr-side lo">Lower</span>';
@@ -192,7 +192,9 @@
     /* the newest point of each line, named at its end; two that would touch are pushed apart */
     var ends = L.map(function (l) { var i = n; while (l.v[i] === null) i--; return { c: l.c, x: i / n * 100, y: y(l.v[i]), t: l.end }; }), o = ends.slice().sort(function (a, b) { return a.y - b.y; }); o.forEach(function (e) { e.at = Math.min(94, Math.max(5, e.y)); }); if (o[1] && o[1].at - o[0].at < 13) { var m2 = (o[0].at + o[1].at) / 2; m2 = Math.min(88, Math.max(12, m2)); o[0].at = m2 - 6.5; o[1].at = m2 + 6.5; }
     ends.forEach(function (e) { html += '<i class="mr-dot ' + e.c + '" style="left:' + e.x.toFixed(2) + '%;top:' + e.y + '%"></i><b class="mr-end ' + e.c + '" style="top:' + e.at.toFixed(1) + '%">' + esc(e.t) + '</b>'; });
-    return '<p class="mr-read" aria-hidden="true">' + readout(c, n, true) + '</p><div class="mr-plot" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="' + esc(c.title + '. ' + c.sub) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(aloud(c, n)) + '"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + html + '<i class="mr-hair"></i></div><div class="mr-x" aria-hidden="true">' + marks.map(function (p) { var x = p[0] / n * 100; return x > 96 ? '' : '<span style="left:' + x.toFixed(2) + '%"' + (x < 4 ? ' class="s"' : '') + '>' + p[1] + '</span>'; }).join('') + '</div>';
+    /* the scale stands left of the plot and the newest figure right of it, each in a margin as wide as its longest word: no line crosses a number */
+    var room = ' style="margin-left:' + (wide ? (wide * .52 + .6).toFixed(2) : 0) + 'rem;margin-right:' + (Math.max.apply(0, L.map(function (l) { return l.end.length; })) * (c.id === 'gap' ? .82 : .74) + 1).toFixed(2) + 'rem"';
+    return '<p class="mr-read" aria-hidden="true">' + readout(c, n, true) + '</p><div class="mr-plot"' + room + ' role="slider" tabindex="0" aria-orientation="horizontal" aria-label="' + esc(c.title + '. ' + c.sub) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(aloud(c, n)) + '"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + html + '<i class="mr-hair"></i></div><div class="mr-x"' + room + ' aria-hidden="true">' + marks.map(function (p) { var x = p[0] / n * 100; return x > 96 ? '' : '<span style="left:' + x.toFixed(2) + '%"' + (x < 4 ? ' class="s"' : '') + '>' + p[1] + '</span>'; }).join('') + '</div>';
   }
   /* rest: nobody is reading a month, so each line shows its own newest one */
   function readout(c, i, rest) {
@@ -225,7 +227,7 @@
   /* ================================================================ the trade's own facts, and what comes out next (market-note.json) */
   function wire(note, today) {
     var W = note && note.wire; if (!W || !real(W.until) || today > W.until || !Array.isArray(W.facts)) return '';
-    return '<section class="mr-sec mr-wire" aria-labelledby="mr-wire-h"><h2 id="mr-wire-h">' + esc(W.title) + '</h2><p class="mr-by">' + esc(W.by) + '</p><ul>' + W.facts.map(function (f) { return '<li><b>' + esc(f.big) + '</b><span>' + esc(f.text) + '</span></li>'; }).join('') + '</ul></section>';
+    return '<section class="mr-sec mr-wire" data-until="' + esc(W.until) + '" aria-labelledby="mr-wire-h"><h2 id="mr-wire-h">' + esc(W.title) + '</h2><p class="mr-by">' + esc(W.by) + '</p><ul>' + W.facts.map(function (f) { return '<li><b>' + esc(f.big) + '</b><span>' + esc(f.text) + '</span></li>'; }).join('') + '</ul></section>';
   }
   function nextUp(note, today) {
     var L = (note && note.next || []).filter(function (x) { return real(x.date) && x.date >= today; }).slice(0, 5); if (!L.length) return '';
@@ -272,8 +274,8 @@
   var PORTAL = [['gap'], ['board'], ['price', { years: 5 }], ['tonnage'], ['trucks'], ['diesel']];
   /* The Market section of the portal: the short edition. o: note, list (reports that can be shown), today, href(u), more (html for the foot) */
   function portal(D, o) {
-    var u = o.list[0], hot = u && age(u.date, o.today) < FRESH ? u : null, f = function (x, c) { return fig(D, x[0], dated(x[1], o.today), c); }, P = PORTAL;
-    return '<div class="mr-open">' + (hot ? reportLead(hot, o.href(hot), 'h2') : leadHtml(D, o.today, 'h2')) + tilesHtml(D, o.today) + '</div>' + '<div class="mr-two">' + f(P[0], 'big') + f(P[1]) + '</div>' + wire(o.note, o.today) + '<section class="mr-sec" aria-labelledby="mr-s1"><h2 id="mr-s1">Trucks and fuel</h2><div class="mr-four">' + f(P[2]) + f(P[3]) + f(P[4]) + f(P[5]) + '</div></section>' + nextUp(o.note, o.today) + past(o.list, o.href, hot) + foot(D, P, o.note, o.more, o.today);
+    var u = o.list[0], hot = u && age(u.date, o.today) < FRESH ? u : null, f = function (x, c) { return fig(D, x[0], dated(x[1], o.today), c); }, P = PORTAL, W = wire(o.note, o.today);
+    return '<div class="mr-open">' + (hot ? reportLead(hot, o.href(hot), 'h2') : leadHtml(D, o.today, 'h2')) + tilesHtml(D, o.today) + '</div>' + (hot ? '' : W) + '<div class="mr-two">' + f(P[0], 'big') + f(P[1]) + '</div>' + (hot ? W : '') + '<section class="mr-sec" aria-labelledby="mr-s1"><h2 id="mr-s1">Trucks and fuel</h2><div class="mr-four">' + f(P[2]) + f(P[3]) + f(P[4]) + f(P[5]) + '</div></section>' + nextUp(o.note, o.today) + past(o.list, o.href, hot) + foot(D, P, o.note, o.more, o.today);
   }
 
   /* ================================================================ the Monday report */

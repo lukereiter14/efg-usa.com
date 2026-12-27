@@ -24,7 +24,7 @@ No headline about the public series is typed by hand. The rules in `market-repor
 ## What shows when
 - **No report yet:** the market now, whole: headline, takeaway, six figures, six charts, load board facts, what lands next.
 - **A report less than 8 days old:** it leads both pages and stands on Home. After that it is in the list of Monday reports.
-- **Load board facts** leave after `until`. **Dates** leave when they pass. Nothing is left empty.
+- **Load board facts** stand right under the six figures, with the finding as their heading. While a new Monday report leads they stand below the first charts, since the report has said it. They leave after `until`. **Dates** leave when they pass. Nothing is left empty.
 - **Diesel more than 16 days old:** its level and its date, never "weeks in a row".
 - **Figures more than 4 months old:** the headline and the chart titles only name the months, and the takeaway goes.
 - **The figures do not load in the portal:** the headline and six figures from `SPARE`, each with its month, and a link to the public page.
@@ -32,7 +32,7 @@ No headline about the public series is typed by hand. The rules in `market-repor
 ## Each week
 1. Write the report outside this repository. It is public: no draft goes in before the owner's yes to the exact text.
 2. Put it first in `updates`, set `next` to the following Monday.
-3. Bring `assets/market-note.json` up to date: facts, `until`, `next`, sources.
+3. Bring `assets/market-note.json` up to date: title, facts, `until`, `next`, sources. Then run `node tools/make-insights.js`: it writes the facts into the public page.
 4. Check that the figures are fresh (below), then run the tests.
 
 ## The figures

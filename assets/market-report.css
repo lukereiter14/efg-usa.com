@@ -50,7 +50,7 @@
 #mr .mr-read>b{min-width:7.6em}
 #mr .mr-read span i{display:inline-block;width:14px;height:3px;margin:0 7px 4px 0;background:var(--or)}
 #mr .mr-read .b i{background:var(--sv)}
-#mr .mr-plot{position:relative;height:clamp(170px,15vw,220px);margin:12px 66px 0 0;touch-action:pan-y;cursor:crosshair;outline:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#mr .mr-plot{position:relative;height:clamp(170px,15vw,220px);margin-top:12px;touch-action:pan-y;cursor:crosshair;outline:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #mr .big .mr-plot{height:clamp(230px,30vw,450px)}#mr .wide .mr-plot{height:clamp(220px,20vw,320px)}
 #mr .mr-plot:focus-visible{outline:3px solid var(--or);outline-offset:4px}
 #mr .mr-plot svg{display:block;width:100%;height:100%;overflow:visible}
@@ -60,13 +60,13 @@
 #mr .mr-plot .l{fill:none;stroke:var(--or);stroke-width:2.75;stroke-linejoin:round;stroke-linecap:butt}
 #mr .mr-plot :is(.l.b,.b .l){stroke:var(--sv);stroke-width:2.25}
 #mr .mr-plot .f{fill:var(--or);opacity:.2}#mr .mr-plot .b .f{fill:var(--sv);opacity:.18}
-#mr .mr-t{position:absolute;left:0;padding-bottom:1px;transform:translateY(-100%);font:400 .8125rem/1.25 var(--m);color:var(--dm);text-shadow:0 0 3px var(--g0),0 0 3px var(--g0),0 0 2px var(--g0);pointer-events:none}
-#mr .mr-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--or);box-shadow:0 0 0 3px var(--g0);pointer-events:none}#mr .mr-dot.b{background:var(--sv)}
+#mr .mr-t{position:absolute;right:calc(100% + .5rem);transform:translateY(-50%);white-space:nowrap;font:400 .8125rem/1.25 var(--m);color:var(--dm);pointer-events:none}
+#mr .mr-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--or);pointer-events:none}#mr .mr-dot.b{background:var(--sv)}
 #mr .mr-end{position:absolute;left:calc(100% + 12px);transform:translateY(-50%);font:900 1.125rem/1 var(--f);letter-spacing:-.02em;color:var(--or2);white-space:nowrap;pointer-events:none}#mr .mr-end.b{color:var(--w)}
 #mr .big .mr-end{font-size:1.25rem}
 #mr .mr-side{position:absolute;left:0;top:0;font:400 .875rem/1.2 var(--f);color:var(--fg);pointer-events:none}#mr .mr-side.lo{top:auto;bottom:0}
 #mr .mr-hair{position:absolute;top:0;bottom:0;width:1px;background:#fff;opacity:0;pointer-events:none}#mr .on>.mr-hair{opacity:.75}
-#mr .mr-x{position:relative;height:22px;margin:8px 66px 0 0;font:400 .8125rem/1.5 var(--m);color:var(--dm)}
+#mr .mr-x{position:relative;height:22px;margin-top:8px;font:400 .8125rem/1.5 var(--m);color:var(--dm)}
 #mr .mr-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}#mr .mr-x .s{transform:none}#mr .mr-x .e{transform:translateX(-100%)}
 #mr .mr-text{margin-top:10px;max-width:62ch;font-size:1rem;line-height:1.5;color:var(--fg);text-wrap:pretty}
 /* the board: nine readings, two years of months each */
@@ -78,7 +78,7 @@
 #mr .mr-board .z{stroke:var(--ln2);stroke-width:1;vector-effect:non-scaling-stroke}
 #mr .mr-board rect{fill:var(--or2)}#mr .mr-board rect.b{fill:#DCE3E8}#mr .mr-board rect.on{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 #mr .mr-board .mr-over{position:absolute;inset:0;height:auto;margin:0}
-#mr .mr-bx{margin:6px 0 0}
+#mr .mr-bx{margin-top:6px}
 /* two stated figures, left and right of zero */
 #mr .mr-pair{margin-top:4px}
 #mr .mr-pair li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:baseline;padding:14px 0 16px;border-top:1px solid var(--ln)}
@@ -180,6 +180,7 @@
 #mr .mr-open{display:flex;flex-direction:column}#mr .mr-open :is(.mr-lead,.mr-l2){display:contents}#mr .mr-open .mr-tiles{order:1}#mr .mr-open .mr-take{order:2;margin-top:14px}
 #mr .mr-top{padding-bottom:7px;font-size:.8125rem}
 #mr .mr-h,#mr .mr-rep .mr-h{max-width:none;margin-top:14px;font-size:clamp(1.625rem,7.35vw,2.125rem);line-height:1.04}#mr .mr-h span+span{margin-top:.08em}
+#mr .mr-h:last-child{margin-bottom:16px}
 #mr .mr-say{margin:8px 0 14px;font-size:1rem;line-height:1.38}
 #mr .mr-go{min-height:44px;margin:0 0 14px}
 #mr .mr-take{padding:15px 16px 12px;font-size:1.25rem}
