@@ -85,7 +85,7 @@
   function saidHtml(p, z) {
     var a = (p.said || []).filter(function (w) { return w.what; }); if (!a.length) return '';
     return '<section class="lk-sec"><h3>' + (p.who === 'customer' ? 'Messages' : 'What you told us') + '</h3><ul class="lk-said">' + a.map(function (w) {
-      var mine = w.who === p.who, t = { message: mine ? 'You wrote' : 'Message', time_ok: mine ? 'You said the time works' : 'The receiver says the delivery time works', time_other: (mine ? 'You asked for ' : 'The receiver asked for ') + dayText(w.wanted_on) + (w.wanted_from ? ', ' + hm(w.wanted_from) + (w.wanted_to ? ' to ' + hm(w.wanted_to) : '') : '') + (mine ? '' : ', their local time'), short: 'You reported short freight', damage: 'You reported damaged freight' }[w.what],
+      var mine = w.who === p.who, t = { message: mine ? 'You wrote' : 'Message', time_ok: mine ? 'You said it works' : 'The receiver says the delivery time works', time_other: (mine ? 'You asked for ' : 'The receiver asked for ') + dayText(w.wanted_on) + (w.wanted_from ? ', ' + hm(w.wanted_from) + (w.wanted_to ? ' to ' + hm(w.wanted_to) : '') : '') + (mine ? '' : ', their local time'), short: 'You reported short freight', damage: 'You reported damaged freight' }[w.what],
         s = w.answer === 'confirmed' ? ['yes', 'Confirmed'] : w.answer === 'declined' ? ['off', 'Not changed'] : w.what === 'time_ok' ? null : w.answer === 'handled' ? ['yes', 'Answered'] : ['wait', mine ? 'We have it' : 'We are on it'];
       return '<li><b>' + esc(t) + '</b>' + (s ? '<span class="lp-sure" data-k="' + s[0] + '">' + s[1] + '</span>' : '') + (w.words ? '<q>' + esc(w.words) + '</q>' : '') + (w.answer_note ? '<span class="lp-val">EFG: ' + esc(w.answer_note) + '</span>' : '') + '<span class="lp-src">' + esc(at(w.at, z)) + (w.files ? ', ' + w.files + (w.files === 1 ? ' photo' : ' photos') : '') + '</span></li>';
     }).join('') + '</ul></section>';
@@ -112,15 +112,15 @@
   function billHtml(p) {
     var i = p.invoice, d = docs(p), rate = money(p.rate_cents);
     return '<div class="pt-card lk-dock">' + band() + '<div class="pt-lh"><div><p class="label">For accounts payable</p><h2 data-focus tabindex="-1">' + (number(p) ? 'Load <span class="pt-lid">' + esc(number(p)) + '</span>' : 'Your load') + '</h2><p class="lk-sub">' + esc([city(p.from), city(p.to)].filter(Boolean).join(' to ')) + '</p></div>' + chip(p) + '</div>' +
-      (rate ? '<p class="lk-rate"><b>' + rate + '</b><span>The rate for this load</span></p>' : '') + '<dl class="lk-facts">' + (i ? fact('Invoice', esc([i.number, 'sent ' + dayText(i.on)].filter(Boolean).join(', ')), 'Pay as printed on the invoice.') : fact('Invoice', '<span class="pt-soft">Not sent yet</span>')) + refs(p).map(function (x) { return fact(x[0], esc(x[1])); }).join('') + (good(p.delivered_at) ? fact('Delivered', esc(at(p.delivered_at))) : p.delivery && p.stage !== 'delivered' ? fact('Delivery', esc(when(p.delivery)[0])) : '') + '</dl>' +
-      '<section class="lk-sec"><h3>Papers</h3>' + (rows(d) || '<p class="pt-none">No papers here yet.</p>') + '</section>';
+      (rate ? '<p class="lk-rate"><b>' + rate + '</b><span>The rate for this load</span></p>' : '') + '<dl class="lk-facts">' + (i ? fact('Invoice', esc([i.number, 'sent ' + dayText(i.on)].filter(Boolean).join(', ')), 'Pay as printed on the invoice.') : i === undefined ? '' : fact('Invoice', '<span class="pt-soft">Not sent yet</span>')) + refs(p).map(function (x) { return fact(x[0], esc(x[1])); }).join('') + (good(p.delivered_at) ? fact('Delivered', esc(at(p.delivered_at))) : p.delivery && p.stage !== 'delivered' ? fact('Delivery', esc(when(p.delivery)[0])) : '') + '</dl>' +
+      (p.papers ? '<section class="lk-sec"><h3>Papers</h3>' + (rows(d) || '<p class="pt-none">No papers here yet.</p>') + '</section>' : '');      // null and an empty list are "not yet". What is undefined is not known (the signed-in portal), and is not drawn
   }
   var PAGE = { plant: plantHtml, receiver: receiverHtml, payer: billHtml };
   /* The page somebody gets, from what the customer's own page holds. The plant's list of papers and the tarps are not on the customer's page: they are named under the preview. */
   function pageFor(to, p) {
     var f = p.facts || {}, c = f.carrier, d = f.driver, o = { who: to, stage: p.stage, as_of: p.as_of, open: true, trailer: p.trailer, number: p.number, ref: p.ref, refs: p.refs }, k;
     var x = to === 'plant' ? { from: p.from, pickup: p.pickup, pickup_no: p.pickup_no, pickup_at: p.pickup_at, truck: c && c.name ? { carrier: c.name, usdot: c.usdot, driver: d && d.name, number: d && d.truck } : null, ready: { freight: p.freight, pieces: p.pieces, weight_lb: p.weight_lb } } :
-      to === 'receiver' ? { refs: null, to: p.to, delivery: p.delivery, eta: p.eta, freight: p.freight, pieces: p.pieces, weight_lb: p.weight_lb } : { from: p.from, to: p.to, delivery: p.delivery, rate_cents: p.rate_cents, invoice: p.invoice, papers: (p.papers || []).filter(function (y) { return y.kind !== 'securement_photo'; }), delivered_at: ((f.steps || []).filter(function (s) { return s.key === 'delivered' && s.done; })[0] || {}).at };
+      to === 'receiver' ? { refs: null, to: p.to, delivery: p.delivery, eta: p.eta, freight: p.freight, pieces: p.pieces, weight_lb: p.weight_lb } : { from: p.from, to: p.to, delivery: p.delivery, rate_cents: p.rate_cents, invoice: p.invoice, papers: p.papers && p.papers.filter(function (y) { return /^(bol|pod|invoice)$/.test(y.kind); }), delivered_at: ((f.steps || []).filter(function (s) { return s.key === 'delivered' && s.done; })[0] || {}).at };
     for (k in x) o[k] = x[k]; return o;
   }
 
@@ -140,11 +140,12 @@
     function lists() { list.innerHTML = listHtml(); }
     function tell(t) { said.textContent = t; }
     function text() { return { plant: 'Pickup details for load ', receiver: 'Delivery details for load ', payer: 'Invoice details for load ' }[to] + number(p); }
-    function preview() { return '<p class="lk-ph">What they see</p><div class="lk-prev" tabindex="0" role="region" aria-label="Preview of the page for ' + WHO[to][1] + '"><div inert>' + (PAGE[to](pageFor(to, p)) + '</div>').replace(/ (id|for|data-focus|tabindex|aria-labelledby|aria-controls)(="[^"]*")?(?=[ >])/g, '') + '</div></div>' + (to === 'plant' && !/^(loaded|delivered|cancelled)$/.test(p.stage) ? '<p class="lp-src">' + (o.lacks && o.lacks.plant || 'Tarps and the papers to have ready show there too, when we have them.') + '</p>' : o.lacks && o.lacks[to] ? '<p class="lp-src">' + o.lacks[to] + '</p>' : ''); }
+    function preview() { return '<p class="lk-ph">What they see</p><div class="lk-prev" tabindex="0" role="region" aria-label="Preview of the page for ' + WHO[to][1] + '"><div inert>' + PAGE[to](pageFor(to, p)) + '</div></div></div>' + (to === 'plant' && !/^(loaded|delivered|cancelled)$/.test(p.stage) ? '<p class="lp-src">' + (o.lacks && o.lacks.plant || 'Tarps and the papers to have ready show there too, when we have them.') + '</p>' : o.lacks && o.lacks[to] ? '<p class="lp-src">' + o.lacks[to] + '</p>' : ''); }
     function show() {
       one.hidden = false; $$('[data-to]', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-to') === to ? 'true' : 'false'); }); tell('');
       one.innerHTML = (made ? '<div class="lk-made"><h4 tabindex="-1">The link for ' + WHO[to][1] + ' is ready</h4><p class="lk-url">' + esc(made) + '</p><div class="lk-acts"><button class="btn" type="button" data-copy>Copy the link</button>' + (navigator.share ? '<button class="btn line" type="button" data-share>Share</button>' : '') + '<a class="btn line" href="mailto:?subject=' + encodeURIComponent(text()) + '&body=' + encodeURIComponent('Here is the page for this load:\n' + made + '\n') + '">Put it in an email</a></div></div>' :
         '<form class="msgf lk-make" novalidate>' + (to === 'payer' ? '<div class="fld"><label for="lk-ap">Their email</label><input id="lk-ap" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="320" aria-describedby="lk-ap-h"><p class="fine" id="lk-ap-h">The page has your rate, so it opens with a code. The code goes to this address only.</p></div>' : '') + '<p class="err" role="alert" hidden></p><div class="fact"><button class="btn" type="submit">Make the link</button></div></form>') + preview();
+      $$('.lk-prev [inert] *', one).forEach(function (x) { ['id', 'data-focus', 'tabindex'].forEach(function (a) { x.removeAttribute(a); }); });      // it is a picture of the page: nothing in it is found or reached
     }
     $$('[data-to]', box).forEach(function (b) { b.addEventListener('click', function () { to = b.getAttribute('data-to'); made = null; show(); }); });
     one.addEventListener('submit', function (e) {
@@ -153,7 +154,7 @@
       t = JSON.stringify(w); keys[t] = keys[t] || key(); b.disabled = true; w.key = keys[t];
       o.send(w).then(function (r) {
         delete keys[t]; if (!o.live()) return; b.disabled = false; if (r && r.ok && r.url) { if (to === mine) { made = r.url; show(); $('.lk-made h4', one).focus({ preventScroll: true }); } again(); return; }
-        if (r && o.stop && o.stop(r.why)) return; er.textContent = r && r.why === 'too_late' ? 'That part of the load is over, so there is nothing to pass on.' : why(r); er.hidden = false;
+        if (r && o.stop && o.stop(r.why)) return; er.textContent = r && r.why === 'too_late' ? 'That part of the load is over, so there is nothing to pass on.' : r && r.why === 'no_load' && mine === 'payer' ? 'The bill for this load goes to another company, so there is no page for accounts payable.' : why(r); er.hidden = false;
       }, function () { if (!o.live()) return; b.disabled = false; er.textContent = FAULT; er.hidden = false; });
     });
     one.addEventListener('click', function (e) {
@@ -172,14 +173,15 @@
     });
     lists();
   }
-  /* The same under a load of the signed-in portal, folded. src: {read() -> Promise<{on, links, said}>, send, off}. Switched off at our office, or no answer: nothing is drawn and nothing is said. l: the load as load-page.js has it. */
-  function fold(view, l, src, live) {
+  /* The same under a load of the signed-in portal, folded. src: {read() -> Promise<{on, links, said}>, send, off}. Switched off at our office, or no answer: nothing is drawn and nothing is said. l: the load as load-page.js has it. docs: a Promise of its papers. */
+  function fold(view, l, src, live, docs) {
     return src.read().then(function (g) {
       var at_ = $('.lp-2', view), f = l.facts, k = f && window.EFGLoad.stage(f.milestone); if (!live() || !g || g.on !== true || !at_ || !STAGE[k] || $('.lk-fold', view)) return;
       function end(s, z) { return s ? { date: s.date, from: s.from, to: s.to, how: s.how, zone: s.zone || z } : null; }
-      var p = src.page || { who: 'customer', stage: k, number: l.number || l.id, ref: l.ref, refs: l.refs, from: l.origin, to: l.dest, pickup: end(f.pickup), delivery: end(f.delivery), eta: f.eta, trailer: l.equipment, freight: l.commodity, pieces: l.pieces, weight_lb: l.weightLb, papers: [], facts: f }, said = (g.said || []).filter(function (w) { return w.who === 'receiver'; });
+      var p = src.page || { who: 'customer', stage: k, number: l.number || l.id, ref: l.ref, refs: l.refs, from: l.origin, to: l.dest, pickup: end(f.pickup), delivery: end(f.delivery), eta: f.eta, trailer: l.equipment, freight: l.commodity, pieces: l.pieces, weight_lb: l.weightLb, pays: g.pays, facts: f }, said = (g.said || []).filter(function (w) { return w.who === 'receiver'; });
       at_.insertAdjacentHTML('afterend', '<section class="pt-sec lk-fold"><details class="lp-more"><summary><h3>Send this on</h3></summary><div class="lk-onb"></div></details>' + saidHtml({ who: 'customer', said: said }) + '</section>');
-      onward($('.lk-onb', view), { page: p, links: g.links, live: live, send: src.send, off: src.off, lacks: src.page ? null : { plant: 'The pickup number, the address, tarps and papers show there too, when we have them. Times show in the clock of that town.', receiver: 'Times show in the clock of that town.', payer: 'The rate, the invoice and the POD show there.' }, read: function () { return src.read().then(function (x) { return x && x.links; }); } });
+      if (docs) docs.then(function (a) { if (a.length && !a.lost) p.papers = a.map(function (d) { return { paper: d.id, kind: d.type, date: d.date }; }); }).catch(function () { /* the preview stands there without them */ });
+      onward($('.lk-onb', view), { page: p, links: g.links, live: live, send: src.send, off: src.off, lacks: src.page ? null : { plant: 'The pickup number, the address, tarps and papers show there too, when we have them. Times show in the clock of that town.', receiver: 'Times show in the clock of that town.', payer: 'The rate shows there too, and the invoice when it was sent.' }, read: function () { return src.read().then(function (x) { return x && x.links; }); } });
     }).catch(function () { /* the load stands there without it */ });
   }
   function copy(t) {
@@ -316,9 +318,10 @@
 
     /* ---- the pages that were passed on */
     function dock(p, quiet) {
-      var plant = p.who === 'plant', z = (plant ? p.pickup : p.delivery || {}).zone || CT, over = /^(delivered|cancelled)$/.test(p.stage), d = p.delivery || {}, asks = '', wait = (p.said || []).filter(function (w) { return w.what === 'time_other' && !w.answer; })[0];
-      if (!plant && !over && (d.date || d.from)) asks = '<section class="lk-time" aria-labelledby="lk-h-t">' + (p.time_ok ? '<h3 id="lk-h-t">You said this time works. Thank you.</h3><p><button class="pt-linkbtn" type="button" data-do="other" aria-expanded="false">Ask for another time</button></p>' : wait ? '<h3 id="lk-h-t">You asked for ' + esc(dayText(wait.wanted_on)) + (wait.wanted_from ? ', ' + hm(wait.wanted_from) + (wait.wanted_to ? ' to ' + hm(wait.wanted_to) : '') : '') + '</h3><p>The time above stays until we confirm another one here.</p>' :
-        '<h3 id="lk-h-t">Does this time work for you?</h3><div class="lp-two"><button class="btn" type="button" data-do="ok">Yes, it works</button><button class="btn line" type="button" data-do="other" aria-expanded="false">Ask for another time</button></div>') +
+      var plant = p.who === 'plant', z = (plant ? p.pickup : p.delivery || {}).zone || CT, over = /^(delivered|cancelled)$/.test(p.stage), d = p.delivery || {}, asks = '', word = d.from ? 'time' : 'day',
+        last = (p.said || []).filter(function (w) { return w.what === 'time_ok' ? p.time_ok : w.what === 'time_other' && !w.answer; })[0], wait = last && last.what === 'time_other' && last;      // newest first: what they said last stands
+      if (!plant && !over && (d.date || d.from)) asks = '<section class="lk-time" aria-labelledby="lk-h-t">' + (p.time_ok && !wait ? '<h3 id="lk-h-t">You said this ' + word + ' works. Thank you.</h3><p><button class="pt-linkbtn" type="button" data-do="other" aria-expanded="false">Ask for another ' + word + '</button></p>' : wait ? '<h3 id="lk-h-t">You asked for ' + esc(dayText(wait.wanted_on)) + (wait.wanted_from ? ', ' + hm(wait.wanted_from) + (wait.wanted_to ? ' to ' + hm(wait.wanted_to) : '') : '') + '</h3><p>The ' + word + ' above stays until we confirm another one here.</p>' :
+        '<h3 id="lk-h-t">Does this ' + word + ' work for you?</h3><div class="lp-two"><button class="btn" type="button" data-do="ok">Yes, it works</button><button class="btn line" type="button" data-do="other" aria-expanded="false">Ask for another ' + word + '</button></div>') +
         '<form class="msgf lk-form" data-form="time_other" novalidate hidden><div class="fr f3"><div class="fld"><label for="lk-on-d">Day</label><input id="lk-on-d" name="on" type="date" min="' + today(z) + '" max="' + today(z, 59) + '"></div><div class="fld"><label for="lk-on-f">From</label><input id="lk-on-f" name="from" type="time"></div><div class="fld"><label for="lk-on-t">To</label><input id="lk-on-t" name="to" type="time"></div></div>' +
         '<div class="fld"><label for="lk-on-w">Anything we should know? <span class="req">Optional</span></label><input id="lk-on-w" name="words" type="text" maxlength="300"></div><p class="fine">Your local time. Nothing changes until we confirm it.</p><p class="err" role="alert" hidden></p><div class="fact"><button class="btn send" type="submit">Send</button></div></form></section>';
       var bad = !plant && /^(loaded|delivered)$/.test(p.stage), acts = '<div class="lk-two"><button class="btn line" type="button" data-do="write" aria-expanded="false">Send a message</button>' + (bad ? '<button class="btn line" type="button" data-do="bad" aria-expanded="false">Report short or damaged</button>' : '') + '<button class="btn line" type="button" data-do="print">Print</button></div>';
@@ -332,7 +335,12 @@
     }
 
     /* ---- the buttons and the boxes of every page */
-    function form(what, text) { var f = $('[data-form=' + what + ']', view), t; if (!f) return; t = $('[name=words]', f); $$('[data-form]', view).forEach(function (x) { if (x !== f) x.hidden = true; }); f.hidden = false; if (text && t) t.value = text; if (t && f !== $('[data-form=time_other]', view)) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); } f.scrollIntoView({ block: 'nearest' }); }
+    /* Words that are ready go under what was typed. Ready ones that nobody touched make room for the next. */
+    function fill(t, text) {
+      var v = t.value, was = state.ready; if (v.indexOf(text) >= 0) return; if (was && v.slice(-was.length) === was) v = v.slice(0, -was.length); v = v.replace(/\s+$/, '');
+      t.value = state.draft = (v ? v + '\n\n' : '') + text; state.ready = text; t.rows = Math.max(t.rows, Math.min(12, t.value.split('\n').length + 2));      // both stand in sight
+    }
+    function form(what, text) { var f = $('[data-form=' + what + ']', view), t; if (!f) return; t = $('[name=words]', f); $$('[data-form]', view).forEach(function (x) { if (x !== f) x.hidden = true; }); f.hidden = false; if (text && t) fill(t, text); if (t && f !== $('[data-form=time_other]', view)) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; } f.scrollIntoView({ block: 'nearest' }); }
     function toggle(b, id) { var n = id.charAt(0) === '#' ? $(id, view) : $('[data-form=' + id + ']', view), on = n.hidden; $$('[data-do][aria-expanded=true]', view).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); $$('.lk-in [data-form],#lk-on,.lk-time [data-form]', view).forEach(function (x) { x.hidden = true; }); if (!on) return; b.setAttribute('aria-expanded', 'true'); n.hidden = false; if (id === '#lk-on') { $('h3', n).focus({ preventScroll: true }); n.scrollIntoView({ block: 'start' }); } else { var i = $('textarea,input', n); form(id); if (i) i.focus({ preventScroll: true }); } }
     function forms(p) {
       var live = same();
@@ -341,8 +349,8 @@
         f.addEventListener('input', function () { say(''); $$('[aria-invalid]', f).forEach(function (x) { x.removeAttribute('aria-invalid'); }); if (what === 'message') state.draft = t.value; });
         $$('[data-w]', f).forEach(function (x) { x.addEventListener('click', function () { say(''); $$('[data-w]', f).forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); }); }); });
         f.addEventListener('submit', function (e) {
-          e.preventDefault(); var w = { do: 'say', what: what }, n = f.elements.name, x = trim(t.value), files = [], thanks = 'We have your message. Luke answers you himself.', d = p.delivery || {}, on, a, z;
-          if (what === 'time_other') { on = f.elements.on; a = f.elements.from.value; z = f.elements.to.value; if (!on.value || on.value < on.min || on.value > on.max) return say('Pick a day from today up to 60 days out.', on); if (z && !a || a && z && z <= a) return say('Pick a start, and an end after it.', f.elements.to); w.on = on.value; if (a) w.from = a; if (z) w.to = z; w.about = { date: d.date || null, from: d.from || null, to: d.to || null }; thanks = 'We have it. The time stays as it is until we confirm the new one here.'; }
+          e.preventDefault(); var w = { do: 'say', what: what }, n = f.elements.name, x = trim(t.value), files = [], thanks = 'We have your message. Luke answers you himself.', d = p.delivery || {}, on, a, z; if (what === 'message') state.draft = t.value;
+          if (what === 'time_other') { on = f.elements.on; a = f.elements.from.value; z = f.elements.to.value; if (!on.value || on.value < on.min || on.value > on.max) return say('Pick a day from today up to 60 days out.', on); if (z && !a || a && z && z <= a) return say('Pick a start, and an end after it.', f.elements.to); w.on = on.value; if (a) w.from = a; if (z) w.to = z; w.about = { date: d.date || null, from: d.from || null, to: d.to || null }; thanks = 'Thank you. We have it.'; }
           if (what === 'bad') { a = $('[data-w][aria-pressed=true]', f); if (!a) return say('Pick short or damaged.'); w.what = a.getAttribute('data-w'); files = [].slice.call($('#lk-ph', f).files, 0, 12); thanks = 'We have your report. Luke contacts you about it.'; }
           if (!x && what !== 'time_other') return say('Type a few words first.', t); if (x) w.words = x; if (n && trim(n.value)) w.name = trim(n.value); b.disabled = true; b.textContent = 'Sending\u2026';
           function back(m) { b.disabled = false; b.textContent = 'Send'; say(m); }

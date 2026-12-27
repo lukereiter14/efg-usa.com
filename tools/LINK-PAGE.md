@@ -21,5 +21,12 @@ A quote is drawn by `quote-page.js` and a load by `load-page.js`, the same files
 ## In the portal
 
 "Send this on" under a load stands there only when `page_links` answers `on: true`. Otherwise nothing is drawn.
+The preview there is drawn from what the portal knows: the facts and the papers of the load. The rate and the invoice are not known there, so they are named in the line under it and never called missing (`undefined` is not drawn, `null` is "Not sent yet").
+`page_links` may send `pays: false` for a company that is not billed: then "Accounts payable" is not offered. Without it, the answer `no_load` is told in words.
+
+## Two small rules
+
+- A time: what the receiver said last stands, a yes or another time (`said` is newest first).
+- Words that are ready (repeat, shipment details) go under what was typed. Typed words are never written over, and both are kept when the code runs out.
 
 Test: `node tools/test-link-page.js`.

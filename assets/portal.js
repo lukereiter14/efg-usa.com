@@ -408,7 +408,7 @@
       mount(window.EFGLoad.page(one, { docs: '<p class="pt-none" id="pt-papers">Looking for paperwork.</p>', who: whoOn(one) }), 'load', 'Load ' + one.id, !!message);
       whenPapers(docs, one, function (rows, pod, lost) { $('#pt-papers').outerHTML = window.EFGLoad.paperwork(one, rows, pod, lost); });
       window.EFGLoad.bind(view, one, { next: nextFrom(one), back: nextFrom(one, true), map: PORTAL_CONFIG.map, ask: function (words) { return Data.ask(one, words); }, again: function (t) { if (!live()) return; Data.fresh(); app.next(); viewLoad(key(l), t, '', then); } });
-      if (papers) papers.load(one, docs); shots(docs, live); window.EFGLink.fold(view, one, Data.onward(one), live); if (then) then();
+      if (papers) papers.load(one, docs); shots(docs, live); window.EFGLink.fold(view, one, Data.onward(one), live, docs); if (then) then();
       if (message) window.EFGLoad.tell(view, message);
     }).catch(function () { if (live()) loadFail(); });
   }

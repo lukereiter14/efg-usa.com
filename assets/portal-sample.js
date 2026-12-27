@@ -105,7 +105,7 @@
     });
     L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes'; }, map: MAP, ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : '', then); } });
     if (P) P.load(l, Promise.resolve(docs(l))); L.photos(view, docs(l), open);
-    if (window.EFGLink) window.EFGLink.fold(view, l, link.source(l), app.now());
+    if (window.EFGLink) window.EFGLink.fold(view, l, link.source(l), app.now(), Promise.resolve(docs(l)));
     if (message) L.tell(view, message); if (then) then();
   }
   function keep(l, q) {      // the same rules a real request meets, kept in this tab only
