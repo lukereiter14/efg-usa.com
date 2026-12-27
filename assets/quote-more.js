@@ -286,7 +286,9 @@
     free: function () { for (var n = 1; n <= PLACES; n++) if (!getItem(at_(n))) return n; return 0; },
     save: function (n, d) { return !!n && !!(who || mem) && setItem(at_(n), d); },
     drop: function (n) { if (n) dropItem(at_(n)); },
-    sent: function (po) { var a = getItem(SENT + who) || []; if (!poKey(po)) return; a = a.filter(function (x) { return x.po !== poKey(po); }).slice(-39); a.push({ po: poKey(po), at: Date.now() }); setItem(SENT + who, a); },
+    /* ref: the office's reference of that request, so the quote that answers it can be found by the PO. */
+    sent: function (po, ref) { var a = getItem(SENT + who) || []; if (!poKey(po)) return; a = a.filter(function (x) { return x.po !== poKey(po); }).slice(-39); a.push(ref ? { po: poKey(po), at: Date.now(), ref: ref, say: line(po).slice(0, 60) } : { po: poKey(po), at: Date.now() }); setItem(SENT + who, a); },
+    poOf: function (ref) { return ref && (getItem(SENT + who) || []).filter(function (x) { return x.ref === ref; }).map(function (x) { return x.say; })[0] || ''; },
     sentAt: function (po) { return (getItem(SENT + who) || []).filter(function (x) { return x.po === poKey(po) && Date.now() - x.at < 180 * DAY; }).map(function (x) { return x.at; })[0] || 0; }
   };
 
@@ -472,9 +474,9 @@
     };
     f.addEventListener('input', save); f.addEventListener('change', save);
   }
-  function sent(f) { if (!on(f)) return; keep.sent(f.efgMore.po()); if (f.efgMore.gone) f.efgMore.gone(); }
+  function sent(f, ref) { if (!on(f)) return; keep.sent(f.efgMore.po(), ref); if (f.efgMore.gone) f.efgMore.gone(); }
   function leave(f) { if (on(f) && f.efgMore.leave) f.efgMore.leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
-  root.EFGMore = { mount: mount, words: words, put: putIn, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
+  root.EFGMore = { mount: mount, words: words, put: putIn, wait: wait, sent: sent, poOf: keep.poOf, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);

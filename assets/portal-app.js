@@ -16,14 +16,15 @@
   var esc = L.esc, city = L.city;
   var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
   var OLD = { '': 'home', load: 'loads', paperwork: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
-  var NEXT = 5, QUOTES = 10;
+  var NEXT = 5;
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
   var NEWS = [
+    ['Quotes', [['Every quote in one place', 'What waits for you, what we are working on, and every older one with a search.'], ['Book this', 'Say yes to a quote with two presses. Nothing is booked until we confirm.'], ['Ask again', 'A quote that expired goes back to us with a new day, and you get a new rate.'], ['A copy for your files', 'One clean page with the number, the lane and the rate.']], '#/quotes', 'Quotes', 'quotes'],
     ['Papers and prints', [['Papers and prints on a load', 'A gate pass for the guard, a tag for each piece, and a page for accounts payable with the POD and your PO.'], ['Packing list from Excel', 'Paste the rows from your spreadsheet and get a clean list to print or download.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'],
       ['Papers still missing', 'One short list for all your loads, under Paperwork.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Account.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Paperwork'],
     ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
     ['When you ask for a quote', [['Type it in one line', 'Type \u201cGrand Rapids to Dallas, flatbed, Thursday\u201d and we fill in the form. It lists what it filled, and the rest goes in your notes.'], ['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
-      ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
+      ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes/new', 'Request a quote'],
     ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
   ];
 
@@ -136,18 +137,18 @@
 
   /* ================================================================ the frame
    * make(o) -> the app.
-   *   o.source   { loads() -> Promise<{loads, answered, linked, company}>, quotes() -> Promise<{on, quotes}>, again() }      answered: the office answered. linked false: no company yet. company: its name, for the first screen of a customer with no loads
+   *   o.source   { loads() -> Promise<{loads, answered, linked, company}>, quotes() -> Promise<{on, day, quotes}>, again() }      answered: the office answered. linked false: no company yet. company: its name, for the first screen of a customer with no loads
    *   o.screens  { load(id), quotes(parts), tools(hash), account(parts) }      only what is there gets a menu entry
    *   o.papers   papers-prints.js, when the page has it: Following, the export, and the page at #/paperwork. That page has no entry in the menu: the way there is on Loads and on each load
    *   o.title    what stands in front of a screen's name in the tab.      o.contact  how to reach us, for the end of a sentence
    */
   /* Who the customer deals with. One quiet row under the heading of a load and of the quote request, and nowhere else on that screen. The number is the one in the bar: it is written once.
-   * The photo is for the signed-in portal and the sample only, never for the log in page (Luke, Dec 23 2026).  act: 'form' opens the "please contact me" choice on the load (load-page.js), a mailto address opens an email, nothing leaves the button out. */
-  function who(act) {
-    var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = 'Contact me about this';
+   * The photo is for the signed-in portal and the sample only, never for the log in page (Luke, Dec 23 2026).  act: 'form' opens the "please contact me" choice on the load (load-page.js), a mailto address opens an email, nothing leaves the button out.  words: what the button says when it is not "contact me", as on a quote; then there is no choice of a time. */
+  function who(act, words) {
+    var t = $('.ab-tel'), n = t && /\(\d{3}\) \d{3}-\d{4}/.exec(t.textContent), say = words || 'Contact me about this';
     return '<div class="pw"><img src="assets/img/luke-reiter-480.webp" width="480" height="480" alt=""><div class="pw-t"><h3>Your EFG contact</h3><b>Luke Reiter</b>' + (n ? '<span>Direct line <a href="' + esc(t.getAttribute('href')) + '">' + n[0] + '</a></span>' : '') +
       '<span class="pw-r">A reply within the hour during business hours, or by <span class="nb">7:30 AM</span> if it comes in overnight.</span></div>' +
-      (act ? '<div class="pw-ask">' + L.when() : '') + (act === 'form' ? '<button class="btn line" id="pw-go" type="button" aria-controls="lp-problem">' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
+      (act ? '<div class="pw-ask">' + (words ? '' : L.when()) : '') + (act === 'form' || act === 'ask' ? '<button class="btn line" id="pw-go" type="button"' + (act === 'form' ? ' aria-controls="lp-problem"' : '') + '>' + say + '</button>' : act ? '<a class="btn line" id="pw-go" href="' + esc(act) + '">' + say + '</a>' : '') + (act ? '</div>' : '') + '</div>';
   }
   /* A request went in: the form gives way to who has it. The row with Luke's name moves into the words, so it stands there once. mode: 'real' it was sent, 'mail' an email is waiting to be sent. */
   function received(card, mode) {
@@ -157,6 +158,11 @@
     done.hidden = false; done.focus({ preventScroll: true }); try { done.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { /* old browser */ }
     return $('h2.pt-d-' + mode, done).textContent;
   }
+
+  /* A quote has its answer when the customer said yes or no to this version. A no to an older one does not count for a newer one. */
+  function answered(q) { var a = q.said; return !!a && (typeof a !== 'object' || a.version == null || +a.version === +q.version); }
+  /* The quotes that wait for the customer: only what the office calls open. */
+  function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && x.stands === 'open' && !answered(x); }) : []; }
 
   function make(o) {
     var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all' }, entries = MENU.filter(function (m) { return m[0] === 'home' || m[0] === 'loads' || m[0] === 'news' || o.screens[m[0]]; });
@@ -178,7 +184,7 @@
 
     function head(t, more) { return '<div class="ap-h"><h2 data-focus tabindex="-1">' + t + '</h2>' + (more || '') + '</div>'; }
     function note(id, h, p, act) { return '<section class="ap-p ap-note" id="' + id + '"><h3>' + h + '</h3><p>' + p + '</p>' + (act || '') + '</section>'; }
-    var ASK = '<a class="btn" href="#/quotes">Request a quote</a>', AGAIN = '<button class="btn line ap-again" type="button">Try again</button>';
+    var ASK = '<a class="btn" href="#/quotes/new">Request a quote</a>', AGAIN = '<button class="btn line ap-again" type="button">Try again</button>';
     /* Three things that must never be mixed up: no company yet, no loads yet, and nobody answered. */
     function empty(r) {
       if (r && r.linked === false) return note('ap-unlinked', 'We still need to link you to your company', 'Contact us ' + esc(o.contact) + ' and we will do it for you. Your loads show here after that.');
@@ -205,12 +211,17 @@
         var loads = r.loads, open = loads.filter(function (l) { return !over(l); }), box = $('#ap-home');
         function block(id, h, body) { return '<section class="ap-p" id="' + id + '" aria-labelledby="' + id + '-h"><h3 id="' + id + '-h">' + h + '</h3>' + body + '</section>'; }
         function none(t) { return '<p class="pt-none">' + t + '</p>'; }
-        var h = '';
+        var h = '', bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); });
+        /* Needs your attention: what EFG shared about a load, then the quotes that wait for an answer, as one row. */
+        function attention(bad, q) {
+          var w = q ? waits(q) : [], n = bad.length + w.length;
+          return block('ap-needs', 'Needs your attention' + (n ? ' <span class="ap-n">' + n + '</span>' : ''), n ? table(bad.map(function (l) { return row(l, L.flags(l) + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join('') + (w.length ? quoteRow(w) : ''), 'What') :
+            none('Nothing is posted here right now. Changes you ask for and updates we share about a load show here.'));
+        }
         if (loads.length) {
-          var bad = loads.filter(function (l) { return needs(l).length; }).sort(function (a, b) { return rank(a) - rank(b); }), sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads), held = open.some(waits_);      // held: a load is left out of the next two boxes. They point to the list and say no more
+          var sure = r.answered && open.every(function (l) { return l.facts && known(l); }), go = loads.filter(moving), next = arriving(loads), held = open.some(waits_);      // held: a load is left out of the next two boxes. They point to the list and say no more
           h = behind(r) +
-            block('ap-needs', 'Needs your attention' + (bad.length ? ' <span class="ap-n">' + bad.length + '</span>' : ''), bad.length ? table(bad.map(function (l) { return row(l, L.flags(l) + (l.facts && comes(l) ? metas(['Expected ' + L.at(comes(l))]) : '')); }).join(''), 'What') :
-              none('Nothing is posted here right now. Changes you ask for and updates we share about a load show here.')) +
+            attention(bad, 0) +
             block('ap-today', 'Moving today', go.length ? table(go.map(function (l) { return row(l, todaySays(l, r.answered)); }).join(''), 'Today') : none(held ? 'Each open load is under <a href="#/loads">All loads</a>.' : sure ? 'No load is moving today.' : 'No load is moving today on the dates we have.')) +
             block('ap-next', 'Arriving next', (next.length ? table(next.slice(0, NEXT).map(function (x) { return row(x.l, metas(older(x.l, r.answered).concat(x.t))); }).join(''), 'Arrives') : none(held ? 'The delivery days we have are in the full list.' : 'No delivery is coming up on the dates we have.')) + '<p class="ap-all"><a href="#/loads">All loads</a></p>');
           $('#ap-as').innerHTML = many(open.length, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
@@ -220,20 +231,21 @@
         again(); say(loads.length ? many(open.length, 'open load', 'open loads') + '.' : $('h3', box).textContent);
         (r.linked === false ? Promise.resolve(null) : o.source.quotes()).catch(function () { return null; }).then(function (q) {
           if (!live()) return;
-          if (fresh) { if (!waits(q).length) return; box.insertAdjacentHTML('beforeend', Q); }      // the first screen has one thing on it, unless a quote is really there
-          quotes(q); if (fresh) $('#ap-q .btn').remove();
+          var is = q && q.on === true && Array.isArray(q.quotes);      // off, or no answer: the last box says how a quote is sent, as it always did
+          if (!is) { if (!fresh) quotes(); return; }
+          if (!fresh) $('#ap-quotes').outerHTML = '<p class="ap-act">' + ASK + '</p>';
+          if (!waits(q).length) return;      // the first screen has one thing on it, unless a quote is really there
+          if ($('#ap-needs')) $('#ap-needs').outerHTML = attention(bad, q); else box.insertAdjacentHTML(fresh ? 'afterbegin' : 'beforeend', attention([], q));
         });
       });
     }
-    /* Quotes that wait for the customer's answer. No price here. Off, or no answer: how we send a quote today. */
-    function waits(q) { return q && q.on === true && Array.isArray(q.quotes) ? q.quotes.filter(function (x) { return x && x.quote && x.stands === 'open' && !x.said; }) : []; }
-    function quotes(q) {
-      var box = $('#ap-q'); if (!box) return;
-      if (!q || q.on !== true || !Array.isArray(q.quotes)) { box.innerHTML = '<p class="pt-none">Luke sends each quote to you in writing.</p>' + ASK; return; }
-      var list = waits(q);
-      box.innerHTML = (list.length ? '<ul class="ap-ql">' + list.slice(0, QUOTES).map(function (x) {
-        return '<li><b>Quote ' + esc(x.quote) + '</b><span>' + esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + more(Array.isArray(x.stops) ? x.stops.length : 0) + '</span><span>' + (L.fdate(x.valid_until) ? 'Good until ' + esc(L.fdate(x.valid_until)) : '') + '</span></li>';
-      }).join('') + '</ul>' + (list.length > QUOTES ? '<p class="pt-none">And ' + (list.length - QUOTES) + ' more.</p>' : '') : '<p class="pt-none">No quote is waiting for your answer.</p>') + ASK;
+    function quotes() { var box = $('#ap-q'); if (box) box.innerHTML = '<p class="pt-none">Luke sends each quote to you in writing.</p>' + ASK; }
+    /* Quotes that wait, on Home: one row, however many there are, and no rate. */
+    function quoteRow(w) {
+      var x = w[0], many_ = w.length > 1, d = !many_ && L.fdate(x.valid_until);
+      return '<li><a class="pt-load ap-qr" href="#/quotes' + (many_ ? '' : '/' + encodeURIComponent(x.quote)) + '"><span class="c-id"><b class="pt-lid">' + (many_ ? w.length + ' quotes' : 'Quote Q-' + esc(x.quote)) + '</b></span><span class="c-rt"><b class="pt-route">' +
+        (many_ ? w.slice(0, 2).map(function (q) { return esc(q.pickup || '') + ' <i>to</i> ' + esc(q.delivery || ''); }).join(', ') + (w.length > 2 ? ' and ' + (w.length - 2) + ' more' : '') : esc(x.pickup || 'Pickup not set yet') + ' <i>to</i> ' + esc(x.delivery || 'delivery not set yet') + more(Array.isArray(x.stops) ? x.stops.length : 0)) +
+        '</b></span><span class="c-st"><span class="pt-chip">Quote</span></span><span class="c-day none"></span><span class="c-day none"></span><span class="c-now">' + metas(['Waiting for your answer'], true) + (d ? metas(['Good through ' + d]) : '') + '</span></a></li>';
     }
 
     /* ---- Loads */
@@ -274,7 +286,9 @@
 
     /* ---- What's new: a page to look at when somebody wants to. No mark in the menu, no date, nothing that asks to be read. A new part of the portal gets a line here. */
     function news() {
-      mount(head('What\u2019s new') + '<div class="ap-secs">' + NEWS.map(function (g) { return '<section class="ap-p"><h3>' + g[0] + '</h3><dl class="ap-news">' + g[1].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl><p class="ap-all"><a href="' + g[2] + '">' + g[3] + '</a></p></section>'; }).join('') + '</div>', 'news', 'What\u2019s new');
+      function one(g) { return '<section class="ap-p"><h3>' + g[0] + '</h3><dl class="ap-news">' + g[1].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl><p class="ap-all"><a href="' + g[2] + '">' + g[3] + '</a></p></section>'; }
+      mount(head('What\u2019s new') + '<div class="ap-secs">' + NEWS.filter(function (g) { return !g[4]; }).map(one).join('') + '</div>', 'news', 'What\u2019s new');
+      var live = now(); Promise.resolve(o.source.quotes()).then(function (q) { if (live() && q && q.on === true) $('.ap-secs', view).insertAdjacentHTML('afterbegin', NEWS.filter(function (g) { return g[4]; }).map(one).join('')); }, function () { /* a part that is not known to be on is not named */ });
     }
 
     /* ---------------------------------------------------------------- which screen */
@@ -312,5 +326,5 @@
     return { newsLink: ['news', 'What\u2019s new', '<p>See what was added to EFG Portal.</p><p class="ap-all"><a href="#/news">What\u2019s new</a></p>'], route: route, mount: mount, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }
 
-  window.EFGApp = { make: make, who: who, received: received, finds: finds, needs: needs };
+  window.EFGApp = { make: make, waits: waits, answered: answered, who: who, received: received, finds: finds, needs: needs };
 })();

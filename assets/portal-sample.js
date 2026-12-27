@@ -91,7 +91,7 @@
         open(d).then(function (f) { var url = URL.createObjectURL(f.blob), a = document.createElement('a'); a.href = url; a.download = P ? P.fileName(d, l, f.name) : f.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); });
       });
     });
-    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes'; }, map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : ''); } });
+    L.bind(view, l, { next: function () { carried = { fields: L.again(l), load: l }; location.hash = '#/quotes/new'; }, back: function () { carried = { fields: L.again(l, true), load: l, back: true }; location.hash = '#/quotes/new'; }, map: 'assets/load-map-data.js?v=1', ask: function (q) { return Promise.resolve(keep(l, q)); }, again: function (t) { one(l, t ? 'Nothing was sent. On a real load this says: ' + t : ''); } });
     if (P) P.load(l, Promise.resolve(docs(l)));
     if (message) L.tell(view, message);
   }
@@ -114,9 +114,9 @@
   var REQUEST = { pickup_city: 'Grand Rapids, MI', pickup_zip: '49503', delivery_city: 'Pittsburgh, PA', delivery_zip: '15201', pickup_date: local(T0 + 3 * D), trailer: 'Flatbed', commodity: 'Steel beams', pieces: '6', weight_lb: '38,200',
     length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
-  var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
+  var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes/new') app.route(); else location.hash = '#/quotes/new'; } });
   var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
-  function quote(rush) {
+  function quote(rush, way) {
     var c = rush ? null : carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
     app.mount(box.innerHTML, 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
@@ -126,14 +126,20 @@
     if (!rush && all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
     var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
     view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
+    if (way) card.insertAdjacentHTML('afterbegin', '<a class="more pt-back" href="#/quotes">Quotes</a>');
     f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
       e.preventDefault(); if (!f.reportValidity() || !rush && M && M.hold(f)) return;
       var st = window.EFGStops ? window.EFGStops.words(f) : '', op = !rush && M ? M.words(f) : '';
       document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
-      if (!rush) { carried = null; if (M) M.sent(f); }
+      if (!rush) {
+        var x = {}; [].forEach.call(f.elements, function (el) { if (el.name && el.value.trim()) x[el.name] = el.value.trim(); });
+        asked({ kind: c && c.quote ? 'reuse' : 'new', from_quote: c && c.quote ? c.quote.quote : null, pickup: x.pickup_city, delivery: x.delivery_city, pickup_on: x.pickup_date || null, freight: x.commodity || null, trailer: x.trailer, po: M ? M.get(f).po || '' : '', fields: x });
+        view.querySelector('.pt-sum').insertAdjacentHTML('beforebegin', '<p class="pt-d-real qp-ref"><a class="btn" href="#/quotes">See the rate come back</a></p>');
+        carried = null; if (M) M.sent(f);
+      }
       app.say(window.EFGApp.received(card, 'real'));
     });
-    done.querySelector('.again').addEventListener('click', function () { quote(rush); });
+    done.querySelector('.again').addEventListener('click', function () { quote(rush, way); });
     if (rush) {
       view.querySelector('.label').textContent = 'Canceled truck'; view.querySelector('h2').textContent = 'The truck didn\u2019t show';
       done.querySelector('.pt-promise').remove(); done.querySelector('p.pt-d-real').textContent = 'It is marked as a canceled truck. He reads it himself, then contacts you to say whether we can cover it. No truck is booked yet, so keep your other options open.';
@@ -141,8 +147,8 @@
       ['pickup_city', 'delivery_city', 'trailer'].forEach(function (n) { var el = f.elements[n]; el.required = false; el.parentNode.querySelector('.req').remove(); });
       window.EFGDays(f.elements.pickup_date); view.querySelector('.tc-day').click();      // the truck was due today
     }
-    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
-    if (!rush && M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
+    if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : c.quote ? 'quote Q-' + c.quote.quote : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + esc(c.quote.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
+    if (!rush && M) M.wait(f, { carry: c, open: function () { carried = null; quote(false, way); } });
   }
 
   function account(at) {
@@ -153,24 +159,75 @@
     ].concat(P ? [P.settings()] : [], [app.newsLink]), /^(contact|password|prints)$/.test(at) ? at : ''); if (P) P.bindSettings(at === 'prints');
   }
 
-  /* A quote with three stops. No price here, as in the real portal. */
-  var QUOTE = { quote: 'SAMPLE', stands: 'open', said: null, pickup: 'Gary, IN', delivery: 'Columbus, OH', valid_until: local(T0 + 7 * D), stops: [{ n: 1, kind: 'pickup', city: 'Gary', state: 'IN', pieces: 10 }, { n: 2, kind: 'delivery', city: 'Toledo', state: 'OH', pieces: 4 }, { n: 3, kind: 'delivery', city: 'Columbus', state: 'OH', pieces: 6 }] };
+  /* ---- quotes: made-up ones in every state, and the office's side of it, kept in this page only. Every rate is a number with one digit over and over, so nobody reads it as a real one. */
+  function on(d) { return local(T0 + d * D); }
+  function quoteOf(n, stands, o, was) {      // was: the versions before it, newest first, each with what was different then
+    var base = { made_on: on(-2), pickup_on: on(5), delivery_on: null, pieces: null, weight_lb: null, size: null, tarp: null, included: 'Truck, driver, straps and chains', valid_until: null, stands: stands, changes: [] }, k, now = {}, all;
+    [base, o].forEach(function (x) { for (k in x) now[k] = x[k]; }); now.version = (was || []).length + 1; delete now.answer; all = [now];
+    (was || []).forEach(function (w, i) { var up = all[i], v = {}, k2; for (k2 in up) v[k2] = up[k2]; for (k2 in w) v[k2] = w[k2]; v.version = up.version - 1; v.stands = 'replaced'; v.changes = []; up.changes = Object.keys(w).filter(function (y) { return y !== 'made_on'; }); all.push(v); });
+    var a = o.answer && Object.assign({ version: now.version, note: null, reason: null, state: 'open', reply: null, at: ago(20) }, o.answer);
+    return { quote: n, po: o.po, versions: all, answers: a ? [a] : [], stops: o.stops, pair: o.pair };
+  }
+  var QUOTES = [
+    quoteOf(9012, 'open', { po: 'PO-10431', pickup: 'Gary, IN', delivery: 'Columbus, OH', pickup_on: on(4), delivery_on: on(5), trailer: 'Flatbed', freight: 'Steel coils', pieces: 10, weight_lb: 44000, tarp: 'Yes', total_cents: 222200, included: 'Truck, driver, chains, coil racks and tarps', valid_until: on(3), made_on: on(-1), stops: [{ city: 'Gary' }, { city: 'Toledo' }, { city: 'Columbus' }] }, [{ made_on: on(-3), total_cents: 333300, tarp: 'No', pickup_on: on(2) }]),
+    quoteOf(9011, 'open', { po: 'PO-10428', pair: [9010], pickup: 'Toledo, OH', delivery: 'Kansas City, MO', trailer: 'Step deck', freight: 'Press frame', pieces: 1, weight_lb: 38200, size: '22 x 8.5 x 9.5 ft', total_cents: 555500, valid_until: on(6) }),
+    quoteOf(9010, 'open', { po: 'PO-10428', pair: [9011], pickup: 'Toledo, OH', delivery: 'Kansas City, MO', trailer: 'RGN', freight: 'Press frame', pieces: 1, weight_lb: 38200, size: '22 x 8.5 x 9.5 ft', total_cents: 666600, valid_until: on(6) }),
+    quoteOf(9009, 'open', { po: 'PO-10425', pickup: 'Grand Rapids, MI', delivery: 'Pittsburgh, PA', trailer: 'Flatbed', freight: 'Steel beams', pieces: 6, weight_lb: 38200, total_cents: 111100, valid_until: on(2), answer: { said: 'yes', at: ago(3) } }),
+    quoteOf(9008, 'updating', { pickup: 'Cleveland, OH', delivery: 'Nashville, TN', trailer: 'Conestoga', freight: 'Machine parts', weight_lb: 21000, total_cents: 444400, valid_until: on(2) }),
+    quoteOf(9007, 'expired', { po: 'PO-10390', pickup: 'Detroit, MI', delivery: 'Louisville, KY', trailer: 'Hotshot', freight: 'Steel plate', weight_lb: 9000, total_cents: 111100, made_on: on(-14), pickup_on: on(-6), valid_until: on(-7) }),
+    quoteOf(9006, 'open', { pickup: 'Indianapolis, IN', delivery: 'Charlotte, NC', trailer: 'Flatbed', freight: 'Pipe', weight_lb: 40000, total_cents: 333300, made_on: on(-4), answer: { said: 'no', reason: 'timing', note: 'The job moved to spring.', state: 'seen', at: ago(50) } }),
+    quoteOf(9005, 'refused', { pickup: 'Chicago, IL', delivery: 'Denver, CO', trailer: 'RGN', freight: 'Excavator', pieces: 1, weight_lb: 78000, total_cents: 777700, made_on: on(-9), pickup_on: on(3), valid_until: on(1), answer: { said: 'yes', state: 'cannot', at: ago(90), reply: 'The permit takes longer than that day allows. Ask again with a later pickup.', replied_at: ago(80) } }),
+    quoteOf(9004, 'replaced', { pickup: 'Gary, IN', delivery: 'Tulsa, OK', trailer: 'Flatbed', freight: 'Steel coils', weight_lb: 45000, total_cents: 222200, made_on: on(-12), pickup_on: on(-5) }),
+    quoteOf(9003, 'taken', { po: 'PO-10421', pickup: 'Fort Wayne, IN', delivery: 'Atlanta, GA', trailer: 'Step deck', freight: 'Transformer', pieces: 1, weight_lb: 41000, total_cents: 888800, made_on: on(-3), answer: { said: 'yes', state: 'taken', at: ago(26) } }),
+    quoteOf(9002, 'won', { po: 'PO-10397', pickup: 'Cleveland, OH', delivery: 'Nashville, TN', trailer: 'Step deck', freight: 'Crated machine', pieces: 2, weight_lb: 26000, total_cents: 444400, made_on: on(-6), pickup_on: on(1), answer: { said: 'yes', state: 'taken', at: ago(60) } }),
+    quoteOf(9001, 'closed', { pickup: 'Milwaukee, WI', delivery: 'Memphis, TN', trailer: 'Flatbed', freight: 'Lumber', weight_lb: 46000, total_cents: 222200, made_on: on(-40), pickup_on: on(-32), valid_until: on(-34) })
+  ], ASKED = [{ ref: 'W-SAMPLE', kind: 'new', from_quote: null, quote: null, at: ago(2), state: 'working', pickup: 'Joliet, IL', delivery: 'Birmingham, AL', pickup_on: on(8), freight: 'Rebar', trailer: 'Flatbed', po: 'PO-10440' }], RATES = [333300, 444400, 555500, 666600];
+  function top_(q) { var v = q.versions[0], o = { quote: q.quote, po: q.po, pair: q.pair, stops: q.stops, said: q.answers[0] || null }, k; for (k in v) o[k] = v[k]; return o; }
+  function byNo(n) { return QUOTES.filter(function (q) { return q.quote === +n; })[0]; }
+  /* The rate comes back a few seconds after the request: Luke's part is played by this page. */
+  function back(r) {
+    setTimeout(function () {
+      if (r.state !== 'working') return; var old = r.from_quote && byNo(r.from_quote), was = old ? old.versions[0] : {}, f = r.fields || {}, n = QUOTES[0].quote + 1;
+      QUOTES.unshift(quoteOf(n, 'open', { po: r.po || undefined, made_on: on(0), pickup: r.pickup, delivery: r.delivery, pickup_on: r.pickup_on, trailer: r.trailer, freight: r.freight, pieces: +f.pieces || (f.pieces ? null : was.pieces) || null, weight_lb: +String(f.weight_lb || '').replace(/\D/g, '') || (r.kind === 'update' ? was.weight_lb : null) || null, tarp: f.tarps || was.tarp || null, total_cents: RATES[n % RATES.length], valid_until: on(5) }));
+      r.state = 'answered'; r.quote = n; quotes.fresh(); if (location.hash === '#/quotes' || location.hash === '#/home') { quotes.tell(location.hash === '#/quotes' ? 'A made-up rate came back on Q-' + n + '. In your own portal Luke types and sends each one.' : ''); app.route(); }
+    }, 3500);
+  }
+  function asked(o) { var r = Object.assign({ ref: 'W-SAMPLE' + (ASKED.length + 1), kind: 'new', from_quote: null, quote: null, at: new Date().toISOString(), state: 'working' }, o); ASKED.unshift(r); quotes.fresh(); back(r); return r; }
+  function ok(x) { return Promise.resolve(JSON.parse(JSON.stringify(x))); }
+  var bench = { sample: true, view: view, company: function () { return WHO.company; }, form: function (rush, way) { quote(rush, way); }, restart: function () { location.hash = '#/home'; location.reload(); },
+    again: function (q, fields) { carried = { fields: fields, quote: q }; location.hash = '#/quotes/new'; },
+    source: {
+      quotes: function (w) {
+        if (w.quote) { var one_ = byNo(w.quote), t = one_ && top_(one_); if (t) { t.versions = one_.versions; t.answers = one_.answers; } return ok({ on: true, day: on(0), more: false, quotes: t ? [t] : [] }); }
+        var words = String(w.find || '').toLowerCase().split(/[\s,]+/).filter(Boolean); return ok({ on: true, day: on(0), more: false, quotes: QUOTES.map(top_).filter(function (q) { var in_ = ['q-' + q.quote, q.pickup, q.delivery, q.freight, q.trailer].join(' ').toLowerCase(); return words.every(function (x) { return in_.indexOf(x) >= 0; }); }) });
+      },
+      requests: function () { return ok({ on: true, requests: ASKED }); },
+      say: function (w) {
+        var q = byNo(w.quote), v = q && q.versions[0]; if (!v || v.version !== w.version || !(v.stands === 'open' || w.said === 'no' && v.stands === 'expired')) return ok({ ok: false, why: v && v.version !== w.version ? 'replaced' : 'closed' });
+        q.answers.unshift({ said: w.said, reason: w.reason || null, note: w.note || null, version: v.version, at: new Date().toISOString(), state: 'open', reply: null }); return ok({ ok: true });
+      },
+      ask: function (w) {
+        var q = byNo(w.quote), v = q && q.versions[0]; if (!v) return ok({ ok: false, why: 'shape' });
+        var had = ASKED.filter(function (r) { return r.kind === 'update' && r.from_quote === w.quote && r.state === 'working'; })[0]; if (had) return ok({ ok: true, same: true, pickup_on: had.pickup_on, ref: had.ref });
+        return ok({ ok: true, ref: asked({ kind: 'update', from_quote: w.quote, pickup: v.pickup, delivery: v.delivery, pickup_on: w.on || v.pickup_on, freight: v.freight, trailer: v.trailer, po: q.po }).ref });
+      }
+    } }, quotes = window.EFGQuotes.make(bench);
 
   /* ---- the frame: the same bar, menu, Home and list as the real portal, with the loads above */
   /* papers and prints: what is set or pasted here stays in this page and is gone when it closes */
   var hand = { sample: true, view: view, papers: function (l) { return Promise.resolve(docs(l)); }, open: open, every: function () { return Promise.resolve(SHOWN.map(function (i) { return { load: loads[i], docs: docs(loads[i]) }; })); } }, P = window.EFGPapers && (window.EFGPapers.inPage(), window.EFGPapers.make(hand));
   var app = window.EFGApp.make({
     papers: P, title: 'Sample: ', contact: 'at the number at the top',
-    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return Promise.resolve({ on: true, quotes: [QUOTE] }); }, again: function () {} },
+    source: { loads: function () { return Promise.resolve({ loads: SHOWN.map(function (i) { return loads[i]; }), answered: true, linked: true }); }, quotes: function () { return quotes.load(); }, again: function () { quotes.fresh(); } },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id, print) { var l = loads.filter(function (x) { return x.id === id; })[0]; if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },
-      quotes: function (parts) { quote(parts[1] === 'rush'); },
+      quotes: function (parts) { quotes.route(parts); },
       tools: T && function () { tools.route(location.hash); },
       account: function (parts) { account(parts[1] || parts[0]); }
     }
   });
-  hand.app = app;
+  hand.app = bench.app = app;
   if (P) P.seed(loads[2], { s: 'dispatched', sd: 0, e: '', papers: [] }, T0 - 26 * H);      // as if somebody looked at this one yesterday, so the marks can be seen
   app.person({ companies: [{ id: 'sample', name: WHO.company }], email: WHO.email });
   app.quietFirst(); app.route();      // the first screen leaves the focus where the page starts

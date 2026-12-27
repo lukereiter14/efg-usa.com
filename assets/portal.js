@@ -5,14 +5,14 @@
  *   The bar, the menu, Home and the list of loads are drawn by portal-app.js, and one load by load-page.js. The sample (portal-sample.html, portal-sample.js) uses the same two files and cannot reach anything.
  *
  * SEAMS
- *   PORTAL_CONFIG  the addresses.   Auth  who is signed in.   Data  getList(), getLoads(), getLoad(id), getQuotes(), getFull(load), ask(load, words), getDocuments(load), openDocument(doc).
+ *   PORTAL_CONFIG  the addresses.   Auth  who is signed in.   Data  getList(), getLoads(), getLoad(id), getQuotes(q), getRequests(), askQuotes(q), getFull(load), ask(load, words), getDocuments(load), openDocument(doc).
  *
  * SECURITY, said plainly
  *   This page is static. Anything in this file or in the page can be read by anyone who opens it, so a static page can NEVER be the security boundary.
  *   Real customer data only ever arrives from a backend that checks who is asking: Supabase Auth plus row-level security, and the office's own function (see Data below).
  *
  * WORDING
- *   The page follows the site's word rules (no rates, no invented proof). It may say "live tracking" (Luke, Dec 22 2026). It never says the updates are automatic. No price is ever shown; Luke sets every price.
+ *   The page follows the site's word rules (no rates, no invented proof). It may say "live tracking" (Luke, Dec 22 2026). It never says the updates are automatic. The only prices shown are the rates Luke typed on a quote he sent (quote-page.js).
  */
 (function () {
   'use strict';
@@ -140,7 +140,7 @@
       var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : 0, body = q;
       if (several()) { body = body || {}; body.company = state.co; }
       return fetch(PORTAL_CONFIG.feed, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('no answer'); return r; });
+        .then(function (r) { clearTimeout(timer); if (!r.ok) { var e = new Error('no answer'); e.said = r.status; throw e; } return r; });
     }
     function token_() { return auth.client().then(function (c) { return c.auth.getSession(); }).then(function (r) { return (r && r.data && r.data.session && r.data.session.access_token) || ''; }); }
     function mineOnly(rows) { return several() ? rows.filter(function (r) { return !r.company_id || r.company_id === state.co; }) : rows; }
@@ -169,10 +169,13 @@
           .then(function (a) { var r = a[0]; if (r.error) throw r.error; return { loads: merge(mineOnly(r.data).map(rowToLoad), a[1].loads), answered: a[1].answered }; });
       },
       getLoads: function () { return this.getList().then(function (r) { return r.loads; }); },
-      /* The quotes that were shown to this company. Switched off in the office: {on: false}. */
-      getQuotes: function () {
-        if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false });
-        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, { do: 'quotes' }, 6000); }).then(function (r) { return r.json(); });
+      /* The quotes that were shown to this company. Switched off in the office: {on: false}. more: {quote} one with all its versions, {find} words to look for, {before} the older ones. */
+      getQuotes: function (more) { var q = { do: 'quotes' }, k; for (k in more || {}) if (more[k]) q[k] = more[k]; return this.askQuotes(q, 6000); },
+      getRequests: function () { return this.askQuotes({ do: 'requests' }, 6000); },
+      /* One question or answer about a quote, or a request. An answer that is not ok says why. */
+      askQuotes: function (q, ms) {
+        if (!PORTAL_CONFIG.feed || !window.fetch) return settle({ on: false, ok: false, why: 'off' });
+        return token_().then(function (t) { if (!t) throw new Error('signed out'); return send(t, q, ms || 10000); }).then(function (r) { return r.json(); });
       },
       /* {load, answered}. The load is null when nobody knows it; with no answer from the office that is not proven. */
       getLoad: function (id) {
@@ -290,33 +293,40 @@
   /* ------------------------------------------------------------------ views */
   var view = $('#pt-view'), dash = $('#pt-dash'), sign = $('#pt-signin');
   var state = { session: null, co: '' };
-  function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
+  function forget() { if (tools) tools.close(); state.carry = null; state.co = ''; app.forget(); if (quotes) quotes.forget(); if (Data.forget) Data.forget(); }      // nothing of the last person stays in the page
 
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
   /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
   var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
     every: function () { return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
+  /* Quotes (quote-page.js): the lists, one quote, the answers. Until the office says that they are on, the screen is the request form and nothing else. */
+  function put(verb) { return function (words) { var q = { do: verb }, k; for (k in words) q[k] = words[k]; return Data.askQuotes(q); }; }
+  var desk = { view: view, form: function (rush, back) { viewQuote(rush, back); }, company: function () { var a = state.session && state.session.account; return a && !/^\S+[.@]\S+$/.test(a) ? a : ''; },
+    again: function (q, fields) { state.carry = { fields: fields, quote: q }; location.hash = '#/quotes/new'; },
+    mail: function (q) { return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent('Question about quote Q-' + q.quote) + '&body=' + encodeURIComponent('Quote Q-' + q.quote + ', version ' + q.version + ', ' + q.pickup + ' to ' + q.delivery + '\n\nQuestion:\n'); },
+    source: { quotes: function (q) { return Data.getQuotes(q); }, requests: function () { return Data.getRequests(); }, say: put('quote_say'), ask: put('request'), poOf: function (ref) { return window.EFGMore ? window.EFGMore.poOf(ref) : ''; } } };
+  var quotes = window.EFGQuotes && window.EFGQuotes.make(desk);
   var app = window.EFGApp.make({
     papers: papers, contact: 'at ' + SITE.phone,
     ready: function () { return !!state.session; },
     source: {
       loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },
-      quotes: function () { return Data.getQuotes(); },
-      again: function () { Data.fresh(); }
+      quotes: function () { return quotes ? quotes.load() : Data.getQuotes(); },
+      again: function () { Data.fresh(); if (quotes) quotes.fresh(); }
     },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); },
     screens: {
       load: function (id, print) { viewLoad(id, '', print); },
-      quotes: function (parts) { viewQuote(parts[1] === 'rush'); },
+      quotes: function (parts) { if (quotes) quotes.route(parts); else viewQuote(parts[1] === 'rush'); },
       tools: window.EFGTools && function () { tools.route(location.hash); },
       account: function (parts) { viewAccount(parts[1] || parts[0]); }
     }
   });
-  hand.app = app;
+  hand.app = desk.app = app;
   var mount = app.mount, route = app.route, say = app.say;
   // Tools (portal-tools.js): a tool can only hand its numbers over. They wait here, in this page only, until the request is sent or emptied.
-  var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes') route(); else location.hash = '#/quotes'; } });
+  var tools = window.EFGTools && window.EFGTools.make({ view: view, mount: mount, carry: function (fields, tool) { state.carry = fields ? { fields: fields, tool: tool } : null; if (location.hash === '#/quotes/new') route(); else location.hash = '#/quotes/new'; } });
   var chip = window.EFGLoad.tag;
   function tpl(id) { var t = document.getElementById(id); return t ? t.content.cloneNode(true) : document.createDocumentFragment(); }
   function row(k, v) { if (!v || /^[\s,]*(pieces?|to)?[\s,]*$/.test(v) || v === '0 lb') return ''; return '<div class="row"><b>' + esc(k) + '</b><span>' + v + '</span></div>'; }
@@ -368,7 +378,7 @@
   function podFirst(docs) { return docs.slice().sort(window.EFGLoad.podFirst(function (d) { return d.type; })); }
   function hasPod(docs) { return docs.some(function (d) { return d.type === 'pod'; }); }
   /* "Book the next one": the quote request, filled from this load. A request, like every other. */
-  function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes'; }; }      // back: the return trip
+  function nextFrom(l, back) { return function () { state.carry = { fields: window.EFGLoad.again(l, back), load: l, back: back }; location.hash = '#/quotes/new'; }; }      // back: the return trip
   /* The full page: every milestone with its time and source, what is confirmed, requests, map, paperwork and history (load-page.js draws it). */
   function whole(l, full) { var one = {}, k; for (k in l) one[k] = l[k]; if (full) { one.facts = window.EFGLoad.shown(full); one.history = full.history || []; one.asks = full.asks || []; } return one; }
   function loadPage(l, docs, message) {
@@ -440,23 +450,36 @@
   function fillCarried(card, f) {
     var c = state.carry; if (!c) return;
     Object.keys(c.fields).forEach(function (n) { var el = f.elements[n]; if (!el) return; el.value = c.fields[n]; if (el.tagName === 'SELECT' && el.value !== c.fields[n]) el.value = ''; });
-    if (c.load && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
+    if ((c.load || c.quote) && !f.elements.trailer.value) f.elements.trailer.value = 'Not sure';      // an older load with no trailer, or one that is not in the list, is still one press away
     if (c.fields.stops && window.EFGStops) window.EFGStops.fill(f, c.fields.stops, true);
     if (c.more && window.EFGMore) window.EFGMore.set(f, c.more);
     var box = document.createElement('div'); box.className = 'pt-carried';
-    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
+    box.innerHTML = '<p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : c.quote ? 'quote Q-' + c.quote.quote : 'Tools: ' + c.tool.name) + '.</b> Check it, add what is missing, then press Send. Nothing has been sent yet.</p>' + (c.load ? '<a href="#/load/' + encodeURIComponent(key(c.load)) + '">Go back to the load</a>' : c.quote ? '<a href="#/quotes/' + esc(c.quote.quote) + '">Go back to the quote</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '<button class="pt-linkbtn" type="button">Start with an empty form</button>';
     f.parentNode.insertBefore(box, f);
-    $('button', box).addEventListener('click', function () { state.carry = null; if (window.EFGMore) window.EFGMore.leave(f); viewQuote(); });
+    $('button', box).addEventListener('click', function () { state.carry = null; if (window.EFGMore) window.EFGMore.leave(f); viewQuote(false, !!$('.pt-back', card)); });
     f.addEventListener('input', function (e) {
       if (state.carry !== c) return; var n = e.target === f ? '' : e.target.name, d = window.EFGStops && window.EFGStops.draft(f); if (n && n !== 'botcheck') c.fields[n] = e.target.value;
       if (d) c.fields.stops = d; else delete c.fields.stops; if (window.EFGMore) c.more = window.EFGMore.get(f);
       if (e.target === f) ['pickup_city', 'pickup_zip', 'pickup_date', 'delivery_city', 'delivery_zip', 'delivery_date', 'description'].forEach(function (k) { c.fields[k] = f.elements[k].value; });      // the stops wrote these
     });
   }
-  function viewQuote(rush) {
+  /* What the office's door takes of this form. Everything else on it (company, email, the canceled truck mark) it refuses, so those are looked at in ownWay. */
+  var DOOR = 'name phone pickup_city pickup_zip pickup_date delivery_city delivery_zip delivery_date commodity pieces length_ft width_ft height_ft weight_lb trailer tarps description'.split(' ');
+  /* fd: the request with its options on top of the notes, the stops not yet in the words. -> the words for the door, or null when something on the form would be lost there: then it goes the way it always went. */
+  function forDoor(f, fd, stops) {
+    var x = {}, s = state.session, big = false, mail = trim(f.elements.email.value).toLowerCase(), co = trim(f.elements.company.value), w = { kind: 'new', fields: x };
+    if (!s || f.elements.urgent || mail && mail !== String(s.email).toLowerCase() || co && co !== s.account) return null;      // the door takes the address and the company from the sign-in
+    DOOR.forEach(function (k) { var v = trim(fd.get(k)); if (v) x[k] = v; if (v.length > (k === 'description' ? 2000 : 200)) big = true; });
+    if (stops) { w.stops = stops; if (JSON.stringify(stops).length > 5500) big = true; }
+    if (state.carry && state.carry.quote) { w.kind = 'reuse'; w.quote = +state.carry.quote.quote; w.version = +state.carry.quote.version; }
+    return big || JSON.stringify(w).length > 11000 ? null : w;
+  }
+  function viewQuote(rush, back) {
     mount(tpl('tpl-quote'), 'quote', rush ? 'The truck didn\u2019t show' : 'Request a quote');
     var card = $('.pt-card', view), f = $('#pt-qf'), done = $('.pt-done', view), fail = $('.fail', f), btn = $('button[type=submit]', f), label = btn.textContent;
     $('.pt-lede', card).insertAdjacentHTML('afterend', window.EFGApp.who());
+    if (back) card.insertAdjacentHTML('afterbegin', '<a class="more pt-back" href="#/quotes">Quotes</a>');
+    if (!rush && quotes) quotes.load().catch(function () { /* not known: the form goes the way it always went */ });
     f.elements.portal_email.value = state.session ? state.session.email : '';
     if (state.session) { f.elements.email.value = state.session.email; var co = state.session.account; if (co && !/^\S+[.@]\S+$/.test(co)) f.elements.company.value = co; }
     function today() { var now = new Date(); return now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2); }      // asked again when it is sent: a page can stay open over night
@@ -465,7 +488,7 @@
     var more = !rush && window.EFGMore;      // one line, More options, the notes, and a request that waits (quote-more.js)
     if (more) more.mount(f, { map: PORTAL_CONFIG.map, loads: function () { return Data.getLoads(); } });
     if (rush) rushLook(card, f, done); else fillCarried(card, f);
-    if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(); } });
+    if (more) more.wait(f, { carry: state.carry, open: function () { state.carry = null; viewQuote(false, back); } });
     function val(n) { var el = f.elements[n]; return el ? trim(el.value) : ''; }
     function mark(n, msg) {
       var w = $('[data-f="' + n + '"]', f), el = f.elements[n], e = w && $('.err', w); if (!w) return;
@@ -498,8 +521,9 @@
       Q_FIELDS.forEach(function (p) { var x = screen && (p[0] === 'portal_email' || p[0] === 'source' || (st && /^(pickup|delivery)_/.test(p[0]))) ? '' : val(p[0]); if (x && screen && /_date$/.test(p[0])) x = fdate(x) || x; if (x) L.push(p[1] + ': ' + x); });
       var m = val('description'); return (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + L.join('\n') + (m ? '\n\nNotes:\n' + m : '');
     }
-    function finish(mode) {
-      $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null; if (more) more.sent(f);
+    function finish(mode, ref) {
+      $('#pt-sum').textContent = compose(true); if (!rush) state.carry = null; if (more) more.sent(f, ref);
+      if (ref) $('.pt-sum', done).insertAdjacentHTML('beforebegin', '<p class="pt-d-real qp-ref">Your reference is ' + esc(ref) + '. It stands under <a href="#/quotes">Quotes</a> while we work on it.</p>');
       say(window.EFGApp.received(card, mode));
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending…' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
@@ -512,19 +536,30 @@
       var endpoint = f.getAttribute('data-endpoint'), w3f = f.getAttribute('data-service') === 'web3forms';
       if (endpoint) {
         busy(true);
-        var fd;
+        var fd, door = null;
         if (w3f) {                                           // the site form's exact method: only what was typed goes out, with Web3Forms' own subject field; the trap field stays home
           fd = new FormData(); var seen = {}; if (more && window.EFGStops && window.EFGStops.on(f)) seen.delivery_date = 1;      // the stops say it themselves
           [].forEach.call(f.elements, function (el) { var n = el.name; if (!n || n === 'botcheck' || el.type === 'submit' || seen[n]) return; seen[n] = 1; var v = val(n); if (v) fd.append(n, v); });
           fd.append('subject', subject);
         } else { fd = new FormData(f); fd.append('_subject', subject); }
         if (more) more.put(fd, f);
+        var notes = fd.get('description'), stops = window.EFGStops && window.EFGStops.read(f);
         if (window.EFGStops) window.EFGStops.put(fd, f);
+        /* One request, one way. The office's door when the quotes are on, and the form service in every other case: off, not known, something the door does not take, or the office does not have it for sure. */
+        if (!rush && quotes) Promise.race([quotes.load().catch(function () { return null; }), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () {      // no answer in three seconds: not known
+          if (!quotes.isOn()) return { how: 'no' };
+          var d = new FormData(); fd.forEach(function (v, k) { d.set(k, v); }); if (notes) d.set('description', notes); else d.delete('description');      // the door gets the stops as a list
+          door = forDoor(f, d, stops || null); return door ? quotes.file(door) : { how: 'no' };
+        }).then(function (r) {
+          if (r.how === 'in') { busy(false); finish('real', r.ref); } else if (r.how === 'no') old(); else { busy(false); fail.hidden = false; fail.focus(); }
+        }); else old();
+        function old() {
         var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : 0;
         fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
           .then(function (r) { clearTimeout(timer); if (!w3f) return r.ok; return r.json().then(function (j) { return r.ok && !!j && j.success === true; }, function () { return false; }); })
           .then(function (good) { if (good) { busy(false); finish('real'); } else { busy(false); fail.hidden = false; fail.focus(); } })
           .catch(function () { clearTimeout(timer); busy(false); fail.hidden = false; fail.focus(); });
+        }
       } else {                                               // no form service: the visitor's email app, like the site form's mailto mode
         var a = document.createElement('a');
         a.href = 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(compose()).replace(/%0A/g, '%0D%0A');
@@ -536,7 +571,7 @@
       if (/_zip$/.test(e.target.name)) mark(e.target.name.replace('_zip', '_city'), '');
       if (e.target.name === 'phone' || e.target.name === 'email') { var p = $('.pair', f); if (p) p.classList.remove('bad'); }
     });
-    $('.again', done).addEventListener('click', function () { viewQuote(rush); });
+    $('.again', done).addEventListener('click', function () { viewQuote(rush, back); });
   }
 
   /* ---- the account: who is signed in, the password, how to reach us, and the icon for a phone. #/contact and #/password still open it, at their own part. */
