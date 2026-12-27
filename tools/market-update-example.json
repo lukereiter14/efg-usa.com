@@ -1,0 +1,43 @@
+{
+  "_example": "TEST EXAMPLE. Every reading here is made up and every link goes to example.com. The site never loads this file. It shows the shape of assets/market-updates.json and feeds tools/test-portal-market.js.",
+  "next": "2027-01-11",
+  "updates": [
+    {
+      "date": "2027-01-04",
+      "word": "tighter",
+      "text": "Test example. More open deck freight was posted than the week before, and fewer trucks. Most of the change was in the Great Lakes and the South.",
+      "changed": "Test example. Mills and job sites reopened after the holidays, so freight came back before all the trucks did.",
+      "src": ["one", "two"],
+      "suggest": [
+        { "do": "Send firm orders early", "why": "Test example. More days before pickup gives you more trucks to choose from." },
+        { "do": "Open the pickup window", "why": "Test example. Two days fit more trucks than one fixed hour." }
+      ],
+      "regions": [
+        { "region": "great-lakes", "dir": "tighter", "text": "Test example. More loads posted, fewer trucks.", "src": ["one"] },
+        { "region": "northeast", "dir": "flat", "text": "Test example. Little moved from the week before.", "src": ["one"] },
+        { "region": "southeast", "dir": "up", "text": "Test example. Posted loads rose.", "src": ["one"] },
+        { "region": "south-central", "dir": "tight", "text": "Test example. Still short of trucks.", "src": ["two"] },
+        { "region": "west-coast", "dir": "looser", "text": "Test example. More trucks than the week before.", "src": ["two"] }
+      ],
+      "trailers": [
+        { "trailer": "flatbed", "dir": "tighter", "text": "Test example. The same picture as the market as a whole.", "src": ["one"] },
+        { "trailer": "step-deck", "dir": "flat", "text": "Test example. No clear move.", "src": ["two"] },
+        { "trailer": "rgn", "dir": "down", "text": "Test example. Fewer loads posted.", "src": ["two"] }
+      ],
+      "sources": {
+        "one": { "name": "Test source one", "when": "Jan 4, 2027", "url": "https://example.com/one" },
+        "two": { "name": "Test source two", "when": "Jan 3, 2027", "url": "https://example.com/two" }
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "word": "loose",
+      "text": "Test example. Shutdowns took freight off the road for the week.",
+      "src": ["one"],
+      "suggest": [{ "do": "Confirm both ends are open", "why": "Test example. Many sites close for the week." }],
+      "regions": [{ "region": "great-lakes", "dir": "loose", "text": "Test example. Fewer loads posted.", "src": ["one"] }],
+      "trailers": [{ "trailer": "flatbed", "dir": "loose", "src": ["one"] }],
+      "sources": { "one": { "name": "Test source one", "when": "Dec 28, 2026", "url": "https://example.com/older" } }
+    }
+  ]
+}
