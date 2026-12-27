@@ -9,8 +9,8 @@
   var api = {
     // figures are rounded to 100 tons, so a 0 in the files is none at all or less than 50 tons
     tons: function (k) { if (k < .05) return 'none, or less than 50 tons'; if (k < 1) return 'under 1,000 tons'; return k >= 999.5 ? (Math.round(k / 100) / 10).toLocaleString('en-US', { minimumFractionDigits: 1 }) + ' million tons' : Math.round(k) + ',000 tons'; },
-    // what a figure counts, for a group or 'all': { name, label, holds }. A printed figure carries label. name is for buttons with no figure
-    what: function (first, group) { return group === 'all' ? first.all : first.groups.find(function (g) { return g.id === group; }); },
+    // what a figure counts, for a group, 'all' or 'open' (the first view on Home): { name, label, holds }. A printed figure carries label. name is for buttons with no figure
+    what: function (first, group) { return group === 'all' || group === 'open' ? first[group] : first.groups.find(function (g) { return g.id === group; }); },
     // the source's distance bands. No figure, no band: say nothing
     band: function (mi) { return mi == null ? '' : BANDS.find(function (b) { return mi < b[0]; })[1]; },
     miles: function (mi) { return mi == null ? '' : 'about ' + (mi < 100 ? mi : Math.round(mi / 10) * 10).toLocaleString('en-US') + ' miles by road on average'; },

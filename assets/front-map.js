@@ -1,16 +1,17 @@
-// The freight map on Home. <section data-front-map>: 27 industries to pick by hand, the lanes of the picked one on a canvas, the same lanes in words beside it.
-// Figures come from assets/freight-data.js (guide: tools/FREIGHT-MAP.md), outlines from assets/front-land.json. index.html carries the first industry in words, so the page reads without this script.
-//   pale lines   the 650 busiest lanes between areas for that freight
+// The freight map on Home. <section data-front-map>: all open deck freight together, then 27 industries to pick by hand, the lanes of the picked one on a canvas, the same lanes in words beside it.
+// Figures come from assets/freight-data.js (guide: tools/FREIGHT-MAP.md), outlines from assets/front-land.json. index.html carries the first view in words, so the page reads without this script.
+//   pale lines   the 650 busiest lanes between areas for that freight, 1,000 for all of it together
 //   orange       the lanes in the list, one of them lit with its arrow and its two ends named
 //   the land     assets/front-land.json (tools/make-front-land.js): the country in full, its neighbours and the lakes darker behind it
 //   lighter     the states an official source names for that freight, where one does (assets/front-guide.json, tools/front-guide-words.js)
-// Each industry's section under the map (.fm-guide) and its own lanes come from assets/front-guide.json, fetched when somebody reaches for the picker. The first one is written in index.html.
+// Each industry's section under the map (.fm-guide) and its own lanes come from assets/front-guide.json, fetched when somebody reaches for the picker. The first view has none: the list of industries stands in its place.
 // The canvas is the whole first screen on a computer. The country sits in the part the words leave free, and the sea runs on under them.
 // Tests: node tools/test-front-page.js
 (function () {
   'use strict';
   // page: [short name, what it is, what the federal figures count for each of its groups, in the order of from[] in first.json]
   var SAY = {
+    'all-open-deck': ['All open deck freight', 'Steel, pipe, tanks, lumber, machinery, boats and containers on one map. Pick an industry to see its own lanes.', ['']],
     'steel-metals': ['Steel and metals', 'Coil, plate, beams, bar and fabricated steel. It loads by crane or by forklift from the side.', ['coil, plate, beams and bar', 'fabricated steel']],
     'building-materials': ['Building materials', 'Trusses, roofing, siding, drywall and stone, often for a site with no dock.', ['wallboard, shingles and block', 'trusses, siding and panels', 'metal roofing']],
     'lumber': ['Lumber', 'Boards, timbers, panels and engineered wood, tarped or in mill wrap.', ['boards, timbers and panels']],
@@ -41,17 +42,21 @@
   };
   // what else each federal group holds, to finish the sentence "The federal figures count X with ..."
   var WITH = { steel: 'every other metal in basic shapes', fabricated: 'all finished metal goods', wood: 'all lumber and wood products', concrete: 'all concrete, brick, glass and cement', machinery: 'all other machinery', electrical: 'all electrical and electronic equipment', vehicles: 'cars, trucks and vehicle parts', boats: 'rail cars, aircraft and other transport equipment', buildings: 'miscellaneous manufactured goods', poles: 'logs and rough wood', plastics: 'all plastics and rubber', nursery: 'fruit, vegetables, soybeans and other farm products' };
+  // the first view: every industry's freight together, from first.open. It is not an industry, so it has no page and no section of its own
+  var ALL = 'all-open-deck';
   // the list: five columns of five or six, by kind of freight
   var LIST = [['Metals', 'steel-metals pipe-tube tanks-vessels utility-poles-towers solar-racking wind-energy'], ['Wood, concrete and brick', 'lumber crane-mats-timber building-materials precast brick-block-pavers'], ['Machines and equipment', 'machinery agricultural-equipment equipment-rental hvac-rooftop-units conveyors-material-handling aggregates-crushing-equipment'], ['Electrical, vehicles and boats', 'transformers-electrical data-center truck-bodies-trailers boats-marine containers-storage-units'], ['Buildings and sites', 'modular-buildings formwork-scaffold guardrail-highway-products playground-site-furnishings nursery-landscape']].map(function (g) { return [g[0], g[1].split(' ')]; });
   // the arrows go another way round: two industries in a row never share a group, so every tap draws a different map
-  var ORDER = 'steel-metals building-materials lumber containers-storage-units machinery pipe-tube precast agricultural-equipment transformers-electrical tanks-vessels equipment-rental truck-bodies-trailers utility-poles-towers boats-marine hvac-rooftop-units modular-buildings wind-energy data-center crane-mats-timber solar-racking conveyors-material-handling brick-block-pavers formwork-scaffold aggregates-crushing-equipment guardrail-highway-products playground-site-furnishings nursery-landscape'.split(' ');
+  var ORDER = 'all-open-deck steel-metals building-materials lumber containers-storage-units machinery pipe-tube precast agricultural-equipment transformers-electrical tanks-vessels equipment-rental truck-bodies-trailers utility-poles-towers boats-marine hvac-rooftop-units modular-buildings wind-energy data-center crane-mats-timber solar-racking conveyors-material-handling brick-block-pavers formwork-scaffold aggregates-crushing-equipment guardrail-highway-products playground-site-furnishings nursery-landscape'.split(' ');
   var ROWS = 6, NET = 650;
+  // everything together lists and lights three times as many lanes, on a fuller network
+  function count(group) { return group === 'open' ? 18 : ROWS; }
   // a freight opens on states, or on cities where its states are six short hops in one corner. A tab picked by hand stays picked
-  var CITIES = { steel: 1 };
+  var CITIES = { steel: 1, open: 1 };
   function opens(group, entry) { return CITIES[group] || entry && entry.into && entry.into.cities ? 'long' : 'states'; }
   // the lanes to list: both ends in the lower 48, a pair of places once, in its busier direction, and none the source marks as doubtful. A pair whose busier direction is doubtful is left out whole. The page says so under the list (.fm-src)
   function off(first, layer, i) { return /^(AK|HI)$/.test(layer === 'states' ? first.states[i][0] : first.areas[i][2]); }
-  function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { if (off(first, y, l.from) || off(first, y, l.to) || had[l.to + ' ' + l.from]) return false; had[l.from + ' ' + l.to] = true; return l.jump === false; }).slice(0, ROWS); }
+  function rows(F, first, group, list) { var y = list === 'states' ? 'states' : 'areas', had = {}; return F.lanes(first, group, list).filter(function (l) { if (off(first, y, l.from) || off(first, y, l.to) || had[l.to + ' ' + l.from]) return false; had[l.from + ' ' + l.to] = true; return l.jump === false; }).slice(0, count(group)); }
   // under 1,000 tons is never printed as a number
   function tons(k) { return k < 1 ? 'under 1,000' : (Math.round(k) * 1000).toLocaleString('en-US'); }
   function miles(m) { return (m < 100 ? m : Math.round(m / 10) * 10).toLocaleString('en-US'); }
@@ -74,8 +79,8 @@
   // why these lanes: the places, who says so, and how the list is made
   function why(first, name, e, list) { var i = e.into, city = list !== 'states' && i.whoCities; return ['Lanes for ' + low(name) + (i.out ? ' out of ' : ' into ') + (city ? i.whoCities : i.who) + (city ? '' : ': ' + join(i.st.map(function (c) { return first.states.find(function (s) { return s[0] === c; })[1]; }))) + ' (', i.by, '). The busiest for each ' + (city ? 'area' : 'state') + ', then the next busiest.']; }
   function low(w) { return w.charAt(0).toLowerCase() + w.slice(1); }
-  function counted(k, group, from) { var x = SAY[k][2][from.indexOf(group)]; return x ? 'The federal figures count ' + x + ' with ' + WITH[group] + '.' : 'The federal figures do not name playground equipment. This is one of the two nearest groups.'; }
-  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ROWS: ROWS, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers, cut: cut, guide: guide, sized: sized, why: why };
+  function counted(k, group, from) { if (k === ALL) return 'Five federal groups, each counted once. Precast, brick, transformers, trailers, modular buildings and nursery stock are not in these totals. Each has its own map.'; var x = SAY[k][2][from.indexOf(group)]; return x ? 'The federal figures count ' + x + ' with ' + WITH[group] + '.' : 'The federal figures do not name playground equipment. This is one of the two nearest groups.'; }
+  var api = { opens: opens, SAY: SAY, ORDER: ORDER, LIST: LIST, ALL: ALL, ROWS: ROWS, count: count, rows: rows, tons: tons, miles: miles, ends: ends, low: low, counted: counted, trailers: trailers, cut: cut, guide: guide, sized: sized, why: why };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var box = document.querySelector('[data-front-map]'), F = window.EFGFreight; if (!box) return;
@@ -86,15 +91,15 @@
   function ease(x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function out(x) { return 1 - Math.pow(1 - clamp(x), 3); }
   var off27 = false, late = setTimeout(fail, 20000);
-  // no figures, no land, or something broke on the way: the words, the first industry's lanes and the 27 links stand in
+  // no figures, no land, or something broke on the way: the words, the first view's lanes and the 27 links stand in
   function fail() { off27 = true; clearTimeout(late); var p = $('.fm-pick'); if (p) p.remove(); $('.fm-name').hidden = false; $('.fm-all').hidden = true; box.classList.remove('fm-up'); box.classList.add('fm-off'); }
   if (!F) return fail();
-  F.group('steel').catch(function () {}); // the first industry's lanes, asked for while the land is still on its way
+  F.group('open').catch(function () {}); // the first view's lanes, asked for while the land is still on its way
   Promise.all([F.first(), fetch(new URL('front-land.json', me)).then(function (r) { if (!r.ok) throw 0; return r.json(); })]).then(function (r) { start(r[0], r[1]); }).catch(function (e) { fail(); if (e && e.stack) setTimeout(function () { throw e; }); });
 
   function start(first, LAND) {
     if (off27) return; clearTimeout(late);
-    var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; });
+    var info = {}; first.industries.forEach(function (i) { info[i.page.replace('-freight.html', '')] = i; }); info[ALL] = { from: ['open'], trailers: first.open.trailers };
     var at = 0, group, list, byTab = false, BOOK = null, goal = [], US = LAND.states, lanes = [], net = [], lit = 0, ask = 0;
     var cv = $('canvas'), cx = cv.getContext('2d'), ol = $('.fm-rows'), cover = $('.fm-cover'), mapBox = $('.fm-map'), askBox = $('.fm-ask'), capBox = $('.fm-cap'), zoomB = $('.fm-zoom'), status = $('.fm-status');
 
@@ -104,7 +109,9 @@
     var pick = el('div', 'fm-pick'), prev = el('button', 'fm-prev'), next = el('button', 'fm-next'), lab = el('label', 'fm-sel'), sel = el('select');
     prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'Previous industry'); next.setAttribute('aria-label', 'Next industry'); sel.id = 'fm-industry'; sel.setAttribute('aria-label', 'Industry');
     var shown = el('b'); shown.setAttribute('aria-hidden', 'true'); lab.appendChild(shown);
-    var all = $('.fm-all'), grid = el('div', 'fm-cols'), press = []; all.textContent = ''; all.appendChild(el('h3', '', 'All ' + ORDER.length + ' industries')); all.appendChild(grid); all.hidden = false;
+    var all = $('.fm-all'), grid = el('div', 'fm-cols'), press = []; all.textContent = ''; all.appendChild(el('h3', '', 'All ' + (ORDER.length - 1) + ' industries')); all.appendChild(grid); all.hidden = false;
+    // everything together stands first, above the groups, in both lists
+    (function () { var p = el('option', '', SAY[ALL][0]), b = el('button', 'fm-every', SAY[ALL][0]); p.value = 0; sel.appendChild(p); b.type = 'button'; press[0] = b; b.addEventListener('click', function () { choose(0); look(true); }); all.insertBefore(b, grid); })();
     LIST.forEach(function (g) {
       var o = el('optgroup'), d = el('div'), ul = el('ul'); o.label = g[0]; d.appendChild(el('h4', '', g[0])); d.appendChild(ul); grid.appendChild(d); sel.appendChild(o);
       g[1].forEach(function (k) { var i = ORDER.indexOf(k), p = el('option', '', SAY[k][0]), li = el('li'), b = el('button', '', SAY[k][0]); p.value = i; o.appendChild(p); b.type = 'button'; press[i] = b; b.addEventListener('click', function () { choose(i); look(true); }); li.appendChild(b); ul.appendChild(li); });
@@ -119,7 +126,7 @@
     restB.addEventListener('click', function () { var shut = lower.classList.toggle('fm-short'); restB.setAttribute('aria-expanded', String(!shut)); restB.textContent = shut ? 'More lanes and the source' : 'Show less'; if (shut) restB.scrollIntoView({ block: 'center' }); });
 
     // the arrows and the list above the map never move the page: the arrow stays under the thumb. Only the 27 names further down bring the map back into view
-    // the other 26 sections and their lanes come with the first touch of the picker. If they take over four seconds the map moves on without them, and they join it when they are here
+    // the 27 sections and their lanes come with the first touch of the picker. If they take over four seconds the map moves on without them, and they join it when they are here
     var asked = null, book = $('.fm-guide'), flipped = false, turnTo = 0;
     function entry() { return BOOK && BOOK[ORDER[at]]; }
     function fetchBook() { return asked || (asked = fetch(new URL('front-guide.json' + new URL(me).search, me)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { BOOK = j; }).catch(function () { asked = null; })); }
@@ -139,7 +146,7 @@
       sel.value = at; shown.textContent = SAY[k][0]; press.forEach(function (b, i) { b.setAttribute('aria-pressed', i === at); });
       $('.fm-of').textContent = SAY[k][0]; $('.fm-kind').textContent = low(G.name) + (into ? (into.out ? ' out of ' : ' into ') + (list !== 'states' && into.cities ? 'six metro areas' : join(into.st)) : ''); $('.fm-the').hidden = !!into; $('.fm-most').textContent = into ? 'busy' : 'busiest'; $('.fm-lead').textContent = into ? 'Busy' : 'Busiest'; goal = into && !(list !== 'states' && into.cities) ? into.st : [];
       var because = $('.fm-why'); because.hidden = !into; if (into) { var bits = why(first, G.name, own, list), src = el('a', '', bits[1]); src.href = into.url; because.textContent = bits[0]; because.appendChild(src); because.appendChild(document.createTextNode(bits[2])); }
-      if (own && $('.fm-gd').dataset.of !== k) { $('.fm-gd').innerHTML = guide(own); $('.fm-gd').dataset.of = k; } book.hidden = !own && at !== 0; $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; link.href = I.page;
+      if (own && $('.fm-gd').dataset.of !== k) { $('.fm-gd').innerHTML = guide(own); $('.fm-gd').dataset.of = k; } book.hidden = !own; box.classList.toggle('fm-many', k === ALL); $('.fm-say').textContent = SAY[k][1]; $('.fm-trailer').textContent = trailers(I.trailers); link.textContent = SAY[k][3] || SAY[k][0] + ' freight'; if (I.page) link.href = I.page;
       $('.fm-label').textContent = G.label + '.'; $('.fm-holds').textContent = G.holds; $('.fm-counted').textContent = counted(k, group, I.from);
       gb.textContent = low(G.name); gs.hidden = !many; $('.fm-group').classList.toggle('many', many); gs.textContent = ''; if (many) { I.from.forEach(function (g) { var o = el('option', '', F.what(first, g).name); o.value = g; gs.appendChild(o); }); gs.value = group; }
       tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.value === list); });
@@ -163,9 +170,9 @@
     function web(f, into) {
       // with places of its own, only the lanes that go there (or leave there), so the pale lines tell the same story as the orange ones
       var id = f.id + (into ? (into.out ? '>' : '<') + into.st : ''); if (nets[id]) return nets[id];
-      var L = F.all(f, 'areas').filter(function (l) { return !off(first, 'areas', l.from) && !off(first, 'areas', l.to) && (!into || first.areas[into.out ? l.from : l.to][2].split('-').some(function (c) { return into.st.indexOf(c) >= 0; })); }).slice(0, NET);
-      // three weights, by tons: the busiest 45 lanes, the next 135, the rest
-      L.forEach(function (l, i) { var A = first.areas[l.from], B = first.areas[l.to]; l.a = [A[4], A[5]]; l.b = [B[4], B[5]]; curve(l); l.o = i < 45 ? .46 : i < 180 ? .28 : .14; l.t = i < 45 ? 1.75 : i < 180 ? 1 : .5; });
+      var L = F.all(f, 'areas').filter(function (l) { return !off(first, 'areas', l.from) && !off(first, 'areas', l.to) && (!into || first.areas[into.out ? l.from : l.to][2].split('-').some(function (c) { return into.st.indexOf(c) >= 0; })); }).slice(0, f.id === 'open' ? 1000 : NET);
+      // three weights, by tons: the busiest 45 lanes, the next 135, the rest. With everything together twice as many of each
+      L.forEach(function (l, i) { var A = first.areas[l.from], B = first.areas[l.to]; l.a = [A[4], A[5]]; l.b = [B[4], B[5]]; curve(l); if (f.id === 'open') i = i / 2; l.o = i < 45 ? .46 : i < 180 ? .28 : .14; l.t = i < 45 ? 1.75 : i < 180 ? 1 : .5; });
       // the cities most of that freight passes through, to name on the map
       var sum = {}; L.forEach(function (l) { [l.from, l.to].forEach(function (i) { if (first.areas[i][3] === 'metro') sum[i] = (sum[i] || 0) + l.tons; }); });
       L.hubs = Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).slice(0, 40).map(function (i) { var A = first.areas[i]; return { n: A[1], p: [A[4], A[5]] }; });
@@ -242,29 +249,43 @@
     var taken = [], names = [], dots = [], turn = [], turnOf = null, turnAt = '';
     function gap(r, q) { return Math.hypot(Math.max(r[0] - q[0], 0, q[0] - r[2]), Math.max(r[1] - q[1], 0, q[1] - r[3])); }
     // how much nearer the words are to their own dot than to any other. Under CLEAR they could be read as the other one's name
-    var CLEAR = 5, STEPS = [.1, .2, .3, .4, .5, .6, .7, .8, .9];
+    var CLEAR = 5, AIR = 4;
     function lead(r, p) { var own = gap(r, p), d = 1e3; dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) > .5) d = Math.min(d, gap(r, q) - own); }); return d; }
     function free(r) { return r[0] >= V.l + 2 && r[2] <= V.r - 2 && r[1] >= V.t + 2 && r[3] <= V.b - 2 && !taken.some(function (t) { return r[0] < t[2] + 7 && t[0] < r[2] + 7 && r[1] < t[3] + 2 && t[1] < r[3] + 2; }); }
     // where dots stand too close for that, an end of the lit lane is named a little way off, with a thin line from the name to its dot, as an atlas names New Jersey
     function meet(a, b, c, d) { function side(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0; } return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b); }
-    function leader(p, w, px, clear, room, cross) {
+    // a thin line from a to b, anywhere along it, over a name or within AIR of one. Only the two ends of the lit lane, which are always written, may come closer, never onto the name, where 4 leaves them no place: a name's box already has room under its letters
+    function strikes(a, b, l, t, r, m) { var lo = 0, hi = 1; [[a[0], b[0] - a[0], l - AIR, r + AIR], [a[1], b[1] - a[1], t - AIR, m + AIR]].forEach(function (k) { if (!k[1]) { if (k[0] <= k[2] || k[0] >= k[3]) hi = -1; return; } var u = (k[2] - k[0]) / k[1], v = (k[3] - k[0]) / k[1]; lo = Math.max(lo, Math.min(u, v)); hi = Math.min(hi, Math.max(u, v)); }); return lo < hi; }
+    function leader(p, w, px, clear, room, cross, step) {
       var best = 1e9, hit = null, x, y; function far(q, a, b) { var u = b[0] - a[0], v = b[1] - a[1], t = clamp(((q[0] - a[0]) * u + (q[1] - a[1]) * v) / (u * u + v * v || 1)); return Math.hypot(a[0] + u * t - q[0], a[1] + v * t - q[1]); }
-      for (y = p[1] - 76; y < p[1] + 76; y += 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
+      for (y = p[1] - 76; y < p[1] + 76; y += step || 4) for (x = p[0] - w - 60; x < p[0] + 60; x += 6) {
         var q = [x, y, x + w, y + px * 1.1], e = [Math.max(x, Math.min(x + w, p[0])), Math.max(y, Math.min(q[3], p[1]))], d = gap(q, p); if (d < 14 || d > 70 || d >= best || !free(q) || onLine(q)) continue;
-        // its line runs over no other name, and over no other such line unless nothing else is left
-        if (!cross && names.some(function (o) { return o[7] && meet(p, e, [o[5], o[6]], o[7]); })) continue;
-        if (STEPS.some(function (k) { var u = p[0] + (e[0] - p[0]) * k, v = p[1] + (e[1] - p[1]) * k; return names.some(function (o) { return u > o[1] && u < o[3] && v > o[2] && v < o[4]; }); })) continue;
+        // its line runs over no other name, and over or close past no other such line unless nothing else is left
+        if (!cross && names.some(function (o) { return o[7] && (meet(p, e, [o[5], o[6]], o[7]) || cross !== 0 && (far(o[7], p, e) < 9 || far(e, [o[5], o[6]], o[7]) < 9)); })) continue;
+        if (names.some(function (o) { return strikes(p, e, o[1], o[2], o[3], o[4]); })) continue;
         if (dots.some(function (o) { return Math.hypot(o[0] - p[0], o[1] - p[1]) > .5 && (gap(q, o) < 10 || far(o, p, e) < (room || 8)); }) || clear && clear.some(function (o) { return gap(q, o) < 3 || Math.hypot(o[0] - p[0], o[1] - p[1]) > 10 && far(o, p, e) < 4; })) continue;
         best = d; hit = [q, e];
       }
       return hit;
     }
+    function packed() { return small && list === 'states' && lanes.length > ROWS; }
+    // how hard the thin lines are to follow: one for each, ten more where it crosses another or a listed lane that is not its own, or runs within 12 of another dot
+    function tangle() {
+      var L = names.filter(function (m) { return m[7]; }), n = L.length;
+      L.forEach(function (m, i) {
+        var p = [m[5], m[6]], e = m[7];
+        L.slice(i + 1).forEach(function (o) { if (meet(p, e, [o[5], o[6]], o[7])) n += 10; });
+        lanes.forEach(function (l) { if (l.na === m[0] || l.nb === m[0]) return; for (var t = 0; t < 12; t++) if (meet(p, e, xy(pt(l, t / 12)), xy(pt(l, (t + 1) / 12)))) { n += 10; return; } });
+        dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1) return; for (var t = 0; t <= 20; t++) if (Math.hypot(p[0] + (e[0] - p[0]) * t / 20 - q[0], p[1] + (e[1] - p[1]) * t / 20 - q[1]) < 12) { n += 10; return; } });
+      });
+      return n;
+    }
     // how badly a name sits on a phone, where the lanes run close together: every few pixels of a listed lane under it, and standing within 8 of the edge of the screen
-    var paths = [];
+    var paths = [], tight = false;
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
     // a name beside its dot: right, left, above, below or between, the first place that is free and plainly its own; else no name. must: the two ends of the lit lane are always written, in the best place there is
-    // a name does not stand on the thin line of another
-    function onLine(q) { return names.some(function (o) { return o[7] && STEPS.some(function (k) { var u = o[5] + (o[7][0] - o[5]) * k, v = o[6] + (o[7][1] - o[6]) * k; return u > q[0] && u < q[2] && v > q[1] && v < q[3]; }); }); }
+    // a name does not stand on the thin line of another, or close by it
+    function onLine(q) { return names.some(function (o) { return o[7] && strikes([o[5], o[6]], o[7], q[0], q[1], q[2], q[3]); }); }
     function tag(words, p, px, color, weight, must, away, clear, dry, full) {
       cx.font = weight + ' ' + px + 'px Overpass,sans-serif'; var w = cx.measureText(words).width, g = px * .62 + (must ? 5 : 1), up = -g - px, S = [[g, -px * .55], [-g - w, -px * .55], [-w / 2, up], [-w / 2, g], [g, -px * 1.4], [g, px * .35], [-g - w, -px * 1.4], [-g - w, px * .35], [-px * .5, up], [px * .5 - w, up], [-px * .5, g], [px * .5 - w, g]], r = null, best = -1e9;
       if (away) S.sort(function (a, b) { function d(s) { return (s[0] + w / 2) * away[0] / (w / 2 + g) + (s[1] + px * .55) * away[1] / (px + g); } return d(b) - d(a); });
@@ -276,9 +297,9 @@
       var least = 1e9; S.forEach(function (q) { if (!free(q) || onLine(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
       // a listed end with no room beside it is named from a little way off too, over a pale stretch of a lane if there is no other place (Cleveland, between Chicago, Buffalo and New York)
       var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
-      // on the narrowest phones a crowded state goes by its letters beside its dot, before a line is drawn to its name
-      var brief = hint && !full && W < 380 && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full) return false;
-      var led = !r && leader(p, w, px, hint ? paths : clear) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); if (led) r = led[0]; else if (hint) return false;
+      // on the narrowest phones, and on every phone with everything together, a crowded state goes by its letters beside its dot, before a line is drawn to its name. With everything together the line, where one is needed, goes to the letters too, so it is short, and it never crosses another
+      var brief = hint && !full && (W < 380 || packed()) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full && !packed()) return false;
+      var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && (leader(p, w, px, clear, 0, 0) || (AIR = 2) && leader(p, w, px, clear, 0, false, 2) || (AIR = .5) && leader(p, w, px, clear, 0, 0, 2)))) || hint && !r && (leader(p, w, px, null, 6) || !packed() && leader(p, w, px, null, 6, true)); AIR = 4; if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
       taken.push(r); names.push([full || words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
@@ -315,7 +336,9 @@
       var lane = []; for (i = 0; i <= 1; i += .05) lane.push(xy(pt(L, i)));
       paths = []; lanes.forEach(function (l) { var A = xy(l.a), B = xy(l.b), k = Math.max(8, Math.min(120, Math.hypot(A[0] - B[0], A[1] - B[1]) / 4)); for (var t = 0; t <= k; t++) paths.push(xy(pt(l, t / k))); });
       ends.forEach(function (e) { var mine = lights && (e[1] === L.na || e[1] === L.nb); var q = xy(e[0]); if (q[0] < V.l) return; dots.push([q[0], q[1], e[1]]); if (!(mine && e[1] === L.nb)) dot(q, mine ? 4.5 : small ? 2.6 : 3.6, mine ? '#fff' : '#E9EDEF'); });
-      if (lights > .3) { cx.globalAlpha = lights; tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane); tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
+      if (lights > .3) { cx.globalAlpha = lights; var bare = taken.slice(), two = [function (dry) { tag(L.na, a, big, '#fff', 800, true, [-v[0] / d, -v[1] / d], lane, dry); }, function (dry) { tag(L.nb, b, big, '#fff', 800, true, [v[0] / d, v[1] / d], lane, dry); }];
+        // the start of the lane is named first; where that leaves its end no clear place, the end goes first
+        tight = false; two[0](true); two[1](true); var turned = tight; if (turned) { taken = bare.slice(); names = []; tight = false; two[1](true); two[0](true); turned = !tight; } taken = bare; names = []; two[turned ? 1 : 0](); two[turned ? 0 : 1](); if (turned) names.reverse(); cx.globalAlpha = 1; taken.push([b[0] - tip, b[1] - tip, b[0] + tip, b[1] + tip]); }
       // no other name so close to the two lit dots that it could be read as theirs
       taken = taken.concat(dots.map(function (q) { return [q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2]; })); if (lights > .3) [a, b].forEach(function (q) { taken.push([q[0] - 11, q[1] - 9, q[0] + 11, q[1] + 9]); });
       // a name with no place that is plainly its own is left off; its dot stays. Who is written first decides who finds room, so the ones left over are tried first until no more fit
@@ -323,7 +346,8 @@
       if (told) {
         var ask4 = ends.filter(function (e) { return e[1] !== L.na && e[1] !== L.nb; }), kept = taken.slice(), wrote = names.slice(), turnKey = [key, lit, lights > .3, ask4.length, !!(document.fonts && document.fonts.check('800 16px Overpass'))].join();
         var write = function (list, dry) { taken = kept.slice(); names = wrote.slice(); return list.filter(function (e) { return !tag(e[1], xy(e[0]), mid || 12, '#E6EAEC', 700, false, null, null, dry); }); };
-        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 99; for (i = 0; i < 6 && least; i++) { var lost = write(go, true); if (lost.length < least) { least = lost.length; turn = go.map(function (e) { return e[1]; }); } go = lost.concat(go.filter(function (e) { return lost.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
+        // with everything together on a phone the states are many and close: there the names that needed a thin line are tried first too, and the order with the fewest and clearest lines wins
+        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 1e9; for (i = 0; i < (packed() ? 30 : 14) && least; i++) { var lost = write(go, true), bad = lost.length * (packed() ? 1e3 : 1) + (packed() ? tangle() : 0), late = !packed() ? lost : lost.concat(go.filter(function (e) { return names.some(function (m) { return m[7] && m[0] === e[1]; }); })); if (bad < least) { least = bad; turn = go.map(function (e) { return e[1]; }); } go = late.concat(go.filter(function (e) { return late.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
         if (turnOf === lanes) ask4.sort(function (x, y) { return turn.indexOf(x[1]) - turn.indexOf(y[1]); });
         write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
       }
