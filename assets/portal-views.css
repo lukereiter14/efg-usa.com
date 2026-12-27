@@ -1,0 +1,167 @@
+/* Week, map, lanes, status note and wall screen (portal-views.js). Names for colors come from portal-app.css, the land on the map from load-track.css. */
+.vw-ways{display:flex;margin:0 0 14px;border-bottom:1px solid var(--line);gap:0 26px}
+.vw-ways a{display:flex;align-items:center;min-height:44px;margin-bottom:-1px;padding:3px 2px 0;border-bottom:3px solid transparent;color:var(--steel);font-weight:700;text-decoration:none}
+.vw-ways a:hover{color:var(--head)}
+.vw-ways a[aria-current]{border-color:var(--head);color:var(--head)}
+.vw-more{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:12px}
+.pt-view:is([data-view=week],[data-view=map],[data-view=lanes],[data-view=update])>*{max-width:none!important}
+.vw-m{display:block;font-size:.9375rem;line-height:1.4;color:var(--steel)}
+.vw-m.lp-flag{color:var(--deep);font-weight:700}
+.vw-none{padding:18px 0;color:var(--text)}
+.vw-none a{font-weight:700;color:var(--head);text-underline-offset:4px;white-space:nowrap}
+
+/* ---- week */
+.vw-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.vw-step{display:flex;gap:8px}
+.vw-step .btn{padding-inline:16px;font-weight:700}
+.vw-pick{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0}
+.vw-pick .fld{flex:1 1 8rem}
+@media (min-width:700px){.vw-pick .fld{flex:none;width:15.5rem}}
+.vw-sum{min-height:1.5em;margin:12px 0 10px;color:var(--steel)}
+.vw-days{display:grid;gap:0;border-top:1px solid var(--line)}
+.vw-day{min-width:0;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.vw-day h3{font:800 1.0625rem/1.3 var(--disp);color:var(--head)}
+.vw-day h3 span{font-weight:400;color:var(--steel);white-space:nowrap}
+.vw-day[data-today] h3{box-shadow:inset 0 -3px var(--sig);padding-bottom:5px}
+.vw-no{margin-top:4px;color:var(--steel);font-size:.9375rem}
+.vw-town{margin-top:10px}
+.vw-town h4{display:flex;justify-content:space-between;gap:10px;font:700 1rem/1.3 var(--disp);color:var(--ink);overflow-wrap:anywhere}
+.vw-town h4 span{flex:none;color:var(--steel)}
+.vw-town li+li{margin-top:6px}
+.vw-town ul{margin-top:6px}
+.vw-town a{display:block;padding:9px 11px 8px;border:1px solid var(--line);border-left:4px solid var(--field);border-radius:3px;background:var(--panel);color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+.vw-town a[data-k=delivery]{border-left-color:var(--on)}
+.vw-town a:hover{background:var(--sub)}
+.vw-town a[data-done]{background:var(--sub)}
+.vw-t{display:block;color:var(--head);line-height:1.35}
+.vw-town a[data-done] .vw-t{color:var(--steel)}
+.vw-k,.vw-id{display:block;font-size:.9375rem;line-height:1.4}
+.vw-id{color:var(--ink)}
+.vw-act{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:12px}
+.vw-act .pt-linkbtn{margin:0}
+.vw-loose li{border-top:1px solid var(--line)}
+.vw-loose li:first-child{border:0}
+.vw-loose a{display:block;padding:11px 0 9px;color:var(--text);text-decoration:none}
+.vw-loose a:hover{text-decoration:underline;text-underline-offset:4px}
+.vw-loose b{color:var(--head)}
+@media (max-width:899px){.vw-day[data-n="0"]:not([data-today]){display:none}}
+@media (min-width:900px){
+  .vw-days{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .vw-day{padding:12px 12px 16px;border-bottom:0;border-right:1px solid var(--line)}
+  .vw-day:first-child{padding-left:0}.vw-day:last-child{padding-right:0;border-right:0}
+  .vw-day h3 span{display:block;font-size:.9375rem}
+}
+
+/* ---- map */
+.vw-mp{display:grid;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--panel)}
+.vw-mb{display:flex;flex-direction:column;min-width:0;background:#16191C}
+.vw-map{flex:none;height:auto;min-height:280px}
+.vw-map svg{position:static}
+.vw-mw{padding:24px var(--gut);color:#D5DBDF}
+.vw-way{fill:none;stroke:#E6EAEC;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
+.vw-way[data-gone]{stroke:#FF7A35;opacity:.8}
+.vw-dot{fill:#1F2328;stroke:#fff;stroke-width:2}
+.vw-pin{cursor:pointer}
+.vw-pin rect{fill:#fff;stroke:#16191C;stroke-width:2}
+.vw-pin text{fill:#16191C;font-weight:800}
+.vw-pin[data-on] rect{fill:#FF7A35}
+.vw-pin:focus{outline:none}
+.vw-pin:hover rect,.vw-pin:focus-visible rect,.vw-pin[data-hot] rect{stroke:#fff;stroke-width:3}
+svg[data-dim] .vw-way{opacity:.12}
+svg[data-dim] .vw-pin,svg[data-dim] .vw-dot{opacity:.4}
+svg[data-dim] .vw-way[data-hot]{opacity:1;stroke-width:4}
+svg[data-dim] :is(.vw-pin,.vw-dot)[data-hot]{opacity:1}
+.vw-map .lt-n1{font-weight:700}
+.vw-ml{min-width:0}
+.vw-mh{padding:14px var(--gut) 10px;font-weight:700;color:var(--head)}
+.vw-ml li{border-top:1px solid var(--line)}
+.vw-ml li a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;padding:12px var(--gut) 11px;color:var(--text);text-decoration:none}
+.vw-ml li a:hover,.vw-ml li a:focus-visible{background:var(--sub)}
+.vw-ml li a:focus-visible{outline-offset:-3px}
+.vw-no_{display:grid;place-items:center;width:32px;height:28px;padding-top:2px;border-radius:14px;background:var(--on);color:var(--on-ink);font:800 .9375rem/1 var(--disp)}
+.vw-no_[data-off]{background:none;border:1px dashed var(--field)}
+.vw-lt{min-width:0;overflow-wrap:anywhere}
+.vw-lt b{display:block;color:var(--head);line-height:1.35}
+.vw-s{display:block;margin-top:2px;line-height:1.4}
+.vw-rest{padding:4px var(--gut) 8px}
+@media (min-width:1000px){
+  .vw-mp{grid-template-columns:minmax(0,1fr) 23rem}
+  .vw-ml{position:relative;border-left:1px solid var(--line)}
+  .vw-mp:not([data-flat]) .vw-ml{display:flex;flex-direction:column;contain:size}
+  .vw-ml ol{overflow:auto;overscroll-behavior:auto}
+}
+.vw-mp[data-flat]{grid-template-columns:none}
+
+/* ---- lanes */
+.vw-hint{margin:10px 0}
+.vw-lanes li{display:grid;gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.vw-la{min-width:0}
+.vw-la h3{font:700 1.0625rem/1.35 var(--disp);color:var(--head);overflow-wrap:anywhere}
+.vw-la h3 i{font-weight:400;color:var(--steel)}
+.vw-lb b{color:var(--ink)}
+.vw-lg{display:flex;flex-wrap:wrap;gap:0 26px}
+.vw-lg .pt-linkbtn{margin:0}
+@media (max-width:899px){.vw-lb{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}}
+@media (min-width:900px){.vw-lanes li{grid-template-columns:minmax(0,1fr) 11rem 17.5rem;align-items:center}}
+
+/* ---- status note */
+.vw-up{display:grid;gap:16px}
+.vw-up .ap-p{margin:0}
+.vw-who fieldset{min-width:0;margin:0;padding:0;border:0}
+.vw-who fieldset+fieldset{margin-top:16px}
+.vw-who legend{padding:0;font:800 1.0625rem/1.3 var(--disp);color:var(--head)}
+.vw-ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 12px;padding:10px 0 8px;border-top:1px solid var(--line);line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+.vw-ck input{width:20px;height:20px;margin:0;accent-color:#B8430A}
+.vw-ck b{color:var(--head)}
+.vw-na{display:flex;flex-wrap:wrap;gap:10px}
+.vw-note .lp-src{min-height:1.5em;margin:8px 0}
+.vw-paper{overflow-x:auto;padding:14px;border:1px solid var(--line);background:#fff;color:#1A222B}
+.vw-paper .vw-none{padding:0;color:#323D48}
+.vw-paper td{min-width:6rem}
+@media (min-width:1000px){.vw-up{grid-template-columns:20rem minmax(0,1fr);align-items:start}}
+
+/* ---- wall screen: read from across a room, so the letters follow the size of the screen */
+.vw-on{overflow:hidden}
+.vw-wall{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(14px,2.2vw,44px);background:#14191E;color:#E6EAEE;font-size:clamp(15px,1.35vw,34px);line-height:1.25}
+.pt-view[data-view=wall]>*{max-width:none!important}
+.vw-wall header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.4em 2em;padding-bottom:.8em;border-bottom:3px solid #F2641B}
+.vw-wall h2{font:800 1.7em/1.15 var(--disp);color:#fff}
+.vw-wall h2 span{display:block;font-weight:400;font-size:.6em;color:#B4BEC6}
+.vw-wn{display:flex;flex-wrap:wrap;gap:0 1.6em;color:#C9D1D8}
+.vw-wn b{font-size:1.7em;font-weight:800;color:#fff}
+.vw-wc{text-align:right;color:#C9D1D8}
+.vw-wc b{display:block;font:800 1.7em/1.15 var(--disp);color:#fff;white-space:nowrap}
+.vw-wb{min-height:0;overflow:hidden}
+.vw-wb li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,.9fr) minmax(0,2.3fr);gap:0 1.4em;align-items:center;padding:.62em .4em .5em;border-bottom:1px solid #39444E}
+.vw-wb li[data-today]{box-shadow:inset .28em 0 #F2641B;padding-left:.9em}
+.vw-wb b{display:block;font-size:1.22em;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.vw-wb small{display:block;font-size:.95em;color:#B4BEC6;overflow-wrap:anywhere}
+.vw-w3{font-weight:700}
+.vw-ww{padding:2em 0;font-size:1.2em}
+.vw-wall footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3em 1.6em;padding-top:.7em;color:#B4BEC6}
+.vw-wx{display:flex;gap:10px;transition:opacity .3s}
+.vw-wx :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:3px 16px 0;border:1px solid #8FA0B3;border-radius:3px;background:none;color:#fff;font:700 1rem/1.2 var(--disp);text-decoration:none;cursor:pointer}
+.vw-wx :is(button,a):hover{background:#fff;color:#14263D}
+.vw-wall[data-quiet]{cursor:none}
+.vw-wall[data-quiet] .vw-wx{opacity:0}
+@media (max-width:699px){
+  .vw-wb li{grid-template-columns:minmax(0,1fr) auto;gap:.2em 1em}
+  .vw-w2{grid-row:2;grid-column:1/-1}.vw-w4{grid-column:1/-1}
+  .vw-wc{text-align:left}
+}
+
+/* ---- the week on paper, for the dock */
+@page dock{size:landscape;margin:11mm}
+@media print{
+  .pt-view[data-view=week]{page:dock}
+  [data-view=week] :is(.vw-ways,.vw-top,.vw-act,.ap-as button,.ap-behind button,#vw-cs){display:none!important}
+  [data-view=week] .ap-p{padding:0;border:0;background:none}
+  .vw-days{grid-template-columns:repeat(var(--n),minmax(0,1fr));font-size:9.5pt}
+  .vw-day{display:block!important;padding:6px 8px;border-bottom:0;border-right:1px solid #999}
+  .vw-day:last-child{border-right:0}
+  .vw-day h3{font-size:11pt}.vw-day h3 span{display:block}
+  .vw-town a{padding:5px 7px;break-inside:avoid;background:none!important;border-color:#999;border-left-color:#555}
+  .vw-town h4,.vw-day h3{break-after:avoid}
+  .vw-t{font-size:11pt}.vw-m,.vw-k,.vw-id{font-size:9pt}
+}
+@media print and (prefers-color-scheme:dark){[data-view=week]{--panel:#fff;--sub:#fff;--line:#999;--head:#14263D;--ink:#1A222B;--text:#323D48;--steel:#3F4A55;--on:#14263D}}

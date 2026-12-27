@@ -221,8 +221,8 @@
   /* papers and prints: what is set or pasted here stays in this page and is gone when it closes */
   var hand = { sample: true, view: view, papers: function (l) { return Promise.resolve(docs(l, true)); }, open: open, me: function () { return WHO; }, list: function () { return Promise.resolve({ loads: loads.concat(past), answered: true }); }, every: function () { return Promise.resolve(loads.concat(past).map(function (l) { return { load: l, docs: docs(l, true) }; })); } }, P = window.EFGPapers && (window.EFGPapers.inPage(), window.EFGPapers.make(hand));
   var app = window.EFGApp.make({
-    papers: P, sample: true, title: 'Sample: ', contact: 'at the number at the top',
-    source: { loads: function () { return Promise.resolve({ loads: loads, answered: true, linked: true, as_of: new Date(NOW).toISOString() }); }, quotes: function () { return desk.load(); }, again: function () { desk.fresh(); } },
+    papers: P, sample: true, map: MAP, carry: { load: function (l, back) { carried = { fields: L.again(l, back), load: l, back: back }; location.hash = '#/quotes/new'; }, quote: function (q) { bench.again(q, window.EFGQuotes.reuse(q)); } }, title: 'Sample: ', contact: 'at the number at the top',
+    source: { loads: function () { return Promise.resolve({ loads: loads, answered: true, linked: true, as_of: new Date(NOW).toISOString() }); }, quotes: function () { return desk.load(); }, again: function () { desk.fresh(); }, past: function () { return Promise.resolve(past); } },
     leave: function (to) { if (tools && to !== 'tools') tools.hide(); document.body.classList.toggle('lk', to === 'l'); link.leave(); },
     screens: {
       load: function (id, print) { var l = find(id); if (l && P && P.has(print)) P.screen(print, l); else if (l) one(l); else location.replace('#/loads'); },

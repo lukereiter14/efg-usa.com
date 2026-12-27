@@ -26,6 +26,7 @@
       ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes/new', 'Get a quote'],
     ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.', 'carrier'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
       ['Copy the status', 'One press, and it is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'Loads'],
+    ['All your loads at once', [['The week', 'Every pickup and delivery by day, for all places or one. It prints on wide paper for the dock and goes into your calendar as one file.'], ['The map', 'Every open load on one map, at the last reported place or its stop.'], ['Your lanes', 'The lanes you shipped or had quoted. A new request takes the towns, the trailer and the freight along.'], ['Status note', 'One table of your open loads, ready to paste in an email.'], ['Wall screen', 'Your open loads on a screen in the shipping office. It keeps itself up to date.']], '#/week', 'See the week'],
     ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'], ['Find any paper', 'By PO, load number, town or month. Tick what you need and download it in one press. What is still missing stands there too.'], ['A month on one page', 'Loads, on time, lanes and trailers for your boss, ready to print.', 'ontime'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers'],
     ['The market', [['The market report', 'Steel, machinery, building, trucks and diesel in charts, with a short report on Mondays.']], '#/market', 'Market']
   ];
@@ -187,7 +188,11 @@
 
   function make(o) {
     var view = $('#pt-view'), nav = $('#pt-nav'), turn = 0, state = { q: '', filter: 'all', all: false }, F = window.EFGFront, market = window.EFGMarket && window.EFGMarket.make({ view: view, mount: mount, now: now, say: say, source: o.source }), entries;
-    if (market) o.screens.market = market.screen; entries = MENU.filter(function (m) { return m[0] !== 'market' || market; });
+    if (market) o.screens.market = market.screen;
+    /* Week, map, lanes, the status note and the wall screen: portal-views.js, when the page has it. They belong to Loads in the menu. */
+    var ways = window.EFGViews && o.carry ? window.EFGViews.make({ view: view, mount: mount, now: now, say: say, source: o.source, map: o.map, carry: o.carry, company: function () { return whose; }, route: function () { route(); } }) : null, whose = '';
+    if (ways) Object.keys(ways.screens).forEach(function (k) { o.screens[k] = ways.screens[k]; });
+    entries = MENU.filter(function (m) { return m[0] !== 'market' || market; });
     nav.innerHTML = entries.map(function (m) { return '<a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a>'; }).join('');
     function has(k) { return entries.concat(UNDER).some(function (m) { return m[0] === k; }) || !!o.screens[k]; }
 
@@ -247,9 +252,9 @@
         if (state.filter === 'following' ? !fol : state.filter !== 'all' && keys.indexOf(state.filter) < 0) state.filter = 'all'; if (!big) { state.filter = 'all'; state.q = ''; }
         function in_(l) { return state.filter === 'all' || (state.filter === 'following' ? P.follows(l) : l.status === state.filter); }
         function opt(k, t) { return '<option value="' + esc(k) + '"' + (state.filter === k ? ' selected' : '') + '>' + esc(t) + '</option>'; }
-        box.innerHTML = behind(r) + '<section class="ap-p">' + (big ? '<div class="ap-find msgf"><div class="fld"><label for="pt-q">Search by any number, or a town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div>' +
+        box.innerHTML = behind(r) + (ways && all.length > 1 ? ways.bar('loads') : '') + '<section class="ap-p">' + (big ? '<div class="ap-find msgf"><div class="fld"><label for="pt-q">Search by any number, or a town</label><input id="pt-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" value="' + esc(state.q) + '"></div>' +
           '<div class="fld"><label for="pt-f">Show</label><select id="pt-f">' + opt('all', 'All loads') + (fol ? opt('following', 'Following (' + fol + ')') : '') + keys.map(function (k) { return opt(k, L.stageName(k)); }).join('') + '</select></div></div>' : '') +
-          '<p class="pt-count" id="pt-count" role="status"' + (big ? '' : ' hidden') + '></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div>' + (P ? '<div id="ap-under"></div>' : '') + '</section>';
+          '<p class="pt-count" id="pt-count" role="status"' + (big ? '' : ' hidden') + '></p><p class="pt-none" id="ap-hid" role="status" hidden></p><div id="ap-list"></div>' + (P ? '<div id="ap-under"></div>' : '') + '</section>' + (ways && open > 1 ? ways.more() : '');
         again(); say(many(open, 'open load', 'open loads') + '.');
         if (P) P.under($('#ap-under'), function () { var q = trim(state.q); return all.filter(function (l) { return in_(l) && finds(l, q); }); });
         function paint() {
@@ -283,13 +288,13 @@
 
     /* ---------------------------------------------------------------- which screen */
     function route() {
-      turn++; menu(false);
+      turn++; menu(false); if (ways) ways.leave();
       if (o.ready && !o.ready()) return;
       var parts = location.hash.replace(/^#\/?/, '').split('/'), v = parts[0], cur = Object.prototype.hasOwnProperty.call(OLD, v) ? OLD[v] : v;
       if (v === 'load' && !parts[1]) v = 'loads';
       if (v === 'account' && /^(prints|password)$/.test(parts[1])) cur = 'settings'; if (v === 'account' && parts[1] === 'contact') { cur = 'messages'; parts = ['messages']; }
       if (!has(cur)) { cur = 'loads'; v = 'loads'; }
-      $$('a', nav).concat($$('#pt-menu a')).forEach(function (a) { if (a.getAttribute('data-v') === (cur === 'tools' ? 'quotes' : cur)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      $$('a', nav).concat($$('#pt-menu a')).forEach(function (a) { if (a.getAttribute('data-v') === (cur === 'tools' ? 'quotes' : ways && ways.screens[cur] ? 'loads' : cur)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       if (o.leave) o.leave(cur);
       if (v === 'load') {
         var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ }
@@ -322,13 +327,13 @@
     /* ---- the bar: whose portal this is. One company: its name. Two: a picker. None: the email. Always as text. Under the name of the person: who is signed in, and the way out. */
     function person(p) {
       var name = $('#pt-acct'), box = $('#pt-co-box'), pick = $('#pt-co'), list = (p && p.companies) || [], two = list.length > 1, t = p ? (list.length === 1 ? list[0].name : p.account) || p.email || '' : '', n = p ? trim(p.name) : '', w = (n || (p && p.email) || '').split(/[\s@.]+/).filter(Boolean);
-      document.body.classList.toggle('in', !!p); if (market) market.person(p); document.body.classList.toggle('two', two); menu(false);
+      whose = list.length === 1 ? list[0].name : ''; document.body.classList.toggle('in', !!p); if (market) market.person(p); document.body.classList.toggle('two', two); menu(false);
       name.textContent = two ? '' : t; name.title = two ? '' : t; name.hidden = two || !p; box.hidden = !two; pick.textContent = '';
       if (two) list.forEach(function (c) { var x = document.createElement('option'); x.value = c.id; x.textContent = c.name; pick.appendChild(x); });
       if (me) { $('i', me).textContent = (n ? w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '') : (w[0] || '').charAt(0)).toUpperCase(); $('#pt-me-n').textContent = n || 'Your account'; $('#pt-me-w').textContent = n; $('#pt-me-w').hidden = !n; $('#pt-me-c').textContent = two || t === (p && p.email) ? '' : t; $('#pt-me-c').hidden = !$('#pt-me-c').textContent; $('#pt-me-e').textContent = p ? p.email : ''; }
     }
     /* Nothing of the last person, or of the other company, stays in the page. */
-    function forget() { turn++; if (me) reported(o.sample); state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
+    function forget() { turn++; if (ways) ways.forget(); if (me) reported(o.sample); state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
 
     return { route: route, mount: mount, reported: reported, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }

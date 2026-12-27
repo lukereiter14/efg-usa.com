@@ -332,7 +332,8 @@
     tries: function (a) { return window.EFGMore ? window.EFGMore.tries(a) : null; } };
   var quotes = window.EFGQuotes && window.EFGQuotes.make(desk);
   var app = window.EFGApp.make({
-    papers: papers, contact: 'at ' + SITE.phone,
+    papers: papers, contact: 'at ' + SITE.phone, map: PORTAL_CONFIG.map,
+    carry: { load: function (l, back) { nextFrom(l, back)(); }, quote: function (q) { desk.again(q, window.EFGQuotes.reuse(q)); } },      // a lane becomes a new request
     ready: function () { return !!state.session; },
     source: {
       loads: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = r.loads.length ? true : s.linked; r.company = s.companies && s.companies.length ? s.account : ''; return r; }, function () { return { loads: [], answered: false, linked: s.linked }; }); },

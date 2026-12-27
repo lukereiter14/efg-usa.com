@@ -17,8 +17,10 @@
   function $$(sel, ctx) { return [].slice.call(ctx.querySelectorAll(sel)); }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ZONE = 'America/Chicago';
   function fdate(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : ''; }
-  function clock(d) { return d.toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' '); }
-  function dayOf(d) { return d.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' }); }
+  /* One maker for each kind of date, kept: a browser needs a long time to set one up, and a list of a thousand loads asks many thousand times. */
+  var CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' }), SHORT = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' }), ISO = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE });
+  function clock(d) { return CLOCK.format(d).replace(/\u202f/g, ' '); }
+  function dayOf(d) { return SHORT.format(d); }
   function at(iso) { var d = new Date(iso); return !iso || isNaN(d.getTime()) ? '' : dayOf(d) + ', ' + clock(d) + ' CT'; }      // Central time, always with the day
   function win(from, to) {
     var a = new Date(from), b = new Date(to); if (!from || isNaN(a.getTime())) return '';
@@ -30,8 +32,8 @@
     var d = new Date(iso || ''), w; if (!iso || isNaN(d.getTime()) || +d <= Date.now()) return ''; w = clock(d).replace(':00', '') + ' CT';
     return 'Next update here by ' + (dayIso(iso) === today() ? w : d.toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short' }) + ', ' + dayOf(d) + ', ' + w);
   }
-  function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toLocaleDateString('en-CA', { timeZone: ZONE }); }
-  function dayIso(iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONE }); }
+  function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return ISO.format(d); }
+  function dayIso(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? 'Invalid Date' : ISO.format(d); }
   function city(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
   /* From and to in one line. Neither is known: nothing, never a lone "to". */
   function lane(l) { var a = city(l.origin), b = city(l.dest); return a || b ? (a || 'Pickup not set yet') + ' to ' + (b || 'delivery not set yet') : ''; }
