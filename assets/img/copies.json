@@ -69,31 +69,6 @@
 44,
 0.948
 ],
-"b-combine-1100.webp": [
-"c3b182627db0",
-44,
-0.954
-],
-"b-combine-1500.webp": [
-"c3b182627db0",
-44,
-0.96
-],
-"b-combine-1800.webp": [
-"c3b182627db0",
-44,
-0.963
-],
-"b-combine-480.webp": [
-"c3b182627db0",
-44,
-0.944
-],
-"b-combine-800.webp": [
-"c3b182627db0",
-44,
-0.949
-],
 "b-containers-1100.webp": [
 "3e6be37934b3",
 44,
@@ -1383,6 +1358,76 @@
 "ce0e0ade1827",
 50,
 0.945
+],
+"lead-farm-headers-1100.webp": [
+"c56c02cca6a2",
+50,
+0.934
+],
+"lead-farm-headers-1500.webp": [
+"c56c02cca6a2",
+50,
+0.937
+],
+"lead-farm-headers-2000.webp": [
+"c56c02cca6a2",
+50,
+0.941
+],
+"lead-farm-headers-480.webp": [
+"c56c02cca6a2",
+50,
+0.933
+],
+"lead-farm-headers-800.webp": [
+"c56c02cca6a2",
+62,
+0.945
+],
+"lead-farm-planter-1100.webp": [
+"5c8a4766c11c",
+50,
+0.943
+],
+"lead-farm-planter-1700.webp": [
+"5c8a4766c11c",
+40,
+0.934
+],
+"lead-farm-planter-480.webp": [
+"5c8a4766c11c",
+62,
+0.948
+],
+"lead-farm-planter-800.webp": [
+"5c8a4766c11c",
+50,
+0.938
+],
+"lead-farm-truck-1100.webp": [
+"95ec9eecea48",
+44,
+0.956
+],
+"lead-farm-truck-1500.webp": [
+"95ec9eecea48",
+44,
+0.957
+],
+"lead-farm-truck-1880.webp": [
+"95ec9eecea48",
+44,
+0.957
+],
+"lead-farm-truck-480.webp": [
+"95ec9eecea48",
+44,
+0.944
+],
+"lead-farm-truck-800.webp": [
+"95ec9eecea48",
+44,
+0.952
 ],
 "lead-lumber-line-1100.webp": [
 "a4bcbd3f7fdb",
