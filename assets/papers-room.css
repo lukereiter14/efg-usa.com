@@ -10,9 +10,12 @@
 .pr-say p{font-weight:700;color:var(--head)}
 .pr-get{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:16px}
 .pr-get:empty{display:none}
-#pr-msg:empty{display:none}
-#pr-msg{flex:1 1 14rem;color:var(--text)}
-#pr-msg.err{color:var(--deep)}
+.pr-msg:empty{display:none}
+.pr-msg{flex:1 1 14rem;color:var(--text)}
+.pr-msg.err{color:var(--deep)}
+#pr-foot{padding-top:16px;border-top:1px solid var(--line)}
+/* a list of loads: as wide as the list on Loads */
+.pt-view[data-view=paperwork]:has(#pp-all)>*{max-width:none}
 .pr-rows>li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;margin:0 calc(var(--gut)*-1);padding:10px var(--gut) 8px calc(var(--gut) - 10px);border-top:1px solid var(--line)}
 .pr-rows>li.on{background:var(--sub)}
 .pr-t{align-self:start}
@@ -52,4 +55,5 @@
 .mr-p{display:flex;flex-wrap:wrap;gap:4px 28px;padding:9px 0}
 .mr-c li{padding:8px 0 6px;border-bottom:1px solid #E6EAEE}
 @media (max-width:599px){.mr-go .btn,.mr-go .fld{flex:1 1 100%}.mr-s :is(th,td){padding-left:10px}.mr-l td:nth-child(n+2){width:4.6rem}.mr-t td b{font-size:1.125rem}}
-@media print{.mr{max-width:none}.mr-s tr{break-inside:avoid}.mr-s :is(th,td){padding-block:6px 4px}}
+/* One letter page, also with every lane, trailer and claim it can hold. */
+@media print{.mr{max-width:none}.mr-s{font-size:10pt;line-height:1.35}.mr-s tr{break-inside:avoid}.mr-s :is(th,td){padding-block:4px 3px}.mr-s .qs-band{min-height:52px;padding-block:8px}.mr-s .qs-h{padding:12px 0 8px}.mr-s .qs-h h3{font-size:1.375rem}.mr-top{padding:10px 0 4px}.mr-say,.mr-t td b{font-size:1.125rem}.mr-s h4{margin-top:11px;padding-bottom:2px}.mr-p{padding:5px 0}.mr-c li{padding:4px 0 3px}.mr-hold{margin-top:6px}.mr-s .qs-f{margin-top:12px;padding-top:8px}.mr-s .qs-s{margin-top:4px}}
