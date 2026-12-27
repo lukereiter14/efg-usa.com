@@ -383,6 +383,7 @@
       o.every().catch(function () { return null; }).then(function (rows) {
         if (!live()) return; var box = $('#pp-all', view), miss, have, set = '<p class="ap-all"><a href="#/settings/prints">File names and export columns</a></p>';
         if (!rows) { box.innerHTML = '<section class="ap-p ap-note"><h3>We can\u2019t show your paperwork right now</h3><p>Something went wrong on the way to our office. Try again in a minute.</p><button class="btn line" type="button">Try again</button></section>'; $('button', box).addEventListener('click', paperwork); return; }
+        if (rows.linked === false) { box.innerHTML = '<section class="ap-p ap-note" id="pp-unlinked"><h3>We are connecting your loads.</h3><p>Until then we send updates by email. You can ask for a quote right now.</p><a class="btn" href="#/quotes/new">Get a quote</a></section>'; return; }      // no company yet: the same words as on Loads
         rows.forEach(function (r) { numbered(r.docs); }); miss = rows.map(function (r) { return { l: r.load, m: r.load.told === false ? [] : missing(r.load, r.docs) }; }).filter(function (r) { return r.m.length; }); have = rows.filter(function (r) { return r.docs.length; });
         function name(l) { var r = L.refs(l); return '<a href="' + to(l) + '"><b>' + esc(l.id) + '</b></a> ' + r + (L.lane(l) ? '<span>' + esc(L.lane(l)) + '</span>' : ''); }
         function mores(n) { return n > FIRST ? '<button class="pt-linkbtn pp-rest" type="button">Show all ' + n + '</button>' : ''; }

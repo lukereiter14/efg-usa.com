@@ -70,6 +70,7 @@
   function canTake(q, day) { return q.stands === 'open' && !q.mail && !said(q, 'yes') && !past(q, day) && rated(q); }
   function good(q, day) {
     if (!q.valid_until || !L.fdate(q.valid_until) || q.stands === 'won' || q.stands === 'taken' || said(q, 'yes')) return ''; var n = left(day, q.valid_until);
+    if (n >= 0 && said(q, 'no')) return q.stands === 'open' ? 'Good through ' + long(q.valid_until) : '';      // they said no: the day stays, nobody counts
     return n < 0 || q.stands === 'expired' ? 'It was good through ' + long(q.valid_until) : q.stands !== 'open' ? '' : 'Good through ' + long(q.valid_until) + (n === 0 ? '. Today is the last day' : n === 1 ? '. 1 day left' : '. ' + n + ' days left');
   }
   function chip(q, day) { var s = state(q, day); return '<span class="pt-chip qp-chip" data-k="' + s.k + '">' + s.n + '</span>'; }
@@ -103,7 +104,7 @@
   }
 
   /* ---------------------------------------------------------------- what we need to run an accepted load (Luke, Dec 27: required, and "Offer for me to set the appts. Contact at pick and drop can be by email also"). Our office has no boxes for it yet, so it goes to Luke as words, in the same order every time.
-   * details(q) -> {html, bind(f, send)}. send(parts) -> Promise<'' or what went wrong>. What was typed stays in this page, for this quote, until it is sent. max: how many letters one message may have. */
+   * details(q) -> {html, bind(f, send)}. send(parts) -> Promise<'' or what went wrong>. What was typed stays in this page, for this quote, until it is sent. q.have: what we know already, by the names of the boxes ({'0-street': ...}); it is filled in. max: how many letters one message may have. */
   var typed = {}, HEAD = 'Shipment details for ';
   function ends(q) {
     var a = stops(q); if (a) return a.map(function (s, i) { return { kind: s.kind === 'pickup' ? 'Pickup' : 'Delivery', n: a.length > 2 ? 'Stop ' + (i + 1) + ', ' : '', town: [s.city, s.state].filter(Boolean).join(', ') }; });
@@ -111,7 +112,8 @@
   }
   function endName(e) { return e.n ? e.n + low(e.kind) : e.kind; }
   function details(q, max) {
-    var es = ends(q), was = typed[name(q)] = typed[name(q)] || {}, NEED = [['street', 'street address'], ['who', 'contact name'], ['reach', 'contact phone or email'], ['hours', 'hours of operation']];
+    var es = ends(q), was = typed[name(q)] = typed[name(q)] || {}, have = q.have || {}, NEED = [['street', 'street address'], ['who', 'contact name'], ['reach', 'contact phone or email'], ['hours', 'hours of operation']];
+    Object.keys(have).forEach(function (k) { if (!(k in was)) was[k] = String(have[k]); });
     function box(i, k, label, more) { var id = 'qd-' + i + '-' + k; return '<div class="fld"><label for="' + id + '">' + label + '</label><input id="' + id + '" name="' + i + '-' + k + '" type="text" maxlength="' + (k === 'more' ? 300 : k === 'street' ? 140 : 90) + '" value="' + esc(was[i + '-' + k] || '') + '"' + (more || '') + '></div>'; }
     function pick(i, k, words, all) { return '<div class="fld qd-pick" role="group" aria-label="' + words + '" data-k="' + i + '-' + k + '">' + all.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (was[i + '-' + k] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
     var html = '<form class="msgf qd" data-details novalidate>' + es.map(function (e, i) {
@@ -161,12 +163,12 @@
   function nextBy(q, day) { return state(q, day).g === 'open' && L.nextBy ? L.nextBy(q.next_by) : ''; }
 
   /* ---------------------------------------------------------------- one quote, from the rate to the answer. x: {day, back: [address, words], me: {name, company}, pair, sample, ask: address of the question, print: address of the copy, who: the contact row, still: it can not be answered now}
-   * A page that has no addresses of its own says ask: true and print: true and gets buttons (data-ask, data-print), back: null for no way back, and again: false for no way to ask anew. */
+   * A page that has no addresses of its own says ask: true and print: true and gets buttons (data-ask, data-print), below: true when the shipment details stand open right under the rate, back: null for no way back, and again: false for no way to ask anew. */
   function each(q) { return q.trucks > 1 && q.per_truck ? ' for each of the ' + +q.trucks + ' trucks' : ''; }
   function way(to, cls, words, mark) { return to === true ? '<button class="' + (cls || 'pt-linkbtn') + '" type="button" ' + mark + '>' + words + '</button>' : '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(to) + '">' + words + '</a>'; }
   function rateHtml(q, x, s) {
     var all = priced(q), rate = money(q.total_cents), g = good(q, x.day), can = canTake(q, x.day) && !x.still, yes = took(q), nx = nextBy(q, x.day), a = said(q, 'no'), last = q.stands === 'taken' || q.stands === 'won' ? FINAL : '',
-      act = '<div class="qv-go">' + (can && !rates(q) ? '<button class="btn" id="qv-yes" type="button">Accept this quote' + (a ? ' after all' : '') + '</button>' : '') + (s.n === 'Expired' ? '' : x.ask ? way(x.ask, s.n === 'Details needed' && !x.gave ? 'btn' : 'btn line', s.n === 'Details needed' || s.n === 'Accepted' ? x.gave ? 'Change the shipment details' : 'Send the shipment details' : 'Ask about this', 'data-ask') : '') + (can && !a ? '<button class="pt-linkbtn" id="qv-pass" type="button">Not this time</button>' : '') + '</div>';
+      act = '<div class="qv-go">' + (can && !rates(q) ? '<button class="btn" id="qv-yes" type="button">Accept this quote' + (a ? ' after all' : '') + '</button>' : '') + (s.n === 'Expired' || x.below ? '' : x.ask ? way(x.ask, s.n === 'Details needed' && !x.gave ? 'btn' : 'btn line', s.n === 'Details needed' || s.n === 'Accepted' ? x.gave ? 'Change the shipment details' : 'Fill in the shipment details' : 'Ask about this', 'data-ask') : '') + (can && !a ? '<button class="pt-linkbtn" id="qv-pass" type="button">Not this time</button>' : '') + '</div>';
     return (all ? '<ul class="qp-rates">' + all.map(function (r) { var mine = yes && r.trailer === yes, shut = yes ? !mine : r.closed; return '<li' + (mine ? ' data-k="on"' : shut ? ' data-k="off"' : '') + '><span>' + esc(r.trailer) + (mine ? '<em>You accepted this one</em>' : '') + '</span><b>' + (money(r.total_cents) || '<small>' + (mine ? FINAL : NONE) + '</small>') + '</b>' + (can && !shut && money(r.total_cents) ? '<button class="btn" type="button" data-rate="' + esc(r.pos) + '">Accept<span class="pt-sr"> the ' + esc(low(r.trailer)) + '</span></button>' : '') + '</li>'; }).join('') + '</ul>' + (g ? '<p class="qp-good">' + esc(g) + '.</p>' : '')
       : !rate && !last && !g ? '' : '<p class="qv-rate">' + (rate ? '<b>' + rate + '</b>' : '') + '<span>' + (rate ? (x.sample ? 'A made-up rate' : 'All in') + (each(q) || ' for this load') + '.' : last) + (g ? ' <span class="nb">' + esc(g).replace(/\. /, '.</span> <span class="nb">') + '.</span>' : '') + '</span></p>') +
       (s.say ? '<p class="qv-say">' + esc(s.say) + '</p>' : '') + (x.gave && (s.n === 'Accepted' || s.n === 'Details needed') ? '<p class="qp-need">We have your shipment details.</p>' : s.n === 'Accepted' && !q.mail && !('needs' in q) && x.ask ? '<p class="qp-need">We need the addresses, a contact and the hours for the pickup and the delivery to run your shipment.</p>' : '') + (nx ? '<p class="qp-next">' + esc(nx) + '</p>' : '') + '<p class="lp-say" role="status" tabindex="-1"></p>' + act +
@@ -267,6 +269,7 @@
    *   o.source   { quotes({quote, find, before}), requests(), say(words), ask(words) }: promises of the office's own answers
    *   o.form(rush)         draws the request form.      o.off(parts)   the screens as they are without the office's quotes
    *   o.again(q, fields)   opens the form filled in from an old quote.
+   *   o.drop()   forget what was carried from a load, a quote or a tool: the request that was started is opened instead.
    *   o.sent()   the requests sent from this device.      o.me()   {name, company, email}
    *   o.load(q) -> Promise<load|null>      o.showLoad(load, then)   the load this quote became, on the same address
    *   o.step     how many lines at first, 20 when not said
@@ -318,6 +321,11 @@
     function newest(a, b) { var x = String(a.at || a.made_on || ''), y = String(b.at || b.made_on || ''); if (x.slice(0, 10) !== y.slice(0, 10)) return x < y ? 1 : -1; return (b.ask ? 1 : 0) - (a.ask ? 1 : 0) || String(b.quote || '').localeCompare(String(a.quote || ''), 'en', { numeric: true }); }
 
     /* ---------------------------------------------------------------- the history. The office gives 20 at a time; what came by email and what was asked stands between them by its day */
+    /* A request that was started and not sent, or sent without an answer: one line over the history leads back to it. */
+    function half() {
+      var w = window.EFGMore && window.EFGMore.waiting && window.EFGMore.waiting(); if (!w) return '';
+      return '<p class="qp-half">' + (w.tried ? 'We can\u2019t tell if your last request came in' : 'You started a request') + (w.route ? ': ' + esc(w.route) : '') + '. <a href="#/quotes/new" data-n="' + w.n + '">Open it</a></p>';
+    }
     var FILTER = [['all', 'All'], ['open', 'Open'], ['booked', 'Booked'], ['closed', 'Closed']];
     function history(plainForm) {
       var live = plainForm && on === null ? o.app.now() : wait(), heard = load_();
@@ -327,9 +335,10 @@
         return requests().catch(function () { return null; }).then(function (rs) {
           if (!live()) return; var day = dayOf(g), post = mailed(g), want = wanted(rs || [], list(g.quotes), g), some = list(g.quotes).length || post.length || want.length;
           if (!some && plainForm && rs) { o.form(false); return; }      // nothing yet: the first thing to see is the form
-          o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Quotes</h2><a class="btn" href="#/quotes/new">New quote request</a></div><p class="lp-say" role="status" tabindex="-1"></p><section class="ap-p qp" aria-labelledby="qp-h"><h3 id="qp-h">Quote history</h3>' + (g.mail_history === true ? '<p class="qp-in">This includes the quotes we sent you by email.</p>' : '') +
+          o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Quotes</h2><a class="btn" href="#/quotes/new">New quote request</a></div><p class="lp-say" role="status" tabindex="-1"></p>' + half() + '<section class="ap-p qp" aria-labelledby="qp-h"><h3 id="qp-h">Quote history</h3>' + (g.mail_history === true ? '<p class="qp-in">This includes the quotes we sent you by email.</p>' : '') +
             '<div class="qp-find"><div class="msgf"><div class="fld"><label for="qp-q">Search by town, quote number or freight</label><input id="qp-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" value="' + esc(keep.q) + '"></div></div><div class="qp-f" role="group" aria-label="Show quotes">' + FILTER.map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="false">' + f[1] + '</button>'; }).join('') + '</div></div>' +
             (rs ? '' : '<p class="ap-behind">We could not get your open requests just now, so one may be missing here.</p>') + '<p class="pt-count" id="qp-count" role="status"></p><div id="qp-list"></div></section>', 'quotes', 'Quotes', !!keep.at);
+          var h_ = $('.qp-half a', view); if (h_) h_.addEventListener('click', function () { if (o.drop) o.drop(); window.EFGMore.open(+h_.getAttribute('data-n')); });
           var input = $('#qp-q', view), box = $('#qp-list', view), pages = null, of = null, asking = null, more = false, turn = 0, timer = 0, busy = false;      // of: the words these pages were found with. asking: the words that are being looked for
           function all() {
             var t = trim(keep.q), low_ = more && pages.length ? pages[pages.length - 1].made_on || '' : '', had = {}; pages.forEach(function (q) { had[q.quote] = 1; });
@@ -397,7 +406,7 @@
     function details_(id, parts) {
       find(id, parts, function (q, qs, day, live) {
         if (!/^(Accepted|Details needed)$/.test(state(q, day).n) || !o.write) { location.replace(at_(q)); return; }
-        var d = details(q, 3400), quiet = !!told(); o.app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="' + at_(q) + '">Your ' + esc(low(name(q))) + '</a><h2 data-focus tabindex="-1">Shipment details</h2><p class="pt-lede">' + (told_(q) ? 'You sent these. Fill them in again to change them.' : 'Quote accepted. We need these to run your shipment. ' + NOT_YET) + '</p><p class="lp-say" role="status" tabindex="-1"></p>' + d.html + '</div>', 'quotes', 'Shipment details', quiet); spoke();
+        var d = details(q, 3400), quiet = !!told(); o.app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="' + at_(q) + '">Your ' + esc(low(name(q))) + '</a><h2 data-focus tabindex="-1">Shipment details</h2><p class="pt-lede">' + (told_(q) ? 'You sent these. Fill them in again to change them.' : 'Quote accepted. We need these to run your shipment. ' + (q.have ? 'What we have already is filled in. ' : '') + NOT_YET) + '</p><p class="lp-say" role="status" tabindex="-1"></p>' + d.html + '</div>', 'quotes', 'Shipment details', quiet); spoke();
         d.bind($('[data-details]', view), function (w) { return w.reduce(function (p, t) { return p.then(function (ok) { return ok && o.write({ about: name(q), text: t }).catch(function () { return false; }); }); }, Promise.resolve(true)).then(function (ok) { if (!ok) return 'That did not go through. What you typed is still here. Press it again.'; if (o.kept) o.kept(name(q), w); fresh(); if (live()) { tell = { at: at_(q), text: o.sample ? 'This is the sample, so nothing was sent. On your own portal, Luke has them now.' : 'Sent. Luke has your shipment details.', sure: true }; location.hash = at_(q); } return ''; }); });
       });
     }
@@ -422,7 +431,7 @@
       var live = o.app.now();
       acts({ view: view, live: live, keys: keys, me: o.me, say: S.say, ask: S.ask, fresh: fresh, again: o.again,
         told: function (t, sure) { var to = sure && o.write ? at_(q) + '/details' : ''; tell = { at: to || location.hash, text: to ? '' : t, sure: sure }; o.app.next(); if (to) location.hash = to; else one(String(q.quote), parts); },
-        asked: function (r, on_) { fresh(); tell = { at: '#/quotes/all', text: r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : 'We have your request. The updated rate shows here when Luke sends it.' }; keep = { q: '', f: 'all', lim: STEP, at: null }; if (on_()) location.hash = '#/quotes/all'; } }, q, day);
+        asked: function (r, on_) { fresh(); tell = { at: '#/quotes/all', text: r.same ? 'You asked for this already' + (r.pickup_on ? ', for pickup ' + fd(r.pickup_on) : '') + '. We have it, and nothing new was sent.' : o.sample ? 'This is the sample, so nothing was sent. Your sample rate is below.' : 'We have your request. The updated rate shows here when Luke sends it.' }; keep = { q: '', f: 'all', lim: STEP, at: null }; if (on_()) location.hash = '#/quotes/all'; } }, q, day);
     }
 
     function print(id, parts) {

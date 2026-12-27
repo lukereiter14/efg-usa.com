@@ -706,6 +706,8 @@
     if (!f.efgSave) ['input', 'change'].forEach(function (k) { f.addEventListener(k, function () { f.efgSave(); }); }); f.efgSave = save; if (mine) save();
   }
   function sent(f) { if (!on(f)) return; keep.sent(on(f).po()); if (on(f).page === 'portal' && (line(f.elements.name.value) || f.elements.phone.value)) keep.me({ name: line(f.elements.name.value), phone: f.elements.phone.value }); if (on(f).gone) on(f).gone(); }
+  /* The newest request that waits here, for a page that is not the form: {n, route, tried}. open(n): the form opens with that one. */
+  function waiting() { var x = keep.all()[0]; return x ? { n: x.n, route: route(x.d), tried: !!x.d.tried } : null; }
   function leave(f) { if (on(f) && on(f).leave) on(f).leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
   function stay(f) { if (on(f) && on(f).stay) on(f).stay(); }
@@ -720,6 +722,6 @@
     if (root.EFGUrgent) root.EFGUrgent.sync(f);
   }
 
-  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, stay: stay, tried: tried_, tries: keep.tries, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
+  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, stay: stay, tried: tried_, tries: keep.tries, leave: leave, waiting: waiting, open: function (n) { pick_ = n; }, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);

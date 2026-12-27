@@ -114,7 +114,7 @@
 /* on paper: one page, with who it is from */
 @media print{
   @page{margin:14mm}
-  .lk-all,.lk-sam,.lk-two,.lk-time,.lk-in,.lk-as,.lk-dock .pt-dl,.lk-dock .lp-say,.lk-code{display:none!important}
+  .lk-all,.lk-sam,.lk-two,.lk-time,.lk-in,.lk-as,#lk-det,.lk-dock .pt-dl,.lk-dock .lp-say,.lk-code{display:none!important}
   .lk-dock{padding:0;border:0}
   .lk-band{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px;padding:12px 18px;background:#14263D;border-bottom:4px solid #F2641B;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .lk-band svg{width:172px;height:36px}

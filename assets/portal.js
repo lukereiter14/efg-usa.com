@@ -310,11 +310,11 @@
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
   /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
   var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
-    every: function () { return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
+    every: function () { var s = state.session; return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { if (s && s.linked === false && !a[0].loads.length) return { linked: false }; return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
   /* Quotes (quote-page.js): the history, one quote, the answers. Until the office says that they are on, its screens are the ones without it: the form and what was sent from this device. */
   function put(verb) { return function (words) { var q = { do: verb }, k; for (k in words) q[k] = /^(quote|version)$/.test(k) ? +words[k] : k === 'rate' ? +words[k] : words[k]; return Data.desk(q); }; }
-  var desk = { view: view, form: function (rush) { viewQuotes(rush ? 'rush' : ''); }, off: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); }, sent: function () { return window.EFGFront.sent.all(); }, me: function () { return me(); },
+  var desk = { view: view, drop: function () { state.carry = null; }, form: function (rush) { viewQuotes(rush ? 'rush' : ''); }, off: function (parts) { viewQuotes(parts[1] || '', parts[2] || ''); }, sent: function () { return window.EFGFront.sent.all(); }, me: function () { return me(); },
     again: function (q, fields) { state.carry = { fields: fields, tool: null, quote: String(q.id || q.quote), named: q.quote ? 'quote ' + (/^\d+$/.test(q.quote) ? 'Q-' : '') + q.quote : 'your last request', from: q.quote && !q.mail ? { quote: +q.quote, version: +q.version, stops: !!(q.stops && q.stops.length > 2) } : null }; location.hash = '#/quotes/new'; },
     /* The load a booked quote became. The office can name it (load). Without that: the one load with the same towns and the same pickup day, when there is one such load and one such quote. */
     load: function (q, all) { return Data.getList().then(function (r) {
@@ -601,7 +601,7 @@
   var codeType = 'email';      // what the emailed code is for: 'email' (new account or sign-in) or 'recovery' (forgot password)
   function askCode(email, type, isNew) {
     codeType = type; pwf.hidden = true; sf.hidden = true; $('#pt-tabs').hidden = true; $('#pt-lede').hidden = true;
-    $('#pt-sent-to').textContent = email; $('#pt-code').value = ''; $('#pt-code-e').hidden = true; $('#pt-sent-had').hidden = !isNew;
+    $('#pt-stale').hidden = true; $('#pt-sent-to').textContent = email; $('#pt-code').value = ''; $('#pt-code-e').hidden = true; $('#pt-sent-had').hidden = !isNew;
     $('#pt-code-go').textContent = type === 'recovery' ? 'Continue' : isNew ? 'Confirm and sign in' : 'Sign in';
     var s = $('#pt-sent'); s.hidden = false; $('#pt-code').focus();
   }

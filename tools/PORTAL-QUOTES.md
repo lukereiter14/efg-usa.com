@@ -23,6 +23,7 @@ Quotes show only when the office answers `on: true`. Any other answer, or none: 
 | `rates[]`, `accepted`, `stops[]`, `extras`, `tarps_in`, `standard_day` | a quote | A rate for each trailer, the stops, the extra charges of that version |
 | `pair: [5102]` | a quote | Two ways side by side. Without it: two open quotes for the same lane, freight and weight, made within three days |
 | `needs: ["pickup hours"]` | a quote that is `taken` | "Details needed" and what is missing |
+| `have: {"0-street": "..."}` | a quote that is `taken` | what we know already is filled in in the form. Names: stop number from 0, then `street`, `who`, `reach`, `hours`, `how` (`fcfs` or `appt`), `set`, `day`, `time`. Send it with `needs`: without it the form is empty and asks for everything again. Only the sample has it today |
 | `trucks`, `per_truck` | a quote | More than one truck |
 
 The three extra charges for an office that sends no `extras` stand once, in `EXTRAS` at the top of `quote-page.js`.

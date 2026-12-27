@@ -84,6 +84,10 @@
 .lt-photos figcaption{padding-top:5px;font-size:.9375rem;line-height:1.35;color:var(--steel)}
 .lt-photos b{display:block;color:var(--head)}
 
+/* a load without dated facts: the block stands inside the card, which has its own sides */
+.lp-now.lt-only-now{padding-inline:0}
+@media (max-width:599px){.lt-only-now .lp-first:has(>:only-child){grid-template-columns:minmax(0,1fr)}}
+
 @media (min-width:1000px){
   .lt{grid-template-columns:minmax(0,1.9fr) minmax(20rem,1fr);margin-inline:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
   .lt:has(>.lp-mapbox[hidden]),.lt.lt-only{grid-template-columns:none}

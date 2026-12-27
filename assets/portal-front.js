@@ -78,7 +78,7 @@
    *   o.app, o.view     the frame.      o.carry() / o.setCarry(c)   what came along from a load, a quote or a tool.      o.me   {name, company, phone, email} as far as we know them
    *   o.page 'portal'   the signed-in portal.      o.loads, o.saved, o.map   for quote-more.js and stops.js.      o.urgent   an old link to the rush request
    *   o.send(f, x) -> Promise<'real'|'mail'|false|{how: 'lost'}>      x: {subject, fields(fd), text()}      o.tried(f, fd)   these words went out before and nobody answered
-   *   o.after(r, card)   it went      o.know(me)   a name was typed for the first time */
+   *   o.after(r, card, load)   it went. load: {freight, weight_lb, pieces, tarps} as they were read      o.know(me)   a name was typed for the first time */
   function ask(o) {
     var app = o.app, view = o.view, M = window.EFGMore, U = window.EFGUrgent, S = window.EFGStops, c = o.carry(), box = document.createElement('div');
     box.appendChild($('#tpl-quote').content.cloneNode(true)); app.mount(box.firstElementChild, 'quote', 'Get a quote');
@@ -115,10 +115,11 @@
     }
     function same_() { return hash(f.efgMore.compose().toLowerCase().replace(/\s+/g, ' ')); }
     function finish(mode, sig, ref) {
+      var g = fields(new FormData()), load = { freight: val('commodity'), weight_lb: val('weight_lb'), pieces: val('pieces'), tarps: g.get('tarps') || '' };
       var st = S.read(f), t = f.efgMore.picked(), r = { id: id(), at: Date.now(), sig: sig, pickup: val('pickup_city'), delivery: val('delivery_city'), stops: st ? st.length : 0, trailer: t[0] || '', trailer2: t[1] || '', more: t.slice(2), trucks: 1, day: val('pickup_date'), urgent: f.elements.urgent.checked, words: f.efgMore.compose().replace(/^(?:Signed in as|Source): .*\n?/gm, '') }; if (ref) r.ref = ref; if (st && st.length) { r.pickup = r.pickup || nameOf(st[0]); r.delivery = r.delivery || nameOf(st[st.length - 1]); }
       if (window.EFGPaper) window.EFGPaper.show($('#pt-sum', card), f.efgMore.sheet()); o.setCarry(null); M.sent(f);
       if (mode === 'real') { sent.add(r); if (o.quotes) o.quotes().then(function (q) { sent.knew(r.id, q); }, function () { /* then the day decides */ }); var n = { name: val('name'), company: val('company'), phone: val('phone') }; if (o.know && (n.name !== trim(me.name) || n.company !== trim(me.company) || n.phone && n.phone !== trim(me.phone))) o.know(n); }
-      app.say(window.EFGApp.received(card, mode)); if (o.after) o.after(mode === 'real' ? r : null, card);
+      app.say(window.EFGApp.received(card, mode)); if (o.after) o.after(mode === 'real' ? r : null, card, load);
     }
     function nameOf(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending\u2026' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }

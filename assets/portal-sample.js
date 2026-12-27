@@ -134,7 +134,7 @@
     quote_(1, 'open', 0, 'Gary, IN', 'Columbus, OH', 'Flatbed', 'Steel plate', 222200, { pickup_on: step(DAY, 2), delivery_on: step(DAY, 3), pieces: 8, weight_lb: 42000, tarp: 'No', included: 'Straps and chains', valid_until: step(DAY, 5), mailed_on: DAY }),
     quote_(11, 'open', -1, 'Gary, IN', 'Columbus, OH', 'Conestoga', 'Steel plate', 333300, { pickup_on: step(DAY, 2), delivery_on: step(DAY, 3), pieces: 8, weight_lb: 42000, tarp: 'No, the trailer is covered', valid_until: step(DAY, 5) }),      // the other way for the same load
     quote_(2, 'open', -1, 'Birmingham, AL', 'Dallas, TX', 'Flatbed', 'Structural steel beams', 333300, { pickup_on: step(DAY, 4), delivery_on: step(DAY, 6), pieces: 12, weight_lb: 41000, size: '40 ft long', tarp: 'Yes', tarps_in: true, valid_until: step(DAY, 4), rates: [{ pos: 1, trailer: 'Flatbed', total_cents: 333300 }, { pos: 2, trailer: 'Conestoga', total_cents: 444400 }] }),
-    quote_(3, 'taken', -1, 'Peoria, IL', 'Denver, CO', 'Step deck', 'A wheel loader', 444400, { pickup_on: step(DAY, 3), delivery_on: step(DAY, 5), pieces: 1, weight_lb: 39800, valid_until: step(DAY, 4), said: yes_(0), needs: ['delivery contact', 'delivery hours'] }),
+    quote_(3, 'taken', -1, 'Peoria, IL', 'Denver, CO', 'Step deck', 'A wheel loader', 444400, { pickup_on: step(DAY, 3), delivery_on: step(DAY, 5), pieces: 1, weight_lb: 39800, valid_until: step(DAY, 4), said: yes_(0), needs: ['delivery contact', 'delivery hours'], have: { '0-street': '100 Sample Street', '0-who': 'Sample Name', '0-reach': 'name@example.com', '0-hours': '7 AM to 3 PM', '0-how': 'fcfs', '1-street': '200 Sample Avenue', '1-how': 'fcfs' } }),
     quote_(4, 'won', -3, 'Gary, IN', 'Tulsa, OK', 'Flatbed', 'Steel coils', 222200, { pickup_on: step(DAY, -1), delivery_on: step(DAY, 1), pieces: 3, weight_lb: 44000, valid_until: step(DAY, 2), said: yes_(-3), load: 'SAMPLE-3', mailed_on: step(DAY, -3) }),
     quote_(5, 'won', -5, 'Detroit, MI', 'Louisville, KY', 'Flatbed', 'Crated machine parts', 111100, { pickup_on: step(DAY, -3), delivery_on: step(DAY, -2), pieces: 4, weight_lb: 12600, valid_until: DAY, said: yes_(-5), load: 'SAMPLE-6' }),
     quote_(6, 'expired', -9, 'Pittsburgh, PA', 'Charlotte, NC', 'Conestoga', 'Aluminum coils', 222200, { pickup_on: step(DAY, -5), delivery_on: step(DAY, -4), pieces: 5, weight_lb: 38000, valid_until: step(DAY, -4) }),
@@ -147,8 +147,9 @@
     function mail_(n, state, d, from, to, trailer, freight, cents, p) { return { how: 'mail', sent_on: step(DAY, d), quote: 'SAMPLE-Q' + n, version: 1, pickup: from, delivery: to, pickup_on: p == null ? null : step(DAY, p), trailer: trailer, freight: freight, total_cents: cents, state: state }; }
   var MAILED = [mail_(21, 'won', -15, 'Cleveland, OH', 'Nashville, TN', 'Step deck', 'Machinery', 222200, -12), mail_(20, 'expired', -21, 'Milwaukee, WI', 'St. Louis, MO', 'Flatbed', 'Steel tubing', 111100, -18), mail_(19, 'won', -29, 'Gary, IN', 'Tulsa, OK', 'Flatbed', 'Steel coils', 222200, -27), mail_(18, 'closed', -38, 'Buffalo, NY', 'Richmond, VA', 'RGN', 'An excavator', 444400, -35), mail_(17, null, -45, 'Grand Rapids, MI', 'Pittsburgh, PA', 'Flatbed', 'Steel beams', 111100, null)];
   var next = 22, PER = 10;      // the office gives 20 at a time. Here fewer, so that "Show older quotes" can be seen
-  function rated(r) {
+  function rated(r, x) {
     var q = quote_(quotes.length + 1, 'open', 0, r.pickup, r.delivery, r.trailer, '', 333300, { made_on: local(Date.now()), pickup_on: r.day, trucks: r.trucks, per_truck: r.trucks > 1, valid_until: step(DAY, 5) }); q.quote = 'SAMPLE-Q' + next++;
+    function n(v) { return +String(v || '').replace(/,/g, '') || 0; } q.freight = x.freight; q.weight_lb = n(x.weight_lb); q.pieces = n(x.pieces); q.tarp = x.tarps; q.tarps_in = x.tarps === 'Yes';      // what they typed stands on their sample rate
     quotes.unshift(q); r.quote = q.quote; F.sent.add(r); return q;
   }
   function flat(t) { return String(t || '').toLowerCase(); }
@@ -157,12 +158,12 @@
     F.ask({ app: app, view: view, me: WHO, sample: true, urgent: rush, history: function () { return true; }, carry: function () { return carried; }, setCarry: function (c) { carried = c; }, loads: function () { return Promise.resolve(loads); }, map: MAP,
       send: function () { return Promise.resolve('real'); },      // nothing is sent: the page only shows what a customer sees next
       know: function (d) { WHO.name = d.name; WHO.company = d.company; WHO.phone = d.phone; who(); },
-      after: function (r, card) { if (!r) return; var q = rated(r), n = card.querySelector('.pt-next'); desk.fresh(); n.innerHTML = '<b>Your sample rate is here.</b> Luke types a real one himself, and it comes to your email. <a class="btn" href="#/quotes/' + q.quote + '">See the sample rate</a>'; } });
+      after: function (r, card, x) { if (!r) return; var q = rated(r, x), n = card.querySelector('.pt-next'); desk.fresh(); n.innerHTML = '<b>Your sample rate is here.</b> Luke types a real one himself, and it comes to your email. <a class="btn" href="#/quotes/' + q.quote + '">See the sample rate</a>'; } });
   }
   /* The same screens as the real portal (quote-page.js). The answers come from this page and nowhere else. */
   var NEEDS = ['street addresses', 'contacts', 'hours of operation', 'first come first served or by appointment'];
   function gave(n) { quotes.forEach(function (q) { if (q.quote === n) delete q.needs; }); }
-  var bench = { sample: true, step: PER, write: function (m) { gave(m.about.replace(/^Quote /, '')); return Promise.resolve(true); }, kept: function (about, all) { all.forEach(function (w) { F.sent.add({ id: 'd' + next++, kind: 'note', at: Date.now(), about: about, words: w }); }); }, view: view, form: drawForm, off: function (parts) { if (parts[1] === 'sent') F.request(app, parts[2] || '', { sample: true }); else drawForm(false); }, sent: function () { return F.sent.all(); }, me: function () { return WHO; },
+  var bench = { sample: true, drop: function () { carried = null; }, step: PER, write: function (m) { gave(m.about.replace(/^Quote /, '')); return Promise.resolve(true); }, kept: function (about, all) { all.forEach(function (w) { F.sent.add({ id: 'd' + next++, kind: 'note', at: Date.now(), about: about, words: w }); }); }, view: view, form: drawForm, off: function (parts) { if (parts[1] === 'sent') F.request(app, parts[2] || '', { sample: true }); else drawForm(false); }, sent: function () { return F.sent.all(); }, me: function () { return WHO; },
     again: function (q, fields) { carried = { fields: fields, quote: q.id || q.quote, named: q.quote ? 'quote ' + q.quote : 'your last request' }; location.hash = '#/quotes/new'; },
     load: function (q) { return Promise.resolve(loads.filter(function (l) { return l.id === q.load; })[0] || null); }, showLoad: function (l, then) { one(l, '', then); },
     source: {

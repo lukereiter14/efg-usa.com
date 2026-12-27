@@ -99,7 +99,8 @@ async function office(route) {
   let p;
   for (const h of ['#error=access_denied&error_code=otp_expired&error_description=x', '?error=access_denied&error_code=otp_expired', '?code=abcdef0123456789']) {
     set({}); p = await open(await context(), '/portal.html' + h); await p.waitForSelector('#pt-stale:not([hidden])');
-    ok(await p.isVisible('#pt-email') && !/error|code=/.test(await p.evaluate(() => location.href.split('/').pop())), h + ': one line, and the box for the email'); await shut(p);
+    ok(await p.isVisible('#pt-email') && !/error|code=/.test(await p.evaluate(() => location.href.split('/').pop())), h + ': one line, and the box for the email');
+    await p.fill('#pt-email', 'ann@example.com'); await p.click('#pt-signin-form [type=submit]'); await p.waitForSelector('#pt-sent:not([hidden])'); ok(await p.isHidden('#pt-stale'), h + ': a new code went out, the word on the old link is gone'); await shut(p);
   }
   set({ verify: 'dead' }); p = await open(await context(), '/portal.html#/enter/email/abcdefghijklmnopqrstu'); await p.waitForSelector('#pt-enter:not([hidden])'); ok(!auth.length, 'opening a link spends nothing'); await p.click('#pt-enter-go'); await p.waitForFunction(() => !document.querySelector('#pt-stale').hidden || !document.querySelector('#pt-enter-e').hidden); ok(await p.isHidden('#pt-dash'), 'a link used before does not open the portal'); await shut(p);
 
@@ -107,6 +108,7 @@ async function office(route) {
   p = await inside({ meta: {}, companies: [] }); ok(await p.isVisible('#hi-f'), 'the first time: name and company'); await p.fill('#hi-n', 'Ann Example'); await p.fill('#hi-c', 'Example Steel'); await p.click('#hi-f button[type=submit]'); await ready(p);
   ok(W.meta.full_name === 'Ann Example' && W.meta.company === 'Example Steel' && W.meta.asked === true, 'kept with the sign-in');
   ok(/We are connecting your loads\.\s+Until then we send updates by email\./.test(await text(p, '#pt-view')) && !/No loads yet/i.test(await text(p, '#pt-view')), 'not connected: it says what is true');
+  await go(p, '#/paperwork'); ok(/We are connecting your loads\./.test(await text(p, '#pt-view')) && !/went wrong|can.t show/.test(await text(p, '#pt-view')), 'not connected: Papers says the same, and no fault'); await go(p, '#/loads');
   await p.reload(); await p.waitForSelector('#pt-dash:not([hidden])'); await ready(p); ok(!await p.$('#hi-f'), 'asked once');
   await go(p, '#/quotes'); ok(await val(p, 'name') === 'Ann Example' && await val(p, 'company') === 'Example Steel' && await p.isHidden('#q-name') && /From Ann Example, Example Steel/.test(await text(p, '.qf-from')) && await val(p, 'portal_email') === 'ann@example.com' && !await p.$('#pt-qf input[type=email]'), 'the request knows who asks, and never asks the email'); await shut(p);
 
@@ -179,6 +181,7 @@ async function office(route) {
   await go(p, '#/load/live:T-2'); let g = await text(p, '#pt-view'); ok(/Check the truck before you load it/.test(g) && /Example Carrier/.test(g) && /USDOT 0000000|0000000/.test(g) && /T-90/.test(g) && /Doesn\u2019t match\? Don\u2019t load it\. Contact us\./.test(g) && await p.locator('.lt-truck').count() === 0, 'the truck to check, and no truck on the map before there is one: ' + g.slice(0, 900));
   await go(p, '#/load/live:T-3'); g = await text(p, '#pt-view'); ok(!/Example Carrier|T-91/.test(g) && /Check the truck/.test(g), 'the truck changed: the names are blank');
   await go(p, '#/load/live:T-4'); ok(!/Check the truck/.test(await text(p, '#pt-view')), 'delivered: nothing to check');
+  { const q = await inside({ loads: [L('T-7', ['Erie', 'PA'], ['Macon', 'GA'], 'Flatbed', day(2), day(4), null)] }, { viewport: { width: 393, height: 852 } }); await go(q, '#/load/live:T-7'); await pic(q, 'plain'); await q.setViewportSize({ width: 393, height: 852 }); const m = await q.evaluate(() => { const l = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return r.getBoundingClientRect(); }, d = l('.lt-only-now dd'); return [l('.pt-lh h2').left, l('.lt-only-now dt').left, document.querySelector('.lt-only-now dd').getBoundingClientRect().width, document.querySelector('.lt-only-now').getBoundingClientRect().width].map(Math.round); }); ok(Math.abs(m[0] - m[1]) <= 1 && m[2] === m[3], 'a load without dated facts on a phone: the next stop stands in line with the title and has the full width: ' + m); await shut(q); }
   ok((await p.$$eval('#pt-view button', b => b.filter(x => x.offsetParent && /repeat|back the other|same way|book/i.test(x.textContent)).map(x => x.textContent).join())) === 'Repeat this shipment', 'one button to repeat'); await p.click('#lp-repeat'); ok(await p.isVisible('#lp-next') && await p.isVisible('#lp-back'), 'the same way or back'); await p.click('#lp-back'); await p.waitForSelector('#pt-qf'); ok(/^Macon/.test(await val(p, 'pickup_city')) && /^Akron/.test(await val(p, 'delivery_city')) && !await val(p, 'pickup_date') && !await val(p, 'target').catch(() => ''), 'back the other way: the day is blank and there is no price'); await shut(p);
 
   // ================================================================ a phone
