@@ -394,31 +394,6 @@
 44,
 0.954
 ],
-"b-heavy-1100.webp": [
-"a62d2af1a2f0",
-36,
-0.943
-],
-"b-heavy-1500.webp": [
-"a62d2af1a2f0",
-14,
-0.889
-],
-"b-heavy-2000.webp": [
-"a62d2af1a2f0",
-14,
-0.908
-],
-"b-heavy-480.webp": [
-"a62d2af1a2f0",
-44,
-0.954
-],
-"b-heavy-800.webp": [
-"a62d2af1a2f0",
-44,
-0.953
-],
 "b-loader-lowboy-1100.webp": [
 "3731beb1d895",
 62,
@@ -543,6 +518,31 @@
 "d901d2eef23b",
 50,
 0.943
+],
+"b-oversize-tank-1100.webp": [
+"fa0b70deb53f",
+62,
+0.937
+],
+"b-oversize-tank-1500.webp": [
+"fa0b70deb53f",
+62,
+0.943
+],
+"b-oversize-tank-2100.webp": [
+"fa0b70deb53f",
+44,
+0.941
+],
+"b-oversize-tank-480.webp": [
+"fa0b70deb53f",
+62,
+0.94
+],
+"b-oversize-tank-800.webp": [
+"fa0b70deb53f",
+62,
+0.935
 ],
 "b-pipe-yard-1100.webp": [
 "b62aabe94b9a",
@@ -772,26 +772,6 @@
 "b-step-deck-800.webp": [
 "e7558ebdb220",
 50,
-0.943
-],
-"b-tank-1100.webp": [
-"9eb26d031590",
-62,
-0.936
-],
-"b-tank-1500.webp": [
-"9eb26d031590",
-50,
-0.935
-],
-"b-tank-480.webp": [
-"9eb26d031590",
-74,
-0.942
-],
-"b-tank-800.webp": [
-"9eb26d031590",
-74,
 0.943
 ],
 "b-timber-1100.webp": [
