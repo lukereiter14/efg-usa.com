@@ -128,6 +128,7 @@
 #mr .mr-q>summary{display:flex;align-items:center;width:max-content;min-height:44px;padding:0;border:0;background:none;font:400 1rem/1.4 var(--f);color:var(--fg);text-decoration:underline;text-decoration-color:var(--ln2);text-underline-offset:4px;list-style:none;cursor:pointer}
 #mr .mr-q>summary::-webkit-details-marker{display:none}#mr .mr-q>summary::after,#mr .mr-q>summary::before{content:none}
 #mr .mr-q li{padding:0;font-size:.9375rem;line-height:1.45;color:var(--dm);overflow-wrap:anywhere}#mr .mr-q li a{display:inline-block;padding:10px 0;color:var(--fg)}#mr .mr-q>p{max-width:80ch;margin:12px 0;font-size:.9375rem;color:var(--dm)}
+#mr .mr-more{min-height:48px;padding:3px 20px 0;border:0;border-radius:3px;background:var(--or);color:#121518;font:800 1.0625rem/1.2 var(--f);cursor:pointer}
 #mr .mr-foot>a,#mr .mr-foot>p{min-height:44px;display:inline-flex;align-items:center;color:var(--fg)}
 #mr .mr-nr{font:600 .9375rem/1.4 var(--m)}
 #mr .mr-tab{position:relative;max-width:100%;overflow-x:auto;margin:10px 0 22px}
@@ -136,6 +137,8 @@
 #mr .mr-tab :is(th,td){padding:6px 10px 5px 0;border:0;border-bottom:1px solid var(--ln);background:none;text-align:left;vertical-align:bottom;font:400 .875rem/1.3 var(--m);color:var(--fg);text-transform:none;letter-spacing:0}
 #mr .mr-tab thead th{font:700 .875rem/1.25 var(--f);color:var(--w)}#mr .mr-tab tbody th{white-space:nowrap}#mr .mr-tab tbody .w{white-space:normal;font-family:var(--f)}
 #mr :is(a,summary,button):focus-visible{outline:3px solid var(--or);outline-offset:3px}
+/* only on paper: whose report it is, where it lives, what it stands on */
+#mr .mr-pr{display:none}
 /* the Monday report */
 #mr .mr-rep .mr-h{max-width:24ch;margin-top:22px}
 #mr .mr-rep .mr-tiles{margin-top:24px}#mr .mr-rep .mr-tm{margin-top:9px}
@@ -146,7 +149,6 @@
 #mr .mr-three p{margin-top:10px;font-size:1.0625rem;line-height:1.5;text-wrap:pretty;overflow-wrap:anywhere}
 /* each line draws once as it comes into view */
 @media (prefers-reduced-motion:no-preference){
-#mr .mr-rep .big .mr-plot{height:210px}#mr .mr-rep .mr-plot{height:140px}#mr .mr-rep :is(.mr-two,.mr-three,.mr-twin){gap:20px;margin-top:20px}
 #mr .mo .mr-plot>svg,#mr .mo .mr-board svg{clip-path:inset(-10px 100% -10px 0)}#mr .mo :is(.mr-dot,.mr-end){opacity:0}
 #mr .in .mr-plot>svg,#mr .in .mr-board svg{clip-path:inset(-10px -10px -10px 0);transition:clip-path .6s cubic-bezier(.3,.6,.2,1)}#mr .in :is(.mr-dot,.mr-end){opacity:1;transition:opacity .2s .5s}
 }
@@ -159,7 +161,9 @@
 #mr .mr-take{padding:26px 26px 22px}
 }
 @media (min-width:1080px){
-#mr .mr-l2{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:48px;padding:30px 0 34px}#mr .mr-l2.one{grid-template-columns:minmax(0,1fr)}
+#mr .mr-open .mr-h{max-width:34ch;font-size:clamp(2.75rem,1.4rem + 2vw,3.5rem)}
+@media screen{#mr .mr-side2 .mr-pair i{height:46px}}
+#mr .mr-l2{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:40px;padding:30px 0 34px}#mr .mr-l2.one{grid-template-columns:minmax(0,1fr)}
 #mr .mr-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
 #mr .mr-two{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:48px;margin-top:44px}
 #mr .big .mr-draw{position:relative}#mr :is(.big,.wide) .mr-range{position:absolute;right:0;top:20px;margin:0}#mr .mr-two .big figcaption{padding-right:240px}#mr .mr-rep .big figcaption{padding-right:0}
@@ -170,11 +174,38 @@
 #mr .mr-two .mr-bn{font-size:.9375rem}#mr .mr-two .mr-board svg{height:20px}#mr .mr-two .mr-board li{padding:6px 0 7px}
 #mr .mr-four .mr-fig{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}#mr .mr-four{row-gap:0}
 }
-@media (max-width:639px){#mr .mr-read:has(.b)>b{flex-basis:100%}#mr .mr-mix{display:grid;gap:0}#mr .mr-mix li{display:flex;gap:12px;align-items:baseline;padding:8px 0 7px 12px;border-top:0;border-left:10px solid var(--or)}#mr .mr-mix b{min-width:3rem}}
+@media (max-width:639px){
+/* a phone: the headline and the first four figures on the first screen, then the takeaway; everything after it a size smaller */
+#mr{--gap:34px}
+#mr .mr-open{display:flex;flex-direction:column}#mr .mr-open :is(.mr-lead,.mr-l2){display:contents}#mr .mr-open .mr-tiles{order:1}#mr .mr-open .mr-take{order:2;margin-top:14px}
+#mr .mr-top{padding-bottom:7px;font-size:.8125rem}
+#mr .mr-h,#mr .mr-rep .mr-h{max-width:none;margin-top:14px;font-size:clamp(1.625rem,7.35vw,2.125rem);line-height:1.04}#mr .mr-h span+span{margin-top:.08em}
+#mr .mr-say{margin:8px 0 14px;font-size:1rem;line-height:1.38}
+#mr .mr-go{min-height:44px;margin:0 0 14px}
+#mr .mr-take{padding:15px 16px 12px;font-size:1.25rem}
+#mr .mr-tiles li{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:10px;padding:8px 10px 6px}#mr .mr-tiles li>:not(.mr-tb,.mr-spark){grid-column:1/-1}
+#mr .mr-tn{font-size:.875rem}#mr .mr-tn small{font-size:.8125rem}#mr .mr-tb{margin-top:5px;font-size:1.625rem}#mr .mr-spark{height:22px;margin:5px 5px 0 0}
+#mr .mr-tm,#mr .mr-rep .mr-tm{margin-top:5px;font-size:.875rem;line-height:1.3}#mr .mr-tm2{margin-top:0;font-size:.875rem;line-height:1.3}#mr .mr-spark+.mr-tm2{margin-top:5px}#mr .mr-tw{padding-top:4px;align-self:end}
+#mr .mr-rep .mr-tiles{margin-top:0}
+#mr :is(.mr-two,.mr-twin){gap:26px;margin-top:28px}#mr :is(.mr-four,.mr-chb){gap:26px}#mr .mr-side2{gap:22px}#mr .mr-three{gap:20px;margin-top:28px}
+#mr .mr-fig{padding-top:13px}#mr .mr-sub{margin-top:4px;font-size:.875rem}#mr .mr-draw{margin-top:9px}#mr .mr-text{margin-top:5px;font-size:.9375rem;line-height:1.42}
+#mr .mr-plot{height:118px;margin-top:8px}#mr .big .mr-plot{height:205px}#mr .wide .mr-plot{height:150px}#mr .mr-x{margin-top:4px}
+#mr .mr-board li{padding:4px 0 2px}#mr .mr-board svg{height:15px;margin-top:1px}#mr .mr-bn{font-size:.875rem}#mr .mr-bv{font-size:1rem}
+#mr .mr-board .mr-over{height:auto;margin:0}#mr .mr-board .mr-over{inset:0}
+#mr .mr-sec>h2{margin-bottom:10px}
+#mr .mr-wire h2{margin-bottom:4px}#mr .mr-wire ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-top:10px}#mr .mr-wire li{display:block;padding:11px 0 9px}#mr .mr-wire span{display:block;margin-top:3px;font-size:.9375rem;line-height:1.35}
+#mr .mr-next li{grid-template-columns:4.2rem minmax(0,1fr);padding:7px 0 6px}#mr .mr-next b{font-size:1rem}#mr .mr-next span{font-size:.9375rem;line-height:1.35}
+#mr .mr-ch{gap:14px;margin-top:44px}#mr .mr-chn p{max-width:none;margin-top:5px;font-size:1rem}
+#mr .mr-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}#mr .mr-map svg{grid-column:1/-1}#mr .mr-map li{padding:3px 0;font-size:.9375rem}#mr .mr-map h4{margin-bottom:5px;font-size:.9375rem}
+#mr .mr-map li b{font-size:.875rem}
+#mr .mr-read:has(.b)>b{flex-basis:100%}#mr .mr-mix{display:grid;gap:0}#mr .mr-mix{margin:18px 0 12px}#mr .mr-mix li{display:flex;gap:12px;align-items:baseline;padding:4px 0 3px 12px;border-top:0;border-left:10px solid var(--or)}#mr .mr-mix b{min-width:3rem}
+}
 @media (forced-colors:active){#mr :is(path,rect){forced-color-adjust:none}}
 @media print{
 #mr{--g0:#fff;--g1:#fff;--ln:#C9CFD4;--ln2:#8C979F;--w:#121518;--fg:#1F2328;--dm:#4A545D;--sv:#5B6670;--or2:#B8430A;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
-#mr .mr-take{background:#fff;color:#121518;border:2px solid #B8430A}html:has(#mr.page),body:has(#mr.page){background:#fff}#mr .mr-rep{zoom:.86}body:has(#mr.page) :is(.hd,.ft,.pbar){display:none}#mr .mr-range,#mr .mr-foot,#mr .mr-go{display:none}#mr :is(.mr-fig,.mr-tiles,.mr-three,.mr-take,li){break-inside:avoid}
+#mr .mr-take{background:#fff;color:#121518;border:2px solid #B8430A}html:has(#mr.page),body:has(#mr.page){background:#fff}#mr .mr-rep{zoom:.84}#mr .mr-rep .big .mr-plot{height:210px}#mr .mr-rep .mr-plot{height:135px}#mr .mr-rep :is(.mr-two,.mr-three,.mr-twin){gap:20px;margin-top:20px}
+#mr .mr-pr{display:flex;justify-content:space-between;gap:20px;margin:0 0 12px;font:400 .875rem/1.4 var(--f);color:var(--dm)}#mr .mr-pr b{font:900 1.125rem/1.2 var(--f);color:var(--w)}#mr .mr-rep>.mr-pr:last-child{margin:16px 0 0;padding-top:8px;border-top:1px solid var(--ln2)}
+body:has(#mr.page) :is(.hd,.ft,.pbar){display:none}#mr .mr-range,#mr .mr-foot,#mr .mr-go{display:none}#mr :is(.mr-fig,.mr-tiles,.mr-three,.mr-take,li){break-inside:avoid}
 #mr .mo .mr-plot>svg,#mr .mo .mr-board svg{clip-path:none}#mr .mo :is(.mr-dot,.mr-end){opacity:1}
 }
 /* on open-deck-market.html */

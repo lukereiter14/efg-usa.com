@@ -5,7 +5,7 @@
     "date: the Monday. It shows from that day on (Central time) and is its address: portal.html#/market/2026-12-28 and open-deck-market.html?report=2026-12-28. After 8 days it moves to Monday reports.",
     "head: a position in plain words, 80 letters at most. proof: the one or two facts that back it. takeaway: one judgement, 20 words at most. src: the sources behind these.",
     "readings: three or four, each name, big, unit (may be left out), line, when (with the year), src.",
-    "charts: two to four, by name: gap, board, steel, orders, building, homes, stock, price, jobs, trucks, diesel. Each needs through, the newest month it may show, so the report never changes later. title, text and years may be set. pair draws two or three stated figures: title, sub, rows like [\"Loads posted\", 24.7].",
+    "charts: two to four, by name: gap, board, steel, orders, building, homes, stock, price, jobs, tonnage, trucks, diesel. Each needs through, the newest month it may show, so the report never changes later. title, text and years may be set. pair draws two or three stated figures: title, sub, rows like [\"Loads posted\", 24.7].",
     "changed, why, next: text of 35 to 60 words, and src.",
     "figures: every figure in the words, once. From our own file: say, from (the series), how (year: change on the year, month: change on the month before, value: the figure itself, change: how many more or fewer than a year ago), month. From a named source: say, src, what (what was counted). Whole numbers up to 31 and dates need no entry.",
     "sources: name, when (with the year) and an https link.",

@@ -14,9 +14,10 @@ for (const [name, f] of [['market-updates.json', F], ['the example', X]]) {
   f.updates.forEach((u, i) => { same(R.faults(u), [], name + ' ' + u.date); if (!R.faults(u).length) R.tooLong(u).forEach(w => console.log('READS LONG ' + u.date + ': ' + w)); if (i) ok(f.updates[i - 1].date > u.date, name + ': newest first, one for each day'); });
 }
 // the newest report against the figures it quotes. An older one keeps the words it was posted with, whatever is revised later
-for (const f of [F, X]) if (f.updates[0]) { const off = R.check(f.updates[0], D); if (f === F && R.age(f.updates[0].date, new Date().toISOString().slice(0, 10)) > 7) off.forEach(w => console.log('REVISED SINCE: ' + w)); else same(off, [], f.updates[0].date + ': its figures are the ones in the file'); }
+// REFRESH=1 is the evening run that only brings new figures (.github/workflows/market-figures.yml): a revision is said, and does not hold the figures back
+for (const f of [F, X]) if (f.updates[0]) { const off = R.check(f.updates[0], D); if (process.env.REFRESH || f === X && R.line(D, 'steel').last !== '2026-11' || f === F && R.age(f.updates[0].date, new Date().toISOString().slice(0, 10)) > 7) off.forEach(w => console.log('REVISED SINCE: ' + w)); else same(off, [], f.updates[0].date + ': its figures are the ones in the file'); }
 same(R.tooLong(X.updates[0]), [], 'the example is a good length');
-{ const u = copy(X.updates[0]); u.figures.find(f => f.from === 'steel').say = '12.4%'; ok(R.check(u, D).length === 1, 'a wrong figure is found'); }
+{ const u = copy(X.updates[0]), was = R.check(u, D).filter(x => !/steel/.test(x)).length; u.figures.find(f => f.from === 'steel').say = '12.4%'; ok(R.check(u, D).length === was + 1, 'a wrong figure is found'); }
 ok(!/Test example|Test report|example\.com|_example/.test(JSON.stringify(F.updates)), 'no test report on the site');
 ok(!/market-update-example/.test(['portal.html', 'portal-sample.html', 'open-deck-market.html', 'portal-tool-market-data.html', 'assets/portal-market.js', 'assets/portal-market-data.js', 'assets/insights.js', 'assets/market-report.js'].map(read).join('')), 'the site never loads the example');
 // a rate, however it is written, in every place a report has words
@@ -95,7 +96,7 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
       const p = await open(k, { w, loads: LOADS }); await snap(p, 'market'); const f = await clean(p, p.where);
       ok(await head(p) === HEAD && f.figs === 6 && f.take === 1 && await p.locator('.mr-tiles>*').count() >= 4, p.where + ': whole before the first report: ' + f.figs); ok(!/No report|not posted|coming soon/i.test(f.text) && !await p.$('.mr-past'), p.where + ': nothing says something is missing');
       ok(await text(p, '#mk-next') === 'Next report Monday, December 28', p.where + ': the next one');
-      if (w === 393) ok(await p.$eval('.mr-tiles', e => e.getBoundingClientRect().top) < 852, p.where + ': the figures begin on the first screen');
+      if (w === 393) ok(await p.$$eval('.mr-tiles .mr-tb', a => a.slice(0, 4).every(e => e.getBoundingClientRect().bottom < 852)), p.where + ': four key figures on the first screen');
       ok(await p.$eval('.ap-nav', e => e.scrollWidth <= e.clientWidth) && await p.getAttribute('.ap-nav a[data-v=market]', 'aria-current') === 'page', p.where + ': the menu holds, Market is in it');
       ok(await p.$$eval('.ap-nav a', a => a.filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.width >= 40; })), p.where + ': a menu entry is large enough to tap');
       await shut(p); ok(await wide(p) <= 0, p.where + ': sideways when all is open: ' + await wide(p)); await done(p);
@@ -132,7 +133,8 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
     // ---- files that do not come
     p = await open(k, { file: null }); ok(await head(p) === HEAD && !await text(p, '#mk-next'), k + ': without the reports file the market stands'); await done(p);
     p = await open(k, { note: null }); ok(await head(p) === HEAD && !await p.$('.mr-wire') && !await p.$('.mr-next'), k + ': without the note too'); await done(p);
-    p = await open(k, { data: null }); ok(/can\u2019t show the market right now/.test(await text(p, '#mk')), k + ': no figures is said plainly'); await snap(p, 'missing'); await p.context().unroute('**/market-data.json'); await p.click('#mk-again'); await p.waitForSelector('#mr-h'); ok(true, k + ': Try again works'); await done(p);
+    p = await open(k, { data: null, w: 393 }); ok(await head(p) === HEAD && await p.locator('.mr-tiles li').count() === 6 && !/in a row/.test(await text(p, '#mk')) && await p.getAttribute('#mk-down a[target]', 'href') === 'open-deck-market.html' && await wide(p) <= 0, k + ': without the figures file the headline and the six figures still stand'); await snap(p, 'missing'); await p.context().unroute('**/market-data.json'); await p.click('#mk-again'); await p.waitForSelector('#mr-h'); ok(true, k + ': Try again works'); await done(p);
+    p = await open(k, { data: null, today: '2027-07-10' }); ok(!await p.$('.mr-tiles') && /open deck market/i.test(await head(p)) && await p.isVisible('#mk-again'), k + ': and leave once they are old'); await done(p);
     p = await open(k, { data: { ...D, series: {} } }); ok(!!await p.$('#mk-down'), k + ': a broken figures file is no file'); await done(p);
 
     // ---- keyboard

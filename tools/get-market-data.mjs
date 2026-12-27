@@ -3,7 +3,7 @@
 //   node tools/get-market-data.mjs --from=folder   rebuild from files saved before: get-<series>.csv, get-<series>.json, get-bts.json
 // It checks each file and writes all of it or nothing: a wrong file, a missing month, or a newest month older than the one we have stops the run.
 // Then run node tools/make-insights.js, which draws the pages from this one file. tools/PORTAL-MARKET.md has the whole routine.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import price from './price-shape.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, 'data/market.json'), from = (process.argv.find(a => a.startsWith('--from=')) || '').slice(7);
 const wait = ms => new Promise(r => setTimeout(r, ms)), MONTHS = 252, WEEKS = 157;
 const fred = id => ({ kind: 'fred', id, page: 'https://fred.stlouisfed.org/series/' + id, url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id });
@@ -26,7 +26,7 @@ const SERIES = [
   ['sales', 'Heavy truck sales', fred('HTRUCKSSAAR'), 'US Bureau of Economic Analysis' + via, 1000],
   ['tonnage', 'Truck tonnage, all trailers', bts('truck_d11'), 'US Bureau of Transportation Statistics, from the American Trucking Associations report'],
   ['diesel', 'Diesel, US average', fred('GASDESW'), 'US Energy Information Administration' + via, 1, 'week'],
-  ['price', 'Long-distance specialized trucking, producer prices', fred('PCU484230484230P'), 'US Bureau of Labor Statistics, producer prices' + via]   // DIRECTION ONLY: make-insights.js turns it into heights
+  ['price', 'Long-distance specialized trucking, producer prices', fred('PCU484230484230P'), 'US Bureau of Labor Statistics, producer prices' + via]   // DIRECTION ONLY: price-shape.js takes every figure out before it is written
 ];
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null, seen = new Map(), nextMonth = m => { const [y, n] = m.split('-').map(Number); return n === 12 ? y + 1 + '-01' : y + '-' + String(n + 1).padStart(2, '0'); };
 async function text(f, key) {
@@ -41,7 +41,7 @@ function rows(f, t) {
   const j = JSON.parse(t), list = Array.isArray(j) ? j : j.status === 'REQUEST_SUCCEEDED' ? j.Results.series[0].data : null; if (!list) return null;
   return list.filter(x => /^M(0\d|1[0-2])$/.test(x.period)).map(x => [x.year + '-' + x.period.slice(1) + '-01', +x.value, (x.footnotes || []).some(n => n.code === 'P')]).sort((a, b) => a[0] < b[0] ? -1 : 1);
 }
-const out = { _how: 'Written by tools/get-market-data.mjs. Do not edit. v holds one figure a month (diesel: a week) from "from" on. hi and lo: the last time it stood this high or this low, over the whole history. price is direction only: no figure from it may reach a page or an assets file.', read: from && old ? old.read : new Date().toISOString().slice(0, 10), series: {} };
+const out = { _how: 'Written by tools/get-market-data.mjs. Do not edit. v holds one figure a month (diesel: a week) from "from" on. hi and lo: the last time it stood this high or this low, over the whole history. price holds steps, not figures: how it stood against the year before, in twelve sizes (tools/price-shape.js). The index itself is never written here.', read: from && old ? old.read : new Date().toISOString().slice(0, 10), series: {} };
 for (const [key, name, f, source, scale = 1, every = 'month'] of SERIES) {
   const was = old && old.series[key], cut = s => every === 'week' ? s : s.slice(0, 7);
   let r = rows(f, await text(f, key));
@@ -53,8 +53,9 @@ for (const [key, name, f, source, scale = 1, every = 'month'] of SERIES) {
   k.forEach((x, i) => { if (i && !(every === 'week' ? Date.parse(x[0]) - Date.parse(k[i - 1][0]) === 6048e5 : x[0] === nextMonth(k[i - 1][0]))) throw new Error(f.id + ': a gap before ' + x[0]); });
   if (k.length < (every === 'week' ? WEEKS : 120)) throw new Error(f.id + ': only ' + k.length + ' rows');
   if (was && r[n][0] < was.newest) throw new Error(f.id + ' went backwards: ' + was.newest + ' to ' + r[n][0]);
+  if (key === 'price') { const steps = price.shape(r.map(x => x[1])); out.series[key] = { name, series: f.id, source, page: f.page, download: f.url, every, from: r[n - steps.length + 1][0], newest: r[n][0], steps }; continue; }
   const hi = r.slice(0, n).filter(x => x[1] >= now).pop(), lo = r.slice(0, n).filter(x => x[1] <= now).pop();
   out.series[key] = { name, series: f.id, source, page: f.page, download: f.url, every, from: k[0][0], newest: r[n][0], ...(r[n][2] ? { preliminary: true } : {}), starts: was && f.kind === 'bls' ? was.starts : r[0][0], hi: hi ? hi[0] : '', lo: lo ? lo[0] : '', v: k.map(x => x[1]) };
 }
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (m, a) => '[' + a.replace(/\s+/g, '') + ']') + '\n');
-for (const k in out.series) console.log(k.padEnd(10), out.series[k].newest, 'last as high ' + (out.series[k].hi || 'never'), 'last as low ' + (out.series[k].lo || 'never'));
+for (const k in out.series) console.log(k.padEnd(10), out.series[k].newest, k === 'price' ? 'direction only' : 'last as high ' + (out.series[k].hi || 'never') + ', last as low ' + (out.series[k].lo || 'never'));

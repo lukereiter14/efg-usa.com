@@ -2,20 +2,13 @@
 //   node tools/get-market-data.mjs           first: fetch the newest figures
 //   node tools/make-insights.js              then: draw
 //   node tools/make-insights.js --check      say if the page or the file is behind
-// No libraries, no AI. The words come from the rules in assets/market-report.js. What trucking charges leaves here as heights on a picture, never as a figure.
+// No libraries, no AI. The words come from the rules in assets/market-report.js. What trucking charges is in the file as steps with no figure (tools/price-shape.js).
 'use strict';
 const fs = require('fs'), path = require('path'), R = require('../assets/market-report.js');
-const root = path.join(__dirname, '..'), at = f => path.join(root, f), SRC = at('tools/data/market.json'), PAGE = at('open-deck-market.html'), FEED = at('assets/market-data.json');
+const root = path.join(__dirname, '..'), at = f => path.join(root, f), SRC = at('tools/data/market.json'), PAGE = at('open-deck-market.html'), FEED = at('assets/market-data.json'), PORTAL = at('assets/portal-market.js');
 
-/* Trucking prices against the same months a year before, averaged over three months: a height for each month, 0 is the top. near: closer to the middle than this reads "about the same" */
-function heights(p) {
-  const y = p.v.map((v, i) => i > 11 ? (v / p.v[i - 12] - 1) * 100 : null), t = []; for (let i = 14; i < y.length; i++) t.push((y[i] + y[i - 1] + y[i - 2]) / 3);
-  const v = t.slice(-120), hi = Math.max(...v, 1) * 1.12, lo = Math.min(...v, -1) * 1.5, h = x => +((hi - x) / (hi - lo) * 100).toFixed(1), NEAR = 0.5, last = v[v.length - 1], side = x => Math.abs(x) < NEAR ? 0 : Math.sign(x);
-  let k = v.length - 1; while (k && side(v[k - 1]) === side(last)) k--; const from = R.add(p.newest, -(v.length - 1));
-  return { name: 'Long-distance specialized trucking', source: p.source, page: p.page, from, mid: h(0), near: +(NEAR / (hi - lo) * 100).toFixed(2), above: side(last) > 0, below: side(last) < 0, since: R.add(from, k), h: v.map(h) };
-}
 function feed(src) {
-  const out = { _how: 'Written by tools/make-insights.js from tools/data/market.json. Do not edit. price holds heights on a picture, not figures.', read: src.read, series: {}, price: heights(src.series.price) };
+  const out = { _how: 'Written by tools/make-insights.js from tools/data/market.json. Do not edit. price holds steps on a picture, not figures.', read: src.read, series: {}, price: (({ source, page, from, steps }) => ({ name: 'Long-distance specialized trucking', source, page, from, steps }))(src.series.price) };
   for (const k in src.series) if (k !== 'price') { const { name, source, page, every, from, preliminary, starts, hi, lo, v } = src.series[k], cut = every === 'week' ? 0 : Math.max(0, v.length - 252); out.series[k] = { name, source, page, every, from: cut ? R.add(from, cut) : from, starts, hi, lo, ...(preliminary ? { preliminary } : {}), v: v.slice(cut) }; }
   return out;
 }
@@ -38,28 +31,30 @@ function map() {
       <p class="mr-by">Metals, metal goods, wood products, machinery, boats and rail equipment moved by truck. Federal freight survey, 2022, the newest there is. <a href="open-deck-lanes.html">See the freight lane map</a></p>`;
 }
 
-const CHARTS = [['gap'], ['board'], ['steel'], ['orders'], ['building'], ['homes'], ['stock'], ['price'], ['jobs'], ['trucks'], ['diesel']];
+const CHARTS = [['gap'], ['board'], ['steel'], ['orders'], ['building'], ['homes'], ['stock'], ['price'], ['tonnage'], ['trucks'], ['diesel']];
 function parts(D) {
-  const f = (id, c) => R.fig(D, id, undefined, c), chap = (id, name, line, body) => `
+  const f = (id, c) => R.fig(D, id, { today: D.read }, c), chap = (id, name, line, body) => `
     <section class="mr-ch" aria-labelledby="mr-${id}"><div class="mr-chn"><h2 id="mr-${id}">${name}</h2><p>${line}</p></div><div class="mr-chb">${body}</div></section>`;
   return {
-    lead: R.leadHtml(D, '', 'h1') + R.tilesHtml(D) + '<div class="mr-two">' + f('gap', 'big') + f('board') + '</div>',
+    lead: '<div class="mr-open">' + R.leadHtml(D, D.read, 'h1') + R.tilesHtml(D, D.read) + '</div>' + '<div class="mr-two">' + f('gap', 'big') + f('board') + '</div>',
     chapters: chap('ch1', 'What needs a deck', 'Mills, machine builders and job sites decide how much open deck freight there is.', f('steel', 'wide') + f('orders') + f('building') + f('homes') + f('stock')) +
-      chap('ch2', 'What hauls it', 'Prices, people, new trucks and fuel decide how easily it moves.', f('price', 'wide') + f('jobs') + f('trucks') + f('diesel', 'wide')) +
+      chap('ch2', 'Trucks and fuel', 'What trucking charges, how much freight moves, how many trucks fleets buy and what fuel costs.', f('price', 'wide') + f('tonnage') + f('trucks') + f('diesel', 'wide')) +
       chap('ch3', 'Where it moves', 'Where open deck freight is made, and where it is headed.', map()),
-    foot: R.foot(D, CHARTS)
+    foot: R.foot(D, CHARTS, null, '', D.read)
   };
 }
 function fill(html, p) {
   for (const k in p) { const a = `<!--mr:${k}-->`, b = `<!--/mr:${k}-->`, i = html.indexOf(a), j = html.indexOf(b); if (i < 0 || j < i) throw new Error('The page lost its mark ' + a); html = html.slice(0, i + a.length) + p[k] + html.slice(j); }
   return html;
 }
-module.exports = { heights, feed, parts, fill, CHARTS };
+/* The portal keeps a small copy of the headline and the six figures in its own script, for the day the files do not come. Every line in it carries its month */
+function spare(js, D) { const a = js.indexOf('/*spare*/'), b = js.indexOf('/*end*/'); if (a < 0 || b < a) throw new Error('assets/portal-market.js lost its spare mark'); return js.slice(0, a + 9) + JSON.stringify({ through: R.line(D, 'steel').last, html: '<div class="mr-open">' + R.leadHtml(D, D.read, 'h2') + R.tilesHtml(D) + '</div>' }) + js.slice(b); }
+module.exports = { feed, parts, fill, spare, CHARTS };
 
 if (require.main === module) {
   const D = feed(JSON.parse(fs.readFileSync(SRC, 'utf8'))), text = JSON.stringify(D, null, 1).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (m, a) => '[' + a.replace(/\s+/g, '') + ']') + '\n', html = fs.readFileSync(PAGE, 'utf8');
   if (!R.sound(D)) { console.error('The file is not whole.'); process.exit(1); }
-  const out = fill(html, parts(D));
-  if (process.argv[2] === '--check') { const late = [out === html ? '' : 'open-deck-market.html', fs.existsSync(FEED) && fs.readFileSync(FEED, 'utf8') === text ? '' : 'assets/market-data.json'].filter(Boolean); console.log(late.length ? 'OUT OF DATE ' + late.join(' and ') + ': run node tools/make-insights.js' : 'the page and the portal match the file'); process.exit(late.length ? 1 : 0); }
-  fs.writeFileSync(PAGE, out); fs.writeFileSync(FEED, text); console.log(R.lead(D).head + '\n' + R.lead(D).take);
+  const out = fill(html, parts(D)), js = fs.readFileSync(PORTAL, 'utf8'), kept = spare(js, D);
+  if (process.argv[2] === '--check') { const late = [out === html ? '' : 'open-deck-market.html', fs.existsSync(FEED) && fs.readFileSync(FEED, 'utf8') === text ? '' : 'assets/market-data.json', kept === js ? '' : 'assets/portal-market.js'].filter(Boolean); console.log(late.length ? 'OUT OF DATE ' + late.join(' and ') + ': run node tools/make-insights.js' : 'the page and the portal match the file'); process.exit(late.length ? 1 : 0); }
+  fs.writeFileSync(PAGE, out); fs.writeFileSync(FEED, text); fs.writeFileSync(PORTAL, kept); console.log(R.lead(D).head + '\n' + R.lead(D).take);
 }

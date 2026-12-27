@@ -1,0 +1,40 @@
+# Fetches the public market figures each weekday evening, draws open-deck-market.html and the portal's file again, checks them, and saves them to main.
+# Plain code: no AI, no key. If a source is down, a file looks wrong or a check fails, the run stops and the site stays as it was.
+# It never writes a Monday report and never touches assets/market-note.json or assets/market-updates.json. To stop it, disable it under Actions.
+name: market-figures
+on:
+  schedule:
+    - cron: '23 22 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: market-figures
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/get-market-data.mjs
+      - run: node tools/make-insights.js
+      - name: Check the figures and the words made from them
+        env:
+          REFRESH: '1'
+        run: node tools/test-insights.js && node tools/test-portal-market.js data
+      - name: Save, only when a figure changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -I'"read":' -- tools/data/market.json; then echo "No new figures."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/data/market.json assets/market-data.json assets/portal-market.js open-deck-market.html
+          git commit -m "Market figures refreshed"
+          git push
+          # a push made with this token does not start a Pages build by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Ask for the Pages build by hand."
