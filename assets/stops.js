@@ -65,6 +65,8 @@
   function hours(s) { return s.from && s.to ? sayTime(s.from) + ' to ' + sayTime(s.to) : s.from ? 'from ' + sayTime(s.from) : s.to ? 'by ' + sayTime(s.to) : ''; }
   function town(s) { return s.city + (s.state ? ', ' + s.state : ''); }
   function many(n) { return n + (n === 1 ? ' piece' : ' pieces'); }
+  /* A stop with details and no city. They cannot stand in the notes of a plain load, for nobody could tell where they belong. A day alone is not a detail: the form keeps it. */
+  function lost(s) { var x = {}, k; if (s.city) return false; for (k in s) if (k !== 'day') x[k] = s[k]; return !!(s.zip || facts(x)); }
   function name(s) { return s.kind === 'delivery' ? 'Delivery' : 'Pickup'; }
   /* What is known of a stop beside its town, as short sentences. */
   function facts(s) {
@@ -173,17 +175,21 @@
     }
     function calm() { cards.forEach(function (c) { mark(c, '', ''); }); }
     function changed() { draw(); if (o.changed) o.changed(); }
-    function pair() { return cards.length === 2 && cards[0].kind === 'pickup' && cards[1].kind === 'delivery'; }
+    function pair() { return cards.length === 2 && cards[0].kind === 'pickup' && cards[1].kind === 'delivery' && !cards.some(function (c) { return lost(raw(c)); }); }      // a stop that waits for its city stays a card, or its details would have no place
     function settle() {      // the list has another shape now
       calm(); changed(); if (pair() && o.pair) { o.pair(); return true; }
       look(); return false;
     }
-    /* Two cards that do not make a load: the words stand there at once, on an open card. */
+    /* Two cards that do not make a load, or a stop with details and no city: the words stand there at once, on an open card. */
     function look() {
-      var l = cards.length === 2 ? problems(list()).filter(function (p) { return p.key === 'kind' && !cards[p.stop - 1].locked; }) : [];
+      var l = cards.length === 2 ? problems(list()).filter(function (p) { var c = cards[p.stop - 1]; return !c.locked && (p.key === 'kind' || p.key === 'city' && lost(raw(c))); }) : [];
       l.forEach(function (p) { cards[p.stop - 1].open = true; }); if (l.length) { draw(); show(l); }
     }
-    function show(list_) { var seen = {}; list_.forEach(function (p) { var c = cards[p.stop - 1]; if (!seen[p.stop]) { seen[p.stop] = 1; mark(c, { kind: '', left: 'pieces', same: 'city' }[p.key] == null ? p.key : { kind: '', left: 'pieces', same: 'city' }[p.key], p.say); } }); }
+    /* One thing at a time on a card. Gives back what is shown. A question says how to answer yes; the words of the shared cases stay as they are, our office shows them too. */
+    function show(list_) {
+      var seen = {}, to = { kind: '', left: 'pieces', same: 'city' };
+      return list_.filter(function (p) { if (seen[p.stop]) return false; seen[p.stop] = 1; mark(cards[p.stop - 1], to[p.key] == null ? p.key : to[p.key], p.say + (p.once ? ' If so, send it again.' : '')); return true; });
+    }
     function go(c, key) {      // to the box that needs a look
       if (c.locked) return; if (!c.open) { c.open = true; draw(); }
       var f = c.f[{ left: 'pieces', same: 'city' }[key] || key]; if (f && c.more.contains(f)) c.more.open = true;
@@ -258,8 +264,8 @@
     }
     function drop(c) { var i = at(c); cards.splice(i, 1); ol.removeChild(c.li); return i; }
     function remove(c) {
-      if (cards.length <= (o.min || 2)) return; var t = raw(c).city || 'The stop', i = drop(c), next = cards[Math.min(i, cards.length - 1)];
-      if (settle()) return; if (next.locked) add.focus(); else next.head.focus(); say(t + ' is removed. ' + cards.length + ' stops left.');
+      if (cards.length <= (o.min || 2)) return; var t = raw(c).city || 'The stop', i = drop(c), next = cards[Math.min(i, cards.length - 1)], asks = cards.length === 2 && cards.filter(function (x) { return !x.locked && lost(raw(x)); })[0];
+      if (settle()) return; if (asks) go(asks, 'city'); else if (next.locked) add.focus(); else next.head.focus(); say(t + ' is removed. ' + cards.length + ' stops left.');
     }
     /* Drag is an extra beside Up and Down: the grip only, so a finger anywhere else still scrolls the page. Escape puts it back. */
     function drag(c) {
@@ -288,12 +294,14 @@
     /* Ready to go? A card with nothing in it is taken out, as long as a load is left. The first thing that is wrong gets the cursor, its words stand on its card. */
     function ready() {
       var some = cards.filter(function (c) { return !blank(c); });
-      if (some.length < cards.length && some.length >= 2 && some[0].kind === 'pickup' && some[some.length - 1].kind === 'delivery') { cards.filter(blank).forEach(drop); if (settle()) return true; }
+      if (some.length < cards.length && some.length >= 2 && some[0].kind === 'pickup' && some[some.length - 1].kind === 'delivery') { cards.filter(blank).forEach(drop); changed(); }
       calm(); draw(); var l = list(), all = problems(l).filter(function (p) { var c = cards[p.stop - 1]; return !c.locked && !(o.ask && p.key === 'to' && sameWindow(c)); }), today = localToday();      // a stop where the truck was already is not his to mend, and a window that is on the load and was left alone is right as it is
       cards.forEach(function (c, i) { if (!c.locked && l[i].day && l[i].day < today && c.f.day.value !== c.day0) all.push({ stop: i + 1, key: 'day', say: 'Pick today or a later date.' }); });
-      var hard = all.filter(function (p) { return !p.once; }), key = JSON.stringify(all.filter(function (p) { return p.once; })), soft = hard.length ? [] : all; if (!hard.length && (!soft.length || asked[key])) return true;
-      if (!hard.length) asked[key] = 1;
-      var now = (hard.length ? hard : soft).sort(function (a, b) { return a.stop - b.stop; }); show(now); var first = now.filter(function (p) { return !cards[p.stop - 1].locked; })[0]; if (first) go(cards[first.stop - 1], first.key); return false;
+      function key(p) { var c = cards[p.stop - 1]; return JSON.stringify([c.no, p.key, p.say, p.key === 'to' ? c.f.from.value + c.f.to.value : '']); }      // the card, not its number: a question belongs to what he typed there
+      var hard = all.filter(function (p) { return !p.once; }), now = hard.length ? hard : all.filter(function (p) { return !asked[key(p)]; });
+      if (!now.length) { if (pair() && o.pair) o.pair(); return true; }      // two cards that waited for a city are a plain load now
+      now = show(now.sort(function (a, b) { return a.stop - b.stop; })); if (!hard.length) now.forEach(function (p) { asked[key(p)] = 1; });      // only what he has seen counts as asked
+      var first = now.filter(function (p) { return !cards[p.stop - 1].locked; })[0]; if (first) go(cards[first.stop - 1], first.key); return false;
     }
     return { list: list, set: set, ready: ready, size: function () { return cards.length; }, add: addOne, say: say, open: function (i, key, t) { var c = cards[i < 0 ? cards.length - 1 : i]; mark(c, key, t); go(c, key); },
       addresses: function (a) { saved = a; cards.forEach(chip); } };
@@ -330,7 +338,7 @@
     var kept_ = [];
     function start() {      // two plain ends become two cards, with one new card between them. What was in the notes from last time comes back
       var a = [end('pickup'), end('delivery')], n = el_('description');
-      if (kept && n && a.every(function (s, i) { return !!s.city && town(s) === town(kept.a[i]); }) && (n.value === kept.t || n.value.slice(-kept.t.length - 1) === '\n' + kept.t)) {
+      if (kept && n && a.every(function (s, i) { var was = kept.a[i]; return !was.city || !!s.city && town(s) === town(was); }) && (n.value === kept.t || n.value.slice(-kept.t.length - 1) === '\n' + kept.t)) {
         n.value = n.value.slice(0, n.value.length - kept.t.length).replace(/\n+$/, '');
         a = a.map(function (s, i) { var was = kept.a[i], x = {}, k; for (k in was) x[k] = was[k]; ['city', 'state', 'zip', 'day'].forEach(function (k) { if (s[k] || el_(s.kind + { city: '_city', state: '_city', zip: '_zip', day: '_date' }[k])) x[k] = s[k]; }); return x; });
       }
@@ -342,7 +350,7 @@
       var d = root.document.activeElement; if (!d || d === doc.body || !d.offsetParent) first.focus(); fresh();
     }
     function toNotes(a) {
-      var n = el_('description'), t = a.map(function (s, i) { var x = tidy(s); if (el_(s.kind + '_date')) delete x.day; var w = facts(x); return w ? name(s) + ', ' + town(s) + ': ' + w : ''; }).filter(Boolean).join('\n');
+      var n = el_('description'), t = a.map(function (s, i) { var x = tidy(s); if (el_(s.kind + '_date')) delete x.day; var w = facts(x); return w ? name(s) + (s.city ? ', ' + town(s) : '') + ': ' + w : ''; }).filter(Boolean).join('\n');
       if (t && n) { if (('\n' + n.value).slice(-t.length - 1) !== '\n' + t) n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + t; kept = { t: t, a: a }; word.textContent = 'We put the stop details in your notes.'; if (n.closest('details')) n.closest('details').open = true; }
     }
     f.efgBoard = {
@@ -351,7 +359,7 @@
       open: function (n) { var w = find('[data-f="' + n + '"] .err', f); B.open(/^pickup/.test(n) ? 0 : -1, /_date$/.test(n) ? 'day' : 'city', w ? w.textContent : ''); },
       /* A pickup and then a delivery is a plain load: the plain boxes, and the rest in the notes. Any other list, two pickups too, stands as cards. */
       fill: function (a) {
-        kept = null; if (a.length > 2 || a[0].kind === 'delivery' || a[1].kind === 'pickup') { make(a); sync(); return; }
+        kept = null; if (a.length > 2 || a[0].kind === 'delivery' || a[1].kind === 'pickup' || a.some(lost)) { make(a); sync(); return; }
         if (on()) { hide(false); B = null; box.textContent = ''; } a = a.map(function (s, i) { var x = {}, k; for (k in s) x[k] = s[k]; x.kind = i ? 'delivery' : 'pickup'; return x; });
         a.forEach(function (s, i) { ['city', 'zip', 'day'].forEach(function (k) { var e = el_((i ? 'delivery' : 'pickup') + { city: '_city', zip: '_zip', day: '_date' }[k]); if (e) e.value = k === 'city' ? town(s) : s[k] || ''; }); }); toNotes(a);
       },
