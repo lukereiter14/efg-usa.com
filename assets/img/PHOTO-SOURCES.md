@@ -362,7 +362,7 @@ Looked at and left: Pexels 26492743 again (scrap, roadside cactus, foreign plate
 Copies are cut by hand: fp-<name>-320, 480, 800 and 1200 webp, and an 800 jpg for browsers without webp. tools/make-photos.py leaves fp- alone.
 - fp-steel: https://www.pexels.com/photo/36397790/ (Pexels licence), Home, Steel and metals. Coils of wire rod in a yard under a crane. The right side of the original, a forklift, is outside the cut. Cut again below. No name can be read
 - fp-building: https://www.pexels.com/photo/32478430/ (Pexels licence), Home, Building materials. Same photo as home-building-site, which it replaces. Never publish it wider than 1200: the delivery tags carry a builder's name that can be read in the original
-- fp-lumber: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber. Same photo as home-lumber-truck, which it replaces. Truck and trailer whole
+(until Dec 27, see the end) fp-lumber: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, Lumber. Same photo as home-lumber-truck, which it replaces. Truck and trailer whole
 - fp-containers: https://www.pexels.com/photo/13965891/ (Pexels licence), Home, Containers. Same photo as home-container, which it replaces. The container's number inside the door is painted out
 On no page now: home-farm, home-building-site, home-lumber-truck and home-container. Their files are still in the folder. home-building-site, home-lumber-truck and home-container must not come back while the four above are on Home.
 
@@ -389,3 +389,10 @@ Out Dec 27, and gone from the folder: b-grader-lowboy (Pexels 5961982). Luke sai
 ## Dec 27, Home "Freight by industry": Machinery takes the place of Containers (industry order of Dec 27)
 - fp-machinery: https://www.pexels.com/photo/18569750/ (Pexels License), Home, Machinery. A whole engine lathe in a machine shop, a second one behind it. Cut from the 6000 wide original, a little lighter. Painted out: handwriting (a carrier's name, a work order and a purchase order number) and the printed tape on a small carton. The lathe maker's own badge stays
 Out, and gone from the folder: fp-containers (git has it).
+
+## Dec 27, Home: the old flatbed is back as the opening, above the map (Luke, 7:19 AM)
+Cut again from the 4484 x 5028 original, resized only, no colour changed and nothing painted out. The copies are made by hand; tools/make-photos.py leaves home-flatbed- alone. The whole truck and its load stand in every cut, and tools/test-front-page.js measures that. Badges left: Freightliner, the trailer maker's
+- home-flatbed: https://www.pexels.com/photo/40728481/ (Pexels licence), Home, opening, on a computer and on a phone held sideways. From 0,780 of the original, 4000 x 3400
+- home-flatbed-phone: the same photo, 40728481, on a phone: from 0,0, 2650 x 5028, with the sky
+- home-flatbed-tall: the same photo, 40728481, on a tablet: the whole original
+- fp-lumber: https://www.pexels.com/photo/17133452/ (Pexels licence), Home, Lumber. Strapped bundles on the deck of a flatbed, made from p-lumber-1200, which no page shows now. It takes the place of the truck above, which may not stand twice on the site. The copies have the same names, so the page asks for them with ?v=2

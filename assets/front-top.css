@@ -1,0 +1,46 @@
+/* Home only (body.fp): the opening, and how the map starts below it. Loads after front.css, which draws the rest of the page.
+   Opening: header, photograph and words fill the screen but for a strip (--peek), where the heading of the map stands. The whole truck and its load stay in the picture at every size. */
+.ft-open{--peek:84px;--h:calc(100svh/var(--z,1) - var(--hd,110px) - var(--peek));--dk:22,25,28;position:relative;overflow:hidden;background:rgb(var(--dk));color:#fff}
+.ft-open picture{position:absolute;inset:0}
+.fp .ft-open img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.ft-open .pad{position:relative}
+.ft-open .in{display:flex;flex-direction:column;align-items:flex-start}
+.fp .ft-open :is(h1,p){color:#fff}
+.fp .ft-open p{margin-top:12px}
+.ft-go{display:flex;align-items:center;gap:8px 20px}
+.ft-go .btn{flex:none;white-space:nowrap}
+.fp .ft-see{padding-block:12px;color:#fff;font-weight:700;font-size:1.0625rem;text-decoration:underline;text-decoration-color:var(--sig);text-underline-offset:.35em;text-decoration-thickness:2px;white-space:nowrap}
+.fp .ft-see:hover{text-decoration-thickness:4px}
+/* phone, and tablet held upright: words over the sky and the trees, the truck, then the button. The fade is only where words stand */
+@media (max-width:559px),(max-width:999px) and (min-height:501px){
+.ft-open .in{min-height:clamp(max(540px,137vw),var(--h),184vw);padding-block:20px 16px}
+.fp .ft-open h1{font-size:min(2.125rem,8.6vw)}
+.fp .ft-open img{object-position:0 48%}
+.ft-open picture::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(var(--dk),.94),rgba(var(--dk),.82) 34%,rgba(var(--dk),0) 52%,rgba(var(--dk),0) 78%,rgba(var(--dk),.92))}
+.ft-go{margin-top:auto}.ft-go .btn{padding-inline:22px}
+}
+@media (max-width:379px){.ft-go{gap:8px 14px}.ft-go .btn{padding-inline:16px;font-size:17px}.fp .ft-see,.fp .ft-open p{font-size:1rem}}
+@media (max-width:339px){.ft-open .in{min-height:590px}}
+@media (min-width:560px) and (max-width:999px) and (min-height:501px){.ft-open .in{min-height:clamp(92vw,var(--h),108vw);padding-block:32px 28px}.fp .ft-open h1{font-size:5.6vw;max-width:15em}.fp .ft-open p{max-width:36rem}}
+/* a computer, and a phone held sideways: words on the left edge of the page, the photograph on the right with nothing over it, as the map below stands */
+@media (min-width:1000px),(min-width:560px) and (max-height:500px){
+.ft-open .in{height:clamp(440px,var(--h),1500px);justify-content:center;container-type:inline-size;width:100%}.ft-open .in>*{width:34%}.ft-open .in>.ft-go{width:max-content}
+.ft-open picture{left:38%}.fp .ft-open img{object-position:0 80%}
+.fp .ft-open h1{font-size:clamp(2.125rem,min(3.3vw,3.75cqi,7.4svh/var(--z,1)),5.5rem);text-wrap:balance}
+.fp .ft-open p{margin-top:clamp(12px,1.25vw,30px)}.ft-go{margin-top:clamp(18px,2vw,44px)}
+}
+@media (min-width:1000px) and (max-width:1100px){.ft-go{gap:14px}.ft-go .btn{padding-inline:18px;font-size:17px}}
+@media (min-width:560px) and (max-width:999px) and (max-height:500px){
+.ft-open{--peek:36px}.ft-open .in{height:max(270px,var(--h))}.ft-open .in>*{width:36%}.ft-open picture{left:44%}
+.fp .ft-open h1{font-size:min(1.625rem,3.1vw)}.fp .ft-open p{margin-top:8px;font-size:.9375rem;line-height:1.35}
+.ft-go{margin-top:12px}.ft-go{gap:12px}.ft-go .btn{min-height:44px;padding-inline:12px;font-size:15px}.fp .ft-see{font-size:.875rem}
+}
+@media (min-width:560px) and (max-width:740px) and (max-height:500px){.ft-open picture{left:48%}.ft-open .in>*{width:42%}.fp .ft-open p{font-size:.875rem;line-height:1.3}}
+/* a phone with the bars of the browser showing: the words close up, clear of the roof of the cab */
+@media (max-width:559px) and (max-height:720px){.fp .ft-open p{margin-top:8px;font-size:1rem;line-height:1.4}}
+.fm{scroll-margin-top:var(--hd,110px)}
+/* the map's own heading, now that the headline of the page stands above it */
+.fp .fm-top h2{font-size:min(var(--h2),7.6vw);white-space:nowrap}
+.fp .fm-top p{margin-top:8px}
+@media (min-width:1000px){.fm-cover .fm-top{margin-top:0;padding-top:28px}.fp .fm-top h2{font-size:min(var(--h2),8.4cqi)}.fp .fm-top p{margin-top:12px}.fm-cover .fm-ask{margin-block:clamp(18px,1.8vw,36px) auto}}
+@media (min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){.fp .fm-top h2{font-size:min(1.875rem,8.4cqi)}}
