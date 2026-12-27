@@ -1,35 +1,50 @@
-# Market in the portal
+# The market: portal, public page and Monday report
 
-Menu entry **Market**, address `#/market`, in portal.html and portal-sample.html. One view a shipper reads in ten seconds: a headline, one line, the trend with now marked, three things to do. Everything else is behind a quiet link.
+One set of figures and one drawing code feed three places:
+- **Market in the portal** (`#/market`, portal.html and portal-sample.html)
+- **open-deck-market.html**, the public page
+- **The Monday report** (`#/market/2026-12-28` in the portal, `open-deck-market.html?report=2026-12-28` as a link to forward; it prints on two pages)
 
 | File | What it does |
 |---|---|
-| `assets/market-updates.json` | The Monday updates. Its `_how` explains every field |
-| `assets/market-trend.json` | The line, the standing headline and the season. Written by `tools/make-insights.js` from the figures behind open-deck-market.html, so the two pages always agree. Never edit it by hand: the words are `plain`, `line`, `when` and `now` in `assets/insights.js` |
-| `assets/market-note.json` | Only `portal.src` and `sources`: the reports that stand under Sources beside the federal figures |
-| `assets/portal-market.js`, `.css` | The view, the line on Home, the rules an update must meet (`faults`) |
+| `tools/get-market-data.mjs` | Fetches the public series into `tools/data/market.json`. All of it or nothing |
+| `tools/make-insights.js` | Turns that file into `assets/market-data.json` and the page. `--check` says if they are behind |
+| `assets/market-report.js`, `.css` | Draws every chart and sentence, for Node and the browser. Holds the rules a report must meet (`faults`) |
+| `assets/market-updates.json` | The Monday reports. Its `_how` explains every field |
+| `assets/market-note.json` | Written by hand: the load board facts, with a last day, and what comes out next |
+| `assets/portal-market.js`, `.css` | The screen in the portal and the line on Home |
+| `assets/insights.js` | Starts the public page |
 | `portal-tool-market-data.html`, `assets/portal-market-data.js` | For the sample only. Its policy is `connect-src 'none'` and stays so: this hidden page reads the three files and hands them over |
-| `tools/market-update-example.json` | A made-up example for the tests. The site never loads it |
-| `tools/test-portal-market.js` | The tests. `data` as first word checks the files only |
+| `tools/market-update-example.json` | Two made-up test reports. The site never loads them |
+
+No headline about the public series is typed by hand. The rules in `market-report.js` choose the words from the figures, so they turn when the figures do.
 
 ## What shows when
-- **No update yet:** the standing reading, dated by its newest month, with the season's three things to do. `next` shows as one small line until its day is over.
-- **An update, up to 7 days old:** its headline, line, things to do, and regions and trailers in one short table. The trend stays, with its own month.
-- **From 8 days on:** it moves to Past updates, leaves Home, and the standing reading is back.
-- **Trend figures more than 4 months behind:** the headline only names the month, and the line no longer says Now.
+- **No report yet:** the market now, whole: headline, takeaway, six figures, six charts, load board facts, what lands next.
+- **A report less than 8 days old:** it leads both pages and stands on Home. After that it is in the list of Monday reports.
+- **Load board facts** leave after `until`. **Dates** leave when they pass. Nothing is left empty.
+- **Figures more than 4 months old:** the headline only names the month and the takeaway goes.
 
 ## Each week
-1. Luke says yes to the exact text first. This repository is public: no draft goes in before that.
-2. Put the update first in `updates`, set `next` to the following Monday, run `node tools/test-portal-market.js`.
+1. Write the report outside this repository. It is public: no draft goes in before the owner's yes to the exact text.
+2. Put it first in `updates`, set `next` to the following Monday.
+3. Bring `assets/market-note.json` up to date: facts, `until`, `next`, sources.
+4. Refresh the figures (below), then run the tests.
 
-Keep to the view: `head` 60 letters, `text` one sentence of 160 at most, up to three `suggest` of 36 letters each. The test prints TOO LONG FOR THE VIEW when something is over. It still shows: the first sentence and the first three stand in the view, and every word is behind The full update. An update in the older shape (no `head`, a `why` beside each `do`) works as it is.
+## The figures
+```
+node tools/get-market-data.mjs      # behind a proxy: NODE_USE_ENV_PROXY=1 in front
+node tools/make-insights.js
+node tools/test-insights.js && node tools/test-market-note.js && node tools/test-portal-market.js
+```
+Diesel is weekly, the rest monthly. No AI and no key. Nothing runs it on a timer yet.
 
-For `dir` use tight, tighter, flat, looser or loose. The view turns them into Hard to get, Getting harder, No change, Getting easier, Easy to get.
-
-An update that breaks a rule is not shown at all: a money or percent sign or word, a by-the-mile figure, a decimal, a number with a comma or a k (weights too: use words), a word the site does not use, or a fact without a dated source. Dates and plain whole numbers pass, so the check cannot catch "rates hit 3": read the text for that.
-
-## Each month
-`node tools/make-insights.js --get` rebuilds open-deck-market.html and `market-trend.json` together. In market-note.json set `portal.src` to the newest report that shows how flatbed stands against last year. Then run `test-insights.js`, `test-market-note.js` and `test-portal-market.js`.
+## What a report may say
+- **Never a freight rate.** A sentence about rates, prices, pay or costs in trucking holds no figure at all, only up, down or level. The producer price series reaches the site as heights with no numbers.
+- Every other figure is listed once in `figures`, with the series or the named source behind it. The test works the ones from our own file out again.
+- One fault and the report is not shown. The test names it. `READS LONG` is advice, not a fault.
+- Posted words stay fixed. Its lines are drawn from the newest file up to `through`, so a later revision can move a line a little. The test prints `REVISED SINCE` for that.
+- DAT, Cass, Truckstop and the press: short facts in our own words, with credit. Never their tables or charts.
 
 ## The hooks, for merging
 `assets/portal-app.js`, five short places:
@@ -39,4 +54,4 @@ An update that breaks a rule is not shown at all: a money or percent sign or wor
 4. `home()`, after its `mount(...)`: `if (market) market.line();`
 5. `person(p)`: `if (market) market.person(p);` This only clears what an earlier version kept on the device.
 
-`portal.html` and `portal-sample.html`: the style sheet after the other sheets, and `portal-market.js` before `portal-app.js`. On a conflict keep the other branch's text, put the hooks back, and give portal-app.js one new `?v=` on both pages.
+`portal.html` and `portal-sample.html`: `market-report.css` then `portal-market.css` after the other sheets; `market-report.js` then `portal-market.js` before `portal-app.js`. On a conflict keep the other branch's text, put the hooks back, and give each changed file one new `?v=` on every page that loads it.

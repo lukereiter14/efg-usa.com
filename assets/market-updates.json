@@ -1,16 +1,15 @@
 {
   "_how": [
-    "The Monday updates in the Market section of the portal come from this file. A new week is a change here and nowhere else. This file is public: an update goes in only after Luke's yes on its exact text.",
-    "Each week: put the new update first in updates, set next to the following Monday, then run node tools/test-portal-market.js. It also says when something is too long for the view. A full example, made up for tests, is tools/market-update-example.json.",
-    "next: the day of the next planned update, like 2026-12-28. It shows until that day is over or its update is there, then goes by itself.",
-    "date: the day of the update. It shows from that day on (Central time) and is its address: #/market/2026-12-28. After 8 days it moves to Past updates and the standing reading comes back.",
-    "word: the reading in one word: tight, tighter, flat, looser, loose, up or down. head: the headline in plain words, 60 letters at most, like: Trucks are getting harder to get. Without head it is made from word.",
-    "text: what it means for a shipper's freight. One sentence is best, 160 letters at most. When it is longer the first sentence stands in the view and all of it is behind The full update. src: the sources behind head, text and changed.",
-    "suggest: up to three things to do this week, each a do of 36 letters at most (one line on a phone). It is advice, so it needs no source.",
-    "changed, a why beside a do, and a text beside a region or trailer: all may be left out. They stand behind The full update.",
-    "regions: region, dir, src. region is great-lakes, northeast, mid-atlantic, southeast, plains, south-central, mountain or west-coast. trailers: trailer, dir, src. trailer is flatbed, step-deck, conestoga, hotshot or rgn. For dir use tight, tighter, flat, looser or loose: the view says how hard trucks are to get. up and down are taken too, but a reader can't tell what went up. No reading: leave it out.",
-    "sources: name, when (with the year) and an https link, the same shape as in market-note.json.",
-    "Never a rate, a dollar figure, a percent or anything that reads as a price. An update that has a money or percent sign or word, a by-the-mile figure, a decimal, a number with a comma or a k, or a fact without a source, is not shown at all. Dates and plain whole numbers pass, so a bare number used as a price is for the reader to catch before Luke's yes."
+    "The Monday reports, for the portal and open-deck-market.html. A new week is a change here and nowhere else. This file is public: a report goes in only after the owner's yes on its exact text. A full example, made up for tests, is tools/market-update-example.json. The whole routine is in tools/PORTAL-MARKET.md.",
+    "Each week: put the new report first in updates, set next to the following Monday, run node tools/test-portal-market.js. It checks every figure against tools/data/market.json.",
+    "date: the Monday. It shows from that day on (Central time) and is its address: portal.html#/market/2026-12-28 and open-deck-market.html?report=2026-12-28. After 8 days it moves to Monday reports.",
+    "head: a position in plain words, 80 letters at most. proof: the one or two facts that back it. takeaway: one judgement, 20 words at most. src: the sources behind these.",
+    "readings: three or four, each name, big, unit (may be left out), line, when (with the year), src.",
+    "charts: two to four, by name: gap, board, steel, orders, building, homes, stock, price, jobs, trucks, diesel. Each needs through, the newest month it may show, so the report never changes later. title, text and years may be set. pair draws two or three stated figures: title, sub, rows like [\"Loads posted\", 24.7].",
+    "changed, why, next: text of 35 to 60 words, and src.",
+    "figures: every figure in the words, once. From our own file: say, from (the series), how (year: change on the year, month: change on the month before, value: the figure itself, change: how many more or fewer than a year ago), month. From a named source: say, src, what (what was counted). Whole numbers up to 31 and dates need no entry.",
+    "sources: name, when (with the year) and an https link.",
+    "Never a freight rate. A sentence that speaks of rates, prices, pay or costs in trucking may hold no figure at all, only up, down or level. A report with one fault is not shown."
   ],
   "next": "2026-12-28",
   "updates": []

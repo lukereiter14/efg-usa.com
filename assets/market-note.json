@@ -1,78 +1,27 @@
 {
-  "_how": "The monthly note on open-deck-market.html lives here. The trend, the cycle and the suggested moves do not: tools/make-insights.js writes those. Each month: change updated, month, the readings and the sources, then run node tools/test-market-note.js. Direction words only: up, down, flat, tight, loose, tighter, looser. A season row with no backing for a direction leaves dir out. DAT's region tables are rate directions, not truck counts: keep saying so. Never a dollar figure, a rate per mile or a percent. Every source needs a link and its date. If nothing newer than last month was published, say so in reading.newest.",
-  "updated": "2026-12-23",
-  "month": "December 2026",
-  "portal": { "_how": "What the Sources link in the Market section of the portal lists, beside the federal figures. Each month: the report that shows how flatbed stands against last year.", "src": ["dat1221", "mdotcut"] },
-  "reading": {
-    "word": "Tight",
-    "text": "More flatbed freight is chasing fewer trucks than a year ago, and the week before Christmas was tighter than the week before it.",
-    "newest": "The newest truck data here is for the week ending December 18. It counts flatbeds, not each kind of open deck trailer."
+  "_how": "Two short lists beside the public figures, on open-deck-market.html and in the Market section of the portal. wire: up to four facts from the trade, in our own words, each with its source. They leave the page by themselves after until, so set it to a week or two after the newest date. Loads posted, trucks posted and shipments may carry a figure. What trucking charges may not: say up or down. next: what comes out when, from each agency's own calendar. A day that has passed leaves by itself. Then run node tools/test-market-note.js.",
+  "wire": {
+    "title": "On the load boards",
+    "by": "Week ending December 18, 2026, from DAT. Shipments are Cass, November.",
+    "until": "2027-01-03",
+    "facts": [
+      { "big": "47", "text": "flatbed loads posted for every truck posted. A year ago it was 32." },
+      { "big": "+24.7%", "text": "flatbed loads posted against a year ago. It was the only trailer type that was up." },
+      { "big": "\u221213.7%", "text": "flatbed trucks posted against a year ago." },
+      { "big": "+6.9%", "text": "freight shipments of every kind in November against a year ago." }
+    ],
+    "src": ["dat1221", "ccj1223", "cass"]
   },
-  "signals": [
-    { "name": "Trucks offered", "dir": "down", "text": "Fewer flatbeds were posted than the week before, and fewer than the same week last year.", "src": ["dat1221"] },
-    { "name": "Loads posted", "dir": "up", "text": "More flatbed loads were posted than the week before, and more than the same week last year.", "src": ["dat1221"] },
-    { "name": "Spot rates, next few weeks", "dir": "flat", "text": "DAT's forecast has flatbed spot rates holding level through late January. Holiday shutdowns usually take freight out of flatbed, so holding level would be a firm result.", "src": ["dat1221", "ajot1221"] }
+  "next": [
+    { "date": "2026-12-29", "name": "Diesel", "text": "Does the eight week slide make nine?" },
+    { "date": "2027-01-04", "name": "Construction spending", "text": "November, after a record October for nonresidential building." },
+    { "date": "2027-01-08", "name": "Jobs and truck tonnage", "text": "November, for specialized trucking and for all freight." },
+    { "date": "2027-01-14", "name": "Trucking prices", "text": "December, for long-distance specialized trucking." },
+    { "date": "2027-01-20", "name": "Housing starts", "text": "December, the last count of the year." }
   ],
-  "regions": {
-    "title": "By region",
-    "lead": "All ten of DAT's biggest flatbed regions moved up in the week ending December 18. This is the direction of spot rates, which usually rise when trucks are harder to get.",
-    "columns": ["Week to Dec 11", "Week to Dec 18", "Against last year"],
-    "rows": [
-      { "name": "Great Lakes", "dirs": ["flat", "up", "up"] },
-      { "name": "Ohio River", "dirs": ["down", "up", "up"] },
-      { "name": "Lower Midwest", "dirs": ["down", "up", "up"] },
-      { "name": "Upper Atlantic", "dirs": ["flat", "up", "up"] },
-      { "name": "Carolinas", "dirs": ["down", "up", "up"] },
-      { "name": "Southeast", "dirs": ["flat", "up", "up"] },
-      { "name": "Florida and south Georgia", "dirs": ["flat", "up", "up"] },
-      { "name": "South Central", "dirs": ["down", "up", "up"] },
-      { "name": "Lower Mountain", "dirs": ["up", "up", "up"] },
-      { "name": "California", "dirs": ["up", "up", "up"] }
-    ],
-    "note": "California moved up the most. The Southeast and Ohio River moved up the least. The regions are DAT's own, by where the load starts.",
-    "src": ["dat1214", "dat1221"]
-  },
-  "capacityNow": {
-    "_LUKE_MONTHLY_CHECK": "Fill all three from CapacityNow on your PC, then this section shows on the page. Leave them empty and it stays hidden. checked is the date, like 2027-01-08. lean is one word: tight, loose, flat, up, down, tighter or looser. text is one or two plain sentences with no price, rate or percent.",
-    "checked": "",
-    "lean": "",
-    "text": ""
-  },
-  "season": {
-    "title": "What the season does next",
-    "lead": "What flatbed usually does through the year. This is the pattern, not a promise.",
-    "rows": [
-      { "when": "Late December to mid-January", "months": [12, 1], "dir": "loose", "text": "Job sites and mills close around Christmas and New Year, which takes freight out of flatbed. This year started the break tighter than usual.", "src": ["dat1221"], "act": "Confirm who is open at both ends. Use the slow weeks to plan spring freight." },
-      { "when": "Mid-January to mid-February", "months": [2], "text": "Snow and ice can shut a region for a few days at a time.", "act": "Give winter loads an extra day, and say so to your customer." },
-      { "when": "Mid-February to mid-May", "months": [3, 4, 5], "dir": "tighter", "text": "Building season starts. Michigan also cuts axle weights on its seasonal roads while the ground thaws, so heavy freight can need more trucks. In 2026 the last state limits came off May 15.", "src": ["mdotcut", "mdot"], "act": "Book Michigan's heavy loads before the thaw, or ask whether the route is an all-season road." },
-      { "when": "Mid-May to October", "months": [6, 7, 8, 9, 10], "dir": "tight", "text": "Construction, farm and building freight all move at once. A hurricane can pull trucks toward the coast for days.", "act": "Book earlier and give wider pickup windows. Keep a second date ready." },
-      { "when": "November to Christmas", "months": [11], "dir": "looser", "text": "Outdoor work slows after Thanksgiving. In 2026 it did not ease the way it usually does.", "src": ["dat1130", "dat1207"], "act": "Move what you can before the holiday weeks. Don't count on easy trucks this year." }
-    ],
-    "note": "Where a row has no source, and for the building season itself, this is general trade practice, not a measured figure."
-  },
-  "behind": {
-    "title": "What is behind it",
-    "lead": "The freight that fills flatbeds, and the newest month published for each.",
-    "rows": [
-      { "name": "Factory orders", "dir": "up", "text": "November was the 11th month in a row of growth in the ISM factory survey, and new orders picked up. Lead times on materials got longer.", "src": ["dat1207"] },
-      { "name": "Flatbed loads moved", "dir": "up", "text": "November was up on the November before. It was down from October, as it usually is with Thanksgiving and fewer work days.", "src": ["tvi"] },
-      { "name": "Steel output", "dir": "up", "text": "US mills made more steel in the week ending December 19 than in the same week last year. It was a little under the week before.", "src": ["steel"] },
-      { "name": "Construction spending", "dir": "up", "text": "October is the newest month out. It was up from September, with home building up the most, and about flat against the October before. November comes out January 4.", "src": ["census"] },
-      { "name": "Freight shipments, all kinds", "dir": "up", "text": "The Cass Freight Index for November was up from October and up on the year before. Cass also reports drivers are hard to find, and says new federal rules are tightening the market, which it expects to continue in 2027.", "src": ["cass"] }
-    ],
-    "note": "Most of these come out weeks after the month they describe. They help explain the market, but they are not today's reading."
-  },
   "sources": {
-    "steel": { "name": "US raw steel production, week 51, in SteelOrbis", "when": "week ending Dec 19, 2026", "url": "https://www.steelorbis.com/steel-news/latest-news/us-raw-steel-production-decreases-by-07-percent-week-51-2026-1499567.htm" },
-    "census": { "name": "US Census construction spending for October", "when": "Dec 1, 2026", "url": "https://www.census.gov/construction/c30/pdf/release.pdf" },
-    "mdotcut": { "name": "Michigan DOT, axle weights on seasonal roads", "when": "Feb 12, 2026", "url": "https://www.michigan.gov/mdot/news-outreach/pressreleases/2026/02/12/annual-spring-weight-restrictions-begin-tuesday-to-protect-michigans-roads." },
-    "mdot": { "name": "Michigan DOT, last limits lifted", "when": "May 13, 2026", "url": "https://www.michigan.gov/mdot/news-outreach/pressreleases/2026/05/13/mdot-lifting-all-remaining-spring-weight-restrictions-friday-may-15" },
-    "tvi": { "name": "DAT Truckload Volume Index for November", "when": "Dec 10, 2026", "url": "https://www.dat.com/company/news-events/news-releases/dat-reefer-spot-rate-hits-record-3-64-a-mile-in-november" },
-    "cass": { "name": "Cass Freight Index for November, in FreightWaves", "when": "Dec 14, 2026", "url": "https://freightwaves.com/news/tl-linehaul-rates-surge-12-in-november-as-capacity-tightens" },
     "dat1221": { "name": "DAT flatbed report", "when": "Dec 21, 2026", "url": "https://www.dat.com/blog/flatbed-report-rates-are-outrunning-freight-volume-and-capacity-is-the-reason" },
-    "ajot1221": { "name": "DAT weekly summary in AJOT", "when": "Dec 21, 2026", "url": "https://www.ajot.com/news/dat-spot-market-rates-and-load-to-truck-ratios-dec-12-18" },
-    "dat1214": { "name": "DAT flatbed report", "when": "Dec 14, 2026", "url": "https://www.dat.com/blog/flatbed-report-factory-orders-are-climbing-while-plants-wait-on-inputs" },
-    "dat1207": { "name": "DAT flatbed report", "when": "Dec 7, 2026", "url": "https://www.dat.com/blog/flatbed-report-factory-orders-climb-while-plants-wait-on-inputs" },
-    "dat1130": { "name": "DAT flatbed report", "when": "Nov 30, 2026", "url": "https://www.dat.com/blog/flatbed-report-farm-equipment-sales-sit-30-below-normal-as-harvest-ends" }
+    "ccj1223": { "name": "DAT and Truckstop figures in CCJ", "when": "Dec 23, 2026", "url": "https://www.ccjdigital.com/economic-trends/article/16582648/tight-capacity-lifts-truckload-spot-rates" },
+    "cass": { "name": "Cass Freight Index for November, in FreightWaves", "when": "Dec 14, 2026", "url": "https://freightwaves.com/news/tl-linehaul-rates-surge-12-in-november-as-capacity-tightens" }
   }
 }

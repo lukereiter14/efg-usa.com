@@ -1,105 +1,68 @@
-// Checks the trend, the cycle and the moves on open-deck-market.html.  node tools/test-insights.js [folder for screenshots]
-// The rules and data run alone; the page checks need Playwright and Chromium. Serves this folder; every other request is stopped.
+// Checks the figures, the sentences made from them, and open-deck-market.html.  node tools/test-insights.js [folder for screenshots]
+// The figures and rules run alone; the page checks need Playwright and Chromium. Serves this folder; every other request is stopped.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
-const R = require('../assets/insights.js'), M = require('./make-insights.js');
-const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), shots = process.argv[2];
+const R = require('../assets/market-report.js'), M = require('./make-insights.js'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), shots = process.argv[2];
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } };
-const src = JSON.parse(read('tools/data/insights-source.json')), csv = read(src.file), rows = M.parse(csv, src.id), html = read('open-deck-market.html');
-const throws = (f, m) => { let t = false; try { f(); } catch (e) { t = true; } ok(t, m); };
+const SRC = JSON.parse(read('tools/data/market.json')), D = JSON.parse(read('assets/market-data.json')), html = read('open-deck-market.html'), copy = o => JSON.parse(JSON.stringify(o));
 
-// the file and its source
-ok(/^\d{4}-\d\d-\d\d$/.test(src.read) && /^https:\/\/fred\.stlouisfed\.org\//.test(src.page) && src.download.endsWith(src.id), 'the source needs a date, a page and a download address');
-ok(spawnSync(process.execPath, [path.join(__dirname, 'make-insights.js'), '--check']).status === 0, 'the page is behind the file: run node tools/make-insights.js');
-throws(() => M.parse(csv.replace(/2020-04-01.*\n/, ''), src.id), 'a missing month must stop the build');
-throws(() => M.parse(csv.replace(/2020-04-01,.*/, '2020-04-01,.'), src.id), 'an empty value must stop the build');
-throws(() => M.parse('<html>Access Denied</html>', src.id), 'a web page is not the file');
-throws(() => M.parse(csv, 'OTHER'), 'the wrong series must stop the build');
-
-// the rules, on made-up lines
-const line = vs => vs.map((v, i) => ({ m: (2000 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), v }));
-const id = vs => R.now(line(vs)).phase.id;
-ok(id([-9, -8, -7, -6, -5, -4]) === 'firming', 'below and rising'); ok(id([1, 2, 3, 4, 5, 6]) === 'tightening', 'above and rising');
-ok(id([9, 8, 7, 6, 5, 4]) === 'easing', 'above and falling'); ok(id([-1, -2, -3, -4, -5, -6]) === 'softening', 'below and falling');
-ok(R.now(line([-3, -2, -1, 1, 2, 3])).since === '2000-04', 'the phase starts in its first month');
-ok(id([1, 2, 3, 4, 5, 6, 7, 5, 3.5]) === 'tightening', 'a two month dip is not a turn');
-const turn = R.now(line([1, 2, 3, 4, 5, 6, 7, 5, 4, 3, 2])); ok(turn.phase.id === 'easing' && turn.since === '2000-08', 'a held turn is dated from its first month: ' + turn.since);
-for (const [d, s] of [['2026-12-27', 'holiday'], ['2027-01-07', 'holiday'], ['2027-01-08', 'winter'], ['2027-02-15', 'spring'], ['2027-05-16', 'summer'], ['2027-10-31', 'summer'], ['2027-11-01', 'fall'], ['2027-12-01', 'holiday']]) ok(R.season(new Date(d + 'T12:00:00')).id === s, d + ' is ' + R.season(new Date(d + 'T12:00:00')).id);
-const t = R.trend(rows); ok(t.length === rows.length - 14 && M.MONTHS === 120, 'ten years of months');
-
-// each reading against the official file: add up the three months it names, and the same three a year before
-let near = 0; t.forEach((p, i) => { const k = i + 14, sum = j => rows[j][1] + rows[j - 1][1] + rows[j - 2][1], ch = sum(k) / sum(k - 12) - 1, w = R.say(t, i); if (/^about/.test(w)) { near++; ok(Math.abs(ch) < 0.006, p.m + ' is not about the same'); } else ok(/^above/.test(w) === ch > 0, R.span(p.m) + ' reads ' + w); });
-ok(near < t.length / 3, 'too many months read about the same');
-ok(/averaged over three months/.test(html.slice(html.indexOf('class="in-what"'), html.indexOf('class="in-read"'))), 'the sentence above the chart must say the line is an average');
-ok(html.includes('aria-valuetext="' + R.span(rows[rows.length - 1][0])) && html.includes('>Three months ending</th>'), 'the first reading and the table name three months');
-{ // no way out to the internet: the error says what to do, and nothing is written
-  const env = Object.assign({}, process.env, { NODE_USE_ENV_PROXY: '1', HTTPS_PROXY: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9', NO_PROXY: '', no_proxy: '' }), g = spawnSync(process.execPath, [path.join(__dirname, 'make-insights.js'), '--get'], { env, encoding: 'utf8' });
-  ok(g.status === 1 && g.stderr.includes(src.download) && /save that address/.test(g.stderr) && read(src.file) === csv, 'a failed download must name the address and the way round it: ' + g.stderr);
-}
-
-{ // the portal's Market section shows the same line, the same phase and the same season days
-  const T = JSON.parse(M.feed(rows, src)), D = JSON.parse(/id="in-data">(.*?)<\/script>/.exec(html)[1]).slice(-60), st = R.now(t);
-  ok(read('assets/market-trend.json') === M.feed(rows, src), 'assets/market-trend.json is behind: run node tools/make-insights.js');
-  ok(JSON.stringify(T.points) === JSON.stringify(D.map(d => [d[0], d[1]])) && T.phase === st.phase.id && T.last === st.last && T.seasons.every((x, i) => x.from === R.SEASONS[i].from), 'the page and the portal draw the same line');
-  for (const p of R.PHASES) ok(/harder/.test(p.plain) === p.over && /easier/.test(p.plain) === !p.over && p.line && p.plain.length <= 60, p.id + ': its plain headline says the same side of the year before');
-}
-
-// every phase builds, and none of it breaks the word rules
-const BAD = /[$%\u2014]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\bbroker|\bpartner|\bdesk\b|\bfounder|\bcall\b|our lanes|our network|our carriers/i;
-for (const p of R.PHASES) for (const w of [p.head, p.means, p.plain, p.line, ...p.moves.flat()]) ok(!BAD.test(w), p.id + ': ' + w);
-for (const s of R.SEASONS) for (const w of [s.when, ...s.now, ...s.moves.flat()]) ok(!BAD.test(w), s.id + ': ' + w);
-const main = html.slice(html.indexOf('<main'), html.indexOf('</main>')), text = main.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
-ok(!BAD.test(text), 'the page uses a word or sign it should not: ' + (BAD.exec(text) || [])[0]); ok(!/\d\.\d/.test(text), 'a figure shows on the page');
-ok(!/<(input|form|select|textarea)/.test(main), 'nothing to fill in');
+// ---- the file, the feed and the page agree
+ok(spawnSync(process.execPath, [path.join(__dirname, 'make-insights.js'), '--check']).status === 0, 'the page or the feed is behind: run node tools/make-insights.js'); ok(R.sound(D), 'the feed is whole');
+for (const bad of [null, {}, { ...D, series: {} }, { ...D, price: null }, { ...D, series: { ...D.series, steel: { ...D.series.steel, v: [1, null] } } }]) ok(!R.sound(bad), 'a broken feed is no feed');
+for (const k in D.series) { const s = SRC.series[k], l = R.line(D, k); ok(l.last === s.newest && l.v[l.n] === s.v[s.v.length - 1], k + ': the newest figure and its month'); const p = l.v[l.n] / l.v[l.n - (l.week ? 52 : 12)] * 100 - 100; ok(Math.abs(p - R.year(l)) < 1e-9, k + ': change on the year'); }
+// ---- what trucking charges is a picture: no figure, not even by the back door
+{ const raw = JSON.stringify(D.price); ok(!('v' in D.price) && D.price.h.every(h => h >= 0 && h <= 100), 'price holds heights only'); for (const v of SRC.series.price.v.slice(-24)) ok(!raw.includes(String(v)) && !html.includes(String(v)), 'a trucking price figure is out: ' + v);
+  const t = R.table(D, 'price'), c = R.chart(D, 'price'); ok(!/<td>[^<]*\d/.test(t) && !/\d/.test(c.lines.map(l => l.end + l.say(l.v[0])).join()) && !/\d+%|\$/.test(c.title + c.text + c.sub), 'the price chart speaks in words'); ok(!/mr-t"/.test(R.fig(D, 'price')), 'and has no figures on its axis'); }
+// ---- "highest since" and "fewest since", worked out again from every figure we hold
+for (const [k, up] of [['steel', 1], ['jobs', 0]]) { const l = R.line(D, k), v = l.v[l.n], i = l.v.slice(0, -1).map((x, j) => (up ? x >= v : x <= v) ? j : -1).filter(j => j >= 0).pop(); if (i !== undefined) ok(l.m[i] === (up ? l.hi : l.lo), k + ': last time at this level: ' + l.m[i]); }
+// ---- the sentences turn with the figures
+{ const set = (k, f) => { const d = copy(D), s = d.series[k]; f(s); s.hi = s.lo = R.add(R.line(D, k).last, -2); return d; }, end = (s, x) => { s.v[s.v.length - 1] = s.v[s.v.length - 13] * x; };
+  ok(/slower than a year ago/.test(R.lead(set('steel', s => end(s, .9))).head), 'less steel is said so'); ok(/more people/.test(R.lead(set('jobs', s => end(s, 1.05))).head + R.lead(set('jobs', s => end(s, 1.05))).sub), 'more people is said so');
+  let d = set('steel', s => end(s, .9)); d.series.jobs.v[d.series.jobs.v.length - 1] = 500; d.series.jobs.hi = d.series.jobs.lo = '2026-01'; ok(/more slack/.test(R.lead(d).take), 'and the takeaway turns');
+  ok(/level with a year ago/.test(R.chart(set('steel', s => end(s, 1.001)), 'steel').title), 'level is level'); ok(/down 5\.0% on the year/.test(R.chart(set('starts', s => end(s, .95)), 'homes').text), 'housing down');
+  ok(R.lead(D, '2027-06-01').old && !R.lead(D, '2027-06-01').take, 'old figures lose the headline'); }
+{ const c = R.chart(D, 'gap', { through: '2025-06' }); ok(c.m[c.m.length - 1] === '2025-06' && !/since 2008/.test(R.chart(D, 'steel', { through: '2025-06' }).title), 'a chart can stop at an earlier month, and its words with it'); }
+// ---- the words on the page
+const main = html.slice(html.indexOf('<main'), html.indexOf('</main>')), text = main.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
+ok(!/\u2014|\bbroker|\bpartner|\bdesk\b|\bfounder|\bcall\b|\bloose|what to do|not a promise|general trade|not a measured|per mile|a mile\b|our lanes|our network|our carriers/i.test(text), 'no word the site does not use');
+text.split(/(?:[.!?]\s|\s{3,})/).forEach(x => ok(!(/\brates?\b|\bspot\b|line ?haul/i.test(x) && /\d+(?:\.\d+)?%|\$\d/.test(x)), 'a rate with a figure: ' + x));
+ok((main.match(/<h1/g) || []).length === 1 && !/<(input|form|select|textarea)/.test(main) && (main.match(/class="mr-take"/g) || []).length === 1, 'one headline, one takeaway, nothing to fill in'); ok((main.match(/data-mr=/g) || []).length === M.CHARTS.length && M.CHARTS.length >= 6, 'every chart is there without a script'); ok(/down 9\.7%|\u22129\.7%/.test(text) || R.year(R.line(D, 'starts')) > 0, 'what points the other way is on the page');
 
 (async () => {
-  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwright is not here: only the rules and data were checked.'); }
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwright is not here: only the figures and rules were checked.'); }
   if (chromium) {
     const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
     const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[path.extname(q.url.split('?')[0])] || 'application/octet-stream'); r.end(b); }));
-    await new Promise(r => server.listen(0, '127.0.0.1', r));
-    const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch();
+    await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port + '/', browser = await chromium.launch(), X = JSON.parse(read('tools/market-update-example.json'));
     async function open(w, o) {
-      o = o || {}; const c = await browser.newContext(Object.assign({ viewport: { width: w, height: 850 }, reducedMotion: 'reduce' }, o.ctx)), p = await c.newPage();
-      p.on('pageerror', e => ok(false, w + ' script error: ' + e.message)); await c.route(u => !u.href.startsWith(base), r => r.abort());
-      await p.clock.setFixedTime(new Date(o.date || '2026-12-27T12:00:00')); await p.goto(base + 'open-deck-market.html'); await p.waitForSelector('#mk:not([aria-busy])'); return p;
+      o = o || {}; const c = await browser.newContext(Object.assign({ viewport: { width: w, height: w < 700 ? 852 : 900 }, reducedMotion: 'reduce' }, o.ctx)), p = await c.newPage(); p.on('pageerror', e => ok(false, w + ' script error: ' + e.message)); await c.route(u => !u.href.startsWith(base), r => r.abort());
+      if (o.file) await c.route('**/market-updates.json', r => r.fulfill({ json: o.file })); if (o.gone) await c.route('**/market-*.json', r => r.fulfill({ status: 404, body: '' }));
+      await p.clock.setFixedTime(new Date((o.day || '2026-12-27') + 'T12:00:00-06:00')); await p.goto(base + 'open-deck-market.html' + (o.q || '')); await p.waitForSelector('#mr[data-ready]'); return p;
     }
-    for (const w of [360, 393, 768, 1024, 1440, 1920]) {
-      const p = await open(w), f = await p.evaluate(() => {
-        const box = e => e.getBoundingClientRect(), vis = e => box(e).width > 0 && getComputedStyle(e).display !== 'none', hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        const T = [...document.querySelectorAll('.in-tag,.in-ends span,.in-years span')].filter(vis);
-        return { over: document.documentElement.scrollWidth - innerWidth, clash: T.flatMap((a, i) => T.slice(i + 1).filter(b => hit(box(a), box(b))).map(b => a.textContent + ' / ' + b.textContent)), off: T.filter(e => box(e).right > innerWidth || box(e).left < 0).map(e => e.textContent), cut: [...document.querySelectorAll('.in-track b,.in-moves h3,#in p')].filter(e => vis(e) && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), moves: [...document.querySelectorAll('.in-moves li')].filter(vis).length, on: document.querySelectorAll('.in-track .on').length, stuck: [...document.querySelectorAll('main *')].filter(e => /fixed|sticky/.test(getComputedStyle(e).position)).length };
-      });
-      ok(f.over <= 0, w + ' scrolls sideways by ' + f.over); ok(!f.clash.length, w + ' labels overlap: ' + f.clash); ok(!f.off.length, w + ' label off the screen: ' + f.off); ok(!f.cut.length, w + ' cut off: ' + f.cut);
-      ok(f.moves === 4, w + ' shows ' + f.moves + ' moves'); ok(f.on === 1, w + ' marks ' + f.on + ' phases'); ok(!f.stuck, w + ' something is pinned');
-      if (shots) await p.screenshot({ path: path.join(shots, 'insights-' + w + '.png'), fullPage: true });
-      await p.context().close();
-    }
-    // mouse and keyboard
-    let p = await open(1440); const plot = p.locator('.in-plot'), out = p.locator('.in-read'), rest = await out.innerText();
-    await plot.scrollIntoViewIfNeeded(); let b = await plot.boundingBox();
-    const data = JSON.parse(await p.textContent('#in-data')), i = data.findIndex(d => d[0] === '2022-05');
-    await p.mouse.move(b.x + b.width * i / (data.length - 1), b.y + 60); ok(await out.innerText() === 'Three months to May 2022: ' + data[i][2] && /^above the year before, and rising$/.test(data[i][2]), 'hover: ' + await out.innerText());
-    if (shots) await p.screenshot({ path: path.join(shots, 'insights-hover-1440.png') });
-    await p.mouse.move(5, 5); ok(await out.innerText() === rest, 'the line goes back to its hint');
-    for (let k = 0; k < 60 && !await plot.evaluate(e => e === document.activeElement); k++) await p.keyboard.press('Tab');
-    const val = () => plot.getAttribute('aria-valuetext'); ok((await val()).startsWith(R.span(rows[rows.length - 1][0])), 'keys start at the newest month');
-    await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.span(data[data.length - 2][0])), 'left arrow: ' + await val()); await p.keyboard.press('PageDown'); await p.keyboard.press('Home'); ok((await val()).startsWith(R.span(data[0][0])), 'home'); await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.span(data[0][0])), 'stops at the start'); await p.keyboard.press('End'); ok((await val()).startsWith(R.span(rows[rows.length - 1][0])), 'end');
-    await p.keyboard.press('Tab'); ok(await out.innerText() === rest, 'leaving by key puts the hint back'); await p.context().close();
-    // touch: a tap reads a month, and a finger moving up or down still scrolls the page
-    p = await open(393, { ctx: { hasTouch: true, isMobile: true } }); await p.locator('.in-plot').scrollIntoViewIfNeeded(); b = await p.locator('.in-plot').boundingBox();
-    await p.touchscreen.tap(b.x + b.width / 2, b.y + 80); ok(/^Three months to \w+ \d{4}: /.test(await p.innerText('.in-read')), 'a tap reads a month'); ok(await p.locator('.in-plot').evaluate(e => getComputedStyle(e).touchAction) === 'pan-y', 'the page can still scroll over the chart'); await p.context().close();
-    // the season follows the reader's day, and an old chart stops saying now
-    p = await open(1440, { date: '2027-03-10T12:00:00' }); ok(/Get ahead of the thaw/.test(await p.innerText('.in-moves')), 'spring moves in March'); await p.context().close();
-    const [y, m] = rows[rows.length - 1][0].split('-').map(Number);
-    p = await open(1440, { date: new Date(y, m, 1 + 74, 12).toISOString() }); ok(await p.innerText('.in-track em') === 'Now', 'still now at 74 days'); await p.context().close();
-    p = await open(1440, { date: new Date(y, m, 1 + 77, 12).toISOString() }); ok(await p.innerText('.in-track em') === 'Latest', 'an old chart says latest'); await p.context().close();
-    p = await open(393); ok(await p.locator('.in-fold details').count() === 4 && !await p.locator('.in-fold details[open]').count(), 'four folded parts, all closed'); await p.context().close();
-    // on paper the dark part keeps its ground; with no script nothing says loading
-    p = await open(816); await p.emulateMedia({ media: 'print' }); ok(await p.evaluate(() => ['.hd', '.hd .lg', '#in', '.in-head', '.in-plot path'].every(s => getComputedStyle(document.querySelector(s)).printColorAdjust === 'exact')), 'the dark parts print as they look'); if (shots) await p.pdf({ path: path.join(shots, 'insights-print.pdf'), format: 'Letter' }); await p.context().close();
-    { const c = await browser.newContext({ viewport: { width: 393, height: 850 }, javaScriptEnabled: false }), q = await c.newPage(); await c.route(u => !u.href.startsWith(base), r => r.abort()); await q.goto(base + 'open-deck-market.html'); const s = await q.locator('#mk-wait').innerText(); ok(/needs JavaScript/.test(s) && !/Loading/.test(s), 'no script: ' + s); await c.close(); }
-    // reading a month never moves the chart
-    for (const w of [360, 393, 1440]) { p = await open(w); const y0 = await p.locator('.in-plot').evaluate(e => e.offsetTop + e.offsetParent.offsetTop); await p.locator('.in-plot').evaluate((e, k) => { const r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * k, clientY: r.top + 9 })); }, data.findIndex(d => /^about/.test(d[2]) && d[0].endsWith('-02')) / (data.length - 1)); ok(await p.locator('.in-plot').evaluate(e => e.offsetTop + e.offsetParent.offsetTop) === y0, w + ' the chart jumps when a month is read'); if (shots && w === 393) await p.screenshot({ path: path.join(shots, 'insights-read-393.png') }); await p.context().close(); }
+    const layout = async (p, at) => { const f = await p.evaluate(() => { const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, out = []; document.querySelectorAll('#mr .mr-fig').forEach(g => { const T = [...g.querySelectorAll('.mr-end,.mr-x span')].filter(e => e.textContent.trim()); T.forEach((a, i) => { if (box(a).right > document.documentElement.clientWidth || box(a).left < 0) out.push('off: ' + a.textContent); T.slice(i + 1).forEach(b => { if (hit(box(a), box(b))) out.push(a.textContent + ' / ' + b.textContent); }); }); });
+      return { over: document.documentElement.scrollWidth - innerWidth, out, cut: [...document.querySelectorAll('#mr :is(h1,h2,h3,p,li,b)')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.closest('.mr-end,.mr-plot')).map(e => e.textContent.slice(0, 40)), stuck: [...document.querySelectorAll('main *')].filter(e => /fixed|sticky/.test(getComputedStyle(e).position)).length, small: [...document.querySelectorAll('#mr :is(p,span,b,li,time,td,small)')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 12.9).map(e => e.textContent.slice(0, 20)) }; });
+      ok(f.over <= 0, at + ' scrolls sideways by ' + f.over); ok(!f.out.length, at + ' labels: ' + f.out); ok(!f.cut.length, at + ' cut off: ' + f.cut); ok(!f.stuck, at + ' something is pinned'); ok(!f.small.length, at + ' too small to read: ' + f.small); };
+    for (const w of [360, 393, 768, 1024, 1440, 1920, 3440]) { const p = await open(w); await layout(p, w); if (shots) await p.screenshot({ path: path.join(shots, 'page-' + w + '.png'), fullPage: true }); await p.context().close(); }
+    for (const w of [360, 393, 768, 1440]) { const p = await open(w, { file: X, day: '2027-01-05', q: '?report=2027-01-04' }); await layout(p, 'report ' + w); ok(await p.innerText('h1') === X.updates[0].head && await p.locator('.mr-fig').count() === 4 && /market report, January 4, 2027/.test(await p.title()), w + ': a report by its own address'); if (shots) await p.screenshot({ path: path.join(shots, 'report-' + w + '.png'), fullPage: true }); await p.context().close(); }
+    // mouse, keys, ranges
+    let p = await open(1440); const gap = p.locator('[data-mr=gap]'), plot = gap.locator('.mr-plot'), out = gap.locator('.mr-read'), rest = await out.innerText(); await plot.scrollIntoViewIfNeeded(); let b = await plot.boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + 60); const mid = await out.innerText(); ok(mid !== rest && /Steel output/.test(mid), 'hover reads a month: ' + mid); await p.mouse.move(5, 5); ok(await out.innerText() === rest, 'and the newest comes back');
+    for (let k = 0; k < 80 && !await plot.evaluate(e => e === document.activeElement); k++) await p.keyboard.press('Tab'); const val = () => plot.getAttribute('aria-valuetext'), last = await val(), L = R.line(D, 'steel');
+    ok(last.startsWith(R.month(L.last)), 'keys start at the newest month'); await p.keyboard.press('ArrowLeft'); ok((await val()).startsWith(R.month(R.add(L.last, -1))), 'left arrow: ' + await val()); await p.keyboard.press('Home'); const first = await val(); await p.keyboard.press('ArrowLeft'); ok(await val() === first, 'stops at the start'); await p.keyboard.press('End'); ok(await val() === last, 'end');
+    await gap.locator('button', { hasText: '20Y' }).click(); ok(await gap.locator('[aria-pressed=true]').innerText() === '20Y' && +(await gap.locator('.mr-plot').getAttribute('aria-valuemax')) === 240, 'twenty years'); await gap.locator('button', { hasText: '3Y' }).click(); ok(+(await gap.locator('.mr-plot').getAttribute('aria-valuemax')) === 36, 'three years');
+    const bd = p.locator('[data-mr=board]'), o0 = await bd.innerText(); b = await bd.locator('.mr-plot').boundingBox(); await p.mouse.move(b.x + 5, b.y + 30); ok(await bd.innerText() !== o0, 'the board reads any month'); await p.mouse.move(5, 5); ok(await bd.innerText() === o0, 'and comes back'); await p.context().close();
+    // touch
+    p = await open(393, { ctx: { hasTouch: true, isMobile: true } }); const t = p.locator('[data-mr=steel]'), y0 = await t.locator('.mr-plot').evaluate(e => e.getBoundingClientRect().top + scrollY); await t.locator('.mr-plot').scrollIntoViewIfNeeded(); b = await t.locator('.mr-plot').boundingBox(); const r0 = await t.locator('.mr-read').innerText(); await p.touchscreen.tap(b.x + b.width / 2, b.y + 80); ok(await t.locator('.mr-read').innerText() !== r0, 'a tap reads a month'); ok(await t.locator('.mr-plot').evaluate(e => e.getBoundingClientRect().top + scrollY) === y0, 'and the chart stays put'); ok(await p.$$eval('.mr-plot', a => a.every(e => getComputedStyle(e).touchAction === 'pan-y')), 'the page scrolls with a finger on a chart');
+    ok(await p.locator('#mr details[open]').count() === 0 && await p.locator('#mr details').count() === 2, 'two quiet links, closed'); await p.click('#mr-num summary'); ok(await p.locator('#mr-num table').count() === M.CHARTS.length, 'a table for every chart'); await p.click('#mr-src summary'); ok(await p.$$eval('#mr-src a', a => a.length > 14 && a.every(e => /^https:/.test(e.href))), 'every source with its link'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'open tables do not push the page'); await p.context().close();
+    // a fresh report leads, an old one does not; facts and dates leave on time; missing files leave the page whole; motion is optional
+    p = await open(1440, { file: X, day: '2027-01-05' }); ok(await p.innerText('h1') === X.updates[0].head && await p.locator('.mr-take').count() === 1 && await p.locator('.mr-past li').count() === 1 && !await p.locator('.mr-wire').count(), 'a fresh report leads, the older one is listed, the facts have left'); await p.click('.mr-go'); await p.waitForSelector('.mr-rep'); ok(true, 'and opens'); await p.context().close();
+    p = await open(1440, { file: X, day: '2027-01-12' }); ok((await p.innerText('h1')).replace(/\s+/g, ' ') === R.lead(D).head && await p.locator('.mr-past li').count() === 2, 'after eight days the market leads again'); await p.context().close();
+    p = await open(1440); ok(await p.locator('.mr-wire li').count() > 0 && await p.locator('.mr-next li').count() > 0 && !await p.locator('.mr-past').count(), 'before the first report nothing is missing'); await p.context().close();
+    p = await open(1440, { gone: true }); ok(await p.locator('.mr-fig').count() === M.CHARTS.length && await p.isVisible('h1'), 'without the files the page is whole'); await p.context().close();
+    p = await open(1440, { day: '2027-06-01' }); ok(/through November/.test(await p.innerText('h1')) || L.last !== '2026-11', 'old figures say so'); await p.context().close();
+    p = await open(1440, { ctx: { reducedMotion: 'no-preference' } }); await p.locator('[data-mr=diesel]').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); ok(await p.locator('[data-mr=diesel] .mr-end').first().evaluate(e => getComputedStyle(e).opacity) === '1', 'a line draws once and stays'); await p.context().close();
+    { const c = await browser.newContext({ viewport: { width: 393, height: 850 }, javaScriptEnabled: false }), q = await c.newPage(); await c.route(u => !u.href.startsWith(base), r => r.abort()); await q.goto(base + 'open-deck-market.html'); ok(await q.isVisible('h1') && await q.locator('.mr-plot .l').count() > 10, 'no script: the page reads whole'); await c.close(); }
+    p = await open(816, { file: X, day: '2027-01-05', q: '?report=2027-01-04' }); await p.emulateMedia({ media: 'print' }); const pdf = await p.pdf({ path: shots ? path.join(shots, 'report-print.pdf') : undefined, format: 'Letter', printBackground: true }); const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; ok(pages <= 3, 'a printed report takes ' + pages + ' pages'); await p.context().close();
     await browser.close(); server.close();
   }
   console.log(fail ? fail + ' of ' + n + ' failed' : 'all ' + n + ' passed'); process.exit(fail ? 1 : 0);
