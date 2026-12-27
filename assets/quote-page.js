@@ -128,9 +128,10 @@
         (q.load ? '<div class="qp-acts"><a class="btn line" href="#/load/' + encodeURIComponent(q.load) + '">See the load</a></div>' : '') +
         (s[0] === 'past' && !no ? '<div class="qp-acts"><button class="btn" id="qp-like" type="button">Ask for a new rate</button></div><p class="qp-fine">Same lane and freight. The old rate does not come along.</p>' : '') + '</div>';
     }
-    function holds() {      // what the rate holds, and what it does not
+    function holds(q) {      // what the rate holds, and what it does not
       if (!o.extras) return '';
-      return '<section class="pt-sec qp-inc" aria-labelledby="qp-h-inc"><h3 id="qp-h-inc">What the rate includes</h3><p>The truck and driver, from pickup to delivery.</p><h4>Not included</h4><dl>' + o.extras.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></section>';
+      var t = /^yes$/i.test(trim(q.tarp));      // tarps asked for are in the rate, so they are no extra
+      return '<section class="pt-sec qp-inc" aria-labelledby="qp-h-inc"><h3 id="qp-h-inc">What the rate includes</h3><p>The truck and driver, from pickup to delivery. Fuel' + (t ? ' and tarps are' : ' is') + ' included.</p><h4>Not included</h4><dl>' + o.extras.filter(function (x) { return !t || x[0] !== 'Tarps'; }).map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></section>';
     }
     function quote(n) {
       var live = o.app.now();
@@ -139,7 +140,7 @@
         var q = r.qs.filter(function (x) { return String(x.quote) === n; })[0], back = '<a class="more pt-back" href="#/quotes/history">Quote history</a>';
         if (!q) { o.app.mount('<div class="pt-card pt-wide">' + back + '<h2 data-focus tabindex="-1">We can\u2019t find that quote</h2><p class="pt-lede">The link may be old or cut short. Look for it in your quote history.</p></div>', 'quotes', 'Quote not found'); return; }
         o.app.mount('<div class="pt-card pt-wide qp qp-one">' + back + '<div class="pt-lh"><div><div class="label">Quote ' + esc(q.quote) + '</div><h2 data-focus tabindex="-1">' + lane(q) + '</h2>' + (q.mail === true ? MAIL : '') + '</div>' + chip(q) + '</div>' +
-          '<div class="qp-g"><div>' + door(q) + holds() + '</div><section class="qp-what" aria-labelledby="qp-h-what"><h3 id="qp-h-what">Details</h3>' + specs(q) + '</section></div>' + window.EFGApp.who() + '</div>', 'quotes', 'Quote ' + q.quote, !!tell);
+          '<div class="qp-g"><div>' + door(q) + holds(q) + '</div><section class="qp-what" aria-labelledby="qp-h-what"><h3 id="qp-h-what">Details</h3>' + specs(q) + '</section></div>' + window.EFGApp.who() + '</div>', 'quotes', 'Quote ' + q.quote, !!tell);
         bind(q); if (tell) { var out = $('.lp-say', view); out.textContent = tell; out.focus({ preventScroll: true }); tell = ''; }
       });
     }
