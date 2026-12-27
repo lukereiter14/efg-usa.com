@@ -19,6 +19,12 @@
   function date(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); return d && iso(d) === s ? d : null; }
   function plus(s, n) { var d = date(s); d.setDate(d.getDate() + n); return iso(d); }
   function now() { return iso(new Date()); }      // read when it is needed: a page can stay open over night
+  /* A rate is good for 5 business days after today. Weekends and federal holidays do not count. */
+  function off(s) {
+    var x = date(s), w = x.getDay(), m = x.getMonth() + 1, nth = Math.ceil(x.getDate() / 7); function fixed(d) { return /-(01-01|06-19|07-04|11-11|12-25)$/.test(plus(s, d)); }
+    return !w || w === 6 || fixed(0) || w === 5 && fixed(1) || w === 1 && fixed(-1) || w === 1 && (nth === 3 && m < 3 || m === 5 && x.getDate() > 24 || m === 9 && nth === 1 || m === 10 && nth === 2) || w === 4 && m === 11 && nth === 4;
+  }
+  function standard(s) { for (var n = 0; n < 5;) { s = plus(s, 1); if (!off(s)) n++; } return s; }
   function sayDay(s, year) { var d = date(s); return d ? MON[d.getMonth()] + ' ' + d.getDate() + (year ? ', ' + d.getFullYear() : '') : ''; }
   var LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function sayLong(s, bare) { var d = date(s); return d ? LONG[d.getMonth()] + ' ' + d.getDate() + (bare ? '' : ', ' + d.getFullYear()) : ''; }
@@ -284,7 +290,7 @@
   }
 
   var GONE = ['commodity', 'pieces', 'weight_lb', 'length_ft', 'width_ft', 'height_ft', 'po', 'target', 'trucks', 'truck_count', 'dock_hours', 'load_method', 'pu', 'de', 'round', 'share'], CUT = ['flex', 'room', 'flexible_by', 'delivery_flexible', 'frequency', 'reply_by', 'heavy', 'load_kind', 'lm-forklift', 'lm-crane', 'lm-drives', 'lm-dock', 'lm-unsure', 'pasted', 'phone', 'email', 'trailer', 'pickup_zip', 'delivery_zip'];
-  var pure = { lines: lines, text: text, hours: hours, miles: miles, tight: tight, tightSay: tightSay, trailersIn: trailersIn, statesOf: statesOf, zipIn: zipIn, line: line, date: date, plus: plus, commas: commas, old: old, read: read, poKey: poKey, poIn: poIn, plain: plain, under: under, reach: reach, HEAD: HEAD };
+  var pure = { standard: standard, lines: lines, text: text, hours: hours, miles: miles, tight: tight, tightSay: tightSay, trailersIn: trailersIn, statesOf: statesOf, zipIn: zipIn, line: line, date: date, plus: plus, commas: commas, old: old, read: read, poKey: poKey, poIn: poIn, plain: plain, under: under, reach: reach, HEAD: HEAD };
   if (typeof module === 'object' && module.exports) { module.exports = pure; return; }
 
   /* ================================================================ what waits on this device */
@@ -375,9 +381,17 @@
     function alone(c) { if (c.checked) chips.forEach(function (x) { if (x !== c && (c.value === UNSURE || x.value === UNSURE)) x.checked = false; }); }
     /* Two or more: one rate or a rate for each. With fewer there is nothing to ask, and no answer stays behind. */
     var modes = all('[name="quote_as"]'), under_ = doc.getElementById(chips[0].id.replace(/-tr-.*/, '-trailer-h')), SAY = under_.textContent;
-    /* Under the rate boxes: the standard, or today only while the button is lit and he picked no day. */
+    /* Under the rate boxes: the standard, or today only while the button is lit and the day is today. */
     var rate_ = doc.getElementById(m('valid').getAttribute('aria-describedby')), RATE = rate_.textContent;
-    function sayRate() { var t = urge.checked && !val('valid') ? 'The rate for a pickup today is good for today only.' : RATE; if (rate_.textContent !== t) rate_.textContent = t; }
+    function sayRate() { var t = urge.checked && val('valid') === now() ? 'The rate for a pickup today is good for today only.' : RATE; if (rate_.textContent !== t) rate_.textContent = t; }
+    /* Neither rate box is ever empty: the rate is needed today and good for 5 business days, or for today only while the button is lit. std: the day we filled in. Any other day is his. */
+    var std = '', his_by = false;      // his_by: he picked the time, or a draft or a link brought it
+    function rates(typing) {
+      if (!m('by').value) { m('by').value = 'Today'; his_by = false; }
+      var v = m('valid'), want = urge.checked ? now() : standard(now()); if (v.value && v.value !== std || !v.value && typing && doc.activeElement === v) return;
+      std = want; if (v.value !== want) v.value = want;
+    }
+    m('valid').addEventListener('blur', function () { if (!m('valid').value) { rates(); fresh(); } });
     function mode() { return modes.filter(function (r) { return r.checked; }).map(function (r) { return r.value; })[0] || ''; }
     function askMode() { var on_ = picked().length > 1; if (!on_) { write('mode', ''); mark('mode', ''); } spot('mode').hidden = !on_; var t = mode() === ONE ? 'We send whichever one we source first.' : mode() ? 'You book the one you want.' : SAY; if (under_.textContent !== t) under_.textContent = t; }
     /* "Need this picked up today" is the Urgent button (urgent.js) and both pickup days. A second tap brings back the days that stood there. Any other pickup day takes the mark off. */
@@ -391,9 +405,9 @@
     function calm() { if (byWas !== null && val('by') === 'ASAP') write('by', byWas); byWas = null; were = null; }      // the mark is off: ASAP goes with it
     function today(on, tap) {      // tap: he pressed it. A draft or a link never changes the time he picked
       var by = val('by');
-      if (on) { if (!isToday()) were = pickDay(); light(true); pickDay([now(), now()]); if (tap || !by || by === 'ASAP') { byWas = tap ? by : ''; write('by', 'ASAP'); } } else { light(false); if (isToday()) pickDay(were || ['', '']); calm(); } dayCheck();
+      if (on) { if (!isToday()) were = pickDay(); light(true); pickDay([now(), now()]); if (tap || !his_by || by === 'ASAP') { byWas = tap ? by : ''; write('by', 'ASAP'); } } else { light(false); if (isToday()) pickDay(were || ['', '']); calm(); } dayCheck();
     }
-    urge.addEventListener('input', function () { today(urge.checked, true); }); m('by').addEventListener('change', function () { byWas = null; });
+    urge.addEventListener('input', function () { today(urge.checked, true); }); m('by').addEventListener('change', function () { byWas = null; his_by = true; });
 
     /* ---- what the boxes say */
     function get() { var x = { trailers: picked(), mode: mode(), check: m('check').checked, today: urge.checked }; ['by', 'valid'].concat(LATEST).forEach(function (k) { x[k] = val(k); }); if (again) x.again = true; return x; }
@@ -406,7 +420,7 @@
       if (q('[data-from]')) { nm = val('name') || r.email || r.phone; q('[data-from]').innerHTML = nm ? 'From <b>' + esc(nm) + '</b>' + (val('company') ? ', ' + esc(val('company')) : '') : 'Who is asking?'; }
     }
     function draw() {
-      if (S().on(f)) moveDays(); if (urge.checked && !isToday()) { light(false); calm(); } askMode(); sayRate(); q('[data-windows]').hidden = S().on(f); sync();
+      if (S().on(f)) moveDays(); if (urge.checked && !isToday()) { light(false); calm(); } askMode(); rates(true); sayRate(); q('[data-windows]').hidden = S().on(f); sync();
       show(note('today'), facts.today && !urge.checked ? 'It says pickup today. Press "Need this picked up today" above and we mark it urgent.' : '');
       show(note('long'), desc.value.length > desc.maxLength - 5 ? 'This is longer than fits here, so the end was cut. ' + (files_ ? 'Attach it as a PDF or Word file too.' : 'Send us the rest by email.') : ''); var a = ends(), my = ++turn;
       if (again && poKey(po()) !== again) { again = ''; show(note('po'), ''); }
@@ -417,14 +431,14 @@
     function moveDays() { if (urge.checked) write(LATEST[0], ''); var t = text({ pickup_latest: val(LATEST[0]), delivery_earliest: val(LATEST[1]) }); if (!t) return; desc.value = (desc.value.trim() ? desc.value.trim() + '\n' : '') + t.split('\n').slice(1).join('\n'); LATEST.forEach(function (k) { write(k, ''); mark(k, ''); }); }
     /* What hangs on the clock: the first day of the date boxes. */
     function tick() {
-      DAYS.concat('valid').forEach(function (n) { var d = control(n); if (d.min !== now()) d.min = now(); });
+      DAYS.concat('valid').forEach(function (n) { var d = control(n); if (d.min !== now()) d.min = now(); }); rates(true);
     }
 
     /* ---- one box, by its key: the word in data-m, or the name */
     function control(k) { return m(k) || f.elements[k]; }
     function write(k, v) {
       if (k === 'trailers' || k === 'trailer') { setTrailers(Array.isArray(v) ? v : k === 'trailers' ? String(v).split('|') : trailersIn(v)); return; }
-      if (k === 'by') { if ([].some.call(m('by').options, function (x) { return x.value === (v || ''); })) m('by').value = v || ''; return; }
+      if (k === 'by') { if (!v || [].some.call(m('by').options, function (x) { return x.value === v; })) m('by').value = v || ''; his_by = !!m('by').value; rates(true); return; }
       if (k === 'urgent') { today(!!v); return; }
       if (k === 'tarps' || k === 'mode') { (k === 'mode' ? modes : tarps).forEach(function (r) { r.checked = r.value === v; }); return; }
       var e = control(k); if (!e || !e.tagName || e.type === 'hidden' || e.type === 'file') return; if (e.type === 'checkbox') e.checked = !!v; else e.value = v;
@@ -588,7 +602,7 @@
       return { pickup: place(p, 'pickup'), delivery: place(z, 'delivery'), ready: st ? sayRange(p.day, p.day) : sayRange(val('pickup_date'), val('pickup_latest')), due: st ? sayRange(z.day, z.day) : sayRange(val('delivery_earliest'), val('delivery_date')), rows: [
         ['', [['Company', val('company')], ['Contact', [val('name'), H.phone.value, H.email.value].filter(Boolean).join(', ')]]],
         ['Load details', [['Stops', st ? S().words(f).split('\n').slice(1).join('\n') : ''], ['Trailer', t.join(mode() === ONE ? ' or ' : ', ') + (t.length > 1 && mode() === EACH ? '. A rate for each.' : '')], ['Tarps', now_('tarps')], ['Load', factLine()], ['Loading', [facts.loading, facts.dock].filter(Boolean).join('. ')], ['PO number', H.po.value], [pasted ? 'Your email or load sheet' : 'Your words', w], ['Files', files()]]],
-        ['Quote', [['Need this picked up today', urge.checked ? 'Yes' : ''], ['Need the rate by', by], ['Rate valid through', val('valid') ? sayLong(val('valid')) : urge.checked ? 'Today only' : 'Standard, 5 business days'], ['Just a price check', m('check').checked ? 'Yes' : '']]]
+        ['Quote', [['Need this picked up today', urge.checked ? 'Yes' : ''], ['Need the rate by', by], ['Rate valid through', urge.checked && val('valid') === now() ? 'Today only' : sayLong(val('valid'))], ['Just a price check', m('check').checked ? 'Yes' : '']]]
       ].map(function (g) { return [g[0], g[1].filter(function (r) { return r[1]; })]; }).filter(function (g) { return g[1].length; }) };
     }
     /* Before anything is shown or sent, and when the form starts again. */
@@ -603,7 +617,7 @@
     });
     f.addEventListener('input', function () { draw(); if (poKey(po())) askLoads(); }); f.addEventListener('change', draw);
     f.addEventListener('reset', function () { setTimeout(tidy, 0); }); f.addEventListener('focusin', tick);
-    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
+    f.efgMore = { get: get, words: words_, ready: ready, put: send, compose: compose, sheet: sheet, carry: carry, write: write, clear: clear, tidy: tidy, picked: picked, isToday: isToday, before: function (v) { if (v !== undefined) byWas = v; return byWas; }, po: po, std: function () { return std; }, page: o.page, files: files, pending: pending, scan: scan, work: work, map: function () { return getMap(o.map); },
       saved: function (t, fn) { if (saved.efgSaid === t) return; saved.efgSaid = t; saved.textContent = t ? t + ' ' : ''; if (t && fn) { var b = doc.createElement('button'); b.type = 'button'; b.className = 'qf-link'; b.textContent = 'Start over'; b.addEventListener('click', fn); saved.appendChild(b); } } };
     if (o.page === 'portal') { var me = keep.me(); if (me.name && !val('name')) f.elements.name.value = me.name; if (me.phone) m('reach').value = [me.phone, val('reach')].filter(Boolean).join(', '); }
     tick(); draw();
@@ -624,6 +638,7 @@
       var k = e.getAttribute('data-m') || e.name; if (!k || /^(hidden|submit|button|file)$/.test(e.type) || k === 'botcheck' || e.hasAttribute('data-tr')) return;
       if (e.type === 'checkbox') { if (e.checked) d.fields[k] = 'Yes'; } else if (e.type === 'radio') { if (e.checked) d.fields[k === 'quote_as' ? 'mode' : k] = e.value; } else if (line(e.value)) d.fields[k] = e.value;
     });
+    if (d.fields.valid === on(f).std()) delete d.fields.valid; if (d.fields.by === 'Today' && !d.fields.urgent) delete d.fields.by;      // what the form fills in by itself is nothing he typed
     if (d.fields.urgent && on(f).before() !== null) d.fields.by_was = on(f).before();      // what "Need the rate by" said before the today button
     if (t.length) d.fields.trailers = t.join('|'); if (s) d.stops = s; if (on(f).files()) d.files = on(f).files(); return d;
   }
