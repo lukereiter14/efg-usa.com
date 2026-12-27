@@ -1,4 +1,4 @@
-/* Papers and prints (papers-prints.js): the quiet lines on a load, Paperwork, the two settings, and every page that is printed. Colors come from portal-app.css; a printed page is always ink on white. */
+/* Papers and prints (papers-prints.js): the quiet lines on a load, the two settings, and every page that is printed. Colors come from portal-app.css; a printed page is always ink on white. */
 #pp-new{margin-top:16px;padding:10px 14px;border-left:4px solid var(--head);background:var(--sub);color:var(--ink)}
 #pp-new+.lp-now{margin-top:12px;border-top:0}
 #pp-new span{color:var(--steel);font-size:.9375rem}
@@ -21,16 +21,6 @@
 #ap-under .lp-x{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0}
 #ap-under .lp-x span{color:var(--steel);font-size:.9375rem}
 #ap-under a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
-
-/* Paperwork */
-.pp-rows>li{display:grid;gap:6px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.pp-rows a{display:inline-block;padding:10px 0;margin:-10px 6px -10px 0;color:var(--head);text-underline-offset:4px}
-.pp-rows div>span:last-child{display:block;color:var(--text);overflow-wrap:anywhere}
-.pp-m{font-weight:700;color:var(--ink)}
-.pp-btns{display:flex;flex-wrap:wrap;gap:8px}
-.pp-btns .btn{min-height:44px;padding-inline:14px;font-size:.9375rem;font-weight:700}
-.pp-btns .err{flex-basis:100%}
-@media (min-width:700px){.pp-rows>li{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.pp-btns{justify-content:flex-end;max-width:26rem}}
 
 /* Account */
 #ac-prints .lp-more{border-top:1px solid var(--line)}

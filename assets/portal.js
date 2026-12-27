@@ -135,7 +135,7 @@
 
   /* ------------------------------------------------------------------ 3. DATA */
   var STAGES = window.EFGLoad.stages, stage = window.EFGLoad.stage;      // the six stages, and what each older word means (load-page.js)
-  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', securement_photo: 'Photo' };
+  var DOC_TYPES = { ratecon: 'Rate confirmation', bol: 'Bill of lading (BOL)', pod: 'Proof of delivery (POD)', invoice: 'Invoice', signed_quote: 'Signed quote', securement_photo: 'Photo' };
 
   /* Two sources. The portal's own list of loads (row-level security: only the customer's own), and the office's function, which knows the latest and checks the company again. */
   function supabaseData(auth) {
@@ -243,10 +243,11 @@
       forget: function () { kept = { token: '', co: '', at: 0, got: null }; }
     };
   }
-  /* taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
+  /* An invoice and a signed quote carry a price: only for the company that pays (papers-room.js).
+   * taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
   function papersOf(l, all) {
     var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-    var out = all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
+    var out = all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && window.EFGRoom.paid(p) && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
       var at = p.kind === 'securement_photo' && (p.taken === 'pickup' || p.taken === 'delivery') ? p.taken : '';
       return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind] + (at ? ', at the ' + at : ''), date: p.date || '', file: '', taken: at };
     }); return window.EFGPapers ? window.EFGPapers.numbered(out) : out;      // two of a kind: which one it is
@@ -310,7 +311,8 @@
 
   /* The frame (portal-app.js) draws the bar, the menu, Home and Loads. Here is what it asks for, and the screens that are this page's own. */
   /* Papers and prints (papers-prints.js) gets the loads and the papers from here and asks nobody itself. */
-  var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); },
+  var hand = { view: view, papers: function (l) { return Data.getDocuments(l); }, open: function (d) { return Data.openDocument(d); }, me: function () { return me(); }, fresh: function () { Data.fresh(); },
+    list: function () { var s = state.session; return Data.getList().then(function (r) { r.linked = !(s && s.linked === false && !r.loads.length); return r; }); },
     every: function () { var s = state.session; return Promise.all([Data.getList(), Data.getPapers()]).then(function (a) { if (s && s.linked === false && !a[0].loads.length) return { linked: false }; return a[1] ? a[0].loads.map(function (l) { return { load: l, docs: podFirst(papersOf(l, a[1])) }; }) : null; }); } };
   var papers = window.EFGPapers && window.EFGPapers.make(hand);
   /* Quotes (quote-page.js): the history, one quote, the answers. Until the office says that they are on, its screens are the ones without it: the form and what was sent from this device. */

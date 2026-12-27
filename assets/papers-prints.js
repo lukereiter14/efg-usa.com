@@ -78,7 +78,7 @@
     var enc = new TextEncoder(), parts = [], dir = [], off = 0;
     function n(v, w) { var o = [], i; for (i = 0; i < w; i++) o.push(v >>> 8 * i & 255); return o; }
     files.forEach(function (f) {
-      var name = enc.encode(f[0]), b = enc.encode(f[1]), h = [].concat(n(20, 2), n(0x800, 2), n(0, 2), n(0, 2), n(33, 2), n(crc(b), 4), n(b.length, 4), n(b.length, 4), n(name.length, 2), n(0, 2));
+      var name = enc.encode(f[0]), b = typeof f[1] === 'string' ? enc.encode(f[1]) : f[1], h = [].concat(n(20, 2), n(0x800, 2), n(0, 2), n(0, 2), n(33, 2), n(crc(b), 4), n(b.length, 4), n(b.length, 4), n(name.length, 2), n(0, 2));
       parts.push(new Uint8Array([80, 75, 3, 4].concat(h)), name, b); dir.push([h, name, off]); off += 30 + name.length + b.length;
     });
     var start = off; dir.forEach(function (d) { parts.push(new Uint8Array([80, 75, 1, 2].concat(n(20, 2), d[0], n(0, 2), n(0, 2), n(0, 2), n(0, 4), n(d[2], 4))), d[1]); off += 46 + d[1].length; });
@@ -113,7 +113,7 @@
   function few(a, most) { var out = [], n = 0; a.some(function (x) { if (out.length && (out.length === 3 || n + x.length + 2 > most)) return true; out.push(cut(x, most)); n += x.length + 2; return false; }); return out.join(', ') + (a.length > out.length ? ' and ' + (a.length - out.length) + ' more' : ''); }
 
   /* ================================================================ names of files */
-  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', securement_photo: 'Photo', packing: 'Packing list', sheet: 'Load sheet', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
+  var PARTS = [['po', 'PO number'], ['bol', 'BOL number'], ['load', 'Load number'], ['date', 'Date'], ['paper', 'Kind of paper'], ['lane', 'From and to']], KIND = { pod: 'POD', bol: 'BOL', ratecon: 'Rate confirmation', invoice: 'Invoice', signed_quote: 'Signed quote', securement_photo: 'Photo', packing: 'Packing list', sheet: 'Load sheet', ap: 'Accounts payable', gate: 'Gate pass', tags: 'Piece tags', photos: 'Photos' };
   /* More than one paper of a kind on a load: each gets a number, the oldest first, so a later one does not change the number of the ones before. */
   function numbered(docs) {
     var by = {}; docs.forEach(function (d) { var k = (KIND[d.type] || 'Paper') + '|' + (d.taken || ''); (by[k] = by[k] || []).push(d); });
@@ -239,9 +239,11 @@
 
   function save(data, name, type) { var url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type })), a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); }
   function saveTable(t, name, kind) { if (kind === 'csv') save(csv(t), name + '.csv', 'text/csv;charset=utf-8'); else save(xlsx(t), name + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }
-  function fileName(doc, l, was) {
+  /* many: it goes into a file with others. Without a setting of their own it is named by PO, load and paper there, so each one says what it is. */
+  function fileName(doc, l, was, many) {
+    var own = get(SET + 'name'), set = many && !(own && own.parts && own.parts.length) ? { parts: ['po', 'load', 'paper'], by: ' ' } : own;
     var d = doc.date && !isNaN(Date.parse(doc.date)) ? /^\d{4}-\d\d-\d\d$/.test(doc.date) ? doc.date : L.dayIso(doc.date) : dayOf(l, doc.type === 'pod' ? 'delivery' : 'pickup'), po = ref(l, 'po')[0] || '', bol = ref(l, 'bol')[0] || '';
-    return nameOf(get(SET + 'name'), { po: po && (/^PO(?![a-z])/i.test(po) ? po : 'PO ' + po), bol: bol && (/^BOL(?![a-z])/i.test(bol) ? bol : 'BOL ' + bol), load: l.id, date: d, lane: [city(l.origin), city(l.dest)].filter(Boolean).join(' to ').replace(/,/g, ''), paper: paperWord(doc) }, was);
+    return nameOf(set, { po: po && (/^PO(?![a-z])/i.test(po) ? po : 'PO ' + po), bol: bol && (/^BOL(?![a-z])/i.test(bol) ? bol : 'BOL ' + bol), load: l.id, date: d, lane: [city(l.origin), city(l.dest)].filter(Boolean).join(' to ').replace(/,/g, ''), paper: paperWord(doc) }, was);
   }
 
   /* ================================================================ the screens
@@ -378,24 +380,11 @@
       if (w === 'ap' || w === 'photos' || w === 'sheet') o.papers(l).then(function (docs) { if (live()) f(l, numbered(docs)); }); else f(l);
     }
 
-    /* ---- Paperwork, all loads: what is missing, and what is here */
-    var FIRST = 20;
-    function paperwork() {
-      var live = o.app.now(); o.app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Papers</h2></div><div id="pp-all"><p class="ap-wait">Getting your paperwork.</p></div>', 'paperwork', 'Papers');
-      o.every().catch(function () { return null; }).then(function (rows) {
-        if (!live()) return; var box = $('#pp-all', view), miss, have, set = '<p class="ap-all"><a href="#/settings/prints">File names and export columns</a></p>';
-        if (!rows) { box.innerHTML = '<section class="ap-p ap-note"><h3>We can\u2019t show your paperwork right now</h3><p>Something went wrong on the way to our office. Try again in a minute.</p><button class="btn line" type="button">Try again</button></section>'; $('button', box).addEventListener('click', paperwork); return; }
-        if (rows.linked === false) { box.innerHTML = '<section class="ap-p ap-note" id="pp-unlinked"><h3>We are connecting your loads.</h3><p>Until then we send updates by email. You can ask for a quote right now.</p><a class="btn" href="#/quotes/new">Get a quote</a></section>'; return; }      // no company yet: the same words as on Loads
-        rows.forEach(function (r) { numbered(r.docs); }); miss = rows.map(function (r) { return { l: r.load, m: r.load.told === false ? [] : missing(r.load, r.docs) }; }).filter(function (r) { return r.m.length; }); have = rows.filter(function (r) { return r.docs.length; });
-        function name(l) { var r = L.refs(l); return '<a href="' + to(l) + '"><b>' + esc(l.id) + '</b></a> ' + r + (L.lane(l) ? '<span>' + esc(L.lane(l)) + '</span>' : ''); }
-        function mores(n) { return n > FIRST ? '<button class="pt-linkbtn pp-rest" type="button">Show all ' + n + '</button>' : ''; }
-        function hide(i) { return i >= FIRST ? ' hidden' : ''; }
-        box.innerHTML = '<section class="ap-p"><h3>Papers still missing</h3>' + (miss.length ? '<ul class="pp-rows">' + miss.map(function (r, i) { return '<li' + hide(i) + '><div>' + name(r.l) + '</div><p class="pp-m">' + r.m.join(', ') + '</p></li>'; }).join('') + '</ul>' + mores(miss.length) + '<p class="pt-none">We add each one as soon as we have it. A BOL counts from the time it is loaded, a proof of delivery (POD) from the delivery.</p>' : '<p class="pt-none">Nothing is missing on the loads we have here.</p>') + '</section>' +
-          '<section class="ap-p"><h3>Papers by load</h3>' + (have.length ? '<ul class="pp-rows">' + have.map(function (r, i) { return '<li' + hide(i) + '><div>' + name(r.load) + '</div><div class="pp-btns">' + r.docs.map(function (d, k) { var t = paperWord(d); return '<button class="btn line" type="button" data-r="' + i + '" data-d="' + k + '"><span class="pt-sr">Download </span>' + esc(t) + '<span class="pt-sr"> for ' + esc(r.load.id) + '</span></button>'; }).join('') + '</div></li>'; }).join('') + '</ul>' + mores(have.length) : '<p class="pt-none">No paperwork yet. It shows here as your loads move.</p>') + set + '</section>';
-        $$('.pp-btns .btn', box).forEach(function (b) { var r = have[+b.getAttribute('data-r')]; down(b, r.docs[+b.getAttribute('data-d')], r.load); });
-        $$('.pp-rest', box).forEach(function (b) { b.addEventListener('click', function () { $$('li[hidden]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); });
-      });
-    }
+    /* ---- the papers of all loads (papers-room.js) and the monthly report (month-report.js): they draw, and get what they need from here */
+    var kit = { to: to, missing: missing, word: paperWord, dayOf: dayOf, stageOf: stageOf, stepAt: stepAt, ref: ref, fileName: fileName, save: save, saveTable: saveTable, zip: zip, numbered: numbered,
+      unlinked: '<section class="ap-p ap-note" id="pp-unlinked"><h3>We are connecting your loads.</h3><p>Until then we send updates by email. You can ask for a quote right now.</p><a class="btn" href="#/quotes/new">Get a quote</a></section>' };      // no company yet: the same words as on Loads
+    function paperwork() { root.EFGRoom.show(o, kit); }
+    function report(month) { root.EFGReport.show(o, kit, month); }
 
     /* ---- under the list of loads. now(): the loads that are in view */
     function under(box, now) {
@@ -427,7 +416,7 @@
       ul.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = +b.parentNode.getAttribute('data-i'), m = +b.getAttribute('data-m'), c = list.splice(i, 1)[0], n = i + m; list.splice(n, 0, c); draw(); keep(c.name + ' is column ' + (n + 1) + ' now.'); var x = $('li[data-i="' + n + '"] [data-m="' + m + '"]', ul); if (x.disabled) x = $('li[data-i="' + n + '"] [data-m="' + -m + '"]', ul); x.focus(); });
       $('#pp-std', view).addEventListener('click', function () { put(SET + 'cols', { list: [] }); list = columns(); draw(); say.textContent = 'Back to standard.'; }); draw();
     }
-    return { load: load, screen: screen, has: function (w) { return Object.prototype.hasOwnProperty.call(WHAT, w); }, paperwork: paperwork, under: under, settings: settings, bindSettings: bindSettings, fileName: fileName, follows: follows, words: function (l) { var p = pack(l); return p ? marksOf(p) : []; }, seed: function (l, s, at) { var all = get(FACT + 'look') || {}, n = snap(l), k; for (k in s) n[k] = s[k]; all[key(l)] = { at: at, s: n, papers: s.papers || null }; put(FACT + 'look', all); } };
+    return { load: load, screen: screen, has: function (w) { return Object.prototype.hasOwnProperty.call(WHAT, w); }, paperwork: paperwork, report: report, reports: function (loads) { return !!root.EFGReport && root.EFGReport.months(loads).length > 0; }, under: under, settings: settings, bindSettings: bindSettings, fileName: fileName, follows: follows, words: function (l) { var p = pack(l); return p ? marksOf(p) : []; }, seed: function (l, s, at) { var all = get(FACT + 'look') || {}, n = snap(l), k; for (k in s) n[k] = s[k]; all[key(l)] = { at: at, s: n, papers: s.papers || null }; put(FACT + 'look', all); } };
   }
   root.EFGPapers = { make: make, owner: owner, wipe: wipe, inPage: function () { mem = mem || {}; }, numbered: numbered, tonight: tonight, pure: pure };
 })(typeof window === 'object' ? window : this);

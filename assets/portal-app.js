@@ -16,7 +16,7 @@
   var L = window.EFGLoad; if (!L) return;
   var esc = L.esc, city = L.city;
   var MENU = [['loads', 'Loads'], ['quotes', 'Get a quote'], ['messages', 'Messages'], ['market', 'Market']];      // the order never changes
-  var UNDER = [['paperwork', 'Papers'], ['tools', 'Tools'], ['account', 'Account'], ['settings', 'Settings'], ['news', 'What\u2019s new']];      // under the person's name
+  var UNDER = [['paperwork', 'Papers'], ['report', 'Monthly report'], ['tools', 'Tools'], ['account', 'Account'], ['settings', 'Settings'], ['news', 'What\u2019s new']];      // under the person's name. The report stands there once a load was delivered
   var OLD = { '': 'loads', home: 'loads', load: 'loads', quote: 'quotes', contact: 'messages', papers: 'paperwork', password: 'settings' };      // addresses people have saved, and the screen each one opens
   var FIRST = 20, FIND = 3;      // rows before "Show all", and the number of loads from which on a search helps
   /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
@@ -26,7 +26,7 @@
       ['What you sent stays', 'A request you send from this device stays under Loads until the rate is here.'], ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when the days look tight', 'When the days look tight for one driver, a note says so. You can always send it.']], '#/quotes/new', 'Get a quote'],
     ['On a load', [['Where it is', 'The last reported place on a map with every stop, the next stop, the appointment and the expected arrival.'], ['Check the truck before you load it', 'The carrier, the USDOT number and the truck number, as soon as we have them.', 'carrier'], ['Repeat this shipment', 'The same way or back the other way. You pick the new day and send it.'], ['Follow a load', 'Press Follow on a load and it stands under Following in Loads. What is new since your last look is marked.'],
       ['Copy the status', 'One press, and it is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'Loads'],
-    ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'], ['Papers still missing', 'One short list for all your loads, under Papers.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers'],
+    ['Papers and prints', [['Pages to print', 'A gate pass for the guard, a tag for each piece, a packing list from your spreadsheet, and a page for accounts payable with the POD and your PO.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'], ['Find any paper', 'By PO, load number, town or month. Tick what you need and download it in one press. What is still missing stands there too.'], ['A month on one page', 'Loads, on time, lanes and trailers for your boss, ready to print.', 'ontime'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Settings.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Papers'],
     ['The market', [['The market report', 'Steel, machinery, building, trucks and diesel in charts, with a short report on Mondays.']], '#/market', 'Market']
   ];
 
@@ -239,6 +239,7 @@
       read(function (r, live) {
         var all = r.loads.slice().sort(order), box = $('#ap-loads'), P = o.papers, open = all.filter(function (l) { return !over(l); }).length;
         (r.linked === false ? Promise.resolve(null) : o.source.quotes()).catch(function () { return null; }).then(function (q) { if (live()) asks(q); });
+        reported(o.sample || !!P && P.reports(all));
         if (!all.length) { box.innerHTML = empty(r); again(); say($('h3', box).textContent + '.'); return; }
         $('#ap-as').innerHTML = many(open, 'open load', 'open loads') + (r.answered ? '. As of ' + esc(L.at(r.as_of || new Date().toISOString())) : '') + '. <button class="pt-linkbtn ap-again" type="button">Check again</button>';
         var keys = L.stages.map(function (s) { return s.key; }).concat(all.map(function (l) { return l.status; })).filter(function (k, i, a) { return a.indexOf(k) === i && all.some(function (l) { return l.status === k; }); }), fol = P ? all.filter(P.follows).length : 0, big = all.length > FIND;
@@ -294,15 +295,16 @@
         var id = ''; try { id = decodeURIComponent(parts[1]); } catch (e) { /* a broken address: no such load */ }
         var live = now(); wait(); setTimeout(function () { if (live() && view.getAttribute('aria-busy')) view.innerHTML = '<p class="ap-wait" role="status">Getting this load.</p>'; }, 400);
         o.screens.load(id, parts[2] || '');
-      } else if (cur === 'paperwork') { if (o.papers) o.papers.paperwork(); else loads(); }
+      } else if (cur === 'paperwork' || cur === 'report') { if (!o.papers) loads(); else if (cur === 'report') o.papers.report(parts[1]); else o.papers.paperwork(); }
       else if (cur === 'loads') loads(); else if (cur === 'news') news(); else o.screens[cur](parts);
     }
 
     /* ---- the person's own menu, under their name in the bar */
     var me = $('#pt-me'), under = $('#pt-menu');
+    function reported(on) { var a = under && $('[data-v=report]', under); if (a) a.parentNode.hidden = !on; }
     function menu(on, back) { if (!me) return; under.hidden = !on; me.setAttribute('aria-expanded', on ? 'true' : 'false'); if (back) me.focus(); }
     if (me) {
-      $('ul', under).innerHTML = UNDER.filter(function (m) { return m[0] !== 'tools' || o.screens.tools; }).map(function (m) { return '<li><a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a></li>'; }).join('');
+      $('ul', under).innerHTML = UNDER.filter(function (m) { return m[0] !== 'tools' || o.screens.tools; }).map(function (m) { return '<li><a href="#/' + m[0] + '" data-v="' + m[0] + '">' + m[1] + '</a></li>'; }).join(''); reported(o.sample);
       me.addEventListener('click', function () { menu(under.hidden); });
       document.addEventListener('click', function (e) { if (!under.hidden && !under.contains(e.target) && !me.contains(e.target)) menu(false); });
       under.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
@@ -326,9 +328,9 @@
       if (me) { $('i', me).textContent = (n ? w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '') : (w[0] || '').charAt(0)).toUpperCase(); $('#pt-me-n').textContent = n || 'Your account'; $('#pt-me-w').textContent = n; $('#pt-me-w').hidden = !n; $('#pt-me-c').textContent = two || t === (p && p.email) ? '' : t; $('#pt-me-c').hidden = !$('#pt-me-c').textContent; $('#pt-me-e').textContent = p ? p.email : ''; }
     }
     /* Nothing of the last person, or of the other company, stays in the page. */
-    function forget() { turn++; state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
+    function forget() { turn++; if (me) reported(o.sample); state.q = ''; state.filter = 'all'; state.all = false; view.innerHTML = ''; view.removeAttribute('aria-busy'); }
 
-    return { route: route, mount: mount, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
+    return { route: route, mount: mount, reported: reported, now: now, next: function () { turn++; }, say: say, title: title, person: person, forget: forget, sections: sections, quietFirst: function () { state.first = true; }, lines: lines, key: key };
   }
 
   window.EFGApp = { make: make, who: who, creditPart: CREDIT_PART, received: received, finds: finds, needs: needs };

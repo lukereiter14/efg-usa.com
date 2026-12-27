@@ -67,7 +67,7 @@
     if (r.dead) return h;
     if (r.over) {
       x = f && step(f, 'pod'); t = f && step(f, 'picked_up');
-      return h + (t && t.at ? cell('Picked up', atDay(t.at), city(l.origin)) : '') + (x ? cell('Signed POD', x.done ? 'On file' : 'Not in yet', x.done && x.at ? at(x.at) : '') : '');
+      return h + (t && t.at ? cell('Picked up', atDay(t.at), city(l.origin)) : '') + (x ? cell('POD', x.done ? 'Signed' : 'Not in yet', x.done && x.at ? at(x.at) : '') : '');
     }
     if (n && n.status === 'there') { h += cell('Next', n.kind === 'pickup' ? 'Loading' : 'Unloading'); }
     t = p['Now expected'] && (f.plan && good(f.plan.now) ? atDay(f.plan.now) : p['Now expected']) || e && atDay(e.at);
