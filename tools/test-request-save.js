@@ -168,7 +168,7 @@ ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you
     await p.fill('[name=pickup_city]', 'Gary, IN'); await p.waitForTimeout(300); await p.fill('[name=delivery_city]', 'Tulsa, OK'); await p.click('#f-send-tr-flatbed'); await p.fill('[name=name]', 'Dana Example'); await p.fill('#f-send-reach', 'dana@example.com');
     await send(p); await sent(p); await p.waitForTimeout(300);
     const f = (saves()[0] || {}).fields || {}; delete f.came_from;
-    ok(saves().length === 1 && JSON.stringify(f) === JSON.stringify({ pickup_city: 'Gary, IN', delivery_city: 'Tulsa, OK', name: 'Dana Example', trailer: 'Flatbed', email: 'dana@example.com' }), 'the shortest request is saved: ' + JSON.stringify(f));
+    ok(saves().length === 1 && JSON.stringify(f) === JSON.stringify({ pickup_city: 'Gary, IN', delivery_city: 'Tulsa, OK', name: 'Dana Example', trailer: 'Flatbed', email: 'dana@example.com', description: f.description }) && /^Request options:\nNeed the rate by: Today, [^\n]+\nRate valid through: [^\n]+$/.test(f.description), 'the shortest request is saved: ' + JSON.stringify(f));
     ok(mails.length === 1 && /Website RFQ: Dana Example \[W-[A-Z2-9]{6}\]/.test(mails[0]), 'and mailed with its subject'); await p.context().close();
   }
   ok(!errors.length, 'no script errors: ' + errors.join(' | '));
