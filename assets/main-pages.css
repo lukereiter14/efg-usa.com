@@ -81,3 +81,13 @@
 }
 /* thumbs on a tablet: 44 px */
 @media (min-width:701px) and (max-width:1000px){.pl main :is(td,th,dd) a{padding-block:12px}.pl main p a{padding-block:10px;margin-block:-10px}}
+
+/* Equipment, match your freight: two columns at every width, so a phone reads it like the desk does */
+.eq table.pick{width:100%;border-collapse:collapse;margin:0}
+.eq table.pick thead{position:static;width:auto;height:auto;clip-path:none;display:table-header-group}
+.eq table.pick tbody{display:table-row-group}
+.eq table.pick tr{display:table-row;padding:0;border:0}
+.eq table.pick th,.eq table.pick td{display:table-cell;padding:13px 0;border-bottom:1px solid var(--line);vertical-align:baseline;text-align:left}
+.eq table.pick th{padding-top:0;border-bottom:2px solid var(--ink,#1F2328)}
+.eq table.pick th+th,.eq table.pick td+td{width:7.2em;padding-left:18px;white-space:nowrap}
+.eq table.pick td+td a{font-weight:700}
