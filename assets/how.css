@@ -1,0 +1,89 @@
+/* How we work. One sample load, Gary to Tulsa, runs through the page: the quote, the updates, the signed POD. Loads after plain.css and main-pages.css. */
+.how main{--pap:#ECF0F0;--dim:#4C565D;--hair:#D5DADD}
+.how main h2{max-width:20ch;text-wrap:balance}
+.how main p{text-wrap:pretty}
+.how .hw-lab{display:flex;justify-content:space-between;gap:16px;margin:0 0 12px;padding:0;max-width:none;font-size:15px;line-height:1.35;color:var(--dim)}
+.how .hw-lab b{color:var(--graphite)}
+
+.how .hw-lab::before{content:none}
+
+/* opening: words on graphite, the picture to the edge of the screen */
+.how .hw-top{background:var(--graphite)}
+.how .hw-top{position:relative}
+.how .hw-top .in{display:flex;align-items:center;min-height:clamp(520px,46vw,820px)}
+.how .hw-top .in>div{width:46%;padding-block:clamp(48px,5vw,96px)}
+.how .hw-top h1{max-width:13ch;color:#fff;font-size:clamp(2.375rem,1.05rem + 3.4vw,4.75rem);text-wrap:balance}
+.how .hw-top p{max-width:34ch;margin-top:clamp(16px,1.6vw,28px);color:var(--fog);font-size:clamp(1.25rem,1.05rem + .7vw,1.625rem);line-height:1.42}
+.how .hw-top img{position:absolute;inset:0 0 0 auto;width:50%;height:100%;object-fit:cover;object-position:50% 94%}
+
+/* words beside proof */
+.how .hw-side{padding-block:var(--gap);align-items:center}
+.how .hw-side .hw-w{grid-column:1/6}.how .hw-side .hw-p{grid-column:7/13;margin:0;min-width:0}
+.how .hw-side.hw-flip .hw-w{grid-column:8/13;grid-row:1}.how .hw-side.hw-flip .hw-p{grid-column:1/8;grid-row:1}
+.how .hw-side .hw-w p{max-width:42ch}
+.how .hw-gray{background:var(--pap)}
+.how .hw-two{padding-block:clamp(48px,5vw,92px);align-items:start}
+.how .hw-two h2{grid-column:1/6}.how .hw-two>div{grid-column:7/13}
+.how .hw-two>div p:first-child{margin-top:4px}
+.how .hw-dark{background:var(--graphite)}
+.pl.how .hw-dark h2,.pl.how .hw-dark p a{color:#fff}.how .hw-dark p{color:var(--fog)}
+
+/* the paper */
+.how .hw-pap{background:#fff;box-shadow:0 1px 2px rgba(31,35,40,.16),0 18px 44px -14px rgba(31,35,40,.3);font-size:16px;line-height:1.4;color:var(--graphite)}
+.how .hw-pap .hdr{display:flex;align-items:center;min-height:72px;padding:14px clamp(18px,2.4vw,36px);background:var(--graphite);border-bottom:4px solid #F2641B}
+.how .hw-pap .hdr svg{display:block;width:172px;height:auto}
+.how .hw-pap .bd{padding:clamp(18px,1.9vw,30px) clamp(18px,2.4vw,36px) clamp(20px,2.2vw,34px)}
+.how .hw-pap .tt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
+.how .hw-pap .tt b{font-size:1.5rem;font-weight:800;letter-spacing:-.015em}
+.how .hw-pap .tt span,.how .hw-pap small,.how .hw-pap dt{color:var(--dim)}
+.how .hw-pap small{display:block;font-size:15px}
+.how .hw-pap .od{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 18px}
+.how .hw-pap .od b{display:block;font-size:1.375rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
+.how .hw-pap dl{margin:0;border-bottom:1px solid var(--hair)}
+.how .hw-pap dl>div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);column-gap:16px;padding-block:9px;border-top:1px solid var(--hair)}
+.how .hw-pap dt,.how .hw-pap dd{margin:0;font-size:16px;font-weight:400;line-height:1.4}
+.how .hw-pap .rt dd{font-weight:700}
+
+/* the updates */
+.how .hw-upd .bd{padding-top:0}
+.how .hw-upd .rte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;padding:18px clamp(18px,2.4vw,36px);border-bottom:1px solid var(--hair)}
+.how .hw-upd .rte b{font-size:1.375rem;font-weight:800;letter-spacing:-.015em}
+.how .hw-upd .rte span{color:var(--dim)}
+.how .hw-upd ol{margin:0;padding:22px 0 0;list-style:none}
+.how .hw-upd li{position:relative;display:grid;grid-template-columns:7.4em minmax(0,1fr);column-gap:34px;padding-bottom:20px}
+.how .hw-upd li:last-child{padding-bottom:0}
+.how .hw-upd li::before{content:"";position:absolute;left:calc(7.4em + 11px);top:5px;width:12px;height:12px;border-radius:50%;background:var(--graphite)}
+.how .hw-upd li::after{content:"";position:absolute;left:calc(7.4em + 16px);top:11px;bottom:-11px;width:2px;background:var(--graphite)}
+.how .hw-upd li:last-child::after{content:none}
+.how .hw-upd li:last-child::before{background:#F2641B;box-shadow:0 0 0 4px rgba(242,100,27,.2)}
+.how .hw-upd time{color:var(--dim)}
+.how .hw-upd li b{display:block;font-weight:700}
+
+/* the carrier, and the signed paper */
+.how .hw-pic{position:relative}
+.how .hw-pic .in{display:flex;justify-content:flex-end;align-items:center;min-height:clamp(480px,42vw,800px)}
+.how .hw-pic img{position:absolute;inset:0 auto 0 0;width:54%;height:100%;object-fit:cover;object-position:50% 60%}
+.how .hw-pic .in>div{width:41.5%;padding-block:var(--gap)}
+.how .hw-pod .sig{margin-top:clamp(24px,2.4vw,36px)}
+.how .hw-pod .sig svg{display:block;width:min(100%,340px);height:auto}
+.how .hw-pod .sig small{padding-top:6px;border-top:1px solid var(--graphite)}
+.how .hw-pap .tt .st{padding:6px 12px;background:var(--graphite);color:#fff;font-size:15px;font-weight:700}
+
+@media (max-width:900px){
+.how .hw-side .hw-w,.how .hw-side .hw-p,.how .hw-side.hw-flip .hw-w,.how .hw-side.hw-flip .hw-p,.how .hw-two h2,.how .hw-two>div{grid-column:1/-1;grid-row:auto}
+.how .hw-top .in{display:block;min-height:0}
+.how .hw-top .in>div{width:auto;padding-block:36px 32px}
+.how .hw-top img{position:static;width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut));height:auto;aspect-ratio:4/5;object-position:50% 100%}
+.how .hw-side .hw-p{margin-top:30px}
+.how .hw-two>div{margin-top:16px}
+.how .hw-side .hw-w p,.how .hw-two p{max-width:58ch}
+.how .hw-pic .in{display:block;min-height:0}.how .hw-pic .in>div{width:auto;padding-block:28px 60px}
+.how .hw-pic img{position:static;height:auto;width:calc(100% + 2*var(--gut));max-width:none;margin-inline:calc(-1*var(--gut));aspect-ratio:5/4}
+}
+@media (min-width:701px) and (max-width:900px){.how .hw-top img,.how .hw-pic img{aspect-ratio:3/2}.how .hw-top img{object-position:50% 94%}}
+@media (max-width:480px){
+.how .hw-pap,.how .hw-pap dt,.how .hw-pap dd{font-size:15px}
+.how .hw-upd li{grid-template-columns:6.1em minmax(0,1fr);column-gap:30px}
+.how .hw-upd li::before{left:calc(6.1em + 9px)}.how .hw-upd li::after{left:calc(6.1em + 14px)}
+}
+@media (min-width:2200px){.how .hw-top img{object-position:50% 78%}}

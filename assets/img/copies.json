@@ -1564,79 +1564,54 @@
 74,
 0.893
 ],
-"w-freight-1100.webp": [
-"e60a7bc5e04c",
-50,
-0.945
+"w-crane-site-1100.webp": [
+"cc14e8d3a32c",
+44,
+0.954
 ],
-"w-freight-1500.webp": [
-"e60a7bc5e04c",
+"w-crane-site-1500.webp": [
+"cc14e8d3a32c",
+44,
+0.944
+],
+"w-crane-site-2240.webp": [
+"cc14e8d3a32c",
+62,
+0.938
+],
+"w-crane-site-480.webp": [
+"cc14e8d3a32c",
+44,
+0.963
+],
+"w-crane-site-800.webp": [
+"cc14e8d3a32c",
+44,
+0.961
+],
+"w-red-conventional-1100.webp": [
+"4c001baf00c2",
+44,
+0.94
+],
+"w-red-conventional-1500.webp": [
+"4c001baf00c2",
+40,
+0.94
+],
+"w-red-conventional-2000.webp": [
+"4c001baf00c2",
+44,
+0.95
+],
+"w-red-conventional-480.webp": [
+"4c001baf00c2",
 50,
 0.944
 ],
-"w-freight-2000.webp": [
-"e60a7bc5e04c",
-44,
-0.94
-],
-"w-freight-480.webp": [
-"e60a7bc5e04c",
-44,
-0.946
-],
-"w-freight-800.webp": [
-"e60a7bc5e04c",
+"w-red-conventional-800.webp": [
+"4c001baf00c2",
 50,
-0.946
-],
-"w-pickup-1100.webp": [
-"0ca70dfaee6a",
-44,
-0.948
-],
-"w-pickup-1500.webp": [
-"0ca70dfaee6a",
-50,
-0.94
-],
-"w-pickup-2400.webp": [
-"0ca70dfaee6a",
-62,
-0.94
-],
-"w-pickup-480.webp": [
-"0ca70dfaee6a",
-44,
-0.958
-],
-"w-pickup-800.webp": [
-"0ca70dfaee6a",
-44,
-0.952
-],
-"w-tarped-load-1100.webp": [
-"372e7244d2bf",
-50,
-0.941
-],
-"w-tarped-load-1500.webp": [
-"372e7244d2bf",
-50,
-0.94
-],
-"w-tarped-load-2000.webp": [
-"372e7244d2bf",
-50,
-0.942
-],
-"w-tarped-load-480.webp": [
-"372e7244d2bf",
-50,
-0.94
-],
-"w-tarped-load-800.webp": [
-"372e7244d2bf",
-50,
-0.94
+0.944
 ]
 }
