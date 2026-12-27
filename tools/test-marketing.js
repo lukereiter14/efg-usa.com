@@ -25,7 +25,7 @@ for (const f of live) {
   if (f === 'lane-check.html') { ok((main.match(/href="send-a-load\.html/g) || []).length === 1 && boxes.join() === 'form#,input#lc-from,input#lc-to,select#lc-trailer,select#lc-freight,textarea#lc-list-in' && !PUSH.test(main), f + ': more to fill in than its own five boxes, or more than one quote button: ' + boxes); continue; }
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
-  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html', 'credit.html', 'index.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
+  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= 0, f + ': ' + asks + ' quote links in the page, the one button is in the header');
   ok(!/class="btn[^"]*" href="send-a-load/.test(f === 'index.html' ? main.replace(/<section class="ft-open"[\s\S]*?<\/section>/, '') : main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');
 }
@@ -60,7 +60,7 @@ for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"'))
   for (const f of live.concat(INSIDE, over, 'assets/portal-app.js', 'assets/portal-sample.js', 'assets/portal.js', 'assets/send-request.js', 'assets/knowledge-index.json')) { const m = EXTRA.exec(/\.json$/.test(f) ? read(f) : text(f)); ok(!m, f + ': vendor setup as a step, or credit as an extra: ' + (m && m[0])); }
   const main = f => { const s = read(f); return H.text(H.parse(s.slice(s.indexOf('<main'), s.indexOf('<footer')))).replace(/\s+/g, ' '); }, c = main('credit.html'), v = main('approved-vendor.html');
   ok(/One step to get set up: credit/.test(c) && /only thing we need from you to get set up/.test(c) && /vendor paperwork is our part/.test(c) && !/<ol|<h3>\d/.test(read('credit.html').split('<main')[1].split('<footer')[0]), 'credit.html: reads as one step');
-  ok(/This part is our work/.test(v) && /The one setup step we need from you is the credit application/.test(v), 'approved-vendor.html: our work, and credit is the one step');
+  ok(/Send it and we fill it out/.test(v) && /Your one setup step\s*Set up credit/.test(v), 'approved-vendor.html: our work, and credit is the one step');
   ok(/One step to get set up: credit/.test(read('assets/portal-app.js')) && /one step from you, the credit application/.test(main('how-we-work.html')), 'the portal and How we work say one step'); }
 { const c = read('credit.html'); ok((c.match(/<a class="btn dark" href="https:\/\/shiprelo\.com\/credit" target="_blank" rel="noopener"/g) || []).length === 1 && (c.match(/shiprelo\.com\/credit/g) || []).length === 1, 'credit.html: one button to the form at Resolve'); ok(map.includes('/credit.html<') && index.includes('"credit.html"'), 'credit.html: in the sitemap and the search'); }
 // Industries, in the order of December 27, 2026: 27, each once, no photo twice

@@ -23,7 +23,7 @@
       });
       form.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    function mailbox() { var a = document.getElementById('pt-dash'); return a && a.getAttribute('data-email') || 'quote@efg-usa.com'; }      // the portal names Luke's own address, the website uses quote@
+    function mailbox() { var a = document.getElementById('pt-dash'), c = box.closest && box.closest('.msg[data-to]'); return a && a.getAttribute('data-email') || c && c.getAttribute('data-to') || 'quote@efg-usa.com'; }      // the portal names Luke's own address, the website uses quote@
     function add(files) {
       var no = [];
       [].forEach.call(files || [], function (f) {

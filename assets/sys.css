@@ -336,3 +336,11 @@
 .pl main.sy :is(#vet-checks,#vet-where,#vet-dock,#vet-questions) h2{font-size:clamp(2.25rem,1.35rem + 2.6vw,4rem);line-height:1.04;letter-spacing:-.03em}
 /* Technology on a phone: the truck drives on the line, on wheels, and stops clear of the last camera */
 @media (max-width:700px){.tk1{bottom:29px;width:46px;height:19px;margin-left:-46px;background:radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 3px 13px/6px 6px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 10px 13px/6px 6px no-repeat,radial-gradient(circle at 50% 50%,#fff 2.6px,transparent 3.1px) 37px 13px/6px 6px no-repeat,linear-gradient(#fff 0 0) 0 0/31px 12px no-repeat,linear-gradient(#fff 0 0) 34px 2px/12px 10px no-repeat}}
+
+/* the tools' own logos in place of their names. --k evens out how big each one looks */
+.pl main .tl{display:block;width:auto;max-width:100%;height:calc(var(--t,34px)*var(--k));object-fit:contain;object-position:0 50%}
+.sy1 dt .tl{--t:clamp(32px,3.1vw,58px)}
+.zw dt .tl{--t:clamp(34px,3.2vw,60px)}
+.zi h3 .tl{--t:clamp(28px,2vw,36px)}
+.zi h3{display:flex;align-items:center;min-height:42px}
+.zm li .tl{--t:clamp(19px,1.8vw,30px)}
