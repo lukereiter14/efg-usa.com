@@ -55,10 +55,15 @@
   function comma(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
   function long(k, v) { return SAY[k](v).replace(/B$/, ' billion').replace(/T$/, ' trillion').replace(/M$/, ' million'); }
 
+  /* A file nobody has refreshed. Each agency has its own delay, so a series is behind once it is more than one month older than it was on the day the file was read. Then every sentence names its month and is in the past tense */
+  function behind(D, last, today) { return !!today && apart(last, today) > Math.min(LATE, apart(last, D.read) + 1); }
+  var WAS = { steel: 'Steel output was', orders: 'Machinery orders were', heavy: 'Output of farm, building and mining machines was', nonres: 'Nonresidential building was', plants: 'Factory building was', wood: 'Lumber and wood output was', starts: 'Housing starts were', stock: 'Business inventories were', jobs: 'Specialized trucking jobs were', tonnage: 'Truck tonnage was', sales: 'Heavy truck sales were' };
+  function was(s) { var p = year(s); return WAS[s.k] + (Math.abs(p) < STILL ? ' level with' : ' ' + pct(p) + (p > 0 ? ' above' : ' below')) + ' the year before in ' + month(s.last) + '.'; }
+
   /* ================================================================ what the figures say */
   function lead(D, today) {
-    var s = line(D, 'steel'), j = line(D, 'jobs'), a = year(s), b = year(j), hi = sinceYear(s, true), lo = sinceYear(j, false), old = today && apart(s.last, today) > LATE, less = Math.round((j.v[j.n - 12] - j.v[j.n]) * 1000), up = a > STILL, down = b < -STILL;
-    if (old) return { old: true, head: 'The open deck market through ' + month(s.last), sub: '', take: '' };
+    var s = line(D, 'steel'), j = line(D, 'jobs'), a = year(s), b = year(j), hi = sinceYear(s, true), lo = sinceYear(j, false), old = behind(D, s.last, today) || behind(D, j.last, today), most = record(s, 'the highest', 'the lowest'), less = Math.round((j.v[j.n - 12] - j.v[j.n]) * 1000), up = a > STILL, down = b < -STILL;
+    if (old) return { old: true, head: 'Steel output in ' + month(s.last) + ' was ' + (most || (Math.abs(a) < STILL ? 'level with' : pct(a) + (up ? ' above' : ' below')) + ' the year before') + '.', sub: (most ? 'It stood ' + (Math.abs(a) < STILL ? 'level with' : pct(a) + (up ? ' above' : ' below')) + ' the year before. ' : '') + 'Specialized trucking, flatbed included, had ' + SAY.jobs(j.v[j.n]) + ' people in ' + month(j.last) + ', ' + (Math.abs(less) < 500 ? 'about as many as' : comma(Math.abs(less)) + (less > 0 ? ' fewer' : ' more') + ' than') + ' the year before.', take: '' };
     return {
       head: up && hi && down && lo ? 'The most steel ' + hi + '. The fewest people in specialized trucking ' + lo + '.' :
         (up ? 'Steel mills are busier than a year ago' : a < -STILL ? 'Steel mills are slower than a year ago' : 'Steel mills are level with a year ago') + (up === down ? ', and ' : ', while ') + 'specialized trucking has ' + (down ? 'fewer people' : b > STILL ? 'more people' : 'about as many people') + '.',
@@ -102,9 +107,12 @@
   }
   var CHART = {
     gap: function (D, o) {
-      var y = o.years || 5, r = indexed(D, [['steel', 'Steel output', 'a'], ['jobs', 'Specialized trucking jobs', 'b']], y, o.through), a = line(D, 'steel', o.through), j = line(D, 'jobs', o.through), up = r.lines[0].v[a.n - apart(a.m[0], r.base)] > 100, dn = j.v[j.n] < j.v[apart(j.m[0], r.base)];
+      var y = o.years || 5, r = indexed(D, [['steel', 'Steel output', 'a'], ['jobs', 'Specialized trucking jobs', 'b']], y, o.through), S = ['steel', 'jobs'].map(function (k) { var s = line(D, k, o.through), p = year(s); return { p: Math.round(s.v[s.n] / s.v[apart(s.m[0], r.base)] * 100 - 100), now: Math.abs(p) < STILL ? 0 : p > 0 ? 1 : -1 }; }), a = S[0], b = S[1];
+      function since(x, down) { return (x.p ? (x.p > 0 ? 'up ' : 'down ') + Math.abs(x.p) + '%' : 'level') + (x.now && x.now !== Math.sign(x.p) ? (x.p ? ' and ' : ' and now ') + (x.now > 0 ? 'growing' : down) : ''); }
       r.fill = true; r.ranges = [3, 5, 10, 20]; r.sub = 'Both set to 100 in ' + month(r.base);
-      r.title = up && dn ? 'Steel output is climbing while specialized trucking shrinks' : up ? 'Steel output and specialized trucking are both growing' : dn ? 'Steel output and specialized trucking are both shrinking' : 'Specialized trucking is growing while steel output slips';
+      /* "is climbing" is about now, so it goes by the change on the year, as the headline of the page does. When the years on the picture went the other way, both are said */
+      r.title = !a.now || !b.now || a.now !== Math.sign(a.p) || b.now !== Math.sign(b.p) ? 'Steel output is ' + since(a, 'falling') + ' since ' + r.base.slice(0, 4) + '. Specialized trucking is ' + since(b, 'shrinking') + '.' :
+        a.now > 0 ? (b.now < 0 ? 'Steel output is climbing while specialized trucking shrinks' : 'Steel output and specialized trucking are both growing') : b.now < 0 ? 'Steel output and specialized trucking are both shrinking' : 'Specialized trucking is growing while steel output slips';
       r.text = 'Coil, plate and beams ride on open decks. Specialized trucking counts flatbed and heavy haul, and also tank, refrigerated and household moving.'; return r;
     },
     steel: function (D, o) {
@@ -142,8 +150,8 @@
       r.text = comma(Math.round(s.v[s.n] * 1000)) + ' people worked in specialized trucking in ' + month(s.last) + ', ' + moved(year(s)) + '. Flatbed and heavy haul are counted here, and so are tank, refrigerated and household moving.'; return r;
     },
     tonnage: function (D, o) {
-      var s = line(D, 'tonnage', o.through), t = line(D, 'steel', o.through), r = one(D, 'tonnage', 'Truck tonnage', o.years || 5, o.through), y = year(s), z = year(t); r.sub = 'Tonnage index, all trailer types, ' + month(s.last); r.lines[0].end = signed(y);
-      r.title = 'Truck tonnage is ' + moved(y); r.text = 'Trucks carried ' + (Math.abs(y) < STILL ? 'about as much' : pct(y) + (y > 0 ? ' more' : ' less')) + ' by weight in ' + month(s.last) + (Math.abs(y) < STILL ? ' as' : ' than') + ' a year earlier. Steel output is ' + moved(z) + '.'; return r;
+      var s = line(D, 'tonnage', o.through), Y = o.years || 5, r = one(D, 'tonnage', 'Truck tonnage', Y, o.through), y = year(s), v = r.lines[0].v, hi = Math.max.apply(0, v), lo = Math.min.apply(0, v), now = s.v[s.n], at = function (x) { return month(r.m[v.lastIndexOf(x)]); }; r.sub = 'Tonnage index, all trailer types, ' + month(s.last); r.lines[0].end = signed(y);
+      r.title = 'Truck tonnage is ' + moved(y); r.text = 'Trucks carried ' + (Math.abs(y) < STILL ? 'about as much' : pct(y) + (y > 0 ? ' more' : ' less')) + ' by weight in ' + month(s.last) + (Math.abs(y) < STILL ? ' as' : ' than') + ' a year earlier. ' + (now === hi ? 'That is the most in ' + word(Y) + ' years.' : now === lo ? 'That is the least in ' + word(Y) + ' years.' : 'It stands ' + pct((now / lo - 1) * 100) + ' above its ' + word(Y) + ' year low, set in ' + at(lo) + ', and ' + pct((now / hi - 1) * 100) + ' below its high of ' + at(hi) + '.'); return r;
     },
     trucks: function (D, o) {
       var s = line(D, 'sales', o.through), r = one(D, 'sales', 'Heavy trucks sold', o.years || 5, o.through), y = year(s); r.sub = 'Annual pace, thousands'; r.lines[0].end = Math.round(s.v[s.n]) + 'K'; r.lines[0].tick = function (v) { return String(Math.round(v)); };
@@ -157,13 +165,16 @@
     board: function (D, o) {
       var rows = BOARD.map(function (b) { var s = line(D, b[0], o.through); return { k: b[0], name: b[1], s: s, y: year(s) }; }).sort(function (a, b) { return b.y - a.y; }), last = rows.reduce(function (a, r) { return r.s.last > a ? r.s.last : a; }, ''), m = [], up = rows.filter(function (r) { return r.y > 0; }).length; for (var i = -23; i <= 0; i++) m.push(add(last, i));
       rows.forEach(function (r) { r.v = m.map(function (x) { var i = r.s.m.indexOf(x); return i < 0 ? null : year(r.s, i); }); });
-      return { board: true, m: m, rows: rows, sub: 'Each month against the same month a year before. Orange is up, white is down, brighter is more.', title: cap(word(up)) + ' of ' + word(rows.length) + ' readings behind open deck freight are above last year', text: '' };
+      return { board: true, m: m, rows: rows, sub: 'Each month against the same month a year before. Orange is up, white is down, brighter is more.', title: cap(word(up)) + ' of ' + word(rows.length) + ' readings behind open deck freight are above a year ago', text: '' };
     },
     pair: function (D, o) { return { pair: true, m: [], rows: o.rows, sub: o.sub || '', title: o.title, text: o.text || '' }; }
   };
   var NAME = { gap: 'Steel output and specialized trucking', board: 'Nine readings behind open deck freight', steel: 'Steel output', orders: 'Machinery orders', building: 'Nonresidential building', homes: 'Housing and lumber', stock: 'Business inventories', price: 'What specialized trucking charges', jobs: 'Specialized trucking jobs', tonnage: 'Truck tonnage', trucks: 'New heavy trucks' };
   function chart(D, id, o) { o = o || {}; var c = CHART[id](D, o); c.id = id; c.o = o;
-    if (NAME[id] && o.today && !o.through && apart(c.m[c.m.length - 1], o.today) > LATE) { c.title = NAME[id] + ' through ' + month(c.m[c.m.length - 1]); c.text = ''; }      // nobody has refreshed the file: name the months, claim nothing
+    if (NAME[id] && !o.through && behind(D, c.m[c.m.length - 1], o.today)) {
+      c.title = NAME[id] + ' through ' + month(c.m[c.m.length - 1]);
+      c.text = id === 'board' ? '' : id === 'price' ? 'Specialized trucking charged ' + { '1': 'more than', '-1': 'less than', '0': 'about the same as' }[priceNow(D).side] + ' the year before in ' + month(c.m[c.m.length - 1]) + '.' : USES[id].slice(0, 2).map(function (k) { return was(line(D, k)); }).join(' ');
+    }
     if (o.title) c.title = o.title; if (o.text !== undefined) c.text = o.text; return c; }
 
   /* ---- drawing. Every picture is 1000 by 100, stretched to its box; the words are real text laid over it */
@@ -180,7 +191,6 @@
     if (c.pair) return pairs(c); if (c.board) return board(c);
     var n = c.m.length - 1, S = scale(c), y = S.y, u = uid(), svg = '', html = '', L = c.lines, wide = 0;
     var years = c.m.map(function (m, i) { return [m, i]; }), step = c.week ? 0 : n > 150 ? 5 : n > 80 ? 2 : 1, marks = c.week ? years.filter(function (p, i) { return i && p[0].slice(5, 7) !== c.m[i - 1].slice(5, 7) && p[0].slice(5, 7) % 3 === 1; }).map(function (p) { return [p[1], MON[p[0].slice(5, 7) - 1].slice(0, 3)]; }) : years.filter(function (p) { return /-01$/.test(p[0]) && p[0].slice(0, 4) % step === 0; }).map(function (p) { return [p[1], '\u2019' + p[0].slice(2, 4)]; });
-    if (marks.length > 2 && (marks[1][0] - marks[0][0]) / n < .13 && marks[0][0] / n < .04) marks[0][1] = '';      // too close to the next one to read
     svg += '<path class="v" d="' + marks.map(function (p) { return 'M' + (p[0] / n * 1000).toFixed(1) + ' 0V100'; }).join('') + '"/>' + S.ticks.filter(function (t) { return y(t) > 3 && y(t) < 97; }).map(function (t) { var w = tickText(c, t, S.step); wide = Math.max(wide, w.length); html += '<span class="mr-t" style="top:' + y(t) + '%">' + w + '</span>'; return '<path class="g" d="M0 ' + y(t) + 'H1000"/>'; }).join('');
     if (c.heights) {
       var mid = y(0), d = L[0].v.reduce(function (a, v, i) { return a + (i ? 'H' + ((i - .5) / n * 1000).toFixed(1) + 'V' : 'M0 ') + y(v); }, '') + 'H1000', f = d + 'L1000 ' + mid + 'L0 ' + mid + 'Z', half = function (k, a, b) { return '<clipPath id="' + u + k + '"><path d="M0 ' + a + 'H1000V' + b + 'H0Z"/></clipPath><g class="' + k + '" clip-path="url(#' + u + k + ')"><path class="f" d="' + f + '"/><path class="l" d="' + d + '"/></g>'; };
@@ -194,7 +204,7 @@
     ends.forEach(function (e) { html += '<i class="mr-dot ' + e.c + '" style="left:' + e.x.toFixed(2) + '%;top:' + e.y + '%"></i><b class="mr-end ' + e.c + '" style="top:' + e.at.toFixed(1) + '%">' + esc(e.t) + '</b>'; });
     /* the scale stands left of the plot and the newest figure right of it, each in a margin as wide as its longest word: no line crosses a number */
     var room = ' style="margin-left:' + (wide ? (wide * .52 + .6).toFixed(2) : 0) + 'rem;margin-right:' + (Math.max.apply(0, L.map(function (l) { return l.end.length; })) * (c.id === 'gap' ? .82 : .74) + 1).toFixed(2) + 'rem"';
-    return '<p class="mr-read" aria-hidden="true">' + readout(c, n, true) + '</p><div class="mr-plot"' + room + ' role="slider" tabindex="0" aria-orientation="horizontal" aria-label="' + esc(c.title + '. ' + c.sub) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(aloud(c, n)) + '"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + html + '<i class="mr-hair"></i></div><div class="mr-x"' + room + ' aria-hidden="true">' + marks.map(function (p) { var x = p[0] / n * 100; return x > 96 ? '' : '<span style="left:' + x.toFixed(2) + '%"' + (x < 4 ? ' class="s"' : '') + '>' + p[1] + '</span>'; }).join('') + '</div>';
+    return '<p class="mr-read" aria-hidden="true">' + readout(c, n, true) + '</p><div class="mr-plot"' + room + ' role="slider" tabindex="0" aria-orientation="horizontal" aria-label="' + esc(c.title + '. ' + c.sub) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(aloud(c, n)) + '"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">' + svg + '</svg>' + html + '<i class="mr-hair"></i></div><div class="mr-x"' + room + ' aria-hidden="true">' + marks.map(function (p) { return '<span style="left:' + (p[0] / n * 100).toFixed(2) + '%">' + p[1] + '</span>'; }).join('') + '</div>';
   }
   /* rest: nobody is reading a month, so each line shows its own newest one */
   function readout(c, i, rest) {
@@ -241,7 +251,7 @@
   }
   /* each sentence of a headline starts its own line */
   function headline(t) { return t.replace(/([.!?]) (?=[A-Z])/g, '$1\n').split('\n').map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' '); }
-  function take(t) { return '<p class="mr-take">' + esc(t) + '</p>'; }
+  function take(t) { return '<p class="mr-take">' + esc(t.replace(/ (\S{1,8})$/, '\u00a0$1')) + '</p>'; }      // the last word never stands alone
   /* a report less than FRESH days old leads the page: its headline, its proof, its takeaway */
   function reportLead(u, href, tag) {
     return '<div class="mr-lead" id="mr-lead">' + top('EFG open deck market', 'Report, ' + date(u.date)) + '<div class="mr-l2"><div><' + tag + ' class="mr-h" id="mr-h">' + headline(u.head) + '</' + tag + '><p class="mr-say">' + esc(u.proof) + '</p><p><a class="mr-go" href="' + esc(href) + '">Read the full report</a></p></div>' + take(u.takeaway) + '</div></div>';
@@ -260,7 +270,7 @@
   function fold(id, name, body) { return body ? '<details class="mr-q" id="mr-' + id + '"><summary>' + name + '</summary>' + body + '</details>' : ''; }
   function srcRow(s) { return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + '</a> <span>' + esc(s.when) + '</span></li>'; }
   /* the public series a chart draws or quotes */
-  var USES = { gap: ['steel', 'jobs'], board: BOARD.map(function (b) { return b[0]; }), steel: ['steel'], orders: ['orders', 'heavy'], building: ['nonres', 'plants', 'highway'], homes: ['wood', 'starts'], stock: ['stock'], price: ['price'], jobs: ['jobs'], tonnage: ['tonnage', 'steel'], trucks: ['sales'], diesel: ['diesel'] }, TOP = ['steel', 'orders', 'jobs', 'diesel', 'nonres', 'sales'];
+  var USES = { gap: ['steel', 'jobs'], board: BOARD.map(function (b) { return b[0]; }), steel: ['steel'], orders: ['orders', 'heavy'], building: ['nonres', 'plants', 'highway'], homes: ['wood', 'starts'], stock: ['stock'], price: ['price'], jobs: ['jobs'], tonnage: ['tonnage'], trucks: ['sales'], diesel: ['diesel'] }, TOP = ['steel', 'orders', 'jobs', 'diesel', 'nonres', 'sales'];
   function sources(D, ids, more) {
     var used = ids.reduce(function (a, x) { return a.concat(USES[x[0]] || []); }, TOP);
     return '<ul>' + (more || []).filter(function (s) { return s && s.name && /^https:\/\//.test(s.url || ''); }).map(srcRow).join('') + Object.keys(D.series).filter(function (k) { return used.indexOf(k) >= 0; }).map(function (k) { var s = D.series[k]; return srcRow({ name: s.name + ', ' + s.source, when: short(line(D, k).last) + (s.preliminary ? ', preliminary' : ''), url: s.page }); }).join('') + (used.indexOf('price') < 0 ? '' : srcRow({ name: D.price.name + ', ' + D.price.source, when: short(add(D.price.from, D.price.steps.length - 1)), url: D.price.page })) + '</ul>' +
@@ -353,14 +363,23 @@
 
   /* ================================================================ by hand: mouse, finger, keys */
   function wake(box, D) {
-    var still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, sized = 'ResizeObserver' in root ? new ResizeObserver(function (L) { L.forEach(function (e) { fit(e.target); }); }) : null;
+    if (root.document.fonts && root.document.fonts.ready) root.document.fonts.ready.then(function () { box.querySelectorAll('.mr-fig').forEach(fit); });
     box.querySelectorAll('.mr-fig').forEach(function (f) {
       var id = f.getAttribute('data-mr'), o = JSON.parse(f.getAttribute('data-o') || '{}'); if (id === 'pair' || f.mrOn) return; f.mrOn = true; hands(f, chart(D, id, o));
       f.querySelectorAll('.mr-range button').forEach(function (b) { b.addEventListener('click', function () {
         o.years = +b.getAttribute('data-y'); f.querySelectorAll('.mr-range button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        var c = chart(D, id, o); f.querySelector('h3').textContent = c.title; f.querySelector('.mr-sub span').textContent = c.sub; f.querySelector('.mr-draw').innerHTML = plot(c); hands(f, c); }); });
+        var c = chart(D, id, o); f.querySelector('h3').textContent = c.title; f.querySelector('.mr-sub span').textContent = c.sub; f.querySelector('.mr-draw').innerHTML = plot(c); hands(f, c); fit(f); }); });
+      fit(f); if (sized) sized.observe(f);
     });
     if (!still && 'IntersectionObserver' in root) { var io = new IntersectionObserver(function (L) { L.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 }); box.querySelectorAll('.mr-fig:not(.mo)').forEach(function (f) { f.classList.add('mo'); io.observe(f); }); }
+  }
+  /* Every time label stands under the middle of its own line. By the drawn width, only every second or third one is shown when they would come close, and none hangs over the edge of its chart */
+  function fit(f) {
+    var x = f.querySelector('.mr-x:not(.mr-bx)'); if (!x) return; var B = x.getBoundingClientRect(), F = f.getBoundingClientRect(), L = [].slice.call(x.children), k = 1; if (!B.width || !L.length) return;
+    L = L.map(function (e) { var w = e.getBoundingClientRect().width, m = B.left + parseFloat(e.style.left) / 100 * B.width; return { e: e, a: m - w / 2, b: m + w / 2 }; }); var ok = L.filter(function (l) { return l.a >= F.left - .5 && l.b <= F.right + .5; });
+    function show(l, i) { return (ok.length - 1 - i) % k === 0; } function close() { return ok.filter(show).some(function (l, i, A) { return i && l.a - A[i - 1].b < 9; }); }
+    while (k < ok.length && close()) k++; L.forEach(function (l) { l.e.classList.toggle('off', ok.indexOf(l) < 0 || !show(l, ok.indexOf(l))); });
   }
   function hands(f, c) {
     var p = f.querySelector('.mr-plot'), h = p.querySelector('.mr-hair'), out = f.querySelector('.mr-read'), n = c.m.length - 1, at = n, B = c.board ? [].slice.call(f.querySelectorAll('.mr-board li')) : null;

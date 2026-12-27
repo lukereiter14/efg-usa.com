@@ -3,7 +3,7 @@
 // SHOTS=folder saves pictures as it goes. KIND=real or KIND=sample runs one of the two.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), R = require('../assets/market-report.js'), shots = process.env.SHOTS;
+const root = path.join(__dirname, '..'), R = require('../assets/market-report.js'), K = require('./market-checks.js'), shots = process.env.SHOTS;
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('FAIL ' + m); } }, same = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + JSON.stringify(a));
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), copy = o => JSON.parse(JSON.stringify(o));
 const F = JSON.parse(read('assets/market-updates.json')), X = JSON.parse(read('tools/market-update-example.json')), D = JSON.parse(read('assets/market-data.json'));
@@ -85,7 +85,7 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
       v.querySelectorAll('.mr-fig').forEach(g => { const T = [...g.querySelectorAll('.mr-end')].filter(e => box(e).width); T.forEach((a, i) => T.slice(i + 1).forEach(b => { if (hit(box(a), box(b))) over.push(a.textContent + ' / ' + b.textContent); })); });
       return { text: v.innerText, small, over, out: [...v.querySelectorAll('h2,h3,p,b,li,svg,.mr-end')].filter(e => { const r = box(e); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.textContent.slice(0, 30)), pinned: [...v.querySelectorAll('*')].some(e => /fixed|sticky/.test(getComputedStyle(e).position)), quote: v.querySelectorAll('a[href="#/quotes"]').length, take: v.querySelectorAll('.mr-take').length, figs: v.querySelectorAll('.mr-fig').length };
     });
-    ok(await wide(p) <= 0, at + ': sideways ' + await wide(p)); ok(!f.small.length, at + ': too small for a thumb: ' + f.small); ok(!f.over.length && !f.out.length, at + ': on top of each other or outside: ' + f.over + f.out); ok(!f.pinned, at + ': nothing is pinned'); ok(f.quote === 1 && f.take <= 1, at + ': one quote link, one takeaway');
+    const lab = await K.labels(p); ok(!lab.length, at + ': time labels: ' + lab); ok(await wide(p) <= 0, at + ': sideways ' + await wide(p)); ok(!f.small.length, at + ': too small for a thumb: ' + f.small); ok(!f.over.length && !f.out.length, at + ': on top of each other or outside: ' + f.over + f.out); ok(!f.pinned, at + ': nothing is pinned'); ok(f.quote === 1 && f.take <= 1, at + ': one quote link, one takeaway');
     ok(!/\u2014|\bloose|\bbroker|what to do|not a promise|per mile|test source/i.test(f.text.replace(/Sources and dates[\s\S]*/, '')), at + ': plain words'); f.text.split(/\n|[.!?] /).forEach(x => ok(!(/\brates?\b|\bspot\b|line ?haul/i.test(x) && /\d%|\$\d/.test(x)), at + ': a rate with a figure: ' + x));
     return f;
   };
@@ -102,6 +102,7 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
       await shut(p); ok(await wide(p) <= 0, p.where + ': sideways when all is open: ' + await wide(p)); await done(p);
     }
     let p = await open(k, { loads: LOADS });
+    for (const w of [1440, 768, 393, 360]) { await p.setViewportSize({ width: w, height: 900 }); for (const y of ['3Y', '10Y', '20Y', '5Y']) { const g = p.locator('[data-mr=gap]'); await g.locator('button', { hasText: new RegExp('^' + y + '$') }).click(); await p.waitForTimeout(60); const L = await K.labels(p), t = await g.locator('h3').innerText(); ok(!L.length, k + ' ' + w + ' ' + y + ': ' + L); ok(!K.agrees(R, D, t).length, k + ' ' + y + ' against the headline: ' + K.agrees(R, D, t)); } } await p.setViewportSize({ width: 1440, height: 900 });
     same(await p.$$eval('.ap-nav a', a => a.map(e => e.textContent)), ['Home', 'Loads', 'Quotes', 'Market', 'Tools', 'Account', 'What\u2019s new'], k + ': the menu'); ok(await p.title() === (k === 'sample' ? 'Sample: ' : '') + 'Market | EFG Portal', k + ': the tab');
     ok(await p.evaluate(() => document.activeElement.textContent) === 'Market', k + ': the focus is on the heading'); ok(await p.$$eval('#mr .mr-plot', a => a.length > 0 && a.every(e => e.getAttribute('role') === 'slider' && e.getAttribute('aria-label') && e.getAttribute('aria-valuetext'))), k + ': every chart speaks');
     await p.click('#mr-src summary'); ok(await p.$$eval('#mr-src a', a => a.length > 5 && a.every(e => /^https:/.test(e.href) && /noopener/.test(e.rel))) && /20\d\d/.test(await text(p, '#mr-src')), k + ': sources with dates and links');
@@ -113,12 +114,12 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
     await p.click('#mr a[href="#/quotes"]'); await p.waitForSelector('#pt-qf'); ok(true, k + ': the link opens the form'); await done(p);
     p = await open(k, { today: '2026-12-29' }); ok(!await text(p, '#mk-next') && await head(p) === HEAD, k + ': a planned day that has passed is gone, and nothing else is'); await done(p);
     p = await open(k, { today: '2027-02-10' }); ok(!await p.$('.mr-wire') && !await p.$('.mr-next') && await p.$$eval('.mr-fig', a => a.length) === 6, k + ': facts and dates that have passed leave without a gap'); await clean(p, k + ' February'); await done(p);
-    p = await open(k, { today: '2027-06-02' }); ok(/through November 2026/.test(await head(p)) && !await p.$('.mr-take'), k + ': old figures are not called new: ' + await head(p)); await done(p);
+    p = await open(k, { today: '2027-06-02' }); ok(/^Steel output in November 2026 was/.test(await head(p)) && !/\b(is|are) (up|down|climbing|above|buying)/.test((await p.$$eval('#mr :is(h2,h3,.mr-say,.mr-text)', a => a.map(e => e.textContent))).join(' ')) && !await p.$('.mr-take'), k + ': old figures are not called new: ' + await head(p)); await done(p);
 
     // ---- with reports
     for (const w of [1440, 768, 393, 360]) {
       p = await open(k, { w, today: '2027-01-05', file: X, loads: LOADS }); await snap(p, 'fresh'); await clean(p, p.where + ' fresh'); ok(await head(p) === X.updates[0].head && one(await text(p, '.mr-take')) === X.updates[0].takeaway && /January 4, 2027/.test(await text(p, '#mr-lead')), p.where + ': the new report leads, with its day');
-      await p.click('.mr-go'); await p.waitForSelector('.mr-rep'); ok(/market\/2027-01-04$/.test(p.url()), p.where + ': and opens'); await snap(p, 'report'); const f = await clean(p, p.where + ' report'); ok(f.figs === X.updates[0].charts.length && ['changed', 'why', 'next'].every(x => one(f.text).includes(X.updates[0][x].text)), p.where + ': the whole report');
+      await p.click('.mr-go'); await p.waitForSelector('.mr-rep'); ok(/market\/2027-01-04$/.test(p.url()), p.where + ': and opens'); await snap(p, 'report'); const f = await clean(p, p.where + ' report'); if (w >= 1080) ok(await p.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), last = [...document.querySelectorAll('.mr-side2 .mr-pair i')].pop().getBoundingClientRect(); return last.height > 45 && b('.mr-side2 .mr-take').top - last.bottom < 60; }), p.where + ': nothing stands empty between the bars and the takeaway'); ok(f.figs === X.updates[0].charts.length && ['changed', 'why', 'next'].every(x => one(f.text).includes(X.updates[0][x].text)), p.where + ': the whole report');
       await shut(p); ok(await wide(p) <= 0, p.where + ' report: sideways when all is open'); await done(p);
     }
     p = await open(k, { today: '2027-01-05', file: X }); ok(await text(p, '#mk-next') === 'Next report Monday, January 11', k + ': the next one'); same(await p.$$eval('.mr-past a', a => a.map(e => e.getAttribute('href'))), ['#/market/2026-12-28'], k + ': earlier reports, a line each');

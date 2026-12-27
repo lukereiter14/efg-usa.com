@@ -1,10 +1,12 @@
-# Fetches the public market figures each weekday evening, draws open-deck-market.html and the portal's file again, checks them, and saves them to main.
+# Fetches the public market figures, draws open-deck-market.html and the portal's file again, checks them, and saves them to main.
 # Plain code: no AI, no key. If a source is down, a file looks wrong or a check fails, the run stops and the site stays as it was.
-# It never writes a Monday report and never touches assets/market-note.json or assets/market-updates.json. To stop it, disable it under Actions.
+# It never writes a Monday report and never touches assets/market-note.json or assets/market-updates.json.
+# It runs only when somebody starts it by hand: Actions, market-figures, Run workflow. The timed run waits for the owner's yes.
+# Once he says yes, these two lines go under on: (each weekday at 22:23 UTC)
+#   schedule:
+#     - cron: '23 22 * * 1-5'
 name: market-figures
 on:
-  schedule:
-    - cron: '23 22 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: write

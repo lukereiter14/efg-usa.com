@@ -67,7 +67,7 @@
 #mr .mr-side{position:absolute;left:0;top:0;font:400 .875rem/1.2 var(--f);color:var(--fg);pointer-events:none}#mr .mr-side.lo{top:auto;bottom:0}
 #mr .mr-hair{position:absolute;top:0;bottom:0;width:1px;background:#fff;opacity:0;pointer-events:none}#mr .on>.mr-hair{opacity:.75}
 #mr .mr-x{position:relative;height:22px;margin-top:8px;font:400 .8125rem/1.5 var(--m);color:var(--dm)}
-#mr .mr-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}#mr .mr-x .s{transform:none}#mr .mr-x .e{transform:translateX(-100%)}
+#mr .mr-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}#mr .mr-x .off{visibility:hidden}#mr .mr-x .s{transform:none}#mr .mr-x .e{transform:translateX(-100%)}
 #mr .mr-text{margin-top:10px;max-width:62ch;font-size:1rem;line-height:1.5;color:var(--fg);text-wrap:pretty}
 /* the board: nine readings, two years of months each */
 #mr .mr-board{position:relative;margin-top:6px}
@@ -117,9 +117,11 @@
 #mr .mr-map li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:5px 0;font-size:1rem}
 #mr .mr-map li b{font:600 .9375rem/1.6 var(--m);color:var(--w)}#mr .mr-map li i{grid-column:1/-1;height:4px;background:var(--ln)}#mr .mr-map li u{display:block;height:4px;background:var(--or)}
 #mr .mr-map div+div li u{background:var(--sv)}
-#mr .mr-mix{display:flex;flex-wrap:wrap;gap:12px 3px;margin:26px 0 16px}
-#mr .mr-mix li{flex:1 1 0;min-width:0;padding-top:10px;border-top:10px solid var(--or)}#mr .mr-mix li:nth-child(2){border-color:#C4561D}#mr .mr-mix li:nth-child(3){border-color:#8F4620}#mr .mr-mix li:nth-child(4){border-color:#5A3423}#mr .mr-mix li:nth-child(5){border-color:var(--sv)}
-#mr .mr-mix li:last-child{min-width:92px}
+/* the bar is drawn at the true shares and holds no words; the words stand in the list under it, each with its color */
+#mr .mr-mixbar{display:flex;height:22px;margin:26px 0 14px}#mr .mr-mixbar i{flex:none;background:var(--c)}
+#mr .mr-mix{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:12px 24px;margin:0 0 16px}
+#mr .mr-mix li{min-width:0;padding-left:20px;position:relative}#mr .mr-mix li i{position:absolute;left:0;top:4px;width:12px;height:12px;background:var(--c)}
+#mr .mr-c1{--c:var(--or)}#mr .mr-c2{--c:#B5501C}#mr .mr-c3{--c:#7E3E1E}#mr .mr-c4{--c:#8C979F}#mr .mr-c5{--c:#fff}
 #mr .mr-mix b{display:block;font:900 1.375rem/1.1 var(--f);color:var(--w)}#mr .mr-mix span{display:block;padding-right:8px;font-size:.9375rem;line-height:1.3}
 /* the foot: two quiet links */
 #mr .mr-foot{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center;margin-top:var(--gap);padding:12px 0 8px;border-top:1px solid var(--ln2)}
@@ -162,8 +164,9 @@
 }
 @media (min-width:1080px){
 #mr .mr-open .mr-h{max-width:34ch;font-size:clamp(2.75rem,1.4rem + 2vw,3.5rem)}
-@media screen{#mr .mr-side2 .mr-pair i{height:46px}}
-#mr .mr-l2{grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:40px;padding:30px 0 34px}#mr .mr-l2.one{grid-template-columns:minmax(0,1fr)}
+/* the bars take the height that is left, so the takeaway ends level with the chart beside it and nothing stands empty */
+@media screen{#mr .mr-side2{grid-template-rows:minmax(0,1fr) auto}#mr .mr-side2 .mr-fig,#mr .mr-side2 .mr-draw{display:flex;flex-direction:column}#mr .mr-side2 .mr-draw,#mr .mr-side2 .mr-pair{flex:1}#mr .mr-side2 .mr-pair{display:grid;grid-auto-rows:1fr}#mr .mr-side2 .mr-pair li{grid-template-rows:auto minmax(46px,1fr)}#mr .mr-side2 .mr-pair i{height:auto;align-self:stretch}}
+#mr .mr-l2{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;padding:30px 0 34px}#mr .mr-open .mr-take{font-size:clamp(1.375rem,.9rem + .75vw,1.75rem);line-height:1.2}#mr .mr-l2.one{grid-template-columns:minmax(0,1fr)}
 #mr .mr-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
 #mr .mr-two{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:48px;margin-top:44px}
 #mr .big .mr-draw{position:relative}#mr :is(.big,.wide) .mr-range{position:absolute;right:0;top:20px;margin:0}#mr .mr-two .big figcaption{padding-right:240px}#mr .mr-rep .big figcaption{padding-right:0}
@@ -175,9 +178,10 @@
 #mr .mr-four .mr-fig{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}#mr .mr-four{row-gap:0}
 }
 @media (max-width:639px){
-/* a phone: the headline and the first four figures on the first screen, then the takeaway; everything after it a size smaller */
+/* a phone: the headline and the first four figures on the first screen, then the takeaway, then the other two; everything after it a size smaller */
 #mr{--gap:34px}
-#mr .mr-open{display:flex;flex-direction:column}#mr .mr-open :is(.mr-lead,.mr-l2){display:contents}#mr .mr-open .mr-tiles{order:1}#mr .mr-open .mr-take{order:2;margin-top:14px}
+#mr .mr-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#mr .mr-open :is(.mr-lead,.mr-l2,.mr-tiles){display:contents}#mr .mr-open :is(.mr-top,.mr-l2>div,.mr-take){grid-column:1/-1}
+#mr .mr-open .mr-tiles li{order:1;margin:0 0 -1px -1px;border:1px solid var(--ln)}#mr .mr-open .mr-tiles li:nth-child(odd){margin-left:0}#mr .mr-open .mr-tiles li:nth-child(n+5){order:3}#mr .mr-open .mr-take{order:2;margin:13px 0 12px}
 #mr .mr-top{padding-bottom:7px;font-size:.8125rem}
 #mr .mr-h,#mr .mr-rep .mr-h{max-width:none;margin-top:14px;font-size:clamp(1.625rem,7.35vw,2.125rem);line-height:1.04}#mr .mr-h span+span{margin-top:.08em}
 #mr .mr-h:last-child{margin-bottom:16px}
@@ -199,7 +203,7 @@
 #mr .mr-ch{gap:14px;margin-top:44px}#mr .mr-chn p{max-width:none;margin-top:5px;font-size:1rem}
 #mr .mr-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}#mr .mr-map svg{grid-column:1/-1}#mr .mr-map li{padding:3px 0;font-size:.9375rem}#mr .mr-map h4{margin-bottom:5px;font-size:.9375rem}
 #mr .mr-map li b{font-size:.875rem}
-#mr .mr-read:has(.b)>b{flex-basis:100%}#mr .mr-mix{display:grid;gap:0}#mr .mr-mix{margin:18px 0 12px}#mr .mr-mix li{display:flex;gap:12px;align-items:baseline;padding:4px 0 3px 12px;border-top:0;border-left:10px solid var(--or)}#mr .mr-mix b{min-width:3rem}
+#mr .mr-read:has(.b)>b{flex-basis:100%}#mr .mr-mixbar{height:18px;margin:18px 0 8px}#mr .mr-mix{grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:12px}#mr .mr-mix li{display:flex;gap:12px;align-items:baseline;padding:4px 0 3px 22px}#mr .mr-mix li i{top:9px}#mr .mr-mix b{min-width:3rem}
 }
 @media (forced-colors:active){#mr :is(path,rect){forced-color-adjust:none}}
 @media print{

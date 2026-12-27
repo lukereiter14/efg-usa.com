@@ -27,7 +27,8 @@ function map() {
   return `<h3 class="mr-big">${out[0].name} ships more open deck freight to other states than anyone. ${arr[0].name} takes in the most.</h3>
       <div class="mr-map"><svg viewBox="${box}" role="img" aria-label="Map of the states by open deck tons shipped to other states by truck. Highest: ${out.slice(0, 5).map(s => s.name).join(', ')}.">${paths}</svg>
       <div><h4>Ships to other states, tons a year</h4><ol>${list('out', out)}</ol></div><div><h4>Takes in from other states</h4><ol>${list('in', arr)}</ol></div></div>
-      <ul class="mr-mix" aria-label="What it is">${tons.map(t => `<li style="flex-grow:${Math.round(t[1] / all * 1000)}"><b>${Math.round(t[1] / all * 100) || '1'}%</b><span>${t[0]}</span></li>`).join('')}</ul>
+      <div><div class="mr-mixbar" aria-hidden="true">${tons.map((t, i) => `<i class="mr-c${i + 1}" style="width:${(t[1] / all * 100).toFixed(2)}%"></i>`).join('')}</div>
+      <ul class="mr-mix" aria-label="What it is">${tons.map((t, i) => `<li class="mr-c${i + 1}"><i></i><b>${Math.round(t[1] / all * 100) || '1'}%</b><span>${t[0]}</span></li>`).join('')}</ul></div>
       <p class="mr-by">Metals, metal goods, wood products, machinery, boats and rail equipment moved by truck. Federal freight survey, 2022, the newest there is. <a href="open-deck-lanes.html">See the freight lane map</a></p>`;
 }
 
