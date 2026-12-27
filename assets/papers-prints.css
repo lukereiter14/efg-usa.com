@@ -80,13 +80,20 @@
 .pp-small{margin-top:12px;font-size:.9375rem;color:#56636F}
 .pp-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--line);font-size:.875rem;color:#56636F}
 .pp-scroll{margin-top:14px;overflow-x:auto}
-.pp-sheet table{width:100%;border-collapse:collapse;font-size:.9375rem;line-height:1.35}
+.pp-sheet table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.9375rem;line-height:1.35}
+.pp-sheet :is(th,td){overflow-wrap:anywhere}
 .pp-sheet th{padding:6px 10px 5px 0;border-bottom:2px solid #14263D;color:#14263D;text-align:left;vertical-align:bottom}
 .pp-sheet td{padding:6px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .pp-sheet .r{padding-right:26px;text-align:right;white-space:nowrap}
 .pp-sheet th.r{white-space:normal}
 .pp-sheet :is(th,td):last-child{padding-right:0}
-.pp-sheet .t td{border-bottom:0;font-weight:700}
+.pp-sheet .wide{font-size:.8125rem}
+.pp-sheet .wide :is(th,td){padding-right:8px}
+.pp-sheet .wide .r{padding-right:12px}
+.pp-sheet .t td{font-weight:700}
+.pp-sheet tr.t:last-child td{border-bottom:0}
+.pp-sheet .s td{padding-top:12px;font-weight:700}
+.pp-warn{padding:10px 14px;border-left:4px solid var(--head);background:var(--sub);color:var(--ink)}
 .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
 .pp-two figure{min-width:0;margin:0}
 .pp-pic{display:grid;place-items:center;min-height:180px;background:#EEF2F5}
@@ -105,7 +112,8 @@
 .pp-tg .lg{width:140px;height:30px;max-width:100%}
 .pp-of{margin:auto 0;padding:14px 0;font:800 clamp(1.5rem,7vw,3.25rem)/1.05 var(--disp);color:#14263D}
 .pp-tg dl{font-size:clamp(.9375rem,2.4vw,1.25rem)}
-.pp-tg dl>div{grid-template-columns:3.25rem minmax(0,1fr);gap:8px}
+.pp-tg dl>div{grid-template-columns:3.25rem minmax(0,1fr);gap:8px;padding:6px 0;line-height:1.25}
+.pp-tg dd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .pp-tp[data-per="1"] .pp-of{font-size:clamp(3rem,15vw,8rem)}
 .pp-tp[data-per="1"] dl{font-size:clamp(1.25rem,5vw,2.25rem)}
 .pp-tp[data-per="1"] dl>div{grid-template-columns:7rem minmax(0,1fr)}
@@ -117,16 +125,18 @@
   .pp,.pp-sheet{max-width:none}
   .pp-sheet{padding:0;border:0}
   .pp-scroll{overflow:visible}
-  .pp-sheet table{font-size:.875rem}
+  .pp-sheet table{min-width:0!important;font-size:.875rem}
+  .pp-sheet .wide{font-size:.75rem}
   .pp-sheet thead{display:table-header-group}
   .pp-sheet tr,.pp-dl>div,.pp-lines p,.pp-foot{break-inside:avoid}
   .pp-top .lg{width:210px;height:44px;max-width:none}
   .pp-pic{min-height:0;background:none}
   .pp-pic img{max-height:6in}
-  .pp-tp,.pp-tp+.pp-tp{display:grid;height:9.9in;grid-template-rows:1fr 1fr;border:0;break-after:page;break-inside:avoid}
+  .pp-tp,.pp-tp+.pp-tp{display:grid;height:9.9in;grid-template-rows:minmax(0,1fr) minmax(0,1fr);overflow:hidden;border:0;break-after:page;break-inside:avoid}
   .pp-tp:last-child{break-after:auto}
-  .pp-tp[data-per="1"]{grid-template-rows:1fr}
-  .pp-tg{padding:.3in;min-height:0}
+  .pp-tp[data-per="1"]{grid-template-rows:minmax(0,1fr)}
+  .pp-tg{padding:.25in .3in;min-height:0;overflow:hidden}
+  .pp-tg .pp-of{padding:8px 0}
   .pp-tg .lg{width:170px;height:36px}
   .pp-of{font-size:3.25rem}.pp-tg dl{font-size:1.25rem}
   .pp-tp[data-per="1"] .pp-of{font-size:8rem}.pp-tp[data-per="1"] dl{font-size:2.25rem}

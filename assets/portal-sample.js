@@ -66,7 +66,7 @@
     var l = d.load; if (d.taken) return card('At the ' + d.taken).then(function (b) { return { blob: b, name: l.id + '-photo-' + d.taken + '-sample.png' }; });
     return Promise.resolve({ blob: pdf(['SAMPLE', 'SAMPLE ' + d.name, 'Made in your browser. Not a real paper.', 'Load: ' + l.id, 'From ' + city(l.origin) + ' to ' + city(l.dest)]), name: l.id + '-' + d.id.toUpperCase() + '-sample.pdf' });
   }
-  function docs(l) { return l.papers.map(function (k) { return doc(l, k); }).sort(L.podFirst(function (d) { return d.type; })); }
+  function docs(l) { var a = l.papers.map(function (k) { return doc(l, k); }); return (P ? window.EFGPapers.numbered(a) : a).sort(L.podFirst(function (d) { return d.type; })); }
   function pdf(lines) {
     function pe(s) { return String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([\\()])/g, '\\$1'); }
     var y = 740, b = 'BT /F2 26 Tf 54 ' + y + ' Td (' + pe(lines[0]) + ') Tj ET\n', i; for (i = 1; i < lines.length; i++) { y -= 26; b += 'BT /F1 12 Tf 54 ' + y + ' Td (' + pe(lines[i]) + ') Tj ET\n'; }
@@ -87,7 +87,7 @@
     app.mount(L.page(l, { docs: papers(l), who: window.EFGApp.who('form') }), 'load', 'Load ' + l.id, !!message);
     [].forEach.call(view.querySelectorAll('.pt-dl'), function (b) {
       b.addEventListener('click', function () {
-        var d = doc(l, b.getAttribute('data-doc'));
+        var d = docs(l).filter(function (x) { return x.id === b.getAttribute('data-doc'); })[0];
         open(d).then(function (f) { var url = URL.createObjectURL(f.blob), a = document.createElement('a'); a.href = url; a.download = P ? P.fileName(d, l, f.name) : f.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 5000); });
       });
     });

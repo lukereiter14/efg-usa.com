@@ -231,10 +231,10 @@
   /* taken: where a photo was made, 'pickup' or 'delivery'. The office does not send it yet; without it the photo is a photo, and nothing is said about before and after. */
   function papersOf(l, all) {
     var n = [l.id, l.number, l.ref].map(ref_).filter(Boolean);
-    return all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
+    var out = all.filter(function (p) { return p && p.paper && DOC_TYPES[p.kind] && (n.indexOf(ref_(p.ref)) >= 0 || n.indexOf(ref_(p.number)) >= 0); }).map(function (p) {
       var at = p.kind === 'securement_photo' && (p.taken === 'pickup' || p.taken === 'delivery') ? p.taken : '';
       return { id: p.paper, loadId: l.id, type: p.kind, name: DOC_TYPES[p.kind] + (at ? ', at the ' + at : ''), date: p.date || '', file: '', taken: at };
-    });
+    }); return window.EFGPapers ? window.EFGPapers.numbered(out) : out;      // two of a kind: which one it is
   }
   function placeOf(t) { var m = String(t || '').split(','); return { city: trim(m[0] || ''), state: trim(m[1] || '') }; }
   function rowToLoad(r) {       // table row (loads) -> the shape the screens use
@@ -350,8 +350,8 @@
   function docRows(docs, load) {
     if (!docs.length) return '<p class="pt-none">No paperwork yet. It shows here as the load moves.</p>';
     return '<ul class="pt-docs">' + docs.map(function (d) {
-      return '<li><span class="pt-dn"><b>' + esc(d.name) + '</b> ' + '<span class="pt-dd">' + (load ? '' : esc(d.loadId) + ' &middot; ') + esc(d.file) + (d.date ? (d.file ? ' &middot; ' : '') + esc(fdate(d.date)) : '') + '</span><span class="err pt-derr" role="alert" hidden>That did not open. Try again, or ' + esc(callUs()) + '</span></span>' +
-        '<button class="btn line pt-dl" type="button" data-doc="' + esc(d.id) + '">Download<span class="pt-sr"> ' + esc(d.name) + ' for ' + esc(d.loadId) + '</span></button></li>';
+      return '<li><span class="pt-dn"><b>' + esc(d.name) + (d.of > 1 ? ', ' + d.nth + ' of ' + d.of : '') + '</b> ' + '<span class="pt-dd">' + (load ? '' : esc(d.loadId) + ' &middot; ') + esc(d.file) + (d.date ? (d.file ? ' &middot; ' : '') + esc(fdate(d.date)) : '') + '</span><span class="err pt-derr" role="alert" hidden>That did not open. Try again, or ' + esc(callUs()) + '</span></span>' +
+        '<button class="btn line pt-dl" type="button" data-doc="' + esc(d.id) + '">Download<span class="pt-sr"> ' + esc(d.name) + (d.of > 1 ? ', ' + d.nth + ' of ' + d.of + ',' : '') + ' for ' + esc(d.loadId) + '</span></button></li>';
     }).join('') + '</ul>';
   }
   function bindDocs(scope, docs, loadFor) {
