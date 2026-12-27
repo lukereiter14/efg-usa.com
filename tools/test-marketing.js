@@ -23,7 +23,7 @@ for (const f of live) {
   const boxes = H.all(doc, x => ['form', 'input', 'select', 'textarea'].includes(x.tag) && !shows(x)).map(x => x.tag + '#' + (x.attrs.id || ''));
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
   ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
-  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
+  const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= (['bids.html', 'luke.html', 'credit.html'].includes(f) ? 1 : 0), f + ': ' + asks + ' quote links in the page, the one button is in the header');
   ok(!/class="btn[^"]*" href="send-a-load/.test(main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');
 }
@@ -49,4 +49,11 @@ for (const f in MOVED) {
   ok(s.includes('<meta name="robots" content="noindex">') && s.includes('<link rel="canonical" href="https://efg-usa.com/' + to + '">') && s.includes('http-equiv="refresh" content="0; url=' + to + '"') && s.includes('<a href="' + to + '">'), f + ': forward parts');
   ok(!map.includes('/' + f), f + ' is in the sitemap'); ok(!index.includes('"' + f), f + ' is in the search');
 }
+// Set up credit: a footer line on every page, one way to Resolve's own form, and no form here
+for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/approved-vendor\.html">Set us up as an approved vendor<\/a><br><a href="\/?credit\.html">Set up credit<\/a>/.test(s), f + ': no credit line in the footer'); }
+{ const c = read('credit.html'); ok((c.match(/<a class="btn dark" href="https:\/\/shiprelo\.com\/credit" target="_blank" rel="noopener"/g) || []).length === 1 && (c.match(/shiprelo\.com\/credit/g) || []).length === 1, 'credit.html: one button to the form at Resolve'); ok(map.includes('/credit.html<') && index.includes('"credit.html"'), 'credit.html: in the sitemap and the search'); }
+// Industries, in the order of December 27, 2026: 27, each once, no photo twice
+{ const list = H.all(H.parse(read('industries.html')), a => a.tag === 'a' && /\bpic\b/.test(a.attrs.class || '')), pics = list.flatMap(a => H.all(a, 'img')).map(i => i.attrs.src);
+  ok(list.map(a => a.attrs.href.replace('-freight.html', '')).join(' ') === 'steel-metals building-materials lumber machinery precast pipe-tube brick-block-pavers tanks-vessels conveyors-material-handling equipment-rental agricultural-equipment truck-bodies-trailers aggregates-crushing-equipment boats-marine modular-buildings hvac-rooftop-units containers-storage-units guardrail-highway-products crane-mats-timber formwork-scaffold nursery-landscape playground-site-furnishings utility-poles-towers transformers-electrical solar-racking wind-energy data-center', 'industries.html: the order');
+  ok(list.length === 27 && new Set(pics).size === pics.length && pics.length === 26 && list.every(a => fs.existsSync(path.join(root, a.attrs.href))), 'industries.html: 27, each with its page, no photo twice'); }
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
