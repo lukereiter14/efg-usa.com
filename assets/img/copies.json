@@ -409,26 +409,6 @@
 50,
 0.943
 ],
-"b-pipe-yard-1100.webp": [
-"b62aabe94b9a",
-62,
-0.944
-],
-"b-pipe-yard-1600.webp": [
-"b62aabe94b9a",
-50,
-0.935
-],
-"b-pipe-yard-480.webp": [
-"b62aabe94b9a",
-50,
-0.936
-],
-"b-pipe-yard-800.webp": [
-"b62aabe94b9a",
-62,
-0.946
-],
 "b-playground-1100.webp": [
 "44c592f994fb",
 50,
@@ -1498,6 +1478,56 @@
 "38f9e3a42d29",
 44,
 0.948
+],
+"lead-pipe-bundle-1100.webp": [
+"124439fd2d0b",
+74,
+0.922
+],
+"lead-pipe-bundle-1500.webp": [
+"124439fd2d0b",
+74,
+0.908
+],
+"lead-pipe-bundle-2400.webp": [
+"124439fd2d0b",
+74,
+0.916
+],
+"lead-pipe-bundle-480.webp": [
+"124439fd2d0b",
+50,
+0.934
+],
+"lead-pipe-bundle-800.webp": [
+"124439fd2d0b",
+74,
+0.937
+],
+"lead-pipe-tube-1100.webp": [
+"635d4e0c07ad",
+44,
+0.977
+],
+"lead-pipe-tube-1500.webp": [
+"635d4e0c07ad",
+44,
+0.978
+],
+"lead-pipe-tube-1800.webp": [
+"635d4e0c07ad",
+44,
+0.978
+],
+"lead-pipe-tube-480.webp": [
+"635d4e0c07ad",
+44,
+0.976
+],
+"lead-pipe-tube-800.webp": [
+"635d4e0c07ad",
+44,
+0.977
 ],
 "lead-precast-pipe-1100.webp": [
 "409eb81c7317",
