@@ -140,7 +140,7 @@ const PER_KEY = 0.33, PER_FIELD = 2;
     await page.click('button[type=submit]');
     const bad = await page.evaluate(() => [...document.querySelectorAll('.msg input,.msg select,.msg textarea,.msg button,.msg summary,.qt-errs a')].filter(e => {
       if (e.type === 'hidden' || e.closest('.hp') || !e.offsetParent) return false;
-      const box = e.type === 'checkbox' ? e.closest('.ck') : e, r = box.getBoundingClientRect();
+      const box = e.type === 'checkbox' ? e.closest('.ck, .ug') : e, r = box.getBoundingClientRect();
       return r.height < 44 || r.width < 44 || (/INPUT|SELECT|TEXTAREA/.test(e.tagName) && e.type !== 'checkbox' && parseFloat(getComputedStyle(e).fontSize) < 16);
     }).map(e => (e.name || e.id || e.textContent) + ' ' + Math.round(e.getBoundingClientRect().height)));
     ok(!bad.length, width + ': small targets ' + bad.join(', '));
