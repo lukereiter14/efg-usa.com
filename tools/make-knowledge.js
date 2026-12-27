@@ -256,18 +256,18 @@ ${f('Height limits in ten states', `<p>There is no federal height limit. A tank 
 <p>Something has to keep a round piece from rolling: saddles, a cradle, chocks or wedges. The carrier and its driver decide the final securement.</p></div>
 <div><dl class="rw">
 <div><dt>Count</dt><dd>By length: 4 for a 30' tank with nothing in front of it. ${cfr(49, '393.110').replace('<a', '<a class="src"')}</dd></div>
-<div><dt>Strength</dt><dd>Together the tiedowns are rated for at least half the tank's weight. ${cfr(49, '393.106').replace('<a', '<a class="src"')}</dd></div>
+<div><dt>Strength</dt><dd>Together the tiedowns are rated for at least half the tank's weight. A chain from the trailer to a lug on the tank counts half its rating. If strength asks for more tiedowns than length, use the higher count. ${cfr(49, '393.106').replace('<a', '<a class="src"')}</dd></div>
 <div><dt>Where</dt><dd>At the saddles or the lift lugs. Never a nozzle.</dd></div>
 <div><dt>Coated or thin shells</dt><dd>Say so. Straps with padding mark less than chain.</dd></div>
 </dl>
 <div class="fold">
-${f('The count for every length', `<p>There is no tank section in the federal rules, so the general ones apply. The higher count wins, length or strength. A chain from the trailer to a lug on the tank counts half its rating.</p><table class="k">
+${f('The count for every length', `<p>There is no tank section in the federal rules, so the general ones apply.</p><table class="k">
         <caption>Fewest tiedowns for one tank by length, not blocked in front</caption>
         <thead><tr><th scope="col">Tank length</th><th scope="col">Tiedowns</th></tr></thead>
         <tbody>
           ${[10, 20, 30, 40, 50].map(l => `<tr><th scope="row">${l === 10 ? "Over 5' to 10'" : `Over ${l - 10}' to ${l}'`}</th><td>${count(l)}</td></tr>`).join('\n          ')}
         </tbody>
-      </table><p><a href="securement-guide.html#sg-calc">One article, worked through</a></p>`, "10' to 50'")}
+      </table><p><a href="securement-guide.html#sg-calc">One article, worked through</a></p>`, "5' to 50'")}
 </div></div></div>
 </div></div></section>
 
