@@ -1,21 +1,19 @@
-/* approved-vendor.html only, loads last. The opening is the capability sheet itself: both pages, standing on the dark top. */
+/* approved-vendor.html only, loads last. The opening is two plain choices and one straight picture of the capability sheet (Luke, Dec 27, on the tilted pages: "That's really confusing"). */
 .vt{position:relative;overflow:hidden;background:#16191C;color:#fff}
 .vt::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 74% 46%,#3A444C 0,rgba(58,68,76,0) 100%)}
 .vt .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,96px);align-items:center;padding-block:clamp(40px,4vw,76px) 0}
-.vt h1{max-width:11ch;font-weight:900;font-size:clamp(2.625rem,1.2rem + 3.5vw,5rem);line-height:1;letter-spacing:-.03em;color:#fff;text-wrap:balance}
-.pl main .vt .vt-w>p{max-width:40ch;margin-top:20px;font-size:clamp(1.125rem,1rem + .5vw,1.4375rem);line-height:1.45;color:#D5DADD}
-.pl main .vt .vt-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;margin-top:28px!important}
-.pl main .vt .vt-b{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:9px 24px 8px;border-radius:4px;background:#fff;color:#16191C!important;font-weight:800;font-size:1.125rem;line-height:1.25;text-decoration:none}
-.pl main .vt .vt-b small{font-weight:400;font-size:.9375rem;color:#4A545C}
-.pl main .vt .vt-b:hover{background:#D5DADD}
-.pl main .vt .vt-l{padding-block:12px;color:#fff!important;font-weight:700;font-size:1.125rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.pl main .vt .vt-l:hover{text-decoration-thickness:3px}
+.vt h1{max-width:9ch;font-weight:900;font-size:clamp(2.625rem,1.2rem + 3.5vw,5rem);line-height:1;letter-spacing:-.03em;color:#fff;text-wrap:balance}
+.pl main .vt .vt-go{display:grid;gap:12px;max-width:520px;margin-top:clamp(20px,2.2vw,40px)!important;padding:0}
+.pl main .vt .vt-go li{margin:0;padding:0;list-style:none}
+.pl main .vt .vt-go a{position:relative;display:block;padding:15px 56px 14px 20px;border-radius:4px;background:#fff;color:#16191C!important;text-decoration:none}
+.pl main .vt .vt-go a::after{content:"";position:absolute;right:24px;top:50%;width:11px;height:11px;margin-top:-6px;border:solid #16191C;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.pl main .vt .vt-go li:last-child a::after{transform:rotate(135deg);margin-top:-9px}
+.pl main .vt .vt-go b{display:block;font-weight:800;font-size:clamp(1.25rem,1.1rem + .5vw,1.5625rem);line-height:1.2;letter-spacing:-.01em}
+.pl main .vt .vt-go span{display:block;margin-top:3px;font-weight:400;font-size:1.0625rem;line-height:1.3;color:#4A545C}
+.pl main .vt .vt-go a:hover{background:#D5DADD}
 .vt a:focus-visible{outline:3px solid var(--sig);outline-offset:4px}
-.pl main .vt .vt-s{position:relative;display:block;height:clamp(420px,39vw,760px)}
-.pl main .vt .vt-s img{position:absolute;top:0;width:min(60%,540px);max-width:none;height:auto;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.4),0 28px 60px rgba(0,0,0,.55);transition:transform .25s}
-.pl main .vt .vt-s .f{left:0;top:8px;transform:rotate(-2deg)}
-.pl main .vt .vt-s .b{right:0;top:44px;transform:rotate(4deg)}
-.pl main .vt .vt-s:hover .f{transform:rotate(-2deg) translateY(-6px)}
+.pl main .vt .vt-s{position:relative;display:block;height:clamp(420px,35vw,700px);overflow:hidden}
+.pl main .vt .vt-s img{display:block;width:100%;max-width:none;height:auto;background:#fff}
 .pl main .vt .vt-k{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 calc(50% - 50vw);padding:22px calc(50vw - 50%);background:#1F2328;border-top:3px solid var(--sig)}
 .pl main .vt .vt-k dt{font-size:1rem;color:#AEB7BD}
 .pl main .vt .vt-k dd{margin:2px 0 0;font-weight:800;font-size:clamp(1.125rem,1rem + .4vw,1.375rem);line-height:1.3;color:#fff}
@@ -34,17 +32,14 @@
 #f-home-description{min-height:84px}
 .vq-h{display:none;margin-top:16px}
 .vq:has(input[value^="Certificate"]:checked) .vq-h{display:block}
+@media (min-width:700px) and (max-width:800px){.pl main .vt .vt-s{height:560px!important}}
 @media (max-width:800px){
 .vf .msg{order:-1}
 .vt .in{grid-template-columns:minmax(0,1fr);padding-top:28px}
 .vt h1{max-width:none;font-size:clamp(2.25rem,9.6vw,3.25rem)}
-.pl main .vt .vt-w>p{margin-top:14px}
-.pl main .vt .vt-go{margin-top:20px!important;gap:22px 24px}
-.pl main .vt .vt-b{width:100%;text-align:center}
-.pl main .vt .vt-s{height:min(84vw,560px);margin-top:18px}
-.pl main .vt .vt-s img{width:62%}
+.pl main .vt .vt-go{max-width:none}
+.pl main .vt .vt-s{height:min(78vw,520px);margin-top:26px}
 .pl main .vt .vt-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding-block:18px}
 .pl main .vt .vt-k>div:last-child{grid-column:1/-1}
 }
-@media (prefers-reduced-motion:reduce){.vt-s img{transition:none}}
 @media (hover:none){.vq~.at .at-t i{display:none}}

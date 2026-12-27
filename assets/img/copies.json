@@ -239,26 +239,6 @@
 44,
 0.949
 ],
-"b-excavators-1100.webp": [
-"1a3b14e23ec0",
-44,
-0.951
-],
-"b-excavators-1600.webp": [
-"1a3b14e23ec0",
-44,
-0.956
-],
-"b-excavators-480.webp": [
-"1a3b14e23ec0",
-44,
-0.949
-],
-"b-excavators-800.webp": [
-"1a3b14e23ec0",
-44,
-0.948
-],
 "b-flatbed-poles-1100.webp": [
 "0ecc1b82852e",
 50,
@@ -278,31 +258,6 @@
 "0ecc1b82852e",
 50,
 0.94
-],
-"b-framing-1100.webp": [
-"49a12908e211",
-50,
-0.94
-],
-"b-framing-1500.webp": [
-"49a12908e211",
-50,
-0.938
-],
-"b-framing-2560.webp": [
-"49a12908e211",
-50,
-0.942
-],
-"b-framing-480.webp": [
-"49a12908e211",
-50,
-0.944
-],
-"b-framing-800.webp": [
-"49a12908e211",
-50,
-0.942
 ],
 "b-grand-rapids-1100.webp": [
 "ce3db226b4f8",
@@ -393,26 +348,6 @@
 "3731beb1d895",
 62,
 0.946
-],
-"b-lowboy-1100.webp": [
-"22e29ff172c2",
-44,
-0.94
-],
-"b-lowboy-1600.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-480.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-800.webp": [
-"22e29ff172c2",
-50,
-0.944
 ],
 "b-lumber-1100.webp": [
 "3372db98eb90",
@@ -558,51 +493,6 @@
 "4b5929462de4",
 44,
 0.982
-],
-"b-precast-pipe-1100.webp": [
-"57ce77bdad22",
-62,
-0.937
-],
-"b-precast-pipe-1600.webp": [
-"57ce77bdad22",
-50,
-0.935
-],
-"b-precast-pipe-480.webp": [
-"57ce77bdad22",
-62,
-0.939
-],
-"b-precast-pipe-800.webp": [
-"57ce77bdad22",
-62,
-0.935
-],
-"b-precast-yard-1100.webp": [
-"40d52d66aba2",
-50,
-0.937
-],
-"b-precast-yard-1500.webp": [
-"40d52d66aba2",
-62,
-0.946
-],
-"b-precast-yard-2400.webp": [
-"40d52d66aba2",
-50,
-0.938
-],
-"b-precast-yard-480.webp": [
-"40d52d66aba2",
-44,
-0.952
-],
-"b-precast-yard-800.webp": [
-"40d52d66aba2",
-50,
-0.945
 ],
 "b-road-1100.webp": [
 "c809a00d9d59",
@@ -1374,6 +1264,126 @@
 44,
 0.945
 ],
+"lead-building-forklift-1100.webp": [
+"04b90a237390",
+50,
+0.934
+],
+"lead-building-forklift-1500.webp": [
+"04b90a237390",
+50,
+0.932
+],
+"lead-building-forklift-2000.webp": [
+"04b90a237390",
+50,
+0.934
+],
+"lead-building-forklift-480.webp": [
+"04b90a237390",
+50,
+0.946
+],
+"lead-building-forklift-800.webp": [
+"04b90a237390",
+50,
+0.941
+],
+"lead-building-site-1100.webp": [
+"1f6f101a7ebf",
+50,
+0.935
+],
+"lead-building-site-1500.webp": [
+"1f6f101a7ebf",
+50,
+0.939
+],
+"lead-building-site-480.webp": [
+"1f6f101a7ebf",
+50,
+0.946
+],
+"lead-building-site-800.webp": [
+"1f6f101a7ebf",
+50,
+0.934
+],
+"lead-construction-compact-1100.webp": [
+"cbdbb0f4ba18",
+44,
+0.949
+],
+"lead-construction-compact-1500.webp": [
+"cbdbb0f4ba18",
+44,
+0.952
+],
+"lead-construction-compact-2000.webp": [
+"cbdbb0f4ba18",
+44,
+0.958
+],
+"lead-construction-compact-480.webp": [
+"cbdbb0f4ba18",
+50,
+0.946
+],
+"lead-construction-compact-800.webp": [
+"cbdbb0f4ba18",
+44,
+0.943
+],
+"lead-construction-lowboy-1100.webp": [
+"46ed2f5a8355",
+44,
+0.94
+],
+"lead-construction-lowboy-1500.webp": [
+"46ed2f5a8355",
+44,
+0.942
+],
+"lead-construction-lowboy-2400.webp": [
+"46ed2f5a8355",
+44,
+0.948
+],
+"lead-construction-lowboy-480.webp": [
+"46ed2f5a8355",
+44,
+0.947
+],
+"lead-construction-lowboy-800.webp": [
+"46ed2f5a8355",
+44,
+0.943
+],
+"lead-construction-trench-1100.webp": [
+"ce0e0ade1827",
+50,
+0.941
+],
+"lead-construction-trench-1500.webp": [
+"ce0e0ade1827",
+50,
+0.936
+],
+"lead-construction-trench-2148.webp": [
+"ce0e0ade1827",
+50,
+0.938
+],
+"lead-construction-trench-480.webp": [
+"ce0e0ade1827",
+44,
+0.943
+],
+"lead-construction-trench-800.webp": [
+"ce0e0ade1827",
+50,
+0.945
+],
 "lead-lumber-line-1100.webp": [
 "a4bcbd3f7fdb",
 44,
@@ -1398,6 +1408,71 @@
 "a4bcbd3f7fdb",
 44,
 0.956
+],
+"lead-lumber-truck-1100.webp": [
+"e983e4bea2cb",
+74,
+0.926
+],
+"lead-lumber-truck-1500.webp": [
+"e983e4bea2cb",
+62,
+0.897
+],
+"lead-lumber-truck-2000.webp": [
+"e983e4bea2cb",
+62,
+0.902
+],
+"lead-lumber-truck-480.webp": [
+"e983e4bea2cb",
+44,
+0.944
+],
+"lead-lumber-truck-800.webp": [
+"e983e4bea2cb",
+74,
+0.945
+],
+"lead-precast-pipe-1100.webp": [
+"409eb81c7317",
+74,
+0.943
+],
+"lead-precast-pipe-1500.webp": [
+"409eb81c7317",
+62,
+0.938
+],
+"lead-precast-pipe-480.webp": [
+"409eb81c7317",
+62,
+0.939
+],
+"lead-precast-pipe-800.webp": [
+"409eb81c7317",
+74,
+0.944
+],
+"lead-precast-yard-1100.webp": [
+"58b52e625b7d",
+62,
+0.943
+],
+"lead-precast-yard-1600.webp": [
+"58b52e625b7d",
+44,
+0.947
+],
+"lead-precast-yard-480.webp": [
+"58b52e625b7d",
+74,
+0.936
+],
+"lead-precast-yard-800.webp": [
+"58b52e625b7d",
+74,
+0.94
 ],
 "lead-steel-beams-1100.webp": [
 "7344fbe71670",
