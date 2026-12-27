@@ -147,7 +147,7 @@
   function frame() {
     due = 0; if (!m) return; var vh = innerHeight, y0 = scrollY, tb = stg.getBoundingClientRect(), box = big.getBoundingClientRect(), Z = box.width / size.w || 1, ph = size.w < 620, hs = head.getBoundingClientRect().height;
     // which step is being read: each one's words wait at the same place, and its drawing runs while they do
-    var line = ph ? tb.top + tb.height + 18 * Z : hs + (vh - hs) * .3, lead = vh * (ph ? .13 : .3), t = steps.map(function (e) { return e.getBoundingClientRect(); }), v = 0, i; for (i = 0; i < t.length; i++) if (line + lead >= t[i].top) v = i + clip((line + lead - t[i].top) / t[i].height);
+    var under = innerWidth < 900, line = under ? tb.top + tb.height + 18 * Z : hs + (vh - hs) * .3, lead = vh * (under ? .13 : .3), t = steps.map(function (e) { return e.getBoundingClientRect(); }), v = 0, i; for (i = 0; i < t.length; i++) if (line + lead >= t[i].top) v = i + clip((line + lead - t[i].top) / t[i].height);
     var want = y0 + vh * .66, left = doc.documentElement.scrollHeight - vh - y0; if (left < vh * .33) want += (vh * .33 - left) * .6;
     if (V === null || Math.abs(v - V) > 2.5) V = v; else V += (v - V) * .17; if (Math.abs(v - V) < .0008) V = v; if (Y === null || Math.abs(want - Y) > vh * 2.5) Y = want; else Y += (want - Y) * .17; if (Math.abs(want - Y) < .4) Y = want;
     if (tb.bottom > -vh && tb.top < vh * 1.5) {
