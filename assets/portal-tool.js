@@ -99,7 +99,7 @@
   var HERE = { 'load-planner.html': 'load-plan', 'load-plan.html': 'load-plan', 'how-many-per-truck.html': 'how-many', 'steel-weight-calculator.html': 'steel', 'machine-sizes.html': 'machine', 'crane-day-planner.html': 'crane-day', 'shutdown-freight-planner.html': 'shutdown',
     'project-freight.html': 'project', 'size-weight-limits-by-state.html': 'states', 'us-trailer-sizes-metric.html': 'metric', 'shipper-checklists.html': 'checklists', 'machine-moves.html': 'branch', 'branch-transfers.html': 'branch' };
   function taken() {      // the tool's own button leaves its numbers here for the public quote page
-    var x = null; try { x = sessionStorage.getItem('efg-load'); ['efg-load', 'efg-machine', 'efg-industry'].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) { /* no storage: they are in the link instead */ }
+    var x = null; try { x = sessionStorage.getItem('efg-load'); ['efg-load', 'efg-machine'].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) { /* no storage: they are in the link instead */ }
     return x;
   }
   function onLink(e) {

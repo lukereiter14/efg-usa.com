@@ -110,32 +110,28 @@
   var T = window.EFGTools, carried = null;
   /* What the quote request holds when it is opened by itself: a sample load and a sample sender. A tool puts its own numbers in instead. */
   var WHO = { name: 'Sample name', company: 'Sample Steel Supply', email: 'name@example.com' };
-  var REQUEST = { pickup_city: 'Grand Rapids, MI', pickup_zip: '49503', delivery_city: 'Pittsburgh, PA', delivery_zip: '15201', pickup_date: local(T0 + 3 * D), trailer: 'Flatbed', commodity: 'Steel beams', pieces: '6', weight_lb: '38,200',
-    length_ft: '40', width_ft: '1\' 4"', height_ft: '1\' 3"', tarps: 'No', description: 'Crane at the delivery, 7 AM to 2 PM.' };
+  var REQUEST = { pickup_city: 'Grand Rapids, MI 49503', delivery_city: 'Pittsburgh, PA 15201', pickup_date: local(T0 + 3 * D), delivery_date: local(T0 + 5 * D), trailer: 'Flatbed', tarps: 'No',
+    description: '6 steel beams, 40 ft long, 38,200 lb. Crane at delivery, dock is open 7 to 2.' };
   if (T) { T.aside(); window.addEventListener('pagehide', function () { tools.close(); T.back(); }); window.addEventListener('pageshow', function (e) { if (e.persisted) { T.aside(); app.route(); } }); }
   var tools = T && T.make({ sample: true, view: view, mount: function (h, name, title) { app.mount(h, name, title); }, carry: function (fields, tool) { carried = fields && { fields: fields, tool: tool }; if (location.hash === '#/quotes') app.route(); else location.hash = '#/quotes'; } });
   var M = window.EFGMore; if (M) M.inPage();      // a half-filled request waits in this page only
   function quote(urgent) {
     var c = carried, box = document.createElement('div'); box.appendChild(document.getElementById('tpl-quote').content.cloneNode(true));
-    app.mount(box.innerHTML, 'quote', 'Request a quote');
-    var f = document.getElementById('pt-qf'), all = c ? c.fields : REQUEST;
-    if (window.EFGStops) window.EFGStops.mount(f); if (window.EFGUrgent) window.EFGUrgent.mount(f);
-    [WHO, all].forEach(function (o) { Object.keys(o).forEach(function (k) { var el = f.elements[k]; if (el) el.value = o[k]; }); });
-    if (M) M.mount(f, { map: 'assets/load-map-data.js?v=1', loads: function () { return Promise.resolve(loads); } });
-    if (all.stops && window.EFGStops) window.EFGStops.fill(f, all.stops, true);
-    var card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
-    view.querySelector('.pt-lede').insertAdjacentHTML('afterend', window.EFGApp.who());
+    app.mount(box.innerHTML, 'quote', 'Get a quote');
+    var f = document.getElementById('pt-qf'), card = view.querySelector('.pt-card'), done = view.querySelector('.pt-done');
+    f.insertAdjacentHTML('afterend', window.EFGApp.who());
+    window.EFGStops.mount(f); if (window.EFGUrgent) window.EFGUrgent.mount(f);
+    M.mount(f, { map: 'assets/load-map-data.js?v=1', loads: function () { return Promise.resolve(loads); }, repeat: function (l) { carried = { fields: window.EFGLoad.again(l), load: l }; quote(); } });
+    if (!c || !c.kept) f.efgMore.carry(Object.assign({}, WHO, c ? c.fields : REQUEST));
     f.addEventListener('submit', function (e) {      // nothing is sent: the page only shows what a customer sees next
-      e.preventDefault(); if (!f.reportValidity() || M && M.hold(f)) return;
-      var st = window.EFGStops ? window.EFGStops.words(f) : '', op = M ? M.words(f) : '';
-      document.getElementById('pt-sum').textContent = (st ? st + '\n\n' : '') + (op ? op + '\n\n' : '') + [].filter.call(f.elements, function (x) { return x.name && x.value.trim() && !(st && /^(pickup|delivery)_/.test(x.name)); }).map(function (x) { return x.labels[0].firstChild.nodeValue.trim().replace('?', '') + ': ' + x.value.trim(); }).join('\n');
-      carried = null; if (M) M.sent(f);
+      e.preventDefault(); if (!f.efgMore.ready()) return;
+      if (window.EFGPaper) window.EFGPaper.show(document.getElementById('pt-sum'), f.efgMore.sheet()); carried = null; M.sent(f);
       app.say(window.EFGApp.received(card, 'real'));
     });
     done.querySelector('.again').addEventListener('click', function () { quote(); });
     if (c) f.insertAdjacentHTML('beforebegin', '<div class="pt-carried"><p><b>Filled in from ' + esc(c.load ? 'load ' + c.load.id + (c.back ? ', turned round' : '') : 'Tools: ' + c.tool.name) + '.</b></p>' + (c.load ? '<a href="#/load/' + esc(c.load.id) + '">Go back to the load</a>' : '<a href="#/tools/' + esc(c.tool.key) + '">Go back and change it</a>') + '</div>');
-    if (M) M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
-    if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) { window.EFGUrgent.set(f, true); history.replaceState(null, '', '#/quotes'); } }
+    M.wait(f, { carry: c, open: function () { carried = null; quote(); } });
+    if (window.EFGUrgent) { window.EFGUrgent.sync(f); if (urgent) { f.efgMore.write('urgent', true); f.dispatchEvent(new Event('input', { bubbles: true })); history.replaceState(null, '', '#/quotes'); } }
   }
 
   function account(at) {

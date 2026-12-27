@@ -2,7 +2,7 @@
  *
  * Works on every box named ..._city, on the city of a stop card (stops.js) and on the new city of a load (load-page.js), also on boxes that come later. The list of cities (city-list.js) is read when somebody goes to such a box; without it the boxes are plain ones.
  * WHAT IT CHANGES   Only what it knows for sure: "phoenix arizona" becomes "Phoenix, AZ". A name that could be two places is asked, never guessed. Words it does not know stay as they were typed, and nothing here ever stops a request.
- * ZIP CODES         A city with one ZIP code gets it. A city with many does not: we cannot know which one. A ZIP code always gives its city. A ZIP code of the old city goes when the city changes, and it says so.
+ * ZIP CODES         A city with one ZIP code gets it. A city with many does not: we cannot know which one. A ZIP code always gives its city. A ZIP code that came with a city goes when that city changes or is emptied. A ZIP code of another town than the city is said in one line.
  */
 (function (root) {
   'use strict';
@@ -95,10 +95,10 @@
   /* ---- the note under the box: one question or one fact, never a wall */
   function noteOf(e) { var w = e.parentNode, n = w.querySelector('.cf-note'); if (!n) { n = el('p', 'cf-note'); n.setAttribute('role', 'status'); n.hidden = true; w.appendChild(n); } return n; }
   function hush(e) { clearTimeout(e.efgNote); var n = e.parentNode && e.parentNode.querySelector('.cf-note'); if (n) { n.hidden = true; n.textContent = ''; } }
-  function note(e, text, picks) {      // a moment later, so a press on Send does not move away under the finger
+  function note(e, text, picks, stay) {      // a moment later, so a press on Send does not move away under the finger.  stay: he pressed Enter and is still in the box
     clearTimeout(e.efgNote); var was = e.value; e.efgNote = setTimeout(function () {
-      if (!e.isConnected || doc.activeElement === e || e.value !== was) return; var n = noteOf(e); n.efgBox = e; n.efgFor = was; n.textContent = text + (picks && picks.length ? ' ' : '');
-      (picks || []).forEach(function (p) { var b = el('button', 'cf-w', (p.zip ? 'Use ' : '') + named(p.e)); b.type = 'button'; b.addEventListener('click', function () { if (e.value !== was) { hush(e); return; } choose(e, p.e, p.zip); var z = zipOf(e); (z && z.offsetParent && !z.value ? z : e).focus(); }); n.appendChild(b); }); n.hidden = false;
+      if (!e.isConnected || !stay && doc.activeElement === e || e.value !== was) return; var n = noteOf(e); n.efgBox = e; n.efgFor = was; n.textContent = text + (picks && picks.length ? ' ' : '');
+      (picks || []).forEach(function (p) { var b = el('button', 'cf-w', (p.use ? 'Use ' : '') + named(p.e) + (p.zip && !p.use ? ' ' + p.zip : '')); b.type = 'button'; b.addEventListener('click', function () { if (e.value !== was) { hush(e); return; } choose(e, p.e, p.zip); var z = zipOf(e); (z && z.offsetParent && !z.value ? z : e).focus(); }); n.appendChild(b); }); n.hidden = false;
     }, 250);
   }
 
@@ -110,18 +110,27 @@
   function choose(e, c, zip) {
     var z = zipOf(e), s = stateOf(e), wide = !!z && (!line(e.efgHad) || line(e.efgHad) === line(e.efgZip)), old, o; shut(); hush(e);      // wide: the ZIP code was there first
     put(e, s ? c.city : named(c) + (zip && !z ? ' ' + zip : '')); if (s) put(s, c.st); e.efgWas = e.efgHad = e.value; if (!z) return;
-    old = line(z.value); if (zip) { put(z, zip); return; }
-    if (old && fits(X, c, old, wide)) return;
-    o = old && zip_(X, old.slice(0, 5)); put(z, zips(c).length === 1 ? zips(c)[0] : '');
+    old = line(z.value); if (zip) { put(z, zip); came(z, e); return; }
+    o = old && zip_(X, old.slice(0, 5)); if (old && !(z.efgCame === old && line(z.efgFor) !== line(e.value)) && fits(X, c, old, wide)) { if (o && o !== c && zips(c).indexOf(old.slice(0, 5)) < 0) note(e, old + ' is in ' + named(o) + '. Please check it.', [{ e: o, zip: old, use: true }]); return; }
+    put(z, zips(c).length === 1 ? zips(c)[0] : ''); came(z, e);
     if (o && z.efgTyped) note(e, 'We took out ' + old + '. It is in ' + named(o) + '.'); z.efgTyped = false;
   }
-  /* The ZIP code we filled in for the city before this one goes with that city, also when we do not know the new one. One he typed himself stays. */
-  function drop(e) { var z = zipOf(e), had = z && line(z.value) && line(e.efgHad) && line(e.efgHad) !== line(e.value) && read(X, e.efgHad, place); e.efgHad = e.value; if (had && had.e && !z.efgTyped && zips(had.e).length === 1 && zips(had.e)[0] === line(z.value)) put(z, ''); }
+  function came(z, e) { z.efgCame = line(z.value); z.efgFor = e.value; }      // this ZIP code came with this city
+  /* The ZIP code that came with the city before this one goes with that city, also when the box is empty now or we do not know the new one. One he typed in its own box stays. */
+  function drop(e) {
+    var z = zipOf(e), v = line(z && z.value), had = v && line(e.efgHad) && line(e.efgHad) !== line(e.value) && read(X, e.efgHad, place), ours = v && v === z.efgCame && line(z.efgFor) !== line(e.value); e.efgHad = e.value;
+    if (ours || had && had.e && !z.efgTyped && zips(had.e).length === 1 && zips(had.e)[0] === v) { put(z, ''); z.efgCame = ''; }
+  }
+  /* One box for both: "Dallas, TX 75201" became "Nuevo Laredo, Mexico 75201". The code still is the one of the town before. */
+  function stray(e, v, had) {
+    var m = /^(.*?)[,\s]+(\d{5})$/.exec(v), w = m && /^(.*?)[,\s]+(\d{5})$/.exec(line(had)), r, o; if (!m || !w || m[2] !== w[2] || key(m[1]) === key(w[1]) || zipOf(e)) return v;
+    r = read(X, m[1], place); o = zip_(X, m[2]); if (r && r.e && fits(X, r.e, m[2], true)) return v; put(e, m[1]); e.efgWas = e.value; if (o) note(e, 'We took out ' + m[2] + '. It is in ' + named(o) + '.'); return m[1];
+  }
+  function asks(e, r, stay) { var z = (/(\d{5})\s*$/.exec(e.value) || [])[1]; note(e, r.why === 'which' ? 'Which one?' : 'Did you mean', r.ask.map(function (c) { return { e: c, zip: z && zip_(X, z) === c ? z : '' }; }), stay); }
   function settle(e) {      // he left the box, or he sends
-    if (!X || !e.isConnected) return; var v = line(e.value); if (v === line(e.efgWas) || e.offsetParent === null || e.form && e.form.efgSent === v) return; e.efgWas = e.value; if (!v) return;
-    var r = stateOf(e) ? null : read(X, v, place); if (r && r.e) { choose(e, r.e, r.zip); return; }
-    drop(e); if (!r) return;
-    note(e, r.why === 'which' ? 'Which one?' : 'Did you mean', r.ask.map(function (c) { return { e: c }; }));
+    if (!X || !e.isConnected) return; var v = line(e.value), had = e.efgWas; if (v === line(had) || e.offsetParent === null) return; e.efgWas = e.value; if (!v) { hush(e); drop(e); return; }
+    v = stateOf(e) ? v : stray(e, v, had); var r = stateOf(e) ? null : read(X, v, place); if (r && r.e) { choose(e, r.e, r.zip); return; }
+    drop(e); if (r) asks(e, r);
   }
 
   /* ---- the list */
@@ -137,6 +146,7 @@
   function take(i) { var o = now.a[i]; choose(now.box, o.e, o.zip); }
   function first(e) {      // Enter with nothing marked: the first one, when it is clearly the one
     var a = now.a, r = read(X, e.value, place); if (r && r.e && !stateOf(e)) { choose(e, r.e, r.zip); return; }
+    if (r && r.ask && /\d{5}/.test(e.value)) { shut(); e.efgWas = e.value; drop(e); asks(e, r, true); return; }      // a city and the ZIP code of another one: asked, as when he leaves the box
     if (a[0].zip || !(r && r.why === 'which') && !isState(line(e.value)) && !exact(X, line(e.value)).length && key(e.value).length > 3 && a[0].e.size >= 7 && (a.length === 1 || a[0].e.size - a[1].e.size >= 4)) take(0); else mark(0);
   }
   doc.addEventListener('focusin', function (v) {
@@ -148,10 +158,10 @@
   doc.addEventListener('input', function (v) {
     var e = v.target, c, z, o; if (own || !e.matches) return;
     if (isCity(e)) { hush(e); if (doc.activeElement === e) open(e); return; }
-    if (doc.activeElement !== e || !(c = cityOf(e)) || !isCity(c)) return; e.efgTyped = true; hush(c); z = line(e.value); if (!/^\d{5}(-\d{4})?$/.test(z)) return;
+    if (doc.activeElement !== e || !(c = cityOf(e)) || !isCity(c)) return; e.efgTyped = true; z = line(e.value); if (!/^\d{5}(-\d{4})?$/.test(z)) return;      // a question under the city stays until it is answered
     list().then(function () {
       if (!X || line(e.value) !== z || !(o = zip_(X, z.slice(0, 5)))) return; var v_ = line(c.value), r = v_ && read(X, v_, place);
-      if (!v_ || v_ === c.efgZip) { put(c, named(o)); c.efgZip = c.efgWas = c.value; } else if (r && r.ask && r.ask.indexOf(o) >= 0) { put(c, named(o)); c.efgWas = c.value; } else if (r && r.e && !fits(X, r.e, z, true)) note(c, z + ' is in ' + named(o) + '. Please check it.', [{ e: o, zip: z }]);
+      if (!v_ || v_ === c.efgZip) { put(c, named(o)); c.efgZip = c.efgWas = c.value; } else if (r && r.ask && r.ask.indexOf(o) >= 0) { put(c, named(o)); c.efgWas = c.value; } else if (!(r && r.e && (r.e === o || zips(r.e).indexOf(z.slice(0, 5)) >= 0))) note(c, z + ' is in ' + named(o) + '. Please check it.', [{ e: o, zip: z, use: true }]);
     });
   });
   doc.addEventListener('focusin', function (v) { var c = v.target.matches && v.target.matches('input') && cityOf(v.target); if (c && isCity(c)) list(); });
@@ -164,5 +174,12 @@
   }, true);
   doc.addEventListener('mousedown', function (v) { if (now && now.ul.contains(v.target)) v.preventDefault(); });      // the box keeps the cursor
   doc.addEventListener('click', function (v) { if (!now) return; var li = v.target.closest && v.target.closest('.cf-list li'); if (li && now.ul.contains(li)) take([].indexOf.call(now.ul.children, li)); });
-  root.addEventListener('submit', function (v) { var e = doc.activeElement; if (isCity(e) && v.target.contains(e)) { shut(); settle(e); if (!X) v.target.efgSent = line(e.value); } }, true);      // before the page reads the form. The list is not here yet: this request goes as typed, and nothing is changed behind it      // before the page reads the form
+  /* Before the page reads the form: what was typed last is set. The list is still on its way: it is waited for, a few seconds at most, then the request goes on by itself. */
+  root.addEventListener('submit', function (v) {
+    var f = v.target, open_ = [].filter.call(f.querySelectorAll ? f.querySelectorAll(BOX) : [], function (e) { return isCity(e) && e.efgCity && e.offsetParent !== null && line(e.value) !== line(e.efgWas); }), gone = false; if (!open_.length) return;
+    function all() { shut(); open_.forEach(settle); } if (X || f.efgCityGo) { all(); return; }
+    v.preventDefault(); v.stopImmediatePropagation(); if (f.efgCityWait) return; f.efgCityWait = true;
+    function on() { if (gone) return; gone = true; f.efgCityWait = false; if (!f.isConnected) return; all(); f.efgCityGo = true; try { if (f.requestSubmit) f.requestSubmit(); else f.querySelector('[type=submit]').click(); } finally { f.efgCityGo = false; } }
+    setTimeout(on, 3000); list().then(on);
+  }, true);
 })(typeof window === 'object' ? window : this);

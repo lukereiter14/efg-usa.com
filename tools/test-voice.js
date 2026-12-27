@@ -25,6 +25,10 @@ const NOT_A_PHONE = [/\b(?:often|service|is|are) called\b/i, /\bcall(?:s|ed)? fo
 
 // [rule, file (or part of its name), a piece of the sentence, why it stands]. Short on purpose. A line nobody needs any more fails the test.
 const ALLOW = [
+  ['first', 'assets/quote-more.js', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'send-a-load.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'portal.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
+  ['first', 'portal-sample.html', 'Get my quote', 'the button of the quote form, in the words Luke picked'],
   ['first', 'assets/portal-app.js', 'Contact me about this', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Please contact me', 'the customer asks us to contact them'],
   ['first', 'assets/load-page.js', 'Contact me at', 'the customer says when we should contact them'],
