@@ -17,10 +17,11 @@
   var MENU = [['home', 'Home'], ['loads', 'Loads'], ['quotes', 'Quotes'], ['paperwork', 'Paperwork'], ['tools', 'Tools'], ['account', 'Account'], ['news', 'What\u2019s new']];      // the order never changes
   var OLD = { '': 'home', load: 'loads', paperwork: 'loads', quote: 'quotes', contact: 'account', password: 'account' };      // addresses people have saved, and the entry each one belongs to
   var NEXT = 5, QUOTES = 10;
+  /* Moving tonight is not named here: a customer never sees it until HQ sends night_ok (tools/PORTAL-PAPERS.md). */
   var NEWS = [
     ['Papers and prints', [['Papers and prints on a load', 'A gate pass for the guard, a tag for each piece, and a page for accounts payable with the POD and your PO.'], ['Packing list from Excel', 'Paste the rows from your spreadsheet and get a clean list to print or download.'], ['Before and after photos', 'Side by side, when we have a photo from the pickup and one from the delivery.'],
       ['Papers still missing', 'One short list for all your loads, under Paperwork.'], ['Files named your way', 'PO first, then the date, or any order you like. Set it once in Account.'], ['Export with your columns', 'Pick, order and rename the columns. Excel and CSV both follow.']], '#/paperwork', 'Paperwork'],
-    ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Moving tonight', 'A load that moves overnight says so, with our direct line.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
+    ['Keeping up with your loads', [['What changed since you looked', 'Open a load and what is new since your last look is marked.'], ['Follow a load', 'Press Follow on a coworker\u2019s load and it stands under Following in Loads.'], ['Search by any number', 'Serial numbers, containers and piece marks too, when they are on the load.']], '#/loads', 'All loads'],
     ['When you ask for a quote', [['More options', 'Need the rate by a set time, deliver by a day, a PO number, a second trailer or a second day, a round trip, or just budgeting.'],
       ['Finish it later', 'A request you started waits on your device until you send it or sign out.'], ['A note when something looks off', 'When the days look tight for one driver, or the load looks tall for the trailer, a note says so. You can always send it.']], '#/quotes', 'Request a quote'],
     ['On a load', [['What happens next', 'One plain sentence, with the appointment when there is one.'], ['Copy the status', 'One press, and the status is ready to paste in an email.'], ['Add to your calendar', 'A calendar file with the pickup and delivery times.'], ['Send it back', 'On a delivered load, one press starts a request for the return trip.']], '#/loads', 'All loads']
@@ -110,7 +111,7 @@
     function when(k, name) { var d = L.fdate(day(l, k)); return '<span class="c-day' + (d ? '' : ' none') + '"><span class="lb">' + name + ' </span>' + (d ? esc(d) : '<span class="pt-sr">no day yet</span>') + '</span>'; }
     var w = l.weightLb ? String(l.weightLb).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' lb' : '', what = [l.equipment, w].filter(Boolean).join(', ');
     return '<li><a class="pt-load" href="#/load/' + encodeURIComponent(key(l)) + '"><span class="c-id"><b class="pt-lid">' + esc(l.id) + '</b> ' + L.refs(l) + '</span>' +
-      '<span class="c-rt"><b class="pt-route">' + esc(place(l.origin)) + ' <i>to</i> ' + esc(place(l.dest)) + more(stopsN(l)) + '</b>' + (what ? '<span class="pt-meta">' + esc(what) + '</span>' : '') + '</span>' +
+      '<span class="c-rt"><b class="pt-route">' + (L.lane(l) ? esc(place(l.origin)) + ' <i>to</i> ' + esc(place(l.dest)) : 'Cities not set yet') + more(stopsN(l)) + '</b>' + (what ? '<span class="pt-meta">' + esc(what) + '</span>' : '') + '</span>' +
       '<span class="c-st">' + (l.facts ? L.chip(l) : L.tag(l.status)) + '</span>' + when('pickup', 'Pickup') + when('delivery', 'Delivery') + '<span class="c-now">' + says + '</span></a></li>';
   }
   function table(rows, last, id) {

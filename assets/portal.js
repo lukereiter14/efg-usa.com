@@ -323,7 +323,7 @@
   function window_(p) { return fdate(p.date) + (p.from && p.to ? ', ' + ftime(p.from) + ' to ' + ftime(p.to) : ''); }
   function mailAbout(l, please) {
     var subj = 'Question' + ' about load ' + l.id;
-    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + ' (' + city(l.origin) + ' to ' + city(l.dest) + ')\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\nContact me at: now\n' : '\nQuestion:\n'));
+    return 'mailto:' + SITE.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Load ' + l.id + (window.EFGLoad.lane(l) ? ' (' + window.EFGLoad.lane(l) + ')' : '') + '\n' + (l.po ? 'PO ' + l.po + '\n' : '') + (please ? '\nPlease contact me about this load.\nContact me at: now\n' : '\nQuestion:\n'));
   }
   function loadFail() {
     mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t show this load right now</h2><p class="pt-lede">Try again in a minute, or ' + esc(callUs()) + '</p><button class="btn line" id="pt-retry" type="button">Try again</button></div>', 'fail', 'Load');
@@ -393,7 +393,7 @@
       if (!l && !got.answered) { loadFail(); return; }      // the office is silent: nobody can say that the load is not there
       if (!l) { mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">We can\u2019t find that load</h2><p class="pt-lede">The link may be old or cut short. All your loads are in the list.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'load', 'Load not found'); return; }
       var h = '<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">All loads</a>' +
-        '<div class="pt-lh"><div><div class="label">Load <span class="pt-lid">' + esc(l.id) + '</span></div><h2 data-focus tabindex="-1">' + esc(city(l.origin)) + ' <i>to</i> ' + esc(city(l.dest)) + '</h2>' + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + window.EFGLoad.also(l) + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
+        '<div class="pt-lh"><div>' + window.EFGLoad.title(l) + (l.refs.length ? '<p class="pt-refs">' + window.EFGLoad.refs(l) + '</p>' : '') + window.EFGLoad.also(l) + '</div>' + chip(l.status) + '</div>' + window.EFGApp.who(mailAbout(l, true)) +
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
         (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         window.EFGLoad.extras(l) +
@@ -563,7 +563,7 @@
     Data.getLoads().then(function (loads) {      // the load picker shows only when there is a load to pick
       if (!live() || !loads.length) return;
       var sel = $('#pt-about'), go = $('#pt-about-go');
-      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + (l.po ? ', PO ' + l.po : '') + ', ' + city(l.origin) + ' to ' + city(l.dest)) + '</option>'; }).join('');
+      sel.innerHTML = loads.map(function (l) { return '<option value="' + esc(key(l)) + '">' + esc(l.id + (l.po ? ', PO ' + l.po : '') + (window.EFGLoad.lane(l) ? ', ' + window.EFGLoad.lane(l) : '')) + '</option>'; }).join('');
       function set() { var l = loads.filter(function (x) { return key(x) === sel.value; })[0]; if (l) go.setAttribute('href', mailAbout(l)); }
       sel.addEventListener('change', set); set(); $('#pt-msg').hidden = false;
     }).catch(function () { /* the phone and email above still work */ });

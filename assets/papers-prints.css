@@ -79,6 +79,8 @@
 .pp-lines span{font-size:.9375rem;color:#56636F}
 .pp-small{margin-top:12px;font-size:.9375rem;color:#56636F}
 .pp-foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--line);font-size:.875rem;color:#56636F}
+.pp-above{margin-top:14px}
+.pp-above p{overflow-wrap:anywhere}
 .pp-scroll{margin-top:14px;overflow-x:auto}
 .pp-sheet table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.9375rem;line-height:1.35}
 .pp-sheet :is(th,td){overflow-wrap:anywhere}
@@ -90,10 +92,6 @@
 .pp-sheet .wide{font-size:.8125rem}
 .pp-sheet .wide :is(th,td){padding-right:8px}
 .pp-sheet .wide .r{padding-right:12px}
-.pp-sheet .t td{font-weight:700}
-.pp-sheet tr.t:last-child td{border-bottom:0}
-.pp-sheet .s td{padding-top:12px;font-weight:700}
-.pp-warn{padding:10px 14px;border-left:4px solid var(--head);background:var(--sub);color:var(--ink)}
 .pp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px}
 .pp-two figure{min-width:0;margin:0}
 .pp-pic{display:grid;place-items:center;min-height:180px;background:#EEF2F5}
