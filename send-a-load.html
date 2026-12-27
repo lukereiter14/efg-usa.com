@@ -128,7 +128,9 @@
     <div class="fld" data-f="description">
       <label for="f-send-description">Tell us about the load</label>
       <p class="qf-h" id="f-send-description-h">What it is, weight, size and how it loads. Or just paste the email you already have.</p>
-      <textarea id="f-send-description" name="description" rows="6" maxlength="20000" aria-describedby="f-send-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+      <textarea id="f-send-description" name="description" rows="6" maxlength="24000" aria-describedby="f-send-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+      <p class="qf-note" role="status" data-k="long" hidden></p>
+      <p class="qf-note" role="status" data-k="today" hidden></p>
       <div class="qf-got" role="status"></div>
     </div>
     <div class="fld at" data-attach hidden>
@@ -141,7 +143,7 @@
       <div class="fld" data-f="rate_by"><label for="f-send-rate_by">Need the rate by</label><select id="f-send-rate_by" name="rate_by" data-m="by"><option value="">Pick one</option><option>ASAP</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>No rush</option></select></div>
       <div class="fld" data-f="rate_valid"><label for="f-send-rate_valid">Rate valid through</label><input id="f-send-rate_valid" name="rate_valid_through" data-m="valid" type="date" autocomplete="off" aria-describedby="f-send-rate-h"></div>
     </div>
-    <p class="qf-h qf-under" id="f-send-rate-h">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
+    <p class="qf-h qf-under" id="f-send-rate-h" role="status">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
     <div class="qf-2">
       <div class="fld" data-f="name"><label for="f-send-name">Name<span class="qf-must" aria-hidden="true">*</span></label><input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required></div>
       <div class="fld" data-f="company"><label for="f-send-company">Company</label><input id="f-send-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120"></div>
@@ -159,7 +161,7 @@
     <!-- quote form: end -->
   </form>
   <div class="done" tabindex="-1" hidden>
-    <h2 class="m-post m-preview">Message sent</h2>
+    <h2 class="m-post m-preview">Request sent</h2>
     <h2 class="m-mailto">Your email is ready</h2>
     <p class="m-post m-preview">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
     <p class="m-mailto">Press Send in your email app to finish. Nothing opened? Copy the message below and email it to <b><span class="nb">quote@efg-usa.com</span></b>.</p>
@@ -168,7 +170,7 @@
     <div class="rowb m-mailto"><button class="btn dark" type="button" data-copy="f-send-copy">Copy the message</button><span class="copied" role="status" aria-live="polite"></span></div>
     <p class="pvnote m-preview">Preview only. This sends nothing.</p>
     <div class="qp-box m-post m-preview" data-paper></div>
-    <button class="btn line again" type="button">Send another message</button>
+    <button class="btn line again" type="button">Request another quote</button>
   </div>
 </div>
 <aside class="back" aria-label="What you get back">
@@ -176,7 +178,7 @@
 <dl class="dl">
   <div><dt>A person</dt><dd>We read every request and answer it.</dd></div>
   <div><dt>What's missing</dt><dd>Dimensions, weight, tarps and how it loads get settled before pickup, not at the dock.</dd></div>
-  <div><dt>One price in writing</dt><dd>The route, the dates, the trailer and the tarps, with what it covers, what would change it and how long it holds.</dd></div>
+  <div><dt>Your rate in writing</dt><dd>The route, the dates, the trailer and the tarps, with what it covers, what would change it and how long it holds.</dd></div>
   <div><dt>A straight no</dt><dd>If we can't cover the load, we say so early.</dd></div>
   <div><dt>After you say yes</dt><dd>We take it from there, and you hear from us before you have to ask.</dd></div>
 </dl>
@@ -217,7 +219,7 @@
 <details class="f"><summary><h3>What if we don't have exact dimensions?</h3></summary><p>Send what you have: a drawing, a spec sheet, or a photo with a tape measure in it. We ask for the one or two numbers that change the price.</p></details>
 <details class="f"><summary><h3>Can we send a drawing or a load sheet?</h3></summary><p>Yes. Attach it on the form: PDF, Word, Excel or photos, up to 3 files of 4 MB each. You can paste an email there too.</p></details>
 <details class="f"><summary><h3>How fast will we hear back?</h3></summary><p>A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p></details>
-<details class="f"><summary><h3>What does a quote include?</h3></summary><p>The trailer, the tarps and one price, in writing, with what it covers, what would change it and how long it holds. If a load needs tarps, permits or escorts, the quote says so.</p></details>
+<details class="f"><summary><h3>What does a quote include?</h3></summary><p>The trailer, the tarps and your rate, in writing, with what it covers, what would change it and how long it holds. If a load needs tarps, permits or escorts, the quote says so.</p></details>
 <details class="f"><summary><h3>Do you only take complex loads?</h3></summary><p>No. Standard flatbed loads and complex projects get the same care and the same clear answer.</p></details>
 <details class="f"><summary><h3>Do you move oversize and overweight loads?</h3></summary><p>Yes. Send the measured size and weight. We plan the trailer, the permits, the escorts and the route with the carrier that hauls it, and you get a number in writing. <a href="heavy-haul.html">How heavy haul runs</a></p></details>
 <details class="f"><summary><h3>Can you cover our pickups and deliveries?</h3></summary><p>Send it and we tell you whether we can cover it.</p></details>
@@ -272,8 +274,8 @@
 <script src="assets/stops.js?v=4" defer></script>
 <script src="assets/city-fill.js?v=2" defer></script>
 <script src="assets/attach.js?v=2" defer></script>
-<script src="assets/quote-more.js?v=9" defer></script>
-<script src="assets/quote-read.js?v=1" defer></script>
+<script src="assets/quote-more.js?v=10" defer></script>
+<script src="assets/quote-read.js?v=2" defer></script>
 <script src="assets/quote-tools.js?v=17" defer></script>
 <script src="assets/visit-log.js" defer></script>
 <script src="assets/send-request.js?v=6" defer></script>

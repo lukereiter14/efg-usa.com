@@ -26,12 +26,12 @@
   function sayWeek(s) { return WK[date(s).getDay()] + ', ' + sayDay(s, +s.slice(0, 4) !== new Date().getFullYear()); }      // the year stands there whenever it is not this one
 
   /* ================================================================ the words our office gets
-   * x: {by: 'ASAP', valid, check, trailers, mode, pickup_latest, delivery_earliest, again}. */
+   * x: {by: 'ASAP', valid, today, check, trailers, mode, pickup_latest, delivery_earliest, again}. */
   function lines(x) {
     var out = [], t = x.trailers || [], day = { Today: 0, Tomorrow: 1 }[x.by];      // a word like Tomorrow goes with its date: it is read on another day
     if (x.check) out.push('Live load or price check: Price check');
     if (x.by) out.push('Need the rate by: ' + x.by + (day == null ? '' : ', ' + sayDay(plus(now(), day), true)));
-    if (date(x.valid)) out.push('Rate valid through: ' + sayDay(x.valid, true));
+    if (date(x.valid) || x.today) out.push('Rate valid through: ' + sayDay(date(x.valid) ? x.valid : now(), true));      // picked up today: his rule is a rate for today only
     if (t.length > 1) { if (x.mode) out.push('How should we quote these: ' + x.mode); out.push('Quote each trailer: ' + t.join(', ')); }      // our office finds the list of trailers by the second name, whatever the answer is
     if (date(x.pickup_latest)) out.push('Latest pickup: ' + sayDay(x.pickup_latest, true));
     if (date(x.delivery_earliest)) out.push('Earliest delivery: ' + sayDay(x.delivery_earliest, true));
@@ -192,7 +192,7 @@
     function cap(i) { return !caps && /^[A-Z][a-z]/.test(raw.slice(from[i], to[i])); }
     function alone(i) { return i + 1 === n || !!sep[i + 1] || /^(to|->|=>|>)$/.test(w[i + 1]) || !!piece(i + 1); }      // "74103 lbs" is no ZIP
     function named(i, k) { var t = w.slice(i, i + k).join(' '), v = i + k <= n && /[a-z]{4}/.test(t) && !w.slice(i, i + k).some(function (x, j) { return j && sep[i + j]; }) && S().place('X, ' + t); return v && v.city === 'X' && v.state || ''; }
-    function nice(t) { if (want(t) === 'newyorkcity') return 'New York'; return t === t.toLowerCase() ? t.replace(/(^|[\s-])([a-z])/g, function (all, x, y) { return x + y.toUpperCase(); }) : t.charAt(0).toUpperCase() + t.slice(1); }
+    function nice(t) { if (want(t) === 'newyorkcity') return 'New York'; return t === t.toLowerCase() || t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s-])([a-z])/g, function (all, x, y) { return x + y.toUpperCase(); }).replace(/\bMc([a-z])/g, function (all, y) { return 'Mc' + y.toUpperCase(); }) : t.charAt(0).toUpperCase() + t.slice(1); }
     /* Two towns with "to" or a dash between them, or behind "pick up" and "deliver". In front of the first one stands nothing, "from", or pieces that are known. */
     function routes() {
       var found = [], i, a, b, s0, g, r, word, near;
@@ -355,9 +355,10 @@
     /* These go as a line in the notes (lines() above) or in a field of another name, so the box gives up its own. The names are for a page without scripts. */
     all('[data-m],[data-tr]').forEach(function (e) { e.removeAttribute('name'); });
     var H = {}; ['trailer', 'phone', 'email'].concat(READ.map(function (x) { return x[0]; })).forEach(function (n) { var e = H[n] = doc.createElement('input'); e.type = 'hidden'; e.name = n; f.appendChild(e); });
-    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
+    var chips = all('[data-tr]'), tarps = all('[name="tarps"]'), saved = q('.qf-saved'), got = q('.qf-got'), left = q('.qf-left'), desc = f.elements.description, you = q('.qf-you'), change = q('[data-change]'), loads = null, known = [], asked = {}, again = '', turn = 0, facts = {}, seen = null, soft = '', pasted = false, timer = 0, towned = '', told = [];      // told: what a tool or a load of ours said, [field, value, its lines]. It stands as long as its lines do
    
-    if (o.files !== false && root.EFGAttach) root.EFGAttach.mount(f); else if (q('[data-attach]')) q('[data-attach]').hidden = true;
+    var files_ = o.files !== false && !!root.EFGAttach && !!q('[data-attach]');
+    if (files_) root.EFGAttach.mount(f); else if (q('[data-attach]')) q('[data-attach]').hidden = true;
     function files() { return o.files === false || !f.elements.attached ? '' : f.elements.attached.value; }
     function val(n) { var e = control(n); return e ? line(e.value) : ''; }
 
@@ -367,6 +368,9 @@
     function alone(c) { if (c.checked) chips.forEach(function (x) { if (x !== c && (c.value === UNSURE || x.value === UNSURE)) x.checked = false; }); }
     /* Two or more: one rate or a rate for each. With fewer there is nothing to ask, and no answer stays behind. */
     var modes = all('[name="quote_as"]'), under_ = doc.getElementById(chips[0].id.replace(/-tr-.*/, '-trailer-h')), SAY = under_.textContent;
+    /* Under the rate boxes: the standard, or today only while the button is lit and he picked no day. */
+    var rate_ = doc.getElementById(m('valid').getAttribute('aria-describedby')), RATE = rate_.textContent;
+    function sayRate() { var t = urge.checked && !val('valid') ? 'The rate for a pickup today is good for today only.' : RATE; if (rate_.textContent !== t) rate_.textContent = t; }
     function mode() { return modes.filter(function (r) { return r.checked; }).map(function (r) { return r.value; })[0] || ''; }
     function askMode() { var on_ = picked().length > 1; if (!on_) { write('mode', ''); mark('mode', ''); } spot('mode').hidden = !on_; var t = mode() === ONE ? 'We send whichever one we source first.' : mode() ? 'You book the one you want.' : SAY; if (under_.textContent !== t) under_.textContent = t; }
     /* "Need this picked up today" is the Urgent button (urgent.js) and both pickup days. A second tap brings back the days that stood there. Any other pickup day takes the mark off. */
@@ -385,7 +389,7 @@
     urge.addEventListener('input', function () { today(urge.checked, true); }); m('by').addEventListener('change', function () { byWas = null; });
 
     /* ---- what the boxes say */
-    function get() { var x = { trailers: picked(), mode: mode(), check: m('check').checked }; ['by', 'valid'].concat(LATEST).forEach(function (k) { x[k] = val(k); }); if (again) x.again = true; return x; }
+    function get() { var x = { trailers: picked(), mode: mode(), check: m('check').checked, today: urge.checked }; ['by', 'valid'].concat(LATEST).forEach(function (k) { x[k] = val(k); }); if (again) x.again = true; return x; }
     function ends() { var a = S().read(f); return a || ['pickup', 'delivery'].map(function (k) { var x = S().place(val(k + '_city')); x.day = val(k + '_date'); return x; }); }
     function words_() { return text(get()); }
     function show(el, t) { if (el.textContent !== t) el.textContent = t; el.hidden = !t; }
@@ -395,7 +399,9 @@
       if (q('[data-from]')) { nm = val('name') || r.email || r.phone; q('[data-from]').innerHTML = nm ? 'From <b>' + esc(nm) + '</b>' + (val('company') ? ', ' + esc(val('company')) : '') : 'Who is asking?'; }
     }
     function draw() {
-      if (S().on(f)) moveDays(); if (urge.checked && !isToday()) { light(false); calm(); } askMode(); q('[data-windows]').hidden = S().on(f); sync(); var a = ends(), my = ++turn;
+      if (S().on(f)) moveDays(); if (urge.checked && !isToday()) { light(false); calm(); } askMode(); sayRate(); q('[data-windows]').hidden = S().on(f); sync();
+      show(note('today'), facts.today && !urge.checked ? 'It says pickup today. Press "Need this picked up today" above and we mark it urgent.' : '');
+      show(note('long'), desc.value.length > desc.maxLength - 5 ? 'This is longer than fits here, so the end was cut. ' + (files_ ? 'Attach it as a PDF or Word file too.' : 'Send us the rest by email.') : ''); var a = ends(), my = ++turn;
       if (again && poKey(po()) !== again) { again = ''; show(note('po'), ''); }
       if (a.filter(function (s) { return s.day; }).length < 2) show(note('tight'), ''); else getMap(o.map).then(function (map) { if (my === turn) show(note('tight'), map ? tightSay(tight(map, a)) : ''); });
     }
@@ -453,16 +459,16 @@
       if (made.trailers && r.trailers.length > 1 && r.mode) set('mode', r.mode === 'any' ? ONE : EACH, r.mode === 'any' ? 'one rate for any of them' : 'a rate for each');
       set('tarps', r.tarps, r.tarps === 'No' ? 'no tarps' : 'tarps');
       if (made.trailers) mark('trailer', '');
-      say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest);
+      say(out.length ? 'Filled in above: ' + out.join(', ') + '.' : r.more ? 'This looks like more than one load or stop, so we left the boxes above alone.' : '', quest, r.clash);
     }
     function factLine() {      // "12 of steel beams, 40 ft long, 42,000 lb"
       var r = facts, d = ['length_ft', 'width_ft', 'height_ft'], n = d.filter(function (k) { return r[k]; }), size = n.length === 1 ? feet_(r[n[0]]) + { length_ft: ' long', width_ft: ' wide', height_ft: ' tall' }[n[0]] : n.map(function (k) { return feet_(r[k]); }).join(' x ');
       return [[r.pieces && (r.commodity ? r.pieces : r.pieces + (r.pieces === '1' ? ' piece' : ' pieces')), r.commodity].filter(Boolean).join(r.commodity && /^\d/.test(r.commodity) ? ' of ' : ' '), size, r.weight && r.weight + ' lb'].filter(Boolean).join(', ');
     }
     /* Under the big box: what it filled in, a question about a town, and one quiet line of what was read. */
-    function say(t, quest) {
+    function say(t, quest, clash) {
       var what = [factLine(), facts.po && 'PO ' + facts.po].filter(Boolean).join(', ');
-      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (quest || '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
+      var h = (t ? '<p><b>' + esc(t) + '</b></p>' : '') + (clash ? '<p><b>The pickup and delivery days in it do not go together, so we left the days empty.</b></p>' : '') + (quest || '') + (what ? '<p class="qf-read">We read: ' + esc(what) + '.</p>' : ''); if (got.efgSaid !== h) got.innerHTML = got.efgSaid = h;
     }
     function same(v, w) { var x = S().place(v), y = S().place(w); return want(x.city || v) === want(y.city || w) && !(x.state && y.state && x.state !== y.state); }
     function ask(k, city, list) { return '<span class="qf-q" data-k="' + k + '"><b>' + esc(city) + ': which one?</b> ' + (list.length > 6 ? '<label class="qf-sr" for="' + f.elements[k].id + '-w">State or province</label><select id="' + f.elements[k].id + '-w" data-w="' + k + '"><option value="">State</option>' + list.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select>' : list.map(function (s) { return '<button type="button" class="qf-pick" data-w="' + k + '" value="' + s + '">' + s + '</button>'; }).join('')) + '</span>'; }
@@ -491,6 +497,7 @@
       var out = {}, a = d.pickup_date, b = d.pickup_latest, c = d.delivery_earliest, z = d.delivery_date;
       if (a && b && b < a) out.pickup_latest = 'This is before the earliest pickup. Check the two days.'; if (a && c && c < a) out.delivery_earliest = 'This is before the earliest pickup. Check the two days.';
       if (z && (c && z < c || a && z < a)) out.delivery_date = 'This is before the earliest ' + (c && z < c ? 'delivery' : 'pickup') + '. Check the two days.';
+      if (b && z && b > z && !out.pickup_latest && !out.delivery_date) out.pickup_latest = 'This is after the latest delivery. Check the two days.';
       DAYS.forEach(function (k) { if (d[k] && d[k] < now()) out[k] = 'Pick today or a later day.'; }); return out;
     }
     function dayCheck() { var d = {}, e; DAYS.forEach(function (k) { d[k] = val(k); }); e = S().on(f) ? {} : dayErrors(d); DAYS.forEach(function (k) { mark(k, e[k] || ''); }); return e; }
@@ -517,7 +524,12 @@
       if (/^(pickup|delivery)_/.test(n) && S().on(f)) { S().open(f, n); return; } if (you && you.contains(spot(n))) openYou(true);
       var e = n === 'trailer' ? chips[0] : spot(n).querySelector('input,select,textarea'); e.focus(); if (e.scrollIntoView) e.scrollIntoView({ block: 'center' });
     }
-    function ready() { var a = check(); show(left, a.length > 1 ? a.length + ' things to fix. Each one is marked above.' + (soft ? ' Or press Get my quote again to send it as it is.' : '') : soft && a.length ? 'Or press Get my quote again to send it as it is.' : ''); if (a.length) { go(a[0]); return false; } return !askAgain(); }
+    function ready() { var a = check(); show(left, a.length > 1 ? a.length + ' things to fix. Each one is marked above.' + (soft ? ' Or press Get my quote again to send it as it is.' : '') : soft && a.length ? 'Or press Get my quote again to send it as it is.' : ''); if (a.length) { go(a[0]); return false; } return !askTown() && !askAgain(); }
+    /* A town that could be in more states is asked once more at Send. The press after that sends it as it stands. */
+    function askTown() {
+      var a = [].slice.call(got.querySelectorAll('.qf-q')), k = a.map(function (x) { return x.getAttribute('data-k') + f.elements[x.getAttribute('data-k')].value; }).join('|'), b; if (!a.length || k === towned) return false; towned = k;
+      show(left, 'Which ' + (a.length > 1 ? 'towns' : 'town') + '? Pick the state above, or press Get my quote again to send it as it is.'); b = a[0].querySelector('button,select'); b.focus(); if (b.scrollIntoView) b.scrollIntoView({ block: 'center' }); return true;
+    }
     f.addEventListener('input', function (e) {
       var w = e.target !== f && e.target.closest && e.target.closest('.bad[data-f]'); if (w && DAYS.indexOf(w.getAttribute('data-f')) < 0) mark(w.getAttribute('data-f'), ''); left.hidden = true; byHand(e);
       if (enough()) ['pickup_city', 'delivery_city', 'trailer'].forEach(function (k) { mark(k, ''); });
@@ -561,7 +573,7 @@
       ].map(function (g) { return [g[0], g[1].filter(function (r) { return r[1]; })]; }).filter(function (g) { return g[1].length; }) };
     }
     /* Before anything is shown or sent, and when the form starts again. */
-    function tidy() { made = {}; his = {}; again = ''; soft = ''; asked = {}; facts = {}; seen = null; pasted = false; were = null; byWas = null; told = []; say('', ''); left.hidden = true; all('.qf-note').forEach(function (e) { e.textContent = ''; e.hidden = true; }); all('[data-f].bad').forEach(function (w) { mark(w.getAttribute('data-f'), ''); }); openYou(false); tick(); draw(); }
+    function tidy() { made = {}; his = {}; again = ''; soft = ''; asked = {}; facts = {}; seen = null; pasted = false; were = null; byWas = null; towned = ''; told = []; say('', ''); left.hidden = true; all('.qf-note').forEach(function (e) { e.textContent = ''; e.hidden = true; }); all('[data-f].bad').forEach(function (w) { mark(w.getAttribute('data-f'), ''); }); openYou(false); tick(); draw(); }
 
     f.addEventListener('change', function (e) { if (e.target.hasAttribute('data-tr')) alone(e.target); }, true);
     chips.forEach(function (c) { c.addEventListener('input', function () { alone(c); }); });

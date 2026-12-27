@@ -54,7 +54,9 @@
 <div class="fld" data-f="description">
   <label for="{P}-description">Tell us about the load</label>
   <p class="qf-h" id="{P}-description-h">What it is, weight, size and how it loads. Or just paste the email you already have.</p>
-  <textarea id="{P}-description" name="description" rows="6" maxlength="20000" aria-describedby="{P}-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+  <textarea id="{P}-description" name="description" rows="6" maxlength="24000" aria-describedby="{P}-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+  <p class="qf-note" role="status" data-k="long" hidden></p>
+  <p class="qf-note" role="status" data-k="today" hidden></p>
   <div class="qf-got" role="status"></div>
 </div>
 <div class="fld at" data-attach hidden>
@@ -67,7 +69,7 @@
   <div class="fld" data-f="rate_by"><label for="{P}-rate_by">Need the rate by</label><select id="{P}-rate_by" name="rate_by" data-m="by"><option value="">Pick one</option><option>ASAP</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>No rush</option></select></div>
   <div class="fld" data-f="rate_valid"><label for="{P}-rate_valid">Rate valid through</label><input id="{P}-rate_valid" name="rate_valid_through" data-m="valid" type="date" autocomplete="off" aria-describedby="{P}-rate-h"></div>
 </div>
-<p class="qf-h qf-under" id="{P}-rate-h">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
+<p class="qf-h qf-under" id="{P}-rate-h" role="status">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
 @only portal sample
 <div class="qf-from"><p data-from></p><button class="qf-link" type="button" data-change aria-expanded="false" aria-controls="{P}-you">Change</button></div>
 <div class="qf-you" id="{P}-you" hidden>
@@ -86,7 +88,12 @@
 <div class="qf-note" role="alert" data-k="po" hidden></div>
 @only site portal
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+@end
+@only site
 <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
+@end
+@only portal
+<p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>. What you typed is still here.</p>
 @end
 <p class="qf-left" role="status" hidden></p>
 <div class="qf-go"><button class="btn send" type="submit">Get my quote</button><p class="qf-h">Nothing is booked until you accept it.</p></div>

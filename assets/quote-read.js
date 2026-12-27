@@ -2,8 +2,9 @@
  *
  * THE RULE   A wrong fill is worse than an empty box. Only what the text says plainly is given back: a pickup and a delivery that are the only two places in it, a day with a word for it, a weight that is the whole weight. Two answers to one question give none.
  *            More than one load or stop: the cities and what hangs on them stay empty (more). The text itself always goes with the request, so nothing is lost.
- * read(text, {today, map, stops}) -> {pickup, delivery: {city, state, zip, which}, trailers, day, dayTo, byFrom, by, weight, pieces, commodity, tarps, po, loading, dock, length_ft, width_ft, height_ft, places, more}
+ * read(text, {today, map, stops}) -> {pickup, delivery: {city, state, zip, which}, trailers, day, dayTo, byFrom, by, weight, pieces, commodity, tarps, po, loading, dock, length_ft, width_ft, height_ft, places, more, today, clash}
  * day to dayTo: earliest and latest pickup. byFrom to by: earliest and latest delivery. loading, dock: how it loads and the dock hours, in his words. places: how many towns stand in it.
+ * today: it asks for a pickup today. clash: the days in it do not go together, so none is given.
  * One line goes through read() of quote-more.js first: that one also knows "Gary to Tulsa, flatbed, Friday". tools/test-one-form.js holds the emails both are tried on.
  */
 (function (root) {
@@ -124,9 +125,10 @@
   /* What a town is, by the words before it: P a pickup, D a delivery, '' we do not know. */
   var ROLE = /\b(from|out of|pick(?:ing|s|ed)?[ -]?(?:it |them |this )?up(?: is| will be)?|p\/u|loads?(?: is)? (?:in|at)|loading|ships?|shipping|origin(?:ates?|ating)?|located|sitting|sits|coming|deliver(?:s|y|ing|ed)?(?: is| will be)?|going|unload(?:s|ing)?|drop(?:s|ping)?(?: off)?|headed|bound for|destination|consignee|into|to|for)\b/gi;
   function role(t, from, at) {
-    var s = t.slice(from, at), m, last = null; if (/\n\s*\n/.test(s)) s = s.slice(s.lastIndexOf('\n\n')); ROLE.lastIndex = 0; while ((m = ROLE.exec(s))) if (!/^(to|for)$/i.test(m[1]) || /^\s*(?:the |our |a |job ?site |plant |yard |site |in |at |near |\d+[^,\n]{3,40},\s*|(?:[A-Z][\w&.']* ){1,4}(?:in|at|-|,) )*\s*$/.test(s.slice(ROLE.lastIndex))) last = { w: m[1].toLowerCase(), n: ROLE.lastIndex };
+    var s = t.slice(from, at + 1), m, last = null; if (/\n\s*\n/.test(s)) s = s.slice(s.lastIndexOf('\n\n')); ROLE.lastIndex = 0; while ((m = ROLE.exec(s))) if (!/^(to|for)$/i.test(m[1]) || /^\s*(?:the |our |a |job ?site |plant |yard |site |in |at |near |\d+[^,\n]{3,40},\s*|(?:[A-Z][\w&.']* ){1,4}(?:in|at|-|,) )*\s*$/.test(s.slice(ROLE.lastIndex, -1))) last = { w: m[1].toLowerCase(), n: ROLE.lastIndex };
     if (!last || s.length - last.n > 80 || /[.!?]\s+[A-Z]/.test(s.slice(last.n)) && !/\b(st|dr|rd|ave|blvd|hwy|co|inc)\.\s+[A-Z]/i.test(s.slice(last.n))) return ''; return /^(from|out|pick|p\/u|load|ship|origin|locat|sit|com)/.test(last.w) ? 'P' : 'D';
   }
+  var BYDAY = /\b(?:deliver(?:y|ed)?|due|arrive) (?:by|on|before) [^,.;\n]*(?:\d|day),\s*$/i;      // "deliver by 1/12, Gary, IN to Tulsa, OK": the word belongs to the day
   function lane(list, free, map, out) {
     var P = {}, D = {}, U = {}, odd = false, L = {}; function put(o, p) { var k = id(p); if (o[k]) { if (!o[k].zip) o[k].zip = p.zip; } else o[k] = p; }
     list.forEach(function (l) {
@@ -142,13 +144,13 @@
     var a = towns(free, map), roles = [], i, gap; if (a.odd) odd = true;
     a.forEach(function (p, n) { roles[n] = role(free, n ? a[n - 1].b : 0, p.a); });
     for (i = 1; i < a.length; i++) {
-      gap = free.slice(a[i - 1].b, a[i].a); if (roles[i - 1]) continue;
+      gap = free.slice(a[i - 1].b, a[i].a); if (a.length === 2 && roles[0] === 'D' && /^\s*to\s*$/i.test(gap) && BYDAY.test(free.slice(0, a[0].a))) roles[0] = ''; if (roles[i - 1]) continue;
       if (/^[\s,.]*(?:to|-|down to|over to|up to|and (?:then )?deliver(?:ing|s)?(?: to| in)?|deliver(?:ing|s|y)?(?: to| in)?|going to|for delivery (?:to|in))\s*(?:our |the |a )?(?:job ?site |plant |yard |site )?(?:in |at )?$/i.test(gap)) { roles[i - 1] = 'P'; if (!roles[i]) roles[i] = 'D'; }
       else if (/^[\s,.]*(?:from|out of)\s*$/i.test(gap)) { roles[i - 1] = 'D'; roles[i] = 'P'; }
     }
     a.forEach(function (p, n) { put(roles[n] === 'P' ? P : roles[n] === 'D' ? D : U, p); });
     var p = Object.keys(P), d = Object.keys(D), u = Object.keys(U).filter(function (k) { return !P[k] && !D[k]; }); out.places = p.length + d.length + u.length;
-    if (p.length > 1 || d.length > 1 || p.length && d.length && u.length) { out.more = true; return; }
+    if (p.length > 1 || d.length > 1 || p.length && d.length && u.length) { if (out.places > 2) out.more = true; return; }      // two towns and no way to tell which is which: no guess, and no word about more loads
     if (odd || L.from || L.to || p.length !== 1 || d.length !== 1 || p[0] === d[0]) return; out.pickup = pick(P[p[0]]); out.delivery = pick(D[d[0]]);
   }
   function pick(p) { return { city: p.city, state: p.state, zip: p.zip }; }
@@ -163,6 +165,7 @@
   var READYW = /\b(?:ready|pick(?:ing|s)?[ -]?(?:it |them |this )?up|p\/u|pu|available|ship(?:s|ping)?(?: date| on)?|load(?:s|ing)?(?= (?:on|date|day)| ?:|$))/gi, DROPW = /\b(?:deliver(?:s|y|ed|ing)?|due|arriv(?:e|es|al)|needed (?:by|on ?site)|need (?:it|them|this) (?:by|on ?site|there)|must be (?:there|on ?site|delivered)|on ?site (?:by|on)|receiv(?:e|es|ing)|drop(?:s)?)\b/gi;
   var OTHER = /\b(?:quot\w*|rates?|pric\w*|bids?|respon\w*|reply|answer|call|confirm\w*|back to (?:me|us)|let (?:me|us) know|order(?:ed)?|invoice\w*|sent|dated|expires?|valid|last|holiday|closed|not|can'?t|cannot|won'?t|after|before|between|week of|earliest|or)\b/i;
   var RANGE = /^\s*(?:(?:-|to|thru|through)\s*)$/i, SAME = /^\s*(?:-|to|thru|through)\s*(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?:[\/:.,]\s*\d|am\b|pm\b|a\.?m|p\.?m|o'?clock|lbs?|k\b|pcs|ft|"|'|x\b|hours?|pieces))/i;
+  var CHANGED = /\b(?:(?:moved|changed|pushed|re-?scheduled|bumped|slipped|slid|delayed|postponed|revised)\b|(?:move|change|push|re-?schedule|bump|delay) (?:it |that |the |our |this )?(?:(?:pick ?-?up|delivery|load|ship)(?: date)?|date|to)\b)(?: \w+){0,5}\W*$/i;
   /* R: earliest pickup. L: latest pickup. E: earliest delivery. D: latest delivery. Each keeps every answer it gets, and two different ones give none. */
   function days(list, free, today, out) {
     var R = {}, L = {}, E = {}, D = {}; function put(o, x) { o[x || 'none'] = 1; }
@@ -173,26 +176,31 @@
         r = SAME.exec(s.slice(x.b)); if (r && x.is && !/\d{4}$/.test(m[0].replace(/\s*\([^)]*\)$/, ''))) { p = x.is.slice(0, 8) + ('0' + r[1]).slice(-2); x.to = M().date(p) && p > x.is ? p : 'none'; x.b += r[0].length; DATE.lastIndex = x.b; } a.push(x);
       } return a;
     }
+    /* A day that was changed. off: the old day, or it cannot be told. "moved from 1/5 to 1/7": the 7th, and no window. */
+    function moved(pre, post, x) {
+      if (/\b(?:was|were|originally|had been|used to be|supposed to be|no longer)\b[^.;]*$/i.test(pre) || CHANGED.test(post)) return 'off'; if (!CHANGED.test(pre)) return '';
+      if (/\bfrom\W*$/i.test(pre)) return x.to && x.to !== 'none' ? 'last' : 'off'; return x.to && !/\bto\W*$/i.test(pre) ? 'off' : '';
+    }
     function open_(s, x) { return /^\s*(?:-|to|thru|through|or|and|\/|&)\s*(?:\d|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(s.slice(x.b)) || /(?:\d|day)\s*(?:-|to|thru|through|or|and|&)\s*$/i.test(s.slice(0, x.a)); }      // "1/4 or 1/5": it is not said which
     function two(x, from, to) { if (x.to === 'none') { put(from); put(to); } else { put(from, x.is); put(to, x.to); } }
     list.forEach(function (l) {
-      var o = { day: R, dayTo: L, byFrom: E, by: D }[l.k], v = l.v, a, x; if (!o || EMPTY.test(v)) return; a = scan(v); x = a[0];
-      if (a.length !== 1 || open_(v, x) || /\b(?:or|after|before|week of|tbd)\b/i.test(v)) { put(o); return; }
+      var o = { day: R, dayTo: L, byFrom: E, by: D }[l.k], v = l.v, a, x, k; if (!o || EMPTY.test(v)) return; a = scan(v); x = a[0]; k = x && moved(v.slice(0, x.a), v.slice(x.b), x); if (k === 'last' && a.length === 1) { put(o, x.to); return; }
+      if (a.length !== 1 || k || open_(v, x) || /\b(?:or|after|before|week of|tbd)\b/i.test(v)) { put(o); return; }
       if (x.to && l.k === 'day') two(x, R, L); else if (x.to && l.k === 'by') two(x, E, D); else put(o, x.to || /\bbetween\b/i.test(v) ? '' : x.is);
     });
     var body = free + '\n' + list.filter(function (l) { return l.k === 'from' || l.k === 'to'; }).map(function (l) { return (l.k === 'from' ? 'pickup ' : 'delivery ') + [l.v].concat(l.rest).join(' '); }).join('\n');
     body.replace(/\b(ft|st|mt)\. /gi, '$1 ').split(/\n|[.;!?]\s+(?=[A-Z])/).forEach(function (s) {
       var a = scan(s); a.forEach(function (x, i) {
-        var pre = s.slice(i ? a[i - 1].b : 0, x.a), post = s.slice(x.b, a[i + 1] ? a[i + 1].a : s.length), r = last(pre, READYW), d = last(pre, DROPW), k = Math.max(r, d), o = null, tail = pre.slice(Math.max(0, k)), end, bad;
+        var pre = s.slice(i ? a[i - 1].b : 0, x.a), post = s.slice(x.b, a[i + 1] ? a[i + 1].a : s.length), r = last(pre, READYW), d = last(pre, DROPW), k = Math.max(r, d), o = null, tail = pre.slice(Math.max(0, k)), end, bad, was = moved(pre, a[i + 1] ? post : '', x);
         if (x.to) tail = tail.replace(/\bbetween\s*$/i, ''); end = /\b(?:by|no later than|not later than|latest)\s*(?:the )?$/i.test(tail); bad = OTHER.test(end ? tail.replace(/\b(?:no|not) later than\s*$/i, '') : tail);
         if (k >= 0 && pre.length - k < 70) { if (r >= 0 && d >= 0 && Math.abs(r - d) < 12) bad = true; if (/\bquot\w*\s+$/i.test(pre.slice(0, k))) bad = true; o = r > d ? R : D; if (o === R && end && !/^(?:ready|available)/i.test(pre.slice(r))) o = L; }      // "pick up by 1/6" is the latest pickup. "ready by 1/6" is the earliest
         else if (k < 0 && /^\s*\(?(?:pick ?-?up|p\/u|pu|ready|ship)\b/i.test(post)) o = R; else if (k < 0 && /^\s*\(?(?:deliver|del\b|drop|due)/i.test(post)) o = D; if (!o) return;
-        if (open_(s, x)) put(o); else if (x.to && !bad) { if (o === D) two(x, E, D); else two(x, R, L); } else if (!bad) put(o, x.is); else if (/\b(?:between|after|before|week of|or|earliest)\b/i.test(tail)) put(o);
+        if (was) put(o, was === 'last' ? x.to : ''); else if (open_(s, x)) put(o); else if (x.to && !bad) { if (o === D) two(x, E, D); else two(x, R, L); } else if (!bad) put(o, x.is); else if (/\b(?:between|after|before|week of|or|earliest)\b/i.test(tail)) put(o);
       });
     });
     function only(o) { var k = Object.keys(o); return k.length === 1 && k[0] !== 'none' ? k[0] : ''; }
     out.day = only(R); out.dayTo = only(L); out.byFrom = only(E); out.by = only(D);
-    if (out.dayTo && out.day && out.dayTo < out.day || out.by && (out.byFrom && out.by < out.byFrom || out.day && out.by < out.day) || out.byFrom && out.day && out.byFrom < out.day) out.day = out.dayTo = out.byFrom = out.by = '';
+    if (out.dayTo && out.day && out.dayTo < out.day || out.by && (out.byFrom && out.by < out.byFrom || out.day && out.by < out.day) || out.byFrom && out.day && out.byFrom < out.day || out.dayTo && out.by && out.by < out.dayTo) { out.day = out.dayTo = out.byFrom = out.by = ''; out.clash = true; }
   }
   function last(s, re) { var m, at = -1; re.lastIndex = 0; while ((m = re.exec(s))) { at = m.index; if (!m[0]) re.lastIndex++; } return at; }
 
@@ -224,14 +232,14 @@
 
   /* ================================================================ numbers: weight, pieces, sizes */
   function weight(list, all, out) {
-    var own = {}, total = {}, plain_ = {}, each = false, re = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(k)? ?(lbs?\b\.?|pounds\b|#(?!\w))|(?<![$\d.,])(\d{2,3}(?:\.\d)?)(k)\b(?! ?(?:lbs?|pounds|#|miles|mi\b))/gi, m, n, pre, post;
+    var own = {}, total = {}, plain_ = {}, each = false, re = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(k)? ?(lbs?\b\.?|pounds\b|#(?!\w))|(\d{2,3}(?:\.\d)?)(k)\b(?! ?(?:lbs?|pounds|#|miles|mi\b))/gi, m, n, pre, post;
     function lb(x, k) { var v = Math.round(+x.replace(/,/g, '') * (k ? 1000 : 1)); return v >= 100 && v <= 500000 ? v : 0; }
     list.forEach(function (l) {
       if (l.k !== 'weight' || EMPTY.test(l.v)) return; if (/\bea(?:ch)?\b|\bper\b|\/ ?(?:pc|ea)/i.test(l.v)) { each = true; return; } m = /^(?:approx\.?|approximately|about|~|est\.?)? ?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(k)? ?(?:lbs?\.?|pounds|#)?(?: ?(?:total|gross|approx\.?|\(.*\)))?[.,]?$/i.exec(l.v);
       n = m && lb(m[1], m[2]); if (m && !m[2] && !/lb|pound|#/i.test(l.v) && n < 1000 && !/lb|pound/i.test(l.head || '')) n = 0; own[n || 'none'] = 1;
     });
     while ((m = re.exec(all))) {
-      pre = all.slice(Math.max(0, m.index - 30), m.index).replace(/^.*\n/, ''); post = all.slice(re.lastIndex, re.lastIndex + 24).replace(/\n.*$/, ''); n = lb(m[1] || m[4], m[2] || m[5]); if (m[4] && (n < 10000 || n > 200000 || /\b(?:rate|target|price|pay|budget|value|insur\w*)\b[^,.]*$/i.test(pre))) continue;
+      pre = all.slice(Math.max(0, m.index - 30), m.index).replace(/^.*\n/, ''); post = all.slice(re.lastIndex, re.lastIndex + 24).replace(/\n.*$/, ''); n = lb(m[1] || m[4], m[2] || m[5]); if (m[4] && (/[$\d.,]$/.test(pre) || n < 10000 || n > 200000 || /\b(?:rate|target|price|pay|budget|value|insur\w*)\b[^,.]*$/i.test(pre))) continue;
       if (/^\s*(?:each|ea\b|per\b|\/ ?(?:pc|ea|bundle|coil)|a ?piece|apiece)/i.test(post) || /\beach\b[^,.]*$/i.test(pre)) { each = true; continue; }
       if (/\d ?k?\s*(?:lbs?)?\s*(?:-|to|or)\s*$/i.test(pre) || /^\s*(?:-|to|or)\s*\d/i.test(post)) { plain_.none = 1; continue; }
       if (/\b(?:max(?:imum)?|up to|under|over|less than|more than|at least|min(?:imum)?|exceed|below|above|capacity|limit)\b[^,.]*$/i.test(pre) || /^\s*(?:max|min|capacity|limit|\+|or (?:less|more)|and (?:up|under))/i.test(post) || /^\s*(?:fork ?lift|crane)/i.test(post) && !(/\.$/.test(m[0]) && /^\s+[A-Z]/.test(post)) || /\b(?:fork ?lift|crane|axle)s?\b[^,.]*$/i.test(pre)) continue;
@@ -273,26 +281,38 @@
   }
 
   /* ================================================================ words: what it is, tarps, PO */
+  var SIZE1 = /^(?:\d[\d.]*(?:\s*-?\s*(?:ft|foot|feet|')(?:[\s-]*(?:long|wide|tall|high))?|\s*-?\s*(?:in|inch|inches|")[\s-]*(?:long|wide|tall|high))\.?\s+)+/i;      // "53 ft long beam" is a beam
+  var NOTFREIGHT = /\b(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|today|tonight|tomorrow|morning|afternoon|evening|noon|daily|days?|weeks?|weekly|weekends?|months?|monthly|years?|times?|once|twice|asap|soon|now|early|late|later|again|both|regularly|directly?|often|usually|only|separately|together|everything|anything|out|pick-?ups?|deliver(?:y|ies))\b/i;      // when and how often it ships, not what it is
+  /* "lumber Boise, ID": the last words of it are a town. Then where the freight ends is not sure. */
+  function runsIn(x, after, map) {
+    if (!map) return false; var w = x.split(' '), n, t; for (n = 1; n <= 3 && n <= w.length; n++) { t = w.slice(-n).join(' '); if ((/^[A-Z]/.test(t) || /^ (?:to|from)\b/.test(after)) && M().statesOf(map, t).length || towns(t + after.slice(0, 24), map).some(function (p) { return p.a < t.length; })) return true; } return false;
+  }
   function commodity(list, all, out, map) {
     var own = list.filter(function (l) { return l.k === 'commodity' && !EMPTY.test(l.v); }).map(function (l) { return l.v; }), v = own.length === 1 ? own[0] : '', m, seen = {};
     if (own.length > 1) return;
     if (v) v = v.split(/\s*(?:;|\||\t| - )\s*/)[0].replace(/,?\s*(?:approx\.? |about )?\d[\d,.]*k? ?(?:lbs?|pounds|#).*$/i, '').replace(/,?\s*\d[^,]*?\d ?(?:'|"|ft|in)\b.*$/i, '');
     else {
       var re = /\b(?:(?:load|truckload|shipment|loads) of|(?:lbs?|pounds) of|(?:move|haul|ship|transport|moving|hauling|shipping|quote (?:for|on))) (?:a |an |one |some |this |our |the )?([a-z0-9][^,.;:!?\n]*?)(?= (?:from|to|out of|going|ready|weighing|at|in|on|for|that|which|by|is|are|with|picking|via)\b|[,.;:!?(\n]| - |$)/gi;
-      while ((m = re.exec(all))) { var x = m[1].replace(/^(?:\d[\d,.]*k? ?(?:lbs?|pounds) of |\d{1,3} (?:x )?)/i, '').trim(); if (x.length > 2 && x.length <= 60 && /[a-z]{3}/i.test(x) && !/^(?:from|to|out|in|on|at)\b/i.test(x) && !/^(?:(?:the|this|that|it|them|these|following|below|attached|new|next|another|\d+|full|partial|one|two|your|a|an|flat ?bed|step ?deck|conestoga|hot ?shot|rgn|low ?boy|open deck|truck|trailer|load|loads|freight|shipment|material|item|items|something|stuff|lane|lanes|move|rate|quote|legal|standard|ltl|ftl|tarped)\s*)+$/i.test(x) && !/\b(?:load|loads|lane|lanes|shipment|quote|rate|truck|trucks)\b/i.test(x) && !towns(x + ' ', map).length) seen[x.toLowerCase()] = x; }
+      while ((m = re.exec(all))) { var x = m[1].replace(/^(?:\d[\d,.]*k? ?(?:lbs?|pounds) of )/i, '').replace(SIZE1, '').replace(/^\d{1,3} (?:x )?/, '').trim(); if (NOTFREIGHT.test(x) || runsIn(x, all.slice(re.lastIndex), map)) continue; if (x.length > 2 && x.length <= 60 && /[a-z]{3}/i.test(x) && !/^(?:from|to|out|in|on|at)\b/i.test(x) && !/^(?:(?:the|this|that|it|them|these|following|below|attached|new|next|another|\d+|full|partial|one|two|your|a|an|flat ?bed|step ?deck|conestoga|hot ?shot|rgn|low ?boy|open deck|truck|trailer|load|loads|freight|shipment|material|item|items|something|stuff|lane|lanes|move|rate|quote|legal|standard|ltl|ftl|tarped|untarped)\s*)+$/i.test(x) && !/\b(?:load|loads|lane|lanes|shipment|quote|rate|truck|trucks)\b/i.test(x) && !towns(x + ' ', map).length) seen[x.toLowerCase()] = x; }
       m = Object.keys(seen); if (m.length === 1) v = seen[m[0]];
       if (!m.length) { re = /(?:^|[\s(])\(?\d{1,3}\)? (?:(?:pcs|pieces|bundles|sections|loads?) (?:of )?)?((?:(?!(?:x|ft|foot|feet|in|inch|lbs?|tons?|or|to|and|at|of|more|other|big|same)\b)[a-z-]+ ){0,2}(?:beams|coils|plates|crates|panels|machines|trusses|tanks|poles|pipes|joists|transformers|generators|excavators))\b(?!\s*(?:per|each|long|wide|\/))/gi; while ((m = re.exec(all))) seen[m[1].toLowerCase()] = m[1]; m = Object.keys(seen); if (m.length === 1) v = seen[m[0]]; }
     }
     v = M().line(v).replace(/ ?\(\d+\)/g, '').replace(/[ ,.;-]+$/, ''); if (v && v.length <= 120 && !EMPTY.test(v) && /[a-z]{3}/i.test(v) && !/@|https?:/.test(v)) out.commodity = v;
   }
+  /* Tarps are in the rate, so an answer needs one plain yes or one plain no. A no is one word of NEVER with only small words between it and the tarp (NOTARP). Two of them in one breath, a no beside a yes, or a word of doubt: no answer. */
+  var UNSURE = /\?|\b(?:if|unless|until|may|maybe|might|depend\w*|prefer\w*|optional|possibl\w*|either way|(?:not |un)sure|no (?:idea|problem)|last (?:one|time|load)|previous\w*|usually|normally|sometimes)\b|\bno tarps?,? no\b/i;
+  var NEVER = /\b(?:no|not|none|never|nothing|neither|nor|hardly|barely|rarely|without|unnecessary|untarped|cannot|(?:do|does|did|is|are|was|were|wo|ca|would|could|should|must|need|has|have)n'?t)\b/gi;
+  var NOTARP = /\buntarped\b|\b(?:no|not|never|nothing|hardly|unnecessary|cannot|(?:do|does|is|are|wo|ca|should|need)n'?t)(?: (?:need(?:s|ed)?|require[sd]?|necessary|want|use|going|have to|has to|for|to|be|is|are|it|them|this|that|the|load|freight|any|a))* tarp|\btarp(?:s|ing|ed)? (?:(?:is|are) )?(?:not |un|isn'?t |aren'?t )(?:required|needed|necessary)/i;
+  var TARPED = /tarps?\s+(?:is |are )?(?:required|needed|reqd?\b|please)|tarping required|(?:must|needs?|has|have|should|will need) (?:to )?(?:be )?tarp|\bfull(?:y)? tarp|\btarped\b|\btarp (?:it|the)|\b[468] ?(?:'|ft|foot)\s*tarps?|\b(?:requires?|with|need(?:s)?) (?:\d ?(?:'|ft|foot) )?tarp/i;
   function tarps(list, all, out) {
     var own = list.filter(function (l) { return l.k === 'tarps' && !EMPTY.test(l.v); }).map(function (l) { return l.v; }).join(' '), yes, no;
     if (/^conestoga(?: only)?[.!]?$/i.test(own)) { if (!out.trailers) out.trailers = ['Conestoga']; return; }      // a trailer, not an answer on tarps
-    if (own) { yes = /^(?:y|yes|required|needed|full|true|\d+ ?(?:'|ft|foot))\b/i.test(own); no = /^(?:n|no|none|not (?:required|needed)|false)\b/i.test(own); if (/\?|if |maybe|possibl|depend/i.test(own)) return; }
+    if (own) { yes = /^(?:y|yes|required|needed|full|true|\d+ ?(?:'|ft|foot))\b/i.test(own); no = /^(?:n|no|none|not (?:required|needed)|false)\b/i.test(own); if (UNSURE.test(own)) return; }
     else {
-      var s = all.split(/\n|[.;!]\s/).filter(function (x) { return /tarp/i.test(x); }).join('\n'); if (!s || /\?|\bif\b|\bmay\b|\bmaybe\b|\bmight\b|depend|\bprefer|optional|possibl|either way/i.test(s)) return;
-      no = /\bno\s+tarp|tarp(?:s|ing)?\s+(?:is |are )?(?:not|isn'?t|aren'?t)\s+(?:required|needed|necessary)|\b(?:not|don'?t|doesn'?t|do not|does not|without|won'?t)\b[^,.\n]{0,20}\btarp|\buntarped/i.test(s); s = s.replace(/\bno\s+tarp\w*|\buntarped/gi, '');
-      yes = !no && /tarps?\s+(?:is |are )?(?:required|needed|reqd?\b|please)|tarping required|(?:must|needs?|has|have|should|will need) (?:to )?(?:be )?tarp|\bfull(?:y)? tarp|\btarped\b|\btarp (?:it|the)|\b[468] ?(?:'|ft|foot)\s*tarps?|\b(?:requires?|with|need(?:s)?) (?:\d ?(?:'|ft|foot) )?tarp/i.test(s);
+      all.split(/\n|[.;!]\s/).forEach(function (t) {
+        if (!/tarp/i.test(t)) return; if (UNSURE.test(t)) yes = no = true;
+        t.split(/[,:]/).forEach(function (c) { var n = (c.match(NEVER) || []).length, many = (c.match(/tarp/gi) || []).length; if (!many) return; if (n === 1 && many === 1 && NOTARP.test(c)) no = true; else if (n) yes = no = true; else if (TARPED.test(c)) yes = true; });
+      });
     }
     if (yes !== no) out.tarps = yes ? 'Yes' : 'No';
   }
@@ -301,7 +321,7 @@
     var A = [], B = [], m, re = /\b(overhead crane|crane|fork ?lift|dock)s? (?:at|for|on) (?:the |our )?(pick ?-?up|shipper|origin|plant|deliver(?:y)?|receiver|destination|jobsite|site)\b/gi, pre, h = [];
     while ((m = re.exec(all))) { pre = all.slice(Math.max(0, m.index - 24), m.index); if (/\b(?:no|not|without|or|if|need|needs)\b[^,.;]*$/i.test(pre)) return; (/^(pick|ship|orig|plant)/i.test(m[2]) ? A : B).push(m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase()); }
     if (A.length < 2 && B.length < 2) out.loading = [A[0] && A[0] + ' at pickup', B[0] && B[0] + ' at delivery'].filter(Boolean).join(', ');
-    re = /\b(?:docks?|shipping|receiving)(?: hours?)?(?: (?:is|are))?(?: open)?:? \d{1,2}(?::\d\d)? ?(?:am|pm|a|p)? ?(?:-|to|until) ?\d{1,2}(?::\d\d)? ?(?:am|pm|a\b|p\b)?/gi; while ((m = re.exec(all))) h.push(M().line(m[0])); if (h.length === 1) out.dock = h[0];
+    re = /\b(?:docks?|shipping|receiving)(?: hours?)?(?: (?:is|are))?(?: open)?:? \d{1,2}(?::\d\d)? ?(?:am|pm|a|p)? ?(?:-|to|until) ?\d{1,2}(?::\d\d)? ?(?:am|pm|a\b|p\b)?/gi; while ((m = re.exec(all))) h.push(M().line(m[0]).replace(/^[a-z]/, function (c) { return c.toUpperCase(); })); if (h.length === 1) out.dock = h[0];
   }
   function order(list, all, out) {
     var a = {}, m, re = /\b(?:P\.?O\.?|purchase order)(?: ?(?:#|no\.?(?= ?[\d#:])|number|num\.?))*\s*[:#]?\s*([A-Z]{0,5}-?\d[A-Z0-9\/-]{1,24})(?![A-Z0-9])/gi;
@@ -311,11 +331,14 @@
 
   /* ================================================================ all together */
   var MANY = /(?:\b(?:two|three|four|five|several|multiple|both|\d{1,2}) (?:(?:separate|different|full|more|flat ?bed|step ?deck|truck) ?)*(?:loads|shipments|truckloads|trucks|lanes)|\b(?:load|shipment|lane|truck|stop|option) ?#? ?[2-9]\b|(?:^|\n)\s*(?:our |the |my )?(?:loads|lanes):|\b(?:(?:pick ?-?up|stop|drop|delivery) ?#? ?[2-9]\s*[:.)-]|second (?:load|stop|drop|pickup|delivery)|multi-?stop|another load|also (?:have|need|got)))/i;
+  var NOW = /(\bnot |n't )?\b(?:pick(?:ed|ing|s)?[ -]?(?:it |them |this )?up|p\/u|ready|load(?:ed|s|ing)?|ship(?:ped|s|ping)?)(?: (?!not\b|quote|rate|price|by\b|tomorrow)[\w']+){0,3}:? (?:by )?today\b(?!')/i;
+  function isNow(t) { var m = NOW.exec(t); return !!m && !m[1]; }
   function read(input, o) {
     var raw = longNames(plain(input)), said = raw, out = {}, one = !/\n/.test(raw.trim()) && raw.trim().length <= 300, r, t, tab, list, free, all;
     if (one || !/[:@>|\t]/.test(raw) && raw.trim().length <= 300 && raw.trim().split('\n').length <= 6) {      // a short note typed on a few lines is read like one line, when every word of it is known
       r = M().read(raw.trim().replace(/\s*\n\s*/g, ', '), o); if (one && r.more) return { more: true };
-      if (one || !r.left) { ['pickup', 'delivery', 'day', 'dayTo', 'by', 'weight', 'commodity', 'pieces', 'tarps'].forEach(function (k) { if (r[k]) out[k] = r[k]; }); if (r.trailer) out.trailers = r.trailer === 'Heavy haul' ? undefined : [r.trailer].concat(r.trailer2 || []); if (out.by && out.day && out.by < out.day) delete out.by, delete out.day; }
+      if (one || !r.left) { ['pickup', 'delivery', 'day', 'dayTo', 'by', 'weight', 'commodity', 'pieces', 'tarps'].forEach(function (k) { if (r[k]) out[k] = r[k]; }); if (r.trailer) out.trailers = r.trailer === 'Heavy haul' ? undefined : [r.trailer].concat(r.trailer2 || []); if (out.by && (out.day && out.by < out.day || out.dayTo && out.by < out.dayTo)) { delete out.by; delete out.day; delete out.dayTo; out.clash = true; } }
+      if (isNow(raw)) out.today = true;
       if (!r.left && !r.more) { if (out.pickup) out.places = 2; return drop(out); }
     }
     t = wanted(raw); if (!t) return {}; said = t;
@@ -324,7 +347,7 @@
     if (many) { if (x.places > 2 || !x.pickup) return { more: true }; }
     all = free + '\n' + list.filter(function (l) { return !/^(skip|day|dayTo|by|byFrom|weight|dims|po|tarps|trailer)$/.test(l.k); }).map(function (l) { return [l.v].concat(l.rest).join('\n'); }).join('\n');
     var flat = all + '\n' + list.filter(function (l) { return /^(weight|dims)$/.test(l.k); }).map(function (l) { return l.v; }).join('\n');
-    if (!o.stops && !many) days(list, free, o.today, x); trailers(list, all, x); tarps(list, all, x); commodity(list, all, x, o.map); order(list, all, x); loading(all, x);
+    if (isNow(t)) x.today = true; if (!o.stops && !many) days(list, free, o.today, x); trailers(list, all, x); tarps(list, all, x); commodity(list, all, x, o.map); order(list, all, x); loading(all, x);
     if (!many) { weight(list, all, x); pieces(list, all, x); sizes(list, flat, x); }
     if (one) { if (out.pickup) { x.pickup = out.pickup; x.delivery = out.delivery; x.places = 2; } if (out.trailers) x.trailers = out.trailers; }      // the one line reader has asked its own questions about these
     return drop(x);

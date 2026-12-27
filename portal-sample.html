@@ -111,7 +111,9 @@
       <div class="fld" data-f="description">
         <label for="q-description">Tell us about the load</label>
         <p class="qf-h" id="q-description-h">What it is, weight, size and how it loads. Or just paste the email you already have.</p>
-        <textarea id="q-description" name="description" rows="6" maxlength="20000" aria-describedby="q-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+        <textarea id="q-description" name="description" rows="6" maxlength="24000" aria-describedby="q-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+        <p class="qf-note" role="status" data-k="long" hidden></p>
+        <p class="qf-note" role="status" data-k="today" hidden></p>
         <div class="qf-got" role="status"></div>
       </div>
       <div class="fld at" data-attach hidden>
@@ -124,7 +126,7 @@
         <div class="fld" data-f="rate_by"><label for="q-rate_by">Need the rate by</label><select id="q-rate_by" name="rate_by" data-m="by"><option value="">Pick one</option><option>ASAP</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>No rush</option></select></div>
         <div class="fld" data-f="rate_valid"><label for="q-rate_valid">Rate valid through</label><input id="q-rate_valid" name="rate_valid_through" data-m="valid" type="date" autocomplete="off" aria-describedby="q-rate-h"></div>
       </div>
-      <p class="qf-h qf-under" id="q-rate-h">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
+      <p class="qf-h qf-under" id="q-rate-h" role="status">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
       <div class="qf-from"><p data-from></p><button class="qf-link" type="button" data-change aria-expanded="false" aria-controls="q-you">Change</button></div>
       <div class="qf-you" id="q-you" hidden>
       <div class="qf-2">
@@ -160,8 +162,8 @@
 <script src="assets/stops.js?v=4" defer></script>
 <script src="assets/city-fill.js?v=2" defer></script>
 <script src="assets/attach.js?v=2" defer></script>
-<script src="assets/quote-more.js?v=9" defer></script>
-<script src="assets/quote-read.js?v=1" defer></script>
+<script src="assets/quote-more.js?v=10" defer></script>
+<script src="assets/quote-read.js?v=2" defer></script>
 <script src="assets/load-page.js?v=17" defer></script>
 <script src="assets/portal-app.js?v=12" defer></script>
 <script src="assets/papers-prints.js?v=4" defer></script>

@@ -41,6 +41,8 @@ const more = { 'portal.html': "'self' " + signIn + ' ' + HQ + ' https://api.web3
 for (const f of strict) ok((/connect-src ([^;"]*)/.exec(read(f)) || [])[1] === (more[f] || 'https://docs.google.com ' + HQ), f + ': may reach the visit log and our system, and nothing else');
 const v = [...new Set(pages.map(f => (/assets\/send-request\.js\?v=(\d+)/.exec(read(f)) || [])[1]).filter(Boolean))];
 ok(v.length === 1 && read('assets/request-retry.js').includes('send-request.js?v=' + v[0]), 'one version everywhere');
+const again = [...new Set([...pages, 'tools/make-state-pages.js'].map(f => (/assets\/request-retry\.js\?v=(\d+)/.exec(read(f)) || [])[1]).filter(Boolean))];
+ok(again.length === 1, 'request-retry.js has one version on every page, overview/ included, got ' + again);
 // the words Luke signed, letter for letter
 ok(read('privacy.html').split('<div><dt>When you send us a form</dt><dd>What you type in our forms, and any file you attach, is saved in our own system so we can answer you. That system runs on a hosting service called Supabase. Our system also keeps a scrambled form of the internet address you sent it from, so one sender cannot flood our forms. What you type is also emailed to us through our form service. Your browser keeps a copy on your device until our system has it. If you do not come back to our site, the copy stays until you clear your browser data. On your next visit it is sent again, or removed if it is more than 7 days old. For a day your browser also keeps a short code made from your message, so the same message is not counted twice. We do not sell it.</dd></div>').length === 2, 'the privacy words');
 
