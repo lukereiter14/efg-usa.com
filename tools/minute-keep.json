@@ -1,0 +1,127 @@
+{
+ "securement-guide.html": {
+  "ids": [
+   "securement-guide-questions",
+   "sg-also",
+   "sg-calc",
+   "sg-commodity",
+   "sg-count",
+   "sg-dock",
+   "sg-general",
+   "sg-limit",
+   "sg-sources",
+   "sg-top"
+  ],
+  "links": [
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.100",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.102",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.104",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.106",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.108",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.110",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.112",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/subject-group-ECFR4edbddd531bf160/section-393.118",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/subject-group-ECFR4edbddd531bf160/section-393.120",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/subject-group-ECFR4edbddd531bf160/section-393.124",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/subject-group-ECFR4edbddd531bf160/section-393.130",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/subject-group-ECFR4edbddd531bf160/section-393.136"
+  ]
+ },
+ "oversize-permits-guide.html": {
+  "ids": [
+   "op-bridge",
+   "op-calc",
+   "op-federal",
+   "op-michigan",
+   "op-send",
+   "op-sources",
+   "op-top",
+   "op-triggers",
+   "oversize-permits-guide-questions"
+  ],
+  "links": [
+   "https://mdotjboss.state.mi.us/webforms/GetDocument.htm?fileName=T-1.pdf",
+   "https://mdotjboss.state.mi.us/webforms/GetDocument.htm?fileName=T-2.pdf",
+   "https://ops.fhwa.dot.gov/freight/publications/brdg_frm_wghts",
+   "https://ops.fhwa.dot.gov/freight/sw/overview/index.htm",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.13",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.15",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.17",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.5",
+   "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-257-717",
+   "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-257-719",
+   "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-257-722",
+   "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-257-725",
+   "https://www.michigan.gov/mdot/about/faqs/business/oversize-overweight",
+   "https://www.michigan.gov/mdot/business/permits/oversize-overweight"
+  ]
+ },
+ "load-prep-guide.html": {
+  "ids": [
+   "lp-cover",
+   "lp-list",
+   "lp-load",
+   "lp-measure",
+   "lp-photos",
+   "lp-sources",
+   "lp-top"
+  ],
+  "links": [
+   "https://www.ecfr.gov/current/title-49/section-393.100",
+   "https://www.ecfr.gov/current/title-49/section-393.104",
+   "https://www.lytx.com/blog/flatbed-truck-and-trailer-guide-dimensions-restrictions-and-more"
+  ]
+ },
+ "data-center-freight.html": {
+  "ids": [
+   "cooling-and-power",
+   "equipment",
+   "generators",
+   "order-of-arrival",
+   "questions",
+   "rules"
+  ],
+  "links": [
+   "https://emc.cat.com/n/api/pubdirect?media_string_id=LEHE1803-",
+   "https://generac.com/globalassets/products/business/stationary-generators/diesel-industrial-generators/spec-sheets/md2000-spec-sheet.pdf",
+   "https://generac.com/globalassets/products/business/stationary-generators/diesel-industrial-generators/spec-sheets/md500-500kw-diesel-generator-mps-specsheet.pdf",
+   "https://spxcooling.com/wp-content/uploads/TECH-NC-26.pdf",
+   "https://techcomm.kohler.com/techcomm/pdf/g5580.pdf",
+   "https://www.carrier.com/us/en/commercial/chillers/30xv/technical-specifications/",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.15",
+   "https://www.ecfr.gov/current/title-23/chapter-I/subchapter-G/part-658/section-658.17",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.106",
+   "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-393/subpart-I/section-393.110",
+   "https://www.gevernova.com/grid-solutions/products/brochures/CommercialThreePhasePadMounted.pdf",
+   "https://www.vertiv.com/48eb3f/globalassets/products/facilities-enclosures-and-racks/integrated-solutions/vertiv-power-module-100012002/vertiv-brochure_power-module-1000-1200_americas_updated-sl-70427.pdf",
+   "https://www.vertiv.com/globalassets/products/critical-power/uninterruptible-power-supplies-ups/liebert-exl-s1-site-planning-data-1000-1200kva-sl-26092.pdf"
+  ]
+ },
+ "tank-shipping-guide.html": {
+  "ids": [
+   "tk-example",
+   "tk-height",
+   "tk-send",
+   "tk-sources",
+   "tk-states",
+   "tk-tie",
+   "tk-top",
+   "tk-width"
+  ],
+  "links": [
+   "https://dam.assets.ohio.gov/image/upload/transportation.ohio.gov/permits/special-hauling/os-8.pdf",
+   "https://dotd.la.gov/media/chxdsfee/rules-and-reg-book-2026-7.pdf",
+   "https://drive.ky.gov/Motor-Carriers/Overweight-Over-Dimensional/Pages/OWOD-Legal-Dimensions.aspx",
+   "https://mdotjboss.state.mi.us/webforms/GetDocument.htm?fileName=T-1.pdf",
+   "https://mytdot.tn.gov/business/trucks/oversize-and-overweight-permit-office/faqs/",
+   "https://oklahoma.gov/content/dam/ok/en/odot/about-us/laws-rules/25.09.03%20-%20730%20Chap.%2050.pdf",
+   "https://wisconsindot.gov/Pages/dmv/com-drv-vehs/mtr-car-trkr/osow-permit-req.aspx",
+   "https://www.ecfr.gov/current/title-23/section-658.15",
+   "https://www.ecfr.gov/current/title-49/section-393.106",
+   "https://www.ecfr.gov/current/title-49/section-393.110",
+   "https://www.in.gov/dor/motor-carrier-services/oversizeoverweight-osw/",
+   "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/programs-and-doing-business/permits/haulinginformation/load-type-quick-reference-guide-2025%20version2.pdf",
+   "https://www.txdmv.gov/motor-carriers/oversize-overweight-permits/texas-size-weight-limits"
+  ]
+ }
+}

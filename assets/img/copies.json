@@ -609,6 +609,86 @@
 44,
 0.961
 ],
+"guide-data-center-1100.webp": [
+"e2f1d911ece6",
+44,
+0.951
+],
+"guide-data-center-1600.webp": [
+"e2f1d911ece6",
+44,
+0.956
+],
+"guide-data-center-480.webp": [
+"e2f1d911ece6",
+50,
+0.939
+],
+"guide-data-center-800.webp": [
+"e2f1d911ece6",
+44,
+0.943
+],
+"guide-permits-1100.webp": [
+"60dda932034e",
+44,
+0.944
+],
+"guide-permits-1600.webp": [
+"60dda932034e",
+44,
+0.952
+],
+"guide-permits-480.webp": [
+"60dda932034e",
+50,
+0.944
+],
+"guide-permits-800.webp": [
+"60dda932034e",
+44,
+0.94
+],
+"guide-securement-1100.webp": [
+"4759d2f94652",
+62,
+0.941
+],
+"guide-securement-1600.webp": [
+"4759d2f94652",
+62,
+0.936
+],
+"guide-securement-480.webp": [
+"4759d2f94652",
+44,
+0.96
+],
+"guide-securement-800.webp": [
+"4759d2f94652",
+44,
+0.943
+],
+"guide-tank-1100.webp": [
+"3acf8e135f4a",
+44,
+0.97
+],
+"guide-tank-1600.webp": [
+"3acf8e135f4a",
+44,
+0.97
+],
+"guide-tank-480.webp": [
+"3acf8e135f4a",
+44,
+0.971
+],
+"guide-tank-800.webp": [
+"3acf8e135f4a",
+44,
+0.968
+],
 "h-bids-1100.webp": [
 "c11a0ad656a1",
 44,
@@ -628,46 +708,6 @@
 "c11a0ad656a1",
 44,
 0.944
-],
-"h-data-center-1100.webp": [
-"82e1d844c1ea",
-50,
-0.943
-],
-"h-data-center-1500.webp": [
-"82e1d844c1ea",
-44,
-0.944
-],
-"h-data-center-480.webp": [
-"82e1d844c1ea",
-44,
-0.954
-],
-"h-data-center-800.webp": [
-"82e1d844c1ea",
-44,
-0.941
-],
-"h-oversize-permits-guide-1100.webp": [
-"e8c766017913",
-62,
-0.936
-],
-"h-oversize-permits-guide-1500.webp": [
-"e8c766017913",
-50,
-0.936
-],
-"h-oversize-permits-guide-480.webp": [
-"e8c766017913",
-74,
-0.943
-],
-"h-oversize-permits-guide-800.webp": [
-"e8c766017913",
-74,
-0.943
 ],
 "home-scraper-1100.webp": [
 "d1b1ca1d2d98",

@@ -1,0 +1,128 @@
+/* The guides, the state table and Data center: the point of the page in one minute. The answer stands open, the detail is one tap away and still in the page. After sys.css. Real photos, plain rows, normal scrolling. */
+.ld{--zz:1;--vh:100svh;--col:clamp(32px,5vw,104px)}@media (min-width:1600px){.ld{--zz:var(--z,1);--vh:calc(100svh/var(--zz))}}
+.pl main.ld{--gap:clamp(48px,5vw,100px)}
+.pl main.ld :is(section,div,details,article,tr,th)[id]{scroll-margin-top:calc(var(--hs,var(--hd)) + 20px)}
+.pl main.ld a{color:#fff;text-underline-offset:5px}
+.pl main.ld .bh{font-weight:900;font-size:clamp(1.9375rem,1rem + 2.35vw,4rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .bh+p{margin:clamp(12px,1.1vw,20px) 0 0;max-width:52ch;font-size:var(--big);line-height:1.42}
+.pl main.ld .sm,.pl main.ld .sm a{font-size:16px;line-height:1.45}.pl main.ld :is(.sm,dd,.ck li,li){text-wrap:pretty}.pl main.ld .sm{margin-top:14px;max-width:72ch}.pl main.ld .sm b{color:var(--fog)}
+.pl main.ld .src a,.pl main.ld a.src{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}
+.pl main.ld .lnk a{padding-block:8px;font-size:var(--big)}
+
+/* first screen: the words, then one photo. Wide windows put the words at the left and the photo out to the right edge */
+.pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:46ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
+.pl main.ld .cv .up{margin:0 0 12px}
+.ld .cov{overflow:hidden}.pl main.ld .cov :is(picture,img){border-radius:0!important}.pl main.ld .cov picture{display:block;height:100%}.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover}
+@media (min-width:900px){
+.ld .cv{position:relative;--ch:clamp(400px,calc(var(--vh) - var(--hs,118px) - 70px),calc(64vw/var(--zz)/1.62))}.ld .cv .tx{display:flex;flex-direction:column;justify-content:center;width:32%;min-height:var(--ch)}
+.ld .cov{position:absolute;top:0;right:0;bottom:0;width:64%}.pl main.ld .cov img{height:100%}
+.pl main.ld .cv h1{font-size:clamp(2.25rem,.55rem + 3.05vw,4.1rem)}
+}
+
+/* where to go on the page */
+.pl main.ld .jmp ul{display:flex;flex-wrap:wrap;gap:0 clamp(22px,2.6vw,48px);padding-block:10px}
+.pl main.ld .jmp a{display:flex;align-items:center;min-height:44px;font-size:var(--small);font-weight:700;text-decoration-color:#59646E}
+
+/* a heading at the left, what it says at the right */
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--col);align-items:start}.duo.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pl main.ld .duo>div>:first-child:is(.rw,.fold,table,ul,ol){margin-top:0}
+
+/* plain rows: a name or a big figure, then the words */
+.pl main.ld .rw{margin:clamp(18px,1.8vw,34px) 0 0}.rw>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 24px;align-items:baseline;padding-block:clamp(11px,1vw,18px) clamp(9px,.85vw,15px);border-top:1px solid var(--ln)}.rw>div:last-child{border-bottom:1px solid var(--ln)}
+.pl main.ld .rw dt{font-weight:800;font-size:var(--big);line-height:1.3}.pl main.ld .rw dd{margin:0;max-width:62ch;font-size:var(--big);line-height:1.38}
+.pl main.ld .rw dd b{color:#fff}
+.pl main.ld .ht dt{font:900 clamp(1.75rem,.9rem + 1.8vw,3.25rem)/1 var(--disp);letter-spacing:-.04em;white-space:nowrap}
+
+/* lists */
+.pl main.ld .ck{margin-top:clamp(16px,1.6vw,30px)}
+.pl main.ld .ck li{position:relative;margin:0;padding:11px 0 10px 30px;max-width:none;border-top:1px solid var(--ln);font-size:var(--big);line-height:1.35}.ck li:last-child{border-bottom:1px solid var(--ln)}
+.ck li::before{content:"";position:absolute;left:0;top:calc(11px + .36em);width:12px;height:12px;background:#fff}
+.pl main.ld ul.li{margin:0 0 18px;padding-left:1.1em;list-style:disc}.pl main.ld ul.li li{padding-top:7px;max-width:70ch;font-size:var(--small);line-height:1.45}.pl main.ld ul.li li::marker{color:var(--dim)}
+/* what to have ready: a name, then its short list */
+.pl main.ld .rows{border-bottom:1px solid var(--ln)}.pl main.ld .rows>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 24px;padding-block:clamp(11px,1vw,18px) clamp(9px,.85vw,15px);border-top:1px solid var(--ln)}
+.pl main.ld .rows h3{margin:0;font-weight:800;font-size:var(--big);line-height:1.38}.pl main.ld .rows ul{margin:0;padding:0;list-style:none}.pl main.ld .rows li{margin:0;padding:0 0 5px;max-width:none;font-size:var(--big);line-height:1.38}
+
+/* folded lines. The words at the right of a line say what is in it */
+.pl main.ld .fold{margin-top:clamp(16px,1.6vw,30px)}
+.pl main.ld details.f>summary{min-height:56px;padding:12px 0;font-size:var(--big)}
+.pl main.ld details.f>summary h3{margin:0;flex:1;font-weight:700;letter-spacing:-.01em;line-height:1.28}
+.pl main.ld details.f>summary i{flex:none;max-width:45%;font:400 16px/1.3 var(--disp);color:var(--dim);text-align:right}
+.pl main.ld details.f[open]>summary{padding-bottom:10px}
+.pl main.ld details.f>:is(p,.sm){max-width:70ch;font-size:var(--small);line-height:1.45}.pl main.ld details.f>.sm{font-size:16px}
+.pl main.ld details.f>*+:is(p,table,ul,dl,h4){margin-top:14px}
+.pl main.ld details.f>summary+*{margin-top:2px!important}
+.pl main.ld details.f h4{margin:22px 0 0;font:800 var(--big)/1.3 var(--disp);color:#fff}
+.pl main.ld details.f .rw{margin-top:0}.pl main.ld details.f .rw>div:first-child{border-top:0}.pl main.ld details.f .rw :is(dt,dd){font-size:var(--small);line-height:1.42}.pl main.ld details.f .rw .src{display:block;margin-top:4px}
+.pl main.ld details.f .fold{margin:0}.pl main.ld details.f .fold details:last-child{border-bottom:0}
+
+/* tables: on the dark ground, one thin line under each row */
+.pl main.ld table{margin-top:clamp(18px,1.8vw,34px)}
+.pl main.ld :is(th,td){border-color:var(--ln);color:var(--fog);background:none}
+.pl main.ld thead th{border-color:#59646E;color:var(--dim)}.pl main.ld tbody th{color:#fff}
+.pl main.ld :is(td,th) small{display:block;margin-top:3px;font-size:16px;font-weight:400;line-height:1.4;color:var(--dim)}
+.pl main.ld td b{color:#fff}
+.pl main.ld caption{caption-side:top;padding:0 0 12px;text-align:left;font:400 16px/1.4 var(--disp);letter-spacing:0;text-transform:none;color:var(--dim)}
+.pl main.ld details.f table{margin-bottom:18px}
+@media (min-width:700px){.pl main.ld .dcs td:nth-child(2) :is(b,small),.pl main.ld .dcs td:nth-child(3){white-space:nowrap}.pl main.ld .dcs :is(td,th){padding-right:14px}}
+/* short figures: a real table at every width */
+.pl main.ld table.k{display:table;width:100%!important;border-collapse:collapse}.pl main.ld .k thead{display:table-header-group;position:static;width:auto;height:auto;overflow:visible;clip-path:none}.pl main.ld .k tbody{display:table-row-group}.pl main.ld .k tr{display:table-row;padding:0}.pl main.ld .k caption{display:table-caption;border:0}
+.pl main.ld .k :is(th,td){display:table-cell;padding:clamp(9px,.85vw,15px) 14px clamp(7px,.7vw,12px) 0;border-bottom:1px solid var(--ln);vertical-align:baseline}
+.pl main.ld .k :is(th,td):last-child{padding-right:0}.pl main.ld .k td::before{content:none!important}
+.pl main.ld .k thead th{padding-block:0 9px;font-size:16px;line-height:1.25;vertical-align:bottom;border-color:#59646E}
+.pl main.ld .k tbody th{font-weight:400;font-size:var(--big);line-height:1.3;color:var(--fog)}.pl main.ld .k.wr tbody td{white-space:normal}.pl main.ld .k:not(.wr) tbody td{white-space:nowrap}.pl main.ld .k tbody td{font-weight:800;font-size:var(--big);line-height:1.3;color:#fff}
+.pl main.ld .k.lg tbody td{font:900 clamp(1.5rem,.9rem + 1.3vw,2.625rem)/1 var(--disp);letter-spacing:-.04em;white-space:nowrap}
+.pl main.ld .k.lg tbody th small{font-size:16px}
+
+/* a photo to the edge of the window beside the words, on wide windows only */
+.sp{--cw:min(var(--max),100% - 2*var(--gut));display:grid;grid-template-columns:calc(.5*(var(--cw) - var(--col))) minmax(0,1fr);column-gap:var(--col);padding-left:max(var(--gut),calc((100% - var(--max))/2))}
+.pl main.ld .ph{position:relative;align-self:stretch;min-height:clamp(380px,calc(34vw/var(--zz)),620px);overflow:hidden;border-radius:0}.pl main.ld .ph img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0!important}
+.sx{padding-block:clamp(36px,3.4vw,80px)}
+
+@media (min-width:900px){.pl main.ld .sec{padding-block:clamp(36px,3.4vw,80px)}}
+@media (max-width:899px){
+.pl main.ld .sec{padding-block:32px}.pl main.ld .jmp .in{padding-block:0}
+.ld .cv .tx{padding-block:18px}.pl main.ld .cv .say1{margin-top:12px}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}.pl main.ld .cv .up{margin-bottom:8px}
+.pl main.ld .cov img{aspect-ratio:3/2}
+.duo,.duo.ev{display:block}.duo>div+div{margin-top:18px}.duo.ev>div+div{margin-top:34px}
+.pl main.ld .rw{margin-top:14px}.rw>div{padding-block:9px 8px;gap:0 14px}.pl main.ld .rw :is(dt,dd){font-size:1.0625rem}.pl main.ld .ht dt{font-size:1.6875rem}.pl main.ld .ht>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pl main.ld .rows>div{gap:0 14px;padding-block:9px 6px}.pl main.ld .rows :is(h3,li){font-size:1.0625rem}
+.pl main.ld .ck li{padding-block:9px 8px;font-size:1.0625rem}.ck li::before{top:calc(9px + .36em)}
+.pl main.ld details.f>summary{min-height:52px;padding-block:9px;font-size:1.0625rem;gap:14px}
+.pl main.ld .k tbody :is(th,td){font-size:1.0625rem}
+.sp{display:block;padding:0 var(--gut)}.sp .ph{display:none}.sx{padding-block:32px}
+.pl main.ld .bh+p{font-size:1.0625rem}
+}
+@media (max-width:699px){
+.pl main.ld table:not(.k) tr{padding:12px 0;border-color:var(--ln)}.pl main.ld table:not(.k) tbody th{font-size:1.0625rem}.pl main.ld table:not(.k) td[data-h]::before{color:var(--dim)}
+.pl main.ld table:not(.k) tr:first-child{padding-top:4px}
+.pl main.ld table:not(.k) td{padding-block:3px}.pl main.ld table:not(.k) caption{display:block;padding-bottom:4px}
+}
+/* on paper: dark words on white, every fold open (assets/minute.js opens them) */
+@media print{
+.pl main.sy.ld,.pl main.sy.ld>section{background:#fff!important}.pl main.sy.ld *{color:#000!important;border-color:#999!important}
+.pl main.ld .cov,.pl main.ld .ph,.pl main.ld .jmp,.ck li::before{display:none!important}.pl main.ld .cv .tx{width:auto;min-height:0;display:block}
+.pl main.ld details::details-content{content-visibility:visible!important;block-size:auto!important}.pl main.ld details.f>summary::after{content:none}
+.pl main.ld .sec,.pl main.ld .sx{padding-block:14px}.pl main.ld tr,.pl main.ld .rw>div{break-inside:avoid}
+}
+/* the state table: a map and a list to pick from, the picked state in large figures, every state in a fold */
+.pl main.ld .usm{display:block;width:100%;height:100%;padding:clamp(10px,2vw,36px)}.usm path{fill:#343C44;stroke:#101417;stroke-width:4;vector-effect:non-scaling-stroke;stroke-width:1.5px}.usm a:hover path{fill:#6B7680}.usm a.on path{fill:#fff}
+.pl main.ld .pk{margin:clamp(16px,1.6vw,30px) 0 0}.pl main.ld .pk[hidden]{display:none}.pk label{display:block;margin-bottom:6px;font-size:var(--small);font-weight:700;color:#fff}
+.pk select{width:100%;max-width:380px;min-height:56px;padding:8px 14px;font:800 1.25rem/1.2 var(--disp);color:#14181B;background:#fff;border:0;border-radius:3px;cursor:pointer}.pk select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pl main.ld .lim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 clamp(24px,3vw,56px);margin:clamp(18px,1.8vw,34px) 0 0}.lim>div{padding-top:14px;border-top:1px solid #59646E}
+.pl main.ld .lim>div{border:0;border-top:1px solid #59646E;padding:14px 0 0}.pl main.ld .lim dt{letter-spacing:0;text-transform:none;font-size:var(--small);font-weight:700;color:var(--dim)}.pl main.ld .lim dd{margin:0;font-size:var(--small);line-height:1.4}
+.pl main.ld .lim dd>a,.pl main.ld .lim .ln>a{display:block;width:fit-content;margin:6px 0 8px;font:900 clamp(2rem,1rem + 2vw,3.5rem)/1 var(--disp);letter-spacing:-.04em;text-decoration-thickness:2px;text-decoration-color:#59646E;text-underline-offset:7px}
+.pl main.ld .but,.pl main.ld .at{display:block;font-size:16px;line-height:1.42;color:var(--dim)}.pl main.ld .lim .but{margin-top:4px;color:var(--fog)}.pl main.ld .lim .ln+.ln{display:block;margin-top:16px}.pl main.ld .lim .ln+.ln>a{font-size:1.5rem;letter-spacing:-.02em}
+.pl main.ld .lim .nv{display:block;margin-top:8px;font-size:var(--big)}
+.pl main.ld .srtab{margin-top:6px}.pl main.ld .srtab th[scope=row]{font-weight:800}.pl main.ld .srtab td>a,.pl main.ld .srtab .ln>a{font-weight:800}.srtab .ln{display:block}.srtab .ln+.ln{margin-top:8px}.pl main.ld .srtab .but{font-size:15px}
+.pl main.ld .srtab :is(th,td){vertical-align:baseline;overflow-wrap:break-word}
+.pl main.ld .own{margin:0 0 18px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}.pl main.ld .own li{margin:0;padding:0}.pl main.ld .own a{display:flex;align-items:center;min-height:44px;font-size:var(--small)}
+.srpart{margin:12px 0 14px}.pl main.ld .own li:is(:first-child,:last-child){padding:0}.pl main.ld .srtab td:last-child{white-space:nowrap}.pl main.ld .srpart details{border-top:1px solid var(--ln)}.pl main.ld .srpart summary{display:flex;align-items:center;min-height:48px;font-weight:700;font-size:var(--small);color:#fff;cursor:pointer;list-style:none}.srpart summary::-webkit-details-marker{display:none}.pl main.ld .srpart summary::after{content:"+";margin-left:auto;font-weight:400;font-size:24px;line-height:1}.pl main.ld .srpart details[open]>summary::after{content:"\2212"}
+.pl main.ld .srf{margin:0;padding:0;list-style:none}.pl main.ld .srf li{margin:0;padding:12px 0;max-width:none;border-top:1px solid var(--ln)}.pl main.ld :is(.srf p,.srmiss){margin:0;max-width:72ch;font-size:var(--small);line-height:1.45;overflow-wrap:anywhere}.pl main.ld .srf .from{margin-top:6px}.pl main.ld .srmiss{padding:4px 0 14px}.pl main.ld .srf .from+.x{margin:0}
+.pl main.ld .srpart a{white-space:normal!important}
+@media (min-width:900px){.ld .fold.w:has(>details:first-child[open]){grid-column:1/-1;margin-top:28px!important}.pl main.ld .us .usm{position:absolute;inset:0}}
+@media (max-width:899px){.pl main.ld .us h1{font-size:clamp(2.125rem,9.4vw,4rem)}.us .cov{border-top:0}.pl main.ld .us .usm{padding:0 14px 16px;height:auto}
+.pl main.ld .lim{display:block}.pl main.ld .lim>div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 14px;align-items:baseline;padding-block:10px;border-top-color:var(--ln)}.pl main.ld .lim dt{font-size:1.0625rem}.pl main.ld .lim dd>a,.pl main.ld .lim .ln>a{margin:0 0 6px;font-size:1.75rem}
+.pl main.ld .own{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:699px){.pl main.ld .srtab td{display:block;padding-left:0}.pl main.ld .srtab td::before{content:attr(data-k) ": ";color:var(--dim)}.srtab .ln{display:inline}.srtab .ln+.ln{display:block}}
+@media print{.pl main.ld .usm,.pl main.ld .pk{display:none!important}}

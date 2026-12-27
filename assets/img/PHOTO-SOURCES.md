@@ -69,7 +69,6 @@ Note: in site.css the "plant" key shows p-road (dusk white semi) and the "road" 
 - h-bids (page head): 36003990
 - h-forwarders (page head): 14020705
 - h-securement-guide (page head): 17429095
-- h-oversize-permits-guide (page head): 36077392
 - h-resources (page head): 19596901
 - h-how-we-work (page head): 33248458
 - h-industries (page head): 31856778
@@ -166,7 +165,6 @@ Replaced Dec 23 because a company or brand name was readable: h-truck-bodies-tra
 - Pages load WebP copies (name-480.webp and so on) of the photos above, cut from the largest jpg by `python3 tools/make-photos.py`. Same photos, no new ones. Run it after adding or re-cutting a photo; `--check` says if one is behind. `node tools/page-weight.js` measures every page.
 
 ## Dec 23, data center equipment page (Unsplash License: free commercial use, no attribution required)
-- h-data-center (page head): unsplash photo-1722839334701-e1cf40640791, rows of cooling towers at a plant, seen from above. Cropped from the top left at 4080 of its 6000 px so it stays sharp, just above the maker's mark on the third row. Film grain lightly reduced and mildly sharpened after the resize, nothing else changed but the size. Looked at zoomed in: no name can be read. It is not a data center, and the page does not say it is.
 
 ## Dec 24: Home "Find your freight" now features building materials, containers, tanks and farm equipment (Luke). All Pexels License. Cropped and resized only, each looked at before use
 - f-building-materials: https://www.pexels.com/photo/29817952/ (bagged cement on pallets, no print on the bags)
@@ -474,3 +472,10 @@ Looked at and left: Unsplash 1697347070579 (two tractors on a rail car in Pocate
 Out: lead-pipe-truck (https://www.flickr.com/photos/stevemeirowsky/4856689862/, a US truck with 36-inch pipe near Peabody, Kansas, 2010): too small and soft, dust and a pole in front of the load, and the licence reads differently on Flickr and on a mirror of its Wikimedia page.
 Out, and gone from the folder (git has them): b-pipe-yard (HDR look, tropical setting).
 Looked at and left: Unsplash 1690176287055 (green pipe strapped on a red flatbed; the plate on the mud flap looks Colombian, so not a US truck), Unsplash+ QAVSXQuKuQ8 (paid), Unsplash 1683119926475 (a Russian truck), 1721622045835 and Pexels 27312813 (dark filter), Pexels 15508177 and 36878025 (tube racks, a maker's name on the wraps), 17288245 (Japan), 33791802, 33996167 and 33770427 (China), 29301874 (loose, littered site). Pixabay 1565478 (a white Freightliner with bundled pipe) needs an account for the full size. Second search, same day: Pexels 36878027 (orange tone, a European crane), 33996166 (dark tone, the same yard as 33996167), 9914005 (Nigeria), 36054399 (capped cylinders, not pipe), Flickr jbenson2/297828230 (pipe on a US flatbed, all rights reserved).
+## Dec 27, the guides and Data center, one real photograph at the top of each
+- guide-permits: https://www.pexels.com/photo/36077392/ (Pexels licence), Oversize permits guide cover. An Interstate 81 sign beside the highway. The photo this page already had, cut closer from the original so the van and its name are outside. Nothing painted, no colour changed. No free photo of a permit load on a US truck was found that is not already on another page: Unsplash 1709687854491 is on RGN, and 1709687854460 is the same rig with a restaurant and a store name behind it.
+- guide-securement: https://images.pexels.com/photos/29040683/pexels-photo-29040683.jpeg (Impact Dog Crates, Pexels licence), Securement guide cover. A ratchet strap pulled tight, close. Place not stated. No free, sharp photo of tiedowns on a US truck was found. Nothing painted, no colour changed.
+- guide-tank: https://images.unsplash.com/photo-1602860109338-fbb8ed9b8068 (Unsplash licence), How to ship a tank cover. A row of steel silos. Place not stated. The honest photos of a tank on a US truck are already on Home and Tanks. Nothing painted, no colour changed.
+- guide-data-center: https://images.unsplash.com/photo-1509389807183-f0fbe962761a (American Public Power Association, Unsplash licence), Data center cover. Power transformers beside a plain building. It is not said to be a data center. No free photo of a generator, chiller or switchgear on a US truck was found. Nothing painted, no colour changed.
+Out, and gone from the folder (git has them): h-data-center (cooling towers from above, a teal cast), h-oversize-permits-guide (now guide-permits).
+Looked at and left: Pexels 35332902 (US rig, through a car window, dark), 26492746 (lettering, not US), Unsplash 1678210111520 (hay, Mexico), 1593453956714 (Pakistan), Unsplash 1783428673297 (Australian), 1573057493754 (not a US truck), 1731397979716 (chains, graded), 1658722452255 (a maker's name on the tank), 1738104896263, 1637241612493, 1789560939862; Pexels 17325390 and 17325391 (St. John's, Canada), 40906554 (HDR look), 32126810 (not a US truck), 17429095, 19596901, 5693845. Wikimedia answered "too many requests" twice.
