@@ -279,7 +279,7 @@
   function between(raw, o) {
     var w = raw.replace(/[,;:!?()]/g, ' ').replace(/\s+/g, ' ').trim().split(' '), found = [], typed = 0, i;
     function code(x) { x = String(x || '').replace(/\./g, ''); return /^[A-Z]{2}$/.test(x) && has(CODE, x) ? x : ''; }
-    function town_(a, st) { var t = a.join(' '), l = statesOf(o.map, t), c = code(st), zip = !c && zipIn(st || '', l); if (!l.length || !a.every(function (x) { return /^[A-Za-z][A-Za-z.'-]*$/.test(x); }) || !c && !zip && !/^[A-Z]/.test(t) || !c && PLAIN.test(t.toLowerCase()) || c && l.indexOf(c) < 0) return null; var p = { city: t }; if (c || zip) { p.state = c || zip; if (zip) p.zip = st; } else if (l.length === 1) { p.state = l[0]; p.added = true; } else p.which = l; return p; }
+    function town_(a, st) { var t = a.join(' '), l = statesOf(o.map, t), c = code(st), zip = !c && zipIn(st || '', l); if (!l.length || !a.every(function (x) { return /^[A-Za-z][A-Za-z.'-]*$/.test(x); }) || !c && !zip && !/^[A-Z]/.test(t) || !c && PLAIN.test(t.toLowerCase()) || c && l.indexOf(c) < 0) return null; var p = { city: t === t.toLowerCase() ? t.replace(/(^|[ -])([a-z])/g, function (x) { return x.toUpperCase(); }) : t }; if (c || zip) { p.state = c || zip; if (zip) p.zip = st; } else if (l.length === 1) { p.state = l[0]; p.added = true; } else p.which = l; return p; }
     for (i = 1; i < w.length - 1; i++) {
       if (code(w[i]) && /^[A-Z]/.test(w[i - 1])) typed++;
       if (!/^(to|->|>)$/i.test(w[i])) continue; var k, a = null, b = null, e = i, st = '';
@@ -290,18 +290,32 @@
     }
     if (code(w[w.length - 1])) typed++; return found.length === 1 && typed <= 2 ? found[0] : null;
   }
-  /* Tarps, 'Yes', 'No' or '' for not sure. Each part of the sentence that names a tarp is read by itself. Any word of "no" in that part: it is No when it is said of the tarps in a way we know, and else nothing is read. Yes needs a part with no such word. */
-  var NOT = "(?:no|non|not|never|without|cannot|\\w+n't|dont|doesnt|didnt|wont|cant|isnt|arent|wouldnt|shouldnt)", NEED = '(?:need(?:s|ed)?|requir(?:es?|ed)|wants?|wanted|uses?|used|have|has|had|be|to|for|any|a|the|it|them|this|load|necessary|get|gets|being)';
-  var NO_TARP = new RegExp('\\b' + NOT + '[ -](?:' + NEED + ' )*tarp(?:s|ed|ing)?\\b(?! no\\b)|\\buntarped\\b|\\btarp(?:s|ed|ing)?(?: (?:is|are|do|does|will be))? ?[:=-]? ?(?:(?:no|none|never|not)(?= ?$)|' + NOT + ' (?:be )?(?:needed|required|necessary|wanted|used)\\b)'), ANY_NOT = new RegExp('(?:^|[^\\w])(?:' + NOT + '|none|nope|nor|neither|zero|skip)(?![\\w])', 'g'),
-    MAY = /\b(?:if|unless|maybe|might|optional|possibly|unsure|sure|forget|only|just)\b|n\/a|\bor (?:\w+ )?(?:un)?tarp/;
+  /* Tarps, 'Yes', 'No' or '' for not sure. Each part of the sentence that names a tarp is read by itself. Yes and No are said only for the ways of writing listed here. A question, a doubt, or anything else leaves the box empty: the words are in the notes. */
+  var TARP = 'tarp(?:s|ed|ing)?', LEN = "(?:\\d+ ?-?(?:ft|foot|feet|') ?)?(?:(?:steel|lumber|smoke|coil|machinery|drop|full|good|waterproof) )*", NEEDED = "(?:needed|required|req'?d|necessary|wanted|used)", UN = '(?:un(?:necessary|needed|required|wanted)|refused|declined)',
+    NOT = "(?:no|non|not|never|without|cannot|\\w+n't|dont|doesnt|didnt|wont|cant|isnt|arent|aint|wouldnt|shouldnt)", NEED = '(?:need(?:s|ed)?|requir(?:es?|ed)|wants?|wanted|uses?|used|have|has|had|be|to|for|any|a|the|it|them|this|load|necessary|get|gets|being)',
+    NO_TARP = new RegExp('\\b' + NOT + '[ -](?:' + NEED + ' )*' + LEN + TARP + '\\b(?! no\\b)|\\buntarped\\b|\\b' + UN + ' to tarp\\b|\\b' + TARP + '(?: ' + NEEDED + ')?(?: (?:is|are|do|does|will be))? ?[:=-]? ?(?:(?:(?:no|none|never|not|n)|(?:free|less)(?: load)?)(?= ?$)|' + UN + '\\b|' + NOT + ' (?:be )?' + NEEDED + '(?!\\w))|\\btarpless\\b'),
+    YES_TARP = new RegExp('\\b(?:with|and|plus|needs?|needed|requir(?:es?|ed|ing)|wants?|use|must be|(?:has|have|needs?) to be|should be|will be|please) (?:(?:a|the|to|be|have|it|load|to be) )*' + LEN + TARP + '\\b|(?:^|\\b(?:' + DECK + '|lbs?|pounds?|\\dk) )' + LEN + TARP + '(?= ?$| (?:ready|pick|deliver|on (?:it|top|this|the)))|\\d ?-?(?:ft|foot|feet|\') ?' + LEN + 'tarps?\\b|\\btarped\\b|\\btarp (?:it|this|them|the)\\b|\\b' + TARP + '(?: (?:is|are|will be))? ?[:=-]? ?(?:yes|y(?= ?$)|please|a must|' + NEEDED + ')(?!\\w)'),
+    ANY_NOT = new RegExp('(?:^|[^\\w])(?:' + NOT + '|' + UN + '|none|nope|nor|neither|zero|skip)(?![\\w])', 'g'),
+    MAY = new RegExp('\\b(?:if|unless|maybe|might|optional|possibly|unsure|sure|forget|only|just|whether|wonder\\w*|ask\\w*|extra|was|were|already|last|comes?|came)\\b|n\\/a|\\bor (?:\\w+ )?(?:un)?tarp|\\b(?:with|w) ?(?:and|or|&|\\/) ?without\\b|\\bwithout (?:and|or|&) with\\b|\\b(?:do|does|did|is|are|am|will|would|should|shall|can|could|must) (?:we|i|it|they|he|this|that|these|the|a|our|your)\\b.*tarp|\\b(?:do|does|did|will|would|should) you\\b.*tarp|\\b(?:how|what|which|who|why|when)\\b.*tarp');
   function tarp(s) {
-    var said = {}; s = s.replace(/[,?] ?(?=(?:no|none|never|not (?:needed|required|necessary)) ?(?:$|[,;.!]))/g, ' ').replace(/\btarps?\?/g, 'maybe tarp');      // "tarps, no" is one part
-    s.split(/[,;.!?\n]+|\bbut\b/).forEach(function (p) { p = line(p); if (!/\b(?:un)?tarp(?:s|ed|ing)?\b/.test(p)) return; var n = (p.match(ANY_NOT) || []).length; said[MAY.test(p) || n > 1 ? '' : NO_TARP.test(p) ? 'No' : n ? '' : 'Yes'] = 1; });
+    var said = {}; s = s.replace(/\bw ?\/ ?o(?:ut)?\b\.?|\bwo\b(?= tarp)/g, 'without').replace(/\bw ?\/ ?/g, 'with ').replace(/[,?] ?(?=(?:no|none|never|n|un(?:necessary|needed)|refused|not (?:needed|required|necessary)) ?(?:$|[,;.!]))/g, ' ').replace(/\btarp\w*(?: \w+)?\?/g, function (x) { return 'maybe ' + x.slice(0, -1); });      // "tarps, no" is one part
+    s.split(/[,;.!?\n]+|\bbut\b/).forEach(function (p) { p = line(p); if (!/\b(?:un)?tarp(?:s|ed|ing|less)?\b/.test(p)) return; var n = (p.match(ANY_NOT) || []).length; said[MAY.test(p) || n > 1 ? '' : NO_TARP.test(p) ? 'No' : !n && YES_TARP.test(p) ? 'Yes' : ''] = 1; });
     s = Object.keys(said); return s.length === 1 ? s[0] : '';
   }
+  /* "Eugene, Oregon" is "Eugene, OR": a state that is spelled out behind a town of that state is the state, also when a town somewhere has that name. Not "Lincoln, Kansas City". */
+  function spelled(raw, map) {
+    if (!map) return raw; var w = raw.split(' '), i, k, c, st, t; function bare(a) { return a.join(' ').replace(/[,;.:!?]+$/, ''); }
+    for (i = 1; i < w.length; i++) for (c = 3; c > 0; c--) {
+      t = bare(w.slice(i, i + c)); if (i + c > w.length || !/^[a-z]{4,}(?: [a-z]+)*$|^(?:new|west|north|south) [a-z]+$/i.test(t)) continue; st = S().place('X, ' + t); st = st && st.city === 'X' && st.state; if (!st) continue;
+      if (i + c < w.length && !/[,;.]$/.test(w[i + c - 1]) && (/^d\.?c\b/i.test(w[i + c]) || statesOf(map, bare([t, w[i + c]])).length)) break;
+      for (k = Math.min(4, i); k > 0; k--) { var a = w.slice(i - k, i), n = bare(a); if (!/[,;]/.test(n) && statesOf(map, n).indexOf(st) >= 0 && !(PLAIN.test(n) && !/[.,;]$/.test(a[k - 1]))) { w[i - 1] = w[i - 1].replace(/,$/, '') + ','; w.splice(i, c, st + (/[,;.:!?]+$/.exec(w[i + c - 1]) || [''])[0]); k = 0; } }
+      break;
+    }
+    return w.join(' ');
+  }
   function talk(input, o) {
-    var out = read(input, o), raw = line(input), s, m, re, list, x, bare, had = { trailer: out.trailer, day: out.day, by: out.by, weight: out.weight };
-    if (!out.pickup && !out.more && !o.stops && o.map && (x = between(raw, o))) { out.pickup = x[0]; out.delivery = x[1]; delete out.miss; }
+    var raw = line(input), clear = spelled(raw, o.map), out = read(clear, o), s, m, re, list, x, bare, had = { trailer: out.trailer, day: out.day, by: out.by, weight: out.weight };
+    if (!out.pickup && !out.more && !o.stops && o.map && (x = between(clear, o))) { out.pickup = x[0]; out.delivery = x[1]; delete out.miss; }
     ['pickup', 'delivery'].forEach(function (k) { var p = out[k], h = p && p.which && !p.typed && HOME[want(p.city)]; if (h && p.which.indexOf(h) >= 0) { p.state = h; p.likely = true; } });
     s = ' ' + raw.toLowerCase().replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d\u2033]/g, '"').replace(/[\u2013\u2014]/g, '-') + ' ';
     function each(re, fn) { re.lastIndex = 0; while ((m = re.exec(s))) { fn(m, s.slice(0, m.index + (/^\W/.test(m[0]) ? 1 : 0)), s.slice(m.index + m[0].length)); if (!m[0]) re.lastIndex++; } }
@@ -455,7 +469,7 @@
     var seen = '', timer = 0, picked = {};
     function fill() {
       var t = line(one.value); clearTimeout(timer); if (t === seen) return Promise.resolve();
-      return getMap(o.map).then(function (map) { if (!f.isConnected || t !== line(one.value)) return; seen = t; tick(); if (!t) { undo(); got.innerHTML = ''; leftNow = ''; fresh(); return; } put(talk(t, { today: now(), map: map, stops: !!S().on(f) })); });
+      return getMap(o.map).then(function (map) { if (!f.isConnected || t !== line(one.value)) return; seen = t; tick(); if (!t) { undo(); Object.keys(old).forEach(function (k) { var e = box_(k); if (e && !e.value) e.value = old[k]; }); old = {}; stale = {}; got.innerHTML = ''; leftNow = ''; fresh(); return; } put(talk(t, { today: now(), map: map, stops: !!S().on(f) })); });
     }
     /* What hangs on the clock: the first day of the date boxes, and the times of "Need the rate by". A time that was picked and is over stays in the list until past() has asked about it. */
     function tick() {
@@ -465,12 +479,15 @@
       [f.elements.pickup_date, f.elements.delivery_date, m('day2')].forEach(function (d) { if (d.min !== now()) d.min = now(); });
     }
     /* made: what a line put on this form (v) and what stood there before (was), so the next line can take it out again. What was changed by hand since then is no longer ours and stays.
-     * fixed: the words of the line that the customer changed by hand. The same words again do not undo that; another town does. Both wait with the half-filled request, so a line typed after coming back does the same as one typed right away. */
-    var made = { box: [], note: [] }, fixed = {}, desc = f.elements.description, leftNow = '', shown = {};
+     * fixed: the words of the line that the customer changed by hand. The same words again do not undo that; another town does.
+     * stale: what stood in the form when a line about another load came. A line may go before it, now or when it gets longer. What is typed by hand after that stays.
+     * old: what a line about another load took the place of. The page shows it, and an emptied line gives it back. All of it waits with the half-filled request, so a line typed after coming back does the same as one typed right away. */
+    var made = { box: [], note: [] }, fixed = {}, old = {}, stale = {}, desc = f.elements.description, leftNow = '', shown = {};
     function key(e) { return e.name || 'm:' + e.getAttribute('data-m'); }
     function write(e, v) { var was = e.value; if (was === v) return; made.box = made.box.filter(function (x) { if (x.e === e && x.v === was) was = x.was; return x.e !== e; }); e.value = v; if (v || was) made.box.push({ e: e, v: e.value, was: was }); }
     function addNote(t) { if (('\n' + desc.value + '\n').indexOf('\n' + t + '\n') >= 0) return; desc.value = desc.value.replace(/\s+$/, '') + (/\S/.test(desc.value) ? '\n' : '') + t; made.note.push(t); }
     function dropNote(t) { var i = ('\n' + desc.value + '\n').indexOf('\n' + t + '\n'); if (i >= 0) desc.value = (desc.value.slice(0, i) + desc.value.slice(i + t.length + 1)).replace(/\n$/, ''); made.note = made.note.filter(function (x) { return x !== t; }); }
+    function box_(k) { return /^m:/.test(k) ? m(k.slice(2)) : f.elements[k]; }
     function undo() {
       made.box.forEach(function (x) { if (x.e.value === x.v) x.e.value = x.was || ''; else if (x.e.value) fixed[key(x.e)] = x.v; }); made.note.slice().forEach(dropNote); made = { box: [], note: [] };
     }
@@ -478,27 +495,37 @@
     function tell(t) { return '<small>' + t + '</small>'; }
     function row(k, v, id) { return '<div class="row"' + (id ? ' data-r="' + id + '"' : '') + '><b>' + k + '</b><span>' + v + '</span></div>'; }
     function put(r) {
-      var out = [], own = S().on(f), towns = !!r.pickup, need, said = [], day = function (d, w) { return sayWeek(d) + (w ? tell('You wrote \u201c' + esc(w) + '\u201d. Is this the day?') : ''); };
+      var out = [], own = S().on(f), towns = !!r.pickup, need, said = [], before = '', day = function (d, w) { return sayWeek(d) + (w ? tell('You wrote \u201c' + esc(w) + '\u201d. Is this the day?') : ''); };
+      /* The line names a town that is not the one in the form: it is about another load, and what it says goes before what stood there. The towns are compared before the last line is taken out again. */
+      function differs(k, p) {
+        var e = f.elements[k + '_city'], b = p && S().place(e.value), last = made.box.filter(function (x) { return x.e === e; })[0], ours, n, was; if (!p || !line(e.value) || (last ? last.v : fixed[k + '_city']) === name(p)) return false;
+        n = want(p.city); was = want(b.city); ours = last && last.v === e.value;      // the line put it there: a state added behind it, or the rest of its name, is the same town
+        return n !== was ? !(ours && was && n.indexOf(was) === 0) : !ours && !!(p.state && b.state && !p.likely && !p.added && b.state !== p.state);
+      }
+      var other_ = { pickup: differs('pickup', r.pickup), delivery: differs('delivery', r.delivery) }, moved = other_.pickup || other_.delivery;
       undo(); shown = {};      // the line is one box: what it says now takes the place of what it said before. What was typed by hand stays
-      /* The line names a town that is not the one in the form: it is about another load, and what it says goes before what stood there. */
-      function differs(k, p) { var e = f.elements[k + '_city'], b = p && S().place(e.value); return !!p && !!line(e.value) && fixed[k + '_city'] !== name(p) && (want(b.city) !== want(p.city) || !!(p.state && b.state && !p.likely && !p.added && b.state !== p.state)); }
-      var other_ = { pickup: differs('pickup', r.pickup) && val('pickup_city'), delivery: differs('delivery', r.delivery) && val('delivery_city') }, moved = !!(other_.pickup || other_.delivery);
-      function fill_(k, e, v, label, html) { if (!e || e.value && e.value !== String(v) && (!moved || fixed[key(e)] === String(v) || /_city$/.test(k) && !other_[k.slice(0, -5)])) return; write(e, String(v)); shown[k] = true; if (label) out.push(row(label, html)); }
+      if (moved) Object.keys(fixed).forEach(function (k) { if (!/^(?:pickup|delivery)_city$/.test(k) || other_[k.slice(0, -5)]) delete fixed[k]; });
+      if (moved) { stale = {}; [].forEach.call(f.elements, function (e) { var k = key(e), c = /^(pickup|delivery)_(?:city|zip)$/.exec(k); if (e.value && (c ? other_[c[1]] : /^(?:trailer|m:trailer2|trucks|first_truck|minutes_apart|pickup_date|delivery_date|commodity|pieces|weight_lb|(?:length|width|height)_ft|tarps)$/.test(k))) stale[k] = e.value; }); }
+      function over(e, v) { if (e.value && e.value !== v && stale[key(e)] === e.value) { old[key(e)] = e.value; e.value = ''; } write(e, v); }
+      function fill_(k, e, v, label, html, say) {
+        v = String(v); if (!e || e.value && e.value !== v && stale[key(e)] !== e.value) return; over(e, v); shown[k] = true;
+        var was = old[key(e)]; was = was && was !== v ? tell('Before, the form had ' + esc(say ? say(was) : was) + '.') : ''; if (label) out.push(row(label, html + was)); else if (was) before += was;
+      }
       ['pickup', 'delivery'].forEach(function (k) {
         var p = r[k], c = k + '_city', h; if (!p) return; h = picked[want(p.city)]; if (h && p.which && p.which.indexOf(h) >= 0) { p.state = h; delete p.which; delete p.likely; }
-        if (f.elements[k + '_zip'] && (!val(c) || other_[k] || val(c) === name(p))) write(f.elements[k + '_zip'], p.zip || '');
-        fill_(c, f.elements[c], name(p), k === 'pickup' ? 'Pickup' : 'Delivery', '<i data-v="' + c + '">' + esc(name(p)) + '</i> ' + esc(p.zip || '') + (!p.city ? tell('Add the city for this ZIP.') : p.likely ? other(c, p) : p.which ? ask(c, p.which) : p.added ? tell('We added the ' + (CODE[p.state] === 'CA' ? 'province' : 'state') + '. Please check it.') : '') + (other_[k] ? tell('Before, the form had ' + esc(other_[k]) + '.') : ''));
+        if (f.elements[k + '_zip'] && (!val(c) || other_[k] || val(c) === name(p))) over(f.elements[k + '_zip'], p.zip || '');
+        fill_(c, f.elements[c], name(p), k === 'pickup' ? 'Pickup' : 'Delivery', '<i data-v="' + c + '">' + esc(name(p)) + '</i> ' + esc(p.zip || '') + (!p.city ? tell('Add the city for this ZIP.') : p.likely ? other(c, p) : p.which ? ask(c, p.which) : p.added ? tell('We added the ' + (CODE[p.state] === 'CA' ? 'province' : 'state') + '. Please check it.') : '')); 
       });
-      if (r.trailer) { fill_('trailer', tr, r.trailer, 'Trailer', (r.trucks > 1 ? r.trucks + ' x ' : '') + esc(r.trailer) + (r.trailer2 ? ' or ' + esc(r.trailer2) : '')); write(m('trailer2'), r.trailer2 || ''); }
-      if (r.trucks && f.elements.trucks) fill_('trucks', f.elements.trucks, r.trucks, r.trailer ? '' : 'Trucks', String(r.trucks));
-      if (r.first && f.elements.first_truck) fill_('first_truck', f.elements.first_truck, r.first, 'First truck', hour(r.first) + (r.apart ? ', then every ' + r.apart + ' minutes' : ''));
-      if (r.apart && f.elements.minutes_apart) fill_('minutes_apart', f.elements.minutes_apart, r.apart, r.first ? '' : 'Trucks apart', r.apart + ' minutes');
-      if (r.day) fill_('pickup_date', f.elements.pickup_date, r.day, 'Ready', day(r.day, r.day_said));
-      if (r.by) fill_('delivery_date', f.elements.delivery_date, r.by, 'Deliver by', day(r.by, r.by_said) + (r.after ? tell('The first one after the ready day.') : ''));
+      if (r.trailer) { fill_('trailer', tr, r.trailer, 'Trailer', (r.trucks > 1 ? r.trucks + ' x ' : '') + esc(r.trailer) + (r.trailer2 ? ' or ' + esc(r.trailer2) : '')); over(m('trailer2'), r.trailer2 || ''); }
+      if (r.trucks && f.elements.trucks) fill_('trucks', f.elements.trucks, r.trucks, r.trailer ? '' : 'Trucks', String(r.trucks), function (v) { return v + (v === '1' ? ' truck' : ' trucks'); });
+      if (r.first && f.elements.first_truck) fill_('first_truck', f.elements.first_truck, r.first, 'First truck', hour(r.first) + (r.apart ? ', then every ' + r.apart + ' minutes' : ''), hour);
+      if (r.apart && f.elements.minutes_apart) fill_('minutes_apart', f.elements.minutes_apart, r.apart, r.first ? '' : 'Trucks apart', r.apart + ' minutes', function (v) { return v + ' minutes apart'; });
+      if (r.day) fill_('pickup_date', f.elements.pickup_date, r.day, 'Ready', day(r.day, r.day_said), sayWeek);
+      if (r.by) fill_('delivery_date', f.elements.delivery_date, r.by, 'Deliver by', day(r.by, r.by_said) + (r.after ? tell('The first one after the ready day.') : ''), sayWeek);
       if (r.what) fill_('commodity', f.elements.commodity, r.what, 'Commodity', esc(r.what)); if (r.pieces) fill_('pieces', f.elements.pieces, r.pieces, 'Pieces', String(r.pieces));
-      if (r.weight) fill_('weight', f.elements.weight_lb, r.weight, 'Weight', r.weight + ' lb' + (r.trucks > 1 ? ' on each truck' : ''));
-      [['length', 'long'], ['width', 'wide'], ['height', 'tall']].forEach(function (d) { var e = f.elements[d[0] + '_ft']; if (r[d[0]] && e) { fill_(d[0], e, r[d[0]]); said.push(esc(r[d[0]]) + (/["']/.test(r[d[0]]) || /ft|in/.test(r[d[0]]) ? ' ' : ' ft ') + d[1]); } }); if (said.length) out.push(row('Size', said.join(', ')));
-      if (r.tarps) fill_('tarps', f.elements.tarps, r.tarps, 'Tarps', r.tarps);
+      if (r.weight) fill_('weight', f.elements.weight_lb, r.weight, 'Weight', r.weight + ' lb' + (r.trucks > 1 ? ' on each truck' : ''), function (v) { return v + (pounds(v) ? ' lb' : ''); });
+      [['length', 'long'], ['width', 'wide'], ['height', 'tall']].forEach(function (d) { var e = f.elements[d[0] + '_ft']; if (r[d[0]] && e) { fill_(d[0] + '_ft', e, r[d[0]], '', '', function (v) { return v + (/^[\d.]+$/.test(v) ? ' ft ' : ' ') + d[1]; }); if (e.value === r[d[0]]) said.push(esc(r[d[0]]) + (/["']/.test(r[d[0]]) || /ft|in/.test(r[d[0]]) ? ' ' : ' ft ') + d[1]); } }); if (said.length) out.push(row('Size', said.join(', ')));
+      if (r.tarps) fill_('tarps', f.elements.tarps, r.tarps, 'Tarps', r.tarps); if (before) out.push(row('Before', before));
       need = [own || val('pickup_city') && val('delivery_city') ? '' : r.more ? '' : !val('pickup_city') && !val('delivery_city') ? 'the pickup and the delivery' : val('pickup_city') ? 'the delivery' : 'the pickup', tr.value ? '' : 'the trailer', own || val('pickup_date') ? '' : 'the ready day'].filter(Boolean).join(', ').replace(/, (?=[^,]*$)/, ' and ');
       if (r.left) addNote(r.left);
       got.innerHTML = '<p>' + (out.length ? '<b>We read it like this.</b> ' : '<b>Your words are in the notes.</b> ') + (r.more ? 'There may be more than two places in it, so add them below. For more stops, use Add a stop. ' : '') + (need ? 'Still open: ' + need + '.' : 'Check it, then press Send.') + (own ? ' Your stops and their days stay as they are.' : '') + '</p>' + (out.length ? '<div class="pt-spec">' + out.join('') + '</div><small>Your whole line goes along in the notes.</small>' : ''); leftNow = r.left; also(); fresh();
@@ -553,10 +580,10 @@
     }
     f.addEventListener('input', function () { draw(); look(); }); f.addEventListener('change', function (e) { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') draw(); });
     /* What the line did, for the request that waits, and back again. */
-    function typed() { return line(one.value) || made.box.length ? { t: one.value, seen: seen, note: made.note, left: leftNow, fixed: fixed, box: made.box.map(function (x) { return [key(x.e), x.v, x.was]; }) } : null; }
+    function typed() { return line(one.value) || made.box.length ? { t: one.value, seen: seen, note: made.note, left: leftNow, fixed: fixed, old: old, stale: stale, box: made.box.map(function (x) { return [key(x.e), x.v, x.was]; }) } : null; }
     function retype(d) {
-      if (!d || !Array.isArray(d.box) || !Array.isArray(d.note)) return; one.value = String(d.t || ''); seen = String(d.seen || ''); leftNow = String(d.left || ''); fixed = d.fixed || {};
-      made = { note: d.note.map(String), box: d.box.map(function (x) { var e = /^m:/.test(x[0]) ? m(x[0].slice(2)) : f.elements[x[0]]; return e && { e: e, v: x[1], was: x[2] }; }).filter(Boolean) };
+      if (!d || !Array.isArray(d.box) || !Array.isArray(d.note)) return; one.value = String(d.t || ''); seen = String(d.seen || ''); leftNow = String(d.left || ''); fixed = d.fixed || {}; old = d.old || {}; stale = d.stale || {};
+      made = { note: d.note.map(String), box: d.box.map(function (x) { var e = box_(x[0]); return e && { e: e, v: x[1], was: x[2] }; }).filter(Boolean) };
     }
     f.efgMore = { typed: typed, retype: retype, ready: function () { return line(one.value) !== seen ? fill() : null; }, get: get, set: set, facts: facts, hold: function () { return past() || askAgain(); }, saved: function (t) { if (saved.textContent !== t) saved.textContent = t; }, words: function () { var x = get(); if (again) x.again = true; return text(x, facts()); }, po: function () { return get().po || poIn(val('description')); }, open: function () { box.open = true; } };
     f.addEventListener('focusin', tick); tick(); draw();
