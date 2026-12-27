@@ -94,51 +94,6 @@
 44,
 0.957
 ],
-"b-cooling-1100.webp": [
-"1fdb63b171ad",
-44,
-0.94
-],
-"b-cooling-1500.webp": [
-"1fdb63b171ad",
-40,
-0.93
-],
-"b-cooling-480.webp": [
-"1fdb63b171ad",
-44,
-0.954
-],
-"b-cooling-800.webp": [
-"1fdb63b171ad",
-44,
-0.945
-],
-"b-crusher-1100.webp": [
-"774458e072f3",
-50,
-0.944
-],
-"b-crusher-1500.webp": [
-"774458e072f3",
-44,
-0.944
-],
-"b-crusher-1800.webp": [
-"774458e072f3",
-44,
-0.952
-],
-"b-crusher-480.webp": [
-"774458e072f3",
-50,
-0.935
-],
-"b-crusher-800.webp": [
-"774458e072f3",
-50,
-0.94
-],
 "b-dump-trailer-1100.webp": [
 "3c44ac44db9d",
 44,
@@ -384,26 +339,6 @@
 50,
 0.938
 ],
-"b-pole-1100.webp": [
-"4b5929462de4",
-44,
-0.985
-],
-"b-pole-1500.webp": [
-"4b5929462de4",
-44,
-0.986
-],
-"b-pole-480.webp": [
-"4b5929462de4",
-44,
-0.976
-],
-"b-pole-800.webp": [
-"4b5929462de4",
-44,
-0.982
-],
 "b-road-1100.webp": [
 "c809a00d9d59",
 50,
@@ -444,26 +379,6 @@
 44,
 0.957
 ],
-"b-solar-field-1100.webp": [
-"a0b555b2cac9",
-50,
-0.944
-],
-"b-solar-field-1600.webp": [
-"a0b555b2cac9",
-36,
-0.924
-],
-"b-solar-field-480.webp": [
-"a0b555b2cac9",
-44,
-0.943
-],
-"b-solar-field-800.webp": [
-"a0b555b2cac9",
-50,
-0.949
-],
 "b-timber-1100.webp": [
 "22cffb613135",
 62,
@@ -503,26 +418,6 @@
 "a399a99bc62f",
 44,
 0.942
-],
-"b-transformers-1100.webp": [
-"90afbc8dea06",
-44,
-0.963
-],
-"b-transformers-1600.webp": [
-"90afbc8dea06",
-44,
-0.964
-],
-"b-transformers-480.webp": [
-"90afbc8dea06",
-44,
-0.966
-],
-"b-transformers-800.webp": [
-"90afbc8dea06",
-44,
-0.961
 ],
 "equipment-rig-1100.webp": [
 "f79397cb1e17",
@@ -1658,6 +1553,131 @@
 "75475a5ea2bb",
 74,
 0.893
+],
+"power-bushings-1100.webp": [
+"1237fe69377c",
+44,
+0.963
+],
+"power-bushings-1500.webp": [
+"1237fe69377c",
+44,
+0.962
+],
+"power-bushings-1800.webp": [
+"1237fe69377c",
+44,
+0.962
+],
+"power-bushings-480.webp": [
+"1237fe69377c",
+44,
+0.964
+],
+"power-bushings-800.webp": [
+"1237fe69377c",
+44,
+0.963
+],
+"power-crusher-1100.webp": [
+"e7cabc44395b",
+62,
+0.931
+],
+"power-crusher-1500.webp": [
+"e7cabc44395b",
+56,
+0.924
+],
+"power-crusher-2200.webp": [
+"e7cabc44395b",
+50,
+0.921
+],
+"power-crusher-480.webp": [
+"e7cabc44395b",
+62,
+0.934
+],
+"power-crusher-800.webp": [
+"e7cabc44395b",
+62,
+0.933
+],
+"power-piles-1100.webp": [
+"ce19404a277c",
+74,
+0.937
+],
+"power-piles-1500.webp": [
+"ce19404a277c",
+74,
+0.938
+],
+"power-piles-2200.webp": [
+"ce19404a277c",
+62,
+0.936
+],
+"power-piles-480.webp": [
+"ce19404a277c",
+74,
+0.944
+],
+"power-piles-800.webp": [
+"ce19404a277c",
+74,
+0.939
+],
+"power-poles-1100.webp": [
+"3287f10ae11f",
+62,
+0.931
+],
+"power-poles-1500.webp": [
+"3287f10ae11f",
+44,
+0.907
+],
+"power-poles-2200.webp": [
+"3287f10ae11f",
+44,
+0.918
+],
+"power-poles-480.webp": [
+"3287f10ae11f",
+62,
+0.93
+],
+"power-poles-800.webp": [
+"3287f10ae11f",
+62,
+0.933
+],
+"power-transformer-1100.webp": [
+"61c79a07ccc2",
+44,
+0.956
+],
+"power-transformer-1500.webp": [
+"61c79a07ccc2",
+44,
+0.955
+],
+"power-transformer-2200.webp": [
+"61c79a07ccc2",
+44,
+0.956
+],
+"power-transformer-480.webp": [
+"61c79a07ccc2",
+44,
+0.958
+],
+"power-transformer-800.webp": [
+"61c79a07ccc2",
+44,
+0.956
 ],
 "trailer-conestoga-1100.webp": [
 "403ae4a43095",

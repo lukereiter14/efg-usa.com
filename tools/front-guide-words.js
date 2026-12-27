@@ -141,7 +141,7 @@ module.exports = {
       ['Generators', 'Step deck or RGN', 'Enclosure and base tank add height'],
       ['Substation steel', 'Flatbed', 'Bundles in sets, bolts and plates with them']
     ],
-    change: 'Taking the bushings and radiators off can bring a transformer from an RGN down to a step deck.',
+    change: 'Ask the maker if the bushings come off. That lowers the load.',
     load: 'Crane on the maker\u2019s lift lugs only. The pad, the crane and the outage all have to be ready on the same day.',
     secure: 'Chains go to the base or the marked points, never to bushings, fins or cabinet doors. The tilt limit goes to the carrier with the load.',
     cover: 'Oil-filled units ride open. Switchgear, breakers and bushings in crates stay dry.',
