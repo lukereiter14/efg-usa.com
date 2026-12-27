@@ -1,31 +1,27 @@
-/* Steel and metals only, after sys.css. One flatbed that is full by weight with its deck bare, then one coil turned three ways. Every drawing is written into the page finished; nothing moves and nothing is held. No orange: nothing on this page is past a limit. */
+/* Steel and metals only, after sys.css. A real load of steel, plain rows and the lane map. No drawings, nothing moves, nothing is held (Luke, Dec 27). */
+.ld{--zz:1;--vh:100svh}@media (min-width:1600px){.ld{--zz:var(--z,1);--vh:calc(100svh/var(--zz))}}
 .pl main.ld{--gap:clamp(48px,5vw,100px)}
 .ld svg{display:block;overflow:visible}.ld svg *{vector-effect:non-scaling-stroke}
 .ld svg text{font-family:var(--disp);font-weight:700;fill:#fff}
-/* the line set: heavy outside edges, fine detail inside */
-.ld svg :is(path,rect,circle){fill:none;stroke-linejoin:round;stroke-linecap:round}
-.ld svg .h1{stroke:#fff;stroke-width:2.5;stroke-linecap:butt}.ld svg .h2{stroke:#fff;stroke-width:1.4}.ld svg .th{stroke:#8995A0;stroke-width:1}.ld svg .tf{stroke:#4C5863;stroke-width:1}
-.ld svg .bd{fill:#20272D;stroke:#fff;stroke-width:1.5}.ld svg .de{fill:#323D46;stroke:#fff;stroke-width:1.5}.ld svg .gl{fill:#53616D;stroke:#fff;stroke-width:1}.ld svg .tk{fill:#323D46;stroke:#fff;stroke-width:1}.ld svg .dk{fill:#20272D;stroke:#fff;stroke-width:1.75}
-.ld svg .ty{fill:#0A0C0E;stroke:#fff;stroke-width:1.5}.ld svg .ri{fill:#323D46;stroke:#C9D0D5;stroke-width:1}.ld svg .dt{fill:#fff}.ld svg .gr{stroke:#98A3AC;stroke-width:2}
-.ld svg .cl{fill:#3A4650;stroke:#fff;stroke-width:1.75}.ld svg .fc{fill:#46535E;stroke:#fff;stroke-width:1.6}.ld svg .rg{stroke:#67747F;stroke-width:.7}.ld svg .ey{fill:#0A0C0E;stroke:#fff;stroke-width:1.75}.ld svg .wd{fill:#8995A0;stroke:#fff;stroke-width:1}
-.ld svg .cn{stroke:#fff;stroke-width:1.5;stroke-dasharray:3 2;stroke-linecap:butt}.ld svg .hid{stroke:#98A3AC;stroke-width:1;stroke-dasharray:3 3;stroke-linecap:butt}.ld svg .lit{fill:#fff;fill-opacity:.16}
-.ld svg .big{font-weight:900;letter-spacing:-.045em}.ld svg .big .o{font-size:.44em;font-weight:700;letter-spacing:-.02em}
-.ld svg .tiny :is(.th,.dt,.tf,.ri){stroke-width:.6}.ld svg .tiny :is(.bd,.de,.ty,.h2,.wd,.cn){stroke-width:1}.ld svg .tiny .cn{stroke-dasharray:none}.ld svg .tiny .rg{display:none}.ld svg .tiny .cl{stroke-width:1.4}.ld svg .tiny .h1{stroke-width:2}
+.ld svg :is(path,rect){stroke-linejoin:round;stroke-linecap:round}.ld svg .arc{fill:none}
 .pl main.ld a{text-underline-offset:5px}
 .pl main.ld .bh{font-weight:900;font-size:clamp(1.9375rem,1rem + 2.7vw,4.5rem);line-height:.98;letter-spacing:-.045em;text-wrap:balance}
 .pl main.ld .sm{font-size:16px;line-height:1.45}
 .pl main.ld .st-hd{display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);column-gap:clamp(32px,5vw,104px);align-items:end}.pl main.ld .st-hd p{margin:0}
 .pl main.ld .nxt{margin-top:clamp(18px,1.7vw,30px);max-width:78ch}
 
-/* first screen: the words on one row, then the girders from edge to edge */
-.pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em}
-.pl main.ld .cv .say1{font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
-.pl main.ld .cv .st-hd{padding-block:clamp(30px,3.4vw,64px) clamp(26px,2.8vw,52px)}
-.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto;aspect-ratio:3.3;object-fit:cover;object-position:50% 100%}
+/* first screen: the words, then the whole load on its deck. Wide windows put the words at the left and the photo out to the right edge */
+.pl main.ld .cv h1{margin:0;font-weight:900;font-size:clamp(2.75rem,.6rem + 4.5vw,6.25rem);line-height:.95;letter-spacing:-.045em;text-wrap:balance}
+.pl main.ld .cv .say1{margin-top:clamp(12px,1.2vw,22px);max-width:64ch;font-size:clamp(1.1875rem,1rem + .5vw,1.625rem);line-height:1.4}
+.ld .cv .tx{padding-block:clamp(24px,2.6vw,48px) clamp(20px,2.2vw,40px)}
+.ld .cov{overflow:hidden}.pl main.ld .cov img{display:block;width:100%;height:auto;object-fit:cover;object-position:0 100%}
+@media (min-width:900px){
+.ld .cv{position:relative;--ch:clamp(400px,calc(var(--vh) - var(--hs,118px)),calc(68vw/var(--zz)/1.62))}.ld .cv .tx{display:flex;flex-direction:column;justify-content:center;width:27%;min-height:var(--ch);padding-block:0}
+.ld .cov{position:absolute;top:0;right:0;bottom:0;width:68%}.pl main.ld .cov img{height:100%}
+.pl main.ld .cv h1{font-size:clamp(2.25rem,.55rem + 3.05vw,4.1rem)}
+}
 
-/* the truck, and three loads as a ledger */
-#steel-metals-freight-what-moves{overflow-x:clip}
-.flt{margin-top:clamp(20px,2vw,38px)}.flt svg{width:100%;height:auto}.ld .fin.t{display:none}
+/* three loads as a ledger */
 .pl main.ld .led{display:table;width:100%!important;margin:clamp(22px,2.2vw,40px) 0 0;border:0;border-collapse:collapse;table-layout:fixed}
 .pl main.ld .led thead{display:table-header-group}.pl main.ld .led tbody{display:table-row-group}.pl main.ld .led tr{display:table-row}
 .pl main.ld .led :is(tr,th,td){background:none;border:0;padding:0;text-transform:none;letter-spacing:0;text-align:left;vertical-align:baseline}
@@ -36,13 +32,11 @@
 .pl main.ld .led td{font:900 clamp(1.625rem,.9rem + 1.6vw,3rem)/1 var(--disp);letter-spacing:-.04em;color:#fff;white-space:nowrap}.pl main.ld .led td::before{content:none}
 #steel-metals-freight-what-moves .sm{margin-top:8px}
 
-/* one coil, turned three ways on one deck that runs off both edges of the page */
-.eys{overflow-x:clip}
-.eye{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(14px,1.6vw,30px)!important}
-.ed svg{width:100%;height:auto}.eye>li+li .bed{display:none}.ld .ed svg .cn{stroke-width:3;stroke-dasharray:8 2.5}.ld .ed svg .cl{stroke-width:2.25}
-.pl main.ld .eye h3{margin:clamp(16px,1.6vw,30px) 0 0;font-weight:900;font-size:clamp(1.625rem,1rem + 1.35vw,2.75rem);line-height:1;letter-spacing:-.035em}
-.pl main.ld .eye p{margin:10px 0 0;padding-right:clamp(24px,3vw,64px);max-width:40ch;font-size:var(--big);line-height:1.42}.pl main.ld .eye p a{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}
-.eys .sm{margin-top:8px}
+/* the three ways a coil rides */
+.eye{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3vw,64px);margin-top:clamp(20px,2.2vw,40px)!important}
+.eye>li{border-top:1px solid #59646E;padding-top:clamp(14px,1.3vw,22px)}
+.pl main.ld .eye h3{margin:0;font-weight:900;font-size:clamp(1.5rem,1rem + 1.1vw,2.375rem);line-height:1.05;letter-spacing:-.035em}
+.pl main.ld .eye p{margin:10px 0 0;max-width:40ch;font-size:var(--big);line-height:1.42}.pl main.ld .eye p a{font-size:16px;font-weight:400;color:var(--dim);white-space:nowrap}
 
 /* the plant floor, and what rides under cover */
 /* the words start and end where the right hand column above them does */
@@ -72,8 +66,8 @@
 
 @media (min-width:900px){.ld .phs{display:none}.pl main.ld .sec{padding-block:clamp(36px,3.4vw,80px)}}
 @media (max-width:899px){
-.pl main.ld .sec{padding-block:32px}.pl main.ld .cov img{aspect-ratio:auto}.pl main.ld .st-hd{display:block}.pl main.ld .st-hd p{margin-top:12px;max-width:46ch}
-.pl main.ld .cv .st-hd{padding-block:18px}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
+.pl main.ld .sec{padding-block:32px}.pl main.ld .st-hd{display:block}.pl main.ld .st-hd p{margin-top:12px;max-width:46ch}
+.ld .cv .tx{padding-block:18px}.pl main.ld .cv .say1{margin-top:12px;max-width:46ch}.pl main.ld .cv h1{font-size:clamp(2.5rem,11.2vw,5rem)}
 .pl main.ld .nxt{margin-top:14px;font-size:1.0625rem;line-height:1.42}
 .pl main.ld .led{margin-top:16px}.pl main.ld .led thead tr,.pl main.ld .led tbody tr{display:grid;grid-template-columns:1.15fr 1.15fr 1fr}.pl main.ld .led thead th{font-size:15px;padding-bottom:6px}.pl main.ld .led thead th:first-child{display:none}.pl main.ld .led{display:block}.pl main.ld .led :is(thead,tbody){display:block}.pl main.ld .led thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;clip:auto}.pl main.ld .led thead th:not(:first-child){display:block}
 .pl main.ld .led tbody th{grid-column:1/-1;padding:10px 0 5px;font-size:16px}.pl main.ld .led tbody td{padding-bottom:8px}.pl main.ld .led th b{display:block;margin:0}
@@ -82,8 +76,7 @@
 .lmp,.aq{display:block}.lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
 .aq>div+div{margin-top:32px}.pl main.ld .aq li{padding-block:9px 8px;font-size:1.0625rem}.aq li::before{top:calc(9px + .36em)}
 }
-@media (min-width:700px) and (max-width:899px){.pl main.ld .eye h3{margin-top:14px}.pl main.ld .eye p{padding-right:20px;font-size:1.0625rem}}
 @media (max-width:699px){
-.eye{display:block;margin-top:0!important}.eye>li{margin-top:6px}.eye>li+li{margin-top:14px}.eye>li+li .bed{display:inline}.ed{margin-inline:calc(-1*var(--gut));padding-left:var(--gut);overflow:hidden}.ed svg{width:min(66vw,400px)}
-.pl main.ld .eye h3{margin-top:12px;font-size:1.625rem}.pl main.ld .eye p{margin-top:5px;padding:0;max-width:52ch;font-size:1.0625rem;line-height:1.4}.ld .ed svg .cn{stroke-width:2.25;stroke-dasharray:6 2}
-.ld .fin.w{display:none}.ld .fin.t{display:block}.ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
+.eye{display:block}.eye>li{padding-top:13px}.eye>li+li{margin-top:16px}.pl main.ld .eye h3{font-size:1.5rem}.pl main.ld .eye p{margin-top:5px;max-width:52ch;font-size:1.0625rem;line-height:1.4}
+.ld .lmm svg text{display:none}.ld svg .sq{transform:scale(1.6);transform-box:fill-box;transform-origin:50% 50%}}
+@media (max-width:999px) and (max-height:599px) and (orientation:landscape){.pl main.ld .cov img{aspect-ratio:2.6}}

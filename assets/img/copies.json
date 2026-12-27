@@ -824,91 +824,6 @@
 74,
 0.943
 ],
-"home-building-site-1100.webp": [
-"e9eb2c9f7f88",
-50,
-0.936
-],
-"home-building-site-1500.webp": [
-"e9eb2c9f7f88",
-50,
-0.939
-],
-"home-building-site-480.webp": [
-"e9eb2c9f7f88",
-50,
-0.945
-],
-"home-building-site-800.webp": [
-"e9eb2c9f7f88",
-50,
-0.935
-],
-"home-container-1200.webp": [
-"3ce82c33c0b4",
-44,
-0.95
-],
-"home-container-480.webp": [
-"3ce82c33c0b4",
-44,
-0.942
-],
-"home-container-800.webp": [
-"3ce82c33c0b4",
-44,
-0.945
-],
-"home-farm-1100.webp": [
-"14025463e862",
-44,
-0.96
-],
-"home-farm-1500.webp": [
-"14025463e862",
-44,
-0.961
-],
-"home-farm-1800.webp": [
-"14025463e862",
-44,
-0.962
-],
-"home-farm-480.webp": [
-"14025463e862",
-44,
-0.956
-],
-"home-farm-800.webp": [
-"14025463e862",
-44,
-0.959
-],
-"home-lumber-truck-1100.webp": [
-"9274b5f17213",
-62,
-0.937
-],
-"home-lumber-truck-1500.webp": [
-"9274b5f17213",
-42,
-0.904
-],
-"home-lumber-truck-1800.webp": [
-"9274b5f17213",
-56,
-0.938
-],
-"home-lumber-truck-480.webp": [
-"9274b5f17213",
-62,
-0.945
-],
-"home-lumber-truck-800.webp": [
-"9274b5f17213",
-62,
-0.94
-],
 "home-scraper-1100.webp": [
 "d1b1ca1d2d98",
 74,
@@ -1484,30 +1399,30 @@
 44,
 0.956
 ],
-"lead-steel-girders-1100.webp": [
-"91644cdf67ff",
-44,
-0.978
+"lead-steel-beams-1100.webp": [
+"868be34eeb05",
+62,
+0.943
 ],
-"lead-steel-girders-1500.webp": [
-"91644cdf67ff",
-44,
-0.977
+"lead-steel-beams-1500.webp": [
+"868be34eeb05",
+74,
+0.935
 ],
-"lead-steel-girders-2400.webp": [
-"91644cdf67ff",
-44,
-0.975
+"lead-steel-beams-2400.webp": [
+"868be34eeb05",
+68,
+0.917
 ],
-"lead-steel-girders-480.webp": [
-"91644cdf67ff",
-44,
-0.974
+"lead-steel-beams-480.webp": [
+"868be34eeb05",
+50,
+0.946
 ],
-"lead-steel-girders-800.webp": [
-"91644cdf67ff",
-44,
-0.977
+"lead-steel-beams-800.webp": [
+"868be34eeb05",
+50,
+0.943
 ],
 "luke-reiter-1024.webp": [
 "75475a5ea2bb",
