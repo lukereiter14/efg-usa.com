@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var T = [      // name in the select, freight height, weight, deck, best for
-    ['Flatbed', '8\u20326\u2033', '48,000 lb', '48\u2032 or 53\u2032 deck, about 5\u2032 high', 'Steel, lumber and building materials, loaded from the side or overhead'],
+    ['Flatbed', '8\u20326\u2033', '48,000 lb', '48\u2032 or 53\u2032 deck, about 5\u2032 high', 'Steel, building materials and lumber, loaded from the side or overhead'],
     ['Step deck', '10\u2032', '48,000 lb', '37\u2032 lower and 11\u2032 upper deck, about 3\u20326\u2033 high', 'Machinery and crated freight too tall for a flatbed'],
     ['RGN', '11\u20326\u2033', '35,000 to 44,000 lb', '24\u2032 to 30\u2032 well, about 2\u2032 high', 'Equipment that drives on, and the tallest pieces'],
     ['Conestoga', '8\u2032', '44,000 lb', '48\u2032 or 53\u2032 deck, about 5\u2032 high', 'Coated steel and finished freight that has to stay covered'],

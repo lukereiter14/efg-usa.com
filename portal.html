@@ -29,7 +29,7 @@
 <link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/portal-app.css?v=7">
+<link rel="stylesheet" href="assets/portal-app.css?v=8">
 <link rel="stylesheet" href="assets/load-page.css?v=10">
 <link rel="stylesheet" href="assets/portal-tools.css?v=6">
 <link rel="stylesheet" href="assets/stops.css?v=2">
@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="assets/papers-prints.css?v=4">
 <link rel="manifest" href="portal.webmanifest">
 <meta name="apple-mobile-web-app-title" content="EFG Portal">
-<link rel="preload" href="assets/portal.js?v=20261229e" as="script">
+<link rel="preload" href="assets/portal.js?v=20261229f" as="script">
 <noscript><style>#pt-signin form,#pt-signin .pt-tabs,#pt-signin .pt-lede{display:none!important}</style></noscript>
 </head>
 <body class="pa">
@@ -54,7 +54,7 @@
 (function(){try{document.addEventListener('submit',function(e){e.preventDefault()});var on=location.hash.length>1||/[?&](code|token)/.test(location.search);[localStorage,sessionStorage].forEach(function(s){for(var i=0;i<s.length;i++)if(/^sb-.*-auth-token$/.test(s.key(i)))on=true});if(on)document.getElementById('pt-signin').hidden=true}catch(e){}})();</script>
   <div class="si-f">
     <h2 id="si-h">Sign in to EFG Portal</h2>
-    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>.</p></noscript>
+    <noscript><p class="fail">The portal needs JavaScript, which is off in your browser. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>.</p></noscript>
         <div class="pt-tabs" id="pt-tabs">
           <button type="button" id="pt-tab-in" aria-pressed="true">Sign in</button>
           <button type="button" id="pt-tab-new" aria-pressed="false">Create account</button>
@@ -127,7 +127,7 @@
     <p>Not a customer yet? <a href="send-a-load.html">Request a quote</a>.</p>
   </section>
 </main>
-<div class="ap" id="pt-dash" data-email="quote@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" hidden>
+<div class="ap" id="pt-dash" data-email="luke.reiter@efg-usa.com" data-phone="(616) 272-5369" data-tel="+16162725369" hidden>
   <nav class="ap-nav" id="pt-nav" aria-label="Portal"></nav>
   <main class="ap-main" id="main" tabindex="-1">
     <div class="pt-setpw" id="pt-setpw" hidden>
@@ -239,7 +239,7 @@
       </div>
       <p class="help pair" id="q-pair">Add a phone or an email so we can reach you.</p>
       <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
-      <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
+      <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:luke.reiter@efg-usa.com?subject=Load%20to%20quote">luke.reiter@efg-usa.com</a></span>. What you typed is still here.</p>
       <div class="fact"><button class="btn send" type="submit">Send the request</button></div>
     </form>
     <div class="done pt-done" tabindex="-1" hidden>
@@ -247,28 +247,28 @@
       <h2 class="pt-d-mail">Your email is ready.</h2>
       <p class="pt-d-real">He answers every request himself, and he stays on your load until it delivers.</p>
       <p class="pt-d-real pt-promise">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
-      <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">quote@efg-usa.com</span></b>.</p>
+      <p class="pt-d-mail">Press Send in your email app to finish. Nothing opened? Email <b><span class="nb">luke.reiter@efg-usa.com</span></b>.</p>
       <div class="pt-sum" aria-label="What this request says"><p class="pt-tag">What the request says</p><pre class="cpy" id="pt-sum"></pre></div>
       <button class="btn line again" type="button">Request another quote</button>
     </div>
   </div>
 </template>
 <footer class="af"><div class="af-in">
-  <p>Contact us at <a href="tel:+16162725369">(616) 272-5369</a> or <a href="mailto:quote@efg-usa.com">quote@efg-usa.com</a>. <a href="privacy.html">Privacy</a></p>
+  <p>Contact us at <a href="tel:+16162725369">(616) 272-5369</a> or <a href="mailto:luke.reiter@efg-usa.com">luke.reiter@efg-usa.com</a>. <a href="privacy.html">Privacy</a></p>
   <p>EFG is an independent agency. Our back office runs on Resolve Logistics.</p>
 </div></footer>
 
 <script src="assets/stops.js?v=3" defer></script>
-<script src="assets/trailer-guide.js?v=1" defer></script>
+<script src="assets/trailer-guide.js?v=2" defer></script>
 <script src="assets/quote-more.js?v=7" defer></script>
 <script src="assets/load-page.js?v=17" defer></script>
-<script src="assets/portal-app.js?v=13" defer></script>
+<script src="assets/portal-app.js?v=14" defer></script>
 <script src="assets/papers-prints.js?v=4" defer></script>
 <script src="assets/portal-tools.js?v=9" defer></script>
 <script src="assets/urgent.js?v=1" defer></script>
-<script src="assets/portal.js?v=20261229e" defer></script>
+<script src="assets/portal.js?v=20261229f" defer></script>
 <script src="assets/tech-login.js?v=3" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/send-request.js?v=5" defer></script>
+<script src="assets/send-request.js?v=6" defer></script>
 </body>
 </html>
