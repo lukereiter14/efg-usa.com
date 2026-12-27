@@ -397,14 +397,14 @@
         (l.told ? '' : '<p class="ap-behind" id="pt-behind">We could not get the latest on this load just now, so this page may be behind. <button class="pt-linkbtn" type="button">Try again</button></p>') +
         (window.EFGLoad.calm(l) ? window.EFGLoad.thanks('<p class="pt-none" id="pt-papers">Looking for paperwork.</p>') : '') +
         window.EFGLoad.extras(l) +
-        '<div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
+        '<div class="lt lt-only"><section class="lp-mapbox" aria-label="Map" hidden></section></div><div class="pt-cols"><section aria-labelledby="pt-h-spec"><h3 id="pt-h-spec">Load details</h3><div class="pt-spec">' +
         row('Equipment', esc(l.equipment)) + row('From', esc(city(l.origin))) + row('To', esc(city(l.dest))) + row('Pickup', esc(window_(l.pickup))) + row('Delivery', l.delivery && l.delivery.date ? esc(window_(l.delivery)) : '') +
         row('Rate', 'We send it to you in writing') + '</div></section>' +
-        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">' + (l.last ? 'Live tracking' : 'Where your load is') + '</h3>' +
+        '<section aria-labelledby="pt-h-where"><h3 id="pt-h-where">Where your load is</h3>' +
         app.lines(l).map(function (t) { return '<p class="pt-meta pt-live">' + esc(t) + '</p>'; }).join('') + timeline(l) + '</section></div></div>';
       mount(h, 'load', 'Load ' + l.id);
       if (!l.told) $('#pt-behind button').addEventListener('click', function () { this.disabled = true; Data.fresh(); app.next(); viewLoad(id); });
-      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) });
+      window.EFGLoad.quiet(view, l, { next: nextFrom(l), back: nextFrom(l, true) }); window.EFGTrack.draw($('.lp-mapbox', view), l, PORTAL_CONFIG.map).catch(function () { /* the page says it all without a picture */ });
       var docs = Data.getDocuments(l, !got.answered); 
       whenPapers(docs, l, function (rows, pod, lost) {
         if ($('#pt-papers')) $('#pt-papers').outerHTML = window.EFGLoad.paperwork(l, rows, pod, lost);

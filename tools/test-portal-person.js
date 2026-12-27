@@ -70,14 +70,14 @@ async function office(route) {
   const spots = [];
   for (const id of ['T-1', 'T-2', 'T-3']) {
     await go(p, '#/loads', '#pt-list'); await go(p, '#/load/live:' + id, '.pw'); ok(await once(p), id + ': name and direct line, once'); await snap(p, id);
-    spots.push(await p.evaluate(() => document.querySelector('.pw').previousElementSibling.className)); ok(await text(p, '#pw-go') === 'Contact me about this', id + ': the button');
+    spots.push(await p.evaluate(() => { const w = document.querySelector('.pw'), b = w.previousElementSibling; return b ? b.className : w.parentNode.className + ' first'; })); ok(await text(p, '#pw-go') === 'Contact me about this', id + ': the button');
     ok(await p.evaluate(() => document.querySelector('#pw-go').localName) === (id === 'T-1' ? 'button' : 'a'), id + ': the way that is open for this load');
     if (id === 'T-2') ok(/We send it to you in writing/.test(await text(p, '#pt-view')), 'the short page says how the rate comes');
     ok(await p.evaluate(() => /^Your EFG contact\nLuke Reiter\nDirect line \(616\) 272-5369\nEmail luke\.reiter@efg-usa\.com\nContact Luke any time\.$/.test(document.querySelector('.pw-t').innerText.replace(/\n+/g, '\n'))), id + ': the card: heading, name, line, email and contact any time: ' + await text(p, '.pw-t'));
     if (id !== 'T-1') { const v = await p.$eval('#pw-day option:nth-child(2)', o => o.value); await p.selectOption('#pw-day', v); const t = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(/\nContact me at: \w{3}, \w{3} \d+, \d+:00 [AP]M CT\n$/.test(t), id + ': the email carries the time: ' + t.slice(-60)); await p.selectOption('#pw-day', ''); ok(/\nContact me at: now\n$/.test(decodeURIComponent(await p.getAttribute('#pw-go', 'href'))), id + ': and now again'); }
     if (id !== 'T-1') { const m = decodeURIComponent(await p.getAttribute('#pw-go', 'href')); ok(m.startsWith('mailto:luke.reiter@efg-usa.com?') && m.includes(id) && /Please contact me about this load\./.test(m), id + ': an email about this load: ' + m); }
   }
-  ok(new Set(spots).size === 1, 'the same spot on every load: ' + spots);
+  ok(spots[0] === 'lt-side first' && spots[1] === 'pt-lh', 'first beside the timeline, or right under the title on the short page: ' + spots);
   await go(p, '#/load/live:T-1', 'button#pw-go'); await p.focus('#pw-go'); await p.keyboard.press('Enter');
   ok(await p.isVisible('#lp-problem') && await p.inputValue('#lp-p-what') === 'contact' && await p.evaluate(() => document.activeElement.id) === 'lp-p-note' && !asks.length, 'by keyboard: the form opens with "Please contact me" picked, and nothing is sent yet'); await snap(p, 'contact');
   const labels = async () => [await text(p, 'label[for=lp-p-what]'), await text(p, 'label[for=lp-p-note]')].join('|'); ok(await labels() === 'What do you need?|Anything Luke should know? (optional)', 'its two questions fit that choice: ' + await labels());

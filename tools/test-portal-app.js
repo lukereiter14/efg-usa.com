@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const real = read('portal.html'), sample = read('portal-sample.html'), app = read('assets/portal-app.js'), css = read('assets/portal-app.css'), portalJs = read('assets/portal.js'), sampleJs = read('assets/portal-sample.js');
 for (const [f, s] of [['portal.html', real], ['portal-sample.html', sample]]) {
   const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m => m[1]);
-  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : '') + ',assets/portal-market.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
+  ok(sheets.join() === 'assets/portal-app.css,assets/load-page.css,assets/load-track.css,assets/portal-tools.css,assets/stops.css,assets/urgent.css,assets/papers-prints.css' + (f === 'portal-sample.html' ? ',assets/quote-page.css' : '') + ',assets/portal-market.css', f + ': the portal wears its own style sheets and none of the marketing pages: ' + sheets);
   ok(!/class="(hd|ft|mbar)[ "]|assets\/site\.(css|js)|assets\/(motion|look|plain)/.test(s), f + ': no marketing header, footer or script');
   ok((s.match(/<header/g) || []).length === 1 && (s.match(/<nav/g) || []).length === 1 && (s.match(/<h1/g) || []).length === 1 && />EFG Portal<\/h1>/.test(s), f + ': one bar, one menu, and the name of the product');
   ok(!/portal-app\.js/.test(s) || /assets\/portal-app\.js\?v=\d+/.test(s), f + ': the frame is loaded with a version');
@@ -177,7 +177,7 @@ async function office(route) {
     ok(/T-2042[\s\S]*near Texarkana, AR, \w+ \d+, [\d:]+ [AP]M CT/i.test(await text(p, '#ap-today')) && /near Louisville, KY, \w+ \d+/i.test(await text(p, '#ap-today')), 'held, ' + name + ': the last confirmed place stays, with its time');
     const later = ago(-26); ok(!seen.includes(await p.evaluate(x => EFGLoad.at(x), later)), 'held, ' + name + ': the later arrival time is not on Home');
     await go(p, '#/loads'); seen = await text(p, '#pt-list'); ok(!TELLS.test(seen) && !await p.$('.lp-flag') && !seen.includes(await p.evaluate(x => EFGLoad.at(x), later)), 'held, ' + name + ': nor does the list: ' + (TELLS.exec(seen) || [''])[0]);
-    for (const id of ['T-2042', 'T-2043', 'T-2031']) { await go(p, '#/load/live:' + id); seen = await p.evaluate(() => document.querySelector('#pt-view').textContent).then(s => s.replace(/It is late/g, '')); ok(!TELLS.test(seen) && !await p.$('.lp-alert') && !/Estimated/.test(seen), 'held, ' + name + ': nor the page of ' + id + ': ' + (TELLS.exec(seen) || [''])[0]); if (id === 'T-2043') ok(/What happens next: the truck gets to Nashville, TN/.test(seen), 'held: the next step is the plain one'); }
+    for (const id of ['T-2042', 'T-2043', 'T-2031']) { await go(p, '#/load/live:' + id); seen = await p.evaluate(() => document.querySelector('#pt-view').textContent).then(s => s.replace(/It is late/g, '')); ok(!TELLS.test(seen) && !await p.$('.lp-alert') && !/Expected arrival/.test(seen), 'held, ' + name + ': nor the page of ' + id + ': ' + (TELLS.exec(seen) || [''])[0]); if (id === 'T-2043') ok(await p.evaluate(() => [...document.querySelectorAll('.lt-dl > div')].some(x => /^Next stopNashville, TN/.test(x.textContent))), 'held: the next stop is told plainly'); }
     await p.context().close();
   }
   // one mark opens one thing only

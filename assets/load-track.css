@@ -1,0 +1,98 @@
+/* How one load is tracked (load-track.js): the map, the answer beside it, the timeline. Names for colors come from portal-app.css. The map wears the finish of the map on Home, in light and dark alike. */
+.lt{display:grid;margin:18px calc(-1*var(--gut)) 0;border-block:1px solid var(--line)}
+.lt .lp-mapbox{display:flex;flex-direction:column;min-width:0;background:#1F2328}
+.lt-map{position:relative;overflow:hidden;background:#1F2328}
+.lt-map svg{display:block;max-width:none}
+.lt-map text{font-family:var(--disp)}
+.lt-sea{fill:#1F2328}
+.lt-by{fill:#292F35}
+.lt-us{fill:#3A444D;stroke:#82909B;stroke-width:1;vector-effect:non-scaling-stroke}
+.lt-prov,.lt-lines{fill:none;stroke:#1F2328;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.lt-r1,.lt-r2,.lt-edge,.lt-togo,.lt-gone{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.lt-r1{stroke:#64727E;stroke-width:1.3}
+.lt-r2{stroke:#4B5761;stroke-width:.9}
+.lt-edge{stroke:#16191C;stroke-width:9}
+.lt-togo{stroke:#E6EAEC;stroke-width:4}
+.lt-gone{stroke:#FF7A35;stroke-width:5}
+.lt-dash{stroke-dasharray:2 9}
+.lt-pin circle,.lt-num rect{fill:#fff;stroke:#16191C;stroke-width:2}
+.lt-pin .lt-in{fill:#1F2328;stroke:none}
+.lt-pin[data-on=true] circle:first-child,.lt-num[data-on=true] rect{fill:#FF7A35}
+.lt-num text{fill:#16191C;font-weight:800}
+.lt-truck>circle:first-child{fill:#F2641B;stroke:#fff;stroke-width:2.5}
+.lt-truck path{fill:#fff}
+.lt-truck .lt-wh{fill:#fff;stroke:#F2641B;stroke-width:1}
+.lt-nm text{paint-order:stroke;stroke:rgba(22,25,28,.92);stroke-width:4.5px;stroke-linejoin:round;fill:#fff}
+.lt-nm .lt-n1{font-weight:700}
+.lt-nm .lt-n2{fill:#D5DBDF}
+.lt-nm .lt-ct{fill:#B4BEC6;stroke:rgba(45,53,60,.9);stroke-width:3px}
+.lt-cd{fill:#B4BEC6}
+.lt-st{fill:#8B98A3;font-weight:700;letter-spacing:.12em}
+.lt-sh rect{fill:#1F2328;stroke:#B4BEC6;stroke-width:1}
+.lt-sh text{fill:#E6EAEC;font-weight:700}
+.lt-cap{padding:10px var(--gut) 11px;background:#16191C;font-size:.9375rem;line-height:1.45;color:#D5DBDF;text-wrap:pretty}
+.lt-cap span{color:#A3AEB7}
+
+.lp-now{padding:18px var(--gut) 12px}
+.lt-h{font:800 1.625rem/1.15 var(--disp);letter-spacing:-.015em;color:var(--head);text-wrap:balance}
+.lt-h b{font-weight:800}
+.lt-sub{margin-top:5px;font-size:.9375rem;color:var(--steel)}
+/* on a phone the line under the map stands right above it and has just said this */
+@media (max-width:999px){.lt[data-here] .lt-sub{display:none}}
+.lt-dl{margin-top:14px}
+.lt-dl>div{display:grid;grid-template-columns:7.75rem minmax(0,1fr);gap:0 12px;align-items:baseline;padding:10px 0 9px;border-top:1px solid var(--line)}
+.lt-dl dt{font-size:.9375rem;line-height:1.35;color:var(--steel)}
+.lt-dl dd{font:700 1.0625rem/1.35 var(--disp);color:var(--head);overflow-wrap:anywhere}
+.lt-dl small{display:block;margin-top:1px;font:400 .9375rem/1.4 var(--disp);color:var(--steel)}
+.lt-asof{padding-top:10px;border-top:1px solid var(--line)}
+.lp-now .pp-night{margin-top:8px}
+
+/* new since the last look: one line, the list one press away */
+.lt-new:empty{display:none}
+.lt-new #pp-new{margin-top:16px;padding:0 14px}
+.lt-new summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:48px;cursor:pointer;list-style:none}
+.lt-new summary::-webkit-details-marker{display:none}
+.lt-new summary::after{content:"";width:8px;height:8px;margin:-5px 2px 0 auto;border:solid var(--deep);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lt-new details[open]>summary::after{margin-top:3px;transform:rotate(225deg)}
+.lt-new ul{padding:0 0 12px}
+
+.lt-cols{display:grid;gap:26px clamp(28px,4vw,64px);margin-top:24px}
+.lt-cols>*{min-width:0}
+.lt-hh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lt-hh .lp-count{font-weight:700}
+.lt-side>.pw{margin-top:0}
+.lt-side>.pw+.pt-sec{border-top:0;padding-top:0}
+.lt-side :is(.pt-docs,.lp-asked)>li:last-child{border-bottom:0}
+.lt-side .pt-sec:has(>details){margin-top:0;padding-block:4px}
+.lt-side .pt-sec:not(:has(>details)):has(+.pt-sec>details){padding-bottom:16px}
+.lt-side .pt-sec:has(>details)>details>summary{min-height:52px}
+.lt-steps li[data-next]{min-height:0}
+.lt-t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.lt-pl{color:var(--steel)}
+[data-state=done]>.lt-t .lt-pl,[data-state=now]>.lt-t .lt-pl{color:var(--head)}
+[data-next]>.lt-t :is(.pt-sn b,.lt-pl){font-weight:700;color:var(--head)}
+.lt-m{display:block;font-size:.9375rem;line-height:1.45;color:var(--ink)}
+.lt-m b{font-weight:700}
+.lt-steps .lp-pend{display:block}
+[data-state=off]>.pt-hex{background:var(--steel)}
+.lt-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.lt-photos figure{margin:0}
+.lt-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:var(--sub)}
+.lt-photos figcaption{padding-top:5px;font-size:.9375rem;line-height:1.35;color:var(--steel)}
+.lt-photos b{display:block;color:var(--head)}
+
+@media (min-width:1000px){
+  .lt{grid-template-columns:minmax(0,1.9fr) minmax(20rem,1fr);margin-inline:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .lt:has(>.lp-mapbox[hidden]){grid-template-columns:none}
+  .lt .lp-mapbox .lt-map{flex:1;min-height:440px}
+  .lt-map svg{position:absolute;inset:0}
+  .lp-now{padding:22px 24px 14px}
+  .lt-h{font-size:1.875rem}
+  .lt-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .lt-top:has(>.lp-thx){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 40px}
+  .lt-top .lt-photos{order:1;width:30rem;align-self:start;margin-top:22px}
+  .lt-top:not(:has(>.lp-thx)) .lt-photos{width:auto;max-width:40rem}
+}
+@media (max-width:599px){.lt-top .pt-docs li{flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px}.lt-top .pt-docs .pt-dl{flex:none;width:auto}}
+@media (max-width:339px){.lt-dl>div{grid-template-columns:none}}
+@media print{.lt-map{-webkit-print-color-adjust:exact;print-color-adjust:exact}.lt{break-inside:avoid}}
