@@ -71,6 +71,15 @@
   function back() { safe(function () { var h = localStorage.getItem(HELD); if (h !== null) { unpack(h); localStorage.removeItem(HELD); } }); }
 
   /* ---- numbers handed over by a tool: only these fields, only text, never longer than the box they go in */
+  // notes longer than their box stop at the end of a line, and the first line says how much is missing
+  function fit(v, most) {
+    if (v.length <= most) return v;
+    var all = v.split('\n'), kept = [], room = most - 160;
+    while (all.length && all[0].length + 1 <= room) { room -= all[0].length + 1; kept.push(all.shift()); }
+    if (!kept.length) { kept.push(all[0].slice(0, room)); all[0] = all[0].slice(room); }
+    var n = all.filter(function (l) { return l.trim(); }).length;
+    return 'The last ' + (n === 1 ? 'line of this plan does' : n + ' lines of this plan do') + ' not fit in this box. Print the plan and email it to us with this request.\n\n' + kept.join('\n').trim();
+  }
   function clean(d) {
     var out = {}, any = false;
     Object.keys(CARRY).forEach(function (k) {
@@ -78,7 +87,7 @@
       if (k !== 'description') v = v.replace(/\s+/g, ' ');
       if (k === 'pickup_date' && !/^\d{4}-\d\d-\d\d$/.test(v)) v = '';
       if (k === 'stops' && v.length > CARRY.stops) v = '';      // a list that is cut is no list. The form checks what is in it
-      if (v) { out[k] = v.slice(0, CARRY[k]); any = true; }
+      if (v) { out[k] = k === 'description' ? fit(v, CARRY[k]) : v.slice(0, CARRY[k]); any = true; }
     });
     return any ? out : null;
   }

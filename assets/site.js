@@ -9,6 +9,13 @@
   [].slice.call(document.images).forEach(function (i) { if (i.complete && !i.naturalWidth) drop(i); });   // those that failed before this ran
 })();
 
+// The soft change between pages needs both pages to ask for it (look.css). The portal and the moved addresses don't, and the browser then logs an error, so it is not started for those.
+window.addEventListener('pageswap', function (e) {
+  var t = e.viewTransition, to = e.activation && e.activation.entry && e.activation.entry.url; if (!t) return;
+  [t.ready, t.finished].forEach(function (p) { if (p) p.catch(function () {}); });
+  if (!to || /\/portal(?:[-.\/?#]|$)/.test(to)) t.skipTransition();
+});
+
 // Escape closes the phone menu and puts the focus back on its button.
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;

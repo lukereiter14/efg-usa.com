@@ -17,7 +17,7 @@ module.exports = {
       ['Rebar and bar', 'Flatbed', 'Bundles of 2,000 to 5,000 lb, 20 to 60 ft long'],
       ['Fabricated steel', 'Step deck or flatbed', 'Height, and where the crane can pick it']
     ],
-    change: 'Beams longer than the deck go to a stretch trailer. A fabrication over about 8\u20322\u2033 tall drops to a step deck.',
+    change: 'Beams longer than the deck go to a stretch trailer. A fabrication over about 8\u20326\u2033 tall drops to a step deck.',
     load: 'Overhead crane, C-hook or magnet at the mill. Forklift from the side at most service centers.',
     secure: 'From 5,000 lb up, a coil is tied down by the way its eye faces, and one lying on its side needs timbers or chocks under it. {49 CFR 393.120}',
     cover: 'Beams, plate and hot-rolled often ride open. Mills usually name the tarp for cold-rolled and coated coil.',
@@ -237,7 +237,7 @@ module.exports = {
       ['Cooling towers', 'Flatbed or step deck', 'Hollow panels that crush under a strap'],
       ['Boilers', 'Step deck', 'Pipe stubs and controls on the outside']
     ],
-    change: 'Over about 8\u20322\u2033 tall it leaves the flatbed for a step deck. A chiller too tall for that goes in a well.',
+    change: 'Over about 8\u20326\u2033 tall it leaves the flatbed for a step deck. A chiller too tall for that goes in a well.',
     load: 'A roof crane by the hour. The truck is there before the pick, on the side of the building the crane can reach.',
     secure: 'Straps cross the base rail or the skid. A strap over the coil bends the fins and can get the unit refused.',
     cover: 'Coils and controls stay covered: factory wrap, a smoke tarp up front, or a conestoga.',
