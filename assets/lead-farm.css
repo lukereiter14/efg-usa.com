@@ -54,8 +54,8 @@
 .cvo,.cvo.rt{display:block}.wid{aspect-ratio:1.75;height:auto;min-height:0}.pl main.ld .wid img{object-position:92% 72%}.rt .wid{aspect-ratio:2.4}.pl main.ld .rt .wid img{object-position:0 34%}
 /* the picture is wider than the screen, so the machine fills it: 13 to 85% across, from just over the cab to under the last row unit */
 .ld .cov{position:relative;aspect-ratio:1.2}.pl main.ld .cov img{position:absolute;left:-18%;bottom:0;width:139%;max-width:none}
-/* on a phone the words come first, so no photo lies on another */
-.cvo,.cvo.rt{display:flex;flex-direction:column;align-items:stretch}.cvo .cvt{order:1}.cvo .wid{order:2;flex:none}.cvo .cvt{padding:26px var(--gut) 32px}
+/* on a phone: the heading, its photo, then its rows */
+.cvo,.cvo.rt{display:flex;flex-direction:column;align-items:stretch}.cvo .cvt{display:contents}.cvo .cvt>*{order:3;margin-inline:var(--gut)!important}.cvo .cvt>.bh{order:1;margin-block:26px 16px!important}.cvo .wid{order:2;flex:none}.cvo .cvt>:last-child{margin-bottom:32px!important}
 .cvo dl>div{gap:0 12px;padding-block:9px 7px}.pl main.ld .cvo :is(dt,dd){font-size:1.0625rem}
 .lmp,.aq{display:block}.lmm{margin-inline:calc(-1*var(--gut) + 6px)}.lml{margin-top:10px}.pl main.ld .lml tbody :is(th,td){padding:6px 0 4px;font-size:1.0625rem}
 .aq>div+div{margin-top:32px}.pl main.ld .aq li{padding-block:9px 8px;font-size:1.0625rem}.aq li::before{top:calc(9px + .36em)}
