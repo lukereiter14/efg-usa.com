@@ -1,11 +1,11 @@
-// Writes the trend, the cycle and the moves into open-deck-market.html from the official file in tools/data. No libraries.
+// Writes the trend, the cycle and the moves into open-deck-market.html from the official file in tools/data, and the same line for the Market section of the portal into assets/market-trend.json. No libraries.
 //   node tools/make-insights.js --get         download the newest official file, then rebuild (needs fred.stlouisfed.org; behind a proxy put NODE_USE_ENV_PROXY=1 in front)
 //   node tools/make-insights.js new.csv       take a file you saved from that address, then rebuild
 //   node tools/make-insights.js               rebuild from the file already here
-//   node tools/make-insights.js --check       say if the page and the file disagree
+//   node tools/make-insights.js --check       say if the page or the portal's file is behind
 'use strict';
 const fs = require('fs'), path = require('path'), R = require('../assets/insights.js');
-const root = path.join(__dirname, '..'), SRC = path.join(__dirname, 'data/insights-source.json'), PAGE = path.join(root, 'open-deck-market.html'), MONTHS = 120;
+const root = path.join(__dirname, '..'), SRC = path.join(__dirname, 'data/insights-source.json'), PAGE = path.join(root, 'open-deck-market.html'), FEED = path.join(root, 'assets/market-trend.json'), MONTHS = 120, SHORT = 60;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 function parse(text, id) {
@@ -60,11 +60,22 @@ function parts(rows, src) {
   return { chart, moves, words, source };
 }
 
+// the last five years of the same line, the same reading and the season, for assets/portal-market.js. Heights on a picture, never a figure
+function feed(rows, src) {
+  const all = R.trend(rows), st = R.now(all), p = parts(rows, src).chart, data = JSON.parse(/id="in-data">(.*?)<\/script>/.exec(p)[1]).slice(-SHORT);
+  return JSON.stringify({
+    _how: 'Written by tools/make-insights.js. Do not edit: change the words in assets/insights.js, then run it. points: month and height on the picture, 0 is the top.',
+    last: st.last, phase: st.phase.id, head: st.phase.plain, line: st.phase.line, mid: +/class="same" style="top:([\d.]+)%/.exec(p)[1], points: data.map(d => [d[0], d[1]]),
+    seasons: R.SEASONS.map(s => ({ from: s.from, when: s.when, now: s.now })),
+    source: { name: 'US Bureau of Labor Statistics, producer prices for long-distance specialized trucking', when: R.month(st.last), url: src.page }
+  }, null, 1).replace(/\[\s+("[\d-]+"),\s+([\d.]+)\s+\]/g, '[$1, $2]') + '\n';
+}
+
 function fill(html, p) {
   for (const k in p) { const a = `<!--in:${k}-->`, b = `<!--/in:${k}-->`, i = html.indexOf(a), j = html.indexOf(b); if (i < 0 || j < i) throw new Error('The page lost its mark ' + a); html = html.slice(0, i + a.length) + p[k] + html.slice(j); }
   return html;
 }
-module.exports = { parse, parts, fill, MONTHS };
+module.exports = { parse, parts, fill, feed, MONTHS };
 
 if (require.main === module) (async () => {
   const src = JSON.parse(fs.readFileSync(SRC, 'utf8')), file = path.join(root, src.file), arg = process.argv[2], old = fs.readFileSync(file, 'utf8');
@@ -77,8 +88,8 @@ if (require.main === module) (async () => {
     if (is < was) throw new Error('The new file ends in ' + is + ', older than the one here (' + was + ').');
     const d = new Date(); src.read = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); delete src.readNote;
   }
-  const html = fs.readFileSync(PAGE, 'utf8'), out = fill(html, parts(rows, src));
-  if (arg === '--check') { console.log(out === html ? 'the page matches the file' : 'OUT OF DATE open-deck-market.html: run node tools/make-insights.js'); process.exit(out === html ? 0 : 1); }
+  const html = fs.readFileSync(PAGE, 'utf8'), out = fill(html, parts(rows, src)), trend = feed(rows, src);
+  if (arg === '--check') { const late = [out === html ? '' : 'open-deck-market.html', fs.existsSync(FEED) && fs.readFileSync(FEED, 'utf8') === trend ? '' : 'assets/market-trend.json'].filter(Boolean); console.log(late.length ? 'OUT OF DATE ' + late.join(' and ') + ': run node tools/make-insights.js' : 'the page and the portal match the file'); process.exit(late.length ? 1 : 0); }
   if (text !== old) { fs.writeFileSync(file, 'observation_date,' + src.id + '\n' + rows.map(r => r[0] + '-01,' + r[1].toFixed(3)).join('\n') + '\n'); fs.writeFileSync(SRC, JSON.stringify(src, null, 2) + '\n'); }
-  fs.writeFileSync(PAGE, out); const s = R.now(R.trend(rows)); console.log('Newest month ' + s.last + '. ' + s.phase.name + ' since ' + s.since + '.');
+  fs.writeFileSync(PAGE, out); fs.writeFileSync(FEED, trend); const s = R.now(R.trend(rows)); console.log('Newest month ' + s.last + '. ' + s.phase.name + ' since ' + s.since + '.');
 })().catch(e => { console.error(e.message); process.exit(1); });
