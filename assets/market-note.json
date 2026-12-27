@@ -2,6 +2,7 @@
   "_how": "The monthly note on open-deck-market.html lives here. The trend, the cycle and the suggested moves do not: tools/make-insights.js writes those. Each month: change updated, month, the readings and the sources, then run node tools/test-market-note.js. Direction words only: up, down, flat, tight, loose, tighter, looser. A season row with no backing for a direction leaves dir out. DAT's region tables are rate directions, not truck counts: keep saying so. Never a dollar figure, a rate per mile or a percent. Every source needs a link and its date. If nothing newer than last month was published, say so in reading.newest.",
   "updated": "2026-12-23",
   "month": "December 2026",
+  "portal": { "_how": "What the Sources link in the Market section of the portal lists, beside the federal figures. Each month: the report that shows how flatbed stands against last year.", "src": ["dat1221", "mdotcut"] },
   "reading": {
     "word": "Tight",
     "text": "More flatbed freight is chasing fewer trucks than a year ago, and the week before Christmas was tighter than the week before it.",

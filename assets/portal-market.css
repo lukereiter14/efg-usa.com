@@ -1,51 +1,60 @@
-/* Market in the portal (portal-market.js). Colors and lettering come from portal-app.css. */
-.mk-dir{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--head);white-space:nowrap}
-.mk-dir svg{flex:none;width:22px;height:22px;margin-top:-3px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
-#mk h4{margin:0 0 4px;font:700 1rem/1.3 var(--disp);color:var(--head)}
-#mk-now .mk-do,#mk-now>h4{margin-top:18px}#mk-now>h4+.mk-do{margin-top:0}
-#mk>.ap-p p{max-width:66ch}
-#mk p,.mk-do b,.mk-src li{overflow-wrap:anywhere}
-.mk-top{display:grid;gap:16px 48px}
-.mk-word .mk-dir{gap:12px;font:800 2rem/1.2 var(--disp);letter-spacing:-.01em}
-.mk-of{display:block;font-weight:700;color:var(--steel)}
-.mk-is{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 8px}
-.mk-word svg{width:36px;height:36px}
-.mk-say{margin-top:4px;font-size:1.0625rem;color:var(--ink)}
-.mk-old{margin-bottom:12px;padding:10px 14px;border-left:4px solid var(--steel);background:var(--quiet);color:var(--ink)}
-.mk-fine{font-size:.9375rem;color:var(--steel)}
-.mk-ref{display:inline-block;min-width:24px;padding:3px 4px 1px;border-radius:3px;background:var(--sub);color:var(--head);font:700 .8125rem/1.3 var(--disp);text-align:center;text-decoration:none}
-.mk-ref+.mk-ref{margin-left:4px}
-.mk-ref:hover{text-decoration:underline}
-.mk-do{display:grid;gap:12px 48px;margin-top:10px}
-.mk-do b,.mk-rows b,.mk-mine b{color:var(--head)}
-.mk-two{display:grid;gap:22px 48px}
-.mk-rows li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}
-.mk-rows p{grid-column:1/-1}
-.mk-rows+.mk-fine,.mk-two+.mk-fine,.mk-more+.mk-fine{margin-top:10px}
-.mk-sea{margin-top:10px}
-.mk-sea strong{color:var(--ink)}
-.mk-sea p:empty{display:none}
-.mk-cur b i{display:table;margin-top:4px;padding:2px 8px 0;border:1px solid var(--field);border-radius:3px;font-size:.875rem;font-weight:700;color:var(--text);white-space:nowrap}
-.mk-more{border-top:1px solid var(--line)}
-.mk-more>summary{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-decoration:underline;text-underline-offset:4px;list-style:none;cursor:pointer}
-.mk-more>summary::-webkit-details-marker{display:none}
-.mk-more>.mk-sea{margin-top:0}
-.mk-mine{display:grid;gap:0 48px;margin-top:10px}
-.mk-mine li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 0 6px;border-top:1px solid var(--line)}
-.mk-mine small{display:block;font-size:.9375rem;font-weight:400;color:var(--steel)}
-.mk-mine+.mk-fine,.pt-spec+.mk-fine{margin-top:8px}
-.mk-nil{font-size:.9375rem;color:var(--steel);text-align:right}
-.msgf.mk-pick{max-width:none;margin-top:12px;gap:14px 20px}
-.mk-pick+#mk-got+.mk-fine{margin-top:12px}
-.mk-past li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;border-top:1px solid var(--line)}
-.mk-past a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--head);text-underline-offset:4px}
-.mk-src{padding-left:1.5rem;list-style:decimal}
-.mk-src li{padding:6px 0 6px 4px}
-.mk-src a{padding:4px 0;color:var(--head);font-weight:700;text-underline-offset:4px}
-.mk-src span{color:var(--steel);font-size:.9375rem;white-space:nowrap}
+/* Market in the portal (portal-market.js). Lettering and the light colors come from portal-app.css. The dark card wears the colors of open-deck-market.html. */
+.mk-top{display:grid;gap:12px}
+.mk-card{min-width:0;padding:18px var(--gut) 14px;border-radius:4px;background:#1F2328;color:#fff;--fog:#D5DADD;--up:#FF7632;--dn:#B4C0C9}
+.mk-of{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font:700 .9375rem/1.4 var(--disp);color:var(--fog)}
+.mk-card h3{max-width:34ch;margin-top:10px;font:800 clamp(1.75rem,1.35rem + 1.5vw,2.625rem)/1.1 var(--disp);letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere}
+.mk-say{max-width:56ch;margin-top:10px;font-size:1.0625rem;color:var(--fog);overflow-wrap:anywhere;text-wrap:pretty}
+.mk-fig{margin:18px 0 0}
+.mk-plot{position:relative;padding:28px 6px 22px 0}
+.mk-end{position:absolute;left:0;top:0;font:700 .875rem/1.4 var(--disp);color:#fff}
+.mk-end.lo{top:auto;bottom:0}
+.mk-in{position:relative;height:clamp(130px,15vw,210px)}
+.mk-in svg{display:block;width:100%;height:100%;overflow:visible}
+.mk-in path{fill:none;vector-effect:non-scaling-stroke}
+.mk-in .z{stroke:#8C979F}
+.mk-in .l{stroke-width:2.5;stroke-linejoin:round}
+.mk-in .hi .l{stroke:var(--up)}.mk-in .hi .f{fill:var(--up);opacity:.26}
+.mk-in .lo .l{stroke:var(--dn)}.mk-in .lo .f{fill:var(--dn);opacity:.26}
+.mk-dot{position:absolute;left:100%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px #1F2328}
+.mk-now{position:absolute;right:-6px;padding-bottom:12px;transform:translateY(-100%);font:800 1rem/1.2 var(--disp);color:#fff}
+.mk-years{position:relative;height:20px;margin:6px 6px 0 0;border-top:1px solid #434C55;padding-top:4px;font:400 .875rem/1.3 var(--disp);color:var(--fog)}
+.mk-years span{position:absolute;transform:translateX(-50%)}
+.mk-years span:first-child{transform:translateX(-20%)}
+.mk-fig figcaption{margin-top:12px;font-size:.875rem;line-height:1.4;color:var(--fog)}
+.mk-do,.mk-where{min-width:0;padding:16px var(--gut) 18px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+#mk h4{font:800 1.125rem/1.3 var(--disp);color:var(--head)}
+.mk-do{display:flex;flex-direction:column}
+.mk-do ol{margin-top:8px;counter-reset:n}
+.mk-do ol li{display:grid;grid-template-columns:1.5rem minmax(0,1fr);padding:12px 0 10px;border-top:1px solid var(--line);font:700 1.0625rem/1.35 var(--disp);color:var(--ink);counter-increment:n;overflow-wrap:anywhere}
+.mk-do ol li::before{content:counter(n);font-weight:800;color:var(--deep)}
+.mk-q>summary{display:flex;align-items:center;width:max-content;min-height:44px;font-weight:700;color:var(--text);text-decoration:underline;text-underline-offset:4px;list-style:none;cursor:pointer}
+.mk-q>summary::-webkit-details-marker{display:none}
+.mk-do .mk-q{border-top:1px solid var(--line)}
+#mk-year>div{padding:0 0 12px}
+.mk-do .btn{align-self:start;margin-top:8px}
+#mk-year b,.mk-full b{color:var(--head)}
+#mk-year p{font-size:.9375rem;color:var(--steel)}
+.mk-where{display:grid;gap:16px 48px;margin-top:12px;padding-bottom:12px}
+.mk-where dl{margin-top:8px}
+.mk-where dl>div{display:grid;grid-template-columns:8.25rem minmax(0,1fr);gap:0 12px;padding:9px 0 7px;border-top:1px solid var(--line)}
+.mk-where dt{font-weight:700;color:var(--steel)}
+.mk-where .hi dt{color:var(--deep)}
+.mk-where dd{font-weight:700;color:var(--ink)}
+.mk-foot{display:grid;gap:12px;margin-top:8px}
+.mk-foot .btn{justify-self:start}
+.mk-foot .mk-q>:not(summary){max-width:66ch;padding-bottom:10px;overflow-wrap:anywhere}
+.mk-foot li{padding:5px 0}
+.mk-foot li a{font-weight:700;color:var(--head);text-underline-offset:4px}
+.mk-foot li span,.mk-foot .mk-q>p{font-size:.9375rem;color:var(--steel)}
+.mk-foot .mk-q>p a{font-weight:700;color:var(--text);white-space:nowrap}
+.mk-full p+p{margin-top:8px}
 .mk-line{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:-8px 0 12px}
 .mk-line a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
-@media (min-width:760px){.msgf.mk-pick{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-do{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-mine{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1100px){.mk-top,.mk-two{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-sea li{grid-template-columns:15rem 7rem minmax(0,1fr) minmax(0,1fr);gap:16px}.mk-sea p{grid-column:auto}.mk-sea li>b:has(+p){grid-column:1/3}}
+@media (max-width:379px){.mk-do ol li{grid-template-columns:1.25rem minmax(0,1fr);font-size:1rem}}
+@media (min-width:700px){.mk-card{padding:24px 28px 18px}.mk-do,.mk-where{padding-inline:28px}.mk-where{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.mk-top:not(.one){grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.mk-do{padding-block:24px}.mk-do ol li{padding:17px 0 15px;font-size:1.1875rem}.mk-do .btn{margin-top:auto}}
+@media (prefers-color-scheme:dark){.mk-card{border:1px solid var(--line)}}
+@media print{.mk-card,.mk-card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (forced-colors:active){.mk-in path,.mk-dot{forced-color-adjust:none}}
 /* The menu with one more entry: on a phone all of them stand in the bar, evenly, and nothing is cut off. */
 @media (max-width:479px){.ap-nav{justify-content:space-between;padding-inline:calc(var(--gut) - 6px)}.ap-nav a{padding-inline:4px;font-size:.875rem}}

@@ -6,25 +6,30 @@
   // One lap of the market, in order. up = the line is rising, over = it is above the year before
   var PHASES = [
     { id: 'firming', name: 'Firming', over: false, up: true, where: 'Below the year before, rising', head: 'Looser than a year ago, but firming up',
+      plain: 'Trucks are easier to get than a year ago, for now', line: 'You have a good choice of trucks. Set dates for big loads early to keep it.',
       means: 'Trucks are still easier to find than a year ago, but the easy stretch is ending. Short notice starts to cost you choice.',
       moves: [['Set project dates now', 'Fix the dates and sizes of big jobs before trucks get harder to find.'], ['Add a day of notice', 'Start sending loads a day sooner, before you need to.']] },
     { id: 'tightening', name: 'Tightening', over: true, up: true, where: 'Above the year before, rising', head: 'Tighter than a year ago, and still tightening',
+      plain: 'Trucks are harder to get than a year ago', line: 'More notice and a wider pickup window give you more choice.',
       means: 'Trucks usually get harder to find. Loads with short notice or one fixed hour tend to be the first left waiting.',
       moves: [['Book earlier', 'Send the load as soon as the order is firm. Every extra day gives you more trucks to choose from.'], ['Widen the window', 'Two or three days for pickup fits far more trucks than one fixed hour.']] },
     { id: 'easing', name: 'Easing', over: true, up: false, where: 'Above the year before, falling', head: 'Tighter than a year ago, but easing',
+      plain: 'Trucks are harder to get than a year ago, but easing', line: 'Your choice of trucks is improving. Keep early notice on wide, tall and heavy loads.',
       means: 'Trucks are usually getting easier to find, though not as easy as a year ago. Wide and heavy loads tend to ease last.',
       moves: [['Look again at repeat freight', 'Plans made at the tightest point may no longer fit. Ask for fresh quotes.'], ['Keep your notice', 'Hold the early booking on wide, tall and heavy loads.']] },
     { id: 'softening', name: 'Softening', over: false, up: false, where: 'Below the year before, falling', head: 'Looser than a year ago, and still loosening',
+      plain: 'Trucks are easier to get than a year ago', line: 'You have more choice of trailer and of pickup day.',
       means: 'More trucks are usually looking for freight. Shippers have more choice of trailer and of day.',
       moves: [['Set up steady freight', 'It is a good time to agree on repeat loads for the months ahead.'], ['Ask for the exact trailer', 'With more trucks open, hold out for the deck that fits: step deck, conestoga or RGN.']] }
   ];
+  // plain and line (above), when and now (below) are the short words the Market section of the portal shows. make-insights.js hands them over in assets/market-trend.json
   // from = the first day of each season, as month * 100 + day
   var SEASONS = [
-    { id: 'winter', from: 108, name: 'January and February', moves: [['Plan spring now', 'Set the dates and sizes for March to May freight while there is time to find the right trailer.'], ['Allow a winter day', 'Snow and ice can shut a region for days. Leave room at both ends.']] },
-    { id: 'spring', from: 215, name: 'Spring', moves: [['Get ahead of the thaw', 'Michigan cuts axle weights on its seasonal roads in spring. Move heavy loads first, or ask about an all-season route.'], ['Say everything up front', 'Size, weight, tarps and how it loads. The wrong truck is slow to replace.']] },
-    { id: 'summer', from: 516, name: 'Building season', moves: [['Keep a second date', 'Building and farm freight move at once, and a storm can pull trucks to the coast.'], ['Load fast', 'A short, sure loading time makes a load easier to cover.']] },
-    { id: 'fall', from: 1101, name: 'Before the holidays', moves: [['Ship before the holidays', 'Job sites and mills close around Christmas. Move what you can before that week.'], ['Say if it needs cover', 'Tarps or a conestoga should be settled before pickup, not at it.']] },
-    { id: 'holiday', from: 1201, name: 'Over the holidays', moves: [['Check who is open', 'Job sites and mills close around Christmas and New Year. Confirm both ends before you set a date.'], ['Plan spring now', 'Set the dates and sizes for March to May freight in January.']] }
+    { id: 'winter', from: 108, name: 'January and February', when: 'January and February', now: ['Allow an extra day for snow and ice', 'Keep pickup windows wide', 'Set spring dates and sizes now'], moves: [['Plan spring now', 'Set the dates and sizes for March to May freight while there is time to find the right trailer.'], ['Allow a winter day', 'Snow and ice can shut a region for days. Leave room at both ends.']] },
+    { id: 'spring', from: 215, name: 'Spring', when: 'Mid-February to mid-May', now: ['Check Michigan spring weight limits', 'Book ahead as building season starts', 'Send size, weight and tarps up front'], moves: [['Get ahead of the thaw', 'Michigan cuts axle weights on its seasonal roads in spring. Move heavy loads first, or ask about an all-season route.'], ['Say everything up front', 'Size, weight, tarps and how it loads. The wrong truck is slow to replace.']] },
+    { id: 'summer', from: 516, name: 'Building season', when: 'Mid-May to October', now: ['Book early for building season', 'Keep a second pickup date ready', 'Leave room for storms on the coast'], moves: [['Keep a second date', 'Building and farm freight move at once, and a storm can pull trucks to the coast.'], ['Load fast', 'A short, sure loading time makes a load easier to cover.']] },
+    { id: 'fall', from: 1101, name: 'Before the holidays', when: 'November', now: ['Ship before the holiday weeks', 'Settle tarps before pickup day', 'Ask about December closing dates'], moves: [['Ship before the holidays', 'Job sites and mills close around Christmas. Move what you can before that week.'], ['Say if it needs cover', 'Tarps or a conestoga should be settled before pickup, not at it.']] },
+    { id: 'holiday', from: 1201, name: 'Over the holidays', when: 'December to early January', now: ['Confirm holiday hours at both ends', 'Set January pickup dates now', 'Start planning spring freight'], moves: [['Check who is open', 'Job sites and mills close around Christmas and New Year. Confirm both ends before you set a date.'], ['Plan spring now', 'Set the dates and sizes for March to May freight in January.']] }
   ];
   var LEVEL = 0.5, STEADY = 0.3, HOLD = 3;   // closer than LEVEL is "about the same"; a monthly move under STEADY is "steady"; a turn counts after HOLD months
 

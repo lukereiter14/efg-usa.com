@@ -37,10 +37,17 @@ ok(html.includes('aria-valuetext="' + R.span(rows[rows.length - 1][0])) && html.
   ok(g.status === 1 && g.stderr.includes(src.download) && /save that address/.test(g.stderr) && read(src.file) === csv, 'a failed download must name the address and the way round it: ' + g.stderr);
 }
 
+{ // the portal's Market section shows the same line, the same phase and the same season days
+  const T = JSON.parse(M.feed(rows, src)), D = JSON.parse(/id="in-data">(.*?)<\/script>/.exec(html)[1]).slice(-60), st = R.now(t);
+  ok(read('assets/market-trend.json') === M.feed(rows, src), 'assets/market-trend.json is behind: run node tools/make-insights.js');
+  ok(JSON.stringify(T.points) === JSON.stringify(D.map(d => [d[0], d[1]])) && T.phase === st.phase.id && T.last === st.last && T.seasons.every((x, i) => x.from === R.SEASONS[i].from), 'the page and the portal draw the same line');
+  for (const p of R.PHASES) ok(/harder/.test(p.plain) === p.over && /easier/.test(p.plain) === !p.over && p.line && p.plain.length <= 60, p.id + ': its plain headline says the same side of the year before');
+}
+
 // every phase builds, and none of it breaks the word rules
 const BAD = /[$%\u2014]|\bpercent\b|\bdollars?\b|\bcents?\b|per mile|a mile\b|\bbroker|\bpartner|\bdesk\b|\bfounder|\bcall\b|our lanes|our network|our carriers/i;
-for (const p of R.PHASES) for (const w of [p.head, p.means, ...p.moves.flat()]) ok(!BAD.test(w), p.id + ': ' + w);
-for (const s of R.SEASONS) for (const w of s.moves.flat()) ok(!BAD.test(w), s.id + ': ' + w);
+for (const p of R.PHASES) for (const w of [p.head, p.means, p.plain, p.line, ...p.moves.flat()]) ok(!BAD.test(w), p.id + ': ' + w);
+for (const s of R.SEASONS) for (const w of [s.when, ...s.now, ...s.moves.flat()]) ok(!BAD.test(w), s.id + ': ' + w);
 const main = html.slice(html.indexOf('<main'), html.indexOf('</main>')), text = main.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
 ok(!BAD.test(text), 'the page uses a word or sign it should not: ' + (BAD.exec(text) || [])[0]); ok(!/\d\.\d/.test(text), 'a figure shows on the page');
 ok(!/<(input|form|select|textarea)/.test(main), 'nothing to fill in');
