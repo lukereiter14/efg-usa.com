@@ -15,6 +15,8 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-form h2,.cd-ph h2,.cd-ph h3{font:900 clamp(1.5rem,1.2rem + 1vw,2rem)/1.15 var(--disp);letter-spacing:-.015em;color:var(--graphite)}
 .cd-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
 .cd-pace{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cd-lane .cd-g3{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cd-hint{margin-top:12px;color:var(--ink)}
 .cd-f{min-width:0}
 .cd-f label{display:block;margin-bottom:6px;font:700 14px/1.25 var(--disp);color:var(--graphite)}
 .cd-f input,.cd-f textarea{display:block;width:100%;min-width:0;height:52px;margin:0;padding:10px 12px;font:400 17px/1.3 var(--disp);color:var(--ink);background:#fff;border:2px solid var(--field);border-radius:3px;-webkit-appearance:none;appearance:none}
@@ -27,7 +29,13 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,2fr) 84px auto;gap:0 12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
 .cd-row.go{opacity:.5}.cd-row.to{box-shadow:inset 0 3px var(--sig)}
 .cd-grip{display:grid;place-items:center;height:52px;background:var(--galv);border-radius:3px;cursor:grab;color:var(--graphite);font:900 1.125rem/1 var(--disp)}
-.cd-b{display:flex;gap:8px}
+.cd-b{display:flex;gap:8px;grid-column:5;grid-row:1}
+.cd-own{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 20px;grid-column:2/-1}
+.cd-own .cd-f{flex:1 1 15rem;max-width:26rem;margin-top:12px}
+.cd-own .cd-f:not([hidden])+.cd-link{margin-top:36px}
+.cd-link{min-height:44px;padding:8px 0;border:0;background:none;font:700 15px/1.3 var(--disp);color:var(--graphite);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.cd-link:hover{text-decoration-thickness:2px}
+.cd-link:focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:3px}
 .cd-b .qt-mini{min-height:52px;padding-inline:14px}
 .pg-cd .qt-mini:disabled{opacity:.4;cursor:default;background:#fff;color:var(--graphite)}
 .cd-row>.cd-err{grid-column:2/-1}
@@ -35,6 +43,8 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-ph p{font-weight:700;color:var(--graphite)}
 .cd-wait{margin-top:14px;font-size:1.125rem;color:var(--ink);overflow-wrap:anywhere}
 .cd-wait.cd-stop{padding:14px 16px;background:#fff;border-left:5px solid var(--deep);font-weight:700}
+.cd-way{margin-top:10px;font-weight:700;color:var(--graphite);overflow-wrap:anywhere}
+.cd-from{display:block;margin-top:2px;font-weight:700;color:var(--graphite)}
 .cd-lead{margin-top:14px;font:800 clamp(1.1875rem,1rem + .7vw,1.5rem)/1.3 var(--disp);color:var(--graphite)}
 .cd-flags{display:grid;gap:8px;margin:14px 0}
 .cd-flags li{padding:12px 16px;background:#fff;border-left:5px solid var(--deep);font-weight:700;color:var(--graphite);overflow-wrap:anywhere}
@@ -86,12 +96,13 @@ div.cd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .cd-quote p{flex:1 1 18rem;max-width:60ch}
 @media (max-width:700px){.cd-g3{align-items:end}}
 @media (max-width:1000px){.cd-tr .cd-h.odd{display:none}.cd-two{grid-template-columns:minmax(0,1fr);gap:32px}.cd-pace{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cd-row{grid-template-columns:44px minmax(0,1fr) 84px;gap:12px}.cd-load{grid-column:1/-1;grid-row:2}.cd-b{grid-column:1/-1}.cd-row>.cd-err{grid-column:1/-1}}
+.cd-row{grid-template-columns:44px minmax(0,1fr) 84px;gap:12px}.cd-load{grid-column:1/-1;grid-row:2}.cd-b{grid-column:1/-1;grid-row:auto}.cd-own,.cd-row>.cd-err{grid-column:1/-1}}
 @media (max-width:640px){
 .cd-g3{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cd-pace{grid-template-columns:minmax(0,1fr)}
+.cd-pace,.cd-lane .cd-g3{grid-template-columns:minmax(0,1fr)}
 .cd-g3:not(.cd-pace)>:first-child:nth-last-child(3):has([type=date]),.cd-g3:not(.cd-pace)>:last-child:has([inputmode]){grid-column:1/-1}
 .cd-siteform{grid-template-columns:minmax(0,1fr)}
+.cd-own .cd-f{flex-basis:100%;max-width:none}.cd-own .cd-f:not([hidden])+.cd-link{margin-top:0}
 .cd-b .qt-mini{flex:1;min-height:48px}
 .cd-fig{padding:14px 12px 10px}
 .cd-cr{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px}.cd-ax{margin:0}
@@ -141,10 +152,10 @@ body:has(.pg-cd)>:not(main),.pg-cd>:not(.cd-p1,.cd-p2),.cd-scr,.cd-siteform,.cd-
 }
 /* the script fills this and shows it: its place is kept from the start, so nothing below jumps */
 @media (scripting:enabled){html:not(.late) .pg-cd [data-cd][hidden]{display:block!important;visibility:hidden}}
-@media (scripting:enabled){html:not(.late) .pg-cd #cd[hidden]{min-height:1870px}}
-@media (scripting:enabled) and (min-width:500px){html:not(.late) .pg-cd #cd[hidden]{min-height:1818px}}
-@media (scripting:enabled) and (min-width:768px){html:not(.late) .pg-cd #cd[hidden]{min-height:1427px}}
-@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-cd #cd[hidden]{min-height:875px}}
+@media (scripting:enabled){html:not(.late) .pg-cd #cd[hidden]{min-height:2276px}}
+@media (scripting:enabled) and (min-width:500px){html:not(.late) .pg-cd #cd[hidden]{min-height:2224px}}
+@media (scripting:enabled) and (min-width:768px){html:not(.late) .pg-cd #cd[hidden]{min-height:1773px}}
+@media (scripting:enabled) and (min-width:1101px){html:not(.late) .pg-cd #cd[hidden]{min-height:1208px}}
 @media (scripting:enabled){html:not(.late) .pg-cd #times[hidden]{min-height:255px}}
 @media (scripting:enabled) and (min-width:600px){html:not(.late) .pg-cd #times[hidden]{min-height:185px}}
 @media (scripting:enabled){html:not(.late) .pg-cd #site-sheet[hidden]{min-height:2150px}}

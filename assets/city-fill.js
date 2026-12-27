@@ -62,7 +62,7 @@
     a = key(p.city).length < 3 ? [] : suggest(X, p.city, 3).map(function (o) { return o.e; }); if (!a.length) a = near(X, p.city, ''); return a.length ? { ask: a, why: 'near' } : null;
   }
   /* One letter wrong, missing, too many or two turned round. Only long names, and without a state only real cities. */
-  function near(X, city, st) { var k = key(city), out = []; if (k.length < 5) return out; for (var i = 0; i < X.all.length && out.length < 3; i++) { var e = X.all[i]; if (st ? e.st === st : e.size >= 7) if (off(k, e.k)) out.push(e); } return out; }
+  function near(X, city, st) { var k = key(city), out = []; if (k.length < (st ? 4 : 5)) return out; for (var i = 0; i < X.all.length && out.length < 3; i++) { var e = X.all[i]; if (st ? e.st === st : e.size >= 7) if (off(k, e.k)) out.push(e); } return out; }
   function off(a, b) {
     if (Math.abs(a.length - b.length) > 1 || a === b) return false; var i = 0, x, y; while (i < a.length && a.charAt(i) === b.charAt(i)) i++;
     x = a.slice(i); y = b.slice(i); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || x.length === y.length && x.charAt(0) === y.charAt(1) && x.charAt(1) === y.charAt(0) && x.slice(2) === y.slice(2);
@@ -126,11 +126,12 @@
     var m = /^(.*?)[,\s]+(\d{5})$/.exec(v), w = m && /^(.*?)[,\s]+(\d{5})$/.exec(line(had)), r, o; if (!m || !w || m[2] !== w[2] || key(m[1]) === key(w[1]) || zipOf(e)) return v;
     r = read(X, m[1], place); o = zip_(X, m[2]); if (r && r.e && fits(X, r.e, m[2], true)) return v; put(e, m[1]); e.efgWas = e.value; if (o) note(e, 'We took out ' + m[2] + '. It is in ' + named(o) + '.'); return m[1];
   }
-  function asks(e, r, stay) { var z = (/(\d{5})\s*$/.exec(e.value) || [])[1]; note(e, r.why === 'which' ? 'Which one?' : 'Did you mean', r.ask.map(function (c) { return { e: c, zip: z && zip_(X, z) === c ? z : '' }; }), stay); }
+  function asks(e, r, stay) { var z = (/(\d{5})\s*$/.exec(e.value) || [])[1]; e.efgAsk = z && r.why === 'which' && r.ask.some(function (c) { return zip_(X, z) === c; }) ? e.value : '';      // two places in one box: the quote form asks once more at Send (quote-more.js)
+    note(e, r.why === 'which' ? 'Which one?' : 'Did you mean', r.ask.map(function (c) { return { e: c, zip: z && zip_(X, z) === c ? z : '' }; }), stay || !!e.efgAsk); }
   function settle(e) {      // he left the box, or he sends
     if (!X || !e.isConnected) return; var v = line(e.value), had = e.efgWas; if (v === line(had) || e.offsetParent === null) return; e.efgWas = e.value; if (!v) { hush(e); drop(e); return; }
     v = stateOf(e) ? v : stray(e, v, had); var r = stateOf(e) ? null : read(X, v, place); if (r && r.e) { choose(e, r.e, r.zip); return; }
-    drop(e); if (r) asks(e, r);
+    drop(e); if (r) asks(e, r); else if (/^\d{5}$/.test(v) && !stateOf(e) && !zip_(X, v)) note(e, 'We do not know the ZIP code ' + v + '. Please check it, or type the city.');
   }
 
   /* ---- the list */

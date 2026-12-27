@@ -1,3 +1,5 @@
+/* The soft change from page to page (look.css has the rest). Asked for in the first sheet a page loads: asked for later, a slow page logs an error. */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @font-face{font-family:'Overpass';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/overpass-400.woff2) format('woff2')}
 @font-face{font-family:'Overpass';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/overpass-700.woff2) format('woff2')}
 @font-face{font-family:'Overpass';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/overpass-800.woff2) format('woff2')}

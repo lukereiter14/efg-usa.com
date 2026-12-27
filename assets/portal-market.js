@@ -11,7 +11,7 @@
   function json(f) { return fetch('assets/market-' + f + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return null; }); }
   function framed() {      // the sample
     return new Promise(function (done) {
-      var f = document.createElement('iframe'); f.hidden = true; f.title = 'Market figures'; f.src = 'portal-tool-market-data.html?v=4';
+      var f = document.createElement('iframe'); f.hidden = true; f.title = 'Market figures'; f.src = 'portal-tool-market-data.html?v=5';
       function hear(e) { if (e.source === f.contentWindow && e.origin === location.origin && e.data && e.data.efg === 'market') { root.removeEventListener('message', hear); f.remove(); done(FILES.map(function (k) { return e.data[k]; })); } }
       root.addEventListener('message', hear); document.body.appendChild(f);
     });
