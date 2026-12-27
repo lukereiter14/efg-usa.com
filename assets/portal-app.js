@@ -219,7 +219,7 @@
     function asks(q) {      // the requests sent from this device, and the quotes that wait for a yes. No price here
       var a = $('#ap-you'), b = $('#ap-asked'), open = waits(q), sent = F ? F.sent.waiting(q) : [], some = F && (F.sent.all().some(function (r) { return r.kind !== 'note'; }) || q && Array.isArray(q.quotes) && q.quotes.length); if (!a) return;
       a.hidden = !open.length; a.innerHTML = open.length ? '<h3>Needs you <span class="ap-n">' + open.length + '</span></h3><ul class="ap-ql">' + open.map(function (x) { return F ? F.quoteLine(x) : ''; }).join('') + '</ul>' : '';
-      b.hidden = !sent.length && !some; b.innerHTML = (sent.length ? '<h3>Waiting for your rate</h3><ul class="ap-ql">' + sent.map(function (r) { return F.line(r, true); }).join('') + '</ul>' : '') + (some ? '<p class="ap-all"><a href="#/quotes/all">Your requests and quotes</a></p>' : ''); b.classList.toggle('ap-only', !sent.length);
+      b.hidden = !sent.length && !some; b.innerHTML = (sent.length ? '<h3>' + (sent.some(F.mailedBy) ? 'Your requests' : 'Waiting for your rate') + '</h3><ul class="ap-ql">' + sent.map(function (r) { return F.line(r, true); }).join('') + '</ul>' : '') + (some ? '<p class="ap-all"><a href="#/quotes/all">Your requests and quotes</a></p>' : ''); b.classList.toggle('ap-only', !sent.length);
     }
     function loads() {
       mount(head('Loads', '<p class="ap-as" id="ap-as"></p>') + '<section class="ap-p" id="ap-you" hidden></section><section class="ap-p" id="ap-asked" hidden></section><div id="ap-loads"><p class="ap-wait">Getting your loads.</p></div>', 'loads', 'Loads', state.first); state.first = false; asks(null);

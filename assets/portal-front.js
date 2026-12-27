@@ -46,12 +46,23 @@
     drop: function (id) { put(all().filter(function (r) { return r.id !== id; })); },
     /* The same words sent within a day. */
     same: function (sig) { return all().filter(function (r) { return r.kind !== 'note' && r.sig === sig && Date.now() - r.at < AGAIN; })[0] || null; },
-    /* What still waits for a rate: sent in the last two weeks, and no quote for the same two towns has been made since. */
+    /* The quotes that were there when it was sent. None of them can be its answer. */
+    knew: function (id, q) { var r = sent.one(id); if (r && q && q.on === true && Array.isArray(q.quotes)) { r.knew = q.quotes.filter(Boolean).map(mark); put(all().map(function (x) { return x.id === id ? r : x; })); } },
+    /* What still waits for a rate: sent in the last two weeks, and no quote has come since for the same two towns and the same trailer. */
     waiting: function (q) {
-      var made = q && q.on === true && Array.isArray(q.quotes) ? q.quotes : [];
-      return all().filter(function (r) { return r.kind !== 'note' && !r.quote && Date.now() - r.at < OPEN && !made.some(function (x) { return x && plain(x.pickup) === plain(r.pickup) && plain(x.delivery) === plain(r.delivery) && !(x.made_on && x.made_on < iso(new Date(r.at))); }); });
+      var made = q && q.on === true && Array.isArray(q.quotes) ? q.quotes : []; if (q) shows = q.on === true;
+      return all().filter(function (r) { return r.kind !== 'note' && !r.quote && Date.now() - r.at < OPEN && !made.some(function (x) { return x && answers(x, r); }); });
     }
   };
+  var shows = false;      // the office shows quotes here. Until it does, a rate comes by email only and this page cannot know that it came
+  function mark(x) { return x.quote + '/' + (x.version || 1); }
+  function answers(x, r) {
+    var t = [r.trailer, r.trailer2].filter(function (v) { return v; }).map(plain), any = !t.length || !x.trailer || /^(Not sure|Other)/.test(r.trailer);
+    return plain(x.pickup) === plain(r.pickup) && plain(x.delivery) === plain(r.delivery) && (any || t.some(function (v) { return plain(x.trailer).indexOf(v) >= 0; })) && !(x.made_on && x.made_on < iso(new Date(r.at))) && (r.knew || []).indexOf(mark(x)) < 0;
+  }
+  /* A rate that comes by email is not seen here. So once the next working day is over, the page no longer says that the customer waits for it. */
+  function mailedBy(r) { var d = new Date(r.at); do { d.setDate(d.getDate() + 1); } while (d.getDay() % 6 === 0); return !shows && iso(new Date()) > iso(d); }
+  function status(r) { return mailedBy(r) ? 'Your rate comes by email' : 'Waiting for your rate'; }
   function plain(t) { return trim(t).toLowerCase().replace(/\b\d{5}(-\d{4})?\b/g, '').replace(/[^a-z]+/g, ''); }
   function hash(t) { var a = 0x811c9dc5, i; for (i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 16777619); return (a >>> 0).toString(36) + t.length; }
   function id() { var a = new Uint8Array(6); window.crypto.getRandomValues(a); return [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
@@ -59,7 +70,7 @@
   function kind(r) { return [r.trucks > 1 ? r.trucks + ' trucks' : '', r.trailer && !/^(Not sure|Other)/.test(r.trailer) ? r.trailer : '', r.day ? 'ready ' + L.fdate(r.day) : ''].filter(Boolean).join(', '); }
   /* One line for a request, the same on Loads and in the history. */
   function line(r, waits) {
-    return '<li><a href="#/quotes/sent/' + esc(r.id) + '"><b>' + (waits ? 'Your request' : 'Request') + (r.urgent ? ', urgent' : '') + '</b><span class="ap-ql-l">' + lane(r) + '</span><span class="ap-ql-s">Sent ' + esc(when(r.at)) + (waits ? '. Waiting for your rate' : '') + '</span>' + (kind(r) ? '<span class="ap-ql-k">' + esc(kind(r)) + '</span>' : '') + '</a></li>';
+    return '<li><a href="#/quotes/sent/' + esc(r.id) + '"><b>' + (waits ? 'Your request' : 'Request') + (r.urgent ? ', urgent' : '') + '</b><span class="ap-ql-l">' + lane(r) + '</span><span class="ap-ql-s">Sent ' + esc(when(r.at)) + (waits ? '. ' + status(r) + (mailedBy(r) ? '.' : '') : '') + '</span>' + (kind(r) ? '<span class="ap-ql-k">' + esc(kind(r)) + '</span>' : '') + '</a></li>';
   }
 
   /* ================================================================ the quote request */
@@ -194,9 +205,9 @@
     }
     function same_() { return hash(text(true).toLowerCase().replace(/\s+/g, ' ')); }
     function finish(mode, sig) {
-      var st = S && S.read(f), a = val('pickup_city'), z = val('delivery_city'), words = text(true), r = { id: id(), at: Date.now(), sig: sig, pickup: a, delivery: z, stops: st ? st.length : 0, trailer: val('trailer'), trucks: count(val('trucks')), day: val('pickup_date'), urgent: !!val('urgent'), words: words };
+      var st = S && S.read(f), a = val('pickup_city'), z = val('delivery_city'), words = text(true), r = { id: id(), at: Date.now(), sig: sig, pickup: a, delivery: z, stops: st ? st.length : 0, trailer: val('trailer'), trailer2: M ? M.get(f).trailer2 : '', trucks: count(val('trucks')), day: val('pickup_date'), urgent: !!val('urgent'), words: words };
       $('#pt-sum', card).textContent = words; o.setCarry(null); shut(); if (M) M.sent(f);
-      if (mode === 'real') { sent.add(r); var n = { name: val('name'), company: val('company'), phone: val('phone') }; if (o.know && (n.name !== trim(me.name) || n.company !== trim(me.company) || n.phone !== trim(me.phone))) o.know(n); }
+      if (mode === 'real') { sent.add(r); if (o.quotes) o.quotes().then(function (q) { sent.knew(r.id, q); }, function () { /* then the day decides */ }); var n = { name: val('name'), company: val('company'), phone: val('phone') }; if (o.know && (n.name !== trim(me.name) || n.company !== trim(me.company) || n.phone !== trim(me.phone))) o.know(n); }
       app.say(window.EFGApp.received(card, mode)); if (o.after) o.after(mode === 'real' ? r : null, card);
     }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending\u2026' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
@@ -222,7 +233,7 @@
   function request(app, rid, o) {
     var r = sent.one(rid);
     if (!r) { app.mount('<div class="pt-card pt-wide"><h2 data-focus tabindex="-1">This request is not on this device</h2><p class="pt-lede">Requests you send from another device are in your email. We have them all the same.</p><a class="btn line" href="#/loads">Back to your loads</a></div>', 'quote', 'Request'); return; }
-    app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your request, ' + lane(r) + '</h2><p class="pt-lede"><b>Sent ' + esc(when(r.at)) + '. ' + (r.quote ? 'Your rate is here.' : 'Waiting for your rate.') + '</b> ' + (r.quote ? '<a href="#/quotes/' + esc(r.quote) + '">Open the quote</a>' : PROMISE) + '</p>' +
+    app.mount('<div class="pt-card pt-wide"><a class="more pt-back" href="#/loads">Loads</a><h2 data-focus tabindex="-1">Your request, ' + lane(r) + '</h2><p class="pt-lede"><b>Sent ' + esc(when(r.at)) + '. ' + (r.quote ? 'Your rate is here' : status(r)) + '.</b> ' + (r.quote ? '<a href="#/quotes/' + esc(r.quote) + '">Open the quote</a>' : mailedBy(r) ? 'Can\u2019t find it? Send us a message.' : PROMISE) + '</p>' +
       (r.words ? '<h3 class="qk-h">What you sent</h3><pre class="qk-pre">' + esc(r.words) + '</pre>' : '<p class="pt-none">What you typed was cleared from this device when you signed out. We have it.</p>') +
       '<div class="lp-two"><a class="btn line" href="#/messages/' + esc(r.id) + '">Change something or ask</a><button class="btn line" id="qk-drop" type="button">Take it off this list</button></div><p class="lp-src qk-src">This is what you sent from this device. ' + (o && o.sample ? 'In the sample it stays in this page.' : 'Taking it off the list does not cancel it. To cancel, send us a message.') + '</p></div>', 'quote', 'Your request');
     $('#qk-drop').addEventListener('click', function () { sent.drop(r.id); location.hash = '#/loads'; });
@@ -239,13 +250,13 @@
   }
   /* one(app, q, o)   o.say(q, 'yes') -> Promise<{ok}>.  o.again(q): ask for it again. */
   function one(app, q, o) {
-    var k = stand(q), s = STANDS[k], open = k === 'open', rate = money(q.total_cents), size = [q.pieces ? many(+q.pieces, 'piece', 'pieces') : '', q.weight_lb ? commas(q.weight_lb) + ' lb' : '', q.size].filter(Boolean).join(', ');
+    var k = stand(q), s = STANDS[k], open = k === 'open', rate = money(q.total_cents), n = +q.trucks > 1 ? +q.trucks : 0, each = n && q.per_truck, size = [q.pieces ? many(+q.pieces, 'piece', 'pieces') : '', q.weight_lb ? commas(q.weight_lb) + ' lb' : '', q.size].filter(Boolean).join(', ');
     app.mount('<div class="pt-card pt-wide qv"><a class="more pt-back" href="#/loads">Loads</a><div class="pt-lh"><div><h2 data-focus tabindex="-1">' + lane(q) + '</h2><p class="pt-refs"><span class="pt-ref">Quote ' + esc(q.quote) + '</span></p></div><span class="pt-chip" data-s="' + (open ? 'you' : k) + '">' + s[0] + '</span></div>' +
-      (rate ? '<p class="qv-rate"><b>' + rate + '</b><span>' + (o.sample ? 'A made-up rate. ' : '') + 'For this load' + (q.valid_until && open ? '. Good until ' + esc(L.fdate(q.valid_until)) : '') + '.</span></p>' : '') +
+      (rate ? '<p class="qv-rate"><b>' + rate + '</b><span>' + (o.sample ? 'A made-up rate. ' : '') + (each ? 'For each of the ' + n + ' trucks' : 'For this load') + (q.valid_until && open ? '. Good until ' + esc(L.fdate(q.valid_until)) : '') + '.</span></p>' : '') +
       (s[1] ? '<p class="qv-say" role="status">' + s[1] + '</p>' : '') +
-      (open ? '<div class="lp-two qv-go"><button class="btn" id="qv-yes" type="button">Accept this quote</button><a class="btn line" href="#/messages/quote-' + esc(q.quote) + '">Ask about this</a></div><div class="qv-sure" id="qv-sure" hidden><p><b>Accept ' + (rate || 'this quote') + '?</b> We confirm the truck in writing. Nothing is booked until then.</p><div class="lp-two"><button class="btn" id="qv-send" type="button">Yes, accept</button><button class="btn line" id="qv-no" type="button">Not yet</button></div><p class="err" role="alert" hidden></p></div>' :
+      (open ? '<div class="lp-two qv-go"><button class="btn" id="qv-yes" type="button">Accept this quote</button><a class="btn line" href="#/messages/quote-' + esc(q.quote) + '">Ask about this</a></div><div class="qv-sure" id="qv-sure" hidden><p><b>Accept ' + (rate || 'this quote') + (each ? ' for each of the ' + n + ' trucks' : '') + '?</b> We confirm the truck in writing. Nothing is booked until then.</p><div class="lp-two"><button class="btn" id="qv-send" type="button">Yes, accept</button><button class="btn line" id="qv-no" type="button">Not yet</button></div><p class="err" role="alert" hidden></p></div>' :
         '<div class="lp-two qv-go"><button class="btn line" id="qv-again" type="button">Get this quoted again</button></div>') +
-      '<div class="pt-spec qv-spec">' + row('Trailer', esc(q.trailer)) + row('Commodity', esc(q.freight)) + row('Size', esc(size)) + row('Pickup', q.pickup_on ? esc(L.fdate(q.pickup_on)) : '') + row('Delivery', q.delivery_on ? esc(L.fdate(q.delivery_on)) : '') + row('Tarps', esc(q.tarp)) + row('Included', esc(q.included)) + '</div>' +
+      '<div class="pt-spec qv-spec">' + row('Trailer', esc(q.trailer)) + row('Trucks', n ? String(n) : '') + row('Commodity', esc(q.freight)) + row('Size', esc(size)) + row('Pickup', q.pickup_on ? esc(L.fdate(q.pickup_on)) : '') + row('Delivery', q.delivery_on ? esc(L.fdate(q.delivery_on)) : '') + row('Tarps', esc(q.tarp)) + row('Included', esc(q.included)) + '</div>' +
       window.EFGApp.who() + '</div>', 'quote', 'Quote ' + q.quote);
     var sure = $('#qv-sure'), yes = $('#qv-yes');
     if (yes) { yes.addEventListener('click', function () { $('.qv-go').hidden = true; sure.hidden = false; $('#qv-send').focus(); }); $('#qv-no').addEventListener('click', function () { sure.hidden = true; $('.qv-go').hidden = false; yes.focus(); });
@@ -258,7 +269,7 @@
     app.mount('<div class="ap-h"><h2 data-focus tabindex="-1">Your requests and quotes</h2></div><section class="ap-p">' + (made.length || asked.length ? '<ul class="ap-ql">' + made.map(function (x) { return quoteLine(x); }).join('') + asked.filter(function (r) { return !r.quote; }).map(function (r) { return line(r, wait.indexOf(r.id) >= 0); }).join('') + '</ul>' : '<p class="pt-none">Nothing here yet. A request you send from this device shows here.</p>') +
       '<p class="lp-src qk-src">' + (made.length ? 'Each quote is also in the email we sent you.' : 'We send each quote by email.') + '</p><p class="ap-act"><a class="btn" href="#/quotes">Get a quote</a></p></section>', 'quotes', 'Your requests and quotes');
   }
-  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>Quote ' + esc(x.quote) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (x.trailer ? '<span class="ap-ql-k">' + esc(x.trailer) + '</span>' : '') + '</a></li>'; }
+  function quoteLine(x) { var k = stand(x); return '<li><a href="#/quotes/' + encodeURIComponent(x.quote) + '"><b>Quote ' + esc(x.quote) + '</b><span class="ap-ql-l">' + lane(x) + '</span><span class="ap-ql-s">' + (k === 'open' ? 'Your rate is ready' + (L.fdate(x.valid_until) ? '. Good until ' + esc(L.fdate(x.valid_until)) : '') : STANDS[k][0]) + '</span>' + (x.trailer ? '<span class="ap-ql-k">' + (x.trucks > 1 ? +x.trucks + ' trucks, ' : '') + esc(x.trailer) + '</span>' : '') + '</a></li>'; }
 
   /* ================================================================ Messages: who to contact, and one box to write in. Email stays the main way: the answer comes there. */
   function messages(o, at, time) {      // time: the hour that was picked on the load
@@ -298,5 +309,5 @@
     $('#hi-no').addEventListener('click', function () { o.done(null); });
   }
 
-  window.EFGFront = { sent: sent, when: when, line: line, quoteLine: quoteLine, ask: ask, request: request, one: one, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
+  window.EFGFront = { sent: sent, mailedBy: mailedBy, when: when, line: line, quoteLine: quoteLine, ask: ask, request: request, one: one, mailed: mailed, history: history, messages: messages, hello: hello, stand: stand, trucksSay: trucksSay, over: over, promise: PROMISE };
 })();

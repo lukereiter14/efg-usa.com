@@ -60,7 +60,7 @@
       stops: [stop(1, 'pickup', 'Milwaukee', 'WI', 'North yard', 8, 'plate', -1, '08:00', '10:00', on(-1, '08:05'), on(-1, '09:10')), stop(2, 'pickup', 'Joliet', 'IL', 'Plant 2', 6, 'angle', -1, '12:00', '14:00', on(-1, '12:25'), on(-1, '13:20')), stop(3, 'delivery', 'Indianapolis', 'IN', 'South dock', 6, 'angle', 1, '08:00', '10:00'), stop(4, 'delivery', 'Louisville', 'KY', 'Main yard', 8, 'plate', 1, '13:00', '15:00')],
       places: [['Lafayette', 'IN', back(40)]], papers: ['bol'] }),
     made({ id: 'SAMPLE-6', refs: po('PO-10341', '7730-31'), origin: place('Detroit', 'MI'), dest: place('Louisville', 'KY'), equipment: 'Flatbed', freight: { what: 'crated machine parts', pieces: 4, weight_lb: 12600 }, times: [[on(-5, '09:20'), EFG], [on(-4, '10:45'), EFG], [on(-4, '14:10'), CAR], [on(-3, '08:20'), TRK], [on(-3, '09:15'), TRK], [on(-2, '09:05'), TRK], [on(-2, '10:10'), CAR], [on(-2, '13:30'), EFG]], pickup: set(-3, '08:00', '11:00', on(-5, '09:30')), delivery: set(-2, '08:00', '12:00', on(-5, '09:30')), papers: ['bol', 'pod', 'photo_1', 'photo_2'] }),
-    made({ id: 'SAMPLE-4', truck: 'S-118', refs: po('45-0871', '7730-45'), origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', freight: { what: 'a wheel loader', pieces: 1, weight_lb: 41800 }, times: [[on(-4, '08:50'), EFG], [on(-3, '11:20'), EFG], [on(-3, '14:35'), CAR], [on(-1, '08:25'), TRK], [on(-1, '10:05'), TRK]], pickup: set(-1, '08:00', '11:00', on(-4, '09:00')), delivery: set(0, '13:00', '15:00', on(-4, '09:00')),
+    made({ id: 'SAMPLE-4', truck: 'S-118', refs: po('45-0871', '7730-45'), origin: place('Toledo', 'OH'), dest: place('Atlanta', 'GA'), equipment: 'RGN', freight: { what: 'a wheel loader', pieces: 1, weight_lb: 41800 }, times: [[on(-4, '08:50'), EFG], [on(-3, '11:20'), EFG], [on(-3, '14:35'), CAR], [on(-1, '08:25'), TRK], [on(-1, '10:05'), TRK]], pickup: set(-1, '08:00', '11:00', on(-4, '09:00')), delivery: set(1, '09:00', '11:00', back(45)),      // the new appointment: what was due stands in the plan
       places: [['Dayton', 'OH', on(-1, '13:10')], ['Knoxville', 'TN', back(50)]], late: 'eta_late', shown: { late: back(45) }, eta: { at: on(1, '09:00'), said_at: back(50), source: TRK }, plan: { was: on(0, '13:00'), now: on(1, '09:00'), doing: 'A tire was replaced. The truck is moving again and the dock has the new time.', next_by: on(1, '07:30') }, papers: ['bol'] })
   ];
   /* one ask already on file, answered */
@@ -129,7 +129,7 @@
   /* The quotes: one that waits for a yes. A request sent in the sample gets one too. Every rate is made up, one digit over and over, so nobody reads it as ours. */
   var quotes = [{ quote: 'SAMPLE-Q1', version: 1, made_on: DAY, pickup: 'Gary, IN', delivery: 'Columbus, OH', pickup_on: step(DAY, 2), delivery_on: step(DAY, 3), trailer: 'Flatbed', freight: 'Steel plate', pieces: 8, weight_lb: 42000, size: '', tarp: 'No tarps', included: 'Straps and chains', valid_until: step(DAY, 5), total_cents: 222200, stands: 'open', said: null }];
   function rated(r) {
-    var n = quotes.length + 1, q = { quote: 'SAMPLE-Q' + n, version: 1, made_on: local(Date.now()), pickup: r.pickup, delivery: r.delivery, pickup_on: r.day, trailer: r.trailer, freight: '', valid_until: step(DAY, 5), total_cents: 333300, stands: 'open', said: null };
+    var n = quotes.length + 1, q = { quote: 'SAMPLE-Q' + n, version: 1, made_on: local(Date.now()), pickup: r.pickup, delivery: r.delivery, pickup_on: r.day, trailer: r.trailer, trucks: r.trucks, per_truck: r.trucks > 1, freight: '', valid_until: step(DAY, 5), total_cents: 333300, stands: 'open', said: null };
     quotes.unshift(q); r.quote = q.quote; F.sent.add(r); return q;
   }
   function screen(a, b) {
@@ -143,7 +143,7 @@
     if (a === 'sent') { F.request(app, b, { sample: true }); return; }
     if (a === 'all') { F.history(app, { on: true, quotes: quotes }); return; }
     var q = quotes.filter(function (x) { return x.quote === a; })[0]; if (!q) { F.history(app, { on: true, quotes: quotes }); return; }
-    F.one(app, q, { sample: true, say: function () { return Promise.resolve({ ok: true }); }, again: function (y) { carried = { fields: { pickup_city: y.pickup, delivery_city: y.delivery, trailer: y.trailer, commodity: y.freight, pieces: y.pieces ? String(y.pieces) : '', weight_lb: y.weight_lb ? String(y.weight_lb) : '', description: 'Like quote ' + y.quote + '.' }, quote: y.quote }; location.hash = '#/quotes'; } });
+    F.one(app, q, { sample: true, say: function () { return Promise.resolve({ ok: true }); }, again: function (y) { carried = { fields: { pickup_city: y.pickup, delivery_city: y.delivery, trailer: y.trailer, trucks: y.trucks > 1 ? String(y.trucks) : '', commodity: y.freight, pieces: y.pieces ? String(y.pieces) : '', weight_lb: y.weight_lb ? String(y.weight_lb) : '', description: 'Like quote ' + y.quote + '.' }, quote: y.quote }; location.hash = '#/quotes'; } });
   }
 
   function part_(x) { try { return decodeURIComponent(x || ''); } catch (e) { return ''; } }

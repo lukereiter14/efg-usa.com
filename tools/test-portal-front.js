@@ -34,7 +34,7 @@ async function office(route) {
   if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
   if (/^\/auth\/v1\//.test(u.pathname)) {
     const what = u.pathname.slice(9); auth.push([what, body()]);
-    if (what === 'otp') return W.otp === 'ok' ? json({}) : json({ code: 'over_email_send_rate_limit', error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' }, 429);
+    if (what === 'otp') return W.otp === 'ok' ? json({}) : W.otp === 'soon' ? json({ code: 'over_email_send_rate_limit', error_code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 48 seconds.' }, 429) : json({ code: 'over_email_send_rate_limit', error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' }, 429);
     if (what === 'recover') return json({});
     if (what === 'verify') return W.verify === 'ok' ? json(token()) : json({ code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' }, 403);
     if (what === 'token') return json(token());
@@ -70,6 +70,7 @@ async function office(route) {
   const text = (p, s) => p.innerText(s), wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), val = (p, k) => p.inputValue('#pt-qf [name=' + k + ']');
   const typeLine = async (p, t) => { await p.fill('#qm-line', t); await p.waitForTimeout(700); };
   const shut = p => p.context().close();
+  const pic = async (p, name) => { if (process.env.PIC) for (const w of [393, 1440]) { await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(250); await p.screenshot({ path: path.join(process.env.PIC, name + '-' + w + '.png'), fullPage: true }); } };      // PIC=folder: pictures along the way
 
   if (process.env.SHOTS) {
     const dir = process.env.SHOTS; fs.mkdirSync(dir, { recursive: true });
@@ -105,8 +106,10 @@ async function office(route) {
   W.verify = 'dead'; await p.fill('#pt-code', '111 111'); await p.click('#pt-code-go'); await p.waitForSelector('#pt-code-e:not([hidden])');
   ok(/Send me a new code/.test(await text(p, '#pt-code-e')) && auth.slice(-1)[0][1].token === '111111', 'a dead code says one line and what to press');
   await p.click('#pt-code-new'); await p.waitForFunction(() => /new code is on its way/.test(document.querySelector('#pt-code-say').textContent)); ok(auth.filter(a => a[0] === 'otp').length === 2 && await p.isHidden('#pt-code-e'), 'the button sends a new one');
-  W.otp = 'busy'; await p.click('#pt-code-new'); await p.waitForSelector('#pt-code-e:not([hidden])'); ok(/Wait a minute/.test(await text(p, '#pt-code-e')), 'asked too fast: it says so');
+  W.otp = 'soon'; await p.click('#pt-code-new'); await p.waitForSelector('#pt-code-e:not([hidden])'); ok(/We just sent one\. Wait a minute/.test(await text(p, '#pt-code-e')), 'asked too fast: it says so');
   W.verify = 'ok'; await p.fill('#pt-code', '123456'); await p.click('#pt-code-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await ready(p); ok(await p.evaluate(() => location.hash) === '#/loads', 'the code opens Loads'); await shut(p);
+  set({ otp: 'busy' }); p = await open(await context(), '/portal.html'); await p.waitForSelector('#pt-signin-form:not([hidden])'); await p.fill('#pt-email', 'new@example.com'); await p.click('#pt-mail-go'); await p.waitForSelector('#pt-email-e:not([hidden])');
+  { const t = await text(p, '#pt-email-e'); ok(/We can\u2019t send a code right now\. Try again later, or contact us at .*\d{3}.*\d{4}/.test(t) && !/just sent/.test(t), 'the hourly limit: no mail went out, so it never says that one did: ' + t); await shut(p); }
   for (const h of ['#error=access_denied&error_code=otp_expired&error_description=x', '?error=access_denied&error_code=otp_expired', '?code=abcdef0123456789']) {
     set({}); p = await open(await context(), '/portal.html' + h); await p.waitForSelector('#pt-stale:not([hidden])');
     ok(await text(p, '#pt-mail-go') === 'Send me a new code' && await p.isHidden('#pt-lede') && !/error|code=/.test(await p.evaluate(() => location.href.split('/').pop())), h + ': one line and one button'); await shut(p);
@@ -170,6 +173,41 @@ async function office(route) {
   await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-signin-form:not([hidden])'); let kept = await p.evaluate(() => Object.entries(localStorage).filter(e => /efg-sent/.test(e[0])).map(e => e[1]).join()); ok(/Grand Rapids/.test(kept) && !/back gate|after lunch|Ann Example/.test(kept), 'signed out: no words are left on the device');
   W.uid = 'aaaaaaaa-0000-4000-8000-000000000002'; W.email = 'bob@example.com'; await code(p); kept = await p.evaluate(() => JSON.stringify(localStorage)); ok(!/Grand Rapids, MI/.test(kept) && !/Grand Rapids/.test(await text(p, '#pt-view')), 'somebody else sees nothing of it'); await shut(p);
 
+  // ================================================================ a line typed after coming back does what one typed right away does
+  p = await inside({ loads: loads() }); await go(p, '#/quotes'); const boxes = async () => (await Promise.all(['pickup_city', 'delivery_city', 'trailer', 'weight_lb', 'commodity'].map(k => val(p, k)))).join(' | '), L1 = 'Grand Rapids MI to Tulsa OK, 42,000 lbs steel coils, flatbed', L2 = 'Gary IN to Dallas TX, step deck, ready Monday';
+  await typeLine(p, L1); const one1 = await boxes(); await go(p, '#/loads'); await go(p, '#/quotes'); ok(one1 === 'Grand Rapids, MI | Tulsa, OK | Flatbed | 42,000 | Steel coils' && await boxes() === one1 && await p.inputValue('#qm-line') === L1, 'it comes back with its line: ' + await boxes());
+  await typeLine(p, L2); ok(await boxes() === 'Gary, IN | Dallas, TX | Step deck |  | ' && await val(p, 'description') === L2 && !/Grand Rapids|Tulsa/.test(await text(p, '.qm-got')), 'another line takes its place: ' + await boxes() + ' / ' + await val(p, 'description'));
+  await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])'); ok(posts.length === 1 && /name="pickup_city"\r\n\r\nGary, IN/.test(posts[0]) && /name="delivery_city"\r\n\r\nDallas, TX/.test(posts[0]) && /name="trailer"\r\n\r\nStep deck/.test(posts[0]) && !/Grand Rapids|Tulsa|coils/.test(posts[0]), 'and only the new load is sent');
+  // towns typed by hand: the newer words win, the page says what stood there, and an emptied line gives the old towns back
+  await go(p, '#/quotes/new'); await p.fill('#q-pickup_city', 'Lima, OH'); await p.fill('#q-pickup_zip', '45801').catch(() => {}); await p.fill('#q-delivery_city', 'Waco, TX'); await p.selectOption('#q-trailer', 'RGN'); await typeLine(p, L2);
+  ok(/^Gary, IN \| Dallas, TX \| Step deck/.test(await boxes()) && !await val(p, 'pickup_zip') && /Before, the form had Lima, OH\./.test(await text(p, '.qm-got')) && /Before, the form had Waco, TX\./.test(await text(p, '.qm-got')), 'other towns by hand: the line is taken, and it says so: ' + await boxes());
+  await pic(p, 'moved');
+  await go(p, '#/loads'); await go(p, '#/quotes'); await typeLine(p, ''); ok(/^Lima, OH \| Waco, TX \| RGN/.test(await boxes()), 'the line taken out: what was typed by hand is back: ' + await boxes());
+  // a town corrected by hand stays when the same line only gets longer, also after coming back
+  await typeLine(p, 'Gary IN to Tulsa OK'); await p.fill('#q-delivery_city', 'Broken Arrow, OK'); await go(p, '#/loads'); await go(p, '#/quotes'); await typeLine(p, 'Gary IN to Tulsa OK, flatbed'); await typeLine(p, 'Gary IN to Tulsa OK, flatbed, 40,000 lbs'); ok(/^Gary, IN \| Broken Arrow, OK \| Flatbed \| 40,000/.test(await boxes()), 'a town corrected by hand stays: ' + await boxes()); await shut(p);
+
+  // ================================================================ tarps and the commodity, as people write them
+  { const w = {}; new Function('window', read('assets/load-map-data.js'))(w); const M = require('../assets/quote-more.js'), say = t => M.talk(t, { today: '2026-12-27', map: w.EFGMapData });
+    for (const t of ['hotshot or flatbed, do not need tarps', '44,000 lbs, tarps no', 'no need to tarp', 'does not need tarps', 'dont need tarps', 'don\u2019t need a tarp', 'tarps: no', 'never tarped', 'tarps not necessary', 'tarps aren\'t needed', 'no tarps', 'without tarps', 'untarped', 'tarps, no', 'tarps? no', 'tarps are not required']) ok(say('Gary IN to Tulsa OK, ' + t).tarps === 'No', t + ': no tarps, not ' + say('Gary IN to Tulsa OK, ' + t).tarps);
+    for (const t of ['tarps', 'needs tarps, no rush', 'must be tarped', '42,000 lbs with tarps', 'no rush but tarp it', 'tarps: yes']) ok(say('Gary IN to Tulsa OK, ' + t).tarps === 'Yes', t + ': tarps');
+    for (const t of ['tarps?', 'maybe tarps', 'don\'t forget the tarps', 'do not load without tarps', 'tarps or no tarps', 'no tarps on truck 1, tarps on truck 2', 'no tarps if it is dry', 'tarps no problem']) ok(!say('Gary IN to Tulsa OK, ' + t).tarps, t + ': left open');
+    for (const [t, x] of [['12 flatbeds precast panels Romulus MI to Chicago IL, Jan 14, first truck 7am then every 30 minutes', 'Precast panels'], ['42k lbs steel beams Grand Rapids to Tulsa', 'Steel beams'], ['42,000 lbs of steel plate St. Louis MO to Tulsa OK', 'Steel plate'], ['2 flatbeds of precast panels Romulus MI via Joliet IL to Chicago IL', 'Precast panels'], ['3 flatbeds structural steel beams Gary IN to Macon GA', 'Structural steel beams']]) ok(say(t).what === x, 'no town in the commodity: ' + say(t).what); }
+
+  // ================================================================ what waits, with quotes on and with quotes off
+  const ask1 = async (deck) => { await go(p, '#/quotes/new'); await typeLine(p, 'Gary IN to Mobile AL, ' + deck); await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])'); await p.waitForTimeout(150); await go(p, '#/loads'); await p.waitForTimeout(150); return text(p, '#pt-view'); };
+  const Q0 = { ...QUOTE, made_on: day(0) }, waits = /Waiting for your rate/;
+  for (const deck of ['step deck', 'flatbed']) {
+    p = await inside({ loads: loads(), quotes: { on: true, quotes: [Q0] } }); ok(/Your request[\s\S]*Gary, IN to Mobile, AL[\s\S]*Waiting for your rate/.test(await ask1(deck)), deck + ': a quote that was there before is not the answer'); await go(p, '#/quotes/all'); ok(waits.test(await text(p, '#pt-view')), deck + ': also in the history');
+    W.quotes = { on: true, quotes: [Q0, { ...Q0, quote: '88214', trailer: deck === 'flatbed' ? 'Step deck' : 'Flatbed' }] }; await go(p, '#/loads'); await p.waitForTimeout(150); ok(waits.test(await text(p, '#pt-view')), deck + ': a new quote for another trailer is not the answer either');
+    W.quotes = { on: true, quotes: [Q0, { ...Q0, quote: '88215', trailer: deck === 'flatbed' ? 'Flatbed' : 'Step deck' }] }; await go(p, '#/messages'); await go(p, '#/loads'); await p.waitForTimeout(150); ok(!waits.test(await text(p, '#pt-view')), deck + ': the new quote is'); await shut(p);
+  }
+  p = await inside({ loads: loads() }); ok(waits.test(await ask1('flatbed')), 'quotes off, the same day: it waits');
+  const older = n => p.evaluate(n => { const k = Object.keys(localStorage).find(k => /efg-sent/.test(k)), a = JSON.parse(localStorage[k]); a[0].at = Date.now() - n * 864e5; localStorage[k] = JSON.stringify(a); }, n);
+  await older(5); await go(p, '#/messages'); await go(p, '#/loads'); let old = await text(p, '#pt-view'); ok(/Sent [A-Z][a-z]{2} \d+, \d+:\d\d [AP]M\. Your rate comes by email\./.test(old) && !waits.test(old) && /Your requests/.test(old), 'quotes off, days later: it no longer says that they wait: ' + (/Sent [^\n]*/.exec(old) || [''])[0]);
+  await pic(p, 'aged');
+  await p.click('#ap-asked a[href^="#/quotes/sent/"]'); await p.waitForSelector('.qk-pre'); old = await text(p, '#pt-view'); ok(/Your rate comes by email/.test(old) && !waits.test(old) && !/Quotes by/.test(old), 'and the same on its own page');
+  W.quotes = { on: true, quotes: [] }; await go(p, '#/loads'); await p.waitForTimeout(150); ok(waits.test(await text(p, '#pt-view')), 'quotes on: it waits until the quote is there'); await shut(p);
+
   // ================================================================ one load
   p = await inside({ loads: loads() }); await go(p, '#/load/live:T-1');
   ok(await p.evaluate(() => { const f = document.querySelector('.lp-first'), d = document.querySelector('#lp-det'); return f && /Trailer[\s\S]*Next stop[\s\S]*Tulsa/.test(f.innerText) && !d.open && f.getBoundingClientRect().bottom < innerHeight; }), 'the first screen: trailer and next stop, the rest under Details');
@@ -199,10 +237,14 @@ async function office(route) {
   set({}); c = await context(); p = await open(c, '/sample'); await p.waitForURL(/portal-sample\.html/); await ready(p);
   ok(await p.evaluate(() => location.hash) === '#/emails' && (await p.$$('.em')).length === 3, 'efg-usa.com/sample opens the sample, and it starts with three emails: ' + await p.evaluate(() => location.hash));
   const links = await p.$$eval('.em a', a => a.map(x => x.getAttribute('href'))); ok(links.some(h => /SAMPLE-Q1/.test(h)) && links.some(h => /SAMPLE-2/.test(h)) && links.some(h => /SAMPLE-6/.test(h)), 'each opens its page: ' + links);
-  await go(p, '#/load/SAMPLE-4'); ok(/Was due[\s\S]*Now expected[\s\S]*What we are doing[\s\S]*Next update by/.test(await text(p, '.lp-plan')), 'one handled problem in four lines'); await go(p, '#/loads');
+  await go(p, '#/load/SAMPLE-4'); ok(/Was due[\s\S]*Now expected[\s\S]*What we are doing[\s\S]*Next update by/.test(await text(p, '.lp-plan')), 'one handled problem in four lines'); await p.evaluate(() => { document.querySelector('#lp-det').open = true; });
+  { const t = await text(p, '#pt-view'), sure = /What is confirmed([\s\S]*)/.exec(t)[1], due = /Was due\s+([A-Z][a-z]{2} \d+)/.exec(t)[1], next = /Now expected\s+([A-Z][a-z]{2} \d+)/.exec(t)[1]; ok(new RegExp('Delivery\\s+Confirmed\\s+' + next + '\\b').test(sure) && !new RegExp('Delivery\\s+Confirmed\\s+' + due + '\\b').test(sure), 'and what is confirmed is the new time: ' + next); }
+  await pic(p, 'late'); await go(p, '#/loads');
   ok(await p.evaluate(() => { const a = [...document.querySelectorAll('#ap-loads a[href^="#/load/"]')].map(x => x.getAttribute('href')); return a.indexOf('#/load/SAMPLE-4') > a.indexOf('#/load/SAMPLE-3'); }), 'the clean load stands above it');
   await go(p, '#/load/SAMPLE-6'); ok(/Proof of delivery \(POD\)/.test(await text(p, '#pt-view')) && /Luke Reiter/.test(await text(p, '.pw')), 'delivered with its POD, and the contact card');
   await go(p, '#/quotes'); await typeLine(p, 'Gary IN to Macon GA, flatbed'); await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done:not([hidden])'); await p.waitForFunction(() => document.querySelector('.pt-done a[href^="#/quotes/SAMPLE-Q"]'), null, { timeout: 8000 }); await p.click('.pt-done a[href^="#/quotes/SAMPLE-Q"]'); await ready(p); await p.waitForFunction(() => /Quote SAMPLE-Q/.test(document.querySelector('#pt-view').textContent)); ok(/\$3,333/.test(await text(p, '#pt-view')) && /made-up rate/i.test(await text(p, '#pt-view')), 'a request in the sample gets a made-up rate');
+  await go(p, '#/quotes/new'); await typeLine(p, '3 flatbeds Gary IN to Macon GA, ready Monday'); await p.click('#pt-qf button[type=submit]'); await p.waitForSelector('.pt-done a[href^="#/quotes/SAMPLE-Q3"]'); await p.click('.pt-done a[href^="#/quotes/SAMPLE-Q3"]'); await p.waitForSelector('#qv-yes'); ok(/For each of the 3 trucks/.test(await text(p, '.qv-rate')) && /Trucks\s+3/.test(await text(p, '.qv-spec')), 'three trucks: the sample rate says it is for each'); await p.click('#qv-yes'); ok(/\$3,333 for each of the 3 trucks\?/.test(await text(p, '#qv-sure')), 'and so does the yes');
+  await pic(p, 'three');
   ok(await p.$$eval('.sp-own a', a => a.map(x => x.getAttribute('href')).join()).then(h => /send-a-load\.html/.test(h) && /portal\.html/.test(h) && /tel:/.test(h)), 'a real load, our number, and an own portal'); ok(!outside.length && !posts.length && !saved.length && !auth.length, 'the sample reached nobody: ' + outside); await shut(p);
 
   // ================================================================ send-a-load.html takes files

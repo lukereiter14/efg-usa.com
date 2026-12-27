@@ -458,7 +458,7 @@
   function viewQuotes(a, b) {
     var live = app.now();
     if (!a || a === 'new' || a === 'rush') {
-      F.ask({ app: app, view: view, me: me(), urgent: a === 'rush', carry: function () { return state.carry; }, setCarry: function (c) { state.carry = c; }, loads: function () { return Data.getLoads(); }, saved: function () { return Data.saved(); }, map: PORTAL_CONFIG.map, send: send, know: know });
+      F.ask({ app: app, view: view, me: me(), urgent: a === 'rush', carry: function () { return state.carry; }, setCarry: function (c) { state.carry = c; }, loads: function () { return Data.getLoads(); }, saved: function () { return Data.saved(); }, quotes: function () { return Data.getQuotes(); }, map: PORTAL_CONFIG.map, send: send, know: know });
       return;
     }
     if (a === 'sent') { F.request(app, b); return; }
@@ -566,7 +566,7 @@
   $('#pt-pw-forgot').addEventListener('click', function () {
     var v = trim(pwe.value), msg = emailError(v);
     if (msg) { pwMsg('Enter your email above, then press Forgot your password.'); pwe.focus(); return; }
-    Auth.resetPw(v).then(function () { askCode(v, 'recovery'); }).catch(function (er) { pwMsg(pwDown(er)); });
+    Auth.resetPw(v).then(function () { askCode(v, 'recovery'); }).catch(function (er) { pwMsg(sendDown(er)); });
   });
   $('#pt-use-pw').addEventListener('click', function () { only('#pt-pw-form'); pwMsg(''); pwe.value = semail.value; (pwe.value ? pwp : pwe).focus(); });
   $('#pt-link-back').addEventListener('click', function () { only('#pt-signin-form', '#pt-lede'); semail.value = pwe.value; pwp.value = ''; semail.focus(); });
@@ -589,7 +589,11 @@
     var b = $('#pt-mail-go'); b.disabled = true;
     mailCode(v).then(function () { b.disabled = false; }, function (er) { b.disabled = false; serr.textContent = sendDown(er); serr.hidden = false; });
   });
-  function sendDown(er) { return /rate_limit/.test((er && er.code) || '') || /rate limit|security purposes|too many/i.test((er && er.message) || '') ? 'We just sent one. Wait a minute, then press it again.' : 'That did not send. Try again, or ' + callUs(); }
+  /* Two limits with the same code: one mail a minute for an address ("for security purposes, you can only request this after 48 seconds"), and so many mails an hour for everybody. Only the first one means that a mail went out. */
+  function sendDown(er) {
+    var c = (er && er.code) || '', m = (er && er.message) || ''; if (/security purposes|only request this after/i.test(m)) return 'We just sent one. Wait a minute, then press it again.';
+    return /rate_limit/.test(c) || /rate limit|too many/i.test(m) || er && er.status === 429 ? 'We can\u2019t send a code right now. Try again later, or ' + callUs() : 'That did not send. Try again, or ' + callUs();
+  }
   semail.addEventListener('input', function () { serr.hidden = true; semail.removeAttribute('aria-invalid'); semail.parentNode.classList.remove('bad'); });
   var cf = $('#pt-code-form'), ccode = $('#pt-code'), cerr = $('#pt-code-e');
   cf.addEventListener('submit', function (e) {
