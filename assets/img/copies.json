@@ -1589,54 +1589,29 @@
 44,
 0.961
 ],
-"w-driver-1100.webp": [
-"a443313447b8",
+"w-red-conventional-1100.webp": [
+"4c001baf00c2",
 44,
-0.964
+0.94
 ],
-"w-driver-1500.webp": [
-"a443313447b8",
+"w-red-conventional-1500.webp": [
+"4c001baf00c2",
+40,
+0.94
+],
+"w-red-conventional-2000.webp": [
+"4c001baf00c2",
 44,
-0.963
+0.95
 ],
-"w-driver-2400.webp": [
-"a443313447b8",
-44,
-0.966
-],
-"w-driver-480.webp": [
-"a443313447b8",
-44,
-0.966
-],
-"w-driver-800.webp": [
-"a443313447b8",
-44,
-0.963
-],
-"w-flatbed-delivery-1100.webp": [
-"75d11f9b9838",
-50,
-0.935
-],
-"w-flatbed-delivery-1500.webp": [
-"75d11f9b9838",
-62,
-0.938
-],
-"w-flatbed-delivery-2400.webp": [
-"75d11f9b9838",
-62,
-0.942
-],
-"w-flatbed-delivery-480.webp": [
-"75d11f9b9838",
+"w-red-conventional-480.webp": [
+"4c001baf00c2",
 50,
 0.944
 ],
-"w-flatbed-delivery-800.webp": [
-"75d11f9b9838",
+"w-red-conventional-800.webp": [
+"4c001baf00c2",
 50,
-0.939
+0.944
 ]
 }

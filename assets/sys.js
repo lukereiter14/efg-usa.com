@@ -35,7 +35,7 @@
     T.bed.setAttribute('transform', 'translate(' + b.x + ' ' + b.y + ') rotate(' + t1 + ')' + put); T.cab.setAttribute('transform', 'translate(' + b.x + ' ' + b.y + ') rotate(' + t2 + ')' + put);
     var mi = q * T.miles, leg = T.legs[0], i;
     for (i = 0; i < T.legs.length; i++) if (T.legs[i][0] <= mi) leg = T.legs[i];
-    say('road', q >= .998 ? 'Delivered' : q <= .002 ? 'Loaded' : leg[1]); say('state', q >= .998 ? 'Dallas, Texas' : q <= .002 ? 'Grand Rapids, Michigan' : leg[2]); say('mi', Math.round(mi).toLocaleString('en-US'));
+    say('status', q >= .998 ? 'Delivered' : q <= .002 ? 'Loaded' : 'In transit'); say('place', q >= .998 ? 'Dallas, Texas' : q <= .002 ? 'Grand Rapids, Michigan' : leg[1] + ', ' + leg[2]); say('eta', q >= .998 ? 'Proof of delivery on file' : 'ETA Wednesday 9 AM');
     on(T.box, 'dn', q >= .998);
     // the pins and the updates go by the same miles, on a phone too: when the map says Delivered, every update is lit
     T.stops.forEach(function (s) { on(s, 'on', mi >= +s.dataset.mi - 1); });
@@ -72,5 +72,5 @@
   function ask() { if (!due && m) due = requestAnimationFrame(frame); }
   function head() { var h = document.querySelector('.hd'); if (h) m.style.setProperty('--hs', h.offsetHeight + 'px'); }
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', function () { head(); ask(); }); addEventListener('load', ask); head(); frame();
-  if (still.addEventListener) still.addEventListener('change', function () { if (!still.matches) return; m.classList.remove('mo'); due = 1; all('*').forEach(function (e) { ['--q', '--p', '--f', '--left'].forEach(function (k) { e.style.removeProperty(k); }); }); if (T) { T.box.querySelector('.tg').remove(); say('road', 'Delivered'); say('state', 'Dallas, Texas'); say('mi', '1,125'); } });
+  if (still.addEventListener) still.addEventListener('change', function () { if (!still.matches) return; m.classList.remove('mo'); due = 1; all('*').forEach(function (e) { ['--q', '--p', '--f', '--left'].forEach(function (k) { e.style.removeProperty(k); }); }); if (T) { T.box.querySelector('.tg').remove(); say('status', 'Delivered'); say('place', 'Dallas, Texas'); say('eta', 'Proof of delivery on file'); } });
 })();

@@ -3,7 +3,7 @@
 .mk-old{margin:0 0 28px;padding:16px 20px;max-width:var(--measure);background:#fff;border:2px solid var(--deep);color:var(--ink)}
 .mk-old b{display:block;font:900 1.25rem/1.25 var(--disp);color:var(--deep)}
 .mk-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px clamp(40px,5vw,88px);align-items:start}
-.mk-mo{margin:0;font:800 1.0625rem/1.3 var(--disp);color:var(--steel)}
+.q main #mk .mk-mo{margin:0;max-width:none;letter-spacing:0;font:800 1.0625rem/1.3 var(--disp);color:var(--steel)}
 .mk-big{margin:6px 0 0;font:900 clamp(3.5rem,2rem + 6vw,6.5rem)/.95 var(--disp);letter-spacing:-.035em;color:var(--graphite)}
 .mk-say{margin:18px 0 0;max-width:40ch;font-size:clamp(1.125rem,1rem + .4vw,1.3125rem);line-height:1.5;color:var(--ink)}
 .mk-upd{margin:16px 0 0;font-size:15px;color:var(--steel)}
@@ -17,23 +17,11 @@
 .mk-src{margin:6px 0 0!important;font-size:15px;line-height:1.45;color:var(--steel)!important}
 .mk-src a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline}
 .mk-src a:hover{color:var(--deep)}
-/* the chart: columns from zero, this year beside the same week last year */
-.mk-fig{margin:var(--blk,28px) 0 0;max-width:900px}
-.mk-key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 20px;font-size:15px;color:var(--ink)}
-.mk-key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;background:var(--graphite)}
-.mk-key .was::before{background:#8A949C}
-.mk-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,3vw,40px);list-style:none;margin:0;padding:0}
-.mk-pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:240px;border-bottom:2px solid var(--graphite)}
-.mk-pair i{position:relative;flex:0 1 44px;height:calc((100% - 28px)*var(--h));background:var(--graphite);border-radius:3px 3px 0 0;font-style:normal}
-.mk-pair i.was{background:#8A949C}
-.mk-pair i b{position:absolute;left:50%;bottom:100%;padding-bottom:4px;transform:translateX(-50%);font:800 16px/1.2 var(--disp);color:var(--graphite)}
-.mk-pair i.was b{font-weight:600;color:var(--steel)}
-.mk-wk{display:block;margin-top:8px;text-align:center;font:700 14px/1.3 var(--disp);color:var(--steel)}
-.mk-cap{margin:20px 0 0;max-width:var(--measure);font-size:1rem;color:var(--ink)}
-.mk-do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,2.4vw,44px) clamp(40px,5vw,88px);list-style:none;margin:var(--blk,28px) 0 0;padding:0}
-.mk-do h3{margin:0;font:700 clamp(1.125rem,1.04rem + .32vw,1.375rem)/1.25 var(--disp);color:var(--graphite)}
-.mk-do p{margin:5px 0 0;max-width:58ch;color:var(--ink)}
-@media (max-width:760px){.mk-do{grid-template-columns:minmax(0,1fr)}}
+.mk-reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px clamp(40px,5vw,88px);align-items:start;margin-top:clamp(36px,4vw,60px)}
+.mk-reg h3{margin:0;font:900 clamp(1.5rem,1.2rem + 1vw,2.125rem)/1.12 var(--disp);letter-spacing:-.02em;color:var(--graphite)}
+.mk-reg div>p{margin:12px 0 0;max-width:44ch;color:var(--ink)}
+.mk-reg .mk-tab{margin-top:0}.mk-reg .mk-tab tbody th{width:44%}.mk-reg .mk-tab :is(th,td){padding-block:9px}
+#mk-more .mk-tab{margin-top:8px}
 .mk-tab{width:100%;margin-top:var(--blk,28px);border-collapse:collapse;border-top:1px solid var(--graphite);text-align:left}
 .mk-tab th,.mk-tab td{padding:13px 20px 13px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
 .mk-tab thead th{font:700 14px/1.3 var(--disp);color:var(--steel)}
@@ -42,10 +30,9 @@
 .mk-tab .now th,.mk-tab .now td{background:var(--tint)}
 .mk-tab .now th{box-shadow:-14px 0 0 var(--tint)}
 .mk-note{margin:18px 0 0;max-width:var(--measure);color:var(--text)}
-@media (max-width:900px){.mk-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.mk-reg{grid-template-columns:minmax(0,1fr)}.mk-top{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
 .mk-sig li{grid-template-columns:minmax(0,1fr)}.mk-sig .mk-dir{grid-row:auto}
-.mk-pair{height:200px}.mk-bars{gap:8px}.mk-pair i b{font-size:14px}.mk-wk{font-size:13px}
 .mk-tab.stk,.mk-tab.stk tbody,.mk-tab.stk tr,.mk-tab.stk th,.mk-tab.stk td{display:block;width:auto}
 .mk-tab.stk thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mk-tab.stk tr{padding:14px 0;border-bottom:1px solid var(--line)}
@@ -55,9 +42,8 @@
 .mk-tab.stk .now{background:var(--tint);box-shadow:-10px 0 0 var(--tint)}
 .mk-tab.stk .now th{box-shadow:none}
 .mk-tab:not(.stk) th,.mk-tab:not(.stk) td{padding-right:10px}
-.mk-tab:not(.stk) tbody th{width:34%}
+.mk-tab:not(.stk) tbody th{width:44%}
 }
-#mk-regions .mk-tab{max-width:900px}
 /* the card on resources.html: a third card, so it runs the full width */
 @media (min-width:761px){.gcard.mk-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
 .mk-card svg{grid-row:1/4;height:100%;min-height:220px;padding-bottom:14px;border:0;border-right:1px solid var(--line)}.mk-card .go{margin-top:0}}

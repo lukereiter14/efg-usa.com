@@ -120,7 +120,7 @@ function files() {
   (function go(d) {
     for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
       const p = d ? d + '/' + f.name : f.name;
-      if (f.name[0] === '.' || p === 'tools' || p === 'node_modules' || /^google[0-9a-f]+\.html$/.test(p) || /supabase-/.test(p)) continue;
+      if (f.name[0] === '.' || p === 'tools' || p === 'node_modules' || /^google[0-9a-f]+\.html$/.test(p) || /supabase-|city-list\.js$/.test(p)) continue;   // city-list.js is names of towns
       if (f.isDirectory()) go(p); else if (/\.(?:html|js|json)$/.test(f.name)) out.push(p);
     }
   })('');
