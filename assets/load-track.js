@@ -193,7 +193,7 @@
     if (r.here && !here) lost.push(city(r.here));
     var been = S.filter(function (x) { return x.s.status !== 'planned'; }), togo = S.filter(function (x) { return x.s.status === 'planned'; }), seen = (l.history || []).filter(function (h) { return h.key === 'place' && h.at; }).sort(function (x, y) { return x.at < y.at ? -1 : 1; }).map(function (h) { return { t: h.at, p: point(m, h) }; }).filter(function (x) { return x.p; });
     been.sort(function (x, y) { return x.s.at && y.s.at && x.s.at !== y.s.at ? x.s.at < y.s.at ? -1 : 1 : x.s.n - y.s.n; });
-    function leg(a, b) { var w = G && path(G, a, b); if (!w) { straight = straight || !!(a.x !== b.x || a.y !== b.y); w = { p: [[a.x, a.y], [b.x, b.y]], m: null, by: [] }; } return w; }
+    function leg(a, b) { if (a.x === b.x && a.y === b.y) return { p: [[a.x, a.y], [b.x, b.y]], m: 0, by: [] }; var w = G && path(G, a, b); if (!w) { straight = true; w = { p: [[a.x, a.y], [b.x, b.y]], m: null, by: [] }; } return w; }
     /* from a to b by way of what was reported on the road between, where the usual route does not already pass there */
     function legVia(a, b, t0, t1) {
       var w = leg(a, b), off = seen.filter(function (x) { return (!t0 || x.t > t0) && (!t1 || x.t <= t1) && near(w.p, x.p).d > 28; }), q = a, all; if (!off.length || w.m == null) return [w];
@@ -206,17 +206,19 @@
     if (here) {
       truck = here; w = lastB && n ? leg(lastB.p, n.p) : null; c = w && w.m != null && near(w.p, here); if (c && seen.some(function (x) { return x.t > (lastB.s.at || '') && x.t < r.here.at && near(w.p, x.p).d > 28; })) c = null;      // it went another way: the line goes that way too
       if (c && c.d <= 28) {      // on the usual route: the truck stands on the line
-        var U = len(w.p), a = { p: w.p.slice(0, c.i).concat([[c.x, c.y]]), m: w.m * c.u / U, by: w.by, gone: true }, b = { p: [[c.x, c.y]].concat(w.p.slice(c.i)), m: w.m * (1 - c.u / U), by: [], gone: false }; legs.push(a, b); truck = { x: c.x, y: c.y };
+        var U = len(w.p) || 1, a = { p: w.p.slice(0, c.i).concat([[c.x, c.y]]), m: w.m * c.u / U, by: w.by, gone: true }, b = { p: [[c.x, c.y]].concat(w.p.slice(c.i)), m: w.m * (1 - c.u / U), by: [], gone: false }; legs.push(a, b); truck = { x: c.x, y: c.y };
       } else { if (lastB) take(legVia(lastB.p, here, lastB.s.at, r.here.at), true); if (n) take([leg(here, n.p)], false); }
     } else if (lastB && n) take([leg(lastB.p, n.p)], false);
     for (i = 1; i < togo.length; i++) take([leg(togo[i - 1].p, togo[i].p)], false);
     legs.forEach(function (w) { w.by.forEach(function (b) { if (b[0]) { var o = by.filter(function (x) { return x[0] === b[0]; })[0]; if (o) o[1] += b[1]; else by.push(b.slice()); } }); });
     var total = legs.reduce(function (s, w) { return s + (w.m || 0); }, 0);
-    return { S: S, legs: legs, truck: truck, here: !!here, lost: lost, straight: straight, by: by.filter(function (b) { return total && b[1] > Math.max(18, total * .07); }).slice(0, 4).map(function (b) { return b[0]; }) };
+    return { S: S, legs: legs, line: legs.some(function (w) { return len(w.p) > 0; }), on: truck && here && G ? (snap(G, truck) || { e: {} }).e.name : '', truck: truck, here: !!here, lost: lost, straight: straight, by: by.filter(function (b) { return total && b[1] > Math.max(18, total * .07); }).slice(0, 4).map(function (b) { return b[0]; }) };
   }
 
   /* ================================================================ the picture */
   var TOWNS = 'Chicago, IL|Detroit, MI|Indianapolis, IN|Saint Louis, MO|Kansas City, MO|Minneapolis, MN|Milwaukee, WI|Columbus, OH|Cleveland, OH|Cincinnati, OH|Pittsburgh, PA|Philadelphia, PA|New York City, NY|Boston, MA|Buffalo, NY|Albany, NY|Baltimore, MD|Richmond, VA|Charlotte, NC|Raleigh, NC|Atlanta, GA|Nashville, TN|Memphis, TN|Knoxville, TN|Louisville, KY|Birmingham, AL|Jacksonville, FL|Orlando, FL|Miami, FL|Tampa, FL|New Orleans, LA|Little Rock, AR|Dallas, TX|Houston, TX|San Antonio, TX|El Paso, TX|Amarillo, TX|Oklahoma City, OK|Tulsa, OK|Wichita, KS|Omaha, NE|Des Moines, IA|Denver, CO|Albuquerque, NM|Phoenix, AZ|Tucson, AZ|Las Vegas, NV|Los Angeles, CA|San Diego, CA|Sacramento, CA|San Francisco, CA|Fresno, CA|Portland, OR|Seattle, WA|Spokane, WA|Boise, ID|Salt Lake City, UT|Billings, MT|Fargo, ND|Sioux Falls, SD|Rapid City, SD|Cheyenne, WY|Jackson, MS|Mobile, AL|Savannah, GA|Columbia, SC|Charleston, WV|Roanoke, VA|Toledo, OH|Fort Wayne, IN|Grand Rapids, MI|Springfield, IL|Springfield, MO|Peoria, IL|Evansville, IN|Lexington, KY|Chattanooga, TN|Shreveport, LA|Lubbock, TX|Green Bay, WI|Harrisburg, PA|Syracuse, NY|Portland, ME'.split('|');
+  /* The land without Alaska and Hawaii: the picture carries them in its lower left corner, far from where they are. */
+  function main(land) { return land.split(/(?=M)/).filter(function (p) { var a = /^M(-?\d+) (-?\d+)/.exec(p); return !(a && +a[1] < 1600 && +a[2] > 2480); }).join(''); }
   var pen = null;
   function wide(t, px, w) { pen = pen || document.createElement('canvas').getContext('2d'); pen.font = (w || 700) + ' ' + px + 'px Overpass,Arial,sans-serif'; return pen.measureText(t).width; }
   function beside() { return window.matchMedia('(min-width:1000px)').matches; }      // the answer stands beside the map, and the map is as high as the answer
@@ -241,7 +243,7 @@
     }
     var h = '', view = [-ox / s, -oy / s, (W - ox) / s, (H - oy) / s], two = 'transform="translate(' + f1(ox) + ' ' + f1(oy) + ') scale(' + (s / 2).toFixed(4) + ')"', full = 'transform="translate(' + f1(ox) + ' ' + f1(oy) + ') scale(' + s.toFixed(4) + ')"';
     if (ex) h += '<g ' + two + '><path class="lt-by" d="' + d.land + '"/><path class="lt-prov" d="' + d.prov + '"/><path class="lt-sea" d="' + d.lakes + '"/></g>';
-    h += '<g ' + full + '><path class="lt-us" d="' + m.land + '"/>' + (ex ? '' : '<path class="lt-lines" d="' + m.lines + '"/>') + '</g>'; if (ex) h += '<g ' + two + '><path class="lt-sea" d="' + d.inland + '"/></g><g ' + full + '><path class="lt-lines" d="' + m.lines + '"/></g>';
+    h += '<g ' + full + '><path class="lt-us" d="' + main(m.land) + '"/>' + (ex ? '' : '<path class="lt-lines" d="' + m.lines + '"/>') + '</g>'; if (ex) h += '<g ' + two + '><path class="lt-sea" d="' + d.inland + '"/></g><g ' + full + '><path class="lt-lines" d="' + m.lines + '"/></g>';
     if (ex && net) { var web = ['', '']; net.E.forEach(function (e) { if (e.k > (s > 1.1 ? 3 : 2) || e.box[2] < view[0] || e.box[0] > view[2] || e.box[3] < view[1] || e.box[1] > view[3]) return; var p = []; for (var j = 0; j < e.p.length; j += 2) p.push([e.p[j], e.p[j + 1]]); web[e.k > 1 ? 1 : 0] += line(p); }); h += '<path class="lt-r2" d="' + web[1] + '"/><path class="lt-r1" d="' + web[0] + '"/>'; }
     /* the way: a dark edge under it first, so that it stands off every road it crosses */
     var gone = t.legs.filter(function (w) { return w.gone; }).map(function (w) { return curve(w.p); }).join(''), togo = t.legs.filter(function (w) { return !w.gone; }).map(function (w) { return curve(w.p); }).join('');
@@ -249,20 +251,21 @@
 
     /* names: each takes the first place that is free */
     var taken = [], dots = [], names = '', marks = '', way = []; t.legs.forEach(function (w) { var lx = -99, ly = -99; w.p.forEach(function (q, i) { var x = X(q[0]), y = Y(q[1]), n, k; if (i) { n = Math.ceil(Math.hypot(x - lx, y - ly) / 7); for (k = 1; k <= n && n < 400; k++) way.push([lx + (x - lx) * k / n, ly + (y - ly) * k / n]); } lx = x; ly = y; }); });
-    function hits(b, air) { return taken.some(function (o) { return b[0] < o[2] + air && o[0] < b[2] + air && b[1] < o[3] + air && o[1] < b[3] + air; }); }
+    function onTruck(b, air) { return !!t.truck && Math.hypot(Math.max(b[0] - tx, 0, tx - b[2]), Math.max(b[1] - ty, 0, ty - b[3])) < T + air; }
+    function hits(b, air) { return onTruck(b, air) || taken.some(function (o) { return b[0] < o[2] + air && o[0] < b[2] + air && b[1] < o[3] + air && o[1] < b[3] + air; }); }
     function onWay(b) { return way.filter(function (p) { return p[0] > b[0] - 3 && p[0] < b[2] + 3 && p[1] > b[1] - 3 && p[1] < b[3] + 3; }).length; }
-    function name(x, y, rows, g, must, cls) {      // rows: [[words, size, weight, class]]. g: how far from the middle of its mark
-      var w = Math.max.apply(0, rows.map(function (q) { return wide(q[0], q[1], q[2]); })), hh = rows.reduce(function (a, q) { return a + q[1] * 1.22; }, 0), best = 1e9, hit = null;
-      [[g, -hh / 2, 0], [-g - w, -hh / 2, 1], [-w / 2, -g - hh, 2], [-w / 2, g, 2], [g * .7, -g * .7 - hh, 3], [g * .7, g * .7, 3], [-g * .7 - w, -g * .7 - hh, 3], [-g * .7 - w, g * .7, 3]].forEach(function (c, i) {
-        var bx = x + c[0], by = y + c[1], sl = Math.max(8 - bx, 0) + Math.min(W - 8 - bx - w, 0), b; if (Math.abs(sl) && c[2] !== 2) { if (!must) return; } bx += sl; b = [bx, by, bx + w, by + hh]; if (b[1] < 6 || b[3] > H - 6) { if (!must) return; }
-        var n = onWay(b) * 3 + (hits(b, 4) ? 500 : 0) + (b[1] < 6 || b[3] > H - 6 ? 900 : 0) + Math.abs(sl) * (c[2] === 2 ? .06 : 4) + i * .6; if (n < best) { best = n; hit = b; }
-      });
+    function name(x, y, rows, g0, must, cls) {      // rows: [[words, size, weight, class]]. g: how far from the middle of its mark
+      var w = Math.max.apply(0, rows.map(function (q) { return wide(q[0], q[1], q[2]); })), hh = rows.reduce(function (a, q) { return a + q[1] * 1.22; }, 0), best = 1e9, hit = null, g;
+      (must ? [0, 10, 22, 36, 52] : [0]).forEach(function (far) { if (best < 100) return; g = g0 + far; [[g, -hh / 2, 0], [-g - w, -hh / 2, 1], [-w / 2, -g - hh, 2], [-w / 2, g, 2], [g * .7, -g * .7 - hh, 3], [g * .7, g * .7, 3], [-g * .7 - w, -g * .7 - hh, 3], [-g * .7 - w, g * .7, 3]].forEach(function (c, i) {
+        var bx = x + c[0], by = y + c[1], sl = Math.max(8 - bx, 0) + Math.min(W - 8 - bx - w, 0), b; if (Math.abs(sl) && c[2] !== 2) { if (!must) return; } bx += sl; b = [bx, by, bx + w, by + hh]; if (b[1] < 6 || b[3] > H - 6) { if (!must) return; } if (onTruck(b, 3)) return;      // a name never covers the truck
+        var n = onWay(b) * 3 + (hits(b, 4) ? 500 : 0) + (b[1] < 6 || b[3] > H - 6 ? 900 : 0) + Math.abs(sl) * (c[2] === 2 ? .06 : 4) + i * .6 + far; if (n < best) { best = n; hit = b; }
+      }); });
       if (!hit || !must && best >= 12) return false; taken.push(hit);
       var ty = hit[1]; names += '<g class="lt-nm' + (cls ? ' ' + cls : '') + '">' + rows.map(function (q) { var o = '<text x="' + f1(hit[0]) + '" y="' + f1(ty + q[1] * .92) + '" font-size="' + q[1] + '" class="' + q[3] + '">' + esc(q[0]) + '</text>'; ty += q[1] * 1.22; return o; }).join('') + '</g>'; return true;
     }
-    var pins = []; t.S.forEach(function (o) { var q = pins.filter(function (z) { return z.p.x === o.p.x && z.p.y === o.p.y; })[0]; if (q) { q.n += ', ' + o.s.n; if (o.s.status === 'planned') q.on = false; } else pins.push({ p: o.p, n: String(o.s.n), s: o.s, on: o.s.status !== 'planned' }); });
+    var pins = []; t.S.forEach(function (o) { var q = pins.filter(function (z) { return z.p.x === o.p.x && z.p.y === o.p.y; })[0]; if (q) { q.n += ', ' + o.s.n; q.all.push(o.s); if (o.s.status === 'planned') q.on = false; } else pins.push({ p: o.p, n: String(o.s.n), s: o.s, all: [o.s], on: o.s.status !== 'planned' }); });
     var R = small ? 11 : 13;
-    if (t.truck) { var tx = X(t.truck.x), ty = Y(t.truck.y), T = small ? 18 : 21; taken.push([tx - T, ty - T, tx + T, ty + T]); }
+    if (t.truck) { var tx = X(t.truck.x), ty = Y(t.truck.y), T = small ? 18 : 21; }
     pins.forEach(function (q) { var x = X(q.p.x), y = Y(q.p.y), w = one ? 0 : Math.max(0, wide(q.n, 13) - 9) / 2; q.x = x; q.y = y; q.w = w; q.at = t.truck && Math.hypot(x - tx, y - ty) < 3; });      // at: the truck stands on this stop
     /* pins too close to read step apart, and a pin half under the truck steps aside: the truck stays where it is */
     for (var go = 0; go < 24; go++) { var still = true; pins.forEach(function (q, i) {
@@ -277,11 +280,12 @@
     if (t.truck) marks += '<g class="lt-truck" transform="translate(' + tx + ' ' + ty + ')"><circle r="' + T + '"/><path transform="scale(' + (T / 16).toFixed(3) + ')" d="M-12 1.2h14.6v2.6H-12zM4 -5.6h4.3l3.7 4.4v5H4zM5.6 -4v3h4.1l-2.4-3z" fill-rule="evenodd"/>' + [-8.8, -4, 8].map(function (c) { return '<circle class="lt-wh" cx="' + f1(c * T / 16) + '" cy="' + f1(5 * T / 16) + '" r="' + f1(2.3 * T / 16) + '"/>'; }).join('') + '</g>';
     var A = small ? 14 : 16, B = small ? 12.5 : 13.5;
     if (t.truck && t.here) name(tx, ty, [['Near ' + city(r.here), A, 700, 'lt-n1']], T + 7, true, 'lt-nt');
-    var order = pins.slice(); if (order.length > 2) order.splice(1, 0, order.pop());      // the two ends first
-    order.forEach(function (q, i) { var end = i < 2; name(q.x, q.y, [[city(q.s), A, 700, 'lt-n1']].concat(one ? [[P.kindName(q.s), B, 400, 'lt-n2']] : []), (q.at ? T : R) + 6 + q.w, end); });
+    /* Always with a name: where the truck stands and the next stop, the two ends, and every stop when there are four or fewer. */
+    var coming = r.stops.filter(function (z) { return z.status === 'planned'; })[0], order = pins.map(function (q, i) { return { q: q, k: q.at ? 0 : q.all.indexOf(coming) >= 0 ? 1 : !i || i === pins.length - 1 ? 2 : r.stops.length <= 4 ? 3 : 4, i: i }; }).sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+    order.forEach(function (o) { var q = o.q; name(q.x, q.y, [[city(q.s), A, 700, 'lt-n1']].concat(one ? [[q.all.length > 1 ? 'Pickup and delivery' : P.kindName(q.s), B, 400, 'lt-n2']] : []), (q.at ? T : R) + 6 + q.w, o.k < 4); });
     if (ex) {
-      t.by.forEach(function (n) {      // the sign of each highway once, on a free stretch of it
-        var w = wide(n, 11) + 12, hit = null, best = 1e9; t.legs.forEach(function (g) { g.p.forEach(function (q, i) { if (!i || !i % 2) return; var u = [(q[0] + g.p[i - 1][0]) / 2, (q[1] + g.p[i - 1][1]) / 2], e = t.road(u, n), x = X(u[0]), y = Y(u[1]), b = [x - w / 2, y - 9, x + w / 2, y + 9], c; if (!e || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6 || hits(b, 6)) return; c = Math.min.apply(0, taken.map(function (o) { return Math.hypot((o[0] + o[2]) / 2 - x, (o[1] + o[3]) / 2 - y); })); if (-c < best) { best = -c; hit = b; } }); });
+      (t.on ? [t.on] : []).concat(t.by.filter(function (n) { return n !== t.on; })).forEach(function (n) {      // the sign of each highway once, on a free stretch of it; the road the truck is on first, and near the truck
+        var mine = n === t.on, w = wide(n, 11) + 12, hit = null, best = 1e9; t.legs.forEach(function (g) { g.p.forEach(function (q, i) { if (!i || !i % 2) return; var u = [(q[0] + g.p[i - 1][0]) / 2, (q[1] + g.p[i - 1][1]) / 2], e = t.road(u, n), x = X(u[0]), y = Y(u[1]), b = [x - w / 2, y - 9, x + w / 2, y + 9], c; if (!e || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6 || hits(b, mine ? 3 : 6)) return; c = mine ? -Math.hypot(tx - x, ty - y) : Math.min.apply(0, taken.map(function (o) { return Math.hypot((o[0] + o[2]) / 2 - x, (o[1] + o[3]) / 2 - y); })); if (-c < best) { best = -c; hit = b; } }); });
         if (hit) { taken.push(hit); marks += '<g class="lt-sh"><rect x="' + f1(hit[0]) + '" y="' + f1(hit[1]) + '" width="' + f1(w) + '" height="18" rx="3"/><text x="' + f1((hit[0] + hit[2]) / 2) + '" y="' + f1(hit[1] + 13) + '" font-size="11" text-anchor="middle">' + n + '</text></g>'; }
       });
       Object.keys(d.states).forEach(function (c) { var q = d.states[c], x = X(q[1] * 5), y = Y(q[2] * 5), px = small ? 10.5 : 12, t_ = q[0].toUpperCase(), w = (wide(t_, px) + t_.length * px * .12) / 2, b = [x - w, y - px / 2, x + w, y + px / 2]; if (b[0] < 4 || b[2] > W - 4 || b[1] < 4 || b[3] > H - 4 || hits(b, 6) || onWay(b)) return; taken.push(b); names += '<text class="lt-st" x="' + f1(x) + '" y="' + f1(y + px * .36) + '" font-size="' + px + '" text-anchor="middle">' + t_ + '</text>'; });
@@ -299,8 +303,8 @@
       var m = a[0], d = a[1], G = d ? roads(d) : null, t = trip(l, r, m, G); if (t.S.length + (t.here ? 1 : 0) < 2 || !document.body.contains(mb)) return false;
       if (t.straight && G) t = trip(l, r, m, null);      // one leg without a road: the whole line is straight, so that it says one thing
       t.road = function (u, n) { return G && G.E.some(function (e) { if (e.name !== n || u[0] < e.box[0] - 1 || u[0] > e.box[2] + 1 || u[1] < e.box[1] - 1 || u[1] > e.box[3] + 1) return false; for (var j = 2; j < e.p.length; j += 2) if (Math.abs((e.p[j] + e.p[j - 2]) / 2 - u[0]) < .6 && Math.abs((e.p[j + 1] + e.p[j - 1]) / 2 - u[1]) < .6) return true; return false; }); };
-      var over = r.over, cap = (t.here ? 'Position last reported ' + P.said(r.here.at, r.here.source || 'tracking') + '. ' : '') + (t.straight ? 'Straight lines between the stops, not the road.' : 'The line is the usual highway route.') + (t.lost.length ? ' Not on the map: ' + list(t.lost) + '.' : '');
-      mb.innerHTML = '<div class="lp-map lt-map"></div><p class="lt-cap">' + esc(cap) + ' <span>Map: Natural Earth, GeoNames.</span></p>'; mb.hidden = false; mb.parentNode.toggleAttribute('data-here', !!t.here);
+      var over = r.over, when = t.here ? 'Position last reported ' + P.said(r.here.at, r.here.source || 'tracking') + '. ' : '', cap = (!t.line ? '' : t.straight ? 'Straight lines between the stops, not the road.' : 'The line is the usual highway route.') + (t.lost.length ? ' Not on the map: ' + list(t.lost) + '.' : '');
+      mb.innerHTML = '<div class="lp-map lt-map"></div><p class="lt-cap">' + (when ? '<b class="lt-seen">' + esc(when) + '</b>' : '') + esc(cap) + ' <span>Map: Natural Earth, GeoNames.</span></p>'; mb.hidden = false; mb.parentNode.toggleAttribute('data-here', !!t.here);
       var pic = mb.firstChild, was = ''; function paint() { var now = pic.clientWidth + (beside() ? 'x' + pic.clientHeight : ''); if (pic.clientWidth && now !== was) { was = now; picture(pic, l, r, m, d, t); } }
       paint(); if (window.ResizeObserver) new ResizeObserver(paint).observe(pic);
       return true;

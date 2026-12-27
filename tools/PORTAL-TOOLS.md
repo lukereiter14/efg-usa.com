@@ -17,6 +17,9 @@ Signed in (portal.html) and in the sample (portal-sample.html): **Tools** in the
 
 Rules it keeps: a tool only hands named text fields to the page around it (`CARRY` in portal-tools.js), each cut to length; the portal listens only to the open frame, from this site. A person presses Send. What is typed is kept apart by person and company, and wiped at sign out.
 
+## Cities
+A tool that ends in a quote asks from where to where, with one optional pair of boxes: load plan, project, crane day, steel, permit center, machine moves. Name such a box `..._city` and load `city-fill.css`, `stops.js`, `city-fill.js` before `portal-tool.js`: the list then works in the frame. `portal-tool.js` keeps the list from being cut off at the bottom of the frame and brings it up on a phone. Crane day: each truck is a load of its own, so a truck with another pickup goes in the notes, never in the list of stops.
+
 ## Add a tool
 1. Copy a small one (`portal-tool-metric.html`), keep its head and content policy, put the tool's own markup in `<main>`, load its own script and css, then `portal-tool.js` last. `connect-src 'self'` only if it reads a json file of ours.
 2. Add its line to `GROUPS` in `portal-tools.js`. If it has its own print button, add the key to `OWNPRINT`. If it saves on the device, add its storage name to `LOCAL` or `TAB`, or it will not be wiped at sign out.

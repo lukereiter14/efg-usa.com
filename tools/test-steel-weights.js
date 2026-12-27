@@ -67,13 +67,8 @@ ok(!asked.lb && asked.key === 'l' && /Is the length of 480 in inches/.test(asked
 ok(c.weigh('beam', { name: 'W14x30', l: '480' }, { l: '480' }).lb === 14400, 'kept as feet');
 ok(c.weigh('beam', { name: 'W14x30', l: '480 in' }).lb === 1200 && c.weigh('beam', { name: 'W14x30', l: '80' }).lb === 2400, 'units given, or short enough');
 
-// what the list answers on the quote form
-const ans = rs => q.steelAnswers(rs);
 const one = (s, raw) => c.weigh(s, raw).row;
 const beam = one('beam', { name: 'W12x26', l: '40' }), coil = one('coil', { od: '60', id: '24', w: '48' }), plate = one('plate', { t: '1', w: '96', l: '20' });
-ok(ans([beam]).first === 'Beam' && ans([beam]).size === '40 ft long' && !ans([beam]).coil, 'beam list');
-ok(ans([coil]).first === 'Coil' && ans([coil]).size === '60 in outside, 24 in inside, 48 in wide', 'coil list');
-ok(ans([plate, beam]).first === '' && !ans([plate, beam]).coil && ans([plate, coil]).coil, 'mixed lists');
 
 // the list and what it means
 const row = (s, raw, count) => { const r = c.weigh(s, raw).row; r[1] = count || 1; return r; };

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>if(/^#load=/.test(location.hash)){window.efgLoad=location.hash;history.replaceState(null,'',location.pathname+location.search+'#message')}</script>
+<script>if(/^#(load|lanes)=/.test(location.hash)){window.efgLoad=location.hash;history.replaceState(null,'',location.pathname+location.search+'#message')}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Request a freight quote | Engineered Freight Group</title>
@@ -28,10 +28,11 @@
 <link rel="preload" href="assets/fonts/overpass-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/overpass-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=101">
-<link rel="stylesheet" href="assets/look.css?v=46"><link rel="stylesheet" href="assets/quote-tools.css?v=6"><link rel="stylesheet" href="assets/quote-short.css?v=4"><link rel="stylesheet" href="assets/urgent.css?v=1"><link rel="stylesheet" href="assets/stops.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=102">
+<link rel="stylesheet" href="assets/look.css?v=46"><link rel="stylesheet" href="assets/urgent.css?v=2"><link rel="stylesheet" href="assets/city-fill.css?v=1"><link rel="stylesheet" href="assets/stops.css?v=2">
 <script type="application/ld+json" data-pb>{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://efg-usa.com/"}, {"@type": "ListItem", "position": 2, "name": "Request a quote", "item": "https://efg-usa.com/send-a-load.html"}]}</script><script>(function(ss,ex){window.ldfdr=window.ldfdr||function(){(ldfdr._q=ldfdr._q||[]).push([].slice.call(arguments));};(function(d,s){fs=d.getElementsByTagName(s)[0];function ce(src){var cs=d.createElement(s);cs.src=src;cs.async=1;fs.parentNode.insertBefore(cs,fs);};ce('https://sc.lfeeder.com/lftracker_v1_'+ss+(ex?'_'+ex:'')+'.js');})(document,'script');})('YEgkB8lj3AM4ep3Z');</script>
-<link rel="stylesheet" href="assets/machine-sizes.css?v=4"><link rel="stylesheet" href="assets/plain.css?v=13">
+<link rel="stylesheet" href="assets/plain.css?v=13"><link rel="stylesheet" href="assets/quote-form.css?v=1">
+<link rel="stylesheet" href="assets/quote-paper.css?v=2">
 </head>
 <body class="pl sal">
 <a class="skip" href="#main">Skip to the page</a>
@@ -72,151 +73,95 @@
 
 <main id="main" tabindex="-1">
 <section id="message"><div class="pad"><div class="in g top send">
-<div class="hd1"><h1>Request a quote</h1>
-<p>Pickup, delivery and the trailer are enough to start.</p></div>
+<div class="hd1"><h1>Get a quote</h1></div>
 <div class="msg" data-fp="send" data-mode="post" data-endpoint="https://api.web3forms.com/submit" data-service="web3forms" data-to="quote@efg-usa.com">
   <div class="mhead">
     <h2 class="vh">The load</h2>
   </div>
-  <form class="msgf" method="post" action="https://api.web3forms.com/submit">
+  <form class="msgf qf" method="post" action="https://api.web3forms.com/submit">
     <noscript><input type="hidden" name="subject" value="Website RFQ"></noscript>
     <input type="hidden" name="source" value="Request a quote page"><input type="hidden" name="access_key" value="a0018221-9bcf-430b-882e-07b724bb7ea1"><input type="hidden" name="from_name" value="EFG website">
-    <div class="fr qs-lane"><div class="fld" data-f="pickup_city" data-need="Add the pickup city and state.">
-          <label for="f-send-pickup_city">From</label>
-          <input id="f-send-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120" required aria-describedby="f-send-pickup_city-e">
-        <p class="err" id="f-send-pickup_city-e" hidden></p>
-        </div><div class="fld" data-f="delivery_city" data-need="Add the delivery city and state.">
-          <label for="f-send-delivery_city">To</label>
-          <input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City, state" maxlength="120" required aria-describedby="f-send-delivery_city-e">
-        <p class="err" id="f-send-delivery_city-e" hidden></p>
-        </div></div>
-    <div class="fld" data-f="trailer" data-need="Choose a trailer. Not sure is fine.">
-      <label for="f-send-trailer">Trailer</label>
-      <select id="f-send-trailer" name="trailer" required aria-describedby="f-send-trailer-e"><option value="">Choose one</option><option>Not sure</option><optgroup label="Open deck"><option>Flatbed</option><option>Step deck</option><option>RGN</option><option>Conestoga</option><option>Hotshot</option><option>Double drop</option><option>Stretch</option></optgroup><optgroup label="Over legal size or weight"><option>Heavy haul</option></optgroup><option>Other</option></select>
-      <p class="err" id="f-send-trailer-e" hidden></p>
-    </div>
-    <div class="ug"><input id="f-send-urgent" type="checkbox" name="urgent" value="Truck needed ASAP" data-urgent><label for="f-send-urgent">Urgent<small>Truck needed ASAP</small></label></div>
-    <div class="fld" data-f="name">
-        <label for="f-send-name">Your name</label>
-        <input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required aria-describedby="f-send-name-e">
-        <p class="err" id="f-send-name-e" hidden></p>
-      </div>
-    <div class="fr">
-      <div class="fld" data-f="phone">
-        <label for="f-send-phone">Phone</label>
-        <input id="f-send-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="f-send-phone-e f-send-pair">
-        <p class="err" id="f-send-phone-e" hidden></p>
-      </div>
-      <div class="fld" data-f="email">
-        <label for="f-send-email">Email</label>
-        <input id="f-send-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="160" aria-describedby="f-send-email-e f-send-pair">
-        <p class="err" id="f-send-email-e" hidden></p>
+    <!-- quote form: start (made by tools/make-quote-form.js, do not change it here) -->
+    <div data-stops>
+      <div class="qf-2">
+        <div class="fld" data-f="pickup_city"><label for="f-send-pickup_city">Pickup city<span class="qf-must" aria-hidden="true">*</span></label><input id="f-send-pickup_city" name="pickup_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City or ZIP" maxlength="120" required></div>
+        <div class="fld" data-f="delivery_city"><label for="f-send-delivery_city">Delivery city<span class="qf-must" aria-hidden="true">*</span></label><input id="f-send-delivery_city" name="delivery_city" type="text" autocomplete="off" autocapitalize="words" placeholder="City or ZIP" maxlength="120" required></div>
       </div>
     </div>
-    <p class="help pair" id="f-send-pair">One is enough, a phone or an email.</p>
-    <noscript><p class="help">Please fill in at least one, or we cannot answer.</p></noscript>
-    <p class="qs-why" id="f-send-why">We can quote from the basics. The more we know up front, the fewer surprises at pickup and delivery.</p>
-    <details class="fx"><summary aria-describedby="f-send-why"><span>Add details<small>Optional. Paste your whole email, or fill in what you know.</small></span></summary><div class="fxb">
-      <div class="fld" data-f="description">
-        <label for="f-send-description">Paste your email, or tell us about the load</label>
-        <textarea id="f-send-description" name="description" rows="7" maxlength="12000" placeholder="Everything you have, in any order: what it is, sizes, weight, stops, dates, site rules." aria-describedby="f-send-files"></textarea>
-        <p class="help files" id="f-send-files">This form cannot take files. Leave your email and you can reply to ours with the drawing, load sheet or photo.</p>
+    <div class="qf-now"><input id="f-send-urgent" type="checkbox" name="urgent" value="Truck needed ASAP" data-urgent><label for="f-send-urgent">Need this picked up today</label></div>
+    <div class="qf-2">
+      <div class="fld" data-f="pickup_date"><label for="f-send-pickup_date">Earliest pickup</label><input id="f-send-pickup_date" name="pickup_date" type="date" autocomplete="off"></div>
+      <div class="fld" data-f="pickup_latest"><label for="f-send-pickup_latest">Latest pickup</label><input id="f-send-pickup_latest" name="pickup_latest" data-m="pickup_latest" type="date" autocomplete="off"></div>
+      <div class="fld" data-f="delivery_earliest"><label for="f-send-delivery_earliest">Earliest delivery</label><input id="f-send-delivery_earliest" name="delivery_earliest" data-m="delivery_earliest" type="date" autocomplete="off"></div>
+      <div class="fld" data-f="delivery_date"><label for="f-send-delivery_date">Latest delivery</label><input id="f-send-delivery_date" name="delivery_date" type="date" autocomplete="off"></div>
+    </div>
+    <p class="qf-h qf-under" data-windows>Wider pickup and delivery windows open up more truck capacity and sharpen your spot rate.</p>
+    <p class="qf-note" role="status" data-k="tight" hidden></p>
+    <div data-f="trailer">
+      <p class="qf-l" id="f-send-trailer-l">Trailer<span class="qf-must" aria-hidden="true">*</span> <small>Pick one or more</small></p>
+      <div class="qf-chips" role="group" aria-labelledby="f-send-trailer-l" aria-describedby="f-send-trailer-h">
+        <span><input id="f-send-tr-flatbed" type="checkbox" name="trailer" value="Flatbed" data-tr><label for="f-send-tr-flatbed">Flatbed</label></span>
+        <span><input id="f-send-tr-step" type="checkbox" name="trailer" value="Step deck" data-tr><label for="f-send-tr-step">Step deck</label></span>
+        <span><input id="f-send-tr-conestoga" type="checkbox" name="trailer" value="Conestoga" data-tr><label for="f-send-tr-conestoga">Conestoga</label></span>
+        <span><input id="f-send-tr-hotshot" type="checkbox" name="trailer" value="Hotshot" data-tr><label for="f-send-tr-hotshot">Hotshot</label></span>
+        <span><input id="f-send-tr-double" type="checkbox" name="trailer" value="Double drop" data-tr><label for="f-send-tr-double">Double drop</label></span>
+        <span><input id="f-send-tr-rgn" type="checkbox" name="trailer" value="RGN" data-tr><label for="f-send-tr-rgn">RGN / lowboy</label></span>
+        <span><input id="f-send-tr-stretch" type="checkbox" name="trailer" value="Stretch" data-tr><label for="f-send-tr-stretch">Stretch</label></span>
+        <span><input id="f-send-tr-unsure" type="checkbox" name="trailer" value="Not sure" data-tr><label for="f-send-tr-unsure">Not sure</label></span>
       </div>
-      <div class="fld" data-f="commodity">
-          <label for="f-send-commodity">What are you shipping?</label>
-          <input id="f-send-commodity" name="commodity" type="text" autocomplete="off" placeholder="Steel coils, a skid steer, lumber" maxlength="160">
-        </div>
-      <div class="fr qs-when"><div class="fld" data-f="pickup_date">
-            <label for="f-send-pickup_date">Ready date</label>
-            <input id="f-send-pickup_date" name="pickup_date" type="date" autocomplete="off">
-          </div>
-        <div class="ck"><input id="f-send-heavy" type="checkbox" data-heavy><label for="f-send-heavy">Heavy haul, oversize or machinery</label></div>
+    </div>
+    <div data-f="mode" hidden>
+      <p class="qf-l" id="f-send-mode-l">How should we quote these?<span class="qf-must" aria-hidden="true">*</span></p>
+      <div class="qf-seg" role="radiogroup" aria-labelledby="f-send-mode-l" aria-describedby="f-send-trailer-h">
+        <span><input id="f-send-mode-1" type="radio" name="quote_as" value="One rate, any of these works"><label for="f-send-mode-1">One rate, any of these works</label></span>
+        <span><input id="f-send-mode-2" type="radio" name="quote_as" value="A rate for each"><label for="f-send-mode-2">A rate for each</label></span>
       </div>
-      <div class="qs-size">
-        <div class="fr">
-          <div class="fld" data-f="pieces">
-            <label for="f-send-pieces">Pieces</label>
-            <input id="f-send-pieces" name="pieces" type="text" inputmode="numeric" autocomplete="off" placeholder="3" maxlength="12">
-          </div>
-          <div class="fld" data-f="weight_lb">
-            <label for="f-send-weight_lb">Total weight, in pounds</label>
-            <input id="f-send-weight_lb" name="weight_lb" type="text" inputmode="decimal" autocomplete="off" placeholder="42,000" maxlength="24">
-          </div>
-        </div>
-        <div class="dims" role="group" aria-labelledby="f-send-dimh">
-          <p class="grph" id="f-send-dimh">The longest, widest and tallest piece<small>In feet. 40, or 40.5 for 40 ft 6 in.</small></p>
-          <div class="fr f3">
-            <div class="fld" data-f="length_ft">
-              <label for="f-send-length_ft">Length, ft</label>
-              <input id="f-send-length_ft" name="length_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="40" maxlength="24">
-            </div>
-            <div class="fld" data-f="width_ft">
-              <label for="f-send-width_ft">Width, ft</label>
-              <input id="f-send-width_ft" name="width_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="8.5" maxlength="24">
-            </div>
-            <div class="fld" data-f="height_ft">
-              <label for="f-send-height_ft">Height, ft</label>
-              <input id="f-send-height_ft" name="height_ft" type="text" inputmode="decimal" autocomplete="off" placeholder="9" maxlength="24">
-            </div>
-          </div>
-          <figure class="ldraw" data-ldraw>
-            <div class="ldv"><p class="ldl">From the side</p><svg class="ld-side" viewBox="0 40 560 130" role="img" aria-label="A 53-foot open deck from the side, with your piece on it once you type its size"><line class="g" x1="0" y1="160" x2="560" y2="160"/><rect class="pc" x="15" y="110" width="0" height="0"/><rect class="dk" x="15" y="110" width="530" height="7"/><path class="dk2" d="M24 117v24M32 117v24"/><circle class="wh" cx="452" cy="147" r="13"/><circle class="wh" cx="492" cy="147" r="13"/></svg></div>
-            <div class="ldv"><p class="ldl">From above</p><svg class="ld-plan" viewBox="0 0 560 105" role="img" aria-label="The same deck from above, 8 feet 6 inches wide"><rect class="dk3" x="15" y="10" width="530" height="85"/><rect class="pc" x="15" y="10" width="0" height="0"/></svg></div>
-            <figcaption><span class="ldt" data-empty="Type the size and the piece is drawn on a 53 ft deck, 8 ft 6 in wide.">Type the size and the piece is drawn on a 53 ft deck, 8 ft 6 in wide.</span><span class="ldf" role="status" aria-live="polite"></span><span class="ldn">A typical deck. Trailers vary. We confirm the trailer against your load before pickup.</span></figcaption>
-          </figure>
-        </div>
+    </div>
+    <p class="qf-h qf-under" id="f-send-trailer-h" role="status">We quote every equipment type you pick, and you can book any of the options.</p>
+    <div data-f="tarps">
+      <p class="qf-l" id="f-send-tarps-l">Tarps</p>
+      <div class="qf-seg" role="radiogroup" aria-labelledby="f-send-tarps-l">
+        <span><input id="f-send-tarps-1" type="radio" name="tarps" value="Yes"><label for="f-send-tarps-1">Yes</label></span>
+        <span><input id="f-send-tarps-2" type="radio" name="tarps" value="No"><label for="f-send-tarps-2">No</label></span>
       </div>
-      <div class="fld" data-f="delivery_date">
-        <label for="f-send-delivery_date">Needs to deliver by</label>
-        <input id="f-send-delivery_date" name="delivery_date" type="date" autocomplete="off">
-      </div>
-      <div class="ck one"><input id="f-send-delivery_flexible" name="delivery_flexible" type="checkbox" value="Yes"><label for="f-send-delivery_flexible">The delivery date is flexible</label></div>
-      <div class="fld" data-f="tarps">
-        <label for="f-send-tarps">Tarps</label>
-        <select id="f-send-tarps" name="tarps"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Conestoga only</option><option>Not sure</option></select>
-      </div>
-      <fieldset class="ckg">
-        <legend>How it loads, at each end</legend>
-        <div class="cks">
-          <div class="ck"><input id="f-send-lm-forklift" name="load_method" type="checkbox" value="Forklift"><label for="f-send-lm-forklift">Forklift</label></div>
-          <div class="ck"><input id="f-send-lm-crane" name="load_method" type="checkbox" value="Overhead crane"><label for="f-send-lm-crane">Overhead crane</label></div>
-          <div class="ck"><input id="f-send-lm-drives" name="load_method" type="checkbox" value="Drives on"><label for="f-send-lm-drives">Drives on</label></div>
-          <div class="ck"><input id="f-send-lm-dock" name="load_method" type="checkbox" value="Dock"><label for="f-send-lm-dock">Dock</label></div>
-          <div class="ck"><input id="f-send-lm-unsure" name="load_method" type="checkbox" value="Not sure"><label for="f-send-lm-unsure">Not sure</label></div>
-        </div>
-      </fieldset>
-      <div class="fld" data-f="dock_hours">
-        <label for="f-send-dock_hours">Dock hours or appointments, at either end</label>
-        <input id="f-send-dock_hours" name="dock_hours" type="text" autocomplete="off" placeholder="Ships 6 AM to 2 PM, receiver needs an appointment" maxlength="160">
-      </div>
-      <div class="fr">
-        <div class="fld" data-f="frequency">
-          <label for="f-send-frequency">How often does it ship?</label>
-          <select id="f-send-frequency" name="frequency"><option value="">Choose one</option><option>One time</option><option>Weekly</option><option>Monthly</option><option>A project, several loads</option><option>Not sure yet</option></select>
-        </div>
-        <div class="fld" data-f="target">
-          <label for="f-send-target">Target rate, if you have one</label>
-          <input id="f-send-target" name="target" type="text" autocomplete="off" maxlength="60">
-        </div>
-      </div>
-      <div class="fr">
-        <div class="fld" data-f="company">
-          <label for="f-send-company">Company</label>
-          <input id="f-send-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120">
-        </div>
-        <div class="fld" data-f="reply_by">
-          <label for="f-send-reply_by">Best way to reach you</label>
-          <select id="f-send-reply_by" name="reply_by"><option value="">Choose one</option><option value="Call">Phone</option><option>Text</option><option>Email</option></select>
-        </div>
-      </div>
-    </div></details>
+    </div>
+    <div class="fld" data-f="description">
+      <label for="f-send-description">Tell us about the load</label>
+      <p class="qf-h" id="f-send-description-h">What it is, weight, size and how it loads. Or just paste the email you already have. The more we know up front, the fewer surprises at pickup and delivery.</p>
+      <textarea id="f-send-description" name="description" rows="6" maxlength="24000" aria-describedby="f-send-description-h" placeholder="12 steel beams, 40 ft long, 42,000 lb. Overhead crane at pickup, forklift at delivery. Dock is open 7 to 3. PO 2041."></textarea>
+      <p class="qf-note" role="status" data-k="long" hidden></p>
+      <p class="qf-note" role="status" data-k="today" hidden></p>
+      <div class="qf-got" role="status"></div>
+    </div>
+    <div class="fld at" data-attach hidden>
+      <div class="at-d"><input id="f-send-files" type="file" multiple data-efg-file accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.webp,.heic" aria-describedby="f-send-files-e"><label for="f-send-files">Attach a load sheet, drawing or photo</label></div>
+      <ul class="at-l" hidden></ul>
+      <p class="at-e" id="f-send-files-e" role="alert" hidden></p>
+      <input type="hidden" name="attached">
+    </div>
+    <div class="qf-2">
+      <div class="fld" data-f="rate_by"><label for="f-send-rate_by">Need the rate by</label><select id="f-send-rate_by" name="rate_by" data-m="by"><option value="">Pick one</option><option>ASAP</option><option>Today</option><option>Tomorrow</option><option>This week</option><option>No rush</option></select></div>
+      <div class="fld" data-f="rate_valid"><label for="f-send-rate_valid">Rate valid through</label><input id="f-send-rate_valid" name="rate_valid_through" data-m="valid" type="date" autocomplete="off" aria-describedby="f-send-rate-h"></div>
+    </div>
+    <p class="qf-h qf-under" id="f-send-rate-h" role="status">Standard rate validity is 5 business days. Extended validity carries a premium to cover spot market exposure.</p>
+    <div class="qf-2">
+      <div class="fld" data-f="name"><label for="f-send-name">Name<span class="qf-must" aria-hidden="true">*</span></label><input id="f-send-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="120" required></div>
+      <div class="fld" data-f="company"><label for="f-send-company">Company</label><input id="f-send-company" name="company" type="text" autocomplete="organization" autocapitalize="words" maxlength="120"></div>
+    </div>
+    <div class="fld" data-f="reach"><label for="f-send-reach">Phone or email<span class="qf-must" aria-hidden="true">*</span></label><input id="f-send-reach" name="phone_or_email" data-m="reach" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required></div>
+    <div class="qf-ticks">
+      <span><input id="f-send-check" type="checkbox" name="price_check" value="Yes" data-m="check"><label for="f-send-check">Just a price check for now</label></span>
+    </div>
+    <div class="qf-note" role="alert" data-k="po" hidden></div>
     <div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
     <p class="fail" role="alert" tabindex="-1" hidden>That didn't go through. Contact us at <span class="nb"><a href="tel:+16162725369">(616) 272-5369</a></span> or <span class="nb"><a href="mailto:quote@efg-usa.com?subject=Load%20to%20quote">quote@efg-usa.com</a></span>. What you typed is still here.</p>
-    <p class="help qt-when">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
-    <div class="fact"><button class="btn send" type="submit">Submit request</button></div>
+    <p class="qf-left" role="status" hidden></p>
+    <div class="qf-go"><button class="btn send" type="submit">Get my quote</button><p class="qf-h">Nothing is booked until you accept it.</p></div>
+    <p class="qf-saved" role="status"></p>
+    <!-- quote form: end -->
   </form>
   <div class="done" tabindex="-1" hidden>
-    <h2 class="m-post m-preview">Message sent</h2>
+    <h2 class="m-post m-preview">Request sent</h2>
     <h2 class="m-mailto">Your email is ready</h2>
     <p class="m-post m-preview">A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p>
     <p class="m-mailto">Press Send in your email app to finish. Nothing opened? Copy the message below and email it to <b><span class="nb">quote@efg-usa.com</span></b>.</p>
@@ -224,7 +169,8 @@
     <pre class="m-mailto cpy" id="f-send-copy"></pre>
     <div class="rowb m-mailto"><button class="btn dark" type="button" data-copy="f-send-copy">Copy the message</button><span class="copied" role="status" aria-live="polite"></span></div>
     <p class="pvnote m-preview">Preview only. This sends nothing.</p>
-    <button class="btn line again" type="button">Send another message</button>
+    <div class="qpaper-box m-post m-preview" data-paper></div>
+    <button class="btn line again" type="button">Request another quote</button>
   </div>
 </div>
 <aside class="back" aria-label="What you get back">
@@ -232,7 +178,7 @@
 <dl class="dl">
   <div><dt>A person</dt><dd>We read every request and answer it.</dd></div>
   <div><dt>What's missing</dt><dd>Dimensions, weight, tarps and how it loads get settled before pickup, not at the dock.</dd></div>
-  <div><dt>One price in writing</dt><dd>The route, the dates, the trailer and the tarps, with what it covers, what would change it and how long it holds.</dd></div>
+  <div><dt>Your rate in writing</dt><dd>The route, the dates, the trailer and the tarps, with what it covers, what would change it and how long it holds.</dd></div>
   <div><dt>A straight no</dt><dd>If we can't cover the load, we say so early.</dd></div>
   <div><dt>After you say yes</dt><dd>We take it from there, and you hear from us before you have to ask.</dd></div>
 </dl>
@@ -240,14 +186,14 @@
 </div></div></section>
 <section><div class="pad"><div class="in g sec">
 <div class="c1" id="what-to-send"><h2>Rather send a list?</h2>
-<p>Copy this one and paste it into an email, or into Add details above. Missing a line? Send it anyway. A forwarded load sheet works too.</p></div>
+<p>Copy this one and paste it into an email, or into the box under "Tell us about the load". Missing a line? Send it anyway. A forwarded load sheet works too.</p></div>
 <div class="c2 tpl">
 <pre id="loadlist"><b>Pickup</b> (city, state, date, window):
 <b>Delivery</b> (city, state, date, window):
 <b>Freight</b> (what it is, how many pieces):
 <b>Size and weight</b> (heavy haul, oversize or machinery):
 <b>Trailer</b> (flatbed, step deck, RGN, conestoga, hotshot, or "not sure"):
-<b>Tarps</b> (yes, no, or conestoga only):
+<b>Tarps</b> (yes or no):
 <b>Loading</b> (dock, forklift or crane, at each end):
 <b>Site rules</b> (appointments, PPE, hours):
 <b>Target</b> (if you have one):</pre>
@@ -268,12 +214,12 @@
 <section id="questions"><div class="pad"><div class="in g sec">
 <h2 class="c1">Questions</h2>
 <div class="c2 fold">
-<details class="f"><summary><h3>What do you need to quote?</h3></summary><p>The pickup city, the delivery city, the trailer, your name and a phone or an email. For heavy haul, oversize or machinery, it helps to add the size and weight of each piece. The more we know up front, the fewer surprises at pickup and delivery.</p></details>
-<details class="f"><summary><h3>What if we don't know the trailer?</h3></summary><p>Choose "Not sure". We work out the trailer from the freight and confirm it with you.</p></details>
+<details class="f"><summary><h3>What do you need to quote?</h3></summary><p>The pickup city, the delivery city, the trailer, your name and a phone or an email. It helps to say what it is, how big it is and what it weighs. The more we know up front, the fewer surprises at pickup and delivery.</p></details>
+<details class="f"><summary><h3>What if we don't know the trailer?</h3></summary><p>Pick "Not sure" and tell us what it is and how big. We work out the trailer from the freight and confirm it with you.</p></details>
 <details class="f"><summary><h3>What if we don't have exact dimensions?</h3></summary><p>Send what you have: a drawing, a spec sheet, or a photo with a tape measure in it. We ask for the one or two numbers that change the price.</p></details>
-<details class="f"><summary><h3>Can we send a drawing or a load sheet?</h3></summary><p>Yes. The form cannot take files. Leave your email and you can reply to ours with them.</p></details>
+<details class="f"><summary><h3>Can we send a drawing or a load sheet?</h3></summary><p>Yes. Attach it on the form: PDF, Word, Excel or photos, up to 3 files of 4 MB each. You can paste an email there too.</p></details>
 <details class="f"><summary><h3>How fast will we hear back?</h3></summary><p>A reply within the hour during business hours. Overnight, a reply by <span class="nb">7:30 AM</span>.</p></details>
-<details class="f"><summary><h3>What does a quote include?</h3></summary><p>The trailer, the tarps and one price, in writing, with what it covers, what would change it and how long it holds. If a load needs tarps, permits or escorts, the quote says so.</p></details>
+<details class="f"><summary><h3>What does a quote include?</h3></summary><p>The trailer, the tarps and your rate, in writing, with what it covers, what would change it and how long it holds. If a load needs tarps, permits or escorts, the quote says so.</p></details>
 <details class="f"><summary><h3>Do you only take complex loads?</h3></summary><p>No. Standard flatbed loads and complex projects get the same care and the same clear answer.</p></details>
 <details class="f"><summary><h3>Do you move oversize and overweight loads?</h3></summary><p>Yes. Send the measured size and weight. We plan the trailer, the permits, the escorts and the route with the carrier that hauls it, and you get a number in writing. <a href="heavy-haul.html">How heavy haul runs</a></p></details>
 <details class="f"><summary><h3>Can you cover our pickups and deliveries?</h3></summary><p>Send it and we tell you whether we can cover it.</p></details>
@@ -323,13 +269,18 @@
 </footer>
 <div class="pbar"><div class="pad"><div class="in"><span>Powered by</span><img class="ri" src="assets/resolve-r.png" alt="" width="179" height="182" loading="lazy" decoding="async"><img class="rw" src="assets/resolve-wordmark.png" alt="Resolve Logistics" width="596" height="42" loading="lazy" decoding="async"><span class="pnote">EFG is an independent agency. Our back office runs on Resolve Logistics.</span></div></div></div>
 
-<script src="assets/site.js?v=16" defer></script>
-<script src="assets/urgent.js?v=1" defer></script>
-<script src="assets/stops.js?v=3" defer></script>
-<script src="assets/quote-tools.js?v=16" defer></script>
+<script src="assets/site.js?v=19" defer></script>
+<script src="assets/quote-paper.js?v=2" defer></script>
+<script src="assets/urgent.js?v=3" defer></script>
+<script src="assets/stops.js?v=4" defer></script>
+<script src="assets/city-fill.js?v=3" defer></script>
+<script src="assets/attach.js?v=3" defer></script>
+<script src="assets/quote-more.js?v=13" defer></script>
+<script src="assets/quote-read.js?v=6" defer></script>
+<script src="assets/quote-tools.js?v=17" defer></script>
 <script src="assets/visit-log.js" defer></script>
-<script src="assets/send-request.js?v=6" defer></script>
-<script src="assets/machine-sizes.js?v=6" defer></script>
+<script src="assets/send-request.js?v=7" defer></script>
+<script src="assets/lane-hand.js?v=2" defer></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "89f28d8ab06a4fe08a6cc5e85fd41576"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

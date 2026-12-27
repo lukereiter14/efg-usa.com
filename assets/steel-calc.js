@@ -229,8 +229,7 @@
       return el('li', {}, [x.text + (x.href ? ' ' : ''), x.href ? el('a', { href: x.href, rel: 'noopener', text: x.label }) : null]);
     })));
   }
-  send.appendChild(q.handLink(function () { return rows.map(function (a) { return a.join(','); }).join(';'); }, 'Send this list to the quote form',
-    function () { try { root.sessionStorage.setItem(q.IKEY, 'steel-metals'); } catch (e) {} }));
+  send.appendChild(q.handLink(function () { return rows.map(function (a) { return a.join(','); }).join(';'); }, 'Send this list to the quote form'));
   pick.addEventListener('change', function () { build(); msg.textContent = ''; run(); });
   form.addEventListener('input', function (e) { if (e.target === pick) return; msg.textContent = ''; clearTimeout(timer); timer = setTimeout(run, 400); });
   form.addEventListener('submit', function (e) {

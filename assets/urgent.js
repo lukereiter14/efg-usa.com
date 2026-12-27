@@ -1,4 +1,4 @@
-// The Urgent button on every quote request: the public form, the portal and the sample. It is a tick box named "urgent" that reads as a button.
+// The Urgent button on every quote request: the public form, the portal and the sample. It is the button "Need this picked up today", a tick box named "urgent". What it does with the pickup days is in quote-more.js.
 // Every reader of these forms takes a box's value, ticked or not, so here the value is empty while it is off. What it marks: tools/URGENT-MARKS.md.
 (function () {
   'use strict';
@@ -16,8 +16,8 @@
     f.addEventListener('reset', function () { put(false); });
     if (done) {
       line = document.createElement('p'); line.className = 'ug-said'; line.hidden = true;
-      line.textContent = 'It is marked urgent. No truck is booked until we confirm it in writing, so keep your other options open.';
-      done.insertBefore(line, done.querySelector('pre, .pt-sum, .again').closest('.done > *'));
+      line.innerHTML = 'It is marked for a pickup today. Please also contact us by phone at <a class="nb" href="tel:+16162725369">(616) 272-5369</a>. No truck is booked until we confirm it in writing, so keep your other options open.';
+      done.insertBefore(line, done.querySelector('pre, .pt-sum, .qpaper-box, .again').closest('.done > *'));
       f.addEventListener('submit', function () { line.hidden = !box.checked; }, true);
     }
     put(box.checked);

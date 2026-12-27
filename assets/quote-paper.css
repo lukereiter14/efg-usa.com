@@ -1,0 +1,36 @@
+/* The customer's copy of a request (quote-paper.js): white paper in light and dark, on the screen and printed on one letter page. Same look and order as our quotes. */
+.qpaper-box{max-width:46rem;margin:18px 0}
+.qpaper{overflow:hidden;border:1px solid #D3D8DB;border-radius:4px;background:#fff;color:#1F2328;font:400 1rem/1.45 var(--disp);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qpaper>*{margin-inline:16px}
+.qpaper .qpaper-band{margin:0;padding:12px 16px;background:#1F2328;border-bottom:4px solid #F2641B}
+.qpaper .qpaper-band img{display:block;width:190px;height:auto}
+.qpaper-h{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between;padding-top:16px}
+.qpaper .qpaper-h h3{margin:0;font:800 1.5rem/1.1 var(--disp);letter-spacing:-.01em;text-transform:none;color:#1F2328}
+.qpaper h4{margin:16px 16px 5px;font:800 1rem/1.2 var(--disp);letter-spacing:0;text-transform:none;color:#1F2328}
+.done .qpaper p,.qpaper p{max-width:none;margin:0;font-size:1rem;line-height:1.45;color:#535D65}
+.qpaper-lane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:14px 0}
+.qpaper-lane span{display:block}.qpaper-lane b{display:block;font:800 1.3125rem/1.2 var(--disp);overflow-wrap:anywhere}
+.qpaper .qpaper-k,.qpaper dt{color:#535D65}
+.qpaper dl{margin-block:0}
+.qpaper dl>div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:12px;padding:8px 0 6px;border-top:1px solid #D3D8DB}
+.qpaper dl>div:last-child{border-bottom:1px solid #D3D8DB}
+.qpaper dt,.qpaper dd{margin:0;padding:0;font:400 1rem/1.4 var(--disp)}
+.qpaper dd{white-space:pre-line;overflow-wrap:anywhere;color:#1F2328}
+.qpaper.qpaper .qpaper-st{margin:16px;padding:11px 14px 9px;background:#EEF1F2;color:#1F2328}
+.qpaper-foot{display:none}
+.done .btn.qpaper-go{margin-top:14px}
+@media (max-width:480px){.qpaper dl>div{grid-template-columns:minmax(0,7rem) minmax(0,1fr)}}
+.qpaper-print{display:none}
+.pl .done .btn:is(.line,.dark):hover{color:#fff}      /* the page paints these two dark under the finger */
+@media print{
+  html.qpaper-on,html.qpaper-on body{margin:0;padding:0;background:#fff}
+  html.qpaper-on body>*{display:none!important}
+  html.qpaper-on body>.qpaper-print{display:flex!important;flex-direction:column;box-sizing:border-box;min-height:10.9in;border:0;border-radius:0;font-size:11pt}
+  .qpaper-print>*{margin-inline:.62in}
+  .qpaper.qpaper-print .qpaper-band{padding:.2in .62in}.qpaper.qpaper-print .qpaper-band img{width:2.6in}
+  .qpaper.qpaper-print h4{margin-inline:.62in}
+  .qpaper.qpaper.qpaper-print .qpaper-st{margin:.16in .62in}
+  .qpaper.qpaper-print .qpaper-foot{display:flex;justify-content:space-between;margin-top:auto;margin-bottom:.4in;padding-top:.12in;border-top:1px solid #D3D8DB;font-size:10pt;color:#535D65}
+  .qpaper.qpaper-print .qpaper-foot b{color:#1F2328}
+  .qpaper.qpaper-print dl>div{grid-template-columns:1.85in minmax(0,1fr);break-inside:avoid}
+}

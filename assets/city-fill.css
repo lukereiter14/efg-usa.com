@@ -1,0 +1,11 @@
+/* The list under a city box and the one line below it (city-fill.js). The colors come from the page: the portal has its own names for them, light and dark, the public pages have theirs. */
+.cf{position:relative}
+.cf-list{position:absolute;left:0;right:0;z-index:30;margin:4px 0 0;padding:4px 0;list-style:none;background:var(--panel,#fff);border:1px solid var(--field);border-radius:4px;box-shadow:0 10px 24px rgba(20,38,61,.2)}
+.cf-list li{display:flex;align-items:center;min-height:44px;margin:0;padding:8px 14px;color:var(--head,var(--graphite));font:400 1rem/1.3 var(--disp);cursor:pointer;overflow-wrap:anywhere}
+.cf-list li::before{content:none}
+.cf-list li:hover,.cf-list li[aria-selected=true]{background:var(--sub,var(--galv))}
+.cf-list li[aria-selected=true]{box-shadow:inset 3px 0 0 var(--sig)}
+.msgf .cf-note,.cf-note{margin:6px 0 0;font-size:16px;line-height:1.4;color:var(--text,var(--graphite))}
+.cf-w{min-height:44px;margin:0 14px 0 0;padding:8px 0;border:0;background:none;color:var(--head,var(--graphite));font:700 1rem/1.3 var(--disp);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.cf-w:hover{text-decoration-thickness:2px}
+.cf-w:focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:3px}

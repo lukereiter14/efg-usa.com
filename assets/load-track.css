@@ -37,7 +37,10 @@
 .lt-h{font:800 1.625rem/1.15 var(--disp);letter-spacing:-.015em;color:var(--head);text-wrap:balance}
 .lt-h b{font-weight:800}
 .lt-sub{margin-top:5px;font-size:.9375rem;color:var(--steel)}
-/* on a phone the line under the map stands right above it and has just said this */
+/* the time of the position is said once: beside the map it stands with the answer, */
+.lt-seen{font-weight:400}
+@media (min-width:1000px){.lt-seen{display:none}}
+/* and on a phone the line under the map stands right above it and has just said this */
 @media (max-width:999px){.lt[data-here] .lt-sub{display:none}}
 .lt-dl{margin-top:14px}
 .lt-dl>div{display:grid;grid-template-columns:7.75rem minmax(0,1fr);gap:0 12px;align-items:baseline;padding:10px 0 9px;border-top:1px solid var(--line)}

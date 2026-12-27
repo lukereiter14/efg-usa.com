@@ -166,7 +166,7 @@
       go.setAttribute('href', forQuote(r, o.n)); go.hidden = gonote.hidden = false;
       go.textContent = r.row ? 'Use this load in a quote request' : 'Open the quote form';
       gonote.textContent = r.row ? 'The button carries it to the quote form, and nothing is sent until you send that form.' :
-        'The quote form does not stack bundles, so this count does not go with the button. Copy the line above, press Add details on the form, and paste it in the Message box.';
+        'The quote form does not stack bundles, so this count does not go with the button. Copy the line above and paste it under \u201cTell us about the load\u201d.';
       if (!r.row) { line.textContent = lineFor(r, o); copy.hidden = false; }
     }
     out.textContent = ''; nodes.forEach(function (x) { if (x) out.appendChild(x); });

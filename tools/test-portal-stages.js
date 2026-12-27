@@ -78,7 +78,8 @@ async function office(route) {
     if (b.do === 'load') { const x = feed.find(f => f.ref === b.load); return x && x.facts ? json({ load: { ref: x.ref, number: null, ...x.facts, history: x.facts.steps.filter(s => s.done).map(s => ({ at: s.at, key: s.key, source: s.source, noted: false })), asks: [] } }) : json({ error: 'unavailable' }, 403); }
     return b.do ? json({ error: 'unavailable' }, 403) : json({ loads: feed });
   }
-  outside.push(q.url()); return route.abort();
+  if (/\/rpc\/site_request$/.test(q.url()) && q.postData() === '{"p":{"ask":"open"}}') return route.abort();      // the quote form asks if a file can be sent. It says nothing about anyone
+  outside.push(q.url() + ' ' + q.postData()); return route.abort();
 }
 
 (async () => {
@@ -139,7 +140,7 @@ async function office(route) {
   }
   // a delivered load without dated facts: thank you, the POD or a plain word about it, and the next request, filled
   const idOf = ref => own.find(r => r.ref === ref).id; await go('#/load/' + idOf('BOTH-4')); await p.waitForFunction(() => /We will add the POD as soon as we have it/.test((document.querySelector('.lp-thx') || {}).textContent)); ok(await p.locator('#lp-next').count() === 1, 'delivered, no POD yet: said, with one button');
-  await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.inputValue('[name=trailer]') === 'Flatbed' && await p.inputValue('[name=pickup_date]') === '' && /Filled in from load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
+  await p.click('#lp-next'); await p.waitForSelector('#pt-qf'); ok(await p.inputValue('[name=pickup_city]') === 'Gary, IN' && await p.inputValue('[name=delivery_city]') === 'Tulsa, OK' && await p.isChecked('#q-tr-flatbed') && await p.inputValue('[name=pickup_date]') === '' && /Filled in from load BOTH-4/.test(await p.innerText('.pt-carried')), 'the request is filled from the load, without a date'); await p.click('.pt-carried a'); await p.waitForSelector('.lp-thx'); ok(true);
   const alone_ = own.find(r => r.status === 'delivered' && !feed.some(f => f.ref === r.ref)); for (const id of [alone_.id, idOf('BOTH-4'), 'live:FACT-7']) {      // the words follow the papers request alone, whoever knows the load
     for (const down of [false, true]) { noPapers = down; await go('#/load/' + id); await p.waitForFunction(() => !/Looking for/.test(document.querySelector('.lp-thx').textContent)); const t = await p.innerText('.lp-thx'); ok(/could not get the paperwork/.test(t) === down && /We will add the POD/.test(t) === !down, id + ', papers ' + (down ? 'not answered' : 'answered with none') + ': ' + t.replace(/\n+/g, ' | ')); }
     noPapers = false;
