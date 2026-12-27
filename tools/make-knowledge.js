@@ -49,7 +49,7 @@ const GROUPS = [
     ['forwarders.html', 'For freight forwarders', 'The inland open deck leg', 'port import export forwarder ocean flat rack inland'],
     ['bids.html', 'Bids and RFPs', 'Lanes and projects out for bid', 'bid rfp lanes contract'],
     ['technology.html', 'Technology', 'The systems behind every load', 'tracking portal technology'],
-    ['open-deck-market.html', 'The open deck market', 'Up, down or flat this month', 'market capacity tight loose rates season'],
+    ['open-deck-market.html', 'Market insights', 'Is trucking tighter or looser, and what to do about it', 'market insights trend cycle capacity tight loose rates season open deck'],
     ['open-deck-lanes.html', 'Freight lanes by state', 'Where steel, lumber and machinery move by truck', 'lanes map regions']
   ] }
 ];
