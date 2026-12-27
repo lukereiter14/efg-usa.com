@@ -24,7 +24,7 @@ for (const f of live) {
   // lane-check.html is the one public tool page, asked for by Luke on December 27, 2026 (6:01 AM ET): it sends nothing itself and ends in one quote button. Its own checks: tools/test-lane-check.js and test-lane-check-page.js
   if (f === 'lane-check.html') { ok((main.match(/href="send-a-load\.html/g) || []).length === 1 && boxes.join() === 'form#,input#lc-from,input#lc-to,select#lc-trailer,select#lc-freight,textarea#lc-list-in' && !PUSH.test(main), f + ': more to fill in than its own five boxes, or more than one quote button: ' + boxes); continue; }
   // resources.html keeps its search: it looks through our own pages, asks nothing about the reader and sends nothing
-  ok(boxes.join() === (f === 'resources.html' ? 'form#kn-form,input#kn-q' : ''), f + ': something to fill in: ' + boxes);
+  ok(boxes.join() === ({ 'resources.html': 'form#kn-form,input#kn-q', 'size-weight-limits-by-state.html': 'select#st' }[f] || ''), f + ': something to fill in: ' + boxes);
   const asks = (main.match(/href="send-a-load\.html/g) || []).length; ok(asks <= 0, f + ': ' + asks + ' quote links in the page, the one button is in the header');
   ok(!/class="btn[^"]*" href="send-a-load/.test(f === 'index.html' ? main.replace(/<section class="ft-open"[\s\S]*?<\/section>/, '') : main), f + ': the quote link in the page is a button');
   ok(!PUSH.test(main), f + ': a push');

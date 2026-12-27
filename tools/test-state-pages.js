@@ -49,13 +49,19 @@ ok(made.status === 0, 'the pages on disk are what the builder makes, shared vers
   for (const c of M.FULL) { const p = await open(M.slug(c), 390); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('h1').length === 1), M.slug(c)); await p.context().close(); }
 
   let p = await open(main); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
-  ok(await p.locator('#main form, #main input, #main select, #main button').count() === 0, 'nothing to fill in');
+  ok(await p.locator('#main form, #main input, #main button').count() === 0 && await p.locator('#main select').count() === 1, 'one list to pick from, nothing else to fill in');
+  // picking a state shows the same words as its row in the table, for every state, and a number is never shown without its condition
+  const same = await p.evaluate(() => { const s = document.getElementById('st'), bad = [], big = [...document.querySelectorAll('.lim dd')]; for (const o of s.options) { s.value = o.value; s.dispatchEvent(new Event('change')); const th = document.getElementById('t-' + o.value), td = [...th.parentElement.querySelectorAll('td')]; if (big.some((d, i) => d.innerHTML !== td[i].innerHTML) || document.getElementById('st-name').textContent !== th.textContent || document.getElementById('st-more').getAttribute('href') !== th.querySelector('a').getAttribute('href') || document.getElementById('st-office').href !== td[4].querySelector('a').href || big.some(d => !/Not verified/.test(d.textContent) && !d.querySelector('.but'))) bad.push(o.value); } return bad; });
+  ok(!same.length, 'the picked state differs from its row: ' + same);
+  ok(await p.locator('label[for=st]').innerText() === 'Your state', 'the list has a name');
+  await p.locator('.usm a[data-s=TX] path').click(); ok(await p.inputValue('#st') === 'TX' && await p.innerText('#st-name') === 'Texas' && !await p.$eval('#sizes details', d => d.open), 'the map picks a state');
+  ok((await p.$$eval('.usm a', a => a.map(x => x.dataset.s))).length >= 50, 'the map has every state');
   ok(await p.locator('#sizes tbody tr').count() === Object.keys(T.states).length, 'every state is in the table');
   ok(await p.locator('#route').count() === 1, 'an old link to #route still lands on the page'); await p.context().close();
 
   // a state without a page opens its own lines; no script still leaves the tables
-  p = await open(main + '#s-KS'); ok(await p.$eval('#s-KS', d => d.open), 'link to Kansas opens it'); await p.context().close();
-  p = await open(main, 390, { javaScriptEnabled: false }); ok(await p.isVisible('#sizes table'), 'without script'); await p.context().close();
+  p = await open(main + '#s-KS'); ok(await p.$eval('#s-KS', d => d.open && d.closest('#partial').open), 'link to Kansas opens it'); await p.context().close();
+  p = await open(main, 390, { javaScriptEnabled: false }); ok(!await p.isVisible('#st') && /Michigan/.test(await p.innerText('#answer')), 'without script'); await p.click('#sizes summary'); ok(await p.isVisible('#sizes table'), 'the table opens without script'); await p.context().close();
 
   ok(!errors.length, 'script errors: ' + errors.slice(0, 3).join(' | '));
   await browser.close(); server.close();
