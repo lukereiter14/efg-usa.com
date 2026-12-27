@@ -19,7 +19,7 @@
   function date(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''), d = m && new Date(+m[1], m[2] - 1, +m[3]); return d && iso(d) === s ? d : null; }
   function plus(s, n) { var d = date(s); d.setDate(d.getDate() + n); return iso(d); }
   function sayDay(s, year) { var d = date(s); return d ? MON[d.getMonth()] + ' ' + d.getDate() + (year ? ', ' + d.getFullYear() : '') : ''; }
-  function sayWeek(s) { return WK[date(s).getDay()] + ', ' + sayDay(s); }
+  function sayWeek(s) { return WK[date(s).getDay()] + ', ' + sayDay(s, +s.slice(0, 4) !== new Date().getFullYear()); }      // the year stands there whenever it is not this one
 
   /* ================================================================ the words our office gets
    * x: {by: '2026-12-30 12', plan, trailer2, day2, any, share, round, po, again}.  r: what the form says: {trailer, day, from, to, today}. */
@@ -43,7 +43,7 @@
 
   /* ================================================================ how far, and how long one driver needs
    * Miles: straight between the two towns on our own map (load-map-data.js), and a fifth more for the road. Hours: 49 CFR 395.3 for one driver: 11 hours of driving inside a window of 14, then 10 hours off, and 30 minutes of break once 8 hours are driven.
-   * 50 miles an hour is the planning speed for open deck. A day with no hour is read as loaded by noon and delivered by 5 PM. */
+   * A lake or a range between the two is driven around: WALLS below. 50 miles an hour is the planning speed for open deck. A day with no hour is read as loaded by noon and delivered by 5 PM. */
   var STEP = .609, ROAD = 1.2, MPH = 50;
   function want(s) { return String(s).toLowerCase().replace(/[^a-z]/g, '').replace(/^saint(?=.)/, 'st').replace(/^mount(?=.)/, 'mt').replace(/^ft(?=.)/, 'fort').replace(/^(newyork|nyc)$/, 'newyorkcity'); }
   var INDEX = null, INDEX_OF = null;
@@ -54,7 +54,21 @@
   }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function statesOf(map, city) { var t = map && towns(map), k = want(city); return t && has(t, k) ? Object.keys(t[k]).sort() : []; }
-  function miles(map, a, b) { var t = towns(map), p = has(t, want(a.city)) && t[want(a.city)][a.state], q = has(t, want(b.city)) && t[want(b.city)][b.state]; return p && q && !/^(AK|HI)$/.test(a.state + b.state) && a.state !== 'AK' && b.state !== 'AK' && a.state !== 'HI' && b.state !== 'HI' ? Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)) * STEP * ROAD : null; }
+  /* What no truck drives across: Lake Michigan, Lake Erie and the Sierra. line: points on it, each a town or halfway between two. A road that would cross it goes by one of the two ends. */
+  var WALLS = [{ line: ['Chicago, IL/Michigan City, IN', 'Chicago, IL/Benton Harbor, MI', 'Milwaukee, WI/Muskegon, MI', 'Manitowoc, WI/Ludington, MI', 'Sturgeon Bay, WI/Frankfort, MI', 'Manistique, MI/Charlevoix, MI', 'Cheboygan, MI'], ends: ['Gary, IN', 'Cheboygan, MI'] },
+    { line: ['Toledo, OH', 'Buffalo, NY'], ends: ['Toledo, OH', 'Buffalo, NY'] }, { line: ['Truckee, CA', 'Tehachapi, CA'], ends: ['Truckee, CA', 'Tehachapi, CA'] }];
+  function pointOf(map, t) { var a = t.split('/').map(function (x) { return spotOf(map, S().place(x)); }), p = a[0], q = a[1] || p; return p && q && { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; }
+  function spotOf(map, p) { var t = towns(map), k = want(p.city); return has(t, k) && t[k][p.state] || null; }
+  function apart(p, q) { return Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)); }
+  function turnOf(a, b, c) { return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); }
+  function miles(map, a, b) {
+    var p = spotOf(map, a), q = spotOf(map, b), d; if (!p || !q || /AK|HI/.test(a.state + ' ' + b.state)) return null; d = apart(p, q);
+    WALLS.forEach(function (w) {
+      var l = w.line.map(function (t) { return pointOf(map, t); }), e = w.ends.map(function (t) { return pointOf(map, t); }); if (l.concat(e).indexOf(null) >= 0) return;
+      if (l.some(function (n, i) { var m = l[i - 1]; return i && turnOf(p, q, m) * turnOf(p, q, n) <= 0 && turnOf(m, n, p) * turnOf(m, n, q) < 0; })) d = Math.max(d, Math.min.apply(null, e.map(function (n) { return apart(p, n) + apart(n, q); })));
+    });
+    return d * STEP * ROAD;
+  }
   function hours(mi) { var left = mi / MPH, t = 0; while (left > 11) { t += 11.5 + 10; left -= 11; } return t + left + (left > 8 ? .5 : 0); }
   function east(st) { var h = S() && S().clockAt('2027-01-06T12:00:00Z', st); return h ? +h.slice(0, 2) - 12 : null; }      // hours behind UTC in winter: only the difference between two states is used
   /* list: [{city, state, day, from, to}] in the order of the trip. The first two of them that are too close, or null. */
@@ -103,55 +117,135 @@
   function at(why, use, trailer, lim) { return 'At ' + why + ', ' + use + ' may fit better. A ' + trailer.toLowerCase() + ' usually takes up to about ' + lim + '. You can send it either way.'; }
 
   /* ================================================================ one line
-   * read(text, {today, map}) -> {pickup, delivery, trailer, trailer2, day, day2, by, weight, po, any, plan, round, left, more}.
-   * pickup, delivery: {city, state, zip, added, which}. added: we put the state there, it is the only one on our list. which: the states it could be, and none is taken. day: {is: '2027-01-07'} or {which: [two days]}. left: what was not read, word for word. */
+   * read(text, {today, map}) -> {pickup, delivery, trailer, trailer2, day, day2, by, weight, guess, po, any, plan, round, left, more}.
+   * pickup, delivery: {city, state, zip} and what is to be said or asked:
+   *   added  we put the state there: it is the only one on our list, or the ZIP says it.   which  the states it could be, and none is taken.   lost, odd  not on our list, without and with a state.
+   *   only   a state and no town, as it was typed.   num  five digits after the town that can be a ZIP or a weight.
+   * day, by: {is: '2027-01-07'}, or {which: [two days], said: 'next Friday'}.   guess: a weight with no unit.   left: what was not read, word for word.
+   * The rule: what can be read two ways is asked, and what is not read goes to left. Nothing is dropped and nothing is picked in silence. */
   var TRAILERS = [['Double drop', 'double[ -]?drop'], ['Step deck', '(?:step|drop)[ -]?deck'], ['Flatbed', 'flat[ -]?bed'], ['RGN', 'rgn|removable gooseneck|low[ -]?boy'], ['Conestoga', 'conestoga'], ['Hotshot', 'hot[ -]?shot'], ['Stretch', 'stretch(?: trailer)?'], ['Heavy haul', 'heavy haul']];
-  var D = '(?:today|tomorrow|(?:(?:this|next) )?(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?|(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|\\d{4}-\\d\\d-\\d\\d|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?)';
+  var T = '(?:' + TRAILERS.map(function (x) { return x[1]; }).join('|') + ')s?', LEAD = '(?:(?:in|on|with|at|for|of|as|and|or) )?(?:(?:an?|the|one|my|our) )?';      // LEAD: small words in front go with what they belong to. "on a flatbed" is not Ontario
+  var D = '(?:today|tomorrow|(?:(?:this|next) )?(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?(?! (?:city|valley|prairie|lakes?|harbor|river|village)\\b)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.? \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|the \\d{1,2}(?:st|nd|rd|th)(?! of\\b)|\\d{4}-\\d\\d-\\d\\d|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?(?! ?(?:in\\b|inch|"|\')))';
+  var NOT = '(?:no|not|never|without|except|anything but|don.?t (?:need|want|use)|do not (?:need|want|use)|can.?t|cannot|instead of|rather than)';
+  var READY = '(?:(?:ready|available|pick(?:s|ing)? ?up|p/?u|load(?:s|ing)?|ship(?:s|ping)?|leav(?:e|es|ing))\\b:? )?(?:(?:on|for|is|it|date|day)\\b:? )*';
+  var DROP = '(?:(?:must|needs?|has|have|should|to|be) )*(?:deliver(?:y|s|ed|ing)?|drop(?:s|ping)?(?: ?off)?|due|arriv(?:e|es|ing|al)|del|dlv|unload(?:s|ing)?|there)\\b:?(?: (?:by|on|is|day|date|no later than)\\b:?)*:? ';
+  var NEAR = 92, FAR = 300;      // days. A date with no year that has passed means next year only when that is near
   function dayOf(t, today) {
     var s = t.toLowerCase(), m, d, n, y = +today.slice(0, 4), out;
     if (s === 'today') return { is: today }; if (s === 'tomorrow') return { is: plus(today, 1) };
     if ((m = /^(?:(this|next) )?(sun|mon|tue|wed|thu|fri|sat)/.exec(s))) {
       n = (WK.indexOf(m[2].charAt(0).toUpperCase() + m[2].slice(1)) - date(today).getDay() + 7) % 7; d = plus(today, n);
-      return m[1] === 'next' || !n ? { which: n ? [d, plus(d, 7)] : [d, plus(d, 7)] } : { is: d };      // "next Thursday", or Thursday on a Thursday: two people mean two days by it
+      return m[1] === 'next' || !n ? { which: [d, plus(d, 7)], said: line(t) } : { is: d };      // "next Thursday", or Thursday on a Thursday: two people mean two days by it
     }
-    if (/^\d{4}-/.test(s)) return date(s) ? { is: s } : null;
+    if (/^\d{4}-/.test(s)) return date(s) && s >= today ? { is: s } : null;
+    if ((m = /^the (\d{1,2})/.exec(s))) { for (n = 0; n < 2; n++) { d = new Date(y, +today.slice(5, 7) - 1 + n, +m[1]); out = iso(d); if (d.getDate() === +m[1] && out >= today) return { is: out }; } return null; }
     m = /^([a-z]{3})[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?$/.exec(s); if (m) n = [MON.indexOf(m[1].charAt(0).toUpperCase() + m[1].slice(1)) + 1, +m[2], m[3]]; else { m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(s); if (!m) return null; n = [+m[1], +m[2], m[3]]; }
     if (n[2]) n[2] = n[2].length === 2 ? '20' + n[2] : n[2]; out = (n[2] || y) + '-' + two(n[0]) + '-' + two(n[1]); if (!n[2] && date(out) && out < today) out = (y + 1) + out.slice(4);
-    return date(out) && out >= today ? { is: out } : null;
+    if (!date(out) || out < today) return null; d = (date(out) - date(today)) / DAY; return !n[2] && d > (out.slice(0, 4) === today.slice(0, 4) ? FAR : NEAR) ? null : { is: out };
   }
-  var EMPTY = /^(?:(?:hi|hello|luke|please|thanks|thank you|need(?:s|ed)?|we|i|have|has|got|a|an|the|and|or|for|on|with|quote|rate|truck|trailer|load|loads|loading|one|ready|pick(?:s|ing)?|up|pickup|from|going|is|it|to|weight|weighs|at|shipping|ship|of)\b[\s,.:;!?&-]*)*$/i;
-  function town(map, words, last) {      // the longest run of words at the end (last) or the start that is a place. {place, rest} or null
-    var a = words.split(' '), n, t, p;
-    for (n = a.length; n > 0; n--) { t = (last ? a.slice(a.length - n) : a.slice(0, n)).join(' ').replace(/^[,\s]+|[,\s]+$/g, ''); if (!t || !last && n < a.length && /^,?[a-z]{2}$/i.test(a[n]) && S().place(t + ' ' + a[n]).state) continue; p = S().place(t); if ((p.state && !/,.*,/.test(t) || p.zip || statesOf(map, p.city).length) && (!p.state || statesOf(map, p.city).length || last || n === a.length || /,/.test(t))) return { place: p, rest: (last ? a.slice(0, a.length - n) : a.slice(n)).join(' ') }; }
-    return null;
+  function set_(s) { var o = {}; s.split(' ').forEach(function (w) { o[w] = 1; }); return o; }
+  /* FILL: words that say nothing by themselves. EDGE: words a town does not have beside it by a slip of the hand, so the town ends there. PLAIN: words that are also the letters of a state. */
+  var FILL = set_('hi hello hey luke please thanks thank you need needs needed we i have has got a an the and or for on with quote rate price truck trailer load loads loading one ready pick picks picking up pickup from going go goes is it to weight weighs at shipping ship ships of in be get move moving haul send want would like looking can could zip code');
+  var EDGE = set_('via near by then next this early late asap soon again me hi ok my our your area plant yard site shop facility customer urgent tarp tarps tarped steel coil coils pipe pipes lumber beam beams plate plates rebar machine machines machinery equipment excavator skid tractor forklift crane pallet pallets bundle bundles crate crates piece pieces pcs aluminum concrete precast trusses not no but only dock morning afternoon noon am pm week weekly daily every around about before after between');
+  var PLAIN = set_('in on or ok me hi');
+  var CODE = {}; 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AB BC MB NB NL NS NT NU ON PE QC SK YT'.split(' ').forEach(function (c, i) { CODE[c] = i > 50 ? 'CA' : 'US'; });
+  /* The first three digits of a ZIP, by state. */
+  var ZIPS = {}; 'AL350-369 AK995-999 AZ850-865 AR716-729 CA900-961 CO800-816 CT060-069 DE197-199 DC200-205 FL320-349 GA300-319 GA398-399 HI967-968 ID832-838 IL600-629 IN460-479 IA500-528 KS660-679 KY400-427 LA700-714 ME039-049 MD206-219 MA010-027 MI480-499 MN550-567 MS386-397 MO630-658 MT590-599 NE680-693 NV889-898 NH030-038 NJ070-089 NM870-884 NY100-149 NC270-289 ND580-588 OH430-459 OK730-749 OR970-979 PA150-196 RI028-029 SC290-299 SD570-577 TN370-385 TX750-799 UT840-847 VT050-059 VA201-201 VA220-246 WA980-994 WV247-268 WI530-549 WY820-831'.split(' ').forEach(function (x) { for (var n = +x.slice(2, 5); n <= +x.slice(6); n++) ZIPS[n] = (ZIPS[n] || []).concat(x.slice(0, 2)); });
+  function zipIn(z, states) { return !/^\d{3}00$/.test(z) && (ZIPS[+z.slice(0, 3)] || []).filter(function (s) { return states.indexOf(s) >= 0; })[0] || ''; }      // a round number is as good a weight
+  function bare(w) { return w.toLowerCase().replace(/[^a-z]/g, ''); }
+  function edge(w) { w = String(w || ''); return /^[\d(#-]/.test(w) || has(FILL, bare(w)) || has(EDGE, bare(w)) || !bare(w); }
+  function empty(t) { return t.split(/[\s,.:;!?&-]+/).every(function (w) { return !w || has(FILL, bare(w)) && !/\d/.test(w); }); }
+  /* The town in the words before "to" (last) or behind it. A town is taken only whole: with a word beside it that we do not know, all of it stays as typed. {place, rest: [words around it]} */
+  function town(map, words, last, caps) {
+    var a = [], n, s, e, x, best = null, from, i;
+    words.replace(/,(?!\d{3}(?!\d))/g, ' , ').split(/\s+/).forEach(function (w) { if (w === ',') { if (a.length) a[a.length - 1].c = true; } else if (w) a.push({ w: w }); }); n = a.length;
+    function say(i, k) { return a.slice(i, k).map(function (t) { return t.w; }).join(' '); }
+    function text_(i, k) { return a.slice(i, k).map(function (t, j) { return t.w + (t.c && i + j < k - 1 ? ',' : ''); }).join(' '); }
+    function joined(i, k) { return !a.slice(i, k - 1).some(function (t) { return t.c; }); }
+    function code(w) { w = w.replace(/[.()]/g, ''); return /^[a-z]{2}$/i.test(w) && has(CODE, w.toUpperCase()) ? w.toUpperCase() : ''; }
+    function named(i) { for (var k = 3; k > 0; k--) if (i + k <= n && joined(i, i + k)) { var v = S().place('X, ' + say(i, i + k).replace(/\.$/, '')); if (v.city === 'X' && v.state && say(i, i + k).replace(/\W/g, '').length > 2) return { st: v.state, k: k }; } return null; }
+    /* What stands behind the name: the state, the ZIP. ks: the states where our list has this town. */
+    function tail(i, ks) {
+      var o = { at: i, state: '' }, t = a[i], c, w, up, comma = i > 0 && a[i - 1].c, next = a[i + 1], z;
+      if (t && (c = code(t.w))) {
+        w = bare(t.w); up = !caps && t.w === t.w.toUpperCase();
+        if (!(has(PLAIN, w) && !up && (w === 'or' && !comma && !last || next && !t.c && !/^\d{5}/.test(next.w) || !comma && ks.indexOf(c) < 0))) o = { at: i + 1, state: c, sure: CODE[c] === 'CA' && comma && up };
+      } else if (t && (w = named(i))) o = { at: i + w.k, state: w.st, sure: CODE[w.st] === 'CA' };
+      if (o.state && ks.length && ks.indexOf(o.state) < 0 && !o.sure) { o.which = [o.state].concat(ks); o.state = ''; }
+      t = a[o.at]; z = t && t.w.replace(/\.$/, '');
+      if (z && /^\d{5}-\d{4}$/.test(z)) { o.zip = z; o.at++; }
+      else if (z && /^\d{5}$/.test(z)) { o.at++; c = zipIn(z, o.state ? [o.state] : o.which ? [] : ks); if (c) { o.zip = z; if (!o.state) { o.state = c; o.added = true; } } else o.num = z; }
+      else if (t && /^[a-z]\d[a-z]$/i.test(z) && a[o.at + 1] && /^\d[a-z]\d$/i.test(a[o.at + 1].w)) { o.zip = (z + ' ' + a[o.at + 1].w).toUpperCase(); o.at += 2; } else if (z && /^[a-z]\d[a-z]-?\d[a-z]\d$/i.test(z)) { o.zip = z.toUpperCase(); o.at++; }
+      return o;
+    }
+    function done(s, e, x) { var p = { city: say(s, e).replace(/[.\s]+$/, '') }; ['state', 'zip', 'which', 'added', 'num'].forEach(function (k) { if (x[k]) p[k] = x[k]; }); if (/ DC$/i.test(p.city)) { p.city = p.city.slice(0, -3); p.state = 'DC'; } return { place: p, rest: [text_(0, s), text_(x.at, n)] }; }
+    // no town at all: a ZIP, or only a state
+    for (from = 0; from < n - 1 && has(FILL, bare(a[from].w)) && !code(a[from].w); from++) { /* small words in front */ }
+    i = from; if (n - i === 2 && code(a[i].w) && /^\d{5}/.test(a[i + 1].w)) i++;
+    if (n - i === 1 && /^\d{5}(-\d{4})?$/.test(a[i].w)) return { place: { city: '', zip: a[i].w }, rest: [] };
+    x = n - from === 1 && code(a[from].w) ? { k: 1 } : named(from); if (x && from + x.k === n && !/^(new york|washington)$/i.test(say(from, n))) return { place: { city: '', only: say(from, n) }, rest: [] };
+    // the longest name on our list that stands free on both sides
+    for (s = 0; s < n && !best; s++) {
+      if (s && !(a[s - 1].c && last) && !(edge(a[s - 1].w) && !/^(or|and)$/i.test(a[s - 1].w))) continue;
+      if (s && !last && !a.slice(0, s).every(function (t) { return edge(t.w); })) break;
+      for (e = n; e > s && !best; e--) { if (!joined(s, e) || /\d/.test(say(s, e))) continue; x = statesOf(map, say(s, e)); if (!x.length) continue; x = tail(e, x); if (last ? a.slice(x.at).every(function (t) { return edge(t.w) && !/^(or|and)$/i.test(t.w); }) : x.at === n || x.at > e || a[x.at - 1].c || edge(a[x.at].w)) best = done(s, e, x); }
+    }
+    if (best) return best;
+    // not on our list: as it was typed, up to the first thing that is surely not part of a name
+    if (last) { for (e = 1; e < n; e++) { x = tail(e, []); if (x.at === n && x.at > e) break; } x = tail(e, []); for (s = e - 1; s > 0 && !a[s - 1].c && !edge(a[s - 1].w); s--) { /* back to the start of the name */ } }
+    else { s = from; for (e = s + 1; e < n && !a[e - 1].c && !edge(a[e].w) && tail(e, []).at === e; e++) { /* on to its end */ } x = tail(e, []); }
+    return done(s, e, x);
   }
   function read(input, o) {
-    var out = { left: [] }, t = ' ' + line(input).slice(0, 300) + ' ', today = o.today, m, found = [], second = '', SEP = ' ; ';
-    function take(re, fn) { t = t.replace(re, function () { var r = fn.apply(null, arguments); return r === false ? arguments[0] : SEP; }); }
-    take(/\bp\.?o\.?(?![a-z])(?: ?(?:#|no\.?|number))?:? ?([a-z0-9][\w\/-]*)/i, function (all, v) { if (!/\d/.test(v)) return false; out.po = v; });
-    take(/\b(?:any day this week|any day|flexible(?: dates?)?)\b/i, function () { out.any = true; });
-    take(/\b(?:just budgeting|budget(?:ing)?(?: only)?|planning only)\b/i, function () { out.plan = true; });
-    take(/\bround[ -]?trip\b/i, function () { out.round = true; });
-    TRAILERS.forEach(function (x) { t = t.replace(new RegExp('\\b(?:an? )?(?:' + x[1] + ')s?\\b', 'gi'), function (all, i) { if (!found.some(function (f) { return f[0] === x[0]; })) found.push([x[0], arguments[arguments.length - 2]]); return SEP; }); });
-    // the order in which they were typed, counted in the line as it came
-    found.sort(function (a, b) { return spot(a[0]) - spot(b[0]); }); function spot(n) { return line(input).search(new RegExp(TRAILERS.filter(function (x) { return x[0] === n; })[0][1], 'i')); }
+    var raw = line(input).slice(0, 300), caps = !/[a-z]/.test(raw), out = { left: [] }, today = o.today, m, found = [], loose = [], a, SEP = ' ; ';
+    var t = ' ' + raw.replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/;/g, ',').replace(/\b(ready|need(?:s|ed)?|have|has|want|like|going) to (load|ship|go|move|get|be|pick up|deliver|haul|send)\b/gi, function (all, a, b) { return a + ' ' + b; }) + ' ';
+    function take(re, fn, g) { t = t.replace(new RegExp(re, g ? 'gi' : 'i'), function () { var r = fn.apply(null, arguments); return r === false ? arguments[0] : SEP; }); }
+    function leave(all) { out.left.push(line(all).replace(/^[,\s]+|[,\s]+$/g, '')); }
+    take('\\b(?:(?:on|with|for|our) )?p\\.?o\\.?(?![a-z])(?: ?(?:#|no\\.?|number))?:? ?([a-z0-9][\\w\\/-]*)', function (all, v) { if (!/\d/.test(v)) return false; out.po = v; });
+    // a trailer or a wish that is not wanted, and numbers in a unit we do not take: word for word
+    take('\\b' + NOT + ' (?:(?:in|on|for|with|an?|the) )*' + T + '\\b(?: (?:or|nor|and/or) (?:an? )?' + T + '\\b)*', leave, true); take('\\b(?:an? )?' + T + " (?:won.?t|will not|doesn.?t|does not|isn.?t|is not|can.?t|cannot|no good)\\b(?: \\w+)?", leave, true);
+    take('\\b(?:dates? )?(?:is |are )?not flexible\\b', leave); take('\\b' + NOT + ' (?:an? )?(?:round[ -]?trip|flexible(?: dates?)?|any day(?: this week)?|budget(?:ing)?)\\b', leave, true);
+    take('\\b\\d[\\d.,]* ?(?:kgs?|kilos?|kilograms?|(?:metric |short )?tons?|tonnes?|mt)\\b\\.?', leave, true); take('\\b(?:\\d[\\d.,]* ?k? ?miles?|\\d[\\d.,]* ?k ?mi|\\d{1,4} mi(?= (?:$|[,;])))\\b', leave, true);
+    take('\\b' + LEAD + '(?:any day this week|any day|flexible(?: dates?)?)\\b', function () { out.any = true; });
+    take('\\b' + LEAD + '(?:just budgeting|budget(?:ing)?(?: only)?|planning only)\\b', function () { out.plan = true; });
+    take('\\b' + LEAD + 'round[ -]?trip\\b', function () { out.round = true; });
+    TRAILERS.forEach(function (x) { t = t.replace(new RegExp('\\b' + LEAD + '(?:' + x[1] + ')s?\\b', 'gi'), function (all) { var i = arguments[arguments.length - 2]; if (!found.some(function (f) { return f[0] === x[0]; })) found.push([x[0], i]); return ' ;' + new Array(Math.max(all.length - 1, 1)).join(' ') + ' '; }); });      // as long as it was, so the places can be compared
+    found.sort(function (p, q) { return p[1] - q[1]; });
     if (found[0]) out.trailer = found[0][0]; if (found[1]) out.trailer2 = found[1][0]; found.slice(2).forEach(function (f) { out.left.push(f[0]); });
-    take(/\b(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?) ?(k(?: ?lbs?\b\.?)?|lbs?\b\.?|pounds\b|#)(?![\w])/i, function (all, n, u) { n = +n.replace(/,/g, '') * (/^k/i.test(u) ? 1000 : 1); if (n < 1 || n > 999999) return false; out.weight = commas(Math.round(n)); });
-    take(new RegExp('\\b(?:deliver(?:y|s|ed|ing)?|drop(?:s|ping)?)(?: (?:by|on|is|day))*:? (' + D + ')\\b', 'i'), function (all, d) { var x = dayOf(d, today); if (!x) return false; out.by = x; });
-    take(new RegExp('\\bby (' + D + ')\\b', 'i'), function (all) { out.left.push(line(all)); });      // by Friday: loaded, delivered or quoted by then? Not ours to say
-    t = t.replace(new RegExp('\\b(?:on |ready (?:on )?|pick(?:s|ing)? ?up (?:on )?)?(' + D + ')\\b', 'gi'), function (all, d) { var x = dayOf(d, today); if (!x || out.day2 || out.day && x.which) { out.left.push(line(all)); return SEP; } if (out.day) { out.day2 = x; second = line(all); } else out.day = x; return SEP; });
-    if (out.day && out.day.which && out.day2) { out.left.push(second); delete out.day2; }
-    t.split(';').map(function (c) { return c.replace(/(?:^[\s,.]+|[\s,.]+$)/g, '').replace(/^(?:and|or)\b\s*/i, '').replace(/\s*\b(?:and|or)$/i, ''); }).filter(Boolean).forEach(function (c) {
-      var p = c.split(/\s+(?:to|->|=>|\u2192)\s+/i), a, b, bits, i, rest;
-      if (p.length < 2 || out.pickup) { if (!EMPTY.test(c)) out.left.push(c); return; }
+    t = t.replace(/ {2,}/g, ' ');
+    take('\\b(?:(?:at|of|about|weighs|weight:?) )?(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?) ?(k(?: ?lbs?\\b\\.?)?|lbs?\\b\\.?|pounds\\b|#)(?![\\w])', function (all, n, u) { n = +n.replace(/,/g, '') * (/^k/i.test(u) ? 1000 : 1); if (n < 1 || n > 999999) return false; out.weight = commas(Math.round(n)); });
+    if (!out.weight) take('([\\s;])(\\d{1,3},\\d{3})(?= *(?:[;,]|$))', function (all, b, n) { out.weight = n; out.guess = true; });
+    // the days. First what is not one day for the load, then the delivery, then one or two ready days
+    take('\\b(?:quote|rate|price|bid)s?(?: (?:is|needed|due|back|by|on))+ ' + D + '\\b', leave, true); take('\\b' + NOT + ' (?:(?:load|ready|on|deliver|before|after|until) )*' + D + '\\b', leave, true);
+    var DAYS = D + '(?: ?- ?(?:' + D + '|\\d{1,2}(?![\\w/]))| (?:to|through|thru|until|till) (?:' + D + '|\\d{1,2}(?:st|nd|rd|th)?(?= *(?:[;,]|$))))';
+    take('\\bbetween ' + D + ' and ' + D + '\\b', leave, true); take('\\b(?:' + DROP + '|' + READY + ')(?:from )?' + DAYS, leave, true);
+    take('\\b' + DROP + D + '\\b,? (?:or|and) (?:on )?' + D + '\\b', leave, true);
+    take('\\b(?:' + DROP + ')(' + D + ')\\b', function (all, d) { var x = dayOf(d, today); if (!x || out.by) leave(all); else { out.by = x; if (x.is && /^(?:mon|tue|wed|thu|fri|sat|sun)/i.test(d)) x.week = true; } }, true);
+    take('\\b(' + D + ') (?:delivery|arrival)\\b(?!:?(?: (?:by|on|is))* ' + D + ')', function (all, d) { var x = dayOf(d, today); if (!x || out.by) leave(all); else { out.by = x; if (x.is && /^(?:mon|tue|wed|thu|fri|sat|sun)/i.test(d)) x.week = true; } });
+    take('\\b(?:' + DROP + '|' + READY + ')(?:by|before|after|until|till|from|starting|week of|no later than|no earlier than) ' + D + '\\b', leave, true);      // by Friday: loaded, delivered or quoted by then? Not ours to say
+    take('\\b' + READY + '(' + D + ')\\b,? (?:or|and) ' + READY + '(' + D + ')\\b', function (all, d, e) { var x = dayOf(d, today), y = dayOf(e, today); if (out.day || !x) { leave(all); return; } out.day = x; if (y && y.is && x.is) out.day2 = y; else leave(e); });
+    take('\\b' + READY + '(' + D + ')\\b', function (all, d) { var x = dayOf(d, today); if (!x || out.day) leave(all); else out.day = x; }, true);
+    if (out.day && out.day.is && out.by && out.by.is < out.day.is && out.by.week) out.by.is = plus(out.by.is, 7); if (out.by) delete out.by.week;      // "ready Friday, deliver Monday": the Monday behind that Friday
+    // the rest: the two towns, and words
+    a = t.split(';').map(function (c) { return c.replace(/^[\s,.\/-]+|[\s,\/-]+$/g, '').replace(/^(?:and|or)\b(?! \w+ to )\s*/i, '').replace(/\s*\band$/i, ''); }).filter(function (c) { return /\w/.test(c); });
+    for (m = a.length - 1; m > 0; m--) if (/^to\s/i.test(a[m]) && !empty(a[m - 1]) && !/\sto\s/i.test(a[m - 1])) a.splice(m - 1, 2, a[m - 1] + ' ' + a[m]);
+    a.forEach(function (c) {
+      var p = c.split(/\s+(?:to|->|=>|\u2192)\s+/i), w, b, rest;
+      if (/^\d{5}$/.test(c)) { loose.push(c); return; }
+      if ((w = /^(?:(.*)\s)?to\s+(.+?)\s+from\s+(.+)$/i.exec(c)) && empty(w[1] || '')) p = [w[3], w[2]];
+      if (p.length < 2 || out.pickup) { if (!empty(c)) out.left.push(c); return; }
       if (p.length > 2) { out.more = true; out.left.push(c); return; }
-      m = /^(.*)\bfrom\s+(.+)$/i.exec(p[0]); a = m ? [m[1], m[2]] : ['', p[0]];
-      b = town(o.map, a[1], true); out.pickup = b ? b.place : S().place(a[1]); rest = [a[0], b ? b.rest : ''];
-      bits = p[1].split(/\s*,\s*/); b = bits[1] && S().place(bits[0] + ', ' + bits[1]); if (b && (b.state || b.zip)) { out.delivery = b; i = 2; } else { b = town(o.map, bits[0], false); out.delivery = b ? b.place : S().place(bits[0]); rest.push(b ? b.rest : ''); i = 1; }
-      rest.concat(bits.slice(i)).forEach(function (x) { x = line(x).replace(/^[,\s]+|[,\s]+$/g, ''); if (x && !EMPTY.test(x)) out.left.push(x); });
+      w = /^(.*)\bfrom\s+(.+)$/i.exec(p[0]); w = w ? [w[1], w[2]] : ['', p[0]];
+      b = town(o.map, w[1], true, caps); out.pickup = b.place; rest = [w[0]].concat(b.rest); b = town(o.map, p[1], false, caps); out.delivery = b.place; w = b.rest[1] || '';
+      if (out.delivery.state && w.slice(0, 2).toUpperCase() === out.delivery.state && !/^\w{3}/.test(w)) w = w.slice(2);
+      rest.concat(b.rest[0] || '', w).forEach(function (x) { x = line(x).replace(/^[,\s.-]+|[,\s]+$/g, ''); if (/^\d{5}$/.test(x)) loose.push(x); else if (x && !empty(x)) out.left.push(x); });
     });
-    ['pickup', 'delivery'].forEach(function (k) { var p = out[k], s; if (!p) return; p.city = p.city.charAt(0).toUpperCase() + p.city.slice(1); if (p.city === p.city.toLowerCase() || /^[A-Z][^A-Z]*\s[a-z]/.test(p.city)) p.city = p.city.replace(/(^|[\s-])([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); });
-      if (p.state || p.zip) return; s = statesOf(o.map, p.city); if (s.length === 1) { p.state = s[0]; p.added = true; } else if (s.length) p.which = s; else p.lost = true; });
+    ['pickup', 'delivery'].forEach(function (k) {
+      var p = out[k], s; if (!p) return; p.city = p.city.charAt(0).toUpperCase() + p.city.slice(1); if (p.city === p.city.toLowerCase() || /^[A-Z][^A-Z]*\s[a-z]/.test(p.city)) p.city = p.city.replace(/(^|[\s-])([a-z])/g, function (a, x, y) { return x + y.toUpperCase(); });
+      if (!p.city || p.which || !o.map) return; s = statesOf(o.map, p.city); if (p.state) { if (!s.length && CODE[p.state] === 'US') p.odd = true; return; }
+      if (s.length === 1) { p.state = s[0]; p.added = true; } else if (s.length) p.which = s; else p.lost = true;
+    });
+    loose.forEach(function (z) { var p = out.delivery; if (p && p.city && !p.zip && !p.num && zipIn(z, p.state ? [p.state] : p.which || [])) p.num = z; else if (!out.weight) { out.weight = commas(z); out.guess = true; } else out.left.push(z); });
     return out;
   }
   function poKey(v) { return String(v || '').toUpperCase().replace(/^\s*P\.?O\.?\s*#?/, '').replace(/[^A-Z0-9]/g, ''); }
@@ -167,14 +261,18 @@
   function getItem(k) { var v = mem ? mem[k] : safe(function () { return JSON.parse(localStorage.getItem(k)); }); return v || null; }
   function setItem(k, v) { if (mem) { mem[k] = JSON.parse(JSON.stringify(v)); return true; } return safe(function () { localStorage.setItem(k, JSON.stringify(v)); return true; }) === true; }
   function dropItem(k) { if (mem) delete mem[k]; else safe(function () { localStorage.removeItem(k); }); }
+  var PLACES = 6, pick_ = null;      // pick_: the place to open next. 0: none, an empty form
+  function at_(n) { return DRAFT + who + (n > 1 ? '#' + n : ''); }
   var keep = {
     inPage: function () { mem = mem || {}; },
     /* Whose request this is. What another person left here goes; another company of the same person keeps its own. */
-    owner: function (uid, co) { who = String(uid || '') + ':' + String(co || ''); keys().forEach(function (k) { if (k.indexOf(':' + uid + ':') < 0) dropItem(k); }); },
-    wipe: function () { keys().forEach(dropItem); who = ''; },
-    draft: function () { var d = getItem(DRAFT + who); if (d && (!d.fields || !(Date.now() - d.at < KEEP))) { keep.drop(); d = null; } return d; },
-    save: function (d) { return !!(who || mem) && setItem(DRAFT + who, d); },
-    drop: function () { dropItem(DRAFT + who); },
+    owner: function (uid, co) { pick_ = null; who = String(uid || '') + ':' + String(co || ''); keys().forEach(function (k) { if (k.indexOf(':' + uid + ':') < 0) dropItem(k); }); },
+    wipe: function () { pick_ = null; keys().forEach(dropItem); who = ''; },
+    /* More than one can wait: each has its own place, n. The newest comes first. */
+    all: function () { var out = [], n, d; for (n = 1; n <= PLACES; n++) { d = getItem(at_(n)); if (d && (!d.fields || !(Date.now() - d.at < KEEP))) { keep.drop(n); d = null; } if (d) out.push({ n: n, d: d }); } return out.sort(function (a, b) { return b.d.at - a.d.at; }); },
+    free: function () { for (var n = 1; n <= PLACES; n++) if (!getItem(at_(n))) return n; return 0; },
+    save: function (n, d) { return !!n && !!(who || mem) && setItem(at_(n), d); },
+    drop: function (n) { if (n) dropItem(at_(n)); },
     sent: function (po) { var a = getItem(SENT + who) || []; if (!poKey(po)) return; a = a.filter(function (x) { return x.po !== poKey(po); }).slice(-39); a.push({ po: poKey(po), at: Date.now() }); setItem(SENT + who, a); },
     sentAt: function (po) { return (getItem(SENT + who) || []).filter(function (x) { return x.po === poKey(po) && Date.now() - x.at < 180 * DAY; }).map(function (x) { return x.at; })[0] || 0; }
   };
@@ -204,7 +302,7 @@
       '<div class="fr qm-3"><div class="fld"><label for="qm-by">Need the rate by</label><select id="qm-by" data-m="by"><option value="">No set time</option>' + byOptions().map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld" data-f="delivery_date"><label for="q-delivery_date">Deliver by</label><input id="q-delivery_date" name="delivery_date" type="date" autocomplete="off" min="' + today + '"></div>' +
       '<div class="fld"><label for="qm-po">PO number</label><input id="qm-po" data-m="po" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"></div></div>' +
-      '<div class="qm-two" role="group" aria-labelledby="qm-2h"><p class="grph" id="qm-2h">Quote it two ways<small>Pick another trailer or another day, and you get a rate for each.</small></p><div class="fr"><div class="fld"><label for="qm-t2">Second trailer</label><select id="qm-t2" data-m="trailer2"><option value="">None</option>' + opts.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="qm-two" role="group" aria-labelledby="qm-2h"><p class="grph" id="qm-2h">Quote it two ways<small>Pick another trailer or another day, and we quote both.</small></p><div class="fr"><div class="fld"><label for="qm-t2">Second trailer</label><select id="qm-t2" data-m="trailer2"><option value="">None</option>' + opts.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld"><label for="qm-d2">Second ready day</label><input id="qm-d2" data-m="day2" type="date" autocomplete="off" min="' + today + '"></div></div></div>' +
       '<div class="qm-ticks">' + [['any', 'Any day this week', 'w'], ['round', 'Round trip', 'Quote the way back too'], ['share', 'Okay to share the trailer', 'With other freight'], ['plan', 'Just budgeting', 'Planning only']].map(function (t) { return '<label class="qm-t" for="qm-' + t[0] + '"><input id="qm-' + t[0] + '" data-m="' + t[0] + '" type="checkbox"><span><b>' + t[1] + '</b><small' + (t[2] === 'w' ? ' class="qm-wk"></small>' : '>' + t[2] + '</small>') + '</span></label>'; }).join('') + '</div></div></details>');
     var close_ = node('<p class="qm-note" role="status" data-k="tight" hidden></p>'), fit = node('<p class="qm-note" role="status" data-k="fit" hidden></p>'), twice = node('<p class="qm-note" role="alert" data-k="po" hidden></p>'), saved = node('<p class="fine qm-saved" role="status"></p>');
@@ -235,31 +333,62 @@
       var t = line(one.value); if (!t) { one.focus(); return; }
       getMap(o.map).then(function (map) { if (f.isConnected) put(read(t, { today: today, map: map })); });
     }
+    /* made: what a line put on this form, so the next line can take it out again. What was changed by hand since then is no longer ours and stays.
+     * held: what is still open, in the notes word for word until it is answered here or in its own box. */
+    var made = { box: [], tick: [], note: [] }, held = {}, desc = f.elements.description;
+    function write(e, v) { if (e.value === v) return; made.box = made.box.filter(function (x) { return x.e !== e; }); e.value = v; if (v) made.box.push({ e: e, v: e.value }); }
+    function tick(e) { if (!e.checked) { e.checked = true; made.tick.push(e); } }
+    function addNote(t) { if (('\n' + desc.value + '\n').indexOf('\n' + t + '\n') >= 0) return; desc.value = desc.value.replace(/\s+$/, '') + (/\S/.test(desc.value) ? '\n' : '') + t; made.note.push(t); }
+    function dropNote(t) { var i = ('\n' + desc.value + '\n').indexOf('\n' + t + '\n'); if (i >= 0) desc.value = (desc.value.slice(0, i) + desc.value.slice(i + t.length + 1)).replace(/\n$/, ''); made.note = made.note.filter(function (x) { return x !== t; }); }
+    function open_(k, t) { held[k] = t; addNote(t); }
+    function answered(k) { if (held[k]) { dropNote(held[k]); delete held[k]; } }
+    function undo() {
+      made.box.forEach(function (x) { if (x.e.value === x.v) x.e.value = ''; }); made.tick.forEach(function (e) { e.checked = false; }); made.note.slice().forEach(dropNote); made = { box: [], tick: [], note: [] }; held = {};
+    }
     function put(r) {
-      var out = [], own = S().on(f), n = f.elements.description, left;
+      var out = [], own = S().on(f), left, stay = [], ends_ = { pickup: 'Pickup', delivery: 'Delivery' };
+      if (r.pickup || r.more) undo();      // a line with towns is a new load. One without them adds to the last
       function row(k, v, more) { out.push('<div class="row"><b>' + k + '</b><span>' + v + (more || '') + '</span></div>'); }
-      function pick(kind, k, list) { return list.length > 6 ? '<label class="pt-sr" for="qm-w-' + k + '">State</label><select id="qm-w-' + k + '" data-w="' + kind + ':' + k + '"><option value="">State</option>' + list.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select>' : list.map(function (s) { return '<button type="button" class="qm-w" data-w="' + kind + ':' + k + '" value="' + s + '">' + (kind === 'day' ? sayWeek(s) : s) + '</button>'; }).join(''); }
+      function ask(q, kind, k, list) { return '<span class="qm-q" data-k="' + k + '"><b>' + q + '</b> ' + (list.length > 6 ? '<label class="pt-sr" for="qm-w-' + k + '">State</label><select id="qm-w-' + k + '" data-w="' + kind + ':' + k + '"><option value="">State</option>' + list.map(function (s) { return '<option>' + s[0] + '</option>'; }).join('') + '</select>' : list.map(function (s) { return '<button type="button" class="qm-w" data-w="' + kind + ':' + k + '" value="' + s[0] + '">' + s[1] + '</button>'; }).join('')) + '</span>'; }
+      function tell(t) { return '<small>' + t + '</small>'; }
+      function day(d, k, label, id, second) {
+        var e = f.elements[k]; if (!d) return; answered(k); write(e, d.is || '');
+        row(label, '<i data-v="' + id + '">' + (d.is ? sayWeek(d.is) : esc(d.said)) + (second ? ' or ' + sayWeek(second.is) : '') + '</i>', d.which ? ask('Which day?', 'day', k, d.which.map(function (x) { return [x, sayWeek(x)]; })) + tell('Until you pick one, it goes in your notes.') : ''); if (d.which) open_(k, label + ': ' + d.said);
+      }
       if (!own) ['pickup', 'delivery'].forEach(function (k) {
-        var p = r[k]; if (!p) return; f.elements[k + '_city'].value = name(p); f.elements[k + '_zip'].value = p.zip || '';
-        row(k === 'pickup' ? 'Pickup' : 'Delivery', '<i data-v="' + k + '">' + esc(name(p) + (p.zip ? ' ' + p.zip : '')) + '</i>', p.which ? '<span class="qm-q"><b>Which one?</b> ' + pick('state', k, p.which) + '</span>' : p.added ? '<small>We added the state. Please check it.</small>' : p.lost ? '<small>Not on our list of towns. Check the spelling and add the state.</small>' : '');
+        var p = r[k], q = ''; if (!p) return; write(f.elements[k + '_city'], name(p)); write(f.elements[k + '_zip'], p.zip || '');
+        if (p.only) { q = tell('Add the city.'); open_(k + '_city', ends_[k] + ': ' + p.only); } else if (!p.city) q = tell('Add the city for this ZIP.');
+        if (p.which) q += ask('Which one?', 'state', k + '_city', p.which.map(function (s) { return [s, s]; })); else if (p.added) q += tell('We added the state. Please check it.'); else if (p.lost) q += tell('Not on our list of towns. Check the spelling and add the state.'); else if (p.odd) q += tell('Not on our list of towns. Please check the spelling.');
+        if (p.num) { q += ask(p.num + ': ZIP or weight?', 'num', k + '_zip', [['zip ' + p.num, 'ZIP'], ['lb ' + p.num, 'Weight']]); open_(k + '_zip', 'ZIP or weight: ' + p.num); }
+        row(ends_[k], '<i data-v="' + k + '_city">' + esc(p.only || name(p)) + '</i> <i data-v="' + k + '_zip">' + esc(p.zip || '') + '</i>', q);
       });
-      if (r.trailer) { tr.value = r.trailer; row('Trailer', esc(r.trailer) + (r.trailer2 ? ' or ' + esc(r.trailer2) : '')); if (r.trailer2) m('trailer2').value = r.trailer2; }
-      if (r.day && !own) { if (r.day.is) f.elements.pickup_date.value = r.day.is; row('Ready', '<i data-v="ready">' + (r.day.is ? sayWeek(r.day.is) : '') + (r.day2 && r.day2.is ? ' or ' + sayWeek(r.day2.is) : '') + '</i>', r.day.which ? '<span class="qm-q"><b>Which day?</b> ' + pick('day', 'pickup_date', r.day.which) + '</span>' : ''); if (r.day2 && r.day2.is) m('day2').value = r.day2.is; }
-      if (r.by && !own) { if (r.by.is) f.elements.delivery_date.value = r.by.is; row('Deliver by', '<i data-v="by">' + (r.by.is ? sayWeek(r.by.is) : '') + '</i>', r.by.which ? '<span class="qm-q"><b>Which day?</b> ' + pick('day', 'delivery_date', r.by.which) + '</span>' : ''); }
-      if (r.weight) { f.elements.weight_lb.value = r.weight; row('Weight', r.weight + ' lb'); } if (r.po) { m('po').value = r.po; row('PO number', esc(r.po)); }
-      [['any', 'Dates', 'Any day this week'], ['round', 'Round trip', 'Yes'], ['plan', 'Just budgeting', 'Yes']].forEach(function (x) { if (r[x[0]]) { m(x[0]).checked = true; row(x[1], x[2]); } });
-      left = r.left.join(', '); if (left && !r.more) { if ((n.value + '\n').indexOf(left + '\n') < 0) n.value = (n.value.replace(/\s+$/, '') ? n.value.replace(/\s+$/, '') + '\n' : '') + left; row('In your notes', esc(left)); }
+      if (r.trailer) { write(tr, r.trailer); write(m('trailer2'), r.trailer2 || ''); row('Trailer', esc(r.trailer) + (r.trailer2 ? ' or ' + esc(r.trailer2) : '')); }
+      if (!own) { day(r.day, 'pickup_date', 'Ready', 'pickup_date', r.day2); if (r.day) write(m('day2'), r.day2 ? r.day2.is : ''); day(r.by, 'delivery_date', 'Deliver by', 'delivery_date'); }
+      if (r.weight) { write(f.elements.weight_lb, r.weight); row('Weight', r.weight + ' lb', r.guess ? tell('We read this number as pounds. Please check it.') : ''); } if (r.po) { write(m('po'), r.po); row('PO number', esc(r.po)); }
+      [['any', 'Dates', 'Any day this week'], ['round', 'Round trip', 'Yes'], ['plan', 'Just budgeting', 'Yes']].forEach(function (x) { if (r[x[0]]) { tick(m(x[0])); row(x[1], x[2]); } });
+      left = r.left.join(', '); if (left) { addNote(left); row('In your notes', esc(left)); }
+      // what stood in the form before and is still there: the customer sees it, so nothing old goes with a new line unseen
+      function stays(on, label, v) { if (!on && v) stay.push(label + ' ' + v); }
+      if (!own) { stays(r.pickup, 'Pickup', val('pickup_city')); stays(r.delivery, 'Delivery', val('delivery_city')); stays(r.day, 'Ready', date(val('pickup_date')) && sayWeek(val('pickup_date'))); stays(r.by, 'Deliver by', date(val('delivery_date')) && sayWeek(val('delivery_date'))); stays(r.day, 'Second ready day', date(m('day2').value) && sayWeek(m('day2').value)); }
+      stays(r.trailer, 'Trailer', tr.value); stays(r.trailer, 'Second trailer', m('trailer2').value); stays(r.weight, 'Weight', val('weight_lb') && val('weight_lb') + (pounds(val('weight_lb')) ? ' lb' : '')); stays(r.po, 'PO', line(m('po').value));
+      [['any', 'Any day this week'], ['round', 'Round trip'], ['plan', 'Just budgeting']].forEach(function (x) { if (!r[x[0]] && m(x[0]).checked) stay.push(x[1]); });
+      if (out.length && stay.length) row('Also in the form', esc(stay.join(', ')));
       got.innerHTML = (out.length ? '<p><b>We read it like this.</b> Check it, then add what is missing below.</p><div class="pt-spec">' + out.join('') + '</div>' : '<p><b>We could not read that line.</b> Try it like this: Grand Rapids to Dallas, flatbed, Thursday.</p>') +
         (r.more ? '<p>For more than one pickup and one delivery, use Add a stop below.</p>' : '') + (own && (r.pickup || r.day || r.by) ? '<p>Your stops and their days stay as they are.</p>' : '');
       fresh();
     }
+    /* A box filled by hand answers the question that was open for it. */
+    function byHand(e) { var k = e.target.name, q; if (e.target === f || !k) return; answered(k); if ((q = got.querySelector('.qm-q[data-k="' + k + '"]'))) shut(q); }
+    function shut(q) { var n = q.nextElementSibling; if (n && n.tagName === 'SMALL') n.parentNode.removeChild(n); q.parentNode.removeChild(q); }
+    f.addEventListener('input', byHand); f.addEventListener('change', byHand);
     got.addEventListener('click', function (e) { if (e.target.className === 'qm-w') choose(e.target, e.target.value); });
     got.addEventListener('change', function (e) { e.stopPropagation(); if (e.target.value) choose(e.target, e.target.value); });
     got.addEventListener('input', function (e) { e.stopPropagation(); });
     function choose(el, v) {
-      var w = el.getAttribute('data-w').split(':'), q = el.closest('.qm-q'), k = w[1], e = f.elements[w[0] === 'state' ? k + '_city' : k], i = q.parentNode.querySelector('i');
-      if (w[0] === 'state') { e.value = S().place(e.value).city + ', ' + v; i.textContent = e.value; } else { e.value = v; i.textContent = sayWeek(v); }
-      q.parentNode.removeChild(q); var next = got.querySelector('.qm-w,select'); (next || one).focus(); fresh();
+      var w = el.getAttribute('data-w').split(':'), q = el.closest('.qm-q'), k = w[1], e = f.elements[k], i = got.querySelector('[data-v="' + k + '"]'), n = v.split(' ')[1];
+      answered(k); if (w[0] === 'state') { write(e, S().place(e.value).city + ', ' + v); i.textContent = e.value; } else if (w[0] === 'day') { write(e, v); i.textContent = sayWeek(v); }
+      else if (/^zip/.test(v)) { write(e, n); i.textContent = n; } else { write(f.elements.weight_lb, commas(n)); i.textContent = ''; q.insertAdjacentHTML('afterend', '<small>Weight ' + commas(n) + ' lb</small>'); q.parentNode.removeChild(q); q = null; }
+      if (q) shut(q); var next = got.querySelector('.qm-w,.qm-q select'); (next || one).focus(); fresh();
     }
     var opener = top.querySelector('.qm-b'); opener.addEventListener('click', function () { var on = opener.getAttribute('aria-expanded') !== 'true'; opener.setAttribute('aria-expanded', on ? 'true' : 'false'); top.querySelector('#qm-one').hidden = !on; if (on) { getMap(o.map); one.focus(); } });
     top.querySelector('.btn').addEventListener('click', fill); one.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fill(); } });
@@ -302,22 +431,31 @@
   }
   function shape(f) { var d = grab(f); return JSON.stringify([d.fields, d.more, d.stops]); }
   /* From now on this form keeps itself, and what waited goes back in. Called when the page has filled the form with what it knows.
-   * o.open()  draws an empty form.  o.carry: the request came from a load or a tool. It never takes the place of one that waits: that one gets a line to open it. */
+   * o.open()  draws the form again.  o.carry: the request came from a load or a tool. It never takes the place of one that waits: it has a place of its own, and the other one gets a line to open it. */
+  function route(d) { var a = d.fields.pickup_city, b = d.fields.delivery_city; return a && b ? line(a) + ' to ' + line(b) : line(a || b || ''); }
+  function offer(p, others, open) {
+    others.forEach(function (x) { var r = route(x.d), s = doc.createElement('span'); s.innerHTML = 'A request you started is still here' + (r ? ': ' + esc(r) : '') + '. <button class="pt-linkbtn" type="button">Open that one</button>'; p.appendChild(s); s.querySelector('button').addEventListener('click', function () { pick_ = x.n; open(); }); });
+  }
   function wait(f, o) {
-    if (!on(f)) return; var c = o.carry, d = keep.draft(), first = shape(f), box = doc.createElement('p');
-    box.className = 'qm-kept';
-    function note(t, b, fn) { box.innerHTML = t + ' <button class="pt-linkbtn" type="button">' + b + '</button>'; f.parentNode.insertBefore(box, f); box.querySelector('button').addEventListener('click', fn); }
-    if (d && c && !c.kept) { note('A request you started is still here.', 'Open that one', o.open); return; }
-    if (d) { back(f, d); if (!c) note('You started this request on ' + sayDay(iso(new Date(d.at))) + '. Nothing has been sent yet.', 'Start over', function () { keep.drop(); o.open(); }); }
+    if (!on(f)) return; var c = o.carry, all = keep.all(), want = pick_, first = c && c.first || shape(f), p = doc.createElement('p'), mine, n, others; pick_ = null;
+    mine = all.filter(function (x) { return c ? x.n === c.place : want === null || x.n === want; })[0] || null; n = mine ? mine.n : 0; others = all.filter(function (x) { return x !== mine; }); p.className = 'qm-kept'; if (c) c.first = first;
+    if (mine) back(f, mine.d);
+    if (mine && !c) { p.innerHTML = '<span>You started this request on ' + sayDay(iso(new Date(mine.d.at))) + '. Nothing has been sent yet. <button class="pt-linkbtn" type="button">Start over</button></span>'; p.querySelector('button').addEventListener('click', function () { keep.drop(n); pick_ = 0; o.open(); }); }
+    offer(p, others, o.open); if (p.firstChild) f.parentNode.insertBefore(p, f);
     function save() {
       if (!f.isConnected || f.hidden) return; var g = grab(f);
-      if (JSON.stringify([g.fields, g.more, g.stops]) === first) { keep.drop(); f.efgMore.saved(''); } else if (keep.save(g)) { if (c) c.kept = true; f.efgMore.saved(mem ? 'Kept in this page while you look around. In the real portal it waits on your device.' : 'Saved on this device as you type. You can finish it later.'); }
+      if (JSON.stringify([g.fields, g.more, g.stops]) === first) { keep.drop(n); f.efgMore.saved(''); return; }
+      n = n || keep.free(); if (c) c.place = n; f.efgMore.saved(!keep.save(n, g) ? '' : mem ? 'Kept in this page while you look around. In the real portal it waits on your device.' : 'Saved on this device as you type. You can finish it later.');
     }
+    f.efgMore.leave = function () { keep.drop(n); pick_ = 0; };
+    f.efgMore.gone = function () {      // sent: this one waits no more. Another one that waits is offered again
+      keep.drop(n); if (p.parentNode) p.parentNode.removeChild(p); p = doc.createElement('p'); p.className = 'qm-kept'; offer(p, keep.all(), o.open); var b = f.parentNode.querySelector('.pt-done .again'); if (p.firstChild && b) { b.parentNode.insertBefore(p, b); b.addEventListener('click', function () { pick_ = 0; }, true); }
+    };
     f.addEventListener('input', save); f.addEventListener('change', save);
   }
-  /* It went in: nothing waits any more, and its PO is known. */
-  function sent(f) { if (!on(f)) return; keep.sent(f.efgMore.po()); keep.drop(); }
+  function sent(f) { if (!on(f)) return; keep.sent(f.efgMore.po()); if (f.efgMore.gone) f.efgMore.gone(); }
+  function leave(f) { if (on(f) && f.efgMore.leave) f.efgMore.leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
-  root.EFGMore = { mount: mount, words: words, put: putIn, wait: wait, sent: sent, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
+  root.EFGMore = { mount: mount, words: words, put: putIn, wait: wait, sent: sent, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage, hold: function (f) { return !!on(f) && f.efgMore.hold(); }, get: function (f) { return on(f) ? f.efgMore.get() : {}; }, set: function (f, x) { if (on(f)) f.efgMore.set(x); } };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);
