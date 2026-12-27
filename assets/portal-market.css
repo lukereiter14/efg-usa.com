@@ -1,51 +1,9 @@
-/* Market in the portal (portal-market.js). Colors and lettering come from portal-app.css. */
-.mk-dir{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--head);white-space:nowrap}
-.mk-dir svg{flex:none;width:22px;height:22px;margin-top:-3px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
-#mk h4{margin:0 0 4px;font:700 1rem/1.3 var(--disp);color:var(--head)}
-#mk-now .mk-do,#mk-now>h4{margin-top:18px}#mk-now>h4+.mk-do{margin-top:0}
-#mk>.ap-p p{max-width:66ch}
-#mk p,.mk-do b,.mk-src li{overflow-wrap:anywhere}
-.mk-top{display:grid;gap:16px 48px}
-.mk-word .mk-dir{gap:12px;font:800 2rem/1.2 var(--disp);letter-spacing:-.01em}
-.mk-of{display:block;font-weight:700;color:var(--steel)}
-.mk-is{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 8px}
-.mk-word svg{width:36px;height:36px}
-.mk-say{margin-top:4px;font-size:1.0625rem;color:var(--ink)}
-.mk-old{margin-bottom:12px;padding:10px 14px;border-left:4px solid var(--steel);background:var(--quiet);color:var(--ink)}
-.mk-fine{font-size:.9375rem;color:var(--steel)}
-.mk-ref{display:inline-block;min-width:24px;padding:3px 4px 1px;border-radius:3px;background:var(--sub);color:var(--head);font:700 .8125rem/1.3 var(--disp);text-align:center;text-decoration:none}
-.mk-ref+.mk-ref{margin-left:4px}
-.mk-ref:hover{text-decoration:underline}
-.mk-do{display:grid;gap:12px 48px;margin-top:10px}
-.mk-do b,.mk-rows b,.mk-mine b{color:var(--head)}
-.mk-two{display:grid;gap:22px 48px}
-.mk-rows li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--line)}
-.mk-rows p{grid-column:1/-1}
-.mk-rows+.mk-fine,.mk-two+.mk-fine,.mk-more+.mk-fine{margin-top:10px}
-.mk-sea{margin-top:10px}
-.mk-sea strong{color:var(--ink)}
-.mk-sea p:empty{display:none}
-.mk-cur b i{display:table;margin-top:4px;padding:2px 8px 0;border:1px solid var(--field);border-radius:3px;font-size:.875rem;font-weight:700;color:var(--text);white-space:nowrap}
-.mk-more{border-top:1px solid var(--line)}
-.mk-more>summary{display:flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-decoration:underline;text-underline-offset:4px;list-style:none;cursor:pointer}
-.mk-more>summary::-webkit-details-marker{display:none}
-.mk-more>.mk-sea{margin-top:0}
-.mk-mine{display:grid;gap:0 48px;margin-top:10px}
-.mk-mine li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 0 6px;border-top:1px solid var(--line)}
-.mk-mine small{display:block;font-size:.9375rem;font-weight:400;color:var(--steel)}
-.mk-mine+.mk-fine,.pt-spec+.mk-fine{margin-top:8px}
-.mk-nil{font-size:.9375rem;color:var(--steel);text-align:right}
-.msgf.mk-pick{max-width:none;margin-top:12px;gap:14px 20px}
-.mk-pick+#mk-got+.mk-fine{margin-top:12px}
-.mk-past li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;border-top:1px solid var(--line)}
-.mk-past a{display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--head);text-underline-offset:4px}
-.mk-src{padding-left:1.5rem;list-style:decimal}
-.mk-src li{padding:6px 0 6px 4px}
-.mk-src a{padding:4px 0;color:var(--head);font-weight:700;text-underline-offset:4px}
-.mk-src span{color:var(--steel);font-size:.9375rem;white-space:nowrap}
-.mk-line{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:-8px 0 12px}
-.mk-line a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--head);text-underline-offset:4px}
-@media (min-width:760px){.msgf.mk-pick{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-do{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-mine{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1100px){.mk-top,.mk-two{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-sea li{grid-template-columns:15rem 7rem minmax(0,1fr) minmax(0,1fr);gap:16px}.mk-sea p{grid-column:auto}.mk-sea li>b:has(+p){grid-column:1/3}}
+/* Market in the portal: how the report sits in the portal page, the line on Home, and the way back. The report itself is assets/market-report.css. */
+#mr.sheet{padding:18px var(--gut) 10px;margin-inline:calc(-1*var(--gut))}
+.mk-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;font-weight:700;color:var(--head);text-underline-offset:4px}
+.mk-line{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;margin:0 0 14px;padding:4px 16px;border-left:4px solid var(--sig);background:var(--panel)}
+.mk-line a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--head);text-underline-offset:4px}.mk-line span{overflow-wrap:anywhere}
+@media (min-width:700px){#mr.sheet{margin-inline:0;padding:24px 28px 12px;border-radius:4px}}
+@media (max-width:699px){#mr.sheet{margin-bottom:-40px}}
 /* The menu with one more entry: on a phone all of them stand in the bar, evenly, and nothing is cut off. */
 @media (max-width:479px){.ap-nav{justify-content:space-between;padding-inline:calc(var(--gut) - 6px)}.ap-nav a{padding-inline:4px;font-size:.875rem}}
