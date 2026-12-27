@@ -379,3 +379,10 @@ assets/vet-map.svg, the map in the carrier vetting record: state outlines from t
 ## Dec 26: the log in page and the portal
 - efg-portal-login, -dark, -phone, -phone-dark: our own screen pictures of portal-sample.html, one sample load. Made by tools/make-portal-picture.js, shown beside the log in on portal.html. They end above the first line with a date, so no date in them grows old. Take them again when the list of loads or the bar changes. No portrait is in them.
 - luke-reiter (480 wide) is also drawn inside the signed-in portal and in the sample, by assets/portal-app.js. On the public pages it stays on Who we are only, so it is not on the log in page.
+
+## Dec 27: looked again for a combine on a lowboy, a container on a flatbed, building materials on a flatbed. None found, no picture was changed
+About 60 more pictures were looked at, from Unsplash and Pexels search pages read as stored copies, so newer pictures may be missing. Pixabay blocks scripts and gives 1280 wide at most without an account. Wikimedia's picture host (upload.wikimedia.org) cannot be reached from the build machine. No picture from either was looked at.
+- Combine: Unsplash 1708621738382 (two combine headers on a field cart, no truck), Pexels 17853154 and 19327950 (combine filling a truck, not on one), Unsplash 1655048424706 (a tractor and planter driving on the road).
+- Container: Unsplash 1633155565182 (red US conventional with a blue container, sharp, but on a chassis, the trailer runs out of the picture and a carrier's name is on the door), Pexels 5696170 (a closed truck body), Pexels 38812162 (between two trailers).
+- Building materials: Unsplash 1721072624083 (flatbed with empty pallets, cut off, foreign plate), Unsplash 1645888921404 (tarped load, another firm's name behind it, southern Africa), Unsplash 1678210111520 (hay from behind), Unsplash 1795984621240 (small pickup).
+The two Pixabay pictures noted on Dec 25 are still the best leads. Both need the full-size file from a free Pixabay account.

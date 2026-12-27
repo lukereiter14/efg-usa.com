@@ -31,7 +31,9 @@ const ALLOW = [
   ['first', 'assets/portal.js', 'Please contact me about this load', 'the customer asks us to contact them'],
   ['first', 'assets/knowledge.js', 'does for from how i if in is it my of', 'small words the search skips when a visitor types them'],
   ['first', 'assets/knowledge-index.json', 'louisiana me maine', 'state codes, in small letters for the search'],
-  ['first', 'size-weight-limits-west-virginia.html', 'A mine conveyor frame', 'a coal mine']
+  ['first', 'size-weight-limits-west-virginia.html', 'A mine conveyor frame', 'a coal mine'],
+  ['call', 'how-to-check-its-us.html', 'Call or text', 'the exact words the owner approved, Dec 27'],
+  ['call', 'how-to-check-its-us.html', 'never call or email', 'the exact words the owner approved, Dec 27']
 ];
 
 // ---------- what a reader, a search engine or a screen reader gets ----------
