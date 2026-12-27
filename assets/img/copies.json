@@ -489,26 +489,6 @@
 50,
 0.949
 ],
-"b-step-deck-1100.webp": [
-"e7558ebdb220",
-44,
-0.942
-],
-"b-step-deck-1600.webp": [
-"e7558ebdb220",
-44,
-0.95
-],
-"b-step-deck-480.webp": [
-"e7558ebdb220",
-50,
-0.943
-],
-"b-step-deck-800.webp": [
-"e7558ebdb220",
-50,
-0.943
-],
 "b-tank-1100.webp": [
 "9eb26d031590",
 62,
@@ -1590,27 +1570,27 @@
 0.893
 ],
 "trailer-conestoga-1100.webp": [
-"6a1a20c5f9b4",
+"403ae4a43095",
 62,
-0.943
+0.944
 ],
 "trailer-conestoga-1500.webp": [
-"6a1a20c5f9b4",
+"403ae4a43095",
 62,
-0.935
+0.938
 ],
 "trailer-conestoga-2400.webp": [
-"6a1a20c5f9b4",
-68,
-0.932
+"403ae4a43095",
+74,
+0.942
 ],
 "trailer-conestoga-480.webp": [
-"6a1a20c5f9b4",
+"403ae4a43095",
 50,
 0.945
 ],
 "trailer-conestoga-800.webp": [
-"6a1a20c5f9b4",
+"403ae4a43095",
 50,
 0.938
 ],

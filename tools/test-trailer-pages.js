@@ -8,7 +8,7 @@ const BASIS = "Typical sizes. Freight height is under a 13'6\" limit, with 2\" t
 // the figures: deck length, deck height, freight height, width, weight. photo, old ids that other pages may link to, the tiedown rule
 const P = {
   flatbed: { f: ["48' or 53'", "5'", "8'4\"", "8'6\"", '48,000 lb'], ph: 'trailer-flatbed', ids: ['flatbed-page', 'flatbed-freight-load', 'flatbed-freight-fit', 'flatbed-freight-tiedowns', 'flatbed-freight-questions'], law: ['393.110', '393.106'] },
-  'step-deck': { f: ["37'", "3'6\"", "9'10\"", "8'6\"", '48,000 lb'], ph: 'b-step-deck', law: ['393.130', '393.110', '393.106'] },
+  'step-deck': { f: ["37'", "3'6\"", "9'10\"", "8'6\"", '48,000 lb'], ph: 'b-open-deck', law: ['393.130', '393.110', '393.106'] },
   conestoga: { f: ["48' or 53'", "5'", "8'", "8'", '44,000 lb'], ph: 'trailer-conestoga', law: ['393.106', '393.120'] },
   hotshot: { f: ["30' to 40'", "3'6\"", "9'10\"", "8'6\"", '8,000 lb'], ph: 'trailer-hotshot', ids: ['hotshot-freight-cdl'], law: ['393.106', '393.110', '393.130'] },
   rgn: { f: ["24' to 30'", "2'", "11'4\"", "8'6\"", '35,000 to 44,000 lb'], ph: 'b-excavator-rgn', law: ['393.130'] } };
