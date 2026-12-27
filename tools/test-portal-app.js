@@ -25,7 +25,7 @@ ok(!/mono[^;]*(IBM|Courier|monospace)/i.test(css) && !/position:fixed/.test(css 
 const bare_ = s => s.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''), code = bare_([app, portalJs, sampleJs, read('assets/load-page.js'), read('assets/portal-tools.js'), real, sample].join('\n'));
 ok(!/serviceWorker|indexedDB|\bcaches\b|document\.cookie\s*=/.test(code), 'no service worker, no offline copy');
 // two things only are kept on the device: that the "set a password" note was put off, and what a person types in a tool (portal-tools.js, wiped at sign out)
-ok(!/Storage\.setItem/.test(bare_(app + sampleJs + read('assets/load-page.js'))) && [...bare_(portalJs).matchAll(/Storage\.setItem\('([^']*)'/g)].map(m => m[1]).join() === '' && !/Storage\.setItem/.test(bare_(portalJs)), 'no code that keeps a load on the device');
+ok(!/Storage\.setItem/.test(bare_(app + sampleJs + read('assets/load-page.js'))) && [...bare_(portalJs).matchAll(/Storage\.setItem\('([^']*)'/g)].map(m => m[1]).join() === 'pt-pw-later' && (bare_(portalJs).match(/Storage\.setItem/g) || []).length === 1, 'no code that keeps a load on the device');
 ok(!fs.readdirSync(root).some(f => /^(sw|service-?worker).*\.js$/i.test(f)), 'there is no service worker file');
 // the icon
 const man = JSON.parse(read('portal.webmanifest'));
@@ -92,7 +92,7 @@ async function office(route) {
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
   const page = async (opt = {}, file = '/portal.html', hash = '') => { const c = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce', ...opt }); await c.route(u => !u.href.startsWith(base), office); const p = await c.newPage(); p.on('pageerror', e => noise.push(String(e))); p.on('console', m => { if (/Content Security Policy|Refused/i.test(m.text())) noise.push(m.text()); }); await p.goto(base + file + hash); return p; };
   const ready = p => p.waitForFunction(() => { const v = document.querySelector('#pt-view'); return v.children.length && !v.hasAttribute('aria-busy') && !document.querySelector('.ap-wait') && !/Looking for quotes/.test(v.innerText); });
-  const signIn = async p => { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await ready(p); };
+  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-dash:not([hidden])'); await ready(p); };
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(60); await ready(p); };
   const inside = async (o, opt, h) => { set(o); const p = await page(opt); await signIn(p); if (h) await go(p, h); return p; };
   const text = (p, s) => p.innerText(s), wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -117,7 +117,7 @@ async function office(route) {
 
   // ================================================================ signed out
   set({}); let p = await page();
-  ok(await p.isHidden('#pt-nav') && await p.isHidden('#pt-out') && await p.isVisible('#pt-email') && await p.isVisible('.ab-logo') && await p.isVisible('.ab-tel'), 'signed out: the slim bar, and no menu');
+  ok(await p.isHidden('#pt-nav') && await p.isHidden('#pt-out') && await p.isVisible('#pt-pw-email') && await p.isVisible('.ab-logo') && await p.isVisible('.ab-tel'), 'signed out: the slim bar, and no menu');
   ok(await p.evaluate(() => { const f = document.querySelector('#pt-signin-form'), a = document.querySelector('.si-s a[href="portal-sample.html"]'), r = f.getBoundingClientRect(); return !!a && !!(f.compareDocumentPosition(a) & 4) && r.top < 400; }), 'the sign-in form comes first, the sample after it');
   ok(await p.evaluate(() => { const m = [...document.querySelectorAll('main,header,nav,footer')].filter(e => e.offsetParent !== null).map(e => e.localName); return m.join() === 'header,main,footer'; }), 'one main part in view');
   await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); ok(await p.evaluate(() => document.activeElement.id === 'pt-signin' && location.hash === ''), 'the skip link goes to the form, and changes no address');
@@ -145,13 +145,13 @@ async function office(route) {
   await go(p, '#/load/live:T-2041'); ok(/PO 45-118\/203/.test(await text(p, '.pt-refs')) && /BOL B-90117/.test(await text(p, '.pt-refs')), 'and so does the load');
   await go(p, '#/load/live:T-2043'); ok(!await p.$('.pt-refs'), 'a load without numbers has no empty line');
   // nothing of the person is left, on the page or on the device
-  await go(p, '#/loads'); await p.fill('#pt-q', '45-118'); await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-email', { state: 'visible' });
+  await go(p, '#/loads'); await p.fill('#pt-q', '45-118'); await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-pw-email', { state: 'visible' });
   ok(!/T-20|45-118|Example Steel/.test(await p.evaluate(() => document.body.innerHTML)) && !/T-20|45-118|Example Steel/.test(await p.title()) && await p.isHidden('#pt-nav'), 'signed out: nothing of the company in the page');
   ok(await p.evaluate(async () => { const kept = JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie]), dbs = indexedDB.databases ? await indexedDB.databases() : [], c = await caches.keys(), sw = await navigator.serviceWorker.getRegistrations(); return !/T-20|45-118|Example/.test(kept) && !dbs.length && !c.length && !sw.length; }), 'and nothing on the device');
   ok(!outside.length, 'no request to anywhere else: ' + outside); await p.context().close();
   p = await inside({ loads: { [A[0]]: full() } }, {}, '#/loads'); ok(await p.evaluate(async () => !/T-20|45-118|Rolla/.test(JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])) && !(await indexedDB.databases()).length && !(await caches.keys()).length && !(await navigator.serviceWorker.getRegistrations()).length), 'signed in: no load is kept on the device either'); await p.context().close();
   // the icon, opened signed out: sign in, then the loads
-  set({ loads: { [A[0]]: full() } }); p = await page({}, man.start_url.split('#')[0], '#' + man.start_url.split('#')[1]); await p.waitForSelector('#pt-email', { state: 'visible' }); await signIn(p); ok(await cur(p) === 'Loads' && await p.isVisible('#pt-list'), 'the phone icon: sign in, then the loads'); await p.context().close();
+  set({ loads: { [A[0]]: full() } }); p = await page({}, man.start_url.split('#')[0], '#' + man.start_url.split('#')[1]); await p.waitForSelector('#pt-pw-email', { state: 'visible' }); await signIn(p); ok(await cur(p) === 'Loads' && await p.isVisible('#pt-list'), 'the phone icon: sign in, then the loads'); await p.context().close();
 
   // ================================================================ Loads: what needs the customer first, then each load once
   p = await inside({ loads: { [A[0]]: full() }, quotes: { on: true, quotes: QUOTES } });
@@ -235,7 +235,7 @@ async function office(route) {
   ok((await menu(p)).join() === 'Loads,Get a quote,Messages,Market' && (await text(p, '#pt-acct')) === 'Sample Steel Supply' && /^Sample: /.test(await p.title()), 'the sample has the same menu, and a made-up company');
   ok(/^Sample\. Made-up loads\. Nothing is sent\./.test(await text(p, '.sp-strip')), 'the notice, in few words');
   await go(p, '#/loads'); ok((await p.$$eval('#pt-list .pt-lid', a => a.map(x => x.textContent).sort().join())) === 'SAMPLE-1,SAMPLE-2,SAMPLE-3,SAMPLE-4,SAMPLE-5,SAMPLE-6', 'six loads, each named SAMPLE');
-  ok(await p.$$eval('#pt-list .pt-load', a => a.map(x => (x.textContent.match(/Running late, and handled/g) || []).length).join('')).then(x => /^0+10*$/.test(x)) && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'one handled problem, not at the top, and told as handled: ' + await text(p, '#pt-list')); await go(p, '#/quotes/new'); ok(await p.isVisible('.btn.send') && /Nothing is sent/i.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');
+  ok(await p.$$eval('#pt-list .pt-load', a => a.map(x => (x.textContent.match(/Running late[^\n]*, and handled/g) || []).length).join('')).then(x => /^0+10*$/.test(x)) && !/No word from|not confirmed/i.test(await text(p, '#pt-view')), 'one handled problem, not at the top, and told as handled: ' + await text(p, '#pt-list')); await go(p, '#/quotes/new'); ok(await p.isVisible('.btn.send') && /Nothing is sent/i.test(await text(p, '.sp-strip')), 'Send says that nothing is sent');
   for (const h of ['#/quote', '#/quote/rush', '#/contact', '#/password', '#/load/SAMPLE-1', '#/tools']) { await go(p, h); ok(await p.isVisible('#pt-view h2, .pt-toolhost'), 'sample, old address ' + h); }
   ok(!outside.length && !calls.length, 'the sample asked nobody for anything'); await p.context().close();
   for (const w of [360, 393, 768, 1366, 3440]) { p = await page({ viewport: { width: w, height: 850 } }, '/portal-sample.html'); for (const h of ['#/home', '#/loads', '#/load/SAMPLE-2', '#/quotes', '#/account']) { await go(p, h); ok(await wide(p) <= 0, 'sample, ' + w + ' wide, ' + h + ': no sideways scroll'); } await p.context().close(); }

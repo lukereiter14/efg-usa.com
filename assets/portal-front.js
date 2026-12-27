@@ -96,7 +96,8 @@
     var LOST = 'We can\u2019t tell if it came in. Press ' + label + ' again. It goes only once.', lost = document.createElement('p'); lost.className = 'fail'; lost.id = 'qk-lost'; lost.setAttribute('role', 'alert'); lost.tabIndex = -1; lost.hidden = true; (fail || btn).insertAdjacentElement(fail ? 'afterend' : 'beforebegin', lost);
     function tried() { return !!o.tried && o.tried(f, fields(new FormData())); }
     function doubt() { unsure = true; if (fail) fail.hidden = true; lost.textContent = tried() ? LOST : 'You changed this request, so it goes as a new one. The first one may have come in too.'; lost.hidden = false; $$('.qk-not', card).forEach(function (n) { n.textContent = lost.textContent; }); M.stay(f); }
-    if (tried()) doubt();
+    function hush() { $$('.qk-not', card).forEach(function (n) { n.textContent = ''; }); }      // it went out and no clear answer came: nobody says that nothing was sent
+    if (tried()) doubt(); else if (M.tried(f)) { hush(); if ((M.tries() || []).length) (function look(n) { setTimeout(function () { if (!f.isConnected || unsure) return; if (n && f.efgMore.pending()) look(n - 1); else doubt(); }, 120); })(50); }      // the words are read again first, then it is known if they are the same
     if (U) { U.sync(f); if (o.urgent) { f.efgMore.write('urgent', true); f.dispatchEvent(new Event('input', { bubbles: true })); window.history.replaceState(null, '', '#/quotes/new'); } }
 
     function carried() {
@@ -121,6 +122,7 @@
     }
     function nameOf(p) { return p && p.city ? p.city + (p.state ? ', ' + p.state : '') : ''; }
     function busy(on) { btn.disabled = on; btn.textContent = on ? 'Sending\u2026' : label; if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy'); }
+    function down() { M.stay(f); hush(); if (fail) { fail.hidden = false; fail.focus(); } }      // it did not go through, as far as this page can tell: the request waits as it is
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (btn.disabled) return; if (fail) fail.hidden = true; lost.hidden = true;
       if (!f.efgMore.ready()) return;
@@ -128,7 +130,7 @@
       var sig = same_(), was = sent.same(sig);
       if (was && heldSame !== sig) { heldSame = sig; twice.textContent = 'You already sent this one ' + when(was.at) + '. If you want to send it a second time, press ' + label + ' once more.'; twice.hidden = false; return; }
       busy(true); unsure = false;
-      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + (val('name') || val('email') || val('phone')) + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: function () { return f.efgMore.compose(); } }).then(function (m) { busy(false); if (m && m.how === 'lost') { doubt(); lost.focus(); } else if (m) finish(m.how || m, sig, m.ref); else if (fail) { fail.hidden = false; fail.focus(); } }, function () { busy(false); if (fail) { fail.hidden = false; fail.focus(); } });
+      o.send(f, { subject: (U && val('urgent') ? U.start : '') + 'Portal quote request: ' + (val('name') || val('email') || val('phone')) + (val('company') ? ' at ' + val('company') : ''), fields: fields, text: function () { return f.efgMore.compose(); } }).then(function (m) { busy(false); if (m && m.how === 'lost') { doubt(); lost.focus(); } else if (m) finish(m.how || m, sig, m.ref); else down(); }, function () { busy(false); down(); });
     });
     f.addEventListener('input', function () { if (unsure) doubt(); if (heldSame && same_() !== heldSame) { heldSame = ''; twice.hidden = true; } });
     $('.again', done).addEventListener('click', function () { ask(o); });

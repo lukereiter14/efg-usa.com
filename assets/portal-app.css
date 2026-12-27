@@ -437,3 +437,4 @@ p .pt-linkbtn{margin-block:-10px}
 .lg-l{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
 .lg-l span{font-size:.875rem;color:var(--steel)}
 #pt-sent .fine .pt-linkbtn{margin-block:-12px}
+.pt-qf[hidden]~.qk-tools{display:none}

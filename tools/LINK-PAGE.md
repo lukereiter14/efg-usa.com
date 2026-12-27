@@ -10,7 +10,7 @@
 | `assets/link-live.js` | who the real page asks, and what a right code leaves on the device (14 days, "Lock this page" removes it) |
 | `assets/link-sample.js` | the same answers, made up, for `portal-sample.html#/l/...`. The code there is on the screen |
 
-A quote is drawn by `quote-page.js` and a load by `load-page.js`, the same files as in the portal. `l.html` names their versions in `data-load` and `data-quote`: raise them together with the ones in `portal.html` and `portal-sample.html`. The test compares them.
+A quote is drawn by `quote-page.js` and a load by `load-page.js`, the same files as in the portal. `l.html` names their versions in `data-load`, `data-track` and `data-quote`: raise them together with the ones in `portal.html` and `portal-sample.html`. The test compares them.
 
 ## Three things it takes when the office sends them
 
@@ -26,7 +26,7 @@ The preview there is drawn from what the portal knows: the facts and the papers 
 
 ## Two small rules
 
-- A time: what the receiver said last stands, a yes or another time (`said` is newest first). When the delivery on the page is what they asked for (the day, and the hours if they gave hours), it says so, answered or not. A declined request asks "Does this day work for you?" again. A second yes to the same time goes with the words "Yes, it works.", because the office keeps only the first yes without words; it is a card in HQ.
-- Words that are ready (repeat, shipment details) go under what was typed. The shipment lines go in when the quote is accepted, once. Typed words are never written over, and both are kept when the code runs out.
+- A time: what the receiver said last stands, a yes or another time (`said` is newest first). When the delivery on the page is what they asked for (the day, and the hours if they gave hours), it says so, answered or not. When we confirmed another day and the load has not moved yet, the page says that the day above changes shortly, without the yes button. A declined request asks "Does this day work for you?" again. A second yes to the same time goes with the words "Yes, it works.", because the office keeps only the first yes without words; it is a card in HQ.
+- The shipment details have boxes of their own (`quote-page.js`, the same as in the portal). Words that are ready (repeat) go under what was typed. Typed words are never written over, and both are kept when the code runs out.
 
 Test: `node tools/test-link-page.js`.

@@ -305,6 +305,8 @@
     }
     view.addEventListener('change', function (e) { if (e.target.id === 'pw-day' || e.target.id === 'pw-hour') L.whenSet(view, e.target); });
     window.addEventListener('hashchange', route);
+    /* The request is in, and its address is still the one of the form: a press on Quotes changes no address, so the new form is drawn here. A form that is being filled in stays as it is. */
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('.pt-done:not([hidden])', view)) { e.preventDefault(); route(); } });
     var skip = $('.skip'); if (skip) skip.addEventListener('click', function (e) {      // an address of its own would open another screen
       e.preventDefault(); var to = document.body.classList.contains('in') ? $('[data-focus]', view) || view : $('#pt-signin'); if (to) to.focus();
     });

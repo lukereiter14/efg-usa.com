@@ -40,3 +40,7 @@ An old quote that is asked for again and goes the old way says "Same freight as 
 A request the office calls `closed` reads "Closed" and says nothing about how it ended, because it may have been booked by email.
 
 Test: `node tools/test-portal-quotes.js`
+
+## Shipment details
+
+After Accept the page asks for them in boxes: street address, contact name, phone or email, hours and how trucks are taken in, for the pickup, the delivery and every stop. By appointment asks who sets it. What is missing is named, what was typed is kept. They go to the office as one message with the quote number. The status "Details needed" stands only while the office sends `needs`; the portal does not guess it.

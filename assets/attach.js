@@ -8,7 +8,6 @@
   var MAX = 3, BIG = 4 * 1024 * 1024, KINDS = /\.(pdf|docx?|xlsx?|csv|jpe?g|png|webp|heic)$/i, PHOTO = /\.(jpe?g|png|webp)$/i;
   function size(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
   function one(box) {
-    if (box.efgAttach) return; box.efgAttach = true;
     var pick = box.querySelector('input[type=file]'), names = box.querySelector('input[name=attached]'), list = box.querySelector('.at-l'), say = box.querySelector('.at-e'), drop = box.querySelector('.at-d'), form = pick.form, have = [], deep = 0;
     if (!form || box.efgAttach) return;
     box.efgAttach = true; box.hidden = false;

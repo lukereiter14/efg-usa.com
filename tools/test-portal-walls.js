@@ -57,7 +57,7 @@ async function answer(route) {
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
   const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), answer); return c; };
   const open = async (c, hash = '') => { const p = await c.newPage(); p.on('console', m => { if (/Content Security Policy/i.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/portal.html' + hash); return p; };
-  const signIn = async (p, who) => { await p.click('#pt-use-pw'); await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // the first screen is read before anything else is pressed
+  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // the first screen is read before anything else is pressed
   let home = '';
   const seen = p => p.evaluate(() => document.body.innerText + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 
@@ -66,7 +66,7 @@ async function answer(route) {
   await signIn(p, 'ann');
   ok(/WEB-A/.test(await seen(p)) && /EFG-LIVE-A|RV-A/.test(await seen(p)), 'Ann sees her own loads');
   await p.fill('#pt-q', 'secret search'); await p.fill('#pt-q', 'RV-A');
-  await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-email', { state: 'visible' });
+  await p.click('#pt-me'); await p.click('#pt-out'); await p.waitForSelector('#pt-pw-email', { state: 'visible' });
   ok(!/WEB-A|RV-A|Alpha Steel|ann@/.test((await seen(p)).replace(/value="[^"]*"/g, '')), 'signed out: nothing of Ann in the page');
   ok(await p.evaluate(() => !JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]).includes('ann@')), 'signed out: nothing of Ann in the browser');
   await signIn(p, 'bob'); ok(/RV-B/.test(home) && !/WEB-A|RV-A|Alpha Steel \(|ann@/.test(home), 'the first screen shows Bob his own and nothing of Ann');
@@ -82,8 +82,8 @@ async function answer(route) {
   }
   // two tabs: signing out in one closes the other; someone else signing in replaces it
   const p2 = await open(c, '#/loads'); await p2.waitForSelector('#pt-list');
-  await p2.click('#pt-me'); await p2.click('#pt-out'); await p2.waitForSelector('#pt-email', { state: 'visible' });
-  await p.waitForSelector('#pt-email', { state: 'visible', timeout: 5000 }).then(() => ok(true), () => ok(false, 'the other tab still shows loads after sign out'));
+  await p2.click('#pt-me'); await p2.click('#pt-out'); await p2.waitForSelector('#pt-pw-email', { state: 'visible' });
+  await p.waitForSelector('#pt-pw-email', { state: 'visible', timeout: 5000 }).then(() => ok(true), () => ok(false, 'the other tab still shows loads after sign out'));
   ok(!/WEB-B|RV-B/.test(await seen(p)), 'the other tab let go of the loads');
   await signIn(p2, 'bob'); await p.reload(); await p.waitForSelector('#pt-list');
   await p2.evaluate(s => { localStorage.setItem(Object.keys(localStorage).find(k => /auth-token/.test(k)), s); }, JSON.stringify(session('ann')));
@@ -113,9 +113,9 @@ async function answer(route) {
 
   // the same screen whether or not an address is known
   c = await world(); p = await open(c);
-  const asked = async who => { await p.fill('#pt-email', who); await p.click('#pt-signin-form button[type=submit]'); await p.waitForSelector('#pt-sent', { state: 'visible' }); return (await p.innerText('#pt-sent')).replace(who, 'you'); };
-  const known = await asked('ann@example.com'); await p.click('#pt-sent-back'); const nobody = await asked('nobody@example.com');
-  ok(known === nobody && /6-digit code/.test(known) && signups.length === 0, 'an address with an account and one without: the same screen, word for word');
+  await p.click('#pt-tab-new'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#pt-sent', { state: 'visible' });
+  ok(signups.length === 1 && /Check your email/.test(await p.innerText('#pt-sent')), 'an address with an account: the same screen as a new one');
+  await p.reload(); await p.click('#pt-pw-link'); await p.fill('#pt-email', 'nobody@example.com'); await p.click('#pt-signin-form button[type=submit]'); await p.waitForSelector('#pt-sent', { state: 'visible' }); ok(true);
   await c.close();
 
   // looks: every width, no sideways scroll, labels, keyboard

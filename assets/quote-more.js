@@ -331,7 +331,7 @@
     if (anyDeck(F.trailer)) add.push(anyDeck(F.trailer)); has_ = trailersIn(F.trailer); if (has_.length && !F.trailers) F.trailers = has_.join('|'); if (F.load_kind === 'Price check') F.check = 'Yes'; if (!F.reach && (F.phone || F.email)) F.reach = [F.phone, F.email].map(line).filter(Boolean).join(', ');
     ['pickup', 'delivery'].forEach(function (k) { F[k + '_city'] = withZip(F[k + '_city'], F[k + '_zip']); if (!F[k + '_city']) delete F[k + '_city']; });
     GONE.forEach(function (k) { if (F[k]) x[k] = F[k]; delete F[k]; }); x.description = add.join('\n'); m = [under(F.description, x), String(F.pasted || '').trim()].filter(Boolean).join('\n\n'); if (m) F.description = m; CUT.forEach(function (k) { delete F[k]; });
-    return { at: d.at || d.t, fields: F, stops: d.stops, files: d.files };
+    var out = { at: d.at || d.t, fields: F, stops: d.stops, files: d.files }; ['mem', 'tried', 'from'].forEach(function (k) { if (d[k]) out[k] = d[k]; }); return out;      // what the reader found, and that it may be here already: both outlive a reload
   }
   function withZip(city, zip) { city = line(city); zip = line(zip); return zip && city.indexOf(zip) < 0 ? (city ? city + ' ' : '') + zip : city; }
 
@@ -682,6 +682,7 @@
       n = n || keep.free(); if (c) c.place = n; on(f).saved(!keep.save(n, g) ? '' : mem ? 'Kept in this page while you look around. In the real portal it waits on your device.' : 'Saved on this device as you type. You can finish it later.' + (g.files ? ' Files are not saved.' : ''), over);
     }
     on(f).stay = function () { tried = true; save(); [].forEach.call(f.parentNode.querySelectorAll('.qf-kept'), function (x) { [].forEach.call(x.querySelectorAll('span'), function (s) { [].forEach.call(s.childNodes, function (n) { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(' Nothing has been sent yet.', ''); }); }); }); };      // sent, and no answer came: it waits as it is, and nobody says that nothing was sent
+    on(f).tried = function () { return tried; };
     on(f).leave = function () { keep.drop(n); pick_ = 0; };
     on(f).gone = function () {      // sent: this one waits no more. Another one that waits is offered again
       keep.drop(n); n = 0; if (p.parentNode) p.parentNode.removeChild(p); p = doc.createElement('p'); p.className = 'qf-kept'; offer(p, keep.all(), o.open); var b = f.parentNode.querySelector('.done .again'); if (p.firstChild && b) { b.parentNode.insertBefore(p, b); b.addEventListener('click', function () { pick_ = 0; }, true); }
@@ -692,6 +693,7 @@
   function leave(f) { if (on(f) && on(f).leave) on(f).leave(); }      // "Start with an empty form": this one is not wanted, and none of the others opens by itself
 
   function stay(f) { if (on(f) && on(f).stay) on(f).stay(); }
+  function tried_(f) { return !!(on(f) && on(f).tried && on(f).tried()); }      // it went out before and nobody said that it came
 
   /* The public form: one place on this device, no sign-in. x: what a link or a tool of ours brought. */
   function site(f, x, o) {
@@ -702,6 +704,6 @@
     if (root.EFGUrgent) root.EFGUrgent.sync(f);
   }
 
-  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, stay: stay, tries: keep.tries, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
+  root.EFGMore = { mount: mount, site: site, wait: wait, sent: sent, stay: stay, tried: tried_, tries: keep.tries, leave: leave, owner: keep.owner, wipe: keep.wipe, inPage: keep.inPage };
   for (var k in pure) root.EFGMore[k] = pure[k];
 })(typeof window === 'object' ? window : this);

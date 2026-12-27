@@ -211,7 +211,7 @@
 
   /* Moving tonight: loaded, the next stop is after this night, there was word of the truck in the last six hours, and HQ says yes (night_ok). Without that yes there is no line: HQ takes out what it holds back, so a clean load says nothing. steady, from EFGLoad.shown, is the second look. From 5 PM to 7:30 AM Central. */
   function tonight(l, now) {
-    if (stageOf(l) !== 'loaded' || L.there(l)) return null; now = now || Date.now();
+    if (stageOf(l) !== 'loaded' || L.there(l)) return null; now = now || l.night && l.facts && Date.parse(l.facts.as_of) || Date.now();      // the sample has its own hour
     var f = l.facts, d = new Date(now), hm = d.toLocaleTimeString('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' }), late = hm >= '17:00', early = hm < '07:30', today = L.dayIso(d.toISOString()), nx = L.nextStop(l), to, seen, i;
     if (!l.night && !late && !early) return null;
     if (!f || f.night_ok !== true || !f.steady || f.late || f.quiet_since || f.problem || nx && nx.status !== 'planned') return null;

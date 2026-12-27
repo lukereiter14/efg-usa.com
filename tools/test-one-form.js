@@ -47,9 +47,12 @@ if (process.env.READER) { console.log(n + ' checks of the reader, ' + bad + ' fa
   async function office(route) {
     const q = route.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = (b, s = 200) => route.fulfill({ status: s, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+    if (W.dead && (u.hostname === 'api.web3forms.com' || /\/rpc\/site_request$/.test(u.pathname))) { W.tries = (W.tries || 0) + 1; return route.abort(); }
     if (u.hostname === 'api.web3forms.com') { W.mail.push(Object.fromEntries([...q.postData().matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)].map(m => [m[1], m[2].replace(/\r\n/g, '\n')]))); return json({ success: true }); }
     if (/\/rpc\/site_request$/.test(u.pathname)) { const p = JSON.parse(q.postData()).p; if (p.fields) W.office.push(p); return json(p.fields ? { ok: true, ref: 'W-ABCDEF' } : { ok: false, why: 'on' }); }
-    if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.a.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a0000000-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true }, app_metadata: {} } });
+    const user = { id: 'a0000000-0000-4000-8000-000000000000', email: 'ann@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: { pw_set: true, asked: true }, app_metadata: {} };
+    if (u.pathname === '/auth/v1/user') return json(user);
+    if (u.pathname === '/auth/v1/token') return json({ access_token: 'token.a.abcdefghijklmnop', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: user });
     if (u.pathname === '/rest/v1/companies') return json([{ id: '1', name: 'Example Steel (made up)' }]);
     if (u.pathname === '/functions/v1/portal-loads') { const b = q.postData() ? JSON.parse(q.postData()) : {}; return json(b.do === 'requests' || b.do === 'quotes' ? { on: false } : b.do === 'papers' ? { papers: [] } : { loads: W.loads }); }
     return json([]);
@@ -60,9 +63,11 @@ if (process.env.READER) { console.log(n + ' checks of the reader, ' + bad + ' fa
     W = { mail: [], office: [], loads: o.loads || [] }; const c = await browser.newContext({ viewport: { width: o.w || 393, height: 900 }, reducedMotion: 'reduce', colorScheme: o.dark ? 'dark' : 'light', permissions: ['clipboard-read', 'clipboard-write'] }); await c.route(u => !u.href.startsWith(base) && !u.href.startsWith('blob:'), office);
     const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && /Content Security/.test(m.text())) noise.push(page + ': ' + m.text()); });
     p.F = F[page]; if (o.keep) await c.addInitScript(x => { for (const k in x) if (!localStorage.getItem('seeded')) localStorage.setItem(k, x[k]); localStorage.setItem('seeded', '1'); }, o.keep);
-    if (page === 'site') await p.goto(base + '/send-a-load.html' + (o.at || '')); else if (page === 'sample') await p.goto(base + '/portal-sample.html#/quotes');
-    else { await p.goto(base + '/portal.html'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-home > :not(.ap-wait)'); await p.evaluate(() => { location.hash = '#/quotes'; }); }
-    await p.waitForSelector(p.F + ' button[type=submit]'); await p.waitForFunction(s => !!document.querySelector(s).efgMore, p.F); return p;
+    if (page === 'site') await p.goto(base + '/send-a-load.html' + (o.at || '')); else if (page === 'sample') await p.goto(base + '/portal-sample.html#/quotes/new');
+    else { await p.goto(base + '/portal.html'); await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#hi-no,#ap-loads'); if (await p.isVisible('#hi-no')) await p.click('#hi-no'); await p.waitForSelector('#ap-loads'); await p.evaluate(() => { location.hash = '#/quotes'; }); }
+    await p.waitForSelector(p.F + ' button[type=submit]'); await p.waitForFunction(s => !!document.querySelector(s).efgMore, p.F);
+    if (page === 'sample' && !o.empty) await p.evaluate(([s, d]) => document.querySelector(s).efgMore.carry({ pickup_city: 'Grand Rapids, MI 49503', delivery_city: 'Pittsburgh, PA 15201', pickup_date: d[0], delivery_date: d[1], trailer: 'Flatbed', tarps: 'No', description: '6 steel beams, 40 ft long, 38,200 lb. Crane at delivery, dock is open 7 to 2.' }), [p.F, [DAY(3), DAY(5)]]);      // the sample form opens empty, as a real one does
+    return p;
   }
   const box = (p, k) => p.F + ' [data-f="' + k + '"] :is(input,select,textarea)', at = (p, k) => p.inputValue(box(p, k)), set = (p, k, v) => p.fill(box(p, k), v), tap = (p, v) => p.click(p.F + ' input[data-tr][value="' + v + '"]'), got = p => p.innerText(p.F + ' .qf-got'), wrong = p => p.$$eval(p.F + ' [data-f].bad', a => a.map(x => x.getAttribute('data-f'))), trailers = p => p.$$eval(p.F + ' [data-tr]:checked', a => a.map(x => x.value));
   const paste = async (p, t) => { await p.click(box(p, 'description')); await p.evaluate(x => navigator.clipboard.writeText(x), t); await p.keyboard.press('ControlOrMeta+V'); await p.waitForFunction(s => !document.querySelector(s).efgMore.pending(), p.F); await p.waitForTimeout(60); };
@@ -262,10 +267,40 @@ if (process.env.READER) { console.log(n + ' checks of the reader, ' + bad + ' fa
       ok(/could not read all of this/.test(await got(p)), page + ': a reader that fails is not silent', await got(p)); await set(p, 'pickup_city', 'Gary, IN'); await set(p, 'delivery_city', 'Tulsa, OK'); if (!(await trailers(p)).length) await tap(p, 'Flatbed'); await me(p); await press(p); await sent(p);
       if (page !== 'sample') ok(W.office[0].fields.description.endsWith('other words, 9 crates'), page + ': and the words go whole');
       if (page === 'site') { await end(p); continue; }
-      await p.click('#pt-nav a[data-v=quotes]'); await p.waitForFunction(() => document.querySelector('.pt-done').hidden && document.querySelector('#pt-qf').getClientRects().length); ok(true, page + ': Quotes in the menu opens a new form');
-      await set(p, 'description', 'half a request'); await p.click('#pt-nav a[data-v=quotes]'); await p.waitForTimeout(80); ok(await at(p, 'description') === 'half a request', page + ': and leaves one alone that is being filled in'); await end(p);
+      const menu = async () => { await p.click('#pt-nav a[data-v=quotes]'); if (page === 'sample') { await p.waitForSelector('.qp'); await p.click('.ap-h a.btn'); } };      // the sample has quotes: the menu shows them first, and the button there opens the form
+      await menu(); await p.waitForFunction(() => document.querySelector('.pt-done') && document.querySelector('.pt-done').hidden && document.querySelector('#pt-qf').getClientRects().length); ok(true, page + ': the menu leads to a new form');
+      await set(p, 'description', 'half a request'); await p.waitForTimeout(60); await menu(); await p.waitForSelector('#pt-qf'); await p.waitForTimeout(80); ok(await at(p, 'description') === 'half a request', page + ': and leaves one alone that is being filled in'); await end(p);
     }
   });
+
+
+  /* ---- 10. another load in the same box, asking again after no answer, and the words that are no yes */
+  await part('sample empty', async () => { const p = await open('sample', { empty: true }); eq([await at(p, 'pickup_city'), await trailers(p), await at(p, 'description')], ['', [], ''], 'the sample form opens empty, as a real one'); await end(p); });
+  for (const page of ['site', 'portal']) await part('another load ' + page, async () => {      // real keys, with the pauses of a person who thinks: longer than the reader waits
+    const p = await open(page), D = box(p, 'description'), facts = async () => [await at(p, 'pickup_city'), await at(p, 'delivery_city'), await trailers(p)], say_ = async (...a) => { for (const x of a) { await p.keyboard.type(x, { delay: 12 }); await p.waitForTimeout(1500); } await p.waitForFunction(s => !document.querySelector(s).efgMore.pending(), p.F); };
+    await me(p); await p.click(D); await p.waitForFunction(() => window.EFGMapData); await say_('Gary, IN to Tulsa, OK, ', 'flatbed, 42,000 lb steel coils');
+    eq(await facts(), ['Gary, IN', 'Tulsa, OK', ['Flatbed']], page + ': typed in two goes, with a pause: read as one load');
+    await p.keyboard.press('ControlOrMeta+A'); await say_('Erie, PA to ', 'Richmond, VA, ', 'step deck, 20,000 lb crated pumps'); eq(await facts(), ['Erie, PA', 'Richmond, VA', ['Step deck']], page + ': typed over with pauses: the other load, and nothing of the first one is left');
+    ok(!/Gary|Tulsa|coils/.test(await got(p)), page + ': and what it says it read is the other load', await got(p)); await press(p); await sent(p); const f = W.office[0].fields; eq([f.pickup_city, f.delivery_city, f.trailer, f.weight_lb], ['Erie, PA', 'Richmond, VA', 'Step deck', '20,000'], page + ': the office gets the other load only'); ok(!/coils|42,000/.test(JSON.stringify(f)), page + ': no fact of the first one', f); await end(p);
+  });
+  await part('another load, repeated', async () => {      // Repeat fills the form from a load. Another lane typed with a pause is another load: what was carried goes, and he is told what stood there
+    const p = await open('portal', { loads: [LOAD] }), D = box(p, 'description'); await p.waitForSelector('[data-repeat]:not([hidden])'); await p.click('[data-repeat] button'); await p.selectOption('[data-repeat] select', '0'); await p.waitForSelector('.pt-carried'); await p.waitForTimeout(150); eq([await at(p, 'pickup_city'), await trailers(p)], ['Gary, IN', ['Step deck']], 'the load is carried in');
+    await p.click(D); await p.waitForFunction(() => window.EFGMapData); await p.keyboard.press('ControlOrMeta+A'); for (const x of ['Erie, PA to ', 'Richmond, VA, ', 'flatbed']) { await p.keyboard.type(x, { delay: 12 }); await p.waitForTimeout(1500); }
+    eq([await at(p, 'pickup_city'), await at(p, 'delivery_city'), await trailers(p)], ['Erie, PA', 'Richmond, VA', ['Flatbed']], 'another lane typed with pauses takes the place of the carried one'); ok(/Before, the form had .*Gary, IN/.test(await got(p)), 'and it says what stood there', await got(p)); await press(p); await sent(p); eq([W.office[0].fields.pickup_city, W.office[0].fields.trailer], ['Erie, PA', 'Flatbed'], 'the office gets the new load'); ok(!/steel plate|TEST-7/.test(JSON.stringify(W.office[0].fields)), 'nothing of the old load goes along', W.office[0].fields); await end(p);
+  });
+  await part('no answer', async () => {      // sent, and nobody said that it came: it may be here. It never says that nothing was sent, also when he asks for the same load once more
+    const p = await open('portal', { loads: [LOAD] }), rep = async () => { await p.waitForSelector('[data-repeat]:not([hidden])'); if (!await p.isVisible('[data-repeat] select')) await p.click('[data-repeat] button'); await p.selectOption('[data-repeat] select', '0'); await p.waitForSelector('.pt-carried'); await p.waitForTimeout(200); }, all = () => p.innerText('#pt-view');
+    await rep(); W.dead = true; await press(p); await p.waitForSelector('#pt-qf .fail:visible, #pt-view .fail:visible', { timeout: 40000 }); ok(W.tries > 0 && !/Nothing has been sent/.test(await all()), 'no answer: it says so, and not that nothing was sent', await all());
+    for (const n of [1, 2]) { await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForTimeout(200); await p.evaluate(() => { location.hash = '#/quotes/new'; }); await p.waitForSelector('#pt-qf'); await rep(); const t = await all(); ok(!/Nothing has been sent yet/.test(t), 'asked again, time ' + n + ': it does not say that nothing was sent', t.slice(0, 900)); ok(await p.evaluate(() => Object.keys(localStorage).filter(k => /^efg-ask-draft/.test(k)).length) <= 1, 'asked again, time ' + n + ': one request waits, not two'); }
+    await p.reload(); await p.waitForSelector('#ap-loads,#pt-qf'); await p.evaluate(() => { location.hash = '#/quotes/new'; }); await p.waitForSelector('#pt-qf'); await p.waitForTimeout(300); ok(!/Nothing has been sent yet/.test(await all()), 'nor after a reload', (await all()).slice(0, 700)); await end(p);
+  });
+  {
+    const R = require('../assets/quote-read.js'), rd = t => R.read('Gary, IN to Tulsa, OK, flatbed, ' + t, { today: '2026-12-28', map: w.EFGMapData }).tarps || '', town = p => p ? p.city + ', ' + p.state : '';
+    for (const t of ['are tarps needed', 'are tarps needed?', 'is a tarp needed', 'do we need tarps']) eq(rd(t), '', 'a question is no answer: ' + t);
+    for (const t of ['tarps... no', 'tarps, no', 'tarps - no', 'tarps needed? no', 'tarps... not needed']) eq(rd(t), 'No', 'tarps, then a no: ' + t);
+    for (const t of ['tarps needed', 'tarps: yes', 'needs tarps', 'tarped']) eq(rd(t), 'Yes', 'a yes stays a yes: ' + t);
+    for (const [t, a, b] of [['Smallville, Kansas to Tulsa, Oklahoma', 'Smallville, KS', 'Tulsa, OK'], ['Gary, Indiana to Smallville, North Carolina, flatbed', 'Gary, IN', 'Smallville, NC']]) { const r = R.read(t, { today: '2026-12-28', map: w.EFGMapData }); eq([town(r.pickup), town(r.delivery)], [a, b], 'a town we do not know, with its state spelled out: ' + t); }
+  }
 
   eq(noise, [], 'no script error and nothing the page forbids'); await browser.close(); server.close(); console.log(bad ? bad + ' failed of ' + n : n + ' passed'); process.exit(bad ? 1 : 0);
 })();
