@@ -239,26 +239,6 @@
 44,
 0.949
 ],
-"b-excavators-1100.webp": [
-"1a3b14e23ec0",
-44,
-0.951
-],
-"b-excavators-1600.webp": [
-"1a3b14e23ec0",
-44,
-0.956
-],
-"b-excavators-480.webp": [
-"1a3b14e23ec0",
-44,
-0.949
-],
-"b-excavators-800.webp": [
-"1a3b14e23ec0",
-44,
-0.948
-],
 "b-flatbed-poles-1100.webp": [
 "0ecc1b82852e",
 50,
@@ -368,26 +348,6 @@
 "3731beb1d895",
 62,
 0.946
-],
-"b-lowboy-1100.webp": [
-"22e29ff172c2",
-44,
-0.94
-],
-"b-lowboy-1600.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-480.webp": [
-"22e29ff172c2",
-44,
-0.945
-],
-"b-lowboy-800.webp": [
-"22e29ff172c2",
-50,
-0.944
 ],
 "b-lumber-1100.webp": [
 "3372db98eb90",
@@ -1398,6 +1358,81 @@
 "04b90a237390",
 50,
 0.941
+],
+"lead-construction-compact-1100.webp": [
+"cbdbb0f4ba18",
+44,
+0.949
+],
+"lead-construction-compact-1500.webp": [
+"cbdbb0f4ba18",
+44,
+0.952
+],
+"lead-construction-compact-2000.webp": [
+"cbdbb0f4ba18",
+44,
+0.958
+],
+"lead-construction-compact-480.webp": [
+"cbdbb0f4ba18",
+50,
+0.946
+],
+"lead-construction-compact-800.webp": [
+"cbdbb0f4ba18",
+44,
+0.943
+],
+"lead-construction-lowboy-1100.webp": [
+"46ed2f5a8355",
+44,
+0.94
+],
+"lead-construction-lowboy-1500.webp": [
+"46ed2f5a8355",
+44,
+0.942
+],
+"lead-construction-lowboy-2400.webp": [
+"46ed2f5a8355",
+44,
+0.948
+],
+"lead-construction-lowboy-480.webp": [
+"46ed2f5a8355",
+44,
+0.947
+],
+"lead-construction-lowboy-800.webp": [
+"46ed2f5a8355",
+44,
+0.943
+],
+"lead-construction-trench-1100.webp": [
+"ce0e0ade1827",
+50,
+0.941
+],
+"lead-construction-trench-1500.webp": [
+"ce0e0ade1827",
+50,
+0.936
+],
+"lead-construction-trench-2148.webp": [
+"ce0e0ade1827",
+50,
+0.938
+],
+"lead-construction-trench-480.webp": [
+"ce0e0ade1827",
+44,
+0.943
+],
+"lead-construction-trench-800.webp": [
+"ce0e0ade1827",
+50,
+0.945
 ],
 "lead-lumber-line-1100.webp": [
 "a4bcbd3f7fdb",
