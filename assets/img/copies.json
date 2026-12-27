@@ -214,26 +214,6 @@
 44,
 0.949
 ],
-"b-flatbed-poles-1100.webp": [
-"0ecc1b82852e",
-50,
-0.941
-],
-"b-flatbed-poles-1600.webp": [
-"0ecc1b82852e",
-44,
-0.942
-],
-"b-flatbed-poles-480.webp": [
-"0ecc1b82852e",
-44,
-0.942
-],
-"b-flatbed-poles-800.webp": [
-"0ecc1b82852e",
-50,
-0.94
-],
 "b-grand-rapids-1100.webp": [
 "ce3db226b4f8",
 44,
@@ -1608,6 +1588,81 @@
 "75475a5ea2bb",
 74,
 0.893
+],
+"trailer-conestoga-1100.webp": [
+"6a1a20c5f9b4",
+62,
+0.943
+],
+"trailer-conestoga-1500.webp": [
+"6a1a20c5f9b4",
+62,
+0.935
+],
+"trailer-conestoga-2400.webp": [
+"6a1a20c5f9b4",
+68,
+0.932
+],
+"trailer-conestoga-480.webp": [
+"6a1a20c5f9b4",
+50,
+0.945
+],
+"trailer-conestoga-800.webp": [
+"6a1a20c5f9b4",
+50,
+0.938
+],
+"trailer-flatbed-1100.webp": [
+"bdd13523c7e5",
+50,
+0.933
+],
+"trailer-flatbed-1500.webp": [
+"bdd13523c7e5",
+50,
+0.938
+],
+"trailer-flatbed-2400.webp": [
+"bdd13523c7e5",
+44,
+0.941
+],
+"trailer-flatbed-480.webp": [
+"bdd13523c7e5",
+50,
+0.935
+],
+"trailer-flatbed-800.webp": [
+"bdd13523c7e5",
+62,
+0.944
+],
+"trailer-hotshot-1100.webp": [
+"5576849759d7",
+50,
+0.938
+],
+"trailer-hotshot-1500.webp": [
+"5576849759d7",
+56,
+0.94
+],
+"trailer-hotshot-2400.webp": [
+"5576849759d7",
+50,
+0.928
+],
+"trailer-hotshot-480.webp": [
+"5576849759d7",
+50,
+0.946
+],
+"trailer-hotshot-800.webp": [
+"5576849759d7",
+50,
+0.943
 ],
 "w-crane-site-1100.webp": [
 "cc14e8d3a32c",
