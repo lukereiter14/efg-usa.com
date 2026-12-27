@@ -239,26 +239,6 @@
 44,
 0.949
 ],
-"b-excavators-1100.webp": [
-"1a3b14e23ec0",
-44,
-0.951
-],
-"b-excavators-1600.webp": [
-"1a3b14e23ec0",
-44,
-0.956
-],
-"b-excavators-480.webp": [
-"1a3b14e23ec0",
-44,
-0.949
-],
-"b-excavators-800.webp": [
-"1a3b14e23ec0",
-44,
-0.948
-],
 "b-flatbed-poles-1100.webp": [
 "0ecc1b82852e",
 50,
@@ -1457,6 +1437,46 @@
 "i-wind-800.webp": [
 "418656b11ffd",
 44,
+0.945
+],
+"lead-construction-lowboy-1228.webp": [
+"bb8e55c52fb0",
+44,
+0.944
+],
+"lead-construction-lowboy-480.webp": [
+"bb8e55c52fb0",
+44,
+0.944
+],
+"lead-construction-lowboy-800.webp": [
+"bb8e55c52fb0",
+44,
+0.944
+],
+"lead-construction-trench-1100.webp": [
+"ce0e0ade1827",
+50,
+0.941
+],
+"lead-construction-trench-1500.webp": [
+"ce0e0ade1827",
+50,
+0.936
+],
+"lead-construction-trench-2148.webp": [
+"ce0e0ade1827",
+50,
+0.938
+],
+"lead-construction-trench-480.webp": [
+"ce0e0ade1827",
+44,
+0.943
+],
+"lead-construction-trench-800.webp": [
+"ce0e0ade1827",
+50,
 0.945
 ],
 "lead-steel-girders-1100.webp": [
