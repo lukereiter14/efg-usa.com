@@ -268,6 +268,18 @@
       }
       return hit;
     }
+    function packed() { return small && list === 'states' && lanes.length > ROWS; }
+    // how hard the thin lines are to follow: one for each, ten more where it crosses another or a listed lane that is not its own, or runs within 12 of another dot
+    function tangle() {
+      var L = names.filter(function (m) { return m[7]; }), n = L.length;
+      L.forEach(function (m, i) {
+        var p = [m[5], m[6]], e = m[7];
+        L.slice(i + 1).forEach(function (o) { if (meet(p, e, [o[5], o[6]], o[7])) n += 10; });
+        lanes.forEach(function (l) { if (l.na === m[0] || l.nb === m[0]) return; for (var t = 0; t < 12; t++) if (meet(p, e, xy(pt(l, t / 12)), xy(pt(l, (t + 1) / 12)))) { n += 10; return; } });
+        dots.forEach(function (q) { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1) return; for (var t = 0; t <= 20; t++) if (Math.hypot(p[0] + (e[0] - p[0]) * t / 20 - q[0], p[1] + (e[1] - p[1]) * t / 20 - q[1]) < 12) { n += 10; return; } });
+      });
+      return n;
+    }
     // how badly a name sits on a phone, where the lanes run close together: every few pixels of a listed lane under it, and standing within 8 of the edge of the screen
     var paths = [], tight = false;
     function crowd(r) { if (!small) return 0; var n = r[0] < 8 || r[2] > W - 8 ? 3 : 0; paths.forEach(function (q) { if (q[0] > r[0] - 3 && q[0] < r[2] + 3 && q[1] > r[1] - 2 && q[1] < r[3] + 2) n++; }); return n; }
@@ -285,9 +297,9 @@
       var least = 1e9; S.forEach(function (q) { if (!free(q) || onLine(q) || lead(q, p) < CLEAR || cut(q)) return; var n = crowd(q); if (n < least) { least = n; r = q; } });
       // a listed end with no room beside it is named from a little way off too, over a pale stretch of a lane if there is no other place (Cleveland, between Chicago, Buffalo and New York)
       var hint = !r && !must && weight === 700; if (!r && !must && !hint) return false;
-      // on the narrowest phones, and on every phone with everything together, a crowded state goes by its letters beside its dot, before a line is drawn to its name
-      var brief = hint && !full && (W < 380 || small && lanes.length > ROWS) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full) return false;
-      var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && (leader(p, w, px, clear, 0, 0) || (AIR = 2) && leader(p, w, px, clear, 0, false, 2) || (AIR = .5) && leader(p, w, px, clear, 0, 0, 2)))) || hint && !r && (leader(p, w, px, null, 6) || leader(p, w, px, null, 6, true)); AIR = 4; if (led) r = led[0]; else if (hint) return false;
+      // on the narrowest phones, and on every phone with everything together, a crowded state goes by its letters beside its dot, before a line is drawn to its name. With everything together the line, where one is needed, goes to the letters too, so it is short, and it never crosses another
+      var brief = hint && !full && (W < 380 || packed()) && list === 'states' && codes.find(function (c) { return US[c][0] === words; }); if (brief && tag(brief, p, px, color, weight, must, away, clear, dry, words)) return true; if (hint && full && !packed()) return false;
+      var led = !r && (leader(p, w, px, hint ? paths : clear) || must && (leader(p, w, px, clear, 0, false, 2) || (tight = true) && (leader(p, w, px, clear, 0, 0) || (AIR = 2) && leader(p, w, px, clear, 0, false, 2) || (AIR = .5) && leader(p, w, px, clear, 0, 0, 2)))) || hint && !r && (leader(p, w, px, null, 6) || !packed() && leader(p, w, px, null, 6, true)); AIR = 4; if (led) r = led[0]; else if (hint) return false;
       if (!r) S.forEach(function (q) { var x = Math.max(V.l + 4, Math.min(V.r - w - 4, q[0])), y = Math.max(V.t + 4, Math.min(V.b - px * 1.1 - 4, q[1])), k = [x, y, x + w, y + px * 1.1], n = Math.min(lead(k, p), 12) - (cut(k) ? 6 : 0) - (free(k) ? 0 : 40) - gap(k, p) / 4; if (n > best) { best = n; r = k; } });
       taken.push(r); names.push([full || words].concat(r, p, led ? [led[1]] : [])); if (dry) return true; if (led) [[must ? 4 : 3, '#16191C'], [must ? 1.4 : 1, color]].forEach(function (k) { cx.lineWidth = k[0]; cx.strokeStyle = k[1]; cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(led[1][0], led[1][1]); cx.stroke(); }); if (led) dot(p, must ? 4.5 : 2.6, must ? '#fff' : '#E9EDEF'); cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.lineJoin = 'round'; cx.lineWidth = px * .3; cx.strokeStyle = weight > 400 ? 'rgba(22,25,28,.92)' : 'rgba(45,53,60,.9)'; cx.strokeText(words, r[0], r[1]); cx.fillStyle = color; cx.fillText(words, r[0], r[1]); return true;
     }
@@ -334,7 +346,8 @@
       if (told) {
         var ask4 = ends.filter(function (e) { return e[1] !== L.na && e[1] !== L.nb; }), kept = taken.slice(), wrote = names.slice(), turnKey = [key, lit, lights > .3, ask4.length, !!(document.fonts && document.fonts.check('800 16px Overpass'))].join();
         var write = function (list, dry) { taken = kept.slice(); names = wrote.slice(); return list.filter(function (e) { return !tag(e[1], xy(e[0]), mid || 12, '#E6EAEC', 700, false, null, null, dry); }); };
-        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 99; for (i = 0; i < 14 && least; i++) { var lost = write(go, true); if (lost.length < least) { least = lost.length; turn = go.map(function (e) { return e[1]; }); } go = lost.concat(go.filter(function (e) { return lost.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
+        // with everything together on a phone the states are many and close: there the names that needed a thin line are tried first too, and the order with the fewest and clearest lines wins
+        if (calmed && (turnOf !== lanes || turnKey !== turnAt)) { var go = ask4, least = 1e9; for (i = 0; i < (packed() ? 30 : 14) && least; i++) { var lost = write(go, true), bad = lost.length * (packed() ? 1e3 : 1) + (packed() ? tangle() : 0), late = !packed() ? lost : lost.concat(go.filter(function (e) { return names.some(function (m) { return m[7] && m[0] === e[1]; }); })); if (bad < least) { least = bad; turn = go.map(function (e) { return e[1]; }); } go = late.concat(go.filter(function (e) { return late.indexOf(e) < 0; })); } turnOf = lanes; turnAt = turnKey; }
         if (turnOf === lanes) ask4.sort(function (x, y) { return turn.indexOf(x[1]) - turn.indexOf(y[1]); });
         write(ask4, false); names.slice(wrote.length).forEach(function (m) { named.push([m[5], m[6]]); });
       }
