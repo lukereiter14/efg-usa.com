@@ -320,3 +320,6 @@
 /* on a phone the call takes the place of the line under the heading, so the map keeps its room; on a computer it steps aside for a picked state's figures */
 @media (max-width:639px){.fp .fm:not(.fm-off) .fm-top p{display:none}.fm-tap{margin-top:8px}}@media (max-width:639px) and (min-height:721px){.fm-tap{margin-top:14px}}
 @media (min-width:1000px){.fm-one .fm-tap{display:none}}
+
+/* Portal preview was twice as tall as its words and left the column beside it blank: show its top at a 4:3 crop. */
+@media (min-width:900px){.fp main .psb img{aspect-ratio:4/3;object-fit:cover;object-position:top}}
