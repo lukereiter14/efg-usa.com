@@ -11,6 +11,258 @@
     "sources: name, when (with the year) and an https link.",
     "Never a freight rate. A sentence that speaks of rates, prices, pay or costs in trucking may hold no figure at all, only up, down or level. A report with one fault is not shown."
   ],
-  "next": "2026-12-28",
-  "updates": []
+  "next": "2027-01-04",
+  "updates": [
+    {
+      "date": "2026-12-28",
+      "head": "Flatbed ends the year with more loads and fewer trucks",
+      "proof": "DAT counted 47 flatbed loads posted for every truck posted in the week ending December 18. A year ago it was 32.",
+      "src": [
+        "dat",
+        "ccj"
+      ],
+      "readings": [
+        {
+          "name": "Flatbed loads posted",
+          "unit": "against a year ago",
+          "big": "+24.7%",
+          "line": "The only trailer type that was up",
+          "when": "Week to Dec 18, 2026",
+          "src": [
+            "dat",
+            "ccj"
+          ]
+        },
+        {
+          "name": "Flatbed trucks posted",
+          "unit": "against a year ago",
+          "big": "−13.7%",
+          "line": "Down 10.5% on the week alone",
+          "when": "Week to Dec 18, 2026",
+          "src": [
+            "dat"
+          ]
+        },
+        {
+          "name": "Steel output",
+          "unit": "against a year ago",
+          "big": "+11.1%",
+          "line": "Highest since August 2008",
+          "when": "Nov 2026",
+          "src": [
+            "fed"
+          ]
+        },
+        {
+          "name": "Diesel",
+          "unit": "a gallon",
+          "big": "$4.79",
+          "line": "Down eight weeks in a row",
+          "when": "Dec 21, 2026",
+          "src": [
+            "eia"
+          ]
+        }
+      ],
+      "charts": [
+        {
+          "id": "gap",
+          "through": "2026-11",
+          "title": "Steel output is up. The specialized trucking workforce is down.",
+          "text": "Specialized trucking counts flatbed and heavy haul, and also tank, refrigerated and household moving."
+        },
+        {
+          "id": "pair",
+          "title": "Loads and trucks went opposite ways",
+          "sub": "Flatbed postings against a year ago, week to December 18, 2026. Counts from DAT.",
+          "rows": [
+            [
+              "Loads posted",
+              24.7
+            ],
+            [
+              "Trucks posted",
+              -13.7
+            ]
+          ]
+        },
+        {
+          "id": "orders",
+          "through": "2026-11",
+          "title": "Machinery orders have beaten the year before for 23 months running",
+          "text": "Factories booked $46.0 billion of new machinery in November. That is 2.0% less than in October and 14.6% more than a year earlier. Orders come before shipments."
+        },
+        {
+          "id": "diesel",
+          "through": "2026-12-21",
+          "title": "Diesel has fallen eight weeks in a row",
+          "text": "The US average is still 35.0% above a year ago."
+        }
+      ],
+      "changed": {
+        "text": "In the week before Christmas week, flatbed loads posted rose 6.8% and trucks posted fell 10.5%. Rates went up in all ten of DAT's largest flatbed regions, most in California and least in the Southeast and Ohio River. Diesel fell again, to $4.79 a gallon.",
+        "src": [
+          "dat",
+          "eia"
+        ]
+      },
+      "why": {
+        "text": "More of what rides on open decks is being made. Steel output is the highest since August 2008, and machinery orders are 14.6% above a year ago. Meanwhile specialized trucking, flatbed included, had 438,300 people in October, the fewest since June 2020. Cass says new federal rules are tightening the market too.",
+        "src": [
+          "fed",
+          "census",
+          "bls",
+          "cass"
+        ]
+      },
+      "next": {
+        "text": "DAT expects flatbed rates to hold through late January. The first test is January 4, when November construction spending comes out. Nonresidential building starts from $1.34 trillion a year, its highest pace since the count began in 2002. Housing pulls the other way, with starts down 9.7% on the year.",
+        "src": [
+          "ajot",
+          "c30",
+          "homes"
+        ]
+      },
+      "takeaway": "Going into 2027, a flatbed truck has more loads to pick from than it did a year ago.",
+      "next_report": "2027-01-04",
+      "figures": [
+        {
+          "say": "47",
+          "src": "dat",
+          "what": "flatbed loads posted for each truck posted, 46.57 on DAT's page"
+        },
+        {
+          "say": "32",
+          "src": "dat",
+          "what": "the same count a year ago, 32.21 on DAT's page"
+        },
+        {
+          "say": "24.7%",
+          "src": "dat",
+          "what": "flatbed loads posted against a year ago"
+        },
+        {
+          "say": "13.7%",
+          "src": "dat",
+          "what": "flatbed trucks posted against a year ago"
+        },
+        {
+          "say": "6.8%",
+          "src": "dat",
+          "what": "flatbed loads posted against the week before"
+        },
+        {
+          "say": "10.5%",
+          "src": "dat",
+          "what": "flatbed trucks posted against the week before"
+        },
+        {
+          "say": "11.1%",
+          "from": "steel",
+          "how": "year",
+          "month": "2026-11"
+        },
+        {
+          "say": "14.6%",
+          "from": "orders",
+          "how": "year",
+          "month": "2026-11"
+        },
+        {
+          "say": "438,300",
+          "from": "jobs",
+          "how": "value",
+          "month": "2026-10"
+        },
+        {
+          "say": "$1.34 trillion",
+          "from": "nonres",
+          "how": "value",
+          "month": "2026-10"
+        },
+        {
+          "say": "9.7%",
+          "from": "starts",
+          "how": "year",
+          "month": "2026-11"
+        },
+        {
+          "say": "$4.79",
+          "from": "diesel",
+          "how": "value",
+          "month": "2026-12-21"
+        },
+        {
+          "say": "$46.0 billion",
+          "from": "orders",
+          "how": "value",
+          "month": "2026-11"
+        },
+        {
+          "say": "35.0%",
+          "from": "diesel",
+          "how": "year",
+          "month": "2026-12-21"
+        },
+        {
+          "say": "2.0%",
+          "from": "orders",
+          "how": "month",
+          "month": "2026-11"
+        }
+      ],
+      "sources": {
+        "dat": {
+          "name": "DAT flatbed report",
+          "when": "Dec 21, 2026",
+          "url": "https://www.dat.com/blog/flatbed-report-rates-are-outrunning-freight-volume-and-capacity-is-the-reason"
+        },
+        "ccj": {
+          "name": "DAT and Truckstop figures in CCJ",
+          "when": "Dec 23, 2026",
+          "url": "https://www.ccjdigital.com/economic-trends/article/16582648/tight-capacity-lifts-truckload-spot-rates"
+        },
+        "ajot": {
+          "name": "DAT weekly summary in AJOT",
+          "when": "Dec 21, 2026",
+          "url": "https://www.ajot.com/news/dat-spot-market-rates-and-load-to-truck-ratios-dec-12-18"
+        },
+        "cass": {
+          "name": "Cass Transportation Index Report for November",
+          "when": "November 2026",
+          "url": "https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026"
+        },
+        "fed": {
+          "name": "Federal Reserve, industrial production, iron and steel",
+          "when": "November 2026",
+          "url": "https://fred.stlouisfed.org/series/IPG3311A2S"
+        },
+        "census": {
+          "name": "US Census Bureau, manufacturers' orders, machinery",
+          "when": "November 2026",
+          "url": "https://fred.stlouisfed.org/series/A33SNO"
+        },
+        "bls": {
+          "name": "US Bureau of Labor Statistics, specialized freight trucking jobs",
+          "when": "October 2026, preliminary",
+          "url": "https://www.bls.gov/ces/data/"
+        },
+        "c30": {
+          "name": "US Census Bureau, construction spending",
+          "when": "October 2026",
+          "url": "https://fred.stlouisfed.org/series/TLNRESCONS"
+        },
+        "homes": {
+          "name": "US Census Bureau and HUD, housing starts",
+          "when": "November 2026",
+          "url": "https://fred.stlouisfed.org/series/HOUST"
+        },
+        "eia": {
+          "name": "US Energy Information Administration, diesel",
+          "when": "Dec 21, 2026",
+          "url": "https://www.eia.gov/petroleum/gasdiesel/"
+        }
+      }
+    }
+  ]
 }
