@@ -396,7 +396,7 @@
     yourS.setAttribute('aria-label', 'Pick a state to see its lanes'); yourS.id = 'fm-state'; yourS.appendChild(el('option', '', 'All states')).value = '';
     codes.slice().sort(function (a, b) { return US[a][0] < US[b][0] ? -1 : 1; }).forEach(function (c) { var o = el('option', '', US[c][0]); o.value = c; yourS.appendChild(o); });
     yourS.addEventListener('change', function () { if (yourS.value) state(yourS.value, true); else clear(); });
-    $('.st-x').addEventListener('click', function () { clear(); yourS.focus({ preventScroll: true }); });
+    $('.st-x').addEventListener('click', function (e) { clear(); if (!e.detail) yourS.focus({ preventScroll: true }); });
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st) clear(); });
     function warm() { figures(group).catch(function () {}); } ['pointerenter', 'touchstart'].forEach(function (n) { mapBox.addEventListener(n, warm, { passive: true }); $('.fm-your').addEventListener(n, warm, { passive: true }); }); yourS.addEventListener('focus', warm);
     addEventListener('resize', function () { if (!st || cv.clientWidth === W && !(froze && innerWidth !== W)) return; froze = 0; lift = 0; mapBox.style.flex = mapBox.style.height = ''; box.style.setProperty('--lift', '0px'); size(); settle(); aim(); camAt = -1e5;  if (held) { clearTimeout(turned); turned = setTimeout(back, 120); } });

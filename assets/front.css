@@ -58,7 +58,15 @@
 /* on a phone the year stands in the bar with the state's name, because the full note is under the panel */
 .st-yr{display:none;color:var(--fog);font-size:.8125rem;line-height:1.2}.fm-one .st-yr{display:block}.fm-one .fm-your label{flex-direction:column;align-items:flex-start;justify-content:center}
 .fm-one .fm-your{min-height:52px}.fm-one .fm-your b{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
-.fm:not(.fm-up) .fm-your{visibility:hidden}.fm:not(.fm-up) .fm-tap{display:none}
+.fm:not(.fm-up) :is(.fm-your,.fm-tap){visibility:hidden}.fm-off .fm-tap{display:none}
+/* the map is the picker: the call to tap it, loud. The list of states stays for keyboards and screen readers, and shows when a keyboard reaches it; once a state is picked it is the bar with the name and the clear button */
+.fm:not(.fm-one) .fm-your:not(:has(select:focus-visible)){position:absolute;width:1px;min-width:0;height:1px;min-height:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.fm-tap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;margin-top:12px}
+.fm-tap i{grid-row:span 2;width:34px;height:34px;border:2px solid var(--hot);border-radius:50%;background:radial-gradient(circle,var(--hot) 0 7px,transparent 8px)}
+.fm-tap b{color:var(--hot);font:800 1.5rem/1.1 var(--disp);letter-spacing:-.01em}.fm-tap small{color:#fff;font-size:.9375rem;line-height:1.25}
+.fm-tap .ck{display:none}@media (hover:hover) and (pointer:fine){.fm-tap .tp{display:none}.fm-tap .ck{display:inline}}
+@media (prefers-reduced-motion:no-preference){.fm-up:not(.fm-one) .fm-tap i{animation:fmtap 1.6s ease-out infinite}@keyframes fmtap{0%{box-shadow:0 0 0 0 rgba(242,100,27,.7)}70%,100%{box-shadow:0 0 0 14px rgba(242,100,27,0)}}}
+@media (max-width:639px) and (max-height:720px){.fm-tap{margin-top:6px;column-gap:10px}.fm-tap i{grid-row:auto;width:24px;height:24px;background-size:100%;background-image:radial-gradient(circle,var(--hot) 0 5px,transparent 6px)}.fm-tap b{font-size:1.25rem}.fm-tap small{display:none}}
 .fm-cap{position:relative;z-index:1}.fm-nt{min-width:0}
 /* one state: what leaves, what comes in, the usual trailer */
 .fm-st{position:relative;z-index:1;margin-top:12px}
@@ -169,7 +177,7 @@
 .fm-ask{margin-block:clamp(20px,min(2.6vw,4svh/var(--z,1)),56px) auto}
 .fm-map{position:absolute;inset:0;min-height:0;max-height:none;margin:0}.fm-wait{inset:14px 8px auto auto;width:calc(62% - 16px - var(--gut));height:calc(100% - 104px)}
 .fm-cap{display:contents}.fm-nt{position:relative;z-index:1;order:3;display:flex;align-items:center;width:var(--col);min-height:80px;margin-top:auto}
-.fm-one .st-yr{display:none}.fm-tap{display:none}.fm-your{order:1;z-index:1;width:var(--col);min-height:56px}.fm-your b{font-size:1.125rem}.fm-st{order:2;width:var(--col);margin-top:14px}
+.fm-one .st-yr{display:none}.fm-your{order:1;z-index:1;width:var(--col);min-height:56px}.fm-your b{font-size:1.125rem}.fm-st{order:2;width:var(--col);margin-top:14px}
 @media (min-width:1000px) and (min-height:840px){.st-io ol{min-height:150px}.st-io li{min-height:30px;font-size:1rem}}
 @media (max-height:839px){.st-io li:nth-child(n+4){display:none}}
 /* no map, no empty half: the words take the width */
@@ -308,8 +316,9 @@
 .vt-map text{font:400 11.5px var(--disp);fill:#E3E8EA;stroke:#1B1F24;stroke-width:3.4px;paint-order:stroke;stroke-linejoin:round;dominant-baseline:central}
 .vt-map tspan{font-weight:700;fill:#fff}
 .vt-map .vt-no text{font-weight:700;font-size:9px;fill:#AEB7BD;text-anchor:end}
-.vt-rows>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:13px 16px 14px;border-bottom:1px solid #3A434B}
+.vt-rows>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:13px 16px 14px;border-bottom:1px solid #3A434B}
 .fp .vt-rows h3{font-weight:800;font-size:1.1875rem;line-height:1.2;letter-spacing:-.01em}
+.vt-rows .tl{--t:21px;display:block;width:auto;max-width:100%;height:calc(var(--t)*var(--k));object-fit:contain;object-position:0 50%}@media (min-width:1000px){.vt-rows .tl{--t:clamp(21px,1.6vw,30px)}}
 .vt-rows b{font-weight:800;font-size:1.1875rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .fp .fv .vt-rows b{color:var(--hot)}
 .fp .vt-rows p{grid-column:1/-1;font-size:1rem;line-height:1.35;max-width:none}
@@ -378,3 +387,7 @@
 .psb img{display:block;width:100%;height:auto;border:1px solid var(--ln)}
 @media (min-width:900px){.psb .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 @media (max-width:999px){.fp main .psb a{padding-block:13px}}
+@media (min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){.fp .fm-top p{display:none}.fm:not(.fm-one) .fm-ask{margin-bottom:8px}.fm-tap{margin-top:3px;column-gap:8px}.fm-tap i{grid-row:auto;width:20px;height:20px;background-image:radial-gradient(circle,var(--hot) 0 4px,transparent 5px)}.fm-tap b{font-size:1.0625rem}.fm-tap small{display:none}}
+/* on a phone the call takes the place of the line under the heading, so the map keeps its room; on a computer it steps aside for a picked state's figures */
+@media (max-width:639px){.fp .fm:not(.fm-off) .fm-top p{display:none}.fm-tap{margin-top:8px}}@media (max-width:639px) and (min-height:721px){.fm-tap{margin-top:14px}}
+@media (min-width:1000px){.fm-one .fm-tap{display:none}}
