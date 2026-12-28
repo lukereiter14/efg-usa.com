@@ -480,3 +480,28 @@ body:is(.pl,.q,.ftp) .fc a{padding-block:11px}
 .at .at-e~.help{margin-top:12px}
 @media (hover:none){.at-t i{display:none}}
 .efg-earlier{margin:14px 0 18px;padding:12px 14px;border-left:4px solid #B8430A;background:#FFF1E8;color:#16191C;font-weight:700}
+
+/* footer, Dec 27: who to call and what to send on the left, three short groups beside it */
+body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:minmax(0,4.4fr) repeat(3,minmax(0,2fr));row-gap:28px;padding-top:40px}
+body:is(.pl,.q,.ftp) .ft .fc .lg{margin:0 0 4px}
+.ft .ftc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 36px;margin-top:18px}
+.ft .ftc dt{font:700 14px/1.3 var(--disp);color:var(--mist)}.ft .ftc dd{margin:0}
+body:is(.pl,.q,.ftp) .ft .ftc a{display:inline-flex;align-items:center;min-height:44px;padding:0;font-size:1.125rem}
+body:is(.pl,.q,.ftp) .ft .ftc .fph{font-size:1.625rem}
+body:is(.pl,.q,.ftp) .ft .fc .fact{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ft .fact br{display:none}
+body:is(.pl,.q,.ftp) .ft .fact a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--steel);font-size:1rem}
+body:is(.pl,.q,.ftp) .ft .fact a:hover{border-color:#fff;text-decoration:none}
+body:is(.pl,.q,.ftp) .ft .fc .floc{margin-top:14px;font-size:14px;color:var(--mist)}
+.ft .fl h3{margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--d-line);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.ft .legal{justify-content:flex-start;gap:4px 24px;margin-top:0;padding-block:8px 10px;font-size:13px}
+.ft .legal p{margin:0 0 0 auto;font-size:12px;color:var(--mist)}
+@media (min-width:1101px) and (pointer:fine){body:is(.pl,.q,.ftp) .ft .fl li a{min-height:0;padding-block:5px;line-height:24px}}
+@media (max-width:1100px){
+body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}body:is(.pl,.q,.ftp) .ft .fc{grid-column:1/-1}
+}
+@media (max-width:620px){
+body:is(.pl,.q,.ftp) .ft .in{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px;padding-top:32px}
+.ft .legal p{margin-left:0;width:100%}
+body:is(.pl,.q,.ftp) .ft .fact a{flex:1 1 100%;justify-content:center}
+}
