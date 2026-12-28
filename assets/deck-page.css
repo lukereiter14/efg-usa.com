@@ -1,0 +1,75 @@
+/* ---------- the deck, in line work on light grey, on the Equipment page ---------- */
+#see-it-on-the-deck{--ink:#1F2328;--mist:#EEF1F2;--ln:#C6CDD2;--s1:12px;--s3:clamp(32px,4vw,56px)}
+#see-it-on-the-deck{padding-block:var(--s3)}
+#see-it-on-the-deck .fd-lead{margin-top:var(--s1);max-width:40rem}
+#see-it-on-the-deck [data-live-deck]{margin-top:clamp(24px,2.4vw,40px)}
+#see-it-on-the-deck .ldk{border-radius:0;background:var(--mist);--graphite:#1F2328}
+#see-it-on-the-deck .ldk-pick{background:none;padding-top:0}
+#see-it-on-the-deck .ldk-pick legend{color:var(--ink);font:800 1.25rem/1.2 var(--disp)}
+#see-it-on-the-deck .ldk-o span{background:#fff;color:var(--ink);font-weight:700;box-shadow:none;border:0;transition:background-color .15s,color .15s}
+#see-it-on-the-deck .ldk-o:hover span{background:#DDE2E5;color:var(--ink)}
+#see-it-on-the-deck .ldk-o input:checked+span{background:var(--ink);color:#fff}
+#see-it-on-the-deck .ldk-o input:focus-visible+span{outline:3px solid var(--sig);outline-offset:-3px}
+#see-it-on-the-deck .ldk-name{color:var(--ink);font:800 clamp(1.625rem,1.2rem + 1.4vw,2.75rem)/1.05 var(--disp)}
+#see-it-on-the-deck .ldk-cov{color:var(--ink);font-size:1rem}
+#see-it-on-the-deck .ldk-cov i{background:#7B8791;border-radius:12px}
+#see-it-on-the-deck .ldk-cov input:focus-visible~i{outline-color:var(--sig)}
+#see-it-on-the-deck .ldk-size{background:none}
+#see-it-on-the-deck .ldk-s{color:var(--ink);font-size:1rem}#see-it-on-the-deck .ldk-s label{color:var(--text)}#see-it-on-the-deck .ldk-t{color:var(--text)}#see-it-on-the-deck .ldk-t.is-permit{color:#B43F06}
+#see-it-on-the-deck .ldk-s input{height:44px}
+#see-it-on-the-deck .ldk-s input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sig) var(--p,0%),#AEB7BD var(--p,0%))}
+#see-it-on-the-deck .ldk-s input::-moz-range-track{background:linear-gradient(90deg,var(--sig) var(--p,0%),#AEB7BD var(--p,0%))}
+#see-it-on-the-deck .ldk-s input::-webkit-slider-thumb{background:var(--ink);box-shadow:0 0 0 4px var(--mist)}
+#see-it-on-the-deck .ldk-s input::-moz-range-thumb{background:var(--ink)}
+#see-it-on-the-deck .ldk-out{background:none}
+#see-it-on-the-deck .ldk-nums>div{padding-top:0;border:0}
+#see-it-on-the-deck .ldk-nums dt{font-size:1rem;color:var(--text);font-weight:400}
+#see-it-on-the-deck .ldk-nums b{font-weight:800}
+#see-it-on-the-deck .ldk-nums i{font-size:1rem}#see-it-on-the-deck .ldk-nums i.is-permit{color:#B43F06}
+#see-it-on-the-deck .ldk-say{font-size:1.0625rem}#see-it-on-the-deck .ldk p:not(.ldk-name){font-size:1.0625rem;line-height:1.45}
+#see-it-on-the-deck .ldk .ldk-eg{color:var(--text)}
+#see-it-on-the-deck .ldk-go{font-weight:700;font-size:1.0625rem;text-decoration-thickness:2px}
+/* the same drawing with dark lines on light grey */
+#see-it-on-the-deck .ldk svg text{stroke:var(--mist)}
+#see-it-on-the-deck :is(.d-t){fill:var(--ink)}#see-it-on-the-deck .d-c{fill:#55606A}
+#see-it-on-the-deck .d-t.hot,#see-it-on-the-deck .t-end{fill:#D24A0B}
+#see-it-on-the-deck :is(.d-l,.k-rim,.k-leg,.k-flap,.k-edge,.k-pocket,.f-frame){stroke:#5B6670}
+#see-it-on-the-deck :is(.d-l.hot,.k-hatch,.t-chain,.t-strap){stroke:#E4560F}
+#see-it-on-the-deck :is(.d-proj,.k-thin,.q .k-rim){stroke:#A6B0B7}
+#see-it-on-the-deck :is(.k-road,.k-limit){stroke:#7B8791}
+#see-it-on-the-deck :is(.k-cab,.q .k-rim){fill:#E1E6E9}#see-it-on-the-deck :is(.k-cab,.k-glass,.q .k-tire){stroke:#8A959D}
+#see-it-on-the-deck :is(.k-glass,.f-steel,.f-post,.f-frame){fill:#CBD3D8}
+#see-it-on-the-deck .k-tire{fill:#1F2328}#see-it-on-the-deck .q .k-tire{fill:#C2CBD0}
+#see-it-on-the-deck :is(.k-tire,.k-deck,.k-floor,.k-cover,.f-body,.f-stone,.f-pine,.f-steel,.f-post,.f-hole,.f-void){stroke:#1F2328}#see-it-on-the-deck .q .k-tire{stroke:#8A959D}
+#see-it-on-the-deck .k-rim{fill:#EEF1F2}#see-it-on-the-deck :is(.k-hub,.k-deck){fill:#1F2328}#see-it-on-the-deck .q .k-hub{fill:#8A959D}
+#see-it-on-the-deck .k-rail{stroke:#5B6670}
+#see-it-on-the-deck :is(.k-floor,.f-glass){fill:#fff}#see-it-on-the-deck .k-plank{stroke:#D5DBDF}
+#see-it-on-the-deck .k-cover{fill:rgba(31,35,40,.08)}#see-it-on-the-deck .k-bow{stroke:rgba(31,35,40,.35)}
+#see-it-on-the-deck .f-body{fill:#A9B6BF}#see-it-on-the-deck .f-stone{fill:#C3CACE}#see-it-on-the-deck .f-pine{fill:#E3CFA6}#see-it-on-the-deck .f-grain{stroke:#B59A66}
+#see-it-on-the-deck .f-wood{fill:#C9B48A}#see-it-on-the-deck .f-wood{stroke:#6E6048}
+#see-it-on-the-deck :is(.f-glass,.f-line,.f-line0,.f-dash){stroke:#37424B}#see-it-on-the-deck :is(.f-hole,.f-void){fill:#EEF1F2}
+#see-it-on-the-deck .f-fine{stroke:#5B6A75}#see-it-on-the-deck .f-shine{stroke:#EEF1F2}#see-it-on-the-deck .f-solid{fill:#37424B}#see-it-on-the-deck .t-guard{stroke:#1F2328}
+@container ldk (max-width:619px){
+#see-it-on-the-deck .ldk-pick{padding:18px 16px 0}
+#see-it-on-the-deck .ldk-opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#see-it-on-the-deck .ldk-o span{min-height:50px;padding:6px 8px;justify-content:center;text-align:center;font-size:15px}
+#see-it-on-the-deck .ldk-stage{padding-top:12px}
+#see-it-on-the-deck .ldk-size{gap:2px 20px;padding-top:6px}#see-it-on-the-deck .ldk-s{font-size:.9375rem}
+#see-it-on-the-deck .ldk-out{padding-top:4px}
+#see-it-on-the-deck .ldk-ask{display:none}#see-it-on-the-deck .ldk-say{gap:0;margin-top:14px}
+#see-it-on-the-deck .ldk-say{min-height:0!important}
+}
+/* the longest trailer name and the cover switch share one line on the smallest phone */
+@container ldk (max-width:342px){#see-it-on-the-deck .ldk-head{gap:8px}#see-it-on-the-deck .ldk-name{font-size:1.5rem}}
+@container ldk (min-width:620px) and (max-width:859px){#see-it-on-the-deck .ldk-pick{padding-top:22px}}
+@container ldk (min-width:860px){
+#see-it-on-the-deck .ldk-pick{padding-top:24px}#see-it-on-the-deck .ldk-o span{padding-left:24px;border-top:1px solid var(--ln);background:none}
+#see-it-on-the-deck .ldk-o:hover span{background:#DDE2E5}#see-it-on-the-deck .ldk-size{border-top:1px solid var(--ln)}
+}
+@container ldk (min-width:1180px){#see-it-on-the-deck .ldk-out{border-left:1px solid var(--ln)}#see-it-on-the-deck .ldk-out{justify-content:flex-start;gap:0}#see-it-on-the-deck .ldk-nums{grid-template-columns:none;gap:0}#see-it-on-the-deck .ldk-nums>div+div{margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)}#see-it-on-the-deck .ldk-nums b{font-size:clamp(1.875rem,1.2rem + 1.2vw,3rem)}}
+
+#see-it-on-the-deck .fd-note{margin-top:20px;max-width:none;font-size:1rem}
+
+@media (max-width:999px){#see-it-on-the-deck .fd-note a{padding-block:13px}}
+/* this page is dark, so words inside the light box say their own color */
+#see-it-on-the-deck .ldk :is(b,strong,dd,p:not(.ldk-eg),.ldk-say){color:var(--ink)}

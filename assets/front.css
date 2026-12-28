@@ -1,6 +1,6 @@
 /* Home only (body.fp). Loads after site.css, look.css, plain.css and live-deck.css, which still draw the header and the footer.
    Every section stands on the same two edges as the header. One dark map, one white working section, one photograph, one dark record, one photograph, one row of photographs, one grey close.
-   .fm  the freight map (front-map.js)      .fd  the deck (live-deck.js)
+   .fm  the freight map (front-map.js)      
    .fc1 the point of contact                .fv  carrier vetting (front-vet.js)
    .over oversize                           .ff4 four photographs        .cku  check us */
 .fp{--ink:#1F2328;--deep2:#16191C;--mist:#EEF1F2;--ln:#C6CDD2;--hot:#FF7A35;
@@ -149,7 +149,7 @@
 .fm-rest+.fm-guide{margin-top:0}
 }
 @media (min-width:640px){.fm-nos ul{columns:3}}@media (min-width:1200px){.fm-nos ul{columns:5}}
-@media (max-width:999px){.fm-all{display:none}.fp main :is(.fv-say,.fc1,.over,.fd-note,.ff4 ul+p) a{padding-block:13px}}
+@media (max-width:999px){.fm-all{display:none}.fp main :is(.fv-say,.fc1,.over,.ff4 ul+p) a{padding-block:13px}}
 .fm-sm{display:none}
 /* a phone, upright or on its side: the note still says what is orange and for which freight, in fewer words. A tall phone keeps room for the longest name, so the map stays one size */
 @media (max-width:639px),(min-width:560px) and (max-width:999px) and (max-height:500px) and (orientation:landscape){.fm-lg{display:none}.fm-sm{display:inline}.fm-cap{column-gap:10px}.fp .fm-cap p{font-size:.875rem;line-height:1.25}}
@@ -219,77 +219,6 @@
 .fp .fm-all button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 -3px var(--hot);font-weight:700;letter-spacing:-.022em}
 .fm-foot{grid-area:foot;margin-top:clamp(18px,1.8vw,36px);padding-top:clamp(14px,1.2vw,24px);border-top:1px solid #434D56}.fp .fm-src{margin-top:0}
 }
-
-/* ---------- the deck, in line work on light grey, and the table under it ---------- */
-.fd{padding-block:var(--s3)}
-.fp .fd-lead{margin-top:var(--s1);max-width:40rem}
-.fd [data-live-deck]{margin-top:clamp(24px,2.4vw,40px)}
-.fp .ldk{border-radius:0;background:var(--mist);--graphite:#1F2328}
-.fp .ldk-pick{background:none;padding-top:0}
-.fp .ldk-pick legend{color:var(--ink);font:800 1.25rem/1.2 var(--disp)}
-.fp .ldk-o span{background:#fff;color:var(--ink);font-weight:700;box-shadow:none;border:0;transition:background-color .15s,color .15s}
-.fp .ldk-o:hover span{background:#DDE2E5;color:var(--ink)}
-.fp .ldk-o input:checked+span{background:var(--ink);color:#fff}
-.fp .ldk-o input:focus-visible+span{outline:3px solid var(--sig);outline-offset:-3px}
-.fp .ldk-name{color:var(--ink);font:800 clamp(1.625rem,1.2rem + 1.4vw,2.75rem)/1.05 var(--disp)}
-.fp .ldk-cov{color:var(--ink);font-size:1rem}
-.fp .ldk-cov i{background:#7B8791;border-radius:12px}
-.fp .ldk-cov input:focus-visible~i{outline-color:var(--sig)}
-.fp .ldk-size{background:none}
-.fp .ldk-s{color:var(--ink);font-size:1rem}.fp .ldk-s label{color:var(--text)}.fp .ldk-t{color:var(--text)}.fp .ldk-t.is-permit{color:#B43F06}
-.fp .ldk-s input{height:44px}
-.fp .ldk-s input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sig) var(--p,0%),#AEB7BD var(--p,0%))}
-.fp .ldk-s input::-moz-range-track{background:linear-gradient(90deg,var(--sig) var(--p,0%),#AEB7BD var(--p,0%))}
-.fp .ldk-s input::-webkit-slider-thumb{background:var(--ink);box-shadow:0 0 0 4px var(--mist)}
-.fp .ldk-s input::-moz-range-thumb{background:var(--ink)}
-.fp .ldk-out{background:none}
-.fp .ldk-nums>div{padding-top:0;border:0}
-.fp .ldk-nums dt{font-size:1rem;color:var(--text);font-weight:400}
-.fp .ldk-nums b{font-weight:800}
-.fp .ldk-nums i{font-size:1rem}.fp .ldk-nums i.is-permit{color:#B43F06}
-.fp .ldk-say{font-size:1.0625rem}.fp .ldk p:not(.ldk-name){font-size:1.0625rem;line-height:1.45}
-.fp .ldk .ldk-eg{color:var(--text)}
-.fp .ldk-go{font-weight:700;font-size:1.0625rem;text-decoration-thickness:2px}
-/* the same drawing with dark lines on light grey */
-.fp .ldk svg text{stroke:var(--mist)}
-.fp :is(.d-t){fill:var(--ink)}.fp .d-c{fill:#55606A}
-.fp .d-t.hot,.fp .t-end{fill:#D24A0B}
-.fp :is(.d-l,.k-rim,.k-leg,.k-flap,.k-edge,.k-pocket,.f-frame){stroke:#5B6670}
-.fp :is(.d-l.hot,.k-hatch,.t-chain,.t-strap){stroke:#E4560F}
-.fp :is(.d-proj,.k-thin,.q .k-rim){stroke:#A6B0B7}
-.fp :is(.k-road,.k-limit){stroke:#7B8791}
-.fp :is(.k-cab,.q .k-rim){fill:#E1E6E9}.fp :is(.k-cab,.k-glass,.q .k-tire){stroke:#8A959D}
-.fp :is(.k-glass,.f-steel,.f-post,.f-frame){fill:#CBD3D8}
-.fp .k-tire{fill:#1F2328}.fp .q .k-tire{fill:#C2CBD0}
-.fp :is(.k-tire,.k-deck,.k-floor,.k-cover,.f-body,.f-stone,.f-pine,.f-steel,.f-post,.f-hole,.f-void){stroke:#1F2328}.fp .q .k-tire{stroke:#8A959D}
-.fp .k-rim{fill:#EEF1F2}.fp :is(.k-hub,.k-deck){fill:#1F2328}.fp .q .k-hub{fill:#8A959D}
-.fp .k-rail{stroke:#5B6670}
-.fp :is(.k-floor,.f-glass){fill:#fff}.fp .k-plank{stroke:#D5DBDF}
-.fp .k-cover{fill:rgba(31,35,40,.08)}.fp .k-bow{stroke:rgba(31,35,40,.35)}
-.fp .f-body{fill:#A9B6BF}.fp .f-stone{fill:#C3CACE}.fp .f-pine{fill:#E3CFA6}.fp .f-grain{stroke:#B59A66}
-.fp .f-wood{fill:#C9B48A}.fp .f-wood{stroke:#6E6048}
-.fp :is(.f-glass,.f-line,.f-line0,.f-dash){stroke:#37424B}.fp :is(.f-hole,.f-void){fill:#EEF1F2}
-.fp .f-fine{stroke:#5B6A75}.fp .f-shine{stroke:#EEF1F2}.fp .f-solid{fill:#37424B}.fp .t-guard{stroke:#1F2328}
-@container ldk (max-width:619px){
-.fp .ldk-pick{padding:18px 16px 0}
-.fp .ldk-opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.fp .ldk-o span{min-height:50px;padding:6px 8px;justify-content:center;text-align:center;font-size:15px}
-.fp .ldk-stage{padding-top:12px}
-.fp .ldk-size{gap:2px 20px;padding-top:6px}.fp .ldk-s{font-size:.9375rem}
-.fp .ldk-out{padding-top:4px}
-.fp .ldk-ask{display:none}.fp .ldk-say{gap:0;margin-top:14px}
-.fp .ldk-say{min-height:0!important}
-}
-/* the longest trailer name and the cover switch share one line on the smallest phone */
-@container ldk (max-width:342px){.fp .ldk-head{gap:8px}.fp .ldk-name{font-size:1.5rem}}
-@container ldk (min-width:620px) and (max-width:859px){.fp .ldk-pick{padding-top:22px}}
-@container ldk (min-width:860px){
-.fp .ldk-pick{padding-top:24px}.fp .ldk-o span{padding-left:24px;border-top:1px solid var(--ln);background:none}
-.fp .ldk-o:hover span{background:#DDE2E5}.fp .ldk-size{border-top:1px solid var(--ln)}
-}
-@container ldk (min-width:1180px){.fp .ldk-out{border-left:1px solid var(--ln)}.fp .ldk-out{justify-content:flex-start;gap:0}.fp .ldk-nums{grid-template-columns:none;gap:0}.fp .ldk-nums>div+div{margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)}.fp .ldk-nums b{font-size:clamp(1.875rem,1.2rem + 1.2vw,3rem)}}
-
-.fp .fd-note{margin-top:20px;max-width:none;font-size:1rem}
 
 /* ---------- one point of contact: the photograph, then the words ---------- */
 .fp .fc1{padding-bottom:0;background:var(--mist)}
