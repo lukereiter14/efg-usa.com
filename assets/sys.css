@@ -344,3 +344,11 @@
 .zi h3 .tl{--t:clamp(28px,2vw,36px)}
 .zi h3{display:flex;align-items:center;min-height:42px}
 .zm li .tl{--t:clamp(19px,1.8vw,30px)}
+
+/* Long lists beside a short heading left half the row empty. Heading goes on top, list runs two across. */
+@media (min-width:1000px){
+body main .duo:not(:has(.pho,img,svg)):has(>div:last-child :is(dl.rw>div:nth-child(5),.rows>:nth-child(4))){display:block}
+body main .duo:not(:has(.pho,img,svg)):has(>div:last-child :is(dl.rw>div:nth-child(5),.rows>:nth-child(4)))>div+div{margin-top:22px}
+body main .duo:not(:has(.pho,img,svg)):has(>div:last-child :is(dl.rw>div:nth-child(5),.rows>:nth-child(4)))>div:last-child :is(dl.rw,.rows){columns:2;column-gap:clamp(32px,4vw,80px)}
+body main .duo:not(:has(.pho,img,svg)):has(>div:last-child :is(dl.rw>div:nth-child(5),.rows>:nth-child(4)))>div:last-child :is(dl.rw,.rows)>*{break-inside:avoid}
+}
