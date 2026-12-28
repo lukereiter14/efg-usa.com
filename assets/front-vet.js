@@ -4,15 +4,15 @@
 (function () {
   'use strict';
   var box = document.querySelector('.vt'); if (!box || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var map = box.querySelector('.vt-map'), parts = [].slice.call(box.querySelectorAll('.vt-rows>li')).concat(box.querySelector('.vt-end')), ROAD = 3600, GAP = 1050, seen = [], began = 0, last = 0, next = 0, timer = 0;
+  var map = box.querySelector('.vt-map'), parts = [].slice.call(box.querySelectorAll('.vt-rows>li')).concat(box.querySelector('.vt-end')), ROAD = 1200, GAP = 220, seen = [], began = 0, last = 0, next = 0, timer = 0;
   box.classList.add('vt-wait');
   // the earliest moment part i may start: a beat after the one before it; the sightings are counted when the last one is in
-  function due(i) { var t = i ? last + GAP : began + 500; return i === 2 ? Math.max(t, began + ROAD) : t; }
+  function due(i) { var t = i ? last + GAP : began + 150; return i === 2 ? Math.max(t, began + ROAD) : t; }
   function step() {
     clearTimeout(timer); if (!began || next === parts.length || seen.indexOf(parts[next]) < 0) return;
     var left = due(next) - performance.now(); if (left > 0) { timer = setTimeout(step, left); return; }
     last = performance.now(); parts[next++].classList.add('go');
-    if (next === parts.length) setTimeout(function () { box.classList.remove('vt-wait', 'vt-run'); parts.forEach(function (p) { p.classList.remove('go'); }); }, 900); else step();
+    if (next === parts.length) setTimeout(function () { box.classList.remove('vt-wait', 'vt-run'); parts.forEach(function (p) { p.classList.remove('go'); }); }, 700); else step();
   }
   var io = new IntersectionObserver(function (e) {
     e.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); if (x.target === map) { began = performance.now(); box.classList.add('vt-run'); } else seen.push(x.target); }); step();

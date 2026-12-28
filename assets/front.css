@@ -274,11 +274,11 @@
 @media (prefers-reduced-motion:no-preference){
 .vt-wait:not(.vt-run) .vt-map path{stroke-dashoffset:1}.vt-wait:not(.vt-run) .vt-map g[style]{opacity:0}
 .vt-wait .vt-rows>li:not(.go)>*{opacity:.35}.vt-wait .vt-rows>li:not(.go)>b,.vt-wait .vt-end:not(.go)>*,.vt-wait .vt-end:not(.go)::before{opacity:0}
-.vt-run .vt-map path{animation:vtr 3.6s linear both}
-.vt-run .vt-map g[style]{animation:vto .25s calc(var(--a)*3.6s) both}
-.vt-rows>li.go::after{animation:vtx .8s cubic-bezier(.4,0,.3,1) both}.vt-rows>li.go>b{animation:vto .3s .55s both}
-.vt-rows>li>*{transition:opacity .3s}
-.vt-end.go::before{animation:vts .6s cubic-bezier(.4,0,.3,1) both;transform-origin:0 0}.vt-end.go>*{animation:vto .4s .3s both}
+.vt-run .vt-map path{animation:vtr 1.2s linear both}
+.vt-run .vt-map g[style]{animation:vto .2s calc(var(--a)*1.2s) both}
+.vt-rows>li.go::after{animation:vtx .45s cubic-bezier(.4,0,.3,1) both}.vt-rows>li.go>b{animation:vto .2s .15s both}
+.vt-rows>li>*{transition:opacity .2s}
+.vt-end.go::before{animation:vts .4s cubic-bezier(.4,0,.3,1) both;transform-origin:0 0}.vt-end.go>*{animation:vto .25s .1s both}
 }
 @keyframes vtr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes vto{from{opacity:0}}@keyframes vts{from{transform:scaleX(0)}}
 @keyframes vtx{0%{opacity:1;clip-path:inset(0 100% 0 0)}70%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0)}}
