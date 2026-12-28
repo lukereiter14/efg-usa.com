@@ -260,19 +260,19 @@ Most are the photos the pages already had, cut again from the originals so the w
 - b-precast-pipe: https://www.pexels.com/photo/12387207/ (Pexels licence), Precast, second photo
 - b-crusher: https://www.pexels.com/photo/17320062/ (Pexels licence), Aggregates
 - b-combine: https://www.pexels.com/photo/17680166/ (Pexels licence), Agricultural; the maker name and model painted out
-- b-boats: https://www.pexels.com/photo/13059995/ (Pexels licence), Boats; registration numbers cleaned
-- b-block: https://www.pexels.com/photo/37528607/ (Pexels licence), Brick and block
+(no longer used, Dec 27) b-boats: https://www.pexels.com/photo/13059995/ (Pexels licence), Boats; registration numbers cleaned
+(no longer used, Dec 27) b-block: https://www.pexels.com/photo/37528607/ (Pexels licence), Brick and block
 - b-framing: https://www.pexels.com/photo/37627682/ (Pexels licence), Building materials; cut again Dec 27, see the redesign entry below
 - b-containers: https://www.pexels.com/photo/16244327/ (Pexels licence), Containers
 - b-conveyor: https://images.unsplash.com/photo-1684695747561-9372850cf165 (Unsplash licence), Conveyors
-- b-timber: https://www.pexels.com/photo/40441985/ (Pexels licence), Crane mats and timber
+(no longer used, Dec 27) b-timber: https://www.pexels.com/photo/40441985/ (Pexels licence), Crane mats and timber
 - b-excavators: https://www.pexels.com/photo/36465273/ (Pexels licence), Equipment rental; the maker name painted out on the booms, and the name on the crane behind
-- b-road: https://www.pexels.com/photo/5592563/ (Pexels licence), Guardrail
+(no longer used, Dec 27) b-road: https://www.pexels.com/photo/5592563/ (Pexels licence), Guardrail
 - b-rooftop: https://www.pexels.com/photo/5463587/ (Pexels licence), HVAC
-- b-modular: https://www.pexels.com/photo/12444968/ (Pexels licence), Modular
-- b-nursery: https://images.unsplash.com/photo-1776437210658-e490b4b4e586 (Unsplash licence), Nursery
+(no longer used, Dec 27) b-modular: https://www.pexels.com/photo/12444968/ (Pexels licence), Modular
+(no longer used, Dec 27) b-nursery: https://images.unsplash.com/photo-1776437210658-e490b4b4e586 (Unsplash licence), Nursery
 - b-pipe: https://images.unsplash.com/photo-1690176287055-6673ef2c20cc (Unsplash licence), Pipe
-- b-playground: https://images.unsplash.com/photo-1729147947344-865151ce9abf (Unsplash licence), Playground
+(no longer used, Dec 27) b-playground: https://images.unsplash.com/photo-1729147947344-865151ce9abf (Unsplash licence), Playground
 - b-pole: https://www.pexels.com/photo/27433337/ (Pexels licence), Utility poles
 - b-solar: https://www.pexels.com/photo/6961122/ (Pexels licence), Solar
 - b-tank: https://images.unsplash.com/photo-1783247007596-cca4a61a16f5 (Unsplash licence), Tanks; cut to leave out another company's van
@@ -293,7 +293,7 @@ Out, and gone from the folder: b-equipment (it was not a US flatbed; Equipment n
 ## Dec 25, third pass (cut from the full size originals, each looked at zoomed in)
 
 - b-harbor: https://www.pexels.com/photo/39358458/ (Pexels licence), Forwarders. Port cranes seen across the water, 2400 wide. Painted out: the port operator's letters on the cranes. No name on a container can be read at full size
-- b-scaffold: https://www.pexels.com/photo/40496814/ (Pexels licence), Formwork and scaffold. Cut to leave out a branded wrap at the left. Painted out: names on a window sign, a sticker and the wall foam
+(no longer used, Dec 27) b-scaffold: https://www.pexels.com/photo/40496814/ (Pexels licence), Formwork and scaffold. Cut to leave out a branded wrap at the left. Painted out: names on a window sign, a sticker and the wall foam
 - b-pipe-yard: https://www.pexels.com/photo/9914005/ (Pexels licence), Pipe and tube. Painted out: an oil brand on a drum, the maker's name on a pickup, three plates
 - b-cooling: https://www.pexels.com/photo/2539462/ (Pexels licence), HVAC. Nothing painted out. The Industries card i-hvac once used this photo; that card is gone, so it is on the site once
 - b-solar-field: https://www.pexels.com/photo/13932269/ (Pexels licence), Solar. Nothing painted out
@@ -530,3 +530,18 @@ No free, honest photo of a US open deck truck that is known to be in these state
 - road-toledo: https://images.unsplash.com/photo-1787268402578-6d221fc58c8e (Walter Martin, page unsplash.com/photos/JoVUHPfMmyA, Glass City Metropark, Toledo, Ohio, Unsplash licence), Flatbed freight in Ohio. The Interstate 280 bridge over the Maumee River. Cut from the 6240 x 4160 original: x 0 to 66%, y 10 to 68%, which leaves out a truck with a carrier's name and the museum ship.
 - Flatbed freight in Indiana has no photo: no natural one of a real Indiana road, bridge or freight place was found.
 Looked at and left: Unsplash 1779119885069 and 1782008140325 (Cleveland harbour, a ship company's name), 1586114539347 (Cleveland at night), 1689080820787, 1659062368706 and 1747096259351 (weaker Mackinac views), 1778103617525 (a foreign plate), 1701637657912 (not the US), 1766785368863 (teal cast, a van), 1689001801405 (Kansas City), 1593096966468, 1584385971010 and 1579031151544 (Indianapolis skylines), 1612982127418 (a field); Pexels 10160093, 29201416, 8803230, 4394336 and 4394354 (Cincinnati, a colour filter), 4372152 (Louisville), 4372129 (Kelly, the Interstate 65 bridge into Indiana: graded teal and orange; was on the Indiana page before it went live), 248744 (a road in Flora, Indiana: a halo round the tree and forced colour), 20994227 (a tractor, listed as Indiana), 39606340 (a pickup, its maker's name). Wikimedia Commons answered "too many requests".
+
+## Dec 27, the smaller industry pages, one photograph each; Boats and Modular have none
+None of these shows the freight on a truck. No free photo of boats, modular units, crane mats, guardrail, brick, forms, playground parts or trees on a US truck was found that is honest, sharp and free of names.
+- ind-timber: https://images.unsplash.com/photo-1637418311850-9e7c3d80e7a5 (Unsplash licence), Crane mats and timber. The ends of heavy square timbers, place not stated. They are timbers, not mats. The whole picture; phone x 10 to 98, y 0 to 88%.
+- ind-guardrail: https://www.pexels.com/photo/5592563/ (Pexels licence), Guardrail. The photo this page already had, cut again. Guardrail on a two lane road through a red rock canyon; by eye the signs and lines are US, the page does not say where. Cut: y 22 to 92%; phone x 14 to 92, y 28 to 92%.
+- ind-block: https://www.pexels.com/photo/35691095/ (Giant Asparagus, August 24, 2019, Pexels licence), Brick, block and pavers. Block on pallets in a yard from above, place not stated. It was the Building materials cover for a short time and is on no other page now. Cut: y 14 to 92%; phone x 35 to 100, y 14 to 80%.
+- ind-formwork: https://images.unsplash.com/photo-1784392087865-669ffdfc71ff (Unsplash licence), Formwork and scaffold. Steel wall forms close together in a yard, place not stated. The whole picture; phone 5 to 95%.
+- ind-swings: https://www.pexels.com/photo/34164757/ (Pexels licence), Playground. Red steel swing frames in a park; by eye it is a US suburb, the page does not say where. Cut: x 6 to 85, y 11 to 67%, which leaves out a street name sign; phone x 17 to 83, y 3 to 67%. It took the place of Unsplash 1641686288048, whose strong tone read as a filter.
+- ind-nursery: https://images.unsplash.com/photo-1776437210658-e490b4b4e586 (Unsplash licence), Nursery. The photo this page already had, cut again. Young trees in pots outside a greenhouse, place not stated. Cut: y 17 to 100%; phone y 46 to 100%.
+Nothing painted and no colour changed in any of the six.
+Looked at and left: Unsplash 1786714417115, 1711130361630, 1768862210833 and 935 (boat racks), 1692133219792 (a mobile home, colours pushed), 1783860719498, 1742688506906 (soft), 1759776050712 (a person on it), 1746226389054, 1767614448457, 1599004082088, 1681752972950, 1796411013764 (a rental company's name), 1790039226292 (black and white), 1599567314315 (film frame), 1775635901432 and 444 (UK by eye); Pexels 34946338 (a boat on a trailer, maker's name), 32865462 (UK truck), 5302922 (Mallorca), 36003981, 36003987, 36003991, 12278566, 12278574, 12278576, 12278585, 12278586, 12278592, 5781628, 11678291, 133458 (UK), 39562430. Wikimedia Commons answered "too many requests" twice. December 27, second look, left: Unsplash 1713948898788 (colours pushed), 1652946336807 (blue filter), 1770938474402 (mobile homes from above), 1671198274811, 1711130361680 (boat racks, registration numbers readable), 1777238096357, 1784407369690; Pexels 28674473, 34979544, 17958129. Best leads, not seen: FEMA public domain photos of housing units on trucks (Yazoo, Mississippi, and Selma, Alabama).
+Out, and gone from the folder (git has them): b-boats, b-modular, b-timber, b-road, b-block, b-scaffold, b-playground, b-nursery.
+Boats and Modular buildings open without a photograph (later on December 27). Out, and gone from the folder: ind-boats (Pexels 16693724, reads as HDR) and ind-homes (Unsplash 1630437683041, lived-in homes, not the freight).
+Third look, left for Boats: Pexels 15267106 (Utah, natural, but a 16 foot fishing boat at a private house, with the house number, the registration and the maker's name), 13059995, 34640521, 36912579 and 17186733 (not US by eye, or graded), 14491724 (dark); Unsplash 1510925867884 (UK), 1761082514914, 1776221307349 (graded), 1777238096357 (Portland, Oregon: a small skiff in ivy), 1781989302285, 1784407369690 (black and white), 1786714417115 (graded), 1790511032531, 1790449908913, 1790511032550 (graded, a registration number). For Modular: Unsplash 1789879559676 (school huts at the edges of a footpath), 1733803102597, 1733944544309 and 1733803102563 (garden sheds), 1758979658225 (a site hut behind a fence), 1539954815394 (a house); Pexels 12444982 (not US by eye), 38628273 (a wall, close). Wikimedia Commons could not be opened on two tries.
+Best lead for Modular, picture not opened: DVIDS image 8146762, U.S. Army Corps of Engineers, listed as public domain: modular school buildings arriving in Lahaina, Hawaii, November 30, 2023.
