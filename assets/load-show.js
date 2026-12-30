@@ -25,11 +25,13 @@
   function row(k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; }
 
   /* ================================================================ the six stages in one line, each with its day where there is room */
+  /* The customer's five steps. Booked stays the current one until the freight is loaded: nothing here promises a truck. */
   function rail(l) {
-    var f = l.facts, k = L.stage(f ? f.milestone : l.status), n = -1; L.stages.forEach(function (s, i) { if (s.key === k) n = i; }); if (n < 0 || !f) return '';      // without dated facts the page has its own list of stages
-    return '<ol class="ls-rail" aria-label="Stages">' + L.stages.map(function (s, i) {
-      var x = f && step(f, s.fact), st = i < n || k === 'delivered' ? 'done' : i === n ? 'now' : 'later';
-      return '<li data-state="' + st + '"' + (i === n ? ' aria-current="step"' : '') + '><span class="pt-hex" aria-hidden="true"></span><span class="ls-rn">' + s.label + '</span>' + (x && x.done && good(x.at) ? '<span class="ls-rd">' + esc(L.fdate(L.dayIso(x.at))) + '</span>' : '') + '</li>';
+    var f = l.facts, k = L.stage(f ? f.milestone : l.status); if (!f || !L.stages.some(function (s) { return s.key === k; })) return '';      // without dated facts the page has its own list of stages
+    var papers = step(f, 'pod'), n = k === 'delivered' ? papers && papers.done ? 5 : 4 : k === 'loaded' ? 2 : 0;
+    return '<ol class="ls-rail" aria-label="Progress">' + [['Booked', 'booked'], ['Picked up', 'picked_up'], ['On the way', ''], ['Delivered', 'delivered'], ['Paperwork', 'pod']].map(function (s, i) {
+      var x = s[1] && step(f, s[1]), st = i < n ? 'done' : i === n ? 'now' : 'later';
+      return '<li data-state="' + st + '"' + (i === n ? ' aria-current="step"' : '') + '><span class="pt-hex" aria-hidden="true"></span><span class="ls-rn">' + s[0] + '</span>' + (st !== 'later' && x && x.done && good(x.at) ? '<span class="ls-rd">' + esc(L.fdate(L.dayIso(x.at))) + '</span>' : '') + '</li>';
     }).join('') + '</ol>';
   }
 
@@ -154,7 +156,7 @@
   /* Delivered, and the signed POD is on the page: its download stands on top too. */
   function pod(box) {
     var b = box.querySelector('#ls-pod'), d = [].filter.call(box.querySelectorAll('.lp-thx .pt-docs li'), function (x) { return /\(POD\)/.test(x.textContent); }).map(function (x) { return x.querySelector('.pt-dl'); })[0]; if (!b || !d || !b.hidden) return;
-    b.hidden = false; b.addEventListener('click', function () { if (d.isConnected) d.click(); });
+    b.hidden = false; if (box.querySelector('.lp-thx #lp-repeat')) b.classList.add('line'); b.addEventListener('click', function () { if (d.isConnected) d.click(); });
   }
   function bind(box) { pod(box); var b = box.querySelector('#ls-who'); if (b) b.addEventListener('click', function () { to(box.querySelector('.pw')); }); }
   /* "Send this on" is on this page: its button opens the fold and goes there. */

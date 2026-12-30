@@ -1,13 +1,18 @@
 /* Customer portal and its sample (body.calm): fewer things per screen. */
 .sample .sp-strip a[href^="#/"]{display:none}
-.calm .sc-hero{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:#fff;border:1px solid #dbe1e8;border-radius:6px;padding:20px 24px;margin:0 0 16px}
-.calm .sc-face{flex:none;width:72px;height:72px;border-radius:50%;background:url(img/luke-reiter-480.webp) 50% 20%/cover}
-.calm .sc-hero>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
-@media (max-width:900px){.calm .sc-hero a:not(.btn){display:inline-block;padding:12px 0;line-height:20px}}
-.calm .sc-who{flex:1;min-width:220px}
-.calm .sc-who p{margin:0}
-.calm .sc-name{font-weight:800;font-size:1.15rem;color:#14263D}
-.calm .sc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.calm .sc-you{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dbe1e8;border-radius:6px;padding:8px 14px;margin:0 0 12px}
+.calm .sc-face{flex:none;width:44px;height:44px;border-radius:50%;background:url(img/luke-reiter-480.webp) 50% 20%/cover}
+.calm .sc-who{flex:1;min-width:0;margin:0;line-height:1.3}
+.calm .sc-who b{display:block;font-weight:800;color:#14263D}
+.calm .sc-who span{display:block;font-size:.875rem;color:#54616f}
+.calm .sc-call,.calm .sc-msg{display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap;font-weight:700}
+.calm .sc-call{border:1px solid #14263D;border-radius:4px;padding:0 14px;color:#14263D;text-decoration:none;gap:.35em}
+.calm:has(.ap:not([hidden]) .sc-you) .ab-tel{display:none}
+.calm .pw img{display:none}
+.calm #ls-who{display:none}
+.calm .sc-hero{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.calm .sc-hero>*{min-width:0;max-width:100%;overflow-wrap:anywhere;margin:0}
+@media (max-width:900px){.calm .sc-late a{display:inline-block;padding:12px 0;line-height:20px}}
 .calm .sc-late{flex-basis:100%;margin:0;padding:10px 14px;background:#fdf0e7;border-radius:4px}
 .calm .sc-late b{color:#b4480c}
 .calm #pt-view:not(.sc-all) .mk-line{display:none}
@@ -16,6 +21,21 @@
 .calm #pt-view:not(.sc-all) #pt-list .sc-bol{display:none}
 .calm .sc-more{display:block;margin:12px 0 20px}
 .calm .lp :is(#ls-on,#ls-print){display:none}
-@media (max-width:600px){.calm .sc-hero{padding:16px}.calm .sc-acts .btn{width:100%;text-align:center}.calm .sc-acts{width:100%}}
+@media (max-width:600px){.calm .sc-hero .btn{width:100%;text-align:center}
+  .calm .sc-you{gap:10px;padding:8px 10px}
+  .calm .sc-num{display:none}
+  .calm .sc-call{padding:0 18px}
+  .calm .sc-who span{font-size:.8125rem}}
+/* Phone: the menu floats at the thumb. It steps aside while someone types. */
+@media screen and (max-width:700px){
+  .calm .ap-nav{position:fixed;z-index:40;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));grid-auto-columns:minmax(0,1fr);gap:2px;padding:5px;background:#fff;border:1px solid #dbe1e8;border-radius:999px;box-shadow:0 6px 24px rgba(20,38,61,.22)}
+  .calm .ap-nav a{min-height:44px;padding:2px;border:0;border-radius:999px;font-size:.875rem}
+  .calm .ap-nav a[aria-current]{background:#14263D;color:#fff}
+  .calm:has(.ap:not([hidden])) .af{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* It comes back a moment late, so the tap that left the box still lands on its button. */
+  .calm .ap-nav{transition:visibility 0s .4s}
+  .calm .ap:has(:is(textarea,select,input:not([type=checkbox],[type=radio],[type=file])):focus) .ap-nav{visibility:hidden;transition:none}
+  html:has(body.calm){scroll-padding-bottom:84px}}
+@media screen and (max-width:360px){.calm .ap-nav{left:6px;right:6px}.calm .ap-nav a{font-size:.8125rem}}
 .sample .sc-also{margin:24px 0 0;text-align:center;font-size:.9rem;color:#54616f}
-@media print{.calm :is(.sc-also,.sc-hero,.sc-more){display:none}}
+@media print{.calm :is(.sc-also,.sc-you,.sc-hero,.sc-more){display:none}}

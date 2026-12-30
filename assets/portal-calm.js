@@ -1,4 +1,4 @@
-/* Customer portal and its sample: Luke first, one main action, the rest one press away. */
+/* Customer portal and its sample: Luke on every screen, one main action, the rest one press away. */
 (function () {
   var view = document.getElementById('pt-view');
   if (!view) return;
@@ -6,6 +6,13 @@
   /* Kept for this visit, so going back to the loads keeps the full list open. */
   try { all = sessionStorage.getItem('efg-sc-all') === '1'; } catch (e) {}
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+  /* Who to call, on every screen: it stands above the screen, so nothing redraws it. */
+  var app = view.closest('.ap-main');
+  if (app && !app.querySelector('.sc-you')) {
+    var you = el('aside', 'sc-you', '<span class="sc-face" aria-hidden="true"></span><p class="sc-who"><b>Luke Reiter</b><span>Your contact at EFG</span></p><a class="sc-call" href="tel:+16162725369" aria-label="Call Luke, (616) 272-5369"><span>Call</span><span class="sc-num">(616) 272-5369</span></a><a class="sc-msg" href="#/messages">Message</a>');
+    you.setAttribute('aria-label', 'Your EFG contact');
+    app.prepend(you);
+  }
   function calm() {
     var loads = view.querySelector('#ap-loads'), head = view.querySelector('.ap-h');
     /* Only the loads screen is shortened; Week, Map and Lanes keep their tabs. */
@@ -16,8 +23,8 @@
     /* A customer with no loads yet already has one thing to do on this screen. */
     if (!view.querySelector('#pt-list > li') && !view.querySelector('.sc-hero')) return;
     if (!view.querySelector('.sc-hero')) {
-      var hero = el('section', 'sc-hero', '<span class="sc-face" role="img" aria-label="Luke Reiter"></span><div class="sc-who"><p class="sc-name">Luke Reiter</p><p>Your contact at EFG. We pick up.</p><p><a href="tel:+16162725369">(616) 272-5369</a></p></div><div class="sc-acts"><a class="btn" href="#/quote">Get a quote</a><a href="#/messages">Send Luke a message</a></div>');
-      hero.setAttribute('aria-label', 'Your EFG contact');
+      var hero = el('section', 'sc-hero', '<a class="btn" href="#/quote">Get a quote</a>');
+      hero.setAttribute('aria-label', 'Get a quote and late loads');
       head.after(hero);
     }
     /* Every late load is said at the top, in the words of its own row, so none is lost in the short list. */

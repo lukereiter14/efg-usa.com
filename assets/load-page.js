@@ -311,11 +311,12 @@
 
   /* A delivered load: thank you, the papers with the POD first, and the next request. Not while something is open on it: then that comes first and the page keeps its usual order. */
   function calm(l) { return stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !(l.facts && (alerts(l).length || (l.asks || []).some(function (a) { return a.kind === 'problem' && a.stands === 'open' && !isContact(a); }))); }
-  function thanks(docs, more) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + docs + (more || '') + '</section>'; }
+  function thanks(docs, more) { return '<section class="lp-thx" aria-labelledby="lp-h-thx"><h3 id="lp-h-thx">Thank you for this load</h3>' + (more || '') + docs + '</section>'; }
   /* One button for the next load like this one. What is inside: the same way, or back the other way. The day stays empty and there is no price. */
   function repeat(l) {
     if (!lane(l) || stage(l.facts ? l.facts.milestone : l.status) === 'quote') return '';
-    return '<div class="lp-rep"><button class="btn line" id="lp-repeat" type="button" aria-expanded="false" aria-controls="lp-ways">Repeat this shipment</button><div class="lp-ways" id="lp-ways" hidden><button class="btn line" id="lp-next" type="button">Same way<small>' + esc((city(l.origin) || 'Pickup') + ' to ' + (city(l.dest) || 'delivery')) + '</small></button><button class="btn line" id="lp-back" type="button">Back the other way<small>' + esc((city(l.dest) || 'Pickup') + ' to ' + (city(l.origin) || 'delivery')) + '</small></button><p class="lp-src">Pick the new day, then press Get my quote. Nothing is booked by this.</p></div></div>';
+    var done = calm(l);      // delivered: the next quote is the one thing to do
+    return '<div class="lp-rep"><button class="btn' + (done ? '' : ' line') + '" id="lp-repeat" type="button" aria-expanded="false" aria-controls="lp-ways">' + (done ? 'Quote the next one' : 'Repeat this shipment') + '</button><div class="lp-ways" id="lp-ways" hidden><button class="btn line" id="lp-next" type="button">Same way<small>' + esc((city(l.origin) || 'Pickup') + ' to ' + (city(l.dest) || 'delivery')) + '</small></button><button class="btn line" id="lp-back" type="button">Back the other way<small>' + esc((city(l.dest) || 'Pickup') + ' to ' + (city(l.origin) || 'delivery')) + '</small></button><p class="lp-src">Pick the new day, then press Get my quote. Nothing is booked by this.</p></div></div>';
   }
   /* The paperwork, or what stands in its place. pod: the signed POD is among the rows. lost: nobody answered when we asked for the papers. */
   function paperwork(l, rows, pod, lost) { return lost ? '<p class="pt-none">We could not get the paperwork just now.</p>' : (stage(l.facts ? l.facts.milestone : l.status) === 'delivered' && !pod ? '<p class="pt-none">We will add the POD as soon as we have it.</p>' : '') + rows || '<p class="pt-none">No paperwork yet.</p>'; }

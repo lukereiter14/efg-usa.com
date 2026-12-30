@@ -6,13 +6,16 @@
 
 /* stage, place, time */
 .lp .ls-top{margin-top:16px;padding:0;border:1px solid var(--line);border-top:3px solid var(--head);border-radius:4px;overflow:hidden}
-.ls-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 22px;padding:14px 16px 0}
+.ls-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:14px 4px 10px;text-align:center}
 .ls-rail li{position:relative;min-width:0}
-.ls-rail .pt-hex{position:relative;display:block;z-index:1;top:0}
-.ls-rail li::after{content:"";position:absolute;left:22px;right:0;top:10px;height:2px;background:var(--line)}
+.ls-rail .pt-hex{position:relative;display:block;z-index:1;top:0;margin:0 auto}
+.ls-rail li::after{content:"";position:absolute;left:calc(50% + 11px);right:calc(11px - 50%);top:10px;height:2px;background:var(--line)}
 .ls-rail li:last-child::after{content:none}
 .ls-rail li[data-state=done]::after{background:var(--head)}
-.ls-rn,.ls-rd{display:none}
+.ls-rn{display:block;margin-top:6px;font:700 .75rem/1.2 var(--disp);color:var(--head)}
+.ls-rail [data-state=later] .ls-rn{font-weight:400;color:var(--steel)}
+.ls-rd{display:none}
+@media (max-width:380px){.ls-rn{font-size:.6875rem}}
 .lp .lp-alert{margin:14px 0 0;padding:12px 16px 13px;border-left:0;border-block:1px solid color-mix(in srgb,var(--deep) 30%,transparent)}
 .lp .lp-alert>b{font-size:1.25rem;color:var(--deep)}
 .lp-alert .lp-plan>div{grid-template-columns:none;gap:0;padding-top:5px}
@@ -88,12 +91,9 @@
   .lt-top>.lp-thx{order:-1}
 }
 @media (min-width:600px){
-  .ls-rail{grid-template-columns:repeat(6,minmax(0,1fr));padding:18px 24px 0}
-  .ls-rn,.ls-rd{display:block}
-  .ls-rn{margin-top:6px;font:700 .9375rem/1.3 var(--disp);color:var(--head)}
-  .ls-rd{font-size:.875rem;line-height:1.4;color:var(--steel)}
-  .ls-rail [data-state=later] .ls-rn{font-weight:400;color:var(--steel)}
-  .ls-rail li::after{right:-0px}
+  .ls-rail{padding:18px 8px 6px}
+  .ls-rn{font-size:.9375rem}
+  .ls-rd{display:block;font-size:.875rem;line-height:1.4;color:var(--steel)}
   .lp .lp-alert{margin-top:16px;padding:14px 24px;grid-template-columns:minmax(9rem,auto) minmax(0,1fr) auto;gap:2px 32px;align-items:start}
   .lp-alert .lp-plan{display:flex;flex-wrap:wrap;gap:4px 40px;margin:0}
   .lp-alert .lp-plan>div{padding:0}
