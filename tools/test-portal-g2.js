@@ -68,7 +68,7 @@ same([ch({}, {}), ch({}, { s: 'loaded' }), ch({ s: 'loaded' }, { s: 'covered' })
     }
     if (u.pathname !== '/rest/v1/loads' && !/\/auth\/v1\/(logout|user)/.test(u.pathname)) noise.push('asked outside: ' + u.href); return json([]);
   }
-  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); };
+  const signIn = async p => { await p.fill('#pt-pw-email', 'ann@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)', { state: 'attached' }); };
   const unfold = async (p, s, t) => { await p.waitForSelector(s, { state: 'attached', timeout: t || 8000 }); await p.evaluate(() => { document.querySelectorAll('.lp-more:not(#pp-box)').forEach(d => { d.open = true; }); const w = document.querySelector('#lp-ways'); if (w && w.hidden) document.querySelector('#lp-repeat').click(); }); await p.waitForSelector(s, { timeout: 8000 }); };      // the details of a load are folded away: the test opens them
   const to = async (p, h, s) => { await p.evaluate(x => { document.querySelector('#pt-view').innerHTML = ''; if (location.hash === x) dispatchEvent(new Event('hashchange')); else location.hash = x; }, h); await unfold(p, s); await p.waitForTimeout(60); };
   const open = async (page, w = 1280, o = {}) => {

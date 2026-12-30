@@ -53,6 +53,7 @@ same(on('2026-12-28', { next: '2026-12-28', updates: [X.updates[1]] }), [['2026-
   /* o: today, file (the updates; null: missing), note and data null: missing, loads, down, cos, w, hash */
   async function open(kind, o = {}) {
     const c = await browser.newContext({ viewport: { width: o.w || 1440, height: (o.w || 1440) < 700 ? 852 : 900 }, reducedMotion: 'reduce', deviceScaleFactor: (o.w || 1440) < 700 ? 2 : 1, colorScheme: o.dark ? 'dark' : 'light' }), p = await c.newPage(); p.where = kind + ' ' + (o.w || 1440);
+    await c.addInitScript(() => { try { if (!/sample/.test(location.pathname)) sessionStorage.setItem('efg-sc-all', '1'); else sessionStorage.setItem('efg-sc-all', '1'); } catch (e) {} });
     p.on('pageerror', e => ok(false, p.where + ' script error: ' + e.message)); p.on('console', m => { if (/Content Security Policy|Refused/i.test(m.text())) ok(false, p.where + ' content policy: ' + m.text()); });
     await c.route(u => !u.href.startsWith(base), async r => {
       const q = r.request(), u = new URL(q.url()), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json = b => r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(b) }).catch(() => {});

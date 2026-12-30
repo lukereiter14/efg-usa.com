@@ -55,9 +55,9 @@ async function answer(route) {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(), noise = [];
-  const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.route(u => !u.href.startsWith(base), answer); return c; };
+  const world = async (opt = {}) => { const c = await browser.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 900 }, ...opt }); await c.addInitScript(() => { try { if (!/sample/.test(location.pathname)) sessionStorage.setItem('efg-sc-all', '1'); } catch (e) {} });  await c.route(u => !u.href.startsWith(base), answer); return c; };
   const open = async (c, hash = '') => { const p = await c.newPage(); p.on('console', m => { if (/Content Security Policy/i.test(m.text())) noise.push(m.text()); }); p.on('pageerror', e => noise.push(String(e))); await p.goto(base + '/portal.html' + hash); return p; };
-  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)'); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // the first screen is read before anything else is pressed
+  const signIn = async (p, who) => { await p.fill('#pt-pw-email', who + '@example.com'); await p.fill('#pt-pw', 'made-up-word'); await p.click('#pt-pw-go'); await p.waitForSelector('#ap-loads > :not(.ap-wait)', { state: 'attached' }); home = await seen(p); await p.evaluate(() => { location.hash = '#/loads'; }); await p.waitForSelector('#pt-list'); };      // the first screen is read before anything else is pressed
   let home = '';
   const seen = p => p.evaluate(() => document.body.innerText + document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
 

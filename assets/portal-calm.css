@@ -1,0 +1,21 @@
+/* Customer portal and its sample (body.calm): fewer things per screen. */
+.sample .sp-strip a[href^="#/"]{display:none}
+.calm .sc-hero{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;background:#fff;border:1px solid #dbe1e8;border-radius:6px;padding:20px 24px;margin:0 0 16px}
+.calm .sc-face{flex:none;width:72px;height:72px;border-radius:50%;background:url(img/luke-reiter-480.webp) 50% 20%/cover}
+.calm .sc-hero>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media (max-width:900px){.calm .sc-hero a:not(.btn){display:inline-block;padding:12px 0;line-height:20px}}
+.calm .sc-who{flex:1;min-width:220px}
+.calm .sc-who p{margin:0}
+.calm .sc-name{font-weight:800;font-size:1.15rem;color:#14263D}
+.calm .sc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.calm .sc-late{flex-basis:100%;margin:0;padding:10px 14px;background:#fdf0e7;border-radius:4px}
+.calm .sc-late b{color:#b4480c}
+.calm #pt-view:not(.sc-all) .mk-line{display:none}
+.calm #pt-view:not(.sc-all) :is(#ap-asked,.vw-ways,.ap-find,#pt-count,#ap-more,#ap-under,.vw-more){display:none}
+@media screen{.calm #pt-view:not(.sc-all) #pt-list>li:nth-child(n+6){display:none}}
+.calm #pt-view:not(.sc-all) #pt-list .sc-bol{display:none}
+.calm .sc-more{display:block;margin:12px 0 20px}
+.calm .lp :is(#ls-on,#ls-print){display:none}
+@media (max-width:600px){.calm .sc-hero{padding:16px}.calm .sc-acts .btn{width:100%;text-align:center}.calm .sc-acts{width:100%}}
+.sample .sc-also{margin:24px 0 0;text-align:center;font-size:.9rem;color:#54616f}
+@media print{.calm :is(.sc-also,.sc-hero,.sc-more){display:none}}
