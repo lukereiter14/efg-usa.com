@@ -8,7 +8,7 @@ const F = read('first'), B = read('border'), G = F.groups.map(g => g.id), core =
 
 // words and places
 ok(JSON.stringify(F.industries) === JSON.stringify(W.INDUSTRIES) && JSON.stringify(F.groups.map(g => g.holds)) === JSON.stringify(W.GROUPS.map(g => g.holds)), 'words are the ones in freight-map-groups.js');
-const pages = fs.readdirSync(root).filter(f => /-freight\.html$/.test(f) && !/^(flatbed|step-deck|conestoga|rgn|hotshot|for-your|project)-/.test(f)).sort();
+const pages = fs.readdirSync(root).filter(f => /-freight\.html$/.test(f) && !/^(flatbed|step-deck|conestoga|rgn|hotshot|double-drop|stretch|for-your|project)-/.test(f)).sort();
 ok(JSON.stringify(F.industries.map(i => i.page).sort()) === JSON.stringify(pages), 'every industry page has its place: ' + pages.filter(p => !F.industries.some(i => i.page === p)));
 F.industries.forEach(i => ok(i.from.length && i.from.every(g => G.includes(g)) && i.part && i.trailers.length, i.name));
 ok(new Set(F.industries.flatMap(i => i.from)).size === G.length, 'every group has an industry');
