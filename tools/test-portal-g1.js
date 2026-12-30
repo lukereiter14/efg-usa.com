@@ -307,7 +307,7 @@ for (const f of ['portal.html', 'portal-sample.html']) { const s = read(f); ok(/
     W = { posts: [], saved: [], loads: [], mail: true, who: 'a', companies: [{ id: '1', name: 'Example Steel (made up)' }], ...o.world };
     const c = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', colorScheme: o.dark ? 'dark' : 'light', acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); await c.route(u => !u.href.startsWith(base) && !u.href.startsWith('blob:'), office);
     if (o.off) await c.route(/assets\/quote-more\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
-    const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && /Content Security/.test(m.text())) noise.push(page + ': ' + m.text()); });
+    await c.addInitScript(() => { try { sessionStorage.setItem('efg-sc-all', '1'); } catch (e) {} }); const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && /Content Security/.test(m.text())) noise.push(page + ': ' + m.text()); });
     if (page === 'portal') { await p.goto(base + '/portal.html'); await signIn(p); await to(p, o.at || '#/quotes', o.see || F); } else { await p.goto(base + '/portal-sample.html' + (o.at || '#/quotes/new')); await unfold(p, o.see || F); }
     if (await p.$(F)) await more_(p); return p;
   };

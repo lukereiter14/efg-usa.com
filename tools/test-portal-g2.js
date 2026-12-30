@@ -74,7 +74,7 @@ same([ch({}, {}), ch({}, { s: 'loaded' }), ch({ s: 'loaded' }, { s: 'covered' })
   const open = async (page, w = 1280, o = {}) => {
     W = { asked: [], loads: [], papers: [], who: 'a', companies: [{ id: '1', name: 'Example Steel (made up)' }], ...o.world };
     const c = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', colorScheme: o.dark ? 'dark' : 'light', acceptDownloads: true }); await c.route(u => !u.href.startsWith(base) && !u.href.startsWith('blob:'), office);
-    const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && /Content Security/.test(m.text())) noise.push(page + ': ' + m.text()); }); await p.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
+    await c.addInitScript(() => { try { sessionStorage.setItem('efg-sc-all', '1'); } catch (e) {} }); const p = await c.newPage(); p.on('pageerror', e => noise.push(page + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && /Content Security/.test(m.text())) noise.push(page + ': ' + m.text()); }); await p.addInitScript(() => { window.print = () => { window.printed = document.title; }; });
     if (page === 'portal') { await p.goto(base + '/portal.html'); await signIn(p); if (o.at) await to(p, o.at, o.see); } else { await p.goto(base + '/portal-sample.html' + (o.at || '')); await unfold(p, o.see || '#ap-loads'); }
     return p;
   };

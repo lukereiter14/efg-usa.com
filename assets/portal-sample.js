@@ -268,6 +268,6 @@
   hand.app = bench.app = app;
   if (P) P.seed(loads[0], { s: 'dispatched', e: '', papers: [] }, Date.parse(on(-1, '09:00')));      // as if somebody looked at this one yesterday, so the marks can be seen
   function who() { app.person({ companies: [{ id: 'sample', name: WHO.company }], name: WHO.name, email: WHO.email }); }
-  who(); if (!/^#\/./.test(location.hash)) history.replaceState(null, '', '#/emails');
+  who(); if (!/^#\/./.test(location.hash)) history.replaceState(null, '', '#/loads');
   app.quietFirst(); app.route();      // the first screen leaves the focus where the page starts
 })();
