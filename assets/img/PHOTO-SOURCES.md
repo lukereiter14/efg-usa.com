@@ -366,7 +366,7 @@ On no page now: home-farm, home-building-site, home-lumber-truck and home-contai
 
 ## Dec 26, Home, second pass
 - fp-steel: https://www.pexels.com/photo/36397790/ (Pexels licence), Home, Steel and metals. Same photo, cut again from the 6000 wide original so the front row of coils is no longer sliced: the two stacks stand whole
-- home-scraper is back in use: Home, One Dedicated Point of Contact, with home-scraper-phone on phones. Same files as before. It is also the picture on the preview card, assets/og-3.jpg, which only Home uses
+- home-scraper is back in use: Home, One Dedicated Point of Contact, with home-scraper-phone on phones. Same files as before. It is also the picture on the preview card, assets/og-3.jpg (og-4.jpg since Jan 1: same picture, wording updated), which only Home uses
 Looked at for a container or steel on a whole truck, and turned down: Unsplash 1793412105627 (container on a chassis from the side, but a shipping line's name across the box and the cab cut off), Unsplash 1700716465891 and 1577634670297 (names, Europe), Pexels 37124297 (flatbed cut off), Pexels 40728482 (closed trailer), Pexels 30484147 and 39596858 (not North American trucks), Pexels 20733229 (carrier's name on the door and a plate).
 assets/vet-map.svg, the map in the carrier vetting record: state outlines from the US Census Bureau (assets/us-states.json) and interstates from Natural Earth, ne_10m_roads_north_america. Both are public domain. The orange road follows Interstates 65, 24 and 75; the sightings are invented and labelled a sample
 
