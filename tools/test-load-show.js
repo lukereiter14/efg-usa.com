@@ -20,8 +20,8 @@ let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('
     ok(/Running late[\s\S]*What we are doing[\s\S]*Next update by/.test(await text('.lp-alert')) && (await p.$$('.lp-alert')).length === 1, say + 'late is said once, with what we do');
     ok(await p.$eval('.lp-mapbox', e => e.getBoundingClientRect().top) > await p.$eval('.ls-top', e => e.getBoundingClientRect().bottom), say + 'the map comes after the answer');
     ok((await p.$$('.ls-rail li')).length === 5 && await p.$eval('.ls-rail [aria-current]', e => e.textContent).then(t => /On the way/.test(t)), say + 'five steps, one is now');
-    ok(await p.isVisible('.sc-you .sc-call'), say + 'the call button is there'); for (const id of ['ls-on', 'ls-print']) ok(await p.isVisible('#' + id), say + '#' + id + ' is there');
-    await p.click('#ls-on'); ok(await p.isVisible('.lk-onb [data-to=whole]'), say + 'Send this on opens');
+    ok(await p.isVisible('.sc-you .sc-call'), say + 'the call button is there'); await p.click('summary:has-text("Papers and prints")'); ok(await p.isVisible('#pp-box a[href="#/load/SAMPLE-4/sheet"]'), say + 'the load sheet to print is there');      // the calm screen hides the two top buttons: both stay further down
+    await p.click('.lk-fold summary'); ok(await p.isVisible('.lk-onb [data-to=whole]'), say + 'Send this on opens');
 
     // six stops, planned beside what happened
     await page('SAMPLE-7'); const st = await p.$$eval('.ls-stops > li', a => a.map(x => x.innerText)); ok(st.length === 6, say + 'six stops: ' + st.length);

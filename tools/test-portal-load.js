@@ -17,7 +17,7 @@ ok(!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(sampleJs + lo
 ok(/name="robots" content="noindex"/.test(sample) && !/portal-sample/.test(read('sitemap.xml')), 'the sample is not for search engines');
 // Luke, December 26, 2026: a prospect can see the sample before signing up. Always the same words, in the footer of every page, and where the portal is told.
 const html = fs.readdirSync(root).filter(f => /\.html$/.test(f)), links = f => [...read(f).matchAll(/<a[^>]*href="\/?portal-sample\.html"[^>]*>([^<]*)<\/a>/g)].map(m => m[1]);
-for (const f of html.filter(f => f !== 'portal.html' && f !== 'sample.html')) { const s = read(f), w = links(f); if (s.includes('<footer class="ft"')) ok(/<h3>Company<\/h3>(?:(?!<\/ul>)[\s\S])*portal-sample\.html">See a sample portal</.test(s), f + ': the footer leads to the sample'); ok(w.every(x => x === 'See a sample portal'), f + ': other words for the sample: ' + w); }
+for (const f of html.filter(f => f !== 'portal.html' && f !== 'sample.html')) { const s = read(f), w = links(f); if (s.includes('<footer class="ft"')) ok(/<h3>Service<\/h3>(?:(?!<\/ul>)[\s\S])*portal-sample\.html">See a sample portal</.test(s), f + ': the footer leads to the sample'); ok(w.every(x => x === 'See a sample portal'), f + ': other words for the sample: ' + w); }
 ok(links('portal.html').join() === 'Try the sample portal', 'portal.html: leads to the sample beside the sign-in (it has no website footer)');
 for (const f of ['technology.html', 'approved-vendor.html', 'how-we-work.html']) ok(links(f).length === 2, f + ': leads to the sample beside the portal and in the footer');
 ok(/class="btn si-try" href="portal-sample\.html"/.test(portal), 'a real button beside the log in');
