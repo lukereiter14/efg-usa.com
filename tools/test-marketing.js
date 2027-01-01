@@ -53,7 +53,7 @@ for (const f in MOVED) {
   ok(!map.includes('/' + f), f + ' is in the sitemap'); ok(!index.includes('"' + f), f + ' is in the search');
 }
 // Set up credit: first in the footer of every page, one way to Resolve's own form, and no form here
-for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/<a href="(\/?)credit\.html">Set up credit<\/a><br><a href="(?:\1approved-vendor\.html|#vendor-form-send)">Send us your vendor form<\/a>/.test(s), f + ': credit, then the vendor form, in the footer'); }
+for (const f of live) { const s = read(f); if (s.includes('<footer class="ft"')) ok(/<a href="(\/?)credit\.html">Set up credit<\/a><br><a href="(?:\1approved-vendor\.html|#vendor-form-send)">Add EFG to your vendor list<\/a>/.test(s), f + ': credit, then the vendor form, in the footer'); }
 // Luke, December 27, 2026: credit is the ONE setup step. Vendor setup is our work: never a step for the customer, and credit is never an extra
 { const EXTRA = /\b(?:other|second|next|last|another|extra|additional|both|two|three|2|3) (?:set ?up )?steps?\b[^.]{0,60}\b(?:credit|vendor)|\b(?:credit|vendor)\b[^.]{0,60}\b(?:other|second|next|another|extra|additional|both|two|three) (?:set ?up )?steps?\b|\bother set ?up step|set(?:ting)? up credit,? too|\bvendor (?:set ?up|form|paperwork)[^.]{0,20} is (?:a|the|one|your) (?:\w+ )?step|also (?:set up credit|need credit)|\b(?:optional|extra)\b[^.]{0,30}\bcredit\b|nothing else (?:is )?(?:ever|needed)/i;
   for (const x of ['The other setup step Add us to your vendor list.', 'Setting up credit too?', 'Two steps: credit and your vendor form']) ok(EXTRA.test(x), 'the check misses: ' + x);
