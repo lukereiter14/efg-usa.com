@@ -28,7 +28,7 @@
 .qp-older{margin-top:18px}
 @media (max-width:899px){
   #qp-list .pt-loads{display:grid;gap:10px;margin:0;border:0}
-  .pt-load.qp-r{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:4px}
+  .pt-load.qp-r{grid-template-columns:minmax(min-content,1fr) auto;gap:2px 14px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:4px}
   .qp-c1{grid-area:1/1/auto/-1}.qp-c2,.qp-c3{margin-top:4px}.qp-c2{grid-area:2/1}.qp-c3{grid-area:2/2;text-align:right}
   .qp-f button{padding-inline:12px}
   .qp-c4{grid-area:3/1;margin-top:8px;align-self:center}.qp-c5{grid-area:3/2;margin-top:8px;text-align:right}
@@ -42,6 +42,7 @@
   #qp-list>.pt-loads:last-child{margin-bottom:-18px;border-bottom:0}
 }
 @media (max-width:599px){.qp-older .btn{width:100%}}
+@media (max-width:399px){.qv-rate .nb{white-space:normal}}
 @media (min-width:640px) and (max-width:899px){#qp-list .pt-loads{grid-template-columns:repeat(2,minmax(0,1fr))}.qp-r{height:100%;grid-template-rows:auto 1fr auto}}
 @media (min-width:1100px){.qp-cols,.pt-load.qp-r{grid-template-columns:minmax(0,1fr) 9.5rem 10.5rem 8rem 9.25rem;gap:2px 20px}}
 
